@@ -1,0 +1,57 @@
+<html>
+	<head>
+		<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+		<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+		<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+
+		<script type="text/javascript" src="bootstrap-multiselect.js"></script>
+		<link rel="stylesheet" href="bootstrap-multiselect.css" type="text/css"/>
+		
+		<link rel="stylesheet" href="style.css">
+		<script src="gui.js"></script>
+	</head>
+	<body>
+		<div class='nav'>
+			<img style='width: 211px;height: 44px;margin: 33px 29px;' src='logo.png' />
+			<div class='nav-btn active'>Home</div>
+			
+			<div class='nav-btn menu' data-collapsed=0 onclick='nav_collapse(this,"collapse_res");'><i class="glyphicon glyphicon-triangle-right"></i>Residents</div>
+			<div id="collapse_res" class="menu-cont" style='max-height:0px;'>
+				<a class='nav-btn' href="add_res.html">Add Resident</a>
+				<a class='nav-btn' href="list_res.html">View Resident List</a>
+			</div>
+			
+			<div class='nav-btn menu' data-collapsed=0 onclick='nav_collapse(this,"collapse_grp");'><i class="glyphicon glyphicon-triangle-right"></i>Groups</div>
+			<div id="collapse_grp" class="menu-cont" style='max-height:0px;'>
+				<a class='nav-btn' href="add_group.html">Add Group</a>
+				<a class='nav-btn' href="list_group.html">View Group List</a>
+			</div>
+			
+			
+			<a class='nav-btn' href='help.html' style='position:absolute;bottom:14px;'>FAQ & Help</a>
+		</div>
+		<div class='content'>
+			<div class='user-top'>
+				Dr Jane Doe <a href='settings.html' class="glyphicon glyphicon-cog"></a>
+			</div>
+			<div class='title-line'>
+				<h1 style='display:inline-block;'>Welcome Back</h1>
+				<div class='search'>
+					<i class="glyphicon glyphicon-search" style=''></i>
+					<input type='text' name='search' class="" placeholder='Search' />
+				</div>
+			</div>
+			
+			<script>
+				document.write(generate_homescreen_buttons([
+					{"icon":"plus-sign", "link":"add_res.html", "text":"Create New Resident Account"},
+					{"icon":"plus-sign", "link":"add_group.html", "text":"Create New Group of Residents"}
+				]));
+			</script>
+			<a class='large-btn' href=''><i class="glyphicon glyphicon-plus-sign"></i><div>Add New Shortcut to Homescreen</div></a>
+		</div>
+		<div class='breadcrumbs'>
+			Home <i class="glyphicon glyphicon-chevron-right"></i>
+		</div>
+	</body>
+</html>	
