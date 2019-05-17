@@ -1,17 +1,83 @@
 var mongoose = require('mongoose')
 var validator = require('validator')
+var express = require('express');
+var fs = require('fs');
+var multer = require('multer');
 
 var userSchema = new mongoose.Schema({
+  // username {String}  userID from Facebook and Gmail (?)
   username: {
-      type: String,
-      required: true,
-      unique: true
+    type: String,
+    required: true,
+    unique: true
   },
+  // If they sign up with Facebook or Gmail
+  // salt and saltedHash should not be required
   salt: String,
   saltedHash: String,
-  userType: [{
+  first_name: {
+    type: String,
+    required: true
+  },
+  middle_name: String,
+  last_name: {
+    type: String,
+    required: true
+  },
+  birth_date: {
+    type: String,
+    required: true
+  },
+  age: Number,
+  gender: String,
+  email: {
+    type: String,
+    unique: true
+  },
+  country: String,
+  // session_ids {Object} for ALL sessions done by this user.
+  session_ids: {
+    cognitive_centivizer: [{
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'userType'
+      ref: 'CognitiveCentivizer'
+    }],
+    personal_tv: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'PersonalTV'
+    }],
+    experiential_centivizer: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'ExperientialCentivizer'
+    }],
+    pedal_exerciser: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'PedalExerciser'
+    }],
+    travel_video:[{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'TravelVideo'
+    }],
+  },
+  // status {String}  linked to user type described role of this user
+  status: String,
+  photo: String,
+  audio: String,
+  group_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Group'
+    },
+  affiliation_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Affiliation'
+  },
+  // user_type {String} Used for setting up permission
+  // Need to think about it further!
+  user_type: String,
+  subscription_status: Boolean,
+  // linked_accounts {Array} The caregivers includes staff(s) and family member(s)
+  linked_accounts: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
     }]
 })
 

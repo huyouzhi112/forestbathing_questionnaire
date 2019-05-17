@@ -2,15 +2,19 @@ var mongoose = require('mongoose')
 var validator = require('validator')
 
 var groupSchema = new mongoose.Schema({
-  groupName: {
-      type: String,
-      required: true,
-      unique: true
-  },
-  description: String,
-  staffIDs: [String],
-  residentIDs: [String],
-  affiliationID: [String]
+    group_name: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    user_ids: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    }],
+    affiliation_id: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Affiliation'
+    }
 })
 
 module.exports = mongoose.model('Group', groupSchema)

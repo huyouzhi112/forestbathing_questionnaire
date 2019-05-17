@@ -1,0 +1,14 @@
+var mongoose = require('mongoose')
+var validator = require('validator')
+
+var personalTVSchema = new mongoose.Schema({
+  user_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+    },
+  activities: String,
+  datetime: Date,
+  data: {}
+})
+
+module.exports = mongoose.model('PersonalTV', personalTVSchema)
