@@ -2,7 +2,7 @@ var mongoose = require('mongoose')
 var validator = require('validator')
 var express = require('express');
 var fs = require('fs');
-var multer = require('multer');
+// var multer = require('multer');
 
 var userSchema = new mongoose.Schema({
   // username {String}  userID from Facebook and Gmail (?)

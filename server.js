@@ -4,16 +4,15 @@ var logger = require('morgan');
 var session = require('cookie-session');
 var mongoose = require('mongoose');
 var cors = require('cors');
-var jwt = require('jsonwebtoken');
 
 // Declare api variables
-var api = require('./back-end/api/main');
-var sessions = require('./back-end/api/sessions');
-var staffs = require('./back-end/api/staffs');
-var scores = require('./back-end/api/scores');
-var residents = require('./back-end/api/residents');
-var groups = require('./back-end/api/groups');
-var userType = require('./back-end/api/userTypes');
+var users = require('./back-end/api/users');
+// var sessions = require('./back-end/api/sessions');
+// var staffs = require('./back-end/api/staffs');
+// var scores = require('./back-end/api/scores');
+// var residents = require('./back-end/api/residents');
+// var groups = require('./back-end/api/groups');
+// var userType = require('./back-end/api/userTypes');
 
 var port = process.env.PORT || 8000;
 var dbPort = process.env.PORT || 27017;
@@ -29,6 +28,13 @@ db.once('open', function() {
     // we're connected!
     console.log('Connect to DB successfully');
 });
+
+// mongoose.connect("mongodb+srv://Ryan:leagueoflol@cluster0-augsu.mongodb.net/test?retryWrites=true").then(()=>{
+//     console.log("connected to database");
+//     })
+//     .catch((e)=>{
+//         console.log(e,'connection failed');
+//     });
 
 // Creat the server
 var app = express();
@@ -50,9 +56,21 @@ app.use(cors());
 
 // Middleware to use for all requests
 router.use(function(req, res, next) {
+    // do logging
     console.log('Something is happening.');
     next(); // make sure we go to the next routes and don't stop here
 });
+
+// CORS Support
+// app.use(function(req, res, next) {
+    
+// 	res.header('Access-Control-Allow-Origin', '*');
+// 	res.header('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+//     res.header('Access-Control-Allow-Headers', 'Content-Type');
+    
+//     console.log(res);
+// 	next();
+// });
 
 // Accesss on http://localhost:8000/
 router.get('/', function(req, res) {
@@ -60,21 +78,21 @@ router.get('/', function(req, res) {
 });
 
 // Middleware to check authorization
-router.use(function(req, res, next) {
-    // if (!res.session.username) {
-    //     return res.redirect()
-    // }
-})
+// router.use(function(req, res, next) {
+//     // if (!res.session.username) {
+//     //     return res.redirect()
+//     // }
+// })
 
 // Set up the route
 app.use('/', router);
-app.use('/api', api);
-app.use('/api/sessions', sessions);
-app.use('/api/staffs', staffs);
-app.use('/api/scores', scores);
-app.use('/api/residents', residents);
-app.use('/api/groups', groups);
-app.use('/api/userType', userType);
+// app.use('/api', api);
+app.use('/api/users', users);
+// app.use('/api/staffs', staffs);
+// app.use('/api/scores', scores);
+// app.use('/api/residents', residents);
+// app.use('/api/groups', groups);
+// app.use('/api/userType', userType);
 
 // Set up static route
 app.use('/web', express.static('./front-end'));

@@ -4,7 +4,7 @@ var router = express.Router();
 var crypto = require('crypto');
 
 // Connect to database
-var StaffDB = require('../models/staff');
+var UserDB = require('../models/user');
 var GroupDB = require('../models/group');
 
 function findObjectByKey(array, key, value) {
@@ -15,7 +15,11 @@ function findObjectByKey(array, key, value) {
     }
     return null;
 }
-
+function deleteSaltAndHash(user){
+    delete user.salt;
+    delete user.saltedHash;
+    return user;
+}
 // Encrypt a new user's password
 function encryptUserPassword(username, password) {
     user = {};
@@ -35,37 +39,70 @@ function encryptUserPassword(username, password) {
 };
 
 // Routing
-router.get('/', function(req, res) {
-    StaffDB.find({}, function(err, staffs) {
-        if (err) {
-            return res.status(500).send(err);
-        }
-        return res.status(200).send(staffs);
-    })
-})
-
-router.route('/:staffID')
-    .get(function(req, res) {
-        StaffDB.findById(req.params.staffID, function(err, staff) {
+router
+    // non detailed get of all user
+    .get('/', function(req, res) {
+        UserDB.find({}, function(err, staffs) {
             if (err) {
                 return res.status(500).send(err);
             }
+            // remove sensitive information
+            staffs.forEach((staff)=>{
+                staff = deleteSaltAndHash(staff);
+                delete staff.age;
+                delete staff.username;
+                delete staff.birth_date;
+            })
+            return res.status(200).send(staffs);
+        })
+    })
+    .get('/detailed', function(req, res) {
+        UserDB.find({}, function(err, staffs) {
+            if (err) {
+                return res.status(500).send(err);
+            }
+            staffs.forEach((staff)=>{
+                staff = deleteSaltAndHash(staff);
+            })
+            return res.status(200).send(staffs);
+        })
+    })
+router.route('/:staffID/detailed')
+    .get(function(req, res) {
+        UserDB.findById(req.params.staffID, function(err, staff) {
+            if (err) {
+                return res.status(500).send(err);
+            }
+            staff = deleteSaltAndHash(staff);
+            return res.status(200).send(staff);
+        })
+    })
+router.route('/:staffID')
+    // non detailed get of specific user
+    .get(function(req, res) {
+        UserDB.findById(req.params.staffID, function(err, staff) {
+            if (err) {
+                return res.status(500).send(err);
+            }
+            staff = deleteSaltAndHash(staff);
             return res.status(200).send(staff);
         })
     })
     .put(function(req, res) {
-        StaffDB.findByIdAndUpdate(req.params.staffID, req.body, function(err, staff) {
+        UserDB.findByIdAndUpdate(req.params.staffID, req.body, function(err, staff) {
             if (err) {
                 return res.status(500).send(err);
             }
+            staff = deleteSaltAndHash(staff);
             return res.status(200).send(staff);
         })
     })
     .delete(function(req, res) {
-        StaffDB.findByIdAndDelete(req.params.staffID, function(err, staff) {
+        UserDB.findByIdAndDelete(req.params.staffID, function(err, staff) {
             if (err) {
                 return res.status(500).send('There was a problem deleting the resident,' + req.params.staffID + '.');
             }
+            staff = deleteSaltAndHash(staff);
             return res.status(200).send('Staff: '+ req.params.staffID + ' was deleted.');
         })
     })
@@ -93,18 +130,27 @@ router.post('/signup', function(req, res) {
             })
         }
 
-        StaffDB.create({
+        UserDB.create({
             username: newUser.username,
-            salt: newUser.salt,
-            saltedHash: newUser.saltedHash,
-            firstName: req.body.firstName,
-            middleName: req.body.middleName || '',
-            lastName: req.body.lastName,
+            salt: newUser.salt || '',
+            saltedHash: newUser.saltedHash || '',
+            first_name: req.body.firstName,
+            middle_name: req.body.middleName || '',
+            last_name: req.body.lastName,
+            birth_date:req.body.birth_date,
+            age:req.body.age || -1,
             gender: req.body.gender || '',
             email: req.body.email || '',
-            position: req.body.position || '',
-            affiliationID: req.body.affiliationID || [],
-            groupIDs: req.body.groupID || []
+            country:req.body.country || '',
+            // session_ids:req.body.session_ids||{},
+            // status:req.body.status || '',
+            // photo:
+            // audio:
+            group_id: req.body.groupID || [],
+            affiliation_id: req.body.affiliation_id || [],
+            user_type:"Staff",
+            subscription_status:true,
+            // linked_accounts:[]
         },
         function (err, staff) {
             if (err) {
@@ -117,7 +163,7 @@ router.post('/signup', function(req, res) {
                         return res.status(500).send('Cannot add staffID: ' + staff._id + ' to group: ' + group.groupName);
                     }
                 });
-                StaffDB.findOneAndUpdate({_id: staff._id}, { $push: {groupIDs: req.body.groupID[i]}}, function(err, staffUpdate) {
+                UserDB.findOneAndUpdate({_id: staff._id}, { $push: {groupIDs: req.body.groupID[i]}}, function(err, staffUpdate) {
                     if (err) {
                         console.log(err);
                         return res.status(500).send('Cannot add groupID to staffID: ' + staff._id);
@@ -128,18 +174,27 @@ router.post('/signup', function(req, res) {
             return res.status(200).send(staff);
         });
     } else {
-        StaffDB.create({
+        UserDB.create({
             username: newUser.username,
-            salt: newUser.salt,
-            saltedHash: newUser.saltedHash,
-            firstName: req.body.firstName,
-            middleName: req.body.middleName || '',
-            lastName: req.body.lastName,
+            salt: newUser.salt || '',
+            saltedHash: newUser.saltedHash || '',
+            first_name: req.body.firstName,
+            middle_name: req.body.middleName || '',
+            last_name: req.body.lastName,
+            birth_date:req.body.birth_date,
+            age:req.body.age || -1,
             gender: req.body.gender || '',
             email: req.body.email || '',
-            position: req.body.position || '',
-            affiliationID: req.body.affiliationID || [],
-            groupIDs: req.body.groupID || []
+            country:req.body.country || '',
+            // session_ids:req.body.session_ids||{},
+            // status:req.body.status || '',
+            // photo:
+            // audio:
+            group_id: req.body.groupID || [],
+            affiliation_id: req.body.affiliation_id || [],
+            user_type:"Staff",
+            subscription_status:true,
+            // linked_accounts:[]
         },
         function (err, staff) {
             if (err) {
