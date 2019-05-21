@@ -29,13 +29,6 @@ db.once('open', function() {
     console.log('Connect to DB successfully');
 });
 
-// mongoose.connect("mongodb+srv://Ryan:leagueoflol@cluster0-augsu.mongodb.net/test?retryWrites=true").then(()=>{
-//     console.log("connected to database");
-//     })
-//     .catch((e)=>{
-//         console.log(e,'connection failed');
-//     });
-
 // Creat the server
 var app = express();
 var router = express.Router();
