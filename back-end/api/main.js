@@ -1,10 +1,11 @@
 var express = require('express');
 var crypto = require('crypto');
+const jwt = require("jsonwebtoken");
 
 var router = express.Router();
 
 // Connect to Database
-var StaffDB = require('../models/staff');
+var UserDB = require('../models/user');
 
 // Authentication
 var checkPassword = function(username, password){
@@ -23,7 +24,7 @@ router.post('/login', function(req, res) {
     }
 
     // Encrypt password before query database
-    StaffDB.findOne({username: req.body.username}, function(err, user) {
+    UserDB.findOne({username: req.body.username}, function(err, user) {
         if (err) {
             return res.status(500).send(err);
         } else if (user === null) {
@@ -33,8 +34,19 @@ router.post('/login', function(req, res) {
                 return res.status(401).send('Password is incorrect.');
             } else {
                 // Setup cookie and session for this user
-                res.cookie("username", user.username);
-                res.cookie("userID", user._id);
+                const token = jwt.sign(
+                    { email: user.email, userId: user._id,user_type:user.user_type },
+                    "secret_this_should_be_longer",
+                    { expiresIn: "1h" }
+                  );
+                  
+                  res.status(200).json({
+                    token: token,
+                    expiresIn: 3600,
+                    userId: user._id
+                  });
+                // res.cookie("username", user.username);
+                // res.cookie("userID", user._id);
                 
                 return res.status(200).send(user);
             }
