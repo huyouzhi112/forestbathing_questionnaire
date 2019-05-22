@@ -62,10 +62,10 @@ var userSchema = new mongoose.Schema({
   status: String,
   photo: String,
   audio: String,
-  group_id: {
+  group_id: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Group'
-    },
+    }],
   affiliation_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Affiliation'

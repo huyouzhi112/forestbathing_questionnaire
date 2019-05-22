@@ -7,6 +7,9 @@ var groupSchema = new mongoose.Schema({
         required: true,
         unique: true
     },
+    description:{
+        type:String
+    },
     user_ids: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User'
