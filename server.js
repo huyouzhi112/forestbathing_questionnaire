@@ -4,7 +4,8 @@ var logger = require('morgan');
 var session = require('cookie-session');
 var mongoose = require('mongoose');
 var cors = require('cors');
-
+// const https = require('https');
+// const fs = require('fs');
 // Declare api variables
 var users = require('./back-end/api/users');
 // var sessions = require('./back-end/api/sessions');
