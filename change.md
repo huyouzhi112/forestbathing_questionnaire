@@ -7,3 +7,22 @@ may want to make status, photo audio array
 
 
 create token and store in cookie, send back as httponly 
+
+create groups for family/physician/regular user    
+
+
+...
+csrf: WHEN SOMEONE USES YOUR COOKIE THAT IS SENT AUTOMATICALLY BY BROWSER TO DO STUFF
+csrf prevention: don't use cookies, or if do use cookies need to add form token
+XSS: when someone does intercetioins to requests and takes cookies/authentication method:
+xxs prevention: encode url parameters, html parameters, css parameters, make cookies http only and adding ssl, secure
+
+
+
+
+if use jwt, xss prevented by having forms have user input escaped, ie using a good framework
+csrf is prevented by just having local storage because not stored as a cookie that is sent automatically
+
+
+if use cookies, xss prevented by sending with http only, and adding ssl , secure
+csrf is prevented by using samesite, and adding form token in cookie header and body, unique for each  request

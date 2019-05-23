@@ -1,0 +1,136 @@
+var express = require('express');
+var router = express.Router();
+
+var crypto = require('crypto');
+
+// Connect to database
+var SystemDB = require('../models/user_models.js/system')
+// var GroupDB = require('../models/group');
+// var AffiliationDB = require('../models/affiliation');
+// var cogCenDB = require('../models/cognitivecentivizer');
+// var expCenDB = require('../models/experientialcentivizer');
+// var pedExDB = require('../models/pedalexerciser');
+// var perTVDB = require('../models/personaltv');
+// var travelVDODB = require('../models/travelvideo');
+
+// Delete salt and saltedHash after finish signing up
+function deleteSaltAndHash(user){
+    user.salt='';
+    user.saltedHash='';
+    return user;
+}
+
+// Encrypt a new user's password
+function encryptUserPassword(username, password) {
+    user = {};
+    if (password) {
+        var salt = crypto.randomBytes(16).toString('base64');
+        var hash = crypto.createHmac('sha512', salt);
+        hash.update(password);
+        user.salt = salt;
+        user.saltedHash = hash.digest('base64');
+    } else {
+        user.salt = null;
+        user.saltedHash = null;
+    }
+    user.username = username;
+
+    return user;
+};
+
+// Routing
+// non detailed get of all user
+
+
+router.delete('/:systemID',function(req, res) {
+    if(req.userData.user_type==='System'){
+        SystemDB.findByIdAndDelete(req.params.systemID, function(err, user) {
+            if (err) {
+                return res.status(500).send('There was a problem deleting the resident,' + req.params.systemID + '.');
+            }
+            return res.status(200).send('System: '+ req.params.systemID + ' was deleted.');
+        })
+    }else{
+        return res.status(401).send('Unauthorized');
+    }
+
+    })
+
+router.post('/signup',function(req,res){
+    if(req.body.superPass!=='KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532'){
+        return res.status(401).send('Unauthorized');
+    }
+    newUser = encryptUserPassword(req.body.username, req.body.password);
+    SystemDB.create({
+        username:req.body.username,
+        salt:newUser.salt,
+        saltedHash:newUser.saltedHash
+    }).then((err,system)=>{
+        if(err){
+            console.log(err);
+            return res.status(500).send('Error creating new system');
+        }
+        console.log(system);
+        system = deleteSaltAndHash(system);
+        return res.status(200).send(system);
+    })
+})
+
+
+
+// Authentication
+var checkPassword = function(username, password){
+    var hash = crypto.createHmac('sha512', username.salt);
+    hash.update(password);
+    var value = hash.digest('base64');
+    return (username.saltedHash === value);
+};
+
+// Routing
+router.post('/login', function(req, res) {
+    // Check request body
+    console.log(req.body);
+    if (!req.body.username || !req.body.password) {
+        return res.status(400).send('Bad Request');
+    }
+
+    // Encrypt password before query database
+    SystemDB.find(function(err, user){
+        // There should only be one system
+        if (err || user.length>1) {
+            return res.status(500).send(err);
+        } else if (user === null) {
+            return res.status(404).send(req.body.username + ' is not found.');
+        } else {
+            if (!checkPassword(user, req.body.password)) {
+                return res.status(401).send('Password is incorrect.');
+            } else {
+                // Setup cookie and session for this user
+                const token = jwt.sign(
+                    { email: user.username, userId: user._id,user_type:SystemDB.modelName},
+                    "secret_this_should_be_longer",
+                    { expiresIn: "1h" }
+                  );
+                  
+                  res.status(200).json({
+                    token: token,
+                    expiresIn: 3600,
+                    userId: user._id
+                  });
+                // res.cookie("username", user.username);
+                // res.cookie("userID", user._id);
+                
+                return res.status(200).send(user);
+            }
+        }
+    })
+})
+
+router.post('/logout', function(req, res) {
+    // Check session
+    // if (res.cookie.username !==)
+    // if (req.sessio)
+    // Delete session
+    return res.status(200).send('Success');
+})
+module.exports = router;

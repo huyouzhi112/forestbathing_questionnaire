@@ -32,7 +32,6 @@ var adminSchema = new mongoose.Schema({
   },
   birth_date: {
     type: String,
-    required: true
   },
   age: Number,
   gender: String,
@@ -43,10 +42,6 @@ var adminSchema = new mongoose.Schema({
   country: String,
   // status {String}  linked to user type described role of this user
   photo: [String],
-  group_id: [{
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Group'
-    }],
   affiliation_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Affiliation'

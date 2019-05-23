@@ -9,10 +9,18 @@ var affiliationSchema = new mongoose.Schema({
     address: String,
     num_of_units: Number,
     num_of_ppl_dementia: Number,
-    // users who belong to this affiliation
-    user_ids: [{
+    admin_id:{
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
+        ref: 'Admin'
+    },
+    // users who belong to this affiliation
+    staff_ids: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Staff'
+    }],
+    resident_ids: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Resident'
     }]
 })
 

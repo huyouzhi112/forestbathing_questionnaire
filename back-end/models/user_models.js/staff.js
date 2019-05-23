@@ -30,17 +30,19 @@ var staffSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  // Optional
   birth_date: {
     type: String,
-    required: true
+    // required: true
   },
+  // Optional
   age: Number,
   gender: String,
   email: {
     type: String,
     unique: true
   },
-  photo_id:String,
+  photo_id: String,
   country: String,
   // status {String}  linked to user type described role of this user
   group_id: [{
