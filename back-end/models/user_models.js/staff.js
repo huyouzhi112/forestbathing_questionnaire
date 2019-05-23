@@ -1,0 +1,60 @@
+var mongoose = require('mongoose')
+var validator = require('validator')
+var express = require('express');
+var fs = require('fs');
+// var multer = require('multer');
+
+var staffSchema = new mongoose.Schema({
+  // username {String}  userID from Facebook and Gmail (?)
+  username: {
+    type: String,
+    required: true,
+    unique: true
+  },
+  // If they sign up with Facebook or Gmail
+  // salt and saltedHash should not be required
+  salt: {
+      type:String,
+      required:true,
+    },
+  saltedHash: {
+    type:String,
+    required:true,
+  },
+  first_name: {
+    type: String,
+    required: true
+  },
+  middle_name: String,
+  last_name: {
+    type: String,
+    required: true
+  },
+  birth_date: {
+    type: String,
+    required: true
+  },
+  age: Number,
+  gender: String,
+  email: {
+    type: String,
+    unique: true
+  },
+  photo_id:String,
+  country: String,
+  // status {String}  linked to user type described role of this user
+  group_id: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Group'
+    }],
+  affiliation_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Affiliation'
+  }
+  // user_type {String} Used for setting up permission
+  // Need to think about it further!
+  // linked_accounts {Array} The caregivers includes staff(s) and family member(s)
+
+})
+
+module.exports = mongoose.model('Staff', staffSchema)
