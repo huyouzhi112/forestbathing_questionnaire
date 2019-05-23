@@ -7,6 +7,9 @@ var ResidentDB = require('../models/resident');
 var AffiliationDB = require('../models/affiliation');
 var GroupDB = require('../models/group');
 var ScoresDB = require('../models/score');
+var expDB = require('../models/experientialcentivizer');
+var pedDB = require('../models/pedalexerciser');
+var travDB = require('../models/travelvideo');
 
 async function getGroupID(groupName) {
     console.log(groupName);
@@ -90,7 +93,80 @@ router.route('/:residentID')
         });
     })
 
+router.route('/:residentID/sessions/experiential-centivizer')
+    .get(function(req, res) {
+        expDB.find({user_id: req.params.residentID}, function(err, expSession) {
+            if (err) {
+                return res.status(500).send('There was a problem retrieving the sessions of experiential centivizer.');
+            }
+            return res.status(200).send(expSession);
+        })
+    })
+    .post(function(req, res) {
+        expDB.create({
+            user_id: req.params.residentID,
+            activities: req.body.activity,
+            datetime: req.body.datetime,
+            data: req.body.data
+        }, function(err, session) {
+            if (err) {
+                console.log(err);
+                return res.status(500).send('There was a problem adding a new session.');
+            }
+            return res.status(200).send('Success');
+        })
+    })
 
+router.route('/:residentID/sessions/pedal-exercise')
+    .get(function(req, res) {
+        pedDB.find({user_id: req.params.residentID}, function(err, pedSession) {
+            if (err) {
+                return res.status(500).send('There was a problem retrieving the sessions of experiential centivizer.');
+            }
+            return res.status(200).send(pedSession);
+        })
+    })
+    .post(function(req, res) {
+        pedDB.create({
+            user_id: req.params.residentID,
+            activities: req.body.activity,
+            datetime: req.body.datetime,
+            data: req.body.data
+        }, function(err, session) {
+            if (err) {
+                console.log(err);
+                return res.status(500).send('There was a problem adding a new session.');
+            }
+            return res.status(200).send('Success');
+        })
+    })    
+
+router.route('/:residentID/sessions/travel-video')
+    .get(function(req, res) {
+        travDB.find({user_id: req.params.residentID}, function(err, travSession) {
+            if (err) {
+                return res.status(500).send('There was a problem retrieving the sessions of experiential centivizer.');
+            }
+            return res.status(200).send(travSession);
+        })
+    })
+    .post(function(req, res) {
+        travDB.create({
+            user_id: req.params.residentID,
+            activities: req.body.activity,
+            datetime: req.body.datetime,
+            data: req.body.data
+        }, function(err, session) {
+            if (err) {
+                console.log(err);
+                return res.status(500).send('There was a problem adding a new session.');
+            }
+            return res.status(200).send('Success');
+        })
+    })
+
+
+    // For getting scores of each residents
 router.route('/:residentID/scores')
     .get(function(req, res) {
         // Find the scores of specific userID

@@ -6,7 +6,7 @@ var pedalExerciserSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
   },
-  activities: String,
+  activity: String,
   datetime: Date,
   data: {}
 })
