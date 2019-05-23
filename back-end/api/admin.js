@@ -5,13 +5,7 @@ var crypto = require('crypto');
 
 // Connect to database
 var AdminDB = require('../models/user_models.js/admin')
-var GroupDB = require('../models/group');
 var AffiliationDB = require('../models/affiliation');
-var cogCenDB = require('../models/cognitivecentivizer');
-var expCenDB = require('../models/experientialcentivizer');
-var pedExDB = require('../models/pedalexerciser');
-var perTVDB = require('../models/personaltv');
-var travelVDODB = require('../models/travelvideo');
 
 // Delete salt and saltedHash after finish signing up
 function deleteSaltAndHash(user){
@@ -98,7 +92,7 @@ router.get('/', function(req, res) {
 })
 router.route('/:adminID')
     .get(function(req, res) {
-    // If system send back
+    // If system send back everything
     if(req.userData.user_type==='System'){
         AdminDB.findById(req.params.adminID, function(err, user) {
             if (err) {
@@ -109,61 +103,81 @@ router.route('/:adminID')
         })
         
     }else if(req.userData.user_type==='Admin'){
-        //Otherwise check authorization for admin
+        //Otherwise check authorization for admin, token admin must be same as parameter admin
         AdminDB.findById(req.params.adminID, function(err, user) {
             if (err) {
                 return res.status(500).send(err);
             }
-            AffiliationDB.findById(user.affiliation_id,function(err,affiliation){
-                if(err){
-                    return res.status(500).send(err);
-                }
-                // Checking authorization, if this is the same admin
-                if(affiliation.admin_id===req.userData.userID){
-                    user = deleteSaltAndHash(user);
-                    return res.status(200).send(user);
-                }else{
-                    return res.status(401).send("Unauthorized");
-                }
-
-            })
+            if(req.userData.userID===req.params.adminID){
+                user = deleteSaltAndHash(user);
+                return res.status(200).send(user);
+            }else{
+                return res.status(401).send("Unauthorized");
+            }
         })
     }else{
         return res.status(401).send("Unauthorized");
     }
     })
-router.route('/:userID')
-    // non detailed get of specific user
-    .get(function(req, res) {
-        UserDB.findById(req.params.userID, function(err, user) {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            user = deleteSaltAndHash(user);
-            user = deleteSensitiveInformation(user);
-            return res.status(200).send(user);
-        })
-    })
     .put(function(req, res) {
-        UserDB.findByIdAndUpdate(req.params.userID, req.body, function(err, user) {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            user = deleteSaltAndHash(user);
-            return res.status(200).send(user);
-        })
+        if(req.userData.user_type==='System'){
+            AdminDB.findByIdAndUpdate(req.params.adminID, req.body, function(err, user) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                user = deleteSaltAndHash(user);
+                return res.status(200).send(user);
+            })
+        }else if(req.userData.user_type==='Admin'){
+            //If token is an admin type, user must be admin in the request params and admin of the affiliation
+            // could replace by just if(req.userData.userID===req.params.adminID){update}
+            AdminDB.findById(req.params.adminID, function(err, user) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                AffiliationDB.findById(user.affiliation_id,function(err,affiliation){
+                    if(err){
+                        return res.status(500).send(err);
+                    }
+                    // Checking authorization token user must be affiliation's admin and request params admin
+                    if(affiliation.admin_id===req.userData.userID){
+                        //update user 
+                        user.update(req.body, function(err, _user) {
+                            if (err) {
+                                return res.status(500).send(err);
+                            }
+                            _user = deleteSaltAndHash(_user);
+                            return res.status(200).send(_user);
+
+                        })
+                    }else{
+                        return res.status(401).send("Unauthorized");
+                    }
+    
+                })
+            })
+
+        }else{
+            return res.status(401).send("Unauthorized");
+        }
+
     })
     .delete(function(req, res) {
-        UserDB.findByIdAndDelete(req.params.userID, function(err, user) {
-            if (err) {
-                return res.status(500).send('There was a problem deleting the resident,' + req.params.userID + '.');
-            }
-            user = deleteSaltAndHash(user);
-            return res.status(200).send('Staff: '+ req.params.userID + ' was deleted.');
-        })
+        if(req.userData.user_type==='System'){
+            AdminDB.findByIdAndDelete(req.params.adminID, function(err, user) {
+                if (err) {
+                    return res.status(500).send('There was a problem deleting the resident,' + req.params.adminID + '.');
+                }
+                return res.status(200).send('Staff: '+ req.params.userID + ' was deleted.');
+            })
+        }else{
+            return res.status(401).send("Unauthorized");
+        }
     })
 
-    /// need to fix req.body.affliation_name underneath
+
+
+    /// need to fix
 router.post('/signup', function(req, res) {
     console.log(req.body);
     // get from middle ware the usertype
@@ -280,5 +294,50 @@ router.post('/signup', function(req, res) {
 })
 
 
+router.post('/login', function(req, res) {
+    // Check request body
+    console.log(req.body);
+    if (!req.body.username || !req.body.password) {
+        return res.status(400).send('Bad Request');
+    }
 
+    // Encrypt password before query database
+    AdminDB.find(function(err, user){
+        // There should only be one system
+        if (err || user.length>1) {
+            return res.status(500).send(err);
+        } else if (user === null) {
+            return res.status(404).send(req.body.username + ' is not found.');
+        } else {
+            if (!checkPassword(user, req.body.password)) {
+                return res.status(401).send('Password is incorrect.');
+            } else {
+                // Setup cookie and session for this user
+                const token = jwt.sign(
+                    { email: user.username, userId: user._id,user_type:AdminDB.modelName},
+                    "secret_this_should_be_longer",
+                    { expiresIn: "1h" }
+                  );
+                  
+                  res.status(200).json({
+                    token: token,
+                    expiresIn: 3600,
+                    userId: user._id
+                  });
+                // res.cookie("username", user.username);
+                // res.cookie("userID", user._id);
+                
+                return res.status(200).send(user);
+            }
+        }
+    })
+})
+
+router.post('/logout', function(req, res) {
+    // Check session
+    // if (res.cookie.username !==)
+    // if (req.sessio)
+    // Delete session
+    return res.status(200).send('Success');
+})
 module.exports = router;
