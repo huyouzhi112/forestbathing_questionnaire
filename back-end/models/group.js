@@ -10,9 +10,13 @@ var groupSchema = new mongoose.Schema({
     description:{
         type:String
     },
-    user_ids: [{
+    staff_ids: [{
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'User'
+        ref: 'Staff'
+    }],
+    resident_ids: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Resident'
     }],
     affiliation_id: {
         type: mongoose.Schema.Types.ObjectId,

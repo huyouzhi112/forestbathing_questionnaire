@@ -21,6 +21,10 @@ var affiliationSchema = new mongoose.Schema({
     resident_ids: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Resident'
+    }],
+    group_ids:[{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Group'
     }]
 })
 
