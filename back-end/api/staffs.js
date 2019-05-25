@@ -16,8 +16,19 @@ function findObjectByKey(array, key, value) {
     return null;
 }
 function deleteSaltAndHash(user){
-    delete user.salt;
-    delete user.saltedHash;
+    user.salt = '';
+    user.saltedHash = '';
+    return user;
+}
+
+function deleteSensitiveInformation(user){
+    user.age = '';
+    user.username = '';
+    user.birth_date= '';
+    user.gender='';
+    user.email='';
+    user.country='';
+    user.photo='';
     return user;
 }
 // Encrypt a new user's password
@@ -42,6 +53,10 @@ function encryptUserPassword(username, password) {
 router
     // non detailed get of all user
     .get('/', function(req, res) {
+      if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin' ||
+    req.userData.user_type!=='staff'){
+          return res.status(401).send("Unauthorized");
+      }
         UserDB.find({}, function(err, staffs) {
             if (err) {
                 return res.status(500).send(err);
@@ -49,14 +64,16 @@ router
             // remove sensitive information
             staffs.forEach((staff)=>{
                 staff = deleteSaltAndHash(staff);
-                delete staff.age;
-                delete staff.username;
-                delete staff.birth_date;
+                staff = deleteSensitiveInformation(staff);
             })
             return res.status(200).send(staffs);
         })
     })
+
     .get('/detailed', function(req, res) {
+      if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin'){
+          return res.status(401).send("Unauthorized");
+      }
         UserDB.find({}, function(err, staffs) {
             if (err) {
                 return res.status(500).send(err);
@@ -68,6 +85,9 @@ router
         })
     })
 router.route('/:staffID/detailed')
+if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin' || req.userData.user_id===res.userData.user_id){
+    return res.status(401).send("Unauthorized");
+}
     .get(function(req, res) {
         UserDB.findById(req.params.staffID, function(err, staff) {
             if (err) {
@@ -85,10 +105,14 @@ router.route('/:staffID')
                 return res.status(500).send(err);
             }
             staff = deleteSaltAndHash(staff);
+            staff = deleteSensitiveInformation(staff);
             return res.status(200).send(staff);
         })
     })
     .put(function(req, res) {
+      if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin'){
+          return res.status(401).send("Unauthorized");
+      }
         UserDB.findByIdAndUpdate(req.params.staffID, req.body, function(err, staff) {
             if (err) {
                 return res.status(500).send(err);
@@ -98,9 +122,12 @@ router.route('/:staffID')
         })
     })
     .delete(function(req, res) {
+      if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin'){
+          return res.status(401).send("Unauthorized");
+      }
         UserDB.findByIdAndDelete(req.params.staffID, function(err, staff) {
             if (err) {
-                return res.status(500).send('There was a problem deleting the resident,' + req.params.staffID + '.');
+                return res.status(500).send('There was a problem deleting the staff,' + req.params.staffID + '.');
             }
             staff = deleteSaltAndHash(staff);
             return res.status(200).send('Staff: '+ req.params.staffID + ' was deleted.');
@@ -144,7 +171,7 @@ router.post('/signup', function(req, res) {
             country:req.body.country || '',
             // session_ids:req.body.session_ids||{},
             // status:req.body.status || '',
-            // photo:
+            photo:req.body.photo || '',
             // audio:
             group_id: req.body.groupID || [],
             affiliation_id: req.body.affiliation_id || [],
@@ -188,7 +215,7 @@ router.post('/signup', function(req, res) {
             country:req.body.country || '',
             // session_ids:req.body.session_ids||{},
             // status:req.body.status || '',
-            // photo:
+            photo: req.body.photo || '',
             // audio:
             group_id: req.body.groupID || [],
             affiliation_id: req.body.affiliation_id || [],
