@@ -45,7 +45,7 @@ var staffSchema = new mongoose.Schema({
   photo_id: String,
   country: String,
   // status {String}  linked to user type described role of this user
-  group_id: [{
+  group_ids: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Group'
     }],

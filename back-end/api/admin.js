@@ -13,16 +13,7 @@ function deleteSaltAndHash(user){
     user.saltedHash='';
     return user;
 }
-function deleteSensitiveInformation(user){
-    user.age = '';
-    user.username = '';
-    user.birth_date= '';
-    user.gender='';
-    user.email='';
-    user.country='';
-    user.photo='';
-    return user;
-}
+
 // Encrypt a new user's password
 function encryptUserPassword(username, password) {
     user = {};
@@ -164,11 +155,17 @@ router.route('/:adminID')
     })
     .delete(function(req, res) {
         if(req.userData.user_type==='System'){
-            AdminDB.findByIdAndDelete(req.params.adminID, function(err, user) {
+            AdminDB.findByIdAndDelete(req.params.adminID, function(err, admin) {
                 if (err) {
                     return res.status(500).send('There was a problem deleting the resident,' + req.params.adminID + '.');
                 }
-                return res.status(200).send('Staff: '+ req.params.userID + ' was deleted.');
+                return res.status(200).send('Staff: '+ req.params.adminID + ' was deleted.');
+            })
+            AffiliationDB.findOneAndUpdate({admin_id:req.params.adminID},{admin_id:''},function(err,affiliation){
+                if(err){
+                    return res.status(500).send('There was a problem updating admin of affiliationID: ' + affiliation._id);
+                }
+                return res.status(200).send('Updated sucessfully affiliationID' + affiliation._id);
             })
         }else{
             return res.status(401).send("Unauthorized");

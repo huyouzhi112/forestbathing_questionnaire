@@ -1,119 +1,286 @@
 var express = require('express');
 var router = express.Router();
 
-var UserDB = require('../models/user');
 var GroupDB = require('../models/group')
-// var StaffDB = require('../models/staff');
-// var ResidentDB = require('../models/resident');
-
+var StaffDB = require('../models/user_models.js/staff');
+var ResidentDB = require('../models/user_models.js/resident');
+var AffiliationDB = require('../models/affiliation')
 // Connect to database
-
-// Mock data
-var groups = {
-    groups: [
-        {
-            _id: '1',
-            Name: 'Sunrise',
-            StaffIDs: ['1', '2'],
-            ResidentIDs: ['1']
-        },
-        {
-            _id: '2',
-            Name: 'Sunset',
-            StaffIDs: ['2', '3'],
-            ResidentIDs: ['2', '3']
-        }
-    ]
-}
 
 // Routing
 // PATH /api/groups
 router.route('/')
+    // Get all groups
     .get(function(req, res) {
-        GroupDB.find({}, function(err, groups) {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            return res.status(200).send(groups);
-        })
+        if(req.userData.user_type==='System'){
+            GroupDB.find({}, function(err, groups) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(groups);
+            })
+        }
     })
+    // Create a group in an affiliation
     .post(function(req, res) {
+        
         if (!req.body.groupName) {
             return res.status(400).send('Missing groupName');
         }
-        
-        GroupDB.create({
-            group_name: req.body.groupName,
-            description: req.body.description || '',
-            user_ids: req.body.user_ids || [],
-            //residentIDs: req.body.residentIDs || [],
-            affiliation_id: req.body.affiliation_id || []
-        },
-        function (err, group) {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            if (req.body.user_ids) {
-                for (var i = 0; i < req.body.user_ids.length; i++) {
-                    UserDB.findOneAndUpdate({_id: req.body.user_ids[i]}, { $push: {groupIDs: group._id}}, function (err, user) {
+
+        if(req.userData.user_type==='System'){
+            //Create Group
+            GroupDB.create({
+                group_name: req.body.group_name,
+                description: req.body.description || '',
+                staff_ids:req.body.staff_ids,
+                resident_ids:req.body.resident_ids,
+                affiliation_id: req.body.affiliation_id || []
+            },
+            function (err, group) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                //Update staff's groups array
+                if (req.body.staff_ids) {
+                    for (var i = 0; i < req.body.staff_ids.length; i++) {
+                        StaffDB.findOneAndUpdate({_id: req.body.staff_ids[i]}, { $push: {group_ids: group._id}}, function (err, user) {
+                            if (err) {
+                                return res.status(500).send('Cannot assign groupID: ' + group._id + ' to userID: ' + req.body.user_ids[i]);
+                            }
+                        })
+                    }
+                }
+                //Update resident's groups array
+                if (req.body.resident_ids) {
+                    for (var i = 0; i < req.body.resident_ids.length; i++) {
+                        StaffDB.findOneAndUpdate({_id: req.body.resident_ids[i]}, { $push: {group_ids: group._id}}, function (err, staff) {
+                            if (err) {
+                                return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.resident_ids[i]);
+                            }
+                        })
+                    }
+                }
+                //Update affliation
+                AffiliationDB.findByIdAndUpdate(req.body.affiliation_id,{$push:{group_ids:group._id}},function(err,affiliation){
+                    if (err) {
+                        return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.resident_ids[i]);
+                    }
+                })
+                return res.status(200).send(group);
+            })
+        }else if(req.userData.user_type==='Admin'){
+            AffiliationDB.find({admin_id:req.userData.userID},function(err,affiliation){
+                if(err){
+                    return res.status(500).send(err);
+                }
+                // Verify if Admin is admin of affiliation to post group in 
+                if(affiliation._id===req.body.affiliation_id){
+                    GroupDB.create({
+                        group_name: req.body.group_name,
+                        description: req.body.description || '',
+                        staff_ids:req.body.staff_ids,
+                        resident_ids:req.body.resident_ids,
+                        affiliation_id: req.body.affiliation_id || []
+                    },
+                    function (err, group) {
                         if (err) {
-                            return res.status(500).send('Cannot assign groupID: ' + group._id + ' to userID: ' + req.body.user_ids[i]);
+                            return res.status(500).send(err);
                         }
+                        //Update Staff group array
+                            if (req.body.staff_ids) {
+                                for (var i = 0; i < req.body.staff_ids.length; i++) {
+                                    StaffDB.findOneAndUpdate({_id: req.body.staff_ids[i]}, { $push: {group_ids: group._id}}, function (err, staff) {
+                                        if (err) {
+                                            return res.status(500).send('Cannot assign groupID: ' + group._id + ' to userID: ' + req.body.user_ids[i]);
+                                        }
+                                    })
+                                }
+                            }
+                        // Update Resident group array
+                            if (req.body.resident_ids) {
+                                for (var i = 0; i < req.body.resident_ids.length; i++) {
+                                    ResidentDB.findOneAndUpdate({_id: req.body.resident_ids[i]}, { $push: {group_ids: group._id}}, function (err, resident) {
+                                        if (err) {
+                                            return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.resident_ids[i]);
+                                        }
+                                    })
+                                }
+                            }
+                        //Update affliation
+                        AffiliationDB.findByIdAndUpdate(req.body.affiliation_id,{$push:{group_ids:group._id}},function(err,affiliation){
+                            if (err) {
+                                return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.resident_ids[i]);
+                            }
+                        })
+                        return res.status(200).send(group);
                     })
                 }
-            }
-            // if (req.body.residentIDs) {
-            //     for (var i = 0; i < req.body.residentIDs.length; i++) {
-            //         StaffDB.findOneAndUpdate({_id: req.body.residentIDs[i]}, { $push: {groupIDs: group._id}}, function (err, staff) {
-            //             if (err) {
-            //                 return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.residentIDs[i]);
-            //             }
-            //         })
-            //     }
-            // }
-            return res.status(200).send(group);
-        })
+            })
+        }else{
+            return res.status(401).send('Unauthorized');
+        }
+
     })
 
 router.route('/:groupID')
+    //Get group
     .get(function(req, res) {
-        GroupDB.findOne({_id: req.params.groupID}, function(err, group) {
-            if (err) {
-                console.log(err);
-                return res.status(404).send('GroupID, ' + req.params.groupID + ' is not found.');
-            }
-            return res.status(200).send(group);
-        })
+        if(req.userData.user_type==='System'){
+            GroupDB.findOne({_id: req.params.groupID}, function(err, group) {
+                if (err) {
+                    console.log(err);
+                    return res.status(404).send('GroupID, ' + req.params.groupID + ' is not found.');
+                }
+                return res.status(200).send(group);
+            })
+        }else if(req.userData.user_type==='Admin'){
+            AffiliationDB.find({admin_id:req.userData.userID},function(err,affiliation){
+                if(err){
+                    return res.status(500).send(err);
+                }
+                //Verify if the Admin's affiliation is same as requested affiliation
+                if(affiliation.group_ids.includes(req.params.groupID)){
+                    GroupDB.findById(req.params.groupID,
+                    function (err, group) {
+                        if (err) {
+                            return res.status(500).send(err);
+                        }
+                        return res.status(200).send(group);
+                    })
+                }else{
+                    return res.status(404).send('Unable to find matching group');
+                }
+            })
+        }else if(req.userData.user_type==='Staff'){
+            GroupDB.findById(req.params.groupID,
+                function (err, group) {
+                    if (err) {
+                        return res.status(500).send(err);
+                    }
+                    //Verify if the group's staff includes the Staff
+                    if(group.staff_ids.includes(req.userData.userID)){
+                        return res.status(200).send(group);
+                    }else{
+                        return res.status(401).send('Unauthorized');
+                    }
+            })
+        }else{
+            return res.status(401).send('Unauthorized');
+        }
+
     })
     .put(function(req, res) {
-        console.log(req.body);
-        GroupDB.findOneAndUpdate({_id: req.params.groupID}, req.body, function (err, group) {
-            if (err) {
-                return res.status(500).send('There was a problem updating the group,' + req.params.groupID + '.');
-            }
-            return res.status(200).send(group);
-        });
+        if(res.userData.user_type==='System'){
+            GroupDB.findOneAndUpdate({_id: req.params.groupID}, req.body, function (err, group) {
+                if (err) {
+                    return res.status(500).send('There was a problem updating the group,' + req.params.groupID + '.');
+                }
+                return res.status(200).send(group);
+            });
+        }else if(res.userData.user_type==='Admin'){
+            AffiliationDB.find({admin_id:res.userData.userID},function(err,affiliation){
+                if(err){
+                    return res.status(500).send(err);
+                }
+                //Verify if Admin's affiliation includes the Group that is requested for
+                if(affiliation.group_ids.includes(req.params.groupID)){
+                    GroupDB.findOneAndUpdate({_id: req.params.groupID}, req.body, function (err, group) {
+                        if (err) {
+                            return res.status(500).send('There was a problem updating the group,' + req.params.groupID + '.');
+                        }
+                        return res.status(200).send(group);
+                    });
+                }else{
+                    return res.status(401).send('Unauthorized');
+                }
+            })
+        }else{
+            return res.status(401).send('Unauthorized');
+        }
+
     })
     .delete(function(req, res) {
-        GroupDB.findByIdAndRemove(req.params.groupID, function (err, group) {
-            if (err) {
-                return res.status(500).send('There was a problem deleting the group,' + req.params.groupID + '.');
-            }
-            return res.status(200).send('Group: '+ req.params.groupID + ' was deleted.');
-        });
+        if(req.userData.user_type==='System'){
+            // Delete Group
+            GroupDB.findByIdAndRemove(req.params.groupID, function (err, group) {
+                if (err) {
+                    return res.status(500).send('There was a problem deleting the group,' + req.params.groupID + '.');
+                }
+                // Update staff's group array
+                if (group.staff_ids) {
+                    for (var i = 0; i < group.staff_ids.length; i++) {
+                        StaffDB.findOneAndUpdate({_id: group.staff_ids[i]}, { $pull: {group_ids: group._id}}, function (err, staff) {
+                            if (err) {
+                                return res.status(500).send('Cannot delete groupID: ' + group._id + ' from staffID: ' + staff._id);
+                            }
+                        })
+                    }
+                }
+                // Update resident's group array
+                if (group.resident_ids) {
+                    for (var i = 0; i < group.resident_ids.length; i++) {
+                        ResidentDB.findOneAndUpdate({_id: group.resident_ids[i]}, { $pull: {group_ids: group._id}}, function (err, resident) {
+                            if (err) {
+                                return res.status(500).send('Cannot delete groupID: ' + group._id + ' from  residentID: ' + resident._id);
+                            }
+                        })
+                    }
+                }
+                //Update affliation
+                AffiliationDB.findByIdAndUpdate(req.body.affiliation_id,{$pull:{group_ids:group._id}},function(err,affiliation){
+                    if (err) {
+                        return res.status(500).send('Cannot delete groupID: ' + group._id + ' to affiliationID: ' +affiliation._id);
+                    }
+                })
+                return res.status(200).send('Group: '+ req.params.groupID + ' was deleted.');
+            });
+        }else if(req.userData.user_type==='Admin'){
+            AffiliationDB.find({admin_id:req.userData.userID},function(err,affiliation){
+                if(err){
+                    return res.status(500).send(err);
+                }
+                // Verify if the Admin's affiliation contains the group
+                if(affiliation.group_ids.includes(req.params.groupID)){
+                    // Delete Group
+                    GroupDB.findByIdAndRemove(req.params.groupID, function (err, group) {
+                        if (err) {
+                            return res.status(500).send('There was a problem deleting the group,' + req.params.groupID + '.');
+                        }
+                        // Update staff's group array
+                        if (group.staff_ids) {
+                            for (var i = 0; i < group.staff_ids.length; i++) {
+                                StaffDB.findOneAndUpdate({_id: group.staff_ids[i]}, { $pull: {group_ids: group._id}}, function (err, staff) {
+                                    if (err) {
+                                        return res.status(500).send('Cannot delete groupID: ' + group._id + ' from staffID: ' + staff._id);
+                                    }
+                                })
+                            }
+                        }
+                        // Update resident's group array
+                        if (group.resident_ids) {
+                            for (var i = 0; i < group.resident_ids.length; i++) {
+                                ResidentDB.findOneAndUpdate({_id: group.resident_ids[i]}, { $pull: {group_ids: group._id}}, function (err, resident) {
+                                    if (err) {
+                                        return res.status(500).send('Cannot delete groupID: ' + group._id + ' from  residentID: ' + resident._id);
+                                    }
+                                })
+                            }
+                        }
+                        //Update affliation
+                        AffiliationDB.findByIdAndUpdate(req.body.affiliation_id,{$pull:{group_ids:group._id}},function(err,affiliation){
+                            if (err) {
+                                return res.status(500).send('Cannot delete groupID: ' + group._id + ' to affiliationID: ' +affiliation._id);
+                            }
+                        })
+                        return res.status(200).send('Group: '+ req.params.groupID + ' was deleted.');
+                    });
+                }
+            })
+        }else{
+            return res.status(401).send('Unauthorized');
+        }
+
     })
 
-
-// What should be in detailed vs non detailed?
-/*router.route('/:groupID/detailed')
-    .get(function(req, res) {
-        GroupDB.findOne({_id: req.params.groupID}, function(err, group) {
-            if (err) {
-                console.log(err);
-                return res.status(404).send('GroupID, ' + req.params.groupID + ' is not found.');
-            }
-
-            return res.status(200).send(group);
-        })
-    })*/
 module.exports = router;

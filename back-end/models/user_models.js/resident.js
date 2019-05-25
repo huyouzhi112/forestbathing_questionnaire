@@ -61,7 +61,7 @@ var residentSchema = new mongoose.Schema({
   status: String,
   photo: [String],
   audio: [String],
-  group_id: [{
+  group_ids: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Group'
     }],
