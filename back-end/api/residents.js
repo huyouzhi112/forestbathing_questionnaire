@@ -1,15 +1,17 @@
-var express = require('express');
-var router = express.Router();
+const express = require('express');
+const router = express.Router();
 
 // Connect to database
-var UserDB = require('../models/user');
-var ResidentDB = require('../models/resident');
-var AffiliationDB = require('../models/affiliation');
-var GroupDB = require('../models/group');
-var ScoresDB = require('../models/score');
-var expDB = require('../models/experientialcentivizer');
-var pedDB = require('../models/pedalexerciser');
-var travDB = require('../models/travelvideo');
+const UserDB = require('../models/user');
+const ResidentDB = require('../models/resident');
+const AffiliationDB = require('../models/affiliation');
+const GroupDB = require('../models/group');
+// const ScoresDB = require('../models/score');
+const expDB = require('../models/experientialcentivizer');
+const pedDB = require('../models/pedalexerciser');
+const travDB = require('../models/travelvideo');
+const cogDB = require('../models/cognitivecentivizer');
+const perTVDB = require('../models/personaltv');
 
 async function getGroupID(groupName) {
     console.log(groupName);
@@ -43,12 +45,17 @@ async function createResident(resident) {
 // Routing
 router.route('/') 
     .get(function(req, res) {
-        ResidentDB.find({}, function(err, residents) {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            return res.status(200).send(residents);
-        })
+        // Check authorzation
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Admin' || req.userData.user_type === 'Staff' || req.userData.user_type === 'Caregiver') {
+            ResidentDB.find({}, function(err, residents) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(residents);
+            })
+        } else {
+            return res.status(401).send('Unauthorized');
+        }
     })
     .post(function(req, res) {
         console.log(req.body);
@@ -65,126 +72,258 @@ router.route('/')
         })
     })
 
+router.get('/detailed', function(req, res) {
+    if (req.userData.user_type === 'System' || req.userData.user_type === 'Admin') {
+        ResidentDB.find({}, function(err, residents) {
+            residents.forEach(resident => {
+                resident = del
+            })
+        })
+    } else {
+        return res.status(401).send('Unauthorized');
+    }
+})
+
+// Have to check for GET method
 router.route('/:residentID')
     .get(function(req, res) {
-        ResidentDB.findOne({_id: req.params.residentID}, function(err, resident) {
-            if (err) {
-                console.log(err);
-                return res.status(404).send('ResidentID: ' + req.params.residentID + ' is not found.');
+        // Check authorization
+        if (req.userData.user_type === 'Unauthorized') {
+            return res.status(401).send('Unauthorized');
+        } else {
+            if (req.userData.user_type === 'Staff') {
+                // Check affiliation whether this staff is in the same affiliation or not
+                AffiliationDB.find({ staff_ids: req.user.})
             }
-            return res.status(200).send(resident);
-        })
+            if (req.userData.user_type === 'Caregiver') {
+                // Check affiliation whether this caregiver is linked with this resident or not
+            }
+                ResidentDB.findOne({_id: req.params.residentID}, function(err, resident) {
+                    if (err) {
+                        console.log(err);
+                        return res.status(404).send('ResidentID: ' + req.params.residentID + ' is not found.');
+                    }
+                    return res.status(200).send(resident);
+                })
+        }
     })
     .put(function(req, res) {
         console.log(req.body);
-        ResidentDB.findOneAndUpdate({_id: req.params.residentID}, req.body, function (err, resident) {
-            if (err) {
-                return res.status(500).send('There was a problem updating the resident,' + req.params.residentID + '.');
-            }
-            return res.status(200).send(resident);
-        });
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Admin' || (req.userData.user_type === 'User' && req.userData.userId == req.params.residentID)) {
+            ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, function (err, resident) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(resident._id + ' successfully updated.');
+            })
+        } else {
+            return res.status(401).send('Unauthorized');
+        }
     })
     .delete(function(req, res) {
-        ResidentDB.findOneAndRemove(req.params.residentID, function (err, resident) {
-            if (err) {
-                return res.status(500).send('There was a problem deleting the resident,' + req.params.residentID + '.');
-            }
-            return res.status(200).send('Resident: '+ req.params.residentID + ' was deleted.');
-        });
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Admin' || (req.userData.user_type === 'User' && req.userData.userId == req.params.residentID)) {
+            ResidentDB.findOneAndRemove({ _id: req.params.residentID}, function (err, resident) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(resident._id + ' was deleted.');
+            })
+        } else {
+            return res.status(401).send('Unauthorized');
+        }
     })
 
 router.route('/:residentID/sessions/experiential-centivizer')
     .get(function(req, res) {
-        expDB.find({user_id: req.params.residentID}, function(err, expSession) {
-            if (err) {
-                return res.status(500).send('There was a problem retrieving the sessions of experiential centivizer.');
-            }
-            return res.status(200).send(expSession);
-        })
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Admin' || (req.userData.user_type === 'User' && req.userData.userId == req.params.residentID)) {
+            expDB.find({user_id: req.params.residentID}, function(err, expSession) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(expSession);
+            })
+        } else {
+            return res.status(401).send('Unauthorized');
+        }
     })
     .post(function(req, res) {
-        expDB.create({
-            user_id: req.params.residentID,
-            activities: req.body.activity,
-            datetime: req.body.datetime,
-            data: req.body.data
-        }, function(err, session) {
-            if (err) {
-                console.log(err);
-                return res.status(500).send('There was a problem adding a new session.');
-            }
-            return res.status(200).send('Success');
-        })
+        if (req.userData.user_type === 'User' && req.userData.userId != req.params.residentID) {
+            return res.status(401).send('Unauthorized');
+        } else {
+            expDB.create({
+                user_id: req.params.residentID,
+                activities: req.body.activity,
+                datetime: req.body.datetime,
+                data: req.body.data
+            }, function(err, session) {
+                if (err) {
+                    console.log(err);
+                    return res.status(500).send(err);
+                }
+                return res.status(201).send('Session successfully created.');
+            })
+        }
     })
 
 router.route('/:residentID/sessions/pedal-exercise')
     .get(function(req, res) {
-        pedDB.find({user_id: req.params.residentID}, function(err, pedSession) {
-            if (err) {
-                return res.status(500).send('There was a problem retrieving the sessions of experiential centivizer.');
-            }
-            return res.status(200).send(pedSession);
-        })
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Admin' || (req.userData.user_type === 'User' && req.userData.userId == req.params.residentID)) {
+            pedDB.find({user_id: req.params.residentID}, function(err, expSession) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(expSession);
+            })
+        } else {
+            return res.status(401).send('Unauthorized');
+        }
     })
     .post(function(req, res) {
-        pedDB.create({
-            user_id: req.params.residentID,
-            activities: req.body.activity,
-            datetime: req.body.datetime,
-            data: req.body.data
-        }, function(err, session) {
-            if (err) {
-                console.log(err);
-                return res.status(500).send('There was a problem adding a new session.');
-            }
-            return res.status(200).send('Success');
-        })
-    })    
+        if (req.userData.user_type === 'User' && req.userData.userId != req.params.residentID) {
+            return res.status(401).send('Unauthorized');
+        } else {
+            pedDB.create({
+                user_id: req.params.residentID,
+                activities: req.body.activity,
+                datetime: req.body.datetime,
+                data: req.body.data
+            }, function(err, session) {
+                if (err) {
+                    console.log(err);
+                    return res.status(500).send(err);
+                }
+                return res.status(201).send('Session successfully created.');
+            })
+        }
+    })   
 
 router.route('/:residentID/sessions/travel-video')
     .get(function(req, res) {
-        travDB.find({user_id: req.params.residentID}, function(err, travSession) {
-            if (err) {
-                return res.status(500).send('There was a problem retrieving the sessions of experiential centivizer.');
-            }
-            return res.status(200).send(travSession);
-        })
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Admin' || (req.userData.user_type === 'User' && req.userData.userId == req.params.residentID)) {
+            travDB.find({user_id: req.params.residentID}, function(err, expSession) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(expSession);
+            })
+        } else {
+            return res.status(401).send('Unauthorized');
+        }
     })
     .post(function(req, res) {
-        travDB.create({
-            user_id: req.params.residentID,
-            activities: req.body.activity,
-            datetime: req.body.datetime,
-            data: req.body.data
-        }, function(err, session) {
-            if (err) {
-                console.log(err);
-                return res.status(500).send('There was a problem adding a new session.');
-            }
-            return res.status(200).send('Success');
-        })
+        if (req.userData.user_type === 'User' && req.userData.userId != req.params.residentID) {
+            return res.status(401).send('Unauthorized');
+        } else {
+            travDB.create({
+                user_id: req.params.residentID,
+                activities: req.body.activity,
+                datetime: req.body.datetime,
+                data: req.body.data
+            }, function(err, session) {
+                if (err) {
+                    console.log(err);
+                    return res.status(500).send(err);
+                }
+                return res.status(201).send('Session successfully created.');
+            })
+        }
     })
 
+router.route('/:residentID/sessions/cognitive-centivizer')
+    .get(function(req, res) {
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Admin' || (req.userData.user_type === 'User' && req.userData.userId == req.params.residentID)) {
+            cogDB.find({user_id: req.params.residentID}, function(err, expSession) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(expSession);
+            })
+        } else {
+            return res.status(401).send('Unauthorized');
+        }
+    })
+    .post(function(req, res) {
+        if (req.userData.user_type === 'User' && req.userData.userId != req.params.residentID) {
+            return res.status(401).send('Unauthorized');
+        } else {
+            cogDB.create({
+                user_id: req.params.residentID,
+                activities: req.body.activity,
+                datetime: req.body.datetime,
+                data: req.body.data
+            }, function(err, session) {
+                if (err) {
+                    console.log(err);
+                    return res.status(500).send(err);
+                }
+                return res.status(201).send('Session successfully created.');
+            })
+        }
+    })
 
-    // For getting scores of each residents
+router.route('/:residentID/sessions/personal-TV')
+    .get(function(req, res) {
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Admin' || (req.userData.user_type === 'User' && req.userData.userId == req.params.residentID)) {
+            perTVDB.find({user_id: req.params.residentID}, function(err, expSession) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(expSession);
+            })
+        } else {
+            return res.status(401).send('Unauthorized');
+        }
+    })
+    .post(function(req, res) {
+        if (req.userData.user_type === 'User' && req.userData.userId != req.params.residentID) {
+            return res.status(401).send('Unauthorized');
+        } else {
+            perTVDB.create({
+                user_id: req.params.residentID,
+                activities: req.body.activity,
+                datetime: req.body.datetime,
+                data: req.body.data
+            }, function(err, session) {
+                if (err) {
+                    console.log(err);
+                    return res.status(500).send(err);
+                }
+                return res.status(201).send('Session successfully created.');
+            })
+        }
+    })
+
+// For getting scores of each residents
 router.route('/:residentID/scores')
     .get(function(req, res) {
-        // Find the scores of specific userID
-        ScoresDB.find({residentID: req.params.residentID}, function(err, scores) {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            return res.status(200).send(scores);
-        })
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Admin' || (req.userData.user_type === 'User' && req.userData.userId == req.params.residentID)) {
+            pedDB.find({user_id: req.params.residentID}, function(err, expSession) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(expSession);
+            })
+        } else {
+            return res.status(401).send('Unauthorized');
+        }
     })
-    
-    .delete(function(req, res) {
-        ScoresDB.deleteMany({residentID: req.params.residentID}, function (err, score) {
-            if (err) {
-                return res.status(500).send('There was a problem deleting the scores of residentID: ' + req.params.residentID + '.');
-            }
-            return res.status(200).send('Scores of residentID: '+ req.params.residentID + ' were deleted.');
-        });
+    .post(function(req, res) {
+        if (req.userData.user_type === 'User' && req.userData.userId != req.params.residentID) {
+            return res.status(401).send('Unauthorized');
+        } else {
+            pedDB.create({
+                user_id: req.params.residentID,
+                activities: req.body.activity,
+                datetime: req.body.datetime,
+                data: req.body.data
+            }, function(err, session) {
+                if (err) {
+                    console.log(err);
+                    return res.status(500).send(err);
+                }
+                return res.status(201).send('Session successfully created.');
+            })
+        }
     })
 
 router.post('/signup', async function(req, res) {
