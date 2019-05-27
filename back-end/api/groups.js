@@ -83,7 +83,11 @@ router.route('/')
                     return res.status(500).send(err);
                 }
                 // Verify if Admin is admin of affiliation to post group in 
-                if(affiliation._id===req.body.affiliation_id){
+                // if(!affiliation){
+                //     return res.status(404).send('unable to find affiliation');
+                // }
+
+                else if(affiliation._id===req.body.affiliation_id){
                     GroupDB.create({
                         group_name: req.body.group_name,
                         description: req.body.description || '',
@@ -182,15 +186,15 @@ router.route('/:groupID')
 
     })
     .put(checkAuth,function(req, res) {
-        if(res.userData.user_type==='System'){
+        if(req.userData.user_type==='System'){
             GroupDB.findOneAndUpdate({_id: req.params.groupID}, req.body, function (err, group) {
                 if (err) {
                     return res.status(500).send('There was a problem updating the group,' + req.params.groupID + '.');
                 }
                 return res.status(200).send(group);
             });
-        }else if(res.userData.user_type==='Admin'){
-            AffiliationDB.find({admin_id:res.userData.userID},function(err,affiliation){
+        }else if(req.userData.user_type==='Admin'){
+            AffiliationDB.find({admin_id:req.userData.userID},function(err,affiliation){
                 if(err){
                     return res.status(500).send(err);
                 }

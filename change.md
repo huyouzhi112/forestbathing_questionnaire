@@ -41,3 +41,10 @@ do return within for loop stop the for loop?? group.js
 Admin.js since the admin sign up doesn't include affiliation id, when the affiliation is being created, admin.affiliation_id needs to be updated
 
 Dont populate, use embedded
+
+
+Should groups have to have affiliationId'
+
+
+
+cognitive centiverzer fix get sesions residentID

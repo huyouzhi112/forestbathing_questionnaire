@@ -46,7 +46,7 @@ router.get('/',checkAuth, function(req, res) {
         // let missing=[];
         users.forEach((user)=>{
             user = deleteSaltAndHash(user);
-            AffiliationDB.findById(user.affiliation_id,function(err, affiliation){
+            /*AffiliationDB.findById(user.affiliation_id,function(err, affiliation){
                 if(err){
                     console.log(err);
                 }else if(!affiliation){
@@ -56,7 +56,7 @@ router.get('/',checkAuth, function(req, res) {
                 }else{
                     user.affiliation_name=affiliation.affiliation_name;
                 }
-            })
+            })*/
         })
         return res.status(200).send(users);
     })

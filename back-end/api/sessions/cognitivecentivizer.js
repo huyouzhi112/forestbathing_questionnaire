@@ -257,7 +257,7 @@ router.get('/:userID',checkAuth,function(req,res){
         }else{
             return res.status(401).send('Unauthorized');
         }
-    }else if(req.userData.user_type==='Caregiver'){
+    }else if(req.userData.user_type==='LinkedAccount'){
         // Verify if person requesting is caregiver of user
         UserDB.findById(req.params.userID,function(err,user){
             if(err){
@@ -338,7 +338,7 @@ router.get('/:residentID',checkAuth,function(req,res){
                 }
             }
         })
-    }else if(req.userData.user_type==='Caregiver'){
+    }else if(req.userData.user_type==='LinkedAccount'){
         // Verify if person requesting is caregiver of resident
         ResidentDB.findById(req.params.residentID,function(err,resident){
             if(err){
