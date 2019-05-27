@@ -2,6 +2,8 @@ var express = require('express');
 var router = express.Router();
 
 var crypto = require('crypto');
+const jwt = require("jsonwebtoken");
+const checkAuth = require('../middleware/check-auth')
 
 // Connect to database
 var SystemDB = require('../models/user_models.js/system')
@@ -65,7 +67,7 @@ router.post('/signup',function(req,res){
         username:req.body.username,
         salt:newUser.salt,
         saltedHash:newUser.saltedHash
-    }).then((err,system)=>{
+    },function(err,system){
         if(err){
             console.log(err);
             return res.status(500).send('Error creating new system');
@@ -95,24 +97,27 @@ router.post('/login', function(req, res) {
     }
 
     // Encrypt password before query database
-    SystemDB.find(function(err, user){
+    SystemDB.findOne({username:req.body.username},function(err, user){
         // There should only be one system
-        if (err || user.length>1) {
+        if (err ) {
             return res.status(500).send(err);
-        } else if (user === null) {
+        }else if (user === null) {
             return res.status(404).send(req.body.username + ' is not found.');
-        } else {
+        }else if( user.length>1){
+            console.log('Too many systems!')
+            return res.status(500).send('Unable to create another system');
+        }  else {
             if (!checkPassword(user, req.body.password)) {
                 return res.status(401).send('Password is incorrect.');
             } else {
                 // Setup cookie and session for this user
                 const token = jwt.sign(
-                    { email: user.username, userId: user._id,user_type:SystemDB.modelName},
+                    { email:user.username, userId:user._id,user_type:SystemDB.modelName},
                     "secret_this_should_be_longer",
                     { expiresIn: "1h" }
                   );
                   
-                  res.status(200).json({
+                  return res.status(200).json({
                     token: token,
                     expiresIn: 3600,
                     userId: user._id
@@ -120,7 +125,7 @@ router.post('/login', function(req, res) {
                 // res.cookie("username", user.username);
                 // res.cookie("userID", user._id);
                 
-                return res.status(200).send(user);
+                // return res.status(200).send(user);
             }
         }
     })

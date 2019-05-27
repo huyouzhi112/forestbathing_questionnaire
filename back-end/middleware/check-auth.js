@@ -5,12 +5,14 @@ module.exports = (req, res, next) => {
     if(!req.headers.authorization){
       req.userData={user_type:'Unauthorized'};
       next();
-    }
-    const token = req.headers.authorization.split(" ")[1];
+    }else{
+          const token = req.headers.authorization.split(" ")[1];
     const decodedToken = jwt.verify(token, "secret_this_should_be_longer");
-    req.userData = { email: decodedToken.email, userId: decodedToken.userId, user_type:decodedToken.user_type };
+    req.userData = { email:decodedToken.email, userID:decodedToken.userId, user_type:decodedToken.user_type };
     next();
+    }
   } catch (error) {
+    console.log(error);
     return res.status(401).json({ message: "You are not authenticated!" });
   }
 };

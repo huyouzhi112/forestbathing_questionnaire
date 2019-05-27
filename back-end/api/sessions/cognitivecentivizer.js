@@ -4,10 +4,12 @@ var router = express.Router();
 // Connect to database
 var SessionDB = require('../../models/cognitivecentivizer')
 var ResidentDB = require('../../models/user_models.js/resident')
-var AdminDB = require('../models/user_models.js/admin')
+var AdminDB = require('../../models/user_models.js/admin')
 var AffiliationDB  = require('../../models/affiliation')
 var UserDB = require('../../models/user_models.js/user')
 var GroupDB = require('../../models/group')
+
+var checkAuth = require('../../middleware/check-auth')
 // Routing
 router.route('/')
     //get all sessions
@@ -182,7 +184,7 @@ const deleteAllSessionForResident=function(req,res){
     }
 
 }
-router.delete('/delete_all/:residentID',deleteAllSessionForResident(req,res))
+router.delete('/delete_all/:residentID',checkAuth,function(req,res){deleteAllSessionForResident(req,res)})
 // delete all sessions for user
 const deleteAllSessionForUser=function(req,res){
     if(req.userData.user_type==='System'){
@@ -209,7 +211,7 @@ const deleteAllSessionForUser=function(req,res){
         })
     }
 }
-router.delete('delete_all/userID',deleteAllSessionForUser(req,res))
+router.delete('delete_all/userID',checkAuth,function(req,res){deleteAllSessionForUser(req,res)})
 // delete all sesions within a group
 const deleteAllSessionForGroup=function(req,res){
     GroupDB.findById(req.params.groupID,function(err,group){
@@ -221,9 +223,9 @@ const deleteAllSessionForGroup=function(req,res){
         }
     })
 }
-router.delete('/delete_all/:groupID',deleteAllSessionForGroup(req,res));
+router.delete('/delete_all/:groupID',checkAuth,function(req,res){deleteAllSessionForGroup(req,res)});
 // delete all sesions within a affiliation
-router.delete('/delete_all/:affiliationID',function(req,res){
+router.delete('/delete_all/:affiliationID',checkAuth,function(req,res){
     AffiliationDB.findById(req.params.affiliationID,function(err,affiliation){
         if(err){
             return res.status(500).send(err);
@@ -235,7 +237,7 @@ router.delete('/delete_all/:affiliationID',function(req,res){
 })
 
 // Get all sessions from a user
-router.get('/:userID',function(req,res){
+router.get('/:userID',checkAuth,function(req,res){
     if(req.userData.user_type==='System'||req.userData.user_type==='Researcher'){
         UserDB.findById(req.params.userID,function(err,user){
             if(err){
@@ -279,7 +281,7 @@ router.get('/:userID',function(req,res){
     }
 })
 // get all sessions from a resident
-router.get('/:residentID',function(req,res){
+router.get('/:residentID',checkAuth,function(req,res){
     if(req.userData.user_type==='System'||req.userData.user_type==='Researcher'){
         ResidentDB.findById(req.params.userID,function(err,resident){
             if(err){
@@ -360,7 +362,7 @@ router.get('/:residentID',function(req,res){
     }
 })
 // get all sessions from a group
-router.get('/:groupID',function(req,res){
+router.get('/:groupID',checkAuth,function(req,res){
     let allSessions=[];
     if(req.userData.user_type==='System' || req.userData.user_type==='Researcher'){
         // Get group
@@ -479,7 +481,7 @@ router.get('/:groupID',function(req,res){
     }
 })
 // get all sessions from a affliation
-router.get('/:affiliationID',function(req,res){
+router.get('/:affiliationID',checkAuth,function(req,res){
     let allSessions=[];
 
     if(req.userData.user_type==='System' || req.userData.user_type==='Researcher'){
@@ -554,7 +556,7 @@ router.get('/:affiliationID',function(req,res){
 })
 
 // get a specific session
-router.get('/:sessionID',function(req,res){
+router.get('/:sessionID',checkAuth,function(req,res){
     if(req.userData.user_type==='System' || req.userData.user_type==='Researcher'){
         SessionDB.findById(req.params.sessionID,function(err,session){
             if(err){

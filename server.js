@@ -7,13 +7,18 @@ var cors = require('cors');
 // const https = require('https');
 // const fs = require('fs');
 // Declare api variables
-var users = require('./back-end/api/users');
+var cognitiveCentivizer= require('./back-end/api/sessions/cognitivecentivizer');
+var system = require('./back-end/api/system')
+var admin = require('./back-end/api/admin')
+var groups = require('./back-end/api/groups');
+
+// var users = require('./back-end/api/users');
 // var sessions = require('./back-end/api/sessions');
 // var staffs = require('./back-end/api/staffs');
 // var scores = require('./back-end/api/scores');
 // var residents = require('./back-end/api/residents');
-// var groups = require('./back-end/api/groups');
 // var userType = require('./back-end/api/userTypes');
+
 
 var port = process.env.PORT || 8000;
 var dbPort = process.env.PORT || 27017;
@@ -81,11 +86,14 @@ router.get('/', function(req, res) {
 // Set up the route
 app.use('/', router);
 // app.use('/api', api);
-app.use('/api/users', users);
+app.use('/api/cognitive-centivizer', cognitiveCentivizer);
+app.use('/api/system', system);
+app.use('/api/admin', admin);
+app.use('/api/groups', groups);
+
 // app.use('/api/staffs', staffs);
 // app.use('/api/scores', scores);
 // app.use('/api/residents', residents);
-// app.use('/api/groups', groups);
 // app.use('/api/userType', userType);
 
 // Set up static route

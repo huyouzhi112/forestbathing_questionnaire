@@ -41,7 +41,8 @@ var adminSchema = new mongoose.Schema({
   affiliation_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Affiliation'
-  }
+  },
+  subscription_status: Boolean
   // user_type {String} Used for setting up permission
   // Need to think about it further!
   // linked_accounts {Array} The caregivers includes staff(s) and family member(s)

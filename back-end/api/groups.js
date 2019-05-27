@@ -5,13 +5,15 @@ var GroupDB = require('../models/group')
 var StaffDB = require('../models/user_models.js/staff');
 var ResidentDB = require('../models/user_models.js/resident');
 var AffiliationDB = require('../models/affiliation')
+const checkAuth = require('../middleware/check-auth')
+
 // Connect to database
 
 // Routing
 // PATH /api/groups
 router.route('/')
     // Get all groups
-    .get(function(req, res) {
+    .get(checkAuth,function(req, res) {
         if(req.userData.user_type==='System'){
             GroupDB.find({}, function(err, groups) {
                 if (err) {
@@ -19,13 +21,15 @@ router.route('/')
                 }
                 return res.status(200).send(groups);
             })
+        }else{
+            return res.status(401).send('Unauthorized');
         }
     })
     // Create a group in an affiliation
-    .post(function(req, res) {
+    .post(checkAuth,function(req, res) {
         
-        if (!req.body.groupName) {
-            return res.status(400).send('Missing groupName');
+        if (!req.body.group_name) {
+            return res.status(400).send('Missing group_name');
         }
 
         if(req.userData.user_type==='System'){
@@ -33,12 +37,13 @@ router.route('/')
             GroupDB.create({
                 group_name: req.body.group_name,
                 description: req.body.description || '',
-                staff_ids:req.body.staff_ids,
-                resident_ids:req.body.resident_ids,
-                affiliation_id: req.body.affiliation_id || []
+                staff_ids:req.body.staff_ids||[],
+                resident_ids:req.body.resident_ids||[],
+                affiliation_id: req.body.affiliation_id || null
             },
             function (err, group) {
                 if (err) {
+                    console.log(err)
                     return res.status(500).send(err);
                 }
                 //Update staff's groups array
@@ -61,12 +66,15 @@ router.route('/')
                         })
                     }
                 }
-                //Update affliation
-                AffiliationDB.findByIdAndUpdate(req.body.affiliation_id,{$push:{group_ids:group._id}},function(err,affiliation){
-                    if (err) {
-                        return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.resident_ids[i]);
-                    }
-                })
+                if(req.body.affiliation){
+                    //Update affliation
+                    AffiliationDB.findByIdAndUpdate(req.body.affiliation_id,{$push:{group_ids:group._id}},function(err,affiliation){
+                        if (err) {
+                            return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.resident_ids[i]);
+                        }
+                    })
+                }
+
                 return res.status(200).send(group);
             })
         }else if(req.userData.user_type==='Admin'){
@@ -81,7 +89,7 @@ router.route('/')
                         description: req.body.description || '',
                         staff_ids:req.body.staff_ids,
                         resident_ids:req.body.resident_ids,
-                        affiliation_id: req.body.affiliation_id || []
+                        affiliation_id: req.body.affiliation_id || null
                     },
                     function (err, group) {
                         if (err) {
@@ -115,6 +123,9 @@ router.route('/')
                         })
                         return res.status(200).send(group);
                     })
+                }else{
+                    // Creating without affiliation is not allowed
+                    return res.status(500).send('Bad Request without AffiliationID')
                 }
             })
         }else{
@@ -125,7 +136,7 @@ router.route('/')
 
 router.route('/:groupID')
     //Get group
-    .get(function(req, res) {
+    .get(checkAuth,function(req, res) {
         if(req.userData.user_type==='System'){
             GroupDB.findOne({_id: req.params.groupID}, function(err, group) {
                 if (err) {
@@ -170,7 +181,7 @@ router.route('/:groupID')
         }
 
     })
-    .put(function(req, res) {
+    .put(checkAuth,function(req, res) {
         if(res.userData.user_type==='System'){
             GroupDB.findOneAndUpdate({_id: req.params.groupID}, req.body, function (err, group) {
                 if (err) {
@@ -200,7 +211,7 @@ router.route('/:groupID')
         }
 
     })
-    .delete(function(req, res) {
+    .delete(checkAuth,function(req, res) {
         if(req.userData.user_type==='System'){
             // Delete Group
             GroupDB.findByIdAndRemove(req.params.groupID, function (err, group) {

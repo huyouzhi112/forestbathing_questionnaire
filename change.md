@@ -26,3 +26,18 @@ csrf is prevented by just having local storage because not stored as a cookie th
 
 if use cookies, xss prevented by sending with http only, and adding ssl , secure
 csrf is prevented by using samesite, and adding form token in cookie header and body, unique for each  request
+
+
+
+
+....
+do they update reference objectid when deleting object
+
+do return within for loop stop the for loop?? group.js
+
+.then for deleting cognitive centiver.js
+
+
+Admin.js since the admin sign up doesn't include affiliation id, when the affiliation is being created, admin.affiliation_id needs to be updated
+
+Dont populate, use embedded
