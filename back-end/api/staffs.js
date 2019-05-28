@@ -4,8 +4,8 @@ var router = express.Router();
 var crypto = require('crypto');
 
 // Connect to database
-var UserDB = require('../models/user');
 var GroupDB = require('../models/group');
+var StaffDB = require('../models/group');
 
 function findObjectByKey(array, key, value) {
     for (var i = 0; i < array.length; i++) {
@@ -50,14 +50,13 @@ function encryptUserPassword(username, password) {
 };
 
 // Routing
-router
     // non detailed get of all user
-    .get('/', function(req, res) {
+    router.get('/', function(req, res) {
       if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin' ||
-    req.userData.user_type!=='staff'){
+    req.userData.user_type!=='Staff'){
           return res.status(401).send("Unauthorized");
       }
-        UserDB.find({}, function(err, staffs) {
+        StaffDB.find({}, function(err, staffs) {
             if (err) {
                 return res.status(500).send(err);
             }
@@ -70,11 +69,11 @@ router
         })
     })
 
-    .get('/detailed', function(req, res) {
+    router.get('/detailed', function(req, res) {
       if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin'){
           return res.status(401).send("Unauthorized");
       }
-        UserDB.find({}, function(err, staffs) {
+        StaffDB.find({}, function(err, staffs) {
             if (err) {
                 return res.status(500).send(err);
             }
@@ -85,11 +84,11 @@ router
         })
     })
 router.route('/:staffID/detailed')
-if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin' || req.userData.user_id===res.userData.user_id){
-    return res.status(401).send("Unauthorized");
-}
     .get(function(req, res) {
-        UserDB.findById(req.params.staffID, function(err, staff) {
+      if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin' || req.userData.user_id===req.params.staffID){
+          return res.status(401).send("Unauthorized");
+      }
+        StaffDB.findById(req.params.staffID, function(err, staff) {
             if (err) {
                 return res.status(500).send(err);
             }
@@ -100,7 +99,7 @@ if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin' || req.
 router.route('/:staffID')
     // non detailed get of specific user
     .get(function(req, res) {
-        UserDB.findById(req.params.staffID, function(err, staff) {
+        StaffDB.findById(req.params.staffID, function(err, staff) {
             if (err) {
                 return res.status(500).send(err);
             }
@@ -113,7 +112,7 @@ router.route('/:staffID')
       if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin'){
           return res.status(401).send("Unauthorized");
       }
-        UserDB.findByIdAndUpdate(req.params.staffID, req.body, function(err, staff) {
+        StaffDB.findByIdAndUpdate(req.params.staffID, req.body, function(err, staff) {
             if (err) {
                 return res.status(500).send(err);
             }
@@ -125,7 +124,7 @@ router.route('/:staffID')
       if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin'){
           return res.status(401).send("Unauthorized");
       }
-        UserDB.findByIdAndDelete(req.params.staffID, function(err, staff) {
+        StaffDB.findByIdAndDelete(req.params.staffID, function(err, staff) {
             if (err) {
                 return res.status(500).send('There was a problem deleting the staff,' + req.params.staffID + '.');
             }
@@ -136,7 +135,9 @@ router.route('/:staffID')
 
 router.post('/signup', function(req, res) {
     console.log(req.body);
-
+    if(req.userData.user_type!=='System' || req.userData.user_type!=='Admin'){
+        return res.status(401).send("Unauthorized");
+    }
     // Add this staff to User Database
     if (!req.body.username || !req.body.password) {
         return res.status(400).send('Bad Request');
@@ -157,7 +158,7 @@ router.post('/signup', function(req, res) {
             })
         }
 
-        UserDB.create({
+        StaffDB.create({
             username: newUser.username,
             salt: newUser.salt || '',
             saltedHash: newUser.saltedHash || '',
@@ -190,7 +191,7 @@ router.post('/signup', function(req, res) {
                         return res.status(500).send('Cannot add staffID: ' + staff._id + ' to group: ' + group.groupName);
                     }
                 });
-                UserDB.findOneAndUpdate({_id: staff._id}, { $push: {groupIDs: req.body.groupID[i]}}, function(err, staffUpdate) {
+                StaffDB.findOneAndUpdate({_id: staff._id}, { $push: {groupIDs: req.body.groupID[i]}}, function(err, staffUpdate) {
                     if (err) {
                         console.log(err);
                         return res.status(500).send('Cannot add groupID to staffID: ' + staff._id);
@@ -201,7 +202,7 @@ router.post('/signup', function(req, res) {
             return res.status(200).send(staff);
         });
     } else {
-        UserDB.create({
+        StaffDB.create({
             username: newUser.username,
             salt: newUser.salt || '',
             saltedHash: newUser.saltedHash || '',
