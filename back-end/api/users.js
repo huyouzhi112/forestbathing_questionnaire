@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
-
+const crypto = require('crypto')
+const jwt = require("jsonwebtoken");
+const checkAuth=require('../middleware/check-auth')
 // Connect to database
 const UserDB = require('../models/user_models.js/user');
 const AffiliationDB = require('../models/affiliation');
@@ -19,10 +21,34 @@ function deleteSaltAndHash(user){
     return user;
 }
 
+// Authentication
+var checkPassword = function(username, password){
+    var hash = crypto.createHmac('sha512', username.salt);
+    hash.update(password);
+    var value = hash.digest('base64');
+    return (username.saltedHash === value);
+};
+// Encrypt a new user's password
+function encryptUserPassword(username, password) {
+    user = {};
+    if (password) {
+        var salt = crypto.randomBytes(16).toString('base64');
+        var hash = crypto.createHmac('sha512', salt);
+        hash.update(password);
+        user.salt = salt;
+        user.saltedHash = hash.digest('base64');
+    } else {
+        user.salt = null;
+        user.saltedHash = null;
+    }
+    user.username = username;
+
+    return user;
+};
 // Routing
 router.route('/') 
     //Get all users in database, non detailed
-    .get(function(req, res) {
+    .get(checkAuth,function(req, res) {
         // Check authorzation
         if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
             UserDB.find({}, function(err, users) {
@@ -42,7 +68,7 @@ router.route('/')
 
 // Have to check for GET method
 router.route('/:userID')
-    .get(function(req, res) {
+    .get(checkAuth,function(req, res) {
         // Check authorization
         if(req.userData.user_type==='System' || req.userData.user_type==='Researcher'){
             UserDB.findOne({_id: req.params.userID}, function(err, user) {
@@ -79,7 +105,7 @@ router.route('/:userID')
                     return res.status(404).send('Unable to find userID: ' + req.params.userID);
                 }
                 // Verify if the linked account is linked to user
-                if(user.linked_accounts.includes(req.userData.userID)){
+                if(user.linked_accounts.toString().includes(req.userData.userID)){
                     user=deleteSaltAndHash(user);
                     return res.status(200).send(user);
                 }else{
@@ -91,7 +117,7 @@ router.route('/:userID')
             return res.status(401).send('Unauthorized');
         }
     })
-    .put(function(req, res) {
+    .put(checkAuth,function(req, res) {
         if (req.userData.user_type === 'System'){
             UserDB.findOneAndUpdate({ _id: req.params.userID}, req.body, function (err, user) {
                 if (err) {
@@ -119,7 +145,7 @@ router.route('/:userID')
             return res.status(401).send('Unauthorized');
         }
     })
-    .delete(function(req, res) {
+    .delete(checkAuth,function(req, res) {
         if (req.userData.user_type === 'System'){
             // Remove user
             UserDB.findOneAndRemove({ _id: req.params.userID}, function (err, user) {
@@ -139,7 +165,7 @@ router.route('/:userID')
     })
 
 
-router.post('/signup', async function(req, res) {
+router.post('/signup', checkAuth, function(req, res) {
     console.log(req.body);
 
     // Add this user to User Database
@@ -195,7 +221,7 @@ router.post('/signup', async function(req, res) {
     });
 })    
 
-router.post('/login', function(req, res) {
+router.post('/login',function(req, res) {
     // Check request body
     console.log(req.body);
     if (!req.body.username || !req.body.password) {

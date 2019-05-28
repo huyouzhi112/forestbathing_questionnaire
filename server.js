@@ -12,11 +12,12 @@ var system = require('./back-end/api/system')
 var admin = require('./back-end/api/admin')
 var groups = require('./back-end/api/groups');
 
-// var users = require('./back-end/api/users');
+var user = require('./back-end/api/users');
 // var sessions = require('./back-end/api/sessions');
 // var staffs = require('./back-end/api/staffs');
 // var scores = require('./back-end/api/scores');
-// var residents = require('./back-end/api/residents');
+var residents = require('./back-end/api/residents');
+var researcher = require('./back-end/api/researcher')
 // var userType = require('./back-end/api/userTypes');
 
 
@@ -90,10 +91,12 @@ app.use('/api/cognitive-centivizer', cognitiveCentivizer);
 app.use('/api/system', system);
 app.use('/api/admin', admin);
 app.use('/api/groups', groups);
+app.use('/api/researcher', researcher);
+app.use('/api/user', user);
 
 // app.use('/api/staffs', staffs);
 // app.use('/api/scores', scores);
-// app.use('/api/residents', residents);
+app.use('/api/residents', residents);
 // app.use('/api/userType', userType);
 
 // Set up static route

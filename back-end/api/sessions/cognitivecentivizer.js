@@ -264,7 +264,7 @@ router.get('/:userID',checkAuth,function(req,res){
                 return res.status(500).send(err);
             }
             // If a linked account, then good
-            if(user.linked_accounts.includes(req.userData.userID)){
+            if(user.linked_accounts.toString().includes(req.userData.userID)){
                 SessionDB.find({user_id:user._id},function(err,sessions){
                     if(err){
                         return res.status(500).send(err);
@@ -301,8 +301,8 @@ router.get('/:residentID',checkAuth,function(req,res){
                     if(err){
                         return res.status(500).send(err);
                     }
-                    const staffWithinGroup=group.staff_ids.includes(req.userData.userID);//extra error check
-                    const residentWithinGroup=group.resident_ids.includes(req.params.residentID);
+                    const staffWithinGroup=group.staff_ids.toString().includes(req.userData.userID);//extra error check
+                    const residentWithinGroup=group.resident_ids.toString().includes(req.params.residentID);
                     //If true, staff can get all sessions
                     if(staffWithinGroup&&residentWithinGroup){
                         ResidentDB.findById(req.params.userID,function(err,resident){
@@ -325,7 +325,7 @@ router.get('/:residentID',checkAuth,function(req,res){
             if(err){
                 return res.status(500).send(err);
             }else{
-                const residentUnderAffiliation= affiliation.resident_ids.includes(req.params.residentID);
+                const residentUnderAffiliation= affiliation.resident_ids.toString().includes(req.params.residentID);
                 if(residentUnderAffiliation){
                     ResidentDB.findById(req.params.userID,function(err,resident){
                         if(err){
@@ -345,7 +345,7 @@ router.get('/:residentID',checkAuth,function(req,res){
                 return res.status(500).send(err);
             }
             // if a linked account then good
-            if(resident.linked_accounts.includes(req.userData.userID)){
+            if(resident.linked_accounts.toString().includes(req.userData.userID)){
                 SessionDB.find({user_id:resident._id},function(err,sessions){
                     if(err){
                         return res.status(500).send(err);
@@ -395,7 +395,7 @@ router.get('/:groupID',checkAuth,function(req,res){
                 return res.status(500).send(err);
             }else{
                 // Check if Admin's affiliation contains the group to search for
-                const groupUnderAffiliation= affiliation.group_ids.includes(req.params.groupID);
+                const groupUnderAffiliation= affiliation.group_ids.toString().includes(req.params.groupID);
                 if(groupUnderAffiliation){
                     // Get Group
                     GroupDB.findById(req.params.groupID,function(err,group){
@@ -436,14 +436,14 @@ router.get('/:groupID',checkAuth,function(req,res){
                         return res.status(500).send(err);
                     }else{
                         // check if group is under the affiliation of staff
-                        const groupUnderAffiliation = affiliation.group_ids.includes(req.params.groupID);
+                        const groupUnderAffiliation = affiliation.group_ids.toString().includes(req.params.groupID);
                         if(groupUnderAffiliation){
                             // Get group and check if staff is within the group
                             GroupDB.findById(req.params.groupID,function(err,group){
                                 if(err){
                                     return res.status(500).send(err);
                                 }
-                                const staffWithinGroup = group.staff_ids.includes(req.userData.userID);
+                                const staffWithinGroup = group.staff_ids.toString().includes(req.userData.userID);
                                 if(staffWithinGroup){
                                     // Add each resident's sessions to allSessions and send
                                     group.resident_ids.forEach(function(theResident,index){
@@ -587,7 +587,7 @@ router.get('/:sessionID',checkAuth,function(req,res){
                     return res.status(500).send(err);
                 }
                 // If affliation that admin belongs to includes the session's user, then authorized
-                if(affiliation.resident_ids.includes(session.user_id)){
+                if(affiliation.resident_ids.toString().includes(session.user_id)){
                     return res.status(200).send(session);
                 }
                 else{
@@ -612,8 +612,8 @@ router.get('/:sessionID',checkAuth,function(req,res){
                         return res.status(500).send(err);
                     }
                     // If includesstaff and resident then send
-                    const includesStaff = group.staff_ids.includes(req.userData.userID);
-                    const includesResident = group.resident_ids.includes(session._id);
+                    const includesStaff = group.staff_ids.toString().includes(req.userData.userID);
+                    const includesResident = group.resident_ids.toString().includes(session._id);
                     if(includesStaff&&includesResident){
                         return res.status(200).send(session);
                     }
@@ -644,9 +644,9 @@ router.get('/:sessionID',checkAuth,function(req,res){
 
                 }
                 // If resident is linked to caregiver, then send
-                else if(resident.linked_accounts.includes(req.userData.userID)){
+                else if(resident.linked_accounts.toString().includes(req.userData.userID)){
                     return res.status(200).send(session);
-                }else if(!resident.linked_accounts.includes(req.userData.userID)){
+                }else if(!resident.linked_accounts.toString().includes(req.userData.userID)){
                     return res.status(401).send('Unauthorized');
                 }else{
                     return res.status(500).send('Error finding resident');
@@ -660,9 +660,9 @@ router.get('/:sessionID',checkAuth,function(req,res){
                 if(user===null){
                 }
                 // If user is linked to caregiver, then send
-                else if(user.linked_accounts.includes(req.userData.userID)){
+                else if(user.linked_accounts.toString().includes(req.userData.userID)){
                     return res.status(200).send(session);
-                }else if(!user.linked_accounts.includes(req.userData.userID)){
+                }else if(!user.linked_accounts.toString().includes(req.userData.userID)){
                     return res.status(401).send('Unauthorized');
                 }else{
                     return res.status(500).send('Error finding user');

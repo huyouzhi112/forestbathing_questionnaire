@@ -1,14 +1,20 @@
 var mongoose = require('mongoose')
 
-var systemSchema = new mongoose.Schema({
+var researcherSchema = new mongoose.Schema({
   // username {String}  userID from Facebook and Gmail (?)
   username: {
     type: String,
     required: true,
     unique: true
   },
-  // If they sign up with Facebook or Gmail
-  // salt and saltedHash should not be required
+  first_name: {
+    type: String,
+    required: true
+  },
+  last_name: {
+    type: String,
+    required: true
+  },
   salt: {
     type: String,
     required: true,
@@ -17,7 +23,12 @@ var systemSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  paid:Boolean //Should it be able to access all affiliations?
+  email: {
+    type: String,
+    unique: true
+  },
+  description:String
+
 })
 
-module.exports = mongoose.model('System', systemSchema)
+module.exports = mongoose.model('Researcher', researcherSchema)
