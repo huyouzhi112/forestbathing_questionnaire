@@ -10,6 +10,7 @@ var UserDB = require('../../models/user_models.js/user')
 var GroupDB = require('../../models/group')
 
 var checkAuth = require('../../middleware/check-auth')
+
 // Routing
 router.route('/')
     //get all sessions
@@ -117,6 +118,10 @@ router.route('/')
             return res.status(500).send("Not able to add session");
         }
     })
+
+router.get('/:from-:to', function(req, res) {
+    
+})
 
 // delete all sessions for a resident
 const deleteAllSessionForResident=function(req,res){
