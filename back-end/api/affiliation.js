@@ -79,7 +79,7 @@ router.route('/:affiliation_id')
 
     .put(function(req, res) {
     if(req.userData.user_type==='System'){
-      AffiliationDB.findByIdAndUpdate(req.params.affiliationID, req.body, function(err, affiliation) {
+      AffiliationDB.findByIdAndUpdate(req.params.affiliation_id, req.body, function(err, affiliation) {
           if (err) {
               return res.status(500).send(err);
           }
@@ -102,22 +102,22 @@ router.route('/:affiliation_id')
 
     .delete(function(req, res) {
       if(req.userData.user_type==='System'){
-        AffiliationDB.findByIdAndDelete(req.params.affiliationID, function(err, affiliation) {
+        AffiliationDB.findByIdAndDelete(req.params.affiliation_id, function(err, affiliation) {
             if (err) {
-                return res.status(500).send('There was a problem deleting affiliation,' + req.params.affiliationID + '.');
+                return res.status(500).send('There was a problem deleting affiliation,' + req.params.affiliation_id + '.');
             }
-            return res.status(200).send('Staff: '+ req.params.affiliationID + ' was deleted.');
+            return res.status(200).send('Staff: '+ req.params.affiliation_id + ' was deleted.');
         }
       }
       if(req.userData.user_type==='Admin'){
         AffiliationDB.findByIdAndDelete({_id: req.params.affiliation_id, admin_id: req.userData.userID}, function(err, affiliation) {
             if (err) {
-                return res.status(500).send('There was a problem deleting affiliation,' + req.params.affiliationID + '.');
+                return res.status(500).send('There was a problem deleting affiliation,' + req.params.affiliation_id + '.');
             }
             if (!affiliation) {
                 return res.status(401).send('Unauthorized');
             }
-            return res.status(200).send('Staff: '+ req.params.affiliationID + ' was deleted.');
+            return res.status(200).send('Staff: '+ req.params.affiliation_id + ' was deleted.');
         })
     }
     return res.status(401).send('Unauthorized');
@@ -126,7 +126,7 @@ router.route('/:affiliation_id')
 router.route('/:affiliation_id/residents')
 .get(checkAuth, function(req,res)){
   if(req.userData.user_type === 'System'){
-    ResidentDB.find({affiliationID: req.params.affiliationID}, function(err, resident)){
+    ResidentDB.find({affiliation_id: req.params.affiliation_id}, function(err, resident)){
       if(err){
         return res.status(500).send(err);
       }
@@ -162,7 +162,7 @@ router.route('/:affiliation_id/residents')
 router.route('/:affiliation_id/admin')
 .get(checkAuth, function(req,res)){
   if(req.userData.user_type === 'System'){
-    AdminDB.find({affiliationID: req,params.affiliationID}, function(err, admin)){
+    AdminDB.find({affiliation_id: req,params.affiliation_id}, function(err, admin)){
       if(err){
         return res.status(500).send(err);
       }
@@ -186,7 +186,7 @@ router.route('/:affiliation_id/admin')
 router.route('/:affiliation_id/staffs')
 .get(function(req,res)){
   if(req.userData.user_type === 'System'){
-    StaffDB.find({affiliationID: req.params.affiliationID}, function(err, staffs) {
+    StaffDB.find({affiliation_id: req.params.affiliation_id}, function(err, staffs) {
         if (err) {
             return res.status(500).send(err);
         }
