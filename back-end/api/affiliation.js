@@ -2,32 +2,35 @@ var express = require('express');
 var router = express.Router();
 
 //Connect to Database
-var UserDB = require('../models/user');
-var ResidentDB = require('../models/resident');
+var UserDB = require('../models/user_models/user');
+var ResidentDB = require('../models/user_models/resident');
 var AffiliationDB = require('../models/affiliation');
 var GroupDB = require('../models/group');
-var ScoresDB = require('../models/score');
-var expDB = require('../models/experientialcentivizer');
-var pedDB = require('../models/pedalexerciser');
-var travDB = require('../models/travelvideo');
-var AdminDB = require('../models/admin');
-var StaffDB = require('../models/staff');
+var AdminDB = require('../models/user_models/admin');
+var StaffDB = require('../models/user_models/staff');
 
+// Only System admin
 router.route('/')
+    // Get ALL Affiliations
     .get(function(req, res) {
-        if (req.userData.user_type === 'System') {
-            AffiliationDB.find({}, function(err, sessions) {
-                if (err) {
-                    return res.status(500).send('Cannot retrieve Sessions data.');
-                }
-                return res.status(200).send(sessions);
-            })
-        } else {
+        if (req.userData.user_type !== 'System') {
             return res.status(401).send('Unauthorized');
+        } else {
+            if (req.userData.user_type === 'System') {
+                AffiliationDB.find({}, function(err, sessions) {
+                    if (err) {
+                        return res.status(500).send('Cannot retrieve Sessions data.');
+                    }
+                    return res.status(200).send(sessions);
+                })
+            }
         }
     })
+    // Add new affiliation
     .post(function(req, res) {
-        if (req.userData.user_type === 'System') {
+        if (req.userData.user_type !== 'System') {
+            return res.status(401).send('Unauthorized');
+        } else {
             if (!req.body.affiliation_name) {
                 return res.status(400).send('Bad Request');
             }
@@ -45,12 +48,12 @@ router.route('/')
                 }
                 return res.status(201).send('Affiliation successfully created');
             })
-        } else {
-            return res.status(401).send('Unauthorized');
         }
     })
 
+// Only System Admin and Admin
 router.route('/:affiliation_id')
+    // Get the affiliation
     .get(function(req, res) {
         if (req.userData.user_type === 'System') {
             AffiliationDB.findById(req.params.affiliation_id, function(err, affiliation) {
@@ -76,134 +79,184 @@ router.route('/:affiliation_id')
         }
         return res.status(401).send('Unauthorized');
     })
-
+    // Edit the affiliation info
     .put(function(req, res) {
-    if(req.userData.user_type==='System'){
-      AffiliationDB.findByIdAndUpdate(req.params.affiliationID, req.body, function(err, affiliation) {
-          if (err) {
-              return res.status(500).send(err);
-          }
-          return res.status(200).send(affiliation);
-      })
-    }
-    if (req.userData.user_type === 'Admin') {
-        AffiliationDB.findByIdAndUpdate({_id: req.params.affiliation_id, admin_id: req.userData.userID}, function(err, affiliation) {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            if (!affiliation) {
-                return res.status(401).send('Unauthorized');
-            }
-            return res.status(200).send(affiliation);
-        })
-    }
+        if (req.userData.user_type === 'System') {
+            AffiliationDB.findByIdAndUpdate(req.params.affiliation_id, req.body, function(err, affiliation) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send(affiliation);
+            })
+        }
+        if (req.userData.user_type === 'Admin') {
+            AffiliationDB.findByIdAndUpdate({_id: req.params.affiliation_id, admin_id: req.userData.userID}, function(err, affiliation) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if (!affiliation) {
+                    return res.status(401).send('Unauthorized');
+                }
+                return res.status(200).send(affiliation);
+            })
+        }
         return res.status(401).send('Unauthorized');
     })
-
+    // Delete the affiliation
     .delete(function(req, res) {
-      if(req.userData.user_type==='System'){
-        AffiliationDB.findByIdAndDelete(req.params.affiliationID, function(err, affiliation) {
-            if (err) {
-                return res.status(500).send('There was a problem deleting affiliation,' + req.params.affiliationID + '.');
-            }
-            return res.status(200).send('Staff: '+ req.params.affiliationID + ' was deleted.');
+        if (req.userData.user_type === 'System') {
+            AffiliationDB.findByIdAndDelete(req.params.affiliation_id, function(err, affiliation) {
+                if (err) {
+                    return res.status(500).send('There was a problem deleting affiliation,' + req.params.affiliation_id + '.');
+                }
+                if (!affiliation) {
+                    return res.status(404).send('Affiliation ID: ' + req.params.affiliation_id + ' is not found.');
+                }
+                return res.status(200).send('Staff: '+ req.params.affiliation_id + ' was successfully deleted.');
+            })
         }
-      }
-      if(req.userData.user_type==='Admin'){
-        AffiliationDB.findByIdAndDelete({_id: req.params.affiliation_id, admin_id: req.userData.userID}, function(err, affiliation) {
-            if (err) {
-                return res.status(500).send('There was a problem deleting affiliation,' + req.params.affiliationID + '.');
-            }
-            if (!affiliation) {
-                return res.status(401).send('Unauthorized');
-            }
-            return res.status(200).send('Staff: '+ req.params.affiliationID + ' was deleted.');
-        })
-    }
-    return res.status(401).send('Unauthorized');
-  }
-
-router.route('/:affiliation_id/residents')
-.get(checkAuth, function(req,res)){
-  if(req.userData.user_type === 'System'){
-    ResidentDB.find({affiliationID: req.params.affiliationID}, function(err, resident)){
-      if(err){
-        return res.status(500).send(err);
-      }
-      return res.status(200).send(resident);
-    }
-  }
-
-  if(req.userData.user_type === 'Admin'){
-    ResidentDB.findOne({_id: req.params.affiliation_id, admin_id: req.userData.userID}, function(err, resident)){
-      if(err){
-        return res.status(500).send(err);
-      }
-      if(!affiliation){
-        return res.status(401).send('Unauthorized');
-      }
-      return res.status(200).send(resident);
-    }
-  }
-
-  if(req.userData.user_type === 'Staff'){
-    ResidentDB.findOne({_id: req.params.affiliation_id, user_id: req.userData.userID}, function(err, resident)){
-      if(err){
-        return res.status(500).send(err);
-      }
-      if(!affiliation){
-        return res.status(401).send('Unauthorized');
-      }
-      return res.status(200).send(resident);
-    }
-  }
-}
-
-router.route('/:affiliation_id/admin')
-.get(checkAuth, function(req,res)){
-  if(req.userData.user_type === 'System'){
-    AdminDB.find({affiliationID: req,params.affiliationID}, function(err, admin)){
-      if(err){
-        return res.status(500).send(err);
-      }
-      return res.status(200).send(admin);
-    }
-  }
-  if(req.userData.user_type === 'Admin'){
-    AdminDB.findOne({_id: req.params.affiliation_id, user_id: req.userData.userID}, function(err, admin)){
-      if(err){
-        return res.status(500).send(err);
-      }
-      if(!affiliation){
-        return res.status(401).send('Unauthorized');
-      }
-      return res.status(200).send(admin);
-    }
-  }
-  return res.status(401).send('Unauthorized');
-}
-
-router.route('/:affiliation_id/staffs')
-.get(function(req,res)){
-  if(req.userData.user_type === 'System'){
-    StaffDB.find({affiliationID: req.params.affiliationID}, function(err, staffs) {
-        if (err) {
-            return res.status(500).send(err);
+        if (req.userData.user_type === 'Admin') {
+            AffiliationDB.findByIdAndDelete({_id: req.params.affiliation_id, admin_id: req.userData.userID}, function(err, affiliation) {
+                if (err) {
+                    return res.status(500).send('There was a problem deleting affiliation,' + req.params.affiliation_id + '.');
+                }
+                if (!affiliation) {
+                    return res.status(401).send('Unauthorized');
+                }
+                return res.status(200).send('Staff: '+ req.params.affiliation_id + ' was deleted.');
+            })
         }
-        return res.status(200).send(staff);
+        return res.status(401).send('Unauthorized');
     })
-  }
-  if(req.userData.user_type === 'Admin'){
-    StaffDB.findOne({_id: req.params.affiliation_id, user_id: req.userData.userID}, function(err,staffs)){
-      if(err){
-        return res.status(500).send(err);
-      }
-      if(!affiliation){
-        return res.status(401).send('Unauthorized');
-      }
-      return res.status(200).send(staff);
-    }
-    return res.status(401).send('Unauthorized');
-}
 
-}
+// Only System Admin, Admin, and Staff
+router.route('/:affiliation_id/residents')
+    // Get ALL Residents of the affiliation
+    .get(function(req,res) {
+        if (req.userData.user_type === 'System') {
+            ResidentDB.find({affiliation_id: req.params.affiliation_id}, function(err, resident) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if (!resident) {
+                  return res.status(404).send('No residents');
+                }
+                return res.status(200).send(resident);
+            })
+        }
+        if (req.userData.user_type === 'Admin') {
+            AffiliationDB.findOne({_id: req.params.affiliation_id, admin_id: req.userData.userID}, function(err, affiliation) {
+                if (err) {
+                    return res.status(500).send(err);
+                } else {
+                    if (!affiliation) {
+                        return res.status(401).send('Unauthorized');
+                    }
+                    ResidentDB.find({affiliation_id: req.params.affiliation_id}, function(err, resident) {
+                        if (err) {
+                            return res.status(500).send(err);
+                        }
+                        if (!resident) {
+                            return res.status(404).send('No residents');
+                        }
+                        return res.status(200).send(resident);
+                    })
+                }
+            })
+        }
+        if (req.userData.user_type === 'Staff') {
+            StaffDB.findOne({affiliation_id: req.params.affiliation_id}, function(err, staff) {
+                if (err) {
+                    return res.status(500).send(err);
+                } else {
+                    if (!staff) {
+                        return res.status(401).send('Unanthorized');
+                    }
+                    ResidentDB.findOne({_id: req.params.affiliation_id, user_id: req.userData.userID}, function(err, resident) {
+                        if (err) {
+                            return res.status(500).send(err);
+                        }
+                        if (!resident) {
+                            return res.status(404).send('No residents');
+                        }
+                        return res.status(200).send(resident);
+                    })
+                }
+            })
+        }
+        return res.status(401).send('Unauthorized');
+    })
+
+// Only System Admin and Admin
+router.route('/:affiliation_id/admin')
+    // Get Admin of the affiliation info
+    .get(function(req,res) {
+        if (req.userData.user_type === 'System') {
+            AdminDB.find({affiliation_id: req.params.affiliation_id}, function(err, admin) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if (!admin) {
+                    return res.status(404).send('No admin');
+                }
+                if (admin._id === req.userData.userID) {
+                    return res.status(200).send(admin);
+                }
+                return res.status(401).send('Unauthorized');
+            })
+        }
+        if (req.userData.user_type === 'Admin') {
+            AdminDB.findOne({affiliation_id: req.params.affiliation_id}, function(err, admin) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if (!admin) {
+                    return res.status(404).send('Unauthorized');
+                }
+                if (admin._id !== req.userData.userID) {
+                    return res.status(401).send('Unauthorized');
+                }
+                return res.status(200).send(admin);
+            })
+        }
+        return res.status(401).send('Unauthorized');
+    })
+
+// Only System Admin, Admin, and Staff (?)
+router.route('/:affiliation_id/staffs')
+    // Get ALL Staffs in the affiliation
+    .get(function(req,res) {
+        if (req.userData.user_type === 'System') {
+            StaffDB.find({affiliationID: req.params.affiliationID}, function(err, staffs) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if (!staffs) {
+                    return res.status(404).send('No staffs');
+                }
+                return res.status(200).send(staffs);
+            })
+        }
+        if (req.userData.user_type === 'Admin') {
+            AffiliationDB.findOne({_id: req.params.affiliation_id}, function(err, affiliation) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if (!affiliation) {
+                    return res.status(404).send('No affiliation');
+                }
+                if (affiliation.admin_id !== req.userData.user_type) {
+                    return res.status(401).send('Unauthorized');
+                }
+                StaffDB.find({affiliationID: req.params.affiliationID}, function(err, staffs) {
+                    if (err) {
+                        return res.status(500).send(err);
+                    }
+                    if (!staffs) {
+                        return res.status(404).send('No staffs');
+                    }
+                    return res.status(200).send(staffs);
+                })
+            })
+        }
+    })
