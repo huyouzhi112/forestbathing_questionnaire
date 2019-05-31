@@ -11,6 +11,7 @@ var GroupDB = require('../../models/group')
 
 var checkAuth = require('../../middleware/check-auth')
 
+
 // Routing
 router.route('/')
     //get all sessions
@@ -64,7 +65,7 @@ router.route('/')
                 })
             });
         }
-        else if(req.userData.user_type==='Resident'){  
+        else if(req.userData.user_type==='Resident'){
             if (!req.body.resident_id) {
                 return res.status(400).send('Bad Request');
             }
@@ -120,7 +121,17 @@ router.route('/')
     })
 
 router.get('/:from-:to', function(req, res) {
-    
+    if(req.userData.user_type!=='Researcher'){
+      return res.status(401).send('Unauthorized');
+    }
+    var startDate= Date(req.query.startDate);
+    var endDate= Date(req.query.endDate);
+    CognitiveCentivizerDB.find({datetime: {$gte: startDate, $lte: endDate}}, function(err, cognitive_centivizer)){
+      if(err){
+        return res.status(500).send('Error retrieving data from these dates');
+      }
+      return res.status(200).send(cognitive_centivizer);
+    }
 })
 
 // delete all sessions for a resident
@@ -321,9 +332,9 @@ router.get('/:residentID',checkAuth,function(req,res){
                     }
                 })
             })
-            
+
         })
-        
+
     }else if(req.userData.user_type==='Admin'){
         // Verify if resident is in the affiliation that admin is in control of
         AffiliationDB.find({admin_id:req.userData.userID},function(err,affiliation){
@@ -467,11 +478,11 @@ router.get('/:groupID',checkAuth,function(req,res){
                                     })
                                     return res.status(200).send(allSessions);
 
-        
+
                                 }else{
                                     return res.status(401).send('Unauthorized');
                                 }
-                                
+
                             })
                         }else{
                             return res.status(401).send('Resident not under same Affiliation');
@@ -490,7 +501,7 @@ router.get('/:affiliationID',checkAuth,function(req,res){
     let allSessions=[];
 
     if(req.userData.user_type==='System' || req.userData.user_type==='Researcher'){
-        // Get affiliation 
+        // Get affiliation
         AffiliationDB.findById(req.params.affiliationID,function(err,affiliation){
             if(err){
                 return res.status(500).send(err);
@@ -500,8 +511,8 @@ router.get('/:affiliationID',checkAuth,function(req,res){
                     GroupDB.findById(theGroup._id,function(err,group){
                         if(err){
                             return res.status(500).send(err);
-                        }             
-                        // for each group, send resident's sessions          
+                        }
+                        // for each group, send resident's sessions
                         group.resident_ids.forEach(function(eachResident,index){
                             ResidentDB.findById(eachResident._id,function(err,resident){
                                 if(err){
@@ -534,8 +545,8 @@ router.get('/:affiliationID',checkAuth,function(req,res){
                     GroupDB.findById(theGroup._id,function(err,group){
                         if(err){
                             return res.status(500).send(err);
-                        }       
-                        //Send session for each resent in group                
+                        }
+                        //Send session for each resent in group
                         group.resident_ids.forEach(function(eachResident,index){
                             ResidentDB.findById(eachResident._id,function(err,resident){
                                 if(err){
@@ -585,7 +596,7 @@ router.get('/:sessionID',checkAuth,function(req,res){
         // Get affiliation of admin
         AffiliationDB.find({admin_id:req.userData.userID},function(err,affiliation){
             if(err){
-                return res.status(500).send(err);                
+                return res.status(500).send(err);
             }
             SessionDB.findById(req.params.sessionID,function(err,session){
                 if(err){
@@ -600,7 +611,7 @@ router.get('/:sessionID',checkAuth,function(req,res){
                 }
             })
         })
-       
+
     }else if (req.userData.user_type==='Staff'){
         // if staff in same group as resident, then can send session
         SessionDB.findById(req.params.sessionID,function(err,session){
@@ -624,14 +635,14 @@ router.get('/:sessionID',checkAuth,function(req,res){
                     }
                 })
             })
-            
+
 
             //if not found
             return res.status(401).send('Unauthorized')
         })
 
         })
-        
+
 
 
     }else if(req.userData.user_type==='Caregiver'){
