@@ -2,9 +2,15 @@ const express = require('express');
 const router = express.Router();
 const crypto = require('crypto')
 const jwt = require("jsonwebtoken");
+const fs = require('fs');
+
+const { AsyncParser } = require('json2csv');
+
+var ResidentDB = require('../models/user_models/resident')
+// Require library
 
 // Connect to database
-const ResearcherDB = require('../models/user_models.js/researcher');
+const ResearcherDB = require('../models/user_models/researcher');
 const checkAuth = require('../middleware/check-auth')
 function deleteSaltAndHash(user){
     user.salt = '';
@@ -200,5 +206,129 @@ router.post('/login', function(req, res) {
             }
         }
     })
+})
+
+
+
+router.get('/resident_data/stuff',function(req,res){
+
+// if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
+
+// }else{
+//     return res.status(401).send('Unauthorized');
+// }
+
+fs.readdir("back-end/files", (err, entries) => {
+    const timeToUpdate=10000;//Math.pow(8.64,7)
+    if (err) {
+        return res.status(500).send(err);
+        // console.log(entries); // ["file1.js", "file2.js"]
+    }
+    console.log(entries.length)
+    if(entries.length>=1||!entries){
+        let dateMostRecent=entries[entries.length-1].split("-")[1].split(".")[0]
+        // Updates every day
+        if(Date.now()-dateMostRecent<timeToUpdate){
+            return res.status(200).send(`back-end/files/file-${dateMostRecent}.csv`);
+        }else{
+            ResidentDB.find().lean().exec({},function(err, data){
+                // console.log(data);
+                if(err){
+                    return res.status(500).send(err)
+                }
+                if(!data){
+                    return res.status(404).send('Unable to fetch resident information')
+                }
+                data=JSON.stringify(data) //Stringify data
+                const fields = ['_id', 'username', 'first_name'];
+                const opts = { fields };
+                const transformOpts = { highWaterMark: 8192 };
+                
+                const asyncParser = new AsyncParser(opts, transformOpts);
+                // const input = createReadStream('file.csv', { encoding: 'utf8' });
+                const outputPath =`back-end/files/file-${Date.now()}.csv`;
+                const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
+                let csv = '';
+                asyncParser.processor
+                .on('data', chunk => (csv += chunk.toString()))
+                .on('end', () => console.log(csv))
+                .on('error', err => console.error(err));
+                
+                // You can also listen for events on the conversion and see how the header or the lines are coming out.
+                asyncParser.transform
+                .on('header', header => console.log(header))
+                .on('line', line => console.log(line))
+                .on('error', err => console.log(err));
+                
+                asyncParser.input.push(data); // DATA FROM THE DATABASE
+                asyncParser.input.push(null); 
+            
+            
+                
+                
+                //Writing to file.csv
+                asyncParser./*fromInput(input).*/toOutput(output).promise()
+                .then(csv => {
+                    console.log(csv)
+                    return res.status(200).send(outputPath); //Return output path to get as a static file
+                })
+                .catch(err =>{
+                     console.error(err)
+                     return res.status(500).send(err);
+                    });;
+            })
+        }
+    }
+    else{
+        ResidentDB.find().lean().exec({},function(err, data){
+            // console.log(data);
+            if(err){
+                return res.status(500).send(err)
+            }
+            if(!data){
+                return res.status(404).send('Unable to fetch resident information')
+            }
+            data=JSON.stringify(data) //Stringify data
+            const fields = ['_id', 'username', 'first_name'];
+            const opts = { fields };
+            const transformOpts = { highWaterMark: 8192 };
+            
+            const asyncParser = new AsyncParser(opts, transformOpts);
+            // const input = createReadStream('file.csv', { encoding: 'utf8' });
+            const outputPath =`back-end/files/file-${Date.now()}.csv`;
+            const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
+            let csv = '';
+            asyncParser.processor
+            .on('data', chunk => (csv += chunk.toString()))
+            .on('end', () => console.log(csv))
+            .on('error', err => console.error(err));
+            
+            // You can also listen for events on the conversion and see how the header or the lines are coming out.
+            asyncParser.transform
+            .on('header', header => console.log(header))
+            .on('line', line => console.log(line))
+            .on('error', err => console.log(err));
+            
+            asyncParser.input.push(data); // DATA FROM THE DATABASE
+            asyncParser.input.push(null); 
+        
+        
+            
+            
+            //Writing to file.csv
+            asyncParser./*fromInput(input).*/toOutput(output).promise()
+            .then(csv => {
+                console.log(csv)
+                return res.status(200).send(outputPath); //Return output path to get as a static file
+            })
+            .catch(err =>{
+                 console.error(err)
+                 return res.status(500).send(err);
+                });;
+        })
+    }
+});
+
+
 })
 module.exports = router;

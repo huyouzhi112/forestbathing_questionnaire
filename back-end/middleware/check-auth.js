@@ -4,7 +4,6 @@ module.exports = (req, res, next) => {
   try {
     if(!req.headers.authorization){
       req.userData={user_type:'Unauthorized'};
-      console.log('fhoidafoa')
       next();
     }else{
     const token = req.headers.authorization.split(" ")[1];

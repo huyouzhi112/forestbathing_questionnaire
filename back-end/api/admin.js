@@ -5,7 +5,7 @@ var crypto = require('crypto');
 const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth')
 // Connect to database
-var AdminDB = require('../models/user_models.js/admin')
+var AdminDB = require('../models/user_models/admin')
 var AffiliationDB = require('../models/affiliation');
 
 // Delete salt and saltedHash after finish signing up

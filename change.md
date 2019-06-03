@@ -48,3 +48,8 @@ Should groups have to have affiliationId'
 
 
 cognitive centiverzer fix get sesions residentID
+
+
+
+
+What session Data are we collecting for xsl sheet

@@ -5,11 +5,11 @@ const jwt = require("jsonwebtoken");
 const checkAuth=require('../middleware/check-auth')
 
 // Connect to database
-const UserDB = require('../models/user_models.js/user');
-const ResidentDB = require('../models/user_models.js/resident');
+const UserDB = require('../models/user_models/user');
+const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB = require('../models/affiliation');
 const GroupDB = require('../models/group');
-const staffDB = require('../models/user_models.js/staff')
+const staffDB = require('../models/user_models/staff')
 // const ScoresDB = require('../models/score');
 const expDB = require('../models/experientialcentivizer');
 const pedDB = require('../models/pedalexerciser');

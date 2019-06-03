@@ -3,10 +3,10 @@ var router = express.Router();
 
 // Connect to database
 var SessionDB = require('../../models/cognitivecentivizer')
-var ResidentDB = require('../../models/user_models.js/resident')
-var AdminDB = require('../../models/user_models.js/admin')
+var ResidentDB = require('../../models/user_models/resident')
+var AdminDB = require('../../models/user_models/admin')
 var AffiliationDB  = require('../../models/affiliation')
-var UserDB = require('../../models/user_models.js/user')
+var UserDB = require('../../models/user_models/user')
 var GroupDB = require('../../models/group')
 
 var checkAuth = require('../../middleware/check-auth')
@@ -121,17 +121,17 @@ router.route('/')
     })
 
 router.get('/:from-:to', function(req, res) {
-    if(req.userData.user_type!=='Researcher'){
-      return res.status(401).send('Unauthorized');
-    }
-    var startDate= Date(req.query.startDate);
-    var endDate= Date(req.query.endDate);
-    CognitiveCentivizerDB.find({datetime: {$gte: startDate, $lte: endDate}}, function(err, cognitive_centivizer)){
-      if(err){
-        return res.status(500).send('Error retrieving data from these dates');
-      }
-      return res.status(200).send(cognitive_centivizer);
-    }
+    // if(req.userData.user_type!=='Researcher'){
+    //   return res.status(401).send('Unauthorized');
+    // }
+    // var startDate= Date(req.query.startDate);
+    // var endDate= Date(req.query.endDate);
+    // CognitiveCentivizerDB.find({datetime: {$gte: startDate, $lte: endDate}}, function(err, cognitive_centivizer){
+    //   if(err){
+    //     return res.status(500).send('Error retrieving data from these dates');
+    //   }
+    //   return res.status(200).send(cognitive_centivizer);
+    // })
 })
 
 // delete all sessions for a resident

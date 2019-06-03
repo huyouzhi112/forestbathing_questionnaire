@@ -4,10 +4,10 @@ const crypto = require('crypto')
 const jwt = require("jsonwebtoken");
 const checkAuth=require('../middleware/check-auth')
 // Connect to database
-const UserDB = require('../models/user_models.js/user');
+const UserDB = require('../models/user_models/user');
 const AffiliationDB = require('../models/affiliation');
 const GroupDB = require('../models/group');
-const staffDB = require('../models/user_models.js/staff')
+const staffDB = require('../models/user_models/staff')
 // const ScoresDB = require('../models/score');
 const expDB = require('../models/experientialcentivizer');
 const pedDB = require('../models/pedalexerciser');

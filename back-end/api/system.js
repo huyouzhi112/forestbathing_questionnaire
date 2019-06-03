@@ -6,7 +6,7 @@ const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth')
 
 // Connect to database
-var SystemDB = require('../models/user_models.js/system')
+var SystemDB = require('../models/user_models/system')
 // var GroupDB = require('../models/group');
 // var AffiliationDB = require('../models/affiliation');
 // var cogCenDB = require('../models/cognitivecentivizer');

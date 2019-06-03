@@ -2,8 +2,8 @@ var express = require('express');
 var router = express.Router();
 
 var GroupDB = require('../models/group')
-var StaffDB = require('../models/user_models.js/staff');
-var ResidentDB = require('../models/user_models.js/resident');
+var StaffDB = require('../models/user_models/staff');
+var ResidentDB = require('../models/user_models/resident');
 var AffiliationDB = require('../models/affiliation')
 const checkAuth = require('../middleware/check-auth')
 
