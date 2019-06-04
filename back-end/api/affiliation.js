@@ -42,6 +42,7 @@ router.route('/')
                 admin_id: req.body.admin_id || 0,
                 staff_ids: req.body.staff_ids || [],
                 group_ids: req.body.group_ids || [],
+                linked_account_ids:req.body.linked_account_ids||[]
             }, function(err, affiliation) {
                 if (err) {
                     return res.status(500).send('Internal error');
@@ -165,21 +166,21 @@ router.route('/:affiliation_id/residents')
             })
         }
         if (req.userData.user_type === 'Staff') {
-            StaffDB.findOne({affiliation_id: req.params.affiliation_id}, function(err, staff) {
+            StaffDB.findOne({_id: req.userData.userID, affiliation_id: req.params.affiliation_id}, function(err, staff) {
                 if (err) {
                     return res.status(500).send(err);
                 } else {
                     if (!staff) {
                         return res.status(401).send('Unanthorized');
                     }
-                    ResidentDB.findOne({_id: req.params.affiliation_id, user_id: req.userData.userID}, function(err, resident) {
+                    ResidentDB.find({affiliation_id: req.params.affiliation_id}, function(err, residents) {
                         if (err) {
                             return res.status(500).send(err);
                         }
-                        if (!resident) {
+                        if (!residents) {
                             return res.status(404).send('No residents');
                         }
-                        return res.status(200).send(resident);
+                        return res.status(200).send(residents);
                     })
                 }
             })

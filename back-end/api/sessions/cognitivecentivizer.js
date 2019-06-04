@@ -255,20 +255,20 @@ router.delete('/delete_all/:affiliationID',checkAuth,function(req,res){
 // Get all sessions from a user
 router.get('/:userID',checkAuth,function(req,res){
     if(req.userData.user_type==='System'||req.userData.user_type==='Researcher'){
-        UserDB.findById(req.params.userID,function(err,user){
+        SessionDB.find({user_id:req.params.userID},function(err,sessions){
             if(err){
                 return res.status(500).send(err);
             }
-            return res.status(200).send(user.session_ids.cognitive_centivizer);
+            return res.status(200).send(sessions);
         })
     }else if(req.userData.user_type==='User'){
         //Verify if same user
         if(req.params.userID===req.userData.user_id){
-            UserDB.findById(req.params.userID,function(err,user){
+            SessionDB.find({user_id:req.params.userID},function(err,user){
                 if(err){
                     return res.status(500).send(err);
                 }
-                return res.status(200).send(user.session_ids.cognitive_centivizer);
+                return res.status(200).send(sessions);
             })
         }else{
             return res.status(401).send('Unauthorized');
@@ -299,11 +299,11 @@ router.get('/:userID',checkAuth,function(req,res){
 // get all sessions from a resident
 router.get('/:residentID',checkAuth,function(req,res){
     if(req.userData.user_type==='System'||req.userData.user_type==='Researcher'){
-        ResidentDB.findById(req.params.userID,function(err,resident){
+        SessionDB.find({user_id:req.params.residentID},function(err,sessions){
             if(err){
                 return res.status(500).send(err);
             }
-            return res.status(200).send(resident.session_ids.cognitive_centivizer);
+            return res.status(200).send(sessions);
         })
     }else if(req.userData.user_type==='Staff'){
         //Find staff's groups and check if staffWithinGroup and residentWithinGroup, if so, then staff can get all sessions
@@ -321,11 +321,11 @@ router.get('/:residentID',checkAuth,function(req,res){
                     const residentWithinGroup=group.resident_ids.toString().includes(req.params.residentID);
                     //If true, staff can get all sessions
                     if(staffWithinGroup&&residentWithinGroup){
-                        ResidentDB.findById(req.params.userID,function(err,resident){
+                        SessionDB.find({user_id:req.params.residentID},function(err,sessions){
                             if(err){
                                 return res.status(500).send(err);
                             }
-                            return res.status(200).send(resident.session_ids.cognitive_centivizer);
+                            return res.status(200).send(sessions);
                         })
                     }else{
                         return res.status(401).send('Unauthorized');
@@ -343,11 +343,11 @@ router.get('/:residentID',checkAuth,function(req,res){
             }else{
                 const residentUnderAffiliation= affiliation.resident_ids.toString().includes(req.params.residentID);
                 if(residentUnderAffiliation){
-                    ResidentDB.findById(req.params.userID,function(err,resident){
+                    SessionDB.find({user_id:req.params.residentID},function(err,sessions){
                         if(err){
                             return res.status(500).send(err);
                         }
-                        return res.status(200).send(resident.session_ids.cognitive_centivizer);
+                        return res.status(200).send(sessions);
                     })
                 }else{
                     return res.status(401).send('Resident not under same Affiliation');
@@ -420,18 +420,25 @@ router.get('/:groupID',checkAuth,function(req,res){
                         }
                             // Get sessions from each group and push onto allSessions
                             group.resident_ids.forEach(function(eachResident,index){
-                            ResidentDB.findById(eachResident._id,function(err,resident){
-                                if(err){
-                                    return res.status(500).send(err);
-                                }
-                                SessionDB.find({user_id:resident._id},function(err,sessions){
+                                SessionDB.find({user_id:eachResident._id},function(err,sessions){
                                     if(err){
                                         return res.status(500).send(err);
                                     }else{
-                                        allSessions.push(sessions);
+                                        allSessions.push(sessions)
                                     }
                                 })
-                            })
+                            // ResidentDB.findById(eachResident._id,function(err,resident){
+                            //     if(err){
+                            //         return res.status(500).send(err);
+                            //     }
+                            //     SessionDB.find({user_id:resident._id},function(err,sessions){
+                            //         if(err){
+                            //             return res.status(500).send(err);
+                            //         }else{
+                            //             allSessions.push(sessions);
+                            //         }
+                            //     })
+                            // })
                         })
                         return res.status(200).send(allSessions);
                     })
@@ -462,19 +469,26 @@ router.get('/:groupID',checkAuth,function(req,res){
                                 const staffWithinGroup = group.staff_ids.toString().includes(req.userData.userID);
                                 if(staffWithinGroup){
                                     // Add each resident's sessions to allSessions and send
-                                    group.resident_ids.forEach(function(theResident,index){
-                                        ResidentDB.findById(theResident._id,function(err,resident){
+                                    group.resident_ids.forEach(function(eachResident,index){
+                                        SessionDB.find({user_id:eachResident._id},function(err,sessions){
                                             if(err){
                                                 return res.status(500).send(err);
+                                            }else{
+                                                allSessions.push(sessions)
                                             }
-                                            SessionDB.find({user_id:resident._id},function(err,sessions){
-                                                if(err){
-                                                    return res.status(500).send(err);
-                                                }else{
-                                                    allSessions.push(sessions);
-                                                }
-                                            })
                                         })
+                                        // ResidentDB.findById(theResident._id,function(err,resident){
+                                        //     if(err){
+                                        //         return res.status(500).send(err);
+                                        //     }
+                                        //     SessionDB.find({user_id:resident._id},function(err,sessions){
+                                        //         if(err){
+                                        //             return res.status(500).send(err);
+                                        //         }else{
+                                        //             allSessions.push(sessions);
+                                        //         }
+                                        //     })
+                                        // })
                                     })
                                     return res.status(200).send(allSessions);
 
@@ -514,19 +528,26 @@ router.get('/:affiliationID',checkAuth,function(req,res){
                         }
                         // for each group, send resident's sessions
                         group.resident_ids.forEach(function(eachResident,index){
-                            ResidentDB.findById(eachResident._id,function(err,resident){
+                            SessionDB.find({user_id:eachResident._id},function(err,sessions){
                                 if(err){
                                     return res.status(500).send(err);
+                                }else{
+                                    allSessions.push(sessions)
                                 }
-                                SessionDB.find({user_id:resident._id},function(err,sessions){
-                                    if(err){
-                                        return res.status(500).send(err);
-                                    }else{
-                                        //Push to main session
-                                        allSessions.push(sessions);
-                                    }
-                                })
                             })
+                            // ResidentDB.findById(eachResident._id,function(err,resident){
+                            //     if(err){
+                            //         return res.status(500).send(err);
+                            //     }
+                            //     SessionDB.find({user_id:resident._id},function(err,sessions){
+                            //         if(err){
+                            //             return res.status(500).send(err);
+                            //         }else{
+                            //             //Push to main session
+                            //             allSessions.push(sessions);
+                            //         }
+                            //     })
+                            // })
                         })
                       return res.status(200).send(allSessions);
                     })
@@ -548,18 +569,25 @@ router.get('/:affiliationID',checkAuth,function(req,res){
                         }
                         //Send session for each resent in group
                         group.resident_ids.forEach(function(eachResident,index){
-                            ResidentDB.findById(eachResident._id,function(err,resident){
+                            SessionDB.find({user_id:eachResident._id},function(err,sessions){
                                 if(err){
                                     return res.status(500).send(err);
+                                }else{
+                                    allSessions.push(sessions)
                                 }
-                                SessionDB.find({user_id:resident._id},function(err,sessions){
-                                    if(err){
-                                        return res.status(500).send(err);
-                                    }else{
-                                        allSessions.push(sessions);
-                                    }
-                                })
                             })
+                            // ResidentDB.findById(eachResident._id,function(err,resident){
+                            //     if(err){
+                            //         return res.status(500).send(err);
+                            //     }
+                            //     SessionDB.find({user_id:resident._id},function(err,sessions){
+                            //         if(err){
+                            //             return res.status(500).send(err);
+                            //         }else{
+                            //             allSessions.push(sessions);
+                            //         }
+                            //     })
+                            // })
                         })
                       return res.status(200).send(allSessions);
                     })

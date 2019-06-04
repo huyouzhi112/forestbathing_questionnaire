@@ -68,8 +68,12 @@ var userSchema = new mongoose.Schema({
   // linked_accounts {Array} The caregivers includes staff(s) and family member(s)
   linked_accounts: [{
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    }]
+      ref: 'LinkedAccount'
+    }],
+  requests_to_link:[{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'LinkedAccount'
+  }]
 })
 
 module.exports = mongoose.model('User', userSchema)

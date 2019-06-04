@@ -523,14 +523,14 @@ router.post('/signup',checkAuth, function(req, res) {
     }
     if(req.userData.user_type==='System'){
         if (req.body.group_name) {
-            req.body.group_id = [];
+            req.body.group_ids = [];
             // Find group(s) and add this staff to group(s)
             for (var i = 0; i < req.body.group_name.length; i++) {
                 GroupDB.findOne({group_name: req.body.group_name[i]}, function(err, group) {
                     if (err) {
                         return res.status(404).send('Group ' + req.body.group_name + ' was not found.');
                     } else {
-                        req.body.group_id.push(group._id);
+                        req.body.group_ids.push(group._id);
                     }
                 })
         }
@@ -666,14 +666,14 @@ router.post('/signup',checkAuth, function(req, res) {
                 return res.status(404).send("Could not find an affiliation associated with your (admin) account")
             }else{
                 if (req.body.group_name) {
-                    req.body.group_id = [];
+                    req.body.group_ids = [];
                     // Find group(s) and add this staff to group(s)
                     for (var i = 0; i < req.body.group_name.length; i++) {
                         GroupDB.findOne({group_name: req.body.group_name[i]}, function(err, group) {
                             if (err) {
                                 return res.status(404).send('Group ' + req.body.group_name + ' was not found.');
                             } else {
-                                req.body.group_id.push(group._id);
+                                req.body.group_ids.push(group._id);
                             }
                         })
                 }
@@ -808,7 +808,7 @@ router.post('/login', function(req, res) {
                 const token = jwt.sign(
                     { /*email:user.username,*/ userId:user._id,user_type:ResidentDB.modelName},
                     "secret_this_should_be_longer",
-                    { expiresIn: "1h" }
+                    { expiresIn: "10h" }
                   );
                   
                  return res.status(200).json({

@@ -42,7 +42,7 @@ var staffSchema = new mongoose.Schema({
     type: String,
     unique: true
   },
-  photo_id: String,
+  photo: String,
   country: String,
   // status {String}  linked to user type described role of this user
   group_ids: [{
@@ -52,7 +52,8 @@ var staffSchema = new mongoose.Schema({
   affiliation_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Affiliation'
-  }
+  },
+  subscription_status: Boolean
   // user_type {String} Used for setting up permission
   // Need to think about it further!
   // linked_accounts {Array} The caregivers includes staff(s) and family member(s)

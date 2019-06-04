@@ -25,6 +25,10 @@ var affiliationSchema = new mongoose.Schema({
     group_ids:[{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Group'
+    }],
+    linked_account_ids:[{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'LinkedAccount'
     }]
 })
 

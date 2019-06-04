@@ -53,3 +53,8 @@ cognitive centiverzer fix get sesions residentID
 
 
 What session Data are we collecting for xsl sheet
+
+For groups, should there be a route to just add new users easily, or just keep the PUT route
+
+
+Affiliation.js, Admin should be allowed to add their own affiliation
