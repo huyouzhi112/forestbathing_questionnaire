@@ -1,11 +1,11 @@
 /*
 GET /api/residents/:resident_id
-System, admin, caregivers(this), residents(this), staff(linked to resident)
+System, admin, linkedAccounts(this), residents(this), staff(linked to resident)
 
-PUT /api/caregivers/:caregiver_id
+PUT /api/linkedAccounts/:linkedAccount_id
 System, admin
 
-DELETE /api/caregivers/:caregiver_id
+DELETE /api/linkedAccounts/:linkedAccount_id
 System, admin
 */
 var express = require('express');
@@ -24,57 +24,297 @@ function deleteSaltAndHash(user){
     return user;
 }
 
-router.route('/:caregiver_id')
+router.route('/:linkedAccountID')
 .put(checkAuth, function(req,res){
-  if(req.userData.user_type==='System'||req.userData.user_type==='Admin'){
-        LinkedAccountDB.findByIdAndUpdate(req.params.caregiver_id, req.body, function(err, caregiver) {
-            if (err) {
-                return res.status(500).send(err);
-            }
-                return res.status(200).send(caregiver._id + ' successfully updated.');
-          })
+  if(req.userData.user_type==='System'){
+    LinkedAccountDB.findByIdAndUpdate(req.params.linkedAccountID, req.body, function(err, linkedAccount) {
+        if (err) {
+            return res.status(500).send(err);
+        }
+            return res.status(200).send(linkedAccount._id + ' successfully updated.');
+      })
+  }else if(req.userData.user_type==='LinkedAccount'&&req.params.linkedAccountID===req.userData.userID){
+    LinkedAccountDB.findByIdAndUpdate(req.params.linkedAccountID, req.body, function(err, linkedAccount) {
+      if (err) {
+          return res.status(500).send(err);
+      }
+          return res.status(200).send(linkedAccount._id + ' successfully updated.');
+    })
   }else{
     return res.status(401).send('Unauthorized');
   }
 })
 .get(checkAuth, function(req,res){
-  if(req.userData.user_type==='System'||req.userData.user_type==='Admin'){
-    LinkedAccountDB.findById(req.params.caregiver_id, req.body, function(err,caregiver){
+  if(req.userData.user_type==='System'){
+    LinkedAccountDB.findById(req.params.linkedAccountID, req.body, function(err,linkedAccount){
       if(err){
         return res.status(500).send(err);
       }
-      return res.status(200).send(caregiver)
+      return res.status(200).send(linkedAccount)
     })
+  }else if(req.userData.user_type==='LinkedAccount'&&req.params.linkedAccountID===req.userData.userID){
+    LinkedAccountDB.findById(req.params.linkedAccountID, req.body, function(err,linkedAccount){
+      if(err){
+        return res.status(500).send(err);
+      }
+      return res.status(200).send(linkedAccount)
+    })
+  }else if(req.userData.user_type==='Resident'){
+        // Check if accounts are linked then can fetch
+      ResidentDB.findById(req.userData.userID,function(err,resident){
+        if(err){
+          return res.status(500).send(err);
+        }
+        if(resident.linked_account_ids.toString().includes(req.params.linkedAccountID)){
+          LinkedAccountDB.findById(req.params.linkedAccountID, req.body, function(err,linkedAccount){
+            if(err){
+              return res.status(500).send(err);
+            }
+            return res.status(200).send(linkedAccount)
+          })
+        }else{
+          return res.status(401).send('Unauthorized');
+        }
+      })
+  }else if(req.userData.user_type==='User'){
+    // Check if accounts are linked then can fetch
+    UserDB.findById(req.userData.userID,function(err,user){
+      if(err){
+        return res.status(500).send(err);
+      }
+      if(user.linked_account_ids.toString().includes(req.params.linkedAccountID)){
+        LinkedAccountDB.findById(req.params.linkedAccountID, req.body, function(err,linkedAccount){
+          if(err){
+            return res.status(500).send(err);
+          }
+          return res.status(200).send(linkedAccount)
+        })
+      }else{
+        return res.status(401).send('Unauthorized');
+      }
+    })
+  }else if(req.userData.user_type==='Admin'){
+    // Check if linkedAccount is under Admin's affiliation
+    AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
+      if(err){
+          return res.status(500).send(err);
+      }
+      if(!affiliation){
+        return res.status(404).send('Unable to fetch affiliation that you are connected to');
+      }
+      if(affiliation.linked_account_ids.toString().includes(req.params.linkedAccountID)){
+        LinkedAccountDB.findById(req.params.linkedAccountID, req.body, function(err,linkedAccount){
+          if(err){
+            return res.status(500).send(err);
+          }
+          return res.status(200).send(linkedAccount)
+        })
+      }else{
+        return res.status(404).send('Unauthorized');
+      }
+    })
+  }else{
+    return res.status(401).send('Unauthorized');
   }
-  return res.status(401).send('Unauthorized');
+})
+// Delete LinkedAccount
+.delete(checkAuth,function(req,res){
+  if(req.userData.user_type==='System'){
+    LinkedAccountDB.findByIdAndDelete(req.params.linkedAccountID, function(err,linkedAccount){
+      if(err){
+        return res.status(500).send(err);
+      }
+      // Update Affiliation's linked account list
+      if(linkedAccount.affiliation_id){
+        AffiliationDB.findById(linkedAccount.affiliation_id,function(err,affiliation){
+          if(err){
+            return res.status(500).send(err);
+          }
+          affiliation.linked_account_ids.find(function(eachLinkedAccount,index){
+            if(eachLinkedAccount.toString()===req.params.linkedAccountID){
+              affiliation.linked_account_ids.splice(index,1);
+              affiliation.save(function(err,updatedAffiliation){
+                if(err){
+                  return res.status(500).send("unable to update affiliation linked account is apart of")
+                }
+                return res.status(200).send('Account successfully deleted')
+
+              })
+            }
+          })
+
+        })
+      }
+
+
+    })
+  }else if(req.userData.user_type==='LinkedAccount'&&req.params.linkedAccountID===req.userData.userID){
+    LinkedAccountDB.findByIdAndDelete(req.params.linkedAccountID, function(err,linkedAccount){
+      if(err){
+        return res.status(500).send(err);
+      }
+      // Update Affiliation's linked account list
+      if(linkedAccount.affiliation_id){
+        AffiliationDB.findById(linkedAccount.affiliation_id,function(err,affiliation){
+          if(err){
+            return res.status(500).send(err);
+          }
+          affiliation.linked_account_ids.find(function(eachLinkedAccount,index){
+            if(eachLinkedAccount.toString()===req.params.linkedAccountID){
+              affiliation.linked_account_ids.splice(index,1);
+              affiliation.save(function(err,updatedAffiliation){
+                if(err){
+                  return res.status(500).send("unable to update affiliation linked account is apart of")
+                }
+                return res.status(200).send('Account successfully deleted')
+
+              })
+            }
+          })
+
+        })
+      }
+    })
+  }else{
+    return res.status(401).send('Unauthorized')
+  }
 })
 
-// router.get('/residents', checkAuth, function(req,res)){
-//   if(req.userData.user_type==='System'||req.userData.user_type==='Admin'||req.userData.user_type==='Caregiver'||req.userData.user_type==='Staff'||req.userData.user_type==='Resident'){
-//     ResidentDB.find({}, function(err, residents) {
-//         if (err) {
-//             return res.status(500).send(err);
-//         }
-//         residents.forEach(function(resident){
-//            resident = deleteSaltAndHash(resident);
-//         })
-//         return res.status(200).send(residents);
-//     })
-//   }
-//   return res.status(401).send('Unauthorized');
-// }
-//
-// router.get('/residents/:resident_id', checkAuth, function(req,res)){
-//   if(req.userData.user_type==='System'){
-//     ResidentDB.find({}, function(err, residents)){
-//       if(err){
-//         return res.status(500).send(err);
-//       }
-//       resident = deleteSaltAndHash(resident);
-//       return res.status(200).send(resident);
-//     }
-//   }
-// }
+
+// Remove linking from two accounts
+router.delete('/remove/:linkedAccountID',function(req,res){
+  if(req.userData.user_type==='User'){
+    // Get user
+    UserDB.findById(req.userData.userID,function(err,user){
+      if(err){
+        return res.status(500).send(err);
+      }
+      // Get linked account
+      LinkedAccountDB.findById(req.params.linkedAccountID,function(err,linkedAccount){
+        if(err){
+          return res.status(500).send(err)
+        }
+        if(!linkedAccount){
+          return res.status(404).send('Unable to fetch linkedaccount in params')
+        }
+        // Check if linkedAccount exists in User and linkedAccount
+        if(user.linked_account_ids.toString().includes(req.params.linkedAccountID)
+        &&linkedAccount.linked_account_ids.toString().includes(req.userData.userID)){
+          // remove linkedAccount from user's linkedaccounts 
+          user.linked_account_ids.find(function(eachAccount,index){
+            if(eachAccount.toString()===req.params.linkedAccountID){
+              user.linked_account_ids.splice(index,1);
+            }
+          })
+          // remove user from linkedAccount's linkedaccounts
+          linkedAccount.linked_account_ids.find(function(eachAccount,index){
+            if(eachAccount.toString()===req.userData.userID){
+              linkedAccount.linked_account_ids.splice(index,1);
+            }
+          })
+          user.save(function(err,updUser){
+            if(err){
+              return res.status(500).send(err);
+            }
+            linkedAccount.save(function(err,updLinkedAccount){
+              if(err){
+                return res.status(500).send(err);
+              }
+              // Update Affiliation's linked account list
+              if(linkedAccount.affiliation_id){
+                AffiliationDB.findById(linkedAccount.affiliation_id,function(err,affiliation){
+                  if(err){
+                    return res.status(500).send(err);
+                  }
+                  affiliation.linked_account_ids.find(function(eachLinkedAccount,index){
+                    if(eachLinkedAccount.toString()===req.params.linkedAccountID){
+                      affiliation.linked_account_ids.splice(index,1);
+                      affiliation.save(function(err,updatedAffiliation){
+                        if(err){
+                          return res.status(500).send("Unable to update affiliation linked account is apart of")
+                        }
+                        return res.status(200).send('Successfully removed linking between the accounts')
+
+                      })
+                    }
+                  })
+
+                })
+              }
+            })
+          })
+        }
+      })
+
+    })
+  }else if(req.userData.user_type==='Resident'){
+    // Get user
+    ResidentDB.findById(req.userData.userID,function(err,user){
+      if(err){
+        return res.status(500).send(err);
+      }
+      // Get linked account
+      LinkedAccountDB.findById(req.params.linkedAccountID,function(err,linkedAccount){
+        if(err){
+          return res.status(500).send(err)
+        }
+        if(!linkedAccount){
+          return res.status(404).send('Unable to fetch linkedaccount in params')
+        }
+        // Check if linkedAccount exists in User and linkedAccount
+        if(user.linked_account_ids.toString().includes(req.params.linkedAccountID)
+        &&linkedAccount.linked_account_ids.toString().includes(req.userData.userID)){
+          // remove linkedAccount from user's linkedaccounts 
+          user.linked_account_ids.find(function(eachAccount,index){
+            if(eachAccount.toString()===req.params.linkedAccountID){
+              user.linked_account_ids.splice(index,1);
+            }
+          })
+          // remove user from linkedAccount's linkedaccounts
+          linkedAccount.linked_account_ids.find(function(eachAccount,index){
+            if(eachAccount.toString()===req.userData.userID){
+              linkedAccount.linked_account_ids.splice(index,1);
+            }
+          })
+          user.save(function(err,updUser){
+            if(err){
+              return res.status(500).send(err);
+            }
+            linkedAccount.save(function(err,updLinkedAccount){
+              if(err){
+                return res.status(500).send(err);
+              }
+              // Update Affiliation's linked account list
+              if(linkedAccount.affiliation_id){
+                AffiliationDB.findById(linkedAccount.affiliation_id,function(err,affiliation){
+                  if(err){
+                    return res.status(500).send(err);
+                  }
+                  affiliation.linked_account_ids.find(function(eachLinkedAccount,index){
+                    if(eachLinkedAccount.toString()===req.params.linkedAccountID){
+                      affiliation.linked_account_ids.splice(index,1);
+                      affiliation.save(function(err,updatedAffiliation){
+                        if(err){
+                          return res.status(500).send("Unable to update affiliation linked account is apart of")
+                        }
+                        return res.status(200).send('Successfully removed linking between the accounts')
+
+                      })
+                    }
+                  })
+
+                })
+              }              
+            })
+          })
+        }
+      })
+
+    })
+  }else{
+    return res.status(500).send('Error you should not have any linked accounts')
+  }
+})
 
 
 /*
@@ -104,11 +344,11 @@ router.post('/signup', checkAuth,function(req, res) {
             country: req.body.country||'',
             photo: req.body.photo||'',
             affiliation_id: null,
-            linked_accounts: []
+            linked_account_ids: []
         },function(err,user){
             if(err){
                 console.log(err);
-                return res.status(500).send('Unable to create new caregiver');
+                return res.status(500).send('Unable to create new linkedAccount');
             }
             user=deleteSaltAndHash(user);
             return res.status(200).send(user);
@@ -137,11 +377,11 @@ router.post('/signup', checkAuth,function(req, res) {
             country: req.body.country||'',
             photo: req.body.photo||'',
             affiliation_id: affiliation._id,
-            linked_accounts: []
+            linked_account_ids: []
         },function(err,user){
             if(err){
                 console.log(err);
-                return res.status(500).send('Unable to create new caregiver');
+                return res.status(500).send('Unable to create new linkedAccount');
             }
             // Update affiliation linked accounts 
             affiliation.linked_account_ids.push(user._id);
@@ -161,7 +401,7 @@ router.post('/signup', checkAuth,function(req, res) {
 /*
   Caregiver can ask User for permission
       Caregiver sends request to User, User accepts
-  Admin can give Caregiver permission for Resident as long as the resident and caregiver are under the admin
+  Admin can give Caregiver permission for Resident as long as the resident and linkedAccount are under the admin
   Resident can give Caregiver permission maybe
 
   Can do it after creating account
@@ -190,7 +430,7 @@ router.post('/link_user_resident',checkAuth,function(req,res){
             return res.status(500).send(err)
           }
           if(!linkedAccount){
-            return res.status(404).send("Unable to find the caregiver's account");
+            return res.status(404).send("Unable to find the linkedAccount's account");
           }
           //Find Resident
           ResidentDB.findById(req.body.resident_id,function(err,resident){
@@ -201,13 +441,13 @@ router.post('/link_user_resident',checkAuth,function(req,res){
               return res.status(404).send("Unable to find the resident's account");
             }
             // Update resident's linked account's list
-            resident.linked_accounts.push(linkedAccount);
+            resident.linked_account_ids.push(linkedAccount);
             resident.save(function(err,updResident){
               if(err){
                 return res.status(500).send(err)
               }
               // Update LinkedAccount's linkedaccount's list
-              linkedAccount.linked_accounts.push(resident);
+              linkedAccount.linked_account_ids.push(resident);
               linkedAccount.save(function(err,updLinkedAccount){
                 if(err){
                   return res.status(500).send(err);
@@ -255,14 +495,61 @@ router.post('/link_user_resident',checkAuth,function(req,res){
 
 router.post('/user_accept',checkAuth,function(req,res){
   if(req.userData.user_type==='User'){
+    // Find user and get their requests to match with the req.body.request_to_link
     UserDB.findById(req.userData.userID,function(err,user){
       if(err){
         return res.status(500).send(err);
       }
-      if(user.requests_to_link.toString().includes(req.body.request_to_link)){
-        user.requests_to_link.find
-      }
-
+      
+      LinkedAccountDB.findById(req.body.request_to_link,function(err,linkedAccount){
+        if(err){
+          return res.status(500).send(err);
+        }
+        if(!linkedAccount){
+          return res.status(404).send('Unable to fetch user that you want to link with or not')
+        }
+         // If matches
+        if(user.requests_to_link.toString().includes(req.body.request_to_link)){
+          // If also they accepted
+          if(req.body.accept){
+            user.requests_to_link.find(function(eachReq,index){
+              //Remove the request from user's requests array
+              if(eachReq.toString()===req.body.request_to_link){
+                user.requests_to_link.splice(index,1);
+                // Update user's linked accounts
+                user.linked_account_ids.push(linkedAccount);
+                // Save
+                user.save(function(err,updUser){
+                  if(err){
+                    return res.status(500).send(err);
+                  }
+                  // Update linked account's Linkedaccounts
+                  linkedAccount.linked_account_ids.push(user);
+                  linkedAccount.save(function(err,updLinkedAccount){
+                    if(err){
+                      return res.status(500).send(err);
+                    }
+                    return res.status(200).send('Successfully accepted request, your accounts are now linked');
+                  });
+                })
+              }
+            })
+          }else{
+            // If didn't accept, find the request and delete
+            user.requests_to_link.find(function(eachReq,index){
+              if(eachReq.toString()===req.body.request_to_link){
+                user.requests_to_link.splice(index,1);
+                user.save(function(err,updUser){
+                  if(err){
+                    return res.status(500).send(err);
+                  }
+                  return res.status(200).send('Successfully rejected request');
+                })
+              }
+            })
+          }
+        }
+      })
     })
   }else{
     return res.status(401).send('Unauthorized');

@@ -66,7 +66,7 @@ var userSchema = new mongoose.Schema({
   // Need to think about it further!
   subscription_status: Boolean,
   // linked_accounts {Array} The caregivers includes staff(s) and family member(s)
-  linked_accounts: [{
+  linked_account_ids: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'LinkedAccount'
     }],
