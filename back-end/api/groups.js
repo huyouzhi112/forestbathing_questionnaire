@@ -11,6 +11,31 @@ const checkAuth = require('../middleware/check-auth')
 
 // Routing
 // PATH /api/groups
+router.post('/funstuff/fun',function(req,res){
+    // console.log(req.body.staff_ids[1]);
+    // for (var i = 0; i < req.body.staff_ids.length; i++) {
+    //     StaffDB.findOne({_id: req.body.staff_ids[i]}, function (err, user) {
+    //         if (err) {
+    //             return res.status(500).send(err);
+    //         }
+    //         if(!user){
+    //             return res.status(404).send(req.body.staff_ids[i] + ' not found!')
+    //         }
+    //         console.log(user);
+    //     })
+    // }
+    // return res.status(200).send('All found')
+    StaffDB.find({'_id':{$in:req.body.staff_ids}},function(err,staffs){
+        if(err){
+            return res.status(500).json({
+                'err':err,
+                'Staffs':staffs
+            });
+        }
+        return res.status(200).send(staffs);
+    })
+})
+
 router.route('/')
     // Get all groups
     .get(checkAuth,function(req, res) {

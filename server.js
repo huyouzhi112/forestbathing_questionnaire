@@ -6,6 +6,8 @@ var mongoose = require('mongoose');
 var cors = require('cors');
 // const https = require('https');
 // const fs = require('fs');
+var checkAuth = require('./back-end/middleware/check-auth');
+
 // Declare api variables
 var cognitiveCentivizer= require('./back-end/api/sessions/cognitivecentivizer');
 var system = require('./back-end/api/system')
@@ -14,12 +16,14 @@ var groups = require('./back-end/api/groups');
 
 var user = require('./back-end/api/users');
 // var sessions = require('./back-end/api/sessions');
-// var staffs = require('./back-end/api/staffs');
+var staffs = require('./back-end/api/staffs');
+var resident = require('./back-end/api/residents')
 // var scores = require('./back-end/api/scores');
 var residents = require('./back-end/api/residents');
 var researcher = require('./back-end/api/researcher')
 // var userType = require('./back-end/api/userTypes');
-
+var linked_accounts = require('./back-end/api/linkedAccount')
+var affiliations = require('./back-end/api/affiliation');
 
 var port = process.env.PORT || 8000;
 var dbPort = process.env.PORT || 27017;
@@ -89,12 +93,15 @@ app.use('/', router);
 // app.use('/api', api);
 app.use('/api/cognitive-centivizer', cognitiveCentivizer);
 app.use('/api/system', system);
-app.use('/api/admin', admin);
+app.use('/api/admins', admin);
 app.use('/api/groups', groups);
-app.use('/api/researcher', researcher);
-app.use('/api/user', user);
+app.use('/api/researchers', researcher);
+app.use('/api/users', user);
+app.use('/api/residents',resident);
+app.use('/api/linked_accounts',linked_accounts);
+app.use('/api/affiliations', checkAuth, affiliations);
 
-// app.use('/api/staffs', staffs);
+app.use('/api/staffs',checkAuth, staffs);
 // app.use('/api/scores', scores);
 app.use('/api/residents', residents);
 // app.use('/api/userType', userType);

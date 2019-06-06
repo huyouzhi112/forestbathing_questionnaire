@@ -9,7 +9,7 @@ const UserDB = require('../models/user_models/user');
 const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB = require('../models/affiliation');
 const GroupDB = require('../models/group');
-const staffDB = require('../models/user_models/staff')
+const StaffDB = require('../models/user_models/staff')
 // const ScoresDB = require('../models/score');
 const expDB = require('../models/experientialcentivizer');
 const pedDB = require('../models/pedalexerciser');
@@ -144,27 +144,35 @@ router.route('/:residentID')
                 if(err){
                     return res.status(500).send(err);
                 }
+                if(!staff){
+                    return res.status(404).send("Your account is not found")
+                }
                 //Staff has multiple groups so search within each group
-                staff.group_ids.forEach((group_id)=>{
-                    GroupDB.findById(group_id,function(err,group){
-                        if(err){
-                            return res.status(500).send(err);
-                        }
-                        const staffWithinGroup=group.staff_ids.toString().includes(req.userData.userID);//extra error check
-                        const residentWithinGroup=group.resident_ids.toString().includes(req.params.residentID);
-                        //If true, staff can get all sessions
-                        if(staffWithinGroup&&residentWithinGroup){
-                            ResidentDB.findById(req.params.userID,function(err,resident){
-                                if(err){
-                                    return res.status(500).send(err);
-                                }
-                                return res.status(200).send(resident);
-                            })
-                        }else{
-                            return res.status(401).send('Unauthorized');
-                        }
+                if(staff.group_ids.length>0){
+                    staff.group_ids.forEach((group_id)=>{
+                        GroupDB.findById(group_id,function(err,group){
+                            if(err){
+                                return res.status(500).send(err);
+                            }
+                            const staffWithinGroup=group.staff_ids.toString().includes(req.userData.userID);//extra error check
+                            const residentWithinGroup=group.resident_ids.toString().includes(req.params.residentID);
+                            //If true, staff can get all sessions
+                            if(staffWithinGroup&&residentWithinGroup){
+                                ResidentDB.findById(req.params.userID,function(err,resident){
+                                    if(err){
+                                        return res.status(500).send(err);
+                                    }
+                                    return res.status(200).send(resident);
+                                })
+                            }else{
+                                return res.status(401).send('Unauthorized');
+                            }
+                        })
                     })
-                })
+                }else{
+                    return res.status(401).send('Unauthorized');
+                }
+
                 
             })
         }else if(req.userData.user_type==='Resident' && req.userData.userID==req.params.residentID){
@@ -190,7 +198,7 @@ router.route('/:residentID')
                     return res.status(404).send('Unable to find residentID: ' + req.params.residentID);
                 }
                 // Verify if the linked account is linked to resident
-                if(resident.linked_accounts.toString().includes(req.userData.userID)){
+                if(resident.linked_account_ids.toString().includes(req.userData.userID)){
                     resident=deleteSaltAndHash(resident);
                     return res.status(200).send(resident);
                 }else{
@@ -203,6 +211,14 @@ router.route('/:residentID')
         }
     })
     .put(checkAuth,function(req, res) {
+        // Prevent req.body to change senstive information
+        delete req.body.affiliation_id;
+        delete req.body.username;
+        delete req.body.password;
+        delete req.body.subscription_status;
+        delete req.body.session_ids;
+        delete req.body.linked_account_ids;
+        delete req.body.group_ids;
         if (req.userData.user_type === 'System'){
             ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, function (err, resident) {
                 if (err) {
@@ -267,7 +283,7 @@ router.route('/:residentID')
                 }
 
                 //Remove resident from affiliation's list of residents
-                AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $push: {resident_ids: resident._id}},function(err,affiliation){
+                AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}},function(err,affiliation){
                 if(err){
                     return res.status(500).send(err);
                 }
@@ -300,7 +316,7 @@ router.route('/:residentID')
                             }
             
                             //Remove resident from affiliation's list of residents
-                            AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $push: {resident_ids: resident._id}},function(err,affiliation){
+                            AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}},function(err,affiliation){
                             if(err){
                                 return res.status(500).send(err);
                             }
@@ -555,7 +571,7 @@ router.post('/signup',checkAuth, function(req, res) {
             group_ids:req.body.group_ids||[],
             affiliation_id: req.body.affiliation_id || null,
             subscription_status:true,
-            linked_accounts:[]
+            linked_account_ids:[]
         },
         function (err, resident) {
             if (err) {
@@ -623,7 +639,7 @@ router.post('/signup',checkAuth, function(req, res) {
             group_ids:req.body.group_ids||[],
             affiliation_id: req.body.affiliation_id || null,
             subscription_status:true,
-            linked_accounts:[]
+            linked_account_ids:[]
         },
         function (err, resident) {
             if (err) {
@@ -698,7 +714,7 @@ router.post('/signup',checkAuth, function(req, res) {
                     group_ids:req.body.group_ids||[],
                     affiliation_id: affiliation || null,
                     subscription_status:true,
-                    linked_accounts:[]
+                    linked_account_ids:[]
                 },
                 function (err, resident) {
                     if (err) {
@@ -755,7 +771,7 @@ router.post('/signup',checkAuth, function(req, res) {
                     group_ids:req.body.group_ids||[],
                     affiliation_id: affiliation || null,
                     subscription_status:true,
-                    linked_accounts:[]
+                    linked_account_ids:[]
                 },
                 function (err, resident) {
                     if (err) {
@@ -808,7 +824,7 @@ router.post('/login', function(req, res) {
                 const token = jwt.sign(
                     { /*email:user.username,*/ userId:user._id,user_type:ResidentDB.modelName},
                     "secret_this_should_be_longer",
-                    { expiresIn: "10h" }
+                    { expiresIn: "100h" }
                   );
                   
                  return res.status(200).json({

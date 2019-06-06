@@ -118,6 +118,13 @@ router.route('/:userID')
         }
     })
     .put(checkAuth,function(req, res) {
+        // Prevent req.body to change senstive information
+        delete req.body.username;
+        delete req.body.password;
+        delete req.body.subscription_status;
+        delete req.body.session_ids;
+        delete req.body.linked_account_ids;
+        
         if (req.userData.user_type === 'System'){
             UserDB.findOneAndUpdate({ _id: req.params.userID}, req.body, function (err, user) {
                 if (err) {
@@ -244,7 +251,7 @@ router.post('/login',function(req, res) {
                 const token = jwt.sign(
                     { /*email:user.username,*/ userId:user._id,user_type:UserDB.modelName},
                     "secret_this_should_be_longer",
-                    { expiresIn: "10h" }
+                    { expiresIn: "100h" }
                   );
                   
                  return res.status(200).json({

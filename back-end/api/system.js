@@ -114,7 +114,7 @@ router.post('/login', function(req, res) {
                 const token = jwt.sign(
                     { email:user.username, userId:user._id,user_type:SystemDB.modelName},
                     "secret_this_should_be_longer",
-                    { expiresIn: "10h" }
+                    { expiresIn: "100h" }
                   );
                   
                   return res.status(200).json({

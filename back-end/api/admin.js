@@ -70,7 +70,7 @@ router.route('/:adminID')
             if (err) {
                 return res.status(500).send(err);
             }
-            if(!admin){
+            if(!user){
                 return res.status(404).send('Unable to find adminID: ' + req.params.adminID);
             }
             user = deleteSaltAndHash(user);
@@ -97,53 +97,38 @@ router.route('/:adminID')
     }
     })
     .put(checkAuth,function(req, res) {
+        // Prevent req.body to change senstive information
+        delete req.body.affiliation_id;
+        delete req.body.username;
+        delete req.body.password;
+        delete req.body.subscription_status;
         if(req.userData.user_type==='System'){
-            AdminDB.findByIdAndUpdate(req.params.adminID, req.body, function(err, user) {
+            AdminDB.findByIdAndUpdate(req.params.adminID, req.body, {new: true}, function(err, admin) {
                 if (err) {
                     return res.status(500).send(err);
                 }
-                if(!admin){
+                if (!admin) {
                     return res.status(404).send('Unable to find adminID: ' + req.params.adminID);
                 }
-                user = deleteSaltAndHash(user);
-                return res.status(200).send(user);
+                _user = deleteSaltAndHash(admin);
+                return res.status(200).send(_user);
             })
-        }else if(req.userData.user_type==='Admin'){
+        }else if(req.userData.user_type==='Admin' && req.params.adminID === req.userData.userID){
             //If token is an admin type, user must be admin in the request params and admin of the affiliation
             // could replace by just if(req.userData.userID===req.params.adminID){update}
-            AdminDB.findById(req.params.adminID, function(err, user) {
+            AdminDB.findByIdAndUpdate(req.params.adminID, req.body, {new: true}, function(err, admin) {
                 if (err) {
                     return res.status(500).send(err);
                 }
-                if(!admin){
+                if (!admin) {
                     return res.status(404).send('Unable to find adminID: ' + req.params.adminID);
                 }
-                AffiliationDB.findById(user.affiliation_id,function(err,affiliation){
-                    if(err){
-                        return res.status(500).send(err);
-                    }
-                    // Checking authorization token user must be affiliation's admin and request params admin
-                    if(affiliation.admin_id===req.userData.userID){
-                        //update user 
-                        user.update(req.body, function(err, _user) {
-                            if (err) {
-                                return res.status(500).send(err);
-                            }
-                            _user = deleteSaltAndHash(_user);
-                            return res.status(200).send(_user);
-
-                        })
-                    }else{
-                        return res.status(401).send("Unauthorized");
-                    }
-    
-                })
+                _user = deleteSaltAndHash(admin);
+                return res.status(200).send(_user);
             })
-
-        }else{
+        } else {
             return res.status(401).send("Unauthorized");
         }
-
     })
     .delete(checkAuth,function(req, res) {
         if(req.userData.user_type==='System'){
@@ -162,11 +147,11 @@ router.route('/:adminID')
                     if(!affiliation){
                         return res.status(404).send('Unable to find affiliationID: ' + admin.affiliation_id);
                     }                })
-                return res.status(200).send('Staff deleted and updated sucessfully affiliationID' + affiliation._id);
+                return res.status(200).send('Admin deleted and updated sucessfully affiliationID' + affiliation._id);
             }
 
 
-            return res.status(200).send('Staff: '+ req.params.adminID + ' was deleted.');
+            return res.status(200).send('Admin: '+ req.params.adminID + ' was deleted.');
 
 
         })
@@ -243,7 +228,7 @@ router.post('/login', function(req, res) {
                 const token = jwt.sign(
                     { /*email:user.username,*/ userId:user._id,user_type:AdminDB.modelName},
                     "secret_this_should_be_longer",
-                    { expiresIn: "10h" }
+                    { expiresIn: "100h" }
                   );
                   
                  return res.status(200).json({

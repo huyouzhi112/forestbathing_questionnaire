@@ -11,30 +11,60 @@ System, admin
 var express = require('express');
 var router = express.Router();
 
-const LinkedAccountDB = require('../models/user_models.js/linked_accounts');
-const ResidentDB = require('../models/resident.js/resident');
+const LinkedAccountDB = require('../models/user_models/linked_accounts');
+const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB=require('../models/affiliation');
 const UserDB = require('../models/user_models/user');
 const AdminDB = require('../models/user_models/admin');
 const checkAuth = require('../middleware/check-auth')
+var crypto = require('crypto');
+const jwt = require("jsonwebtoken");
 
 function deleteSaltAndHash(user){
     user.salt = '';
     user.saltedHash = '';
     return user;
 }
+var checkPassword = function(username, password){
+  var hash = crypto.createHmac('sha512', username.salt);
+  hash.update(password);
+  var value = hash.digest('base64');
+  return (username.saltedHash === value);
+};
+// Encrypt a new user's password
+function encryptUserPassword(username, password) {
+  user = {};
+  if (password) {
+      var salt = crypto.randomBytes(16).toString('base64');
+      var hash = crypto.createHmac('sha512', salt);
+      hash.update(password);
+      user.salt = salt;
+      user.saltedHash = hash.digest('base64');
+  } else {
+      user.salt = null;
+      user.saltedHash = null;
+  }
+  user.username = username;
 
+  return user;
+};
 router.route('/:linkedAccountID')
 .put(checkAuth, function(req,res){
+ // Prevent req.body to change senstive information
+  delete req.body.affiliation_id;
+  delete req.body.username;
+  delete req.body.password;
+  delete req.body.subscription_status;
+  delete req.body.linked_account_ids;
   if(req.userData.user_type==='System'){
-    LinkedAccountDB.findByIdAndUpdate(req.params.linkedAccountID, req.body, function(err, linkedAccount) {
+    LinkedAccountDB.findByIdAndUpdate(req.params.linkedAccountID, req.body, {new: true}, function(err, linkedAccount) {
         if (err) {
             return res.status(500).send(err);
         }
             return res.status(200).send(linkedAccount._id + ' successfully updated.');
       })
   }else if(req.userData.user_type==='LinkedAccount'&&req.params.linkedAccountID===req.userData.userID){
-    LinkedAccountDB.findByIdAndUpdate(req.params.linkedAccountID, req.body, function(err, linkedAccount) {
+    LinkedAccountDB.findByIdAndUpdate(req.params.linkedAccountID, req.body, {new: true}, function(err, linkedAccount) {
       if (err) {
           return res.status(500).send(err);
       }
@@ -182,7 +212,7 @@ router.route('/:linkedAccountID')
 
 
 // Remove linking from two accounts
-router.delete('/remove/:linkedAccountID',function(req,res){
+router.delete('/remove/:linkedAccountID',checkAuth,function(req,res){
   if(req.userData.user_type==='User'){
     // Get user
     UserDB.findById(req.userData.userID,function(err,user){
@@ -578,7 +608,7 @@ router.post('/login', function(req, res) {
               const token = jwt.sign(
                   { /*email:user.username,*/ userId:user._id,user_type:LinkedAccountDB.modelName},
                   "secret_this_should_be_longer",
-                  { expiresIn: "10h" }
+                  { expiresIn: "100h" }
                 );
                 
                return res.status(200).json({
@@ -593,3 +623,4 @@ router.post('/login', function(req, res) {
       }
   })
 })
+module.exports = router;
