@@ -160,9 +160,6 @@ router.route('/:adminID')
         }
     })
 
-
-
-    /// need to fix
 router.post('/signup', function(req, res) {
     // get from middle ware the usertype
     // Add this user to User Database

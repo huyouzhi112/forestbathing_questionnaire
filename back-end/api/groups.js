@@ -9,6 +9,115 @@ const checkAuth = require('../middleware/check-auth')
 
 // Connect to database
 
+// function asyncLoop( i, staff_ids, res, callback ) {
+//     if( i < staff_ids.length ) {
+//         StaffDB.findOne({_id: staff_ids[i]}, function (err, user) {
+//             if (err) {
+//                 res.push(err);
+//             }
+//             else if(!user){
+//                 res.push(staff_ids[i] + ' not found!')
+//             }else{
+//                 res.push(user);
+//             }
+//             asyncLoop( i+1, staff_ids, res, callback );
+//         })
+//     } else {
+//         callback();
+//     }
+// }
+
+function findAsyncLoop( s,r, staff_ids, resident_ids, push_group_id,res, callback ) {
+        if( s < staff_ids.length ) {
+             StaffDB.findOneAndUpdate({_id: staff_ids[s]}, { $push: {group_ids: push_group_id}}, function (err, user) {
+                if (err) {
+                    res.push(err);
+                }
+                else if(!user){
+                    res.push(staff_ids[s] + ' not found!')
+                }else{
+                    res.push(user._id + 'updated groups successfully');
+                }
+                findAsyncLoop( s+1, r,staff_ids, resident_ids, push_group_id,res, callback );
+            })
+        } else if( r < resident_ids.length ) {
+            ResidentDB.findOneAndUpdate({_id: resident_ids[r]}, { $push: {group_ids: push_group_id}}, function (err, user) {
+                if (err) {
+                    res.push(err);
+                }
+                else if(!user){
+                    res.push(resident_ids[r] + ' not found!')
+                }else{
+                    res.push(user._id + 'updated groups successfully');
+                }
+                findAsyncLoop( s, r+1,staff_ids, resident_ids, push_group_id,res, callback );
+            })
+        } else {
+            callback();
+        }
+}
+//working
+// function findAsyncLoop( i, db_count, WhichDB, the_ids, res, callback ) {
+//     if(db_count<WhichDB.length){
+//         if( i < the_ids.length ) {
+//             WhichDB[db_count].findOne({_id: the_ids[i]}, function (err, user) {
+//                 if (err) {
+//                     res.push(err);
+//                 }
+//                 else if(!user){
+//                     res.push(the_ids[i] + ' not found!')
+//                 }else{
+//                     res.push(user);
+//                 }
+//                 findAsyncLoop( i+1, db_count, WhichDB,the_ids, res, callback );
+//             })
+//         } else {
+//             findAsyncLoop( 0, db_count+1, WhichDB,the_ids, res, callback );
+//         }
+//     }else{
+//         callback();
+//     }
+
+// }
+// function findAsyncLoop( i, db_count, WhichDB, the_ids, res, callback ) {
+//     if(db_count<WhichDB.length){
+//         if( i < the_ids.length ) {
+//             WhichDB.findOne({_id: the_ids[i]}, function (err, user) {
+//                 if (err) {
+//                     res.push(err);
+//                 }
+//                 else if(!user){
+//                     res.push(the_ids[i] + ' not found!')
+//                 }else{
+//                     res.push(user);
+//                 }
+//                 asyncLoop( i+1, WhichDB,the_ids, res, callback );
+//             })
+//         } else {
+//             db_count++;
+//         }
+//     }else{
+//         callback();
+//     }
+
+// }
+
+function pushGroupIdAsyncLoop( i, WhichDB, push_group_id, the_ids, res, callback ) {
+    if( i < the_ids.length ) {
+        WhichDB.findOneAndUpdate({_id: the_ids[i]}, { $push: {group_ids: push_group_id}}, function (err, user) {
+            if (err) {
+                res.push('Cannot assign groupID: ' + push_group_id + ' to userID: ' + the_ids[i]);
+            }else if(!user){
+                res.push(the_ids[i] + ' not found!')
+            }else{
+                res.push( 'Assigned groupID: ' + push_group_id + ' to userID: ' + user._id);
+            }
+            asyncLoop( i+1, WhichDB, push_group_id, the_ids, res, callback );
+        })
+    } else {
+        callback();
+    }
+}
 // Routing
 // PATH /api/groups
 router.post('/funstuff/fun',function(req,res){
@@ -25,15 +134,23 @@ router.post('/funstuff/fun',function(req,res){
     //     })
     // }
     // return res.status(200).send('All found')
-    StaffDB.find({'_id':{$in:req.body.staff_ids}},function(err,staffs){
-        if(err){
-            return res.status(500).json({
-                'err':err,
-                'Staffs':staffs
-            });
-        }
-        return res.status(200).send(staffs);
+    // Solution 1
+    // StaffDB.find({'_id':{$in:req.body.staff_ids}},function(err,staffs){
+    //     if(err){
+    //         return res.status(500).json({
+    //             'err':err
+    //         });
+    //     }
+    //     return res.status(200).send(staffs);
+    // })
+    
+    // Solution 2
+    let allStaffAndErrors=[];
+    findAsyncLoop(0,0,req.body.staff_ids, req.body.resident_ids,allStaffAndErrors,function(){
+        console.log(allStaffAndErrors);
+        return res.status(200).send(allStaffAndErrors)
     })
+
 })
 
 router.route('/')
@@ -72,35 +189,52 @@ router.route('/')
                     return res.status(500).send(err);
                 }
                 //Update staff's groups array
-                if (req.body.staff_ids) {
-                    for (var i = 0; i < req.body.staff_ids.length; i++) {
-                        StaffDB.findOneAndUpdate({_id: req.body.staff_ids[i]}, { $push: {group_ids: group._id}}, function (err, user) {
-                            if (err) {
-                                return res.status(500).send('Cannot assign groupID: ' + group._id + ' to userID: ' + req.body.user_ids[i]);
-                            }
-                        })
-                    }
-                }
-                //Update resident's groups array
-                if (req.body.resident_ids) {
-                    for (var i = 0; i < req.body.resident_ids.length; i++) {
-                        StaffDB.findOneAndUpdate({_id: req.body.resident_ids[i]}, { $push: {group_ids: group._id}}, function (err, staff) {
-                            if (err) {
-                                return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.resident_ids[i]);
-                            }
-                        })
-                    }
-                }
-                if(req.body.affiliation){
-                    //Update affliation
-                    AffiliationDB.findByIdAndUpdate(req.body.affiliation_id,{$push:{group_ids:group._id}},function(err,affiliation){
-                        if (err) {
-                            return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.resident_ids[i]);
+                if (req.body.staff_ids && req.body.resident_ids) {
+                    let allResAndErrors=[];
+                    findAsyncLoop(0,0,req.body.staff_ids, req.body.resident_ids,group._id, allResAndErrors,function(){
+                        console.log(allResAndErrors);
+                        if(req.body.affiliation_id){
+                            //Update affliation
+                            AffiliationDB.findByIdAndUpdate(req.body.affiliation_id,{$push:{group_ids:group._id}},function(err,affiliation){
+                                if (err) {
+                                    allResAndErrors.push('Unable to update affiliation group ids');
+                                }else{
+                                    allResAndErrors.push('Updated affiliation group ids succesfully');
+                                }
+                                return res.status(200).json({
+                                    allStaffAndErrors:allResAndErrors,
+                                    group: group
+                                })
+                            })
                         }
                     })
+                    // for (var i = 0; i < req.body.staff_ids.length; i++) {
+                    //     StaffDB.findOneAndUpdate({_id: req.body.staff_ids[i]}, { $push: {group_ids: group._id}}, function (err, user) {
+                    //         if (err) {
+                    //             return res.status(500).send('Cannot assign groupID: ' + group._id + ' to userID: ' + req.body.user_ids[i]);
+                    //         }
+                    //     })
+                    // }
                 }
+                //Update resident's groups array
+                // if (req.body.resident_ids) {
+                //     for (var i = 0; i < req.body.resident_ids.length; i++) {
+                //         StaffDB.findOneAndUpdate({_id: req.body.resident_ids[i]}, { $push: {group_ids: group._id}}, function (err, staff) {
+                //             if (err) {
+                //                 return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.resident_ids[i]);
+                //             }
+                //         })
+                //     }
+                // }
+                // if(req.body.affiliation){
+                //     //Update affliation
+                //     AffiliationDB.findByIdAndUpdate(req.body.affiliation_id,{$push:{group_ids:group._id}},function(err,affiliation){
+                //         if (err) {
+                //             return res.status(500).send('Cannot assign groupID: ' + group._id + ' to residentID: ' + req.body.resident_ids[i]);
+                //         }
+                //     })
+                // }
 
-                return res.status(200).send(group);
             })
         }else if(req.userData.user_type==='Admin'){
             AffiliationDB.find({admin_id:req.userData.userID},function(err,affiliation){
@@ -175,12 +309,15 @@ router.route('/:groupID')
                 return res.status(200).send(group);
             })
         }else if(req.userData.user_type==='Admin'){
-            AffiliationDB.find({admin_id:req.userData.userID},function(err,affiliation){
+            AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
                 if(err){
                     return res.status(500).send(err);
                 }
+                if(!affiliation){
+                    return res.status(404).send('Unable to fetch affiliation associated with your account')
+                }
                 //Verify if the Admin's affiliation is same as requested affiliation
-                if(affiliation.group_ids.includes(req.params.groupID)){
+                if(affiliation.group_ids.toString().includes(req.params.groupID)){
                     GroupDB.findById(req.params.groupID,
                     function (err, group) {
                         if (err) {
@@ -199,7 +336,7 @@ router.route('/:groupID')
                         return res.status(500).send(err);
                     }
                     //Verify if the group's staff includes the Staff
-                    if(group.staff_ids.includes(req.userData.userID)){
+                    if(group.staff_ids.toString().includes(req.userData.userID)){
                         return res.status(200).send(group);
                     }else{
                         return res.status(401).send('Unauthorized');

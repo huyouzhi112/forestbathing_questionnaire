@@ -529,29 +529,82 @@ router.route('/:residentID')
 //             })
 //         }
 //     })
+function updateGroups(g, resident_id, group_ids, res, callback) {
+    // while(g < db_object.length) {
+    //     while(j < object_ids.length){
+    //         db_object[i].findByIdAndUpdate(object_ids[j], {$push: {group_ids: added_id}}, function(err, obj) {
+    //             if (err) {
+    //                 res.push(err);
+    //             } else if (!obj) {
+    //                 res.push(object_ids[j] + ' not found!');
+    //             } else {
+    //                 res.push(obj._id + ' updated successfully.');
+    //             }
+    //         })
+    //         j++;
+    //     }
+    //     i++;
+    // }
+    // callback(res);
+    console.log(group_ids.length);
+    console.log(g < group_ids.length)
+    if(g < group_ids.length) {
+        GroupDB.findByIdAndUpdate(group_ids[g], { $push: {resident_ids: resident_id}}, function (err, group) {
+           if (err) {
+               res.push(err);
+           }
+           else if(!group){
+               res.push(group_ids[g] + ' not found!')
+           }else{
+               res.push(group._id + ' updated resident_ids successfully');
+           }
+           updateGroups(g++, resident_id, group_ids, res, callback );
+       })
+   } else {
+       callback();
+   }
+}
+
+// function findAsyncLoop(s, r, staff_ids, resident_ids, push_group_id,res, callback ) {
+//     if( s < staff_ids.length ) {
+//          StaffDB.findOneAndUpdate({_id: staff_ids[s]}, { $push: {group_ids: push_group_id}}, function (err, user) {
+//             if (err) {
+//                 res.push(err);
+//             }
+//             else if(!user){
+//                 res.push(staff_ids[s] + ' not found!')
+//             }else{
+//                 res.push(user._id + 'updated groups successfully');
+//             }
+//             findAsyncLoop( s+1, r,staff_ids, resident_ids, push_group_id,res, callback );
+//         })
+//     } else if( r < resident_ids.length ) {
+//         ResidentDB.findOneAndUpdate({_id: resident_ids[r]}, { $push: {group_ids: push_group_id}}, function (err, user) {
+//             if (err) {
+//                 res.push(err);
+//             }
+//             else if(!user){
+//                 res.push(resident_ids[r] + ' not found!')
+//             }else{
+//                 res.push(user._id + 'updated groups successfully');
+//             }
+//             findAsyncLoop( s, r+1,staff_ids, resident_ids, push_group_id,res, callback );
+//         })
+//     } else {
+//         callback();
+//     }
+// }
 
 router.post('/signup',checkAuth, function(req, res) {
     console.log(req.body);
 
     // Add this resident to User Database
-    if (!req.body.username) {
-        return res.status(400).send('Bad Request: No username');
-    }
-    if(req.userData.user_type==='System'){
-        if (req.body.group_name) {
-            req.body.group_ids = [];
-            // Find group(s) and add this staff to group(s)
-            for (var i = 0; i < req.body.group_name.length; i++) {
-                GroupDB.findOne({group_name: req.body.group_name[i]}, function(err, group) {
-                    if (err) {
-                        return res.status(404).send('Group ' + req.body.group_name + ' was not found.');
-                    } else {
-                        req.body.group_ids.push(group._id);
-                    }
-                })
-        }
+    if (!req.body.username || !req.body.password) {
+        return res.status(400).send('Bad Request');
+    } 
+    if (req.userData.user_type==='System'){
         newUser = encryptUserPassword(req.body.username, req.body.password);
-
+        
         ResidentDB.create({
             username: req.body.username,
             salt: newUser.salt || '',
@@ -574,125 +627,77 @@ router.post('/signup',checkAuth, function(req, res) {
             linked_account_ids:[]
         },
         function (err, resident) {
+            let res_body = {};
             if (err) {
-                console.log(err);
-                return res.status(500).send('There was a problem adding the resident information to the database.');
+                // console.log(err);
+                res_body['Error']['resident'] = err;
+                return res.status(500).json(res_body);
             }
-            for (var i = 0; i < req.body.group_ids.length; i++) {
-                GroupDB.findOneAndUpdate({_id: req.body.group_ids[i]}, { $push: {resident_ids: resident._id}}, function(err, group) {
-                    if (err) {
-                        return res.status(500).send('Cannot add residentID: ' + resident._id + ' to group: ' + group.group_name);
-                    }
-                });
-                ResidentDB.findOneAndUpdate({_id: resident._id}, { $push: {group_ids: req.body.group_ids[i]}}, function(err, residentUpdate) {
-                    if (err) {
-                        console.log(err);
-                        return res.status(500).send('Cannot add group_id to residentID: ' + resident._id);
-                    }
-                });
+            if (!req.body.group_ids) {
+                resident = deleteSaltAndHash(resident);
+                res_body['resident'] = resident;
+                return res.status(200).json(res_body);
             }
-            //Update affiliation resident list
-            AffiliationDB.findById(req.body.affiliation_id,function(err,affiliation){
-                if(err){
-                    console.log(err)
-                }
-                if(!affiliation){
-                    console.log("Unable to find affiliation to update");
-                }else{
-                    affiliation.resident_ids.push(resident._id);
-                    affiliation.save(function(err,affiliation){
+            // If req.body.group_ids is only 1 length long, then it is a string
+            if (typeof req.body.group_ids === "string") {
+                GroupDB.findByIdAndUpdate(req.body.group_ids, { $push: {resident_ids: resident._id}}, function (err, group) {
+                    if (err) {
+                        res_body['group'] = err;
+                        // return res.status(500).json(res_body);
+                        // console.log('Error updating resident to the group.');
+                    }
+                    //Update affiliation resident list
+                    AffiliationDB.findByIdAndUpdate(req.body.affiliation_id, {$push: {resident_ids: resident._id}}, function(err, affiliation) {
                         if(err){
-                            console.log(err)
+                            res_body['affiliation'] = err;
+                            // return res.status(500).json(res_body);
+                            // console.log(err)
                         }if(!affiliation){
-                            console.log('Unable to find affiliation to update')
+                            res_body['affiliation'] = 'Unable to find affiliation to update';
+                            // console.log('Unable to find affiliation to update')
+
                         }
+                        resident=deleteSaltAndHash(resident);
+                        res_body['resident'] = resident;
+                        // return res.status(200).send(resident);
+                        return res.status(200).json(res_body);
                     })
-                }
-
-            })
-
-
-            // Response
-            // resident.group_ids = req.body.group_ids;
-            resident=deleteSaltAndHash(resident);
-            return res.status(200).send(resident);
-        });
-        } else {
-            newUser = encryptUserPassword(req.body.username, req.body.password);
-
-        ResidentDB.create({
-            username: req.body.username,
-            salt: newUser.salt || '',
-            saltedHash: newUser.saltedHash || '',
-            first_name: req.body.first_name,
-            middle_name: req.body.middle_name || '',
-            last_name: req.body.last_name,
-            birth_date: new Date(req.body.birth_date),
-            age:req.body.age || -1,
-            gender: req.body.gender || '',
-            email: req.body.email || '',
-            country: req.body.country || '',
-            session_ids:[],
-            status:req.body.status||'',
-            photo:[], //leave empty for now
-            audio:[], // leave empty for now
-            group_ids:req.body.group_ids||[],
-            affiliation_id: req.body.affiliation_id || null,
-            subscription_status:true,
-            linked_account_ids:[]
-        },
-        function (err, resident) {
-            if (err) {
-                console.log(err);
-                return res.status(500).send('There was a problem adding the resident information to the database.');
-            } else {
-                //Update affiliation resident list
-                AffiliationDB.findById(req.body.affiliation_id,function(err,affiliation){
-                    if(err){
-                        console.log(err)
-                    }
-                    if(!affiliation){
-                        console.log("Unable to find affiliation to update");
-                    }else{
-                        affiliation.resident_ids.push(resident._id);
-                        affiliation.save(function(err,affiliation){
-                            if(err){
-                                console.log(err)
-                            }if(!affiliation){
-                                console.log('Unable to find affiliation to update')
-                            }
-                        })
-                    }
-    
+                   
                 })
-    
-                //Response
-                resident=deleteSaltAndHash(resident);
-                return res.status(200).send(resident);
+            } else {
+                let groupAndErrors = [];
+                updateGroups(0, resident._id, req.body.group_ids, groupAndErrors, function() {
+                    console.log(groupAndErrors);
+                    res_body['groups'] = groupAndErrors;
+                    //Update affiliation resident list
+                    AffiliationDB.findByIdAndUpdate(req.body.affiliation_id, {$push: {resident_ids: resident._id}}, function(err, affiliation) {
+                        if(err){
+                            res_body['Error']['affiliation'] = err;
+                            // console.log(err)
+                        }if(!affiliation){
+                            res_body['Error']['affiliation'] = 'Unable to find affiliation to update';
+                            // console.log('Unable to find affiliation to update')
+                        }
+                        resident=deleteSaltAndHash(resident);
+                        res_body['resident'] = resident;
+
+                        return res.status(200).json(res_body);
+                    })
+                })
             }
         });
-        }
-    }else if(req.userData.user_type==='Admin'){
+    } else if (req.userData.user_type==='Admin'){
         //Create resident under affiliation of admin
-        AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
+        AffiliationDB.findOne({admin_id: req.userData.userID}, function(err, affiliation){
+            let res_body = {};
             // will use affiliation ObjectId()
             if(err){
-                return res.status(500).send(err);
+                res_body['Error']['affiliation'] = err;
+                return res.status(500).json(res_body);
             }else if(!affiliation){
-                return res.status(404).send("Could not find an affiliation associated with your (admin) account")
+                res_body['Error']['affiliation'] = 'Could not find an affiliation associated with your (admin) account';
+                return res.status(404).json(res_body);
             }else{
-                if (req.body.group_name) {
-                    req.body.group_ids = [];
-                    // Find group(s) and add this staff to group(s)
-                    for (var i = 0; i < req.body.group_name.length; i++) {
-                        GroupDB.findOne({group_name: req.body.group_name[i]}, function(err, group) {
-                            if (err) {
-                                return res.status(404).send('Group ' + req.body.group_name + ' was not found.');
-                            } else {
-                                req.body.group_ids.push(group._id);
-                            }
-                        })
-                }
                 newUser = encryptUserPassword(req.body.username, req.body.password);
         
                 ResidentDB.create({
@@ -712,91 +717,65 @@ router.post('/signup',checkAuth, function(req, res) {
                     photo:[], //leave empty for now
                     audio:[], // leave empty for now
                     group_ids:req.body.group_ids||[],
-                    affiliation_id: affiliation || null,
+                    affiliation_id: affiliation._id || null,
                     subscription_status:true,
                     linked_account_ids:[]
                 },
                 function (err, resident) {
                     if (err) {
-                        console.log(err);
-                        return res.status(500).send('There was a problem adding the resident information to the database.');
+                        res_body['Error']['resident'] = err;
+                        // console.log(err);
+                        return res.status(500).json(res_body);
                     }
-                    for (var i = 0; i < req.body.group_ids.length; i++) {
-                        GroupDB.findOneAndUpdate({_id: req.body.group_ids[i]}, { $push: {resident_ids: resident._id}}, function(err, group) {
-                            if (err) {
-                                return res.status(500).send('Cannot add residentID: ' + resident._id + ' to group: ' + group.group_name);
-                            }
-                        });
-                        ResidentDB.findOneAndUpdate({_id: resident._id}, { $push: {group_ids: req.body.group_ids[i]}}, function(err, residentUpdate) {
-                            if (err) {
-                                console.log(err);
-                                return res.status(500).send('Cannot add group_id to residentID: ' + resident._id);
-                            }
-                        });
+                    if (!req.body.group_ids) {
+                        resident = deleteSaltAndHash(resident);
+                        res_body['resident'] = resident;
+                        return res.status(200).json(res_body);
                     }
-
-                    //Update affiliation resident list
-                    affiliation.resident_ids.push(resident._id);
-                    affiliation.save(function(err,affiliation){
-                        if(err){
-                            console.log(err)
-                        }if(!affiliation){
-                            console.log('Unable to find affiliation to update')
-                        }
-                    })
-                    //Response
-                    // resident.group_ids = req.body.group_ids;
-                    resident=deleteSaltAndHash(resident);
-                    return res.status(200).send(resident);
-                });
-                } else {
-                    newUser = encryptUserPassword(req.body.username, req.body.password);
-
-                ResidentDB.create({
-                    username: req.body.username,
-                    salt: newUser.salt || '',
-                    saltedHash: newUser.saltedHash || '',
-                    first_name: req.body.first_name,
-                    middle_name: req.body.middle_name || '',
-                    last_name: req.body.last_name,
-                    birth_date: new Date(req.body.birth_date),
-                    age:req.body.age || -1,
-                    gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    country: req.body.country || '',
-                    session_ids:[],
-                    status:req.body.status||'',
-                    photo:[], //leave empty for now
-                    audio:[], // leave empty for now
-                    group_ids:req.body.group_ids||[],
-                    affiliation_id: affiliation || null,
-                    subscription_status:true,
-                    linked_account_ids:[]
-                },
-                function (err, resident) {
-                    if (err) {
-                        console.log(err);
-                        return res.status(500).send('There was a problem adding the resident information to the database.');
-                    } else {
-                        //Update affiliation resident list
-                        affiliation.resident_ids.push(resident._id);
-                        affiliation.save(function(err,affiliation){
-                            if(err){
-                                console.log(err)
-                            }if(!affiliation){
-                                console.log('Unable to find affiliation to update')
+                    // If req.body.group_ids is only 1 length long, then it is a string
+                    if (typeof req.body.group_ids === "string") {
+                        GroupDB.findByIdAndUpdate(req.body.group_ids, { $push: {resident_ids: resident._id}}, function (err, group) {
+                            if (err) {
+                                res_body['Error']['group'] = err;
+                                // console.log('Error updating resident to the group.');
                             }
+                            //Update affiliation resident list
+                            affiliation.resident_ids.push(resident._id);
+                            affiliation.save(function(err, affiliation){
+                                if(err){
+                                    res_body['Error']['affiliation'] = err;
+                                    // console.log(err)
+                                }if(!affiliation){
+                                    res_body['Error']['affiliation'] = 'Unable to find affiliation to update';
+                                    // console.log('Unable to find affiliation to update')
+                                }
+                                res_body['resident'] = deleteSaltAndHash(resident);
+                                return res.status(200).json(res_body);
+                            })
                         })
-
-                        //Response
-                        resident=deleteSaltAndHash(resident);
-                        return res.status(200).send(resident);
+                    } else {
+                        let groupAndErrors = [];
+                        updateGroups(0, resident._id, req.body.group_ids, groupAndErrors, function() {
+                            console.log(groupAndErrors);
+                            //Update affiliation resident list
+                            affiliation.resident_ids.push(resident._id);
+                            affiliation.save(function(err,affiliation){
+                                if(err){
+                                    // console.log(err)
+                                    res_body['Error']['affiliation'] = err;
+                                }if(!affiliation){
+                                    res_body['Error']['affiliation'] = 'Unable to find affiliation to update';
+                                    // console.log('Unable to find affiliation to update')
+                                }
+                                resident=deleteSaltAndHash(resident);
+                                return res.status(200).send(resident);
+                            })
+                        })
                     }
                 });
-                }
             }
         })
-    }else{
+    } else {
         return res.status(401).send('Unauthorized');
     }
 })    
