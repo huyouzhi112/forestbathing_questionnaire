@@ -91,7 +91,7 @@ router.get('/', function(req, res) {
 // Set up the route
 app.use('/', router);
 // app.use('/api', api);
-app.use('/api/cognitive-centivizer', cognitiveCentivizer);
+app.use('/api/cognitive-centivizer', checkAuth,cognitiveCentivizer);
 app.use('/api/system', system);
 app.use('/api/admins', admin);
 app.use('/api/groups', groups);

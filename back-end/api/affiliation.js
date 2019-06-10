@@ -238,11 +238,7 @@ router.route('/:affiliation_id/admin')
                 if (!admin) {
                     return res.status(404).send('No admin');
                 }
-                if (admin._id === req.userData.userID) {
-                    return res.status(200).send(admin);
-                }else{
-                    return res.status(401).send('Unauthorized');
-                }
+                res.status(200).send(admin);
             })
         } else if (req.userData.user_type === 'Admin') {
             AdminDB.findOne({affiliation_id: req.params.affiliation_id}, function(err, admin) {
@@ -305,4 +301,43 @@ router.route('/:affiliation_id/staffs')
         }
     })
 
+
+router.route('/:affiliation_id/groups')
+// Get ALL Staffs in the affiliation
+.get(function(req,res) {
+    if (req.userData.user_type === 'System') {
+        GroupDB.find({affiliationID: req.params.affiliationID}, function(err, groups) {
+            if (err) {
+                return res.status(500).send(err);
+            }
+            if (!groups) {
+                return res.status(404).send('No groups');
+            }
+            return res.status(200).send(groups);
+        })
+    } else if (req.userData.user_type === 'Admin') {
+        AffiliationDB.findOne({_id: req.params.affiliation_id}, function(err, affiliation) {
+            if (err) {
+                return res.status(500).send(err);
+            }
+            if (!affiliation) {
+                return res.status(404).send('No affiliation');
+            }
+            if (affiliation.admin_id != req.userData.userID) {
+                return res.status(401).send('Unauthorized');
+            }
+            GroupDB.find({affiliation_id: req.params.affiliation_id}, function(err, groups) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if (!groups) {
+                    return res.status(404).send('No groups');
+                }
+                return res.status(200).send(groups);
+            })
+        })
+    }else{
+        return res.status(401).send('Unauthorized');
+    }
+})
 module.exports = router;
