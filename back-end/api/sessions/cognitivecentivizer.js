@@ -105,136 +105,124 @@ router.route('/')
         }
     })
 
-router.get('/:from-:to', function(req, res) {
-    // if(req.userData.user_type!=='Researcher'){
-    //   return res.status(401).send('Unauthorized');
-    // }
-    // var startDate= Date(req.query.startDate);
-    // var endDate= Date(req.query.endDate);
-    // CognitiveCentivizerDB.find({datetime: {$gte: startDate, $lte: endDate}}, function(err, cognitive_centivizer){
-    //   if(err){
-    //     return res.status(500).send('Error retrieving data from these dates');
-    //   }
-    //   return res.status(200).send(cognitive_centivizer);
-    // })
-})
+
 // delete all sessions for a resident
-const deleteAllSessionForResident=function(req,res){
-    if(req.userData.user_type==='System'){
-        //Update resident sessions to empty
-        ResidentDB.findById(req.params.residentID,function(err,resident){
-            if(err||resident===null){
-                return res.status(500).send('Error finding resident');
-            }
-            resident.session_ids.cognitive_centivizer=[];
-            resident.save(function(err,updatedResident){
-                if(err){
-                    return res.status(500).send(err);
-                }else{
-                    return res.status(200).send("Successfully deleted cognitive centivizer sessions for resident id: " + resident._id);
-                }
-            })
-        })
-        //Delete all session from sessions table
-        SessionDB.deleteMany({user_id: req.params.residentID}, function(err, sessions) {
-            if (err) {
-                return res.status(500).send('There was a problem deleting the sessions of resident, ' + req.params.residentID + '.');
-            }
-            return res.status(200).send('Sessions of residentID: '+ req.params.residentID + ' were deleted.');
-        })
-    }else if(req.userData.user_type==='Admin'){
-        // Verify if admin is admin of affiliation, and if resident is under that affilliation
-        AdminDB.findById(req.userData.residentID,function(err,admin){
-            if(err){
-                return res.status(401).send("Unauthorized");
-            }
-            AffiliationDB.findById(admin.affiliation_id,function(err,affiliation){
-                if(err){
-                    return res.status(500).send(err);
-                }
-                if(affiliation.admin_id!==req.userData.user_type){
-                    return res.status(401).send('Unauthorized');
-                }else{
+// const deleteAllSessionForResident=function(req,res){
+//     if(req.userData.user_type==='System'){
+//         //Update resident sessions to empty
+//         ResidentDB.findById(req.params.residentID,function(err,resident){
+//             if(err||resident===null){
+//                 return res.status(500).send('Error finding resident');
+//             }
+//             resident.session_ids.cognitive_centivizer=[];
+//             resident.save(function(err,updatedResident){
+//                 if(err){
+//                     return res.status(500).send(err);
+//                 }else{
+//                     return res.status(200).send("Successfully deleted cognitive centivizer sessions for resident id: " + resident._id);
+//                 }
+//             })
+//         })
+//         //Delete all session from sessions table
+//         SessionDB.deleteMany({user_id: req.params.residentID}, function(err, sessions) {
+//             if (err) {
+//                 return res.status(500).send('There was a problem deleting the sessions of resident, ' + req.params.residentID + '.');
+//             }
+//             return res.status(200).send('Sessions of residentID: '+ req.params.residentID + ' were deleted.');
+//         })
+//     }else if(req.userData.user_type==='Admin'){
+//         // Verify if admin is admin of affiliation, and if resident is under that affilliation
+//         AdminDB.findById(req.userData.residentID,function(err,admin){
+//             if(err){
+//                 return res.status(401).send("Unauthorized");
+//             }
+//             AffiliationDB.findById(admin.affiliation_id,function(err,affiliation){
+//                 if(err){
+//                     return res.status(500).send(err);
+//                 }
+//                 if(affiliation.admin_id!==req.userData.user_type){
+//                     return res.status(401).send('Unauthorized');
+//                 }else{
 
-                    // Update resident session array to empty
-                    affiliation.resident_ids.forEach(resident,index => {
-                        if(resident._id===req.params.residentID){
-                            resident.session_ids.cognitive_centivizer=[];
-                            resident.save(function(err,updatedResident){
-                                if(err){
-                                    return res.status(500).send(err);
-                                }else{
-                                    return res.status(200).send("Successfully deleted cognitive centivizer sessions for resident id: " + resident._id);
-                                }
-                            });
-                        }
-                    });
+//                     // Update resident session array to empty
+//                     affiliation.resident_ids.forEach(resident,index => {
+//                         if(resident._id===req.params.residentID){
+//                             resident.session_ids.cognitive_centivizer=[];
+//                             resident.save(function(err,updatedResident){
+//                                 if(err){
+//                                     return res.status(500).send(err);
+//                                 }else{
+//                                     return res.status(200).send("Successfully deleted cognitive centivizer sessions for resident id: " + resident._id);
+//                                 }
+//                             });
+//                         }
+//                     });
 
-                    // Delete all sessions containing user_id
-                    SessionDB.deleteMany({user_id: req.params.residentID}, function(err, sessions) {
-                        if (err) {
-                            return res.status(500).send('There was a problem deleting the sessions of resident, ' + req.params.residentID + '.');
-                        }
-                        return res.status(200).send('Sessions of residentID: '+ req.params.residentID + ' were deleted.');
-                    })
-                }
+//                     // Delete all sessions containing user_id
+//                     SessionDB.deleteMany({user_id: req.params.residentID}, function(err, sessions) {
+//                         if (err) {
+//                             return res.status(500).send('There was a problem deleting the sessions of resident, ' + req.params.residentID + '.');
+//                         }
+//                         return res.status(200).send('Sessions of residentID: '+ req.params.residentID + ' were deleted.');
+//                     })
+//                 }
 
-            })
-        })
-    }
+//             })
+//         })
+//     }
 
-}
-router.delete('/delete_all_resident/:residentID',function(req,res){deleteAllSessionForResident(req,res)})
-// delete all sessions for user
-const deleteAllSessionForUser=function(req,res){
-    if(req.userData.user_type==='System'){
-        //Update resident sessions to empty
-        UserDB.findById(req.params.userID,function(err,user){
-            if(err||user===null){
-                return res.status(500).send('Error finding resident');
-            }
-            user.session_ids.cognitive_centivizer=[];
-            user.save(function(err,updatedResident){
-                if(err){
-                    return res.status(500).send(err);
-                }else{
-                    return res.status(200).send("Successfully deleted cognitive centivizer sessions for user id: " + user._id);
-                }
-            })
-        })
-        //delete all session from sessions table
-        SessionDB.deleteMany({user_id: req.params.userID}, function(err, sessions) {
-            if (err) {
-                return res.status(500).send('There was a problem deleting the sessions of user, ' + req.params.userID + '.');
-            }
-            return res.status(200).send('Sessions of userID: '+ req.params.userID + ' were deleted.');
-        })
-    }
-}
-router.delete('delete_all_user/userID',function(req,res){deleteAllSessionForUser(req,res)})
-// delete all sesions within a group
-const deleteAllSessionForGroup=function(req,res){
-    GroupDB.findById(req.params.groupID,function(err,group){
-        if(err){
-            return res.status(500).send(err);
-        }else{
-            group.resident_ids.forEach(deleteAllSessionForResident(req,res));
-            //MAY NEED .THEN FOR CALLBACK TO RETURN RESPONSE
-        }
-    })
-}
-router.delete('/delete_all_group/:groupID',function(req,res){deleteAllSessionForGroup(req,res)});
-// delete all sesions within a affiliation
-router.delete('/delete_all_affiliation/:affiliationID',checkAuth,function(req,res){
-    AffiliationDB.findById(req.params.affiliationID,function(err,affiliation){
-        if(err){
-            return res.status(500).send(err);
-        }else{
-            affiliation.group_ids.forEach(deleteAllSessionForGroup(req,res));
-            //MAY NEED .THEN FOR CALLBACK TO RETURN RESPONSE
-        }
-    })
-})
+// }
+// router.delete('/delete_all_resident/:residentID',function(req,res){deleteAllSessionForResident(req,res)})
+// // delete all sessions for user
+// const deleteAllSessionForUser=function(req,res){
+//     if(req.userData.user_type==='System'){
+//         //Update resident sessions to empty
+//         UserDB.findById(req.params.userID,function(err,user){
+//             if(err||user===null){
+//                 return res.status(500).send('Error finding resident');
+//             }
+//             user.session_ids.cognitive_centivizer=[];
+//             user.save(function(err,updatedResident){
+//                 if(err){
+//                     return res.status(500).send(err);
+//                 }else{
+//                     return res.status(200).send("Successfully deleted cognitive centivizer sessions for user id: " + user._id);
+//                 }
+//             })
+//         })
+//         //delete all session from sessions table
+//         SessionDB.deleteMany({user_id: req.params.userID}, function(err, sessions) {
+//             if (err) {
+//                 return res.status(500).send('There was a problem deleting the sessions of user, ' + req.params.userID + '.');
+//             }
+//             return res.status(200).send('Sessions of userID: '+ req.params.userID + ' were deleted.');
+//         })
+//     }
+// }
+// router.delete('delete_all_user/userID',function(req,res){deleteAllSessionForUser(req,res)})
+// // delete all sesions within a group
+// const deleteAllSessionForGroup=function(req,res){
+//     GroupDB.findById(req.params.groupID,function(err,group){
+//         if(err){
+//             return res.status(500).send(err);
+//         }else{
+//             group.resident_ids.forEach(deleteAllSessionForResident(req,res));
+//             //MAY NEED .THEN FOR CALLBACK TO RETURN RESPONSE
+//         }
+//     })
+// }
+// router.delete('/delete_all_group/:groupID',function(req,res){deleteAllSessionForGroup(req,res)});
+// // delete all sesions within a affiliation
+// router.delete('/delete_all_affiliation/:affiliationID',checkAuth,function(req,res){
+//     AffiliationDB.findById(req.params.affiliationID,function(err,affiliation){
+//         if(err){
+//             return res.status(500).send(err);
+//         }else{
+//             affiliation.group_ids.forEach(deleteAllSessionForGroup(req,res));
+//             //MAY NEED .THEN FOR CALLBACK TO RETURN RESPONSE
+//         }
+//     })
+// })
 
 // Get all sessions from a user
 router.get('/user/:userID',checkAuth,function(req,res){
@@ -729,22 +717,22 @@ function StaffWithinSameGroupAsResidentAsyncLoop( i, userID, resident_id, group_
         return callback(false);
     }
 }
-router.get('/belongs-to-same/stuff',function(req,res){
-    StaffDB.findById(req.userData.userID,function(err,staff){
-        if(err){
-            return res.status(200).send(err);
-        }
-        StaffWithinSameGroupAsResidentAsyncLoop(0,req.userData.userID, req.body.resident_id,staff.group_ids,function(inSameGroup){
-            if(inSameGroup){
-                return res.status(404).send("Within same group");
-            }else{
-                return res.status(401).send("Not within same group");
-            }
+// router.get('/belongs-to-same/stuff',function(req,res){
+//     StaffDB.findById(req.userData.userID,function(err,staff){
+//         if(err){
+//             return res.status(200).send(err);
+//         }
+//         StaffWithinSameGroupAsResidentAsyncLoop(0,req.userData.userID, req.body.resident_id,staff.group_ids,function(inSameGroup){
+//             if(inSameGroup){
+//                 return res.status(404).send("Within same group");
+//             }else{
+//                 return res.status(401).send("Not within same group");
+//             }
 
-        })
-    })
+//         })
+//     })
     
-})
+// })
 
 // get a specific session
 router.get('/:sessionID',function(req,res){

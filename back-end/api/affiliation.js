@@ -8,7 +8,7 @@ var AffiliationDB = require('../models/affiliation');
 var GroupDB = require('../models/group');
 var AdminDB = require('../models/user_models/admin');
 var StaffDB = require('../models/user_models/staff');
-
+var LinkedAccountDB = require('../models/user_models/linked_accounts')
 // Only System admin
 router.route('/')
     // Get ALL Affiliations
@@ -38,9 +38,9 @@ router.route('/')
                 num_of_units: req.body.num_of_units || 0,
                 num_of_ppl_dementia: req.body.num_of_ppl_dementia || 0,
                 admin_id: req.body.admin_id || 0,
-                staff_ids: req.body.staff_ids || [],
-                group_ids: req.body.group_ids || [],
-                linked_account_ids:req.body.linked_account_ids||[]
+                staff_ids: [], // req.body.staff_ids || 
+                group_ids: [], // req.body.group_ids ||
+                linked_account_ids: [] // req.body.linked_account_ids||
             }, function(err, affiliation) {
                 if (err) {
                     return res.status(500).send('Internal error');
@@ -334,6 +334,45 @@ router.route('/:affiliation_id/groups')
                     return res.status(404).send('No groups');
                 }
                 return res.status(200).send(groups);
+            })
+        })
+    }else{
+        return res.status(401).send('Unauthorized');
+    }
+})
+
+router.route('/:affiliation_id/groups')
+// Get ALL Staffs in the affiliation
+.get(function(req,res) {
+    if (req.userData.user_type === 'System') {
+        LinkedAccountDB.find({affiliation_id: req.params.affiliation_id}, function(err, linked_accounts) {
+            if (err) {
+                return res.status(500).send(err);
+            }
+            if (!linked_accounts) {
+                return res.status(404).send('No linked_accounts');
+            }
+            return res.status(200).send(linked_accounts);
+        })
+    } else if (req.userData.user_type === 'Admin') {
+        AffiliationDB.findOne({_id: req.params.affiliation_id}, function(err, affiliation) {
+            if (err) {
+                return res.status(500).send(err);
+            }
+            if (!affiliation) {
+                return res.status(404).send('No affiliation');
+            }
+            if (affiliation.admin_id != req.userData.userID) {
+                return res.status(401).send('Unauthorized');
+            }
+            LinkedAccountDB.find({affiliation_id: req.params.affiliation_id}, function(err, linked_accounts) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if (!linked_accounts) {
+                    return res.status(404).send('No linked_accounts');
+                }
+                return res.status(200).send(linked_accounts);
             })
         })
     }else{

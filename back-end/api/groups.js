@@ -149,38 +149,38 @@ function pushGroupIdAsyncLoop( i, WhichDB, push_group_id, the_ids, res, callback
 }
 // Routing
 // PATH /api/groups
-router.post('/funstuff/fun',function(req,res){
-    // console.log(req.body.staff_ids[1]);
-    // for (var i = 0; i < req.body.staff_ids.length; i++) {
-    //     StaffDB.findOne({_id: req.body.staff_ids[i]}, function (err, user) {
-    //         if (err) {
-    //             return res.status(500).send(err);
-    //         }
-    //         if(!user){
-    //             return res.status(404).send(req.body.staff_ids[i] + ' not found!')
-    //         }
-    //         console.log(user);
-    //     })
-    // }
-    // return res.status(200).send('All found')
-    // Solution 1
-    // StaffDB.find({'_id':{$in:req.body.staff_ids}},function(err,staffs){
-    //     if(err){
-    //         return res.status(500).json({
-    //             'err':err
-    //         });
-    //     }
-    //     return res.status(200).send(staffs);
-    // })
+// router.post('/funstuff/fun',function(req,res){
+//     // console.log(req.body.staff_ids[1]);
+//     // for (var i = 0; i < req.body.staff_ids.length; i++) {
+//     //     StaffDB.findOne({_id: req.body.staff_ids[i]}, function (err, user) {
+//     //         if (err) {
+//     //             return res.status(500).send(err);
+//     //         }
+//     //         if(!user){
+//     //             return res.status(404).send(req.body.staff_ids[i] + ' not found!')
+//     //         }
+//     //         console.log(user);
+//     //     })
+//     // }
+//     // return res.status(200).send('All found')
+//     // Solution 1
+//     // StaffDB.find({'_id':{$in:req.body.staff_ids}},function(err,staffs){
+//     //     if(err){
+//     //         return res.status(500).json({
+//     //             'err':err
+//     //         });
+//     //     }
+//     //     return res.status(200).send(staffs);
+//     // })
     
-    // Solution 2
-    let allStaffAndErrors=[];
-    findAsyncLoop(0,0,req.body.staff_ids, req.body.resident_ids,allStaffAndErrors,function(){
-        console.log(allStaffAndErrors);
-        return res.status(200).send(allStaffAndErrors)
-    })
+//     // Solution 2
+//     let allStaffAndErrors=[];
+//     findAsyncLoop(0,0,req.body.staff_ids, req.body.resident_ids,allStaffAndErrors,function(){
+//         console.log(allStaffAndErrors);
+//         return res.status(200).send(allStaffAndErrors)
+//     })
 
-})
+// })
 
 router.route('/')
     // Get all groups
@@ -392,6 +392,10 @@ router.route('/:groupID')
 
     })
     .put(checkAuth,function(req, res) {
+        delete req.body.affiliation_id;
+        delete req.body.staff_ids;
+        delete req.body.resident_ids;
+        delete req.body._id;
         if(req.userData.user_type==='System'){
             GroupDB.findOneAndUpdate({_id: req.params.groupID}, req.body, function (err, group) {
                 if (err) {
@@ -541,5 +545,155 @@ router.route('/:groupID')
         }
 
     })
+    .post(checkAuth,function(req,res){
 
+    })
+router.post('/:groupID/resident/:residentID',checkAuth,function(req,res){
+    if(req.userData.user_type==='Admin'){
+        AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
+            if(err){
+                return res.status(500).send(err);
+            }
+            if(affiliation.group_ids.toString().includes(req.params.groupID)&&affiliation.resident_ids.toString().includes(req.params.residentID)){
+                ResidentDB.findByIdAndUpdate(req.params.residentID, { $push: {group_ids: req.params.groupID}},function(err,resident){
+                    if(err){
+                        return res.status(500).send(err);
+                    }
+                    if(!resident){
+                        return res.status(404).send("Unable to fetch resident");
+                    }
+                    if(!resident.group_ids.toString().includes(req.params.groupID)){
+                        GroupDB.findByIdAndUpdate(req.params.groupID,{ $push: {resident_ids: req.params.residentID}},function(err,group){
+                            if(err){
+                                return res.status(500).send(err);
+                            }
+                            if(!group){
+                                return res.status(404).send("Unable to fetch group");
+                            }
+                            return res.status(200).send("Successfully updated resident's groups and group's residents")
+                        })
+                    }else{
+                        return res.status(404).send("This resident is already a part of this group");
+                    }
+
+                })
+            }else{
+                return res.status(401).send("Unauthorized")
+            }
+        })
+    }else{
+        return res.status(401).send("Unauthorized");
+    }
+})
+router.post('/:groupID/staff/:staffID',checkAuth,function(req,res){
+    if(req.userData.user_type==='Admin'){
+        AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
+            if(err){
+                return res.status(500).send(err);
+            }
+            if(affiliation.group_ids.toString().includes(req.params.groupID)&&affiliation.staff_ids.toString().includes(req.params.staffID)){
+                StaffDB.findByIdAndUpdate(req.params.staffID, { $push: {group_ids: req.params.groupID}},function(err,staff){
+                    if(err){
+                        return res.status(500).send(err);
+                    }
+                    if(!staff){
+                        return res.status(404).send("Unable to fetch staff");
+                    }
+                    if(!staff.group_ids.toString().includes(req.params.groupID)){
+                        GroupDB.findByIdAndUpdate(req.params.groupID,{ $push: {staff_ids: req.params.staffID}},function(err,group){
+                            if(err){
+                                return res.status(500).send(err);
+                            }
+                            if(!group){
+                                return res.status(404).send("Unable to fetch group");
+                            }
+                            return res.status(200).send("Successfully updated staff's groups and group's staffs")
+                        })
+                    }else{
+                        return res.status(404).send("This staff is already a part of this group");
+                    }
+
+                })
+            }else{
+                return res.status(401).send("Unauthorized")
+            }
+        })
+    }else{
+        return res.status(401).send("Unauthorized");
+    }
+})
+router.delete('/:groupID/resident/:residentID',checkAuth,function(req,res){
+    if(req.userData.user_type==='Admin'){
+        AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
+            if(err){
+                return res.status(500).send(err);
+            }
+            if(affiliation.group_ids.toString().includes(req.params.groupID)&&affiliation.resident_ids.toString().includes(req.params.residentID)){
+                ResidentDB.findByIdAndUpdate(req.params.residentID, { $pull: {group_ids: req.params.groupID}},function(err,resident){
+                    if(err){
+                        return res.status(500).send(err);
+                    }
+                    if(!resident){
+                        return res.status(404).send("Unable to fetch resident");
+                    }
+                    if(resident.group_ids.toString().includes(req.params.groupID)){
+                        GroupDB.findByIdAndUpdate(req.params.groupID,{ $pull: {resident_ids: req.params.residentID}},function(err,group){
+                            if(err){
+                                return res.status(500).send(err);
+                            }
+                            if(!group){
+                                return res.status(404).send("Unable to fetch group");
+                            }
+                            return res.status(200).send("Successfully updated resident's groups and group's residents")
+                        })
+                    }else{
+                        return res.status(404).send("This resident is not apart of this group");
+                    }
+
+                })
+            }else{
+                return res.status(401).send("Unauthorized")
+            }
+        })
+    }else{
+        return res.status(401).send("Unauthorized");
+    }
+})
+router.delete('/:groupID/staff/:staffID',checkAuth,function(req,res){
+    if(req.userData.user_type==='Admin'){
+        AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
+            if(err){
+                return res.status(500).send(err);
+            }
+            if(affiliation.group_ids.toString().includes(req.params.groupID)&&affiliation.staff_ids.toString().includes(req.params.staffID)){
+                StaffDB.findByIdAndUpdate(req.params.staffID, { $pull: {group_ids: req.params.groupID}},function(err,staff){
+                    if(err){
+                        return res.status(500).send(err);
+                    }
+                    if(!staff){
+                        return res.status(404).send("Unable to fetch staff");
+                    }
+                    if(staff.group_ids.toString().includes(req.params.groupID)){
+                        GroupDB.findByIdAndUpdate(req.params.groupID,{ $pull: {staff_ids: req.params.staffID}},function(err,group){
+                            if(err){
+                                return res.status(500).send(err);
+                            }
+                            if(!group){
+                                return res.status(404).send("Unable to fetch group");
+                            }
+                            return res.status(200).send("Successfully updated staff's groups and group's staffs")
+                        })
+                    }else{
+                        return res.status(404).send("This staff is not apart of this group");
+                    }
+
+                })
+            }else{
+                return res.status(401).send("Unauthorized")
+            }
+        })
+    }else{
+        return res.status(401).send("Unauthorized");
+    }
+})
 module.exports = router;
