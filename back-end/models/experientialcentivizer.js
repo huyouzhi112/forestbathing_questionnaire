@@ -8,7 +8,7 @@ var experientialCentivizerSchema = new mongoose.Schema({
     },
   activity: String,
   datetime: Date,
-  data: {}
+  data: Object
 })
 
 module.exports = mongoose.model('ExperientialCentivizer', experientialCentivizerSchema)

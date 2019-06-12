@@ -8,7 +8,7 @@ var personalTVSchema = new mongoose.Schema({
     },
   activity: String,
   datetime: Date,
-  data: {}
+  data: Object
 })
 
 module.exports = mongoose.model('PersonalTV', personalTVSchema)

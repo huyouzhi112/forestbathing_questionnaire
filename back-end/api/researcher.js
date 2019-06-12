@@ -337,38 +337,48 @@ if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
 
 })
 router.get('/resident_data/all',checkAuth,function(req,res){
-    SessionDB.find().lean().exec({},function(err, sessions){
-        sessions.forEach(session => {
-            var dataObject;
-            try {
-                dataObject=JSON.parse(session.data);
-            }catch(err){
-                // dataObject;
-            }
-            console.log(dataObject);
-            for(var key in dataObject){
-                console.log (typeof dataObject)
-                session[key] = dataObject[key];
-                console.log(session);
-            }
-        });
+        SessionDB.find().lean().exec({},function(err, sessions){
+            sessions.forEach(session => {
+                var dataObject;
+                try {
+                    dataObject=JSON.parse(session.data);
+                }catch(err){
+                    // dataObject;
+                }
+                // console.log(dataObject);
+                for(var key in dataObject){
+                    // console.log (typeof dataObject)
+                    session[key] = dataObject[key];
+                    // console.log(session);
+                }
+                delete session.data;
+            });
 
 
+            console.log(Object.keys(sessions[sessions.length-1]));
+            var json = sessions
+            var fields = Object.keys(json[0])
+            fields.splice(fields.indexOf('__v'),1);
+            console.log(fields);
+            var replacer = function(key, value) { return value === null ? '' : value } 
+            var csv = json.map(function(row){
+            return fields.map(function(fieldName){
+                return JSON.stringify(row[fieldName], replacer)
 
-        var json = sessions
-        var fields = Object.keys(json[0])
-        var replacer = function(key, value) { return value === null ? '' : value } 
-        var csv = json.map(function(row){
-          return fields.map(function(fieldName){
-            return JSON.stringify(row[fieldName], replacer)
-
-    
-          }).join(',')
-        })
-        csv.unshift(fields.join(',')) // add header column
         
-        console.log(csv.join('\r\n'))
-    })
+            }).join(',')
+            })
+            csv.unshift(fields.join(',')) // add header column
+            fs.writeFile('back-end/files/file-${dateMostRecent}.csv',csv.join('\r\n')
+            ,function(err){
+                if(err){
+                    return res.status(500).send(err);
+                }
+                return res.status(200).send('File created: ' +  'back-end/files/file-${dateMostRecent}.csv')
+            }); 
+
+            // console.log(csv)
+        })
     // if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
     //     fs.readdir("back-end/files", (err, entries) => {
     //         const timeToUpdate=10000;//Math.pow(8.64,7)
