@@ -29,6 +29,7 @@ router.route('/')
     })
     // post a session
     .post(function(req, res) {
+        console.log(req);
         if(req.userData.user_type==='User'){
             SessionDB.create({
                 datetime: req.body.datetime,
@@ -89,7 +90,7 @@ router.route('/')
             // Guest accounts do not need to verify
             SessionDB.create({
                 datetime: req.body.datetime,
-                user_id: 'Guest',
+                user_id: null,
                 activity: req.body.activity,
                 data: req.body.data || {}
             },
@@ -749,7 +750,7 @@ router.get('/:sessionID',function(req,res){
                 return res.status(500).send(err);
             }
             // Verify if session's user is the same as the person making the request
-            if(session.user_id===req.userData.userID){
+            if(session.user_id==req.userData.userID){
                 return res.status(200).send(session);
             }else{
                 return res.status(401).send('Unauthorized');
@@ -860,6 +861,14 @@ router.get('/:sessionID',function(req,res){
             })
 
 
+        })
+    }else if(req.userData.user_type==='Unauthorized'){
+        SessionDB.findById(req.params.sessionID,function(err,session){
+            if(err){
+                return res.status(500).send(err);
+            }
+            return res.status(200).send(session);
+    
         })
     }else{
         return res.status(401).send('Unauthorized');

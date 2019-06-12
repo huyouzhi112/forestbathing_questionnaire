@@ -14,7 +14,7 @@ const pedDB = require('../models/pedalexerciser');
 const travDB = require('../models/travelvideo');
 const cogDB = require('../models/cognitivecentivizer');
 const perTVDB = require('../models/personaltv');
-
+const LinkedAccountDB = require('../models/user_models/linked_accounts')
 function deleteSaltAndHash(user){
     user.salt = '';
     user.saltedHash = '';
@@ -45,6 +45,23 @@ function encryptUserPassword(username, password) {
 
     return user;
 };
+function pullAccountFromUserLinkedAccount(g, account_id, linked_account_ids, res, callback) {
+    if(g < linked_account_ids.length) {
+        LinkedAccountDB.findByIdAndUpdate(linked_account_ids[g], { $pull: {linked_account_ids: account_id}}, function (err, account) {
+           if (err) {
+               res.push(err);
+           }
+           else if(!account){
+               res.push(linked_account_ids[g] + ' not found!')
+           }else{
+               res.push(account._id + ' updated linked accounts successfully');
+           }
+           pullAccountFromUserLinkedAccount(g+1, account_id, linked_account_ids, res, callback );
+       })
+   } else {
+       callback();
+   }
+  }
 // Routing
 router.route('/') 
     //Get all users in database, non detailed
@@ -162,7 +179,13 @@ router.route('/:userID')
                 if(!user){
                     return res.status(404).send("Unable to delete userID: "+ req.params.userID);
                 }
-                return res.status(200).send(user._id + " was deleted");
+                let accountAndErrors = [];
+                pullAccountFromUserLinkedAccount(0, user._id, user.linked_account_ids, accountAndErrors, function() {
+                    return res.status(200).json({
+                      message:user._id + " was deleted",
+                      groupUpdateMessage: accountAndErrors
+                  });
+                })
             })
 
 
@@ -176,56 +199,94 @@ router.post('/signup', checkAuth, function(req, res) {
     console.log(req.body);
 
     // Add this user to User Database
-    if (!req.body.username) {
-        return res.status(400).send('Bad Request: No username');
+    if (!req.body.username || !req.body.password) {
+        return res.status(400).send('Bad Request');
+    } 
+    newUser = encryptUserPassword(req.body.username, req.body.password);
+
+    //Find cognitive centivizer sessions and attach to UserDB.session_ids
+    if(req.body.session_id_cognitive_centivizer){
+        cogDB.findById( req.body.session_id_cognitive_centivizer,function(err,session){
+            if(session){
+                UserDB.create({
+                    username: req.body.username,
+                    salt: newUser.salt,
+                    saltedHash: newUser.saltedHash,
+                    first_name: req.body.first_name,
+                    middle_name: req.body.middle_name || '',
+                    last_name: req.body.last_name,
+                    birth_date: new Date(req.body.birth_date),
+                    age:req.body.age || -1,
+                    gender: req.body.gender || '',
+                    email: req.body.email || '',
+                    country: req.body.country || '',
+                    session_ids:{
+                        cognitive_centivizer:[session],
+                        personal_tv:[],
+                        experiential_centivizer:[],
+                        pedal_exerciser:[],         
+                        travel_video:[]
+                    },
+                    status:req.body.status||'',
+                    photo:[], //leave empty for now
+                    subscription_status:true,
+                    linked_accounts:[]
+                },
+                function (err, user) {
+                    if (err) {
+                        console.log(err);
+                        return res.status(500).send('There was a problem adding the user information to the database.');
+                    } else {
+
+                        session.user_id = user._id;
+                        session.save(function(err,updSess){
+                            if(err){
+                                return res.status(500).send("Error updating session's user");
+                            }
+                            user=deleteSaltAndHash(user);
+                            return res.status(200).send(user);
+                        })
+                    }
+                });
+            }
+
+        })
+    }else{
+        UserDB.create({
+            username: req.body.username,
+            salt: newUser.salt,
+            saltedHash: newUser.saltedHash,
+            first_name: req.body.first_name,
+            middle_name: req.body.middle_name || '',
+            last_name: req.body.last_name,
+            birth_date: new Date(req.body.birth_date),
+            age:req.body.age || -1,
+            gender: req.body.gender || '',
+            email: req.body.email || '',
+            country: req.body.country || '',
+            session_ids:{
+                cognitive_centivizer:[],
+                personal_tv:[],
+                experiential_centivizer:[],
+                pedal_exerciser:[],         
+                travel_video:[]
+            },
+            status:req.body.status||'',
+            photo:[], //leave empty for now
+            subscription_status:true,
+            linked_accounts:[]
+        },
+        function (err, user) {
+            if (err) {
+                console.log(err);
+                return res.status(500).send('There was a problem adding the user information to the database.');
+            } else {
+                user=deleteSaltAndHash(user);
+                return res.status(200).send(user);
+            }
+        });
     }
 
-    const cogSessions=[];
-    if(req.body.session_ids){
-        //Find cognitive centivizer sessions and attach to UserDB.session_ids
-        if(req.body.session_ids.cognitive_centivizer){
-            req.body.session_ids.cognitive_centivizer.forEach((sessionID)=>{
-                cogDB.findById(sessionID,function(err,session){
-                    if(session){
-                        cogSessions.push(session);
-                    }
-                })
-            })
-        }
-    }
-    UserDB.create({
-        username: req.body.username,
-        salt: newUser.salt,
-        saltedHash: newUser.saltedHash,
-        first_name: req.body.first_name,
-        middle_name: req.body.middle_name || '',
-        last_name: req.body.last_name,
-        birth_date: new Date(req.body.birth_date),
-        age:req.body.age || -1,
-        gender: req.body.gender || '',
-        email: req.body.email || '',
-        country: req.body.country || '',
-        session_ids:{
-            cognitive_centivizer:cogSessions,
-            personal_tv:[],
-            experiential_centivizer:[],
-            pedal_exerciser:[],         
-            travel_video:[]
-        },
-        status:req.body.status||'',
-        photo:[], //leave empty for now
-        subscription_status:true,
-        linked_accounts:[]
-    },
-    function (err, user) {
-        if (err) {
-            console.log(err);
-            return res.status(500).send('There was a problem adding the user information to the database.');
-        } else {
-            user=deleteSaltAndHash(user);
-            return res.status(200).send(user);
-        }
-    });
 })    
 
 router.post('/login',function(req, res) {

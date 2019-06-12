@@ -66,6 +66,23 @@ function pullAccountFromResLinkedAccount(g, account_id, linked_account_ids, res,
      callback();
  }
 }
+function pullAccountFromUserLinkedAccount(g, account_id, linked_account_ids, res, callback) {
+  if(g < linked_account_ids.length) {
+      UserDB.findByIdAndUpdate(linked_account_ids[g], { $pull: {linked_account_ids: account_id}}, function (err, account) {
+         if (err) {
+             res.push(err);
+         }
+         else if(!account){
+             res.push(linked_account_ids[g] + ' not found!')
+         }else{
+             res.push(account._id + ' updated linked accounts successfully');
+         }
+         pullAccountFromUserLinkedAccount(g+1, account_id, linked_account_ids, res, callback );
+     })
+ } else {
+     callback();
+ }
+}
 router.get('/',checkAuth,function(req,res){
   if(req.userData.user_type==='System'){
     LinkedAccountDB.find({},function(err,accounts){
@@ -184,25 +201,36 @@ router.route('/:linkedAccountID')
       if(err){
         return res.status(500).send(err);
       }
+      // if apart of an affiliation Resident Linked Accounts
+      if(linkedAccount.affiliation_id){
+        let accountAndErrors = [];
+        pullAccountFromResLinkedAccount(0, linkedAccount._id, linkedAccount.linked_account_ids, accountAndErrors, function() {
+            //Remove resident from affiliation's list of residents
+            AffiliationDB.findByIdAndUpdate(linkedAccount.affiliation_id,{ $pull: {linked_account_ids: linkedAccount._id}},function(err,affiliation){
+            if(err){
+                return res.status(500).send(err);
+            }
+            if(!affiliation){
+                return res.status(404).send("Affiliation's linked account list not updated");
+                // console.log("Affiliation's resident list not updated");
+            }else{
+                return res.status(200).json({
+                    message:linkedAccount._id + " was deleted and Affiliation's linked account list updated successfuly",
+                    groupUpdateMessage: accountAndErrors
+                });
+            }
+            })
+        })
+      }else{
+        let accountAndErrors = [];
+        pullAccountFromUserLinkedAccount(0, linkedAccount._id, linkedAccount.linked_account_ids, accountAndErrors, function() {
+            return res.status(200).json({
+              message:linkedAccount._id + " was deleted",
+              groupUpdateMessage: accountAndErrors
+          });
+        })
+      }
 
-      let accountAndErrors = [];
-      pullAccountFromResLinkedAccount(0, linkedAccount._id, linkedAccount.linked_account_ids, accountAndErrors, function() {
-          //Remove resident from affiliation's list of residents
-          AffiliationDB.findByIdAndUpdate(linkedAccount.affiliation_id,{ $pull: {linked_account_ids: linkedAccount._id}},function(err,affiliation){
-          if(err){
-              return res.status(500).send(err);
-          }
-          if(!affiliation){
-              return res.status(404).send("Affiliation's linked account list not updated");
-              // console.log("Affiliation's resident list not updated");
-          }else{
-              return res.status(200).json({
-                  message:linkedAccount._id + " was deleted and Affiliation's linked account list updated successfuly",
-                  groupUpdateMessage: accountAndErrors
-              });
-          }
-          })
-      })
 
       // Update Affiliation's linked account list
       // if(linkedAccount.affiliation_id){
@@ -234,24 +262,39 @@ router.route('/:linkedAccountID')
       if(err){
         return res.status(500).send(err);
       }
-      let accountAndErrors = [];
-      pullAccountFromResLinkedAccount(0, linkedAccount._id, linkedAccount.linked_account_ids, accountAndErrors, function() {
-          //Remove resident from affiliation's list of residents
-          AffiliationDB.findByIdAndUpdate(linkedAccount.affiliation_id,{ $pull: {linked_account_ids: linkedAccount._id}},function(err,affiliation){
-          if(err){
-              return res.status(500).send(err);
-          }
-          if(!affiliation){
-              return res.status(404).send("Affiliation's linked account list not updated");
-              // console.log("Affiliation's resident list not updated");
-          }else{
-              return res.status(200).json({
-                  message:linkedAccount._id + " was deleted and Affiliation's linked account list updated successfuly",
-                  groupUpdateMessage: accountAndErrors
-              });
-          }
-          })
-      })
+      if(!linkedAccount){
+        return res.status(404).send("Unable to fetch this linked account in params")
+      }
+      // if apart of an affiliation Resident Linked Accounts
+      console.log(linkedAccount.affiliation_id);
+      if(linkedAccount.affiliation_id){
+        let accountAndErrors = [];
+        pullAccountFromResLinkedAccount(0, linkedAccount._id, linkedAccount.linked_account_ids, accountAndErrors, function() {
+            //Remove resident from affiliation's list of residents
+            AffiliationDB.findByIdAndUpdate(linkedAccount.affiliation_id,{ $pull: {linked_account_ids: linkedAccount._id}},function(err,affiliation){
+            if(err){
+                return res.status(500).send(err);
+            }
+            if(!affiliation){
+                return res.status(404).send("Affiliation's linked account list not updated");
+                // console.log("Affiliation's resident list not updated");
+            }else{
+                return res.status(200).json({
+                    message:linkedAccount._id + " was deleted and Affiliation's linked account list updated successfuly",
+                    groupUpdateMessage: accountAndErrors
+                });
+            }
+            })
+        })
+      }else{
+        let accountAndErrors = [];
+        pullAccountFromUserLinkedAccount(0, linkedAccount._id, linkedAccount.linked_account_ids, accountAndErrors, function() {
+            return res.status(200).json({
+              message:linkedAccount._id + " was deleted",
+              groupUpdateMessage: accountAndErrors
+          });
+        })
+      }
       // Update Affiliation's linked account list
       // if(linkedAccount.affiliation_id){
       //   AffiliationDB.findById(linkedAccount.affiliation_id,function(err,affiliation){
@@ -547,6 +590,9 @@ router.post('/link_user_resident',checkAuth,function(req,res){
             if(!resident){
               return res.status(404).send("Unable to find the resident's account");
             }
+            if(resident.linked_account_ids.toString().includes(linkedAccount._id) || linkedAccount.linked_account_ids.toString().includes(resident._id)){
+              return res.status(500).send('These accounts are already linked')
+            }
             // Update resident's linked account's list
             resident.linked_account_ids.push(linkedAccount);
             resident.save(function(err,updResident){
@@ -585,13 +631,25 @@ router.post('/link_user_resident',checkAuth,function(req,res){
         if(!linkedAccount){
           return res.status(404).send('Unable to fetch linkedAccount');
         }
+        if(linkedAccount.linked_account_ids.toString().includes(user._id)){
+          return res.status(500).send("These accounts are already linked")
+        }
+        // If part of affiliation dont send
+        if(linkedAccount.affiliation_id || user.affiliation_id){
+          console.log(linkedAccount.affiliation_id);
+          console.log(user.affiliation_id)
+          return res.status(500).send("These accounts are apart of an affiliation, please speak to the supervisor of the affiliation");
+        }
+        if(user.requests_to_link.toString().includes(req.userData.userID)){
+          return res.status(500).send("You have already sent a request to this user")
+        }
         // Save request to user account
         user.requests_to_link.push(linkedAccount);
-        user.requests_to_link.save(function(err,updatedUser){
+        user.save(function(err,updatedUser){
           if(err){
             return res.status(500).send(err)
           }
-          return res.status(200).send('Successfully sent request to userID: ', req.body.user_id);
+          return res.status(200).send('Successfully sent request to userID: ' + req.body.user_id);
         })
       })
     })
@@ -600,7 +658,7 @@ router.post('/link_user_resident',checkAuth,function(req,res){
   }
 })
 
-router.post('/user_accept',checkAuth,function(req,res){
+router.post('/user_accept/:accept',checkAuth,function(req,res){
   if(req.userData.user_type==='User'){
     // Find user and get their requests to match with the req.body.request_to_link
     UserDB.findById(req.userData.userID,function(err,user){
@@ -618,7 +676,7 @@ router.post('/user_accept',checkAuth,function(req,res){
          // If matches
         if(user.requests_to_link.toString().includes(req.body.request_to_link)){
           // If also they accepted
-          if(req.body.accept){
+          if(req.params.accept==='accept'){
             user.requests_to_link.find(function(eachReq,index){
               //Remove the request from user's requests array
               if(eachReq.toString()===req.body.request_to_link){
@@ -655,6 +713,8 @@ router.post('/user_accept',checkAuth,function(req,res){
               }
             })
           }
+        }else{
+          return res.status(404).send("This user has not sent you a request")
         }
       })
     })

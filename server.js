@@ -10,6 +10,11 @@ var checkAuth = require('./back-end/middleware/check-auth');
 
 // Declare api variables
 var cognitiveCentivizer= require('./back-end/api/sessions/cognitivecentivizer');
+var experientialCentivizer= require('./back-end/api/sessions/experientialcentivizer');
+var personalTv= require('./back-end/api/sessions/personaltv');
+var travelVideo= require('./back-end/api/sessions/travelvideo');
+var physicalCentivizer= require('./back-end/api/sessions/physicalcentivizer');
+
 var system = require('./back-end/api/system')
 var admin = require('./back-end/api/admin')
 var groups = require('./back-end/api/groups');
@@ -92,6 +97,11 @@ router.get('/', function(req, res) {
 app.use('/', router);
 // app.use('/api', api);
 app.use('/api/cognitive-centivizer', checkAuth,cognitiveCentivizer);
+app.use('/api/physical-centivizer', checkAuth,physicalCentivizer);
+app.use('/api/experiential-centivizer', checkAuth,experientialCentivizer);
+app.use('/api/travel-video', checkAuth,travelVideo);
+app.use('/api/personal-tv', checkAuth,personalTv);
+
 app.use('/api/system', system);
 app.use('/api/admins', admin);
 app.use('/api/groups', groups);

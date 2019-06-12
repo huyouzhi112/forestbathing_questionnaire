@@ -10,6 +10,7 @@ const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB = require('../models/affiliation');
 const GroupDB = require('../models/group');
 const StaffDB = require('../models/user_models/staff')
+const LinkedAccountDB =require('../models/user_models/linked_accounts')
 // const ScoresDB = require('../models/score');
 const expDB = require('../models/experientialcentivizer');
 const pedDB = require('../models/pedalexerciser');
@@ -322,20 +323,23 @@ router.route('/:residentID')
 
                 let groupAndErrors = [];
                 pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function() {
-                    //Remove resident from affiliation's list of residents
-                    AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}},function(err,affiliation){
-                    if(err){
-                        return res.status(500).send(err);
-                    }
-                    if(!affiliation){
-                        return res.status(404).send("Affiliation's resident list not updated");
-                        // console.log("Affiliation's resident list not updated");
-                    }else{
-                        return res.status(200).json({
-                            message:resident._id + " was deleted and Affiliation's resident list updated successfuly",
-                            groupUpdateMessage: groupAndErrors
-                        });
-                    }
+                    pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function() {
+
+                        //Remove resident from affiliation's list of residents
+                        AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}},function(err,affiliation){
+                            if(err){
+                                return res.status(500).send(err);
+                            }
+                            if(!affiliation){
+                                return res.status(404).send("Affiliation's resident list not updated");
+                                // console.log("Affiliation's resident list not updated");
+                            }else{
+                                return res.status(200).json({
+                                    message:resident._id + " was deleted and Affiliation's resident list updated successfuly",
+                                    groupUpdateMessage: groupAndErrors
+                                });
+                            }
+                        })
                     })
                 })
             })
@@ -363,20 +367,24 @@ router.route('/:residentID')
                             }
                             let groupAndErrors = [];
                             pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function() {
-                                //Remove resident from affiliation's list of residents
-                                AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}},function(err,affiliation){
-                                if(err){
-                                    return res.status(500).send(err);
-                                }
-                                if(!affiliation){
-                                    return res.status(404).send("Affiliation's resident list not updated");
-                                    // console.log("Affiliation's resident list not updated");
-                                }else{
-                                    return res.status(200).json({
-                                        message:resident._id + " was deleted and Affiliation's resident list updated successfuly",
-                                        groupUpdateMessage: groupAndErrors
-                                    });
-                                }
+
+                                pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function() {
+
+                                    //Remove resident from affiliation's list of residents
+                                    AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}},function(err,affiliation){
+                                        if(err){
+                                            return res.status(500).send(err);
+                                        }
+                                        if(!affiliation){
+                                            return res.status(404).send("Affiliation's resident list not updated");
+                                            // console.log("Affiliation's resident list not updated");
+                                        }else{
+                                            return res.status(200).json({
+                                                message:resident._id + " was deleted and Affiliation's resident list updated successfuly",
+                                                groupUpdateMessage: groupAndErrors
+                                            });
+                                        }
+                                    })
                                 })
                             })
                         })
@@ -636,6 +644,23 @@ function pullResFromGroups(g, resident_id, group_ids, res, callback) {
        callback();
    }
 }
+function pullResFromLinkedAccount(g, account_id, linked_account_ids, res, callback) {
+    if(g < linked_account_ids.length) {
+        LinkedAccountDB.findByIdAndUpdate(linked_account_ids[g], { $pull: {linked_account_ids: account_id}}, function (err, account) {
+           if (err) {
+               res.push(err);
+           }
+           else if(!account){
+               res.push(linked_account_ids[g] + ' not found!')
+           }else{
+               res.push(account._id + ' updated linked accounts successfully');
+           }
+           pullResFromLinkedAccount(g+1, account_id, linked_account_ids, res, callback );
+       })
+   } else {
+       callback();
+   }
+  }
 // function findAsyncLoop(s, r, staff_ids, resident_ids, push_group_id,res, callback ) {
 //     if( s < staff_ids.length ) {
 //          StaffDB.findOneAndUpdate({_id: staff_ids[s]}, { $push: {group_ids: push_group_id}}, function (err, user) {
@@ -715,6 +740,22 @@ router.post('/signup',checkAuth, function(req, res) {
                 return res.status(500).json(res_body);
             }
             if (!req.body.group_ids) {
+                //Update affiliation resident list
+                AffiliationDB.findByIdAndUpdate(req.body.affiliation_id, {$push: {resident_ids: resident._id}}, function(err, affiliation) {
+                    if(err){
+                        res_body['affiliation'] = err;
+                        // return res.status(500).json(res_body);
+                        // console.log(err)
+                    }if(!affiliation){
+                        res_body['affiliation'] = 'Unable to find affiliation to update';
+                        // console.log('Unable to find affiliation to update')
+
+                    }
+                    resident=deleteSaltAndHash(resident);
+                    res_body['resident'] = resident;
+                    // return res.status(200).send(resident);
+                    return res.status(200).json(res_body);
+                })
                 resident = deleteSaltAndHash(resident);
                 res_body['resident'] = resident;
                 return res.status(200).json(res_body);
@@ -809,6 +850,19 @@ router.post('/signup',checkAuth, function(req, res) {
                         return res.status(500).json(res_body);
                     }
                     if (!req.body.group_ids) {
+                        //Update affiliation resident list
+                        affiliation.resident_ids.push(resident._id);
+                        affiliation.save(function(err, affiliation){
+                            if(err){
+                                res_body['Error']['affiliation'] = err;
+                                // console.log(err)
+                            }if(!affiliation){
+                                res_body['Error']['affiliation'] = 'Unable to find affiliation to update';
+                                // console.log('Unable to find affiliation to update')
+                            }
+                            res_body['resident'] = deleteSaltAndHash(resident);
+                            return res.status(200).json(res_body);
+                        })
                         resident = deleteSaltAndHash(resident);
                         res_body['resident'] = resident;
                         return res.status(200).json(res_body);
