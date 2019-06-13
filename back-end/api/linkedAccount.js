@@ -16,7 +16,9 @@ const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB=require('../models/affiliation');
 const UserDB = require('../models/user_models/user');
 const AdminDB = require('../models/user_models/admin');
+const StaffDB = require('../models/user_models/staff');
 const checkAuth = require('../middleware/check-auth')
+const GroupDB = require('../models/group')
 var crypto = require('crypto');
 const jwt = require("jsonwebtoken");
 
@@ -560,6 +562,30 @@ router.post('/signup', checkAuth,function(req, res) {
 /*How will the LinkedAccount be able to find the resident's id? may need to expose a non detailed route of all 
   residents within an affiliation that  LinkedAccount is apart of
 */
+function StaffWithinSameGroupAsResidentAsyncLoop( i, userID, resident_id, group_ids, callback ) {
+  if( i < group_ids.length ) {
+      GroupDB.findById(group_ids[i],function(err,group){
+          if(err){
+              console.log(err); //only log error do not need to return it
+              // return res.status(500).send(err);
+          }else if(!group){
+              console.log('Group not found'); //only log error do not need to return it
+          }else{
+              // If includesstaff and resident then send
+              const includesStaff = group.staff_ids.toString().includes(userID);
+              const includesResident = group.resident_ids.toString().includes(resident_id);
+              // Base case 1, if the staff and resident are in the same group
+              if(includesStaff&&includesResident){
+                  return callback(true)
+              }
+          }
+          StaffWithinSameGroupAsResidentAsyncLoop( i+1, userID, resident_id, group_ids, callback  );
+      })
+  }else{
+      // Base case 2, if the staff and resident are not in the same group
+      return callback(false);
+  }
+}
 router.post('/link_user_resident',checkAuth,function(req,res){
   if(req.userData.user_type==='Admin'){
     //Verify if the Resident and LinkedAccount are under Admin's affiliation.
@@ -614,6 +640,58 @@ router.post('/link_user_resident',checkAuth,function(req,res){
         return res.status(401).send('Unauthorized to link these two accounts');
       }
     })
+  }else if(req.userData.user_type==='Staff'){
+        //Verify if the Resident and LinkedAccount are under Staff's affiliation.
+        StaffDB.findById(req.userData.userID,function(err,staff){
+
+          StaffWithinSameGroupAsResidentAsyncLoop(0,req.userData.userID, req.body.resident_id,staff.group_ids,function(inSameGroup){
+                       
+            if(inSameGroup){
+               //Find LinkedAccount
+               LinkedAccountDB.findById(req.body.linked_account_id,function(err,linkedAccount){
+                if(err){
+                  return res.status(500).send(err)
+                }
+                if(!linkedAccount){
+                  return res.status(404).send("Unable to find the linkedAccount's account");
+                }
+                //Find Resident
+                ResidentDB.findById(req.body.resident_id,function(err,resident){
+                  if(err){
+                    return res.status(500).send(err)
+                  }
+                  if(!resident){
+                    return res.status(404).send("Unable to find the resident's account");
+                  }
+                  if(resident.linked_account_ids.toString().includes(linkedAccount._id) || linkedAccount.linked_account_ids.toString().includes(resident._id)){
+                    return res.status(500).send('These accounts are already linked')
+                  }
+                  // Update resident's linked account's list
+                  resident.linked_account_ids.push(linkedAccount);
+                  resident.save(function(err,updResident){
+                    if(err){
+                      return res.status(500).send(err)
+                    }
+                    // Update LinkedAccount's linkedaccount's list
+                    linkedAccount.linked_account_ids.push(resident);
+                    linkedAccount.save(function(err,updLinkedAccount){
+                      if(err){
+                        return res.status(500).send(err);
+                      }
+                      return res.status(200).send('Resident and LinkedAccount are both linked now.')
+                    })
+                  })
+                })
+              })
+
+            }else{
+              return res.status(401).send("Not within same group as resident")
+            }
+
+        })
+
+        })
+
   }else if(req.userData.user_type==='LinkedAccount'){
     // Find User
     UserDB.findById(req.body.user_id,function(err,user){

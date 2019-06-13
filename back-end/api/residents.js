@@ -175,15 +175,33 @@ router.route('/:residentID')
                 if(staff.group_ids.length>0){
                     StaffWithinSameGroupAsResidentAsyncLoop(0,req.userData.userID, req.params.residentID,staff.group_ids,function(inSameGroup){
                         if(inSameGroup){
-                            ResidentDB.findById(req.params.userID,function(err,resident){
+                            ResidentDB.findById(req.params.residentID,function(err,resident){
                                 if(err){
                                     return res.status(500).send(err);
                                 }
+                                resident.salt='';
+                                resident.saltedHash= '';
                                 return res.status(200).send(resident);
                             })
     
                         }else{
-                            return res.status(401).send("Not within same group");
+                            ResidentDB.findById(req.params.residentID,function(err,resident){
+                                if(err){
+                                    return res.status(500).send(err);
+                                }
+                                console.log(staff.affiliation_id,resident.affiliation_id)
+                                if(staff.affiliation_id.toString()==resident.affiliation_id.toString()){
+                                    resident.session_ids={};
+                                    resident.username='';
+                                    resident.salt='';
+                                    resident.saltedHash= '';
+                                    return res.status(200).send(resident);
+                                }else{
+                                    console.log('hi')
+                                    return res.status(401).send("Unauthorized");
+                                }
+
+                            })
                         }
             
                     })

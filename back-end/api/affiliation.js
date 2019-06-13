@@ -9,6 +9,15 @@ var GroupDB = require('../models/group');
 var AdminDB = require('../models/user_models/admin');
 var StaffDB = require('../models/user_models/staff');
 var LinkedAccountDB = require('../models/user_models/linked_accounts')
+
+
+function deleteSaltAndHash(user){
+    user.salt = '';
+    user.saltedHash = '';
+    return user;
+}
+
+
 // Only System admin
 router.route('/')
     // Get ALL Affiliations
@@ -210,7 +219,7 @@ router.route('/:affiliation_id/residents')
                     if (!staff) {
                         return res.status(401).send('Unanthorized');
                     }
-                    ResidentDB.find({affiliation_id: req.params.affiliation_id}, function(err, residents) {
+                    ResidentDB.find({affiliation_id: req.params.affiliation_id}).select('-_id -salt -saltedHash -username').exec(function(err, residents) {
                         if (err) {
                             return res.status(500).send(err);
                         }
@@ -266,7 +275,7 @@ router.route('/:affiliation_id/staffs')
     // Get ALL Staffs in the affiliation
     .get(function(req,res) {
         if (req.userData.user_type === 'System') {
-            StaffDB.find({affiliationID: req.params.affiliationID}, function(err, staffs) {
+            StaffDB.find({affiliation_id: req.params.affiliation_id}, function(err, staffs) {
                 if (err) {
                     return res.status(500).send(err);
                 }
@@ -296,6 +305,26 @@ router.route('/:affiliation_id/staffs')
                     return res.status(200).send(staffs);
                 })
             })
+        } else if(req.userData.user_type==='Staff'){
+            AffiliationDB.findById(req.params.affiliation_id,function(err,affiliation){
+                if(err){
+                    return res.status(500).send(err);
+                }
+                if(affiliation.staff_ids.toString().includes(req.userData.userID)){
+                    StaffDB.find({affiliation_id: req.params.affiliation_id}).select('-_id -username -salt -saltedHash')
+                    .then(staffs => {
+                        if (!staffs) {
+                            return res.status(404).send('No staffs');
+                        }
+                        return res.status(200).send(staffs);
+                    })
+                    .catch(err => {
+                        res.status(500).json({ error: err });
+                    })
+                }else{
+                    return res.status(401).send('Unauthorized')
+                }
+            })
         }else{
             return res.status(401).send('Unauthorized');
         }
@@ -306,7 +335,7 @@ router.route('/:affiliation_id/groups')
 // Get ALL Staffs in the affiliation
 .get(function(req,res) {
     if (req.userData.user_type === 'System') {
-        GroupDB.find({affiliationID: req.params.affiliationID}, function(err, groups) {
+        GroupDB.find({affiliationID: req.params.affiliation_id}, function(err, groups) {
             if (err) {
                 return res.status(500).send(err);
             }

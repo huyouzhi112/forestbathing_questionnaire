@@ -374,7 +374,7 @@ router.route('/:groupID')
                 }
             })
         }else if(req.userData.user_type==='Staff'){
-            GroupDB.findById(req.params.groupID,
+            GroupDB.findById(req.params.groupID),
                 function (err, group) {
                     if (err) {
                         return res.status(500).send(err);
@@ -383,9 +383,12 @@ router.route('/:groupID')
                     if(group.staff_ids.toString().includes(req.userData.userID)){
                         return res.status(200).send(group);
                     }else{
-                        return res.status(401).send('Not within same group');
+                        return res.status(200).json({
+                            message: 'Not within same group',
+                            group_name: group.group_name
+                        });
                     }
-            })
+            }
         }else{
             return res.status(401).send('Unauthorized');
         }

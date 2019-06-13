@@ -336,24 +336,48 @@ if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
 
 
 })
+
+function flatten(object, addToList, prefix) {
+    Object.keys(object).map(key => {
+        if (object[key] === null) {
+            addToList[prefix + key] = "";
+        } else if (object[key] instanceof Array) {
+            // addToList[prefix + key] = listToFlatString(object[key]);
+            for (i in object[key]) {
+                flatten(object[key][i], addToList, prefix + key + "." + i)
+            }
+        } else if (typeof object[key] == 'object' && !object[key].toLocaleDateString) {
+            flatten(object[key], addToList, prefix + key + '.');
+        } else {
+            addToList[prefix + key] = object[key];
+        }
+    });
+    return addToList;
+ }
+
 router.get('/resident_data/all',checkAuth,function(req,res){
         SessionDB.find().lean().exec({},function(err, sessions){
+        //     sessions.forEach(session => {
+        //         var dataObject;
+        //         try {
+        //             dataObject=JSON.parse(session.data);
+        //         }catch(err){
+        //             // dataObject;
+        //         }
+        //         // console.log(dataObject);
+        //         for(var key in dataObject){
+        //             // console.log (typeof dataObject)
+        //             session[key] = dataObject[key];
+        //             // console.log(session);
+        //         }
+        //         delete session.data;
+        // //     });
+            let sessionFlatten = [];
+            i = 1;
             sessions.forEach(session => {
-                var dataObject;
-                try {
-                    dataObject=JSON.parse(session.data);
-                }catch(err){
-                    // dataObject;
-                }
-                // console.log(dataObject);
-                for(var key in dataObject){
-                    // console.log (typeof dataObject)
-                    session[key] = dataObject[key];
-                    // console.log(session);
-                }
-                delete session.data;
+                flatten(session, sessionFlatten, i + '.');
+                i++;
             });
-
 
             console.log(Object.keys(sessions[sessions.length-1]));
             var json = sessions
@@ -379,120 +403,169 @@ router.get('/resident_data/all',checkAuth,function(req,res){
 
             // console.log(csv)
         })
-    // if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
-    //     fs.readdir("back-end/files", (err, entries) => {
-    //         const timeToUpdate=10000;//Math.pow(8.64,7)
-    //         if (err) {
-    //             return res.status(500).send(err);
-    //             // console.log(entries); // ["file1.js", "file2.js"]
-    //         }
-    //         console.log(entries.length)
-    //         if(entries.length>=1||!entries){
-    //             let dateMostRecent=entries[entries.length-1].split("-")[1].split(".")[0]
-    //             // Updates every day
-    //             if(Date.now()-dateMostRecent<timeToUpdate){
-    //                 return res.status(200).send(`back-end/files/file-${dateMostRecent}.csv`);
-    //             }else{
-    //                 SessionDB.find().lean().exec({},function(err, data){
-    //                     // console.log(data);
-    //                     if(err){
-    //                         return res.status(500).send(err)
-    //                     }
-    //                     if(!data){
-    //                         return res.status(404).send('Unable to fetch resident information')
-    //                     }
-    //                     data=JSON.stringify(data) //Stringify data
-    //                     const fields = ['_id', 'activity', 'datetime', 'data'];
-    //                     const opts = { fields };
-    //                     const transformOpts = { highWaterMark: 8192 };
+        // var json = 
+        //     {
+        //         timestamp:Date.now(),
+        //         hits:[
+                    
+        //             {type:"Fiat", model:"500", color:"white"},
+                    
+                
+                    
+        //             {type:"Fiat", model:"500", color:"white"},
+                    
+                
+                    
+        //             {type:"Fiat", model:"500", color:"white"}
+                    
+        //         ]
+        //     };
+        // fs.readdir("back-end/files", (err, entries) => {
+        //     const timeToUpdate=10000;//Math.pow(8.64,7)
+        //     if (err) {
+        //         return res.status(500).send(err);
+        //         // console.log(entries); // ["file1.js", "file2.js"]
+        //     }
+        //     console.log(entries.length)
+        //     if(entries.length>=1||!entries){
+        //         let dateMostRecent=entries[entries.length-1].split("-")[1].split(".")[0]
+        //         // Updates every day
+        //         if(Date.now()-dateMostRecent<timeToUpdate){
+        //             return res.status(200).send(`back-end/files/file-${dateMostRecent}.csv`);
+        //         }else{
+        //             SessionDB.find().lean().exec({},function(err, data){
+        //                 // console.log(data);
+        //                 if(err){
+        //                     return res.status(500).send(err)
+        //                 }
+        //                 if(!data){
+        //                     return res.status(404).send('Unable to fetch resident information')
+        //                 }
+        //  //     sessions.forEach(session => {
+        // //         var dataObject;
+        // //         try {
+        // //             dataObject=JSON.parse(session.data);
+        // //         }catch(err){
+        // //             // dataObject;
+        // //         }
+        // //         // console.log(dataObject);
+        // //         for(var key in dataObject){
+        // //             // console.log (typeof dataObject)
+        // //             session[key] = dataObject[key];
+        // //             // console.log(session);
+        // //         }
+        // //         delete session.data;
+        // // //     });
+        //                 data.forEach(session => {
+        //                     var dataObject;
+        //                     try {
+        //                         dataObject=JSON.parse(session.data);
+        //                     }catch(err){
+        //                         // dataObject;
+        //                     }
+        //                     // console.log(dataObject);
+        //                     for(var key in dataObject[0]){
+        //                         session[key]=[];
+        //                         // console.log (typeof dataObject)
+        //                         for(var i =0; i<dataObject.length;i++){
+        //                         session[key].push ( dataObject[i][key]);
+        //                             console.log('hi')
+        //                         }
+        //                         // console.log(session);
+        //                     }
+        //                 delete session.data;
+        //                 });
+        //                 data=JSON.stringify(data) //Stringify data
+
+        //                 const fields = ['_id', 'activity', 'datetime', 'type','model', 'color'];
+        //                 const opts = { fields };
+        //                 const transformOpts = { highWaterMark: 8192 };
                         
-    //                     const asyncParser = new AsyncParser(opts, transformOpts);
-    //                     // const input = createReadStream('file.csv', { encoding: 'utf8' });
-    //                     const outputPath =`back-end/files/file-${Date.now()}.csv`;
-    //                     const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
-    //                     let csv = '';
-    //                     asyncParser.processor
-    //                     .on('data', chunk => (csv += chunk.toString()))
-    //                     .on('end', () => console.log(csv))
-    //                     .on('error', err => console.error(err));
+        //                 const asyncParser = new AsyncParser(opts, transformOpts);
+        //                 // const input = createReadStream('file.csv', { encoding: 'utf8' });
+        //                 const outputPath =`back-end/files/file-${Date.now()}.csv`;
+        //                 const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
+        //                 let csv = '';
+        //                 asyncParser.processor
+        //                 .on('data', chunk => (csv += chunk.toString()))
+        //                 .on('end', () => console.log(csv))
+        //                 .on('error', err => console.error(err));
                         
-    //                     // You can also listen for events on the conversion and see how the header or the lines are coming out.
-    //                     asyncParser.transform
-    //                     .on('header', header => console.log(header))
-    //                     .on('line', line => console.log(line))
-    //                     .on('error', err => console.log(err));
+        //                 // You can also listen for events on the conversion and see how the header or the lines are coming out.
+        //                 asyncParser.transform
+        //                 .on('header', header => console.log(header))
+        //                 .on('line', line => console.log(line))
+        //                 .on('error', err => console.log(err));
                         
-    //                     asyncParser.input.push(data); // DATA FROM THE DATABASE
-    //                     asyncParser.input.push(null); 
+        //                 asyncParser.input.push(data); // DATA FROM THE DATABASE
+        //                 asyncParser.input.push(null); 
                     
                     
                         
                         
-    //                     //Writing to file.csv
-    //                     asyncParser./*fromInput(input).*/toOutput(output).promise()
-    //                     .then(csv => {
-    //                         console.log(csv)
-    //                         return res.status(200).send(outputPath); //Return output path to get as a static file
-    //                     })
-    //                     .catch(err =>{
-    //                          console.error(err)
-    //                          return res.status(500).send(err);
-    //                         });;
-    //                 })
-    //             }
-    //         }
-    //         else{
-    //             SessionDB.find().lean().exec({},function(err, data){
-    //                 // console.log(data);
-    //                 if(err){
-    //                     return res.status(500).send(err)
-    //                 }
-    //                 if(!data){
-    //                     return res.status(404).send('Unable to fetch resident information')
-    //                 }
-    //                 data=JSON.stringify(data) //Stringify data
-    //                 const fields = ['_id', 'activity', 'datetime', 'data'];
-    //                 const opts = { fields };
-    //                 const transformOpts = { highWaterMark: 8192 };
+        //                 //Writing to file.csv
+        //                 asyncParser./*fromInput(input).*/toOutput(output).promise()
+        //                 .then(csv => {
+        //                     console.log(csv)
+        //                     return res.status(200).send(outputPath); //Return output path to get as a static file
+        //                 })
+        //                 .catch(err =>{
+        //                      console.error(err)
+        //                      return res.status(500).send(err);
+        //                     });;
+        //             })
+        //         }
+        //     }
+        //     else{
+        //         SessionDB.find().lean().exec({},function(err, data){
+        //             // console.log(data);
+        //             if(err){
+        //                 return res.status(500).send(err)
+        //             }
+        //             if(!data){
+        //                 return res.status(404).send('Unable to fetch resident information')
+        //             }
+        //             data=JSON.stringify(data) //Stringify data
+        //             const fields = ['_id', 'activity', 'datetime',  'type','model', 'color'];
+        //             const opts = { fields };
+        //             const transformOpts = { highWaterMark: 8192 };
                     
-    //                 const asyncParser = new AsyncParser(opts, transformOpts);
-    //                 // const input = createReadStream('file.csv', { encoding: 'utf8' });
-    //                 const outputPath =`back-end/files/file-${Date.now()}.csv`;
-    //                 const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
-    //                 let csv = '';
-    //                 asyncParser.processor
-    //                 .on('data', chunk => (csv += chunk.toString()))
-    //                 .on('end', () => console.log(csv))
-    //                 .on('error', err => console.error(err));
+        //             const asyncParser = new AsyncParser(opts, transformOpts);
+        //             // const input = createReadStream('file.csv', { encoding: 'utf8' });
+        //             const outputPath =`back-end/files/file-${Date.now()}.csv`;
+        //             const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
+        //             let csv = '';
+        //             asyncParser.processor
+        //             .on('data', chunk => (csv += chunk.toString()))
+        //             .on('end', () => console.log(csv))
+        //             .on('error', err => console.error(err));
                     
-    //                 // You can also listen for events on the conversion and see how the header or the lines are coming out.
-    //                 asyncParser.transform
-    //                 .on('header', header => console.log(header))
-    //                 .on('line', line => console.log(line))
-    //                 .on('error', err => console.log(err));
+        //             // You can also listen for events on the conversion and see how the header or the lines are coming out.
+        //             asyncParser.transform
+        //             .on('header', header => console.log(header))
+        //             .on('line', line => console.log(line))
+        //             .on('error', err => console.log(err));
                     
-    //                 asyncParser.input.push(data); // DATA FROM THE DATABASE
-    //                 asyncParser.input.push(null); 
+        //             asyncParser.input.push(data); // DATA FROM THE DATABASE
+        //             asyncParser.input.push(null); 
                 
                 
                     
                     
-    //                 //Writing to file.csv
-    //                 asyncParser./*fromInput(input).*/toOutput(output).promise()
-    //                 .then(csv => {
-    //                     console.log(csv)
-    //                     return res.status(200).send(outputPath); //Return output path to get as a static file
-    //                 })
-    //                 .catch(err =>{
-    //                      console.error(err)
-    //                      return res.status(500).send(err);
-    //                     });;
-    //             })
-    //         }
-    //     });
+        //             //Writing to file.csv
+        //             asyncParser./*fromInput(input).*/toOutput(output).promise()
+        //             .then(csv => {
+        //                 console.log(csv)
+        //                 return res.status(200).send(outputPath); //Return output path to get as a static file
+        //             })
+        //             .catch(err =>{
+        //                  console.error(err)
+        //                  return res.status(500).send(err);
+        //                 });;
+        //         })
+        //     }
+        // });
         
-    // }else{
-    //     return res.status(401).send('Unauthorized');
-    // }
+
 })
 module.exports = router;

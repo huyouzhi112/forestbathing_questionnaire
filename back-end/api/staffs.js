@@ -4,6 +4,8 @@ var router = express.Router();
 var crypto = require('crypto');
 const jwt = require("jsonwebtoken");
 
+const checkAuth = require('../middleware/check-auth');
+
 // Connect to database
 var GroupDB = require('../models/group');
 var StaffDB = require('../models/user_models/staff');
@@ -61,6 +63,23 @@ function encryptUserPassword(username, password) {
 
     return user;
 };
+
+function pullStaffFromGroups(g, id, group_ids, res, callback) {
+    if(g < group_ids.length) {
+        GroupDB.findByIdAndUpdate(group_ids[g], { $pull: {staff_ids: id}}, function (err, group) {
+           if (err) {
+               res.push(err);
+           } else if (!group) {
+               res.push(group_ids[g] + ' not found!')
+           } else {
+               res.push('Staff ID: ' + id + ' deleted from Group ID: ' + group_ids[g] + ' successfully.');
+           }
+           pullStaffFromGroups(g+1, id, group_ids, res, callback);
+       })
+   } else {
+       callback();
+   }
+ }
 
 // Routing
     // non detailed get of all user
@@ -131,7 +150,7 @@ router.get('/', function(req, res) {
 router.route('/:staffID')
     .get(function(req, res) {
         if (req.userData.user_type === 'System' || (req.userData.user_type === 'Staff' && req.userData.userID === req.params.staffID)) {
-            StaffDB.findById(req.params.staffID).select('-_id -salt -saltedHash')
+            StaffDB.findById(req.params.staffID).select('-_id -salt -saltedHash -username')
             .then(staff => {
                 if (!staff) {
                     res.status(404).json({ error: 'Unable to find Staff ID: ' + req.params.staffID });
@@ -168,7 +187,37 @@ router.route('/:staffID')
             .catch(err => {
                 res.status(500).json({ error: err });
             });
-        } else {
+        } else if (req.userData.user_type === 'Staff') {
+            StaffDB.findById(req.params.staffID).select('-_id -salt -saltedHash -username').exec(function(err,staff){
+                if(err){
+                    return res.status(500).send(err);
+                }else if(!staff){
+                    return res.status(404).send("Unable to fetch the staff");
+                }else{
+                    if(req.userData.userID==req.params.staffID){
+                        return res.status(200).send(staff);
+                    }else{
+                        AffiliationDB.findById(staff.affiliation_id,function(err,affiliation){
+                            if(err){
+                                return res.status(500).send(err);
+                            }
+                            if(!affiliation){
+                                return res.status(404).send("Unable to fetch affiliation that the staff is apart of");
+                            }
+                            if(affiliation.staff_ids.toString().includes(req.userData.userID)){
+                                delete staff.username;
+                                delete staff.salt;
+                                delete staff.saltedHash;
+                                return res.status(200).send(staff);
+                            }else{
+                                return res.status(401).send("You are not apart of the same affiliation as this staff account")
+                            }
+                        })
+                    }
+                }
+            })
+        }
+        else {
             res.status(401).json({ error: 'Unauthorized' });
         }
     })
@@ -257,13 +306,13 @@ router.route('/:staffID')
                     res.status(401).json({ error: 'Unauthorized' });
                 }
                 if (affiliation.staff_ids.toString().includes(req.params.staffID)) {
-                    StaffDB.findByIdAndDelete(req.params.staffID).exec()
+                    StaffDB.findByIdAndRemove(req.params.staffID).exec()
                     .then(staff => {
                         if (!staff) {
                             res.status(404).json({ error: 'Staff ID: ' + req.params.staffID + ' not found.' });
                         } else {
                             let res_groups = [];
-                            if (staff.group_ids.length > 0) {
+                            // if (staff.group_ids.length > 0) {
                                 // Delelte this staff from the group
                                 pullStaffFromGroups(0, staff._id, staff.group_ids, res_groups, function() {
                                     AffiliationDB.findByIdAndUpdate(staff.affiliation_id, {$pull: {staff_ids: staff._id}}).exec()
@@ -278,7 +327,19 @@ router.route('/:staffID')
                                         res.status(500).json({ error: err });
                                     });
                                 });
-                            }
+                            // } else {
+                            //     AffiliationDB.findByIdAndUpdate(staff.affiliation_id, {$pull: {staff_ids: staff._id}}).exec()
+                            //     .then(affiliation => {
+                            //         res.status(200).json({
+                            //             message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
+                            //             groups: res_groups,
+                            //             affiliation: 'Staff ID: ' + staff._id + ' deleted from Group ID: ' + affiliation._id + ' successfully.'
+                            //         });
+                            //     })
+                            //     .catch(err => {
+                            //         res.status(500).json({ error: err });
+                            //     });
+                            // }
                         }
                     })
                     .catch(err => {
@@ -448,137 +509,380 @@ router.route('/:staffID')
     //   }
         
     // })
-
-router.post('/signup', function(req, res) {
-    if(req.userData.user_type==='Admin'){
-        AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
-            if(err){
-                return res.status(500).send(err);
-            }else if(!affiliation){
-                return res.status(404).send('Unable to fetch affiliation linked to your admin account');
+function pushResToGroups(g, resident_id, group_ids, res, callback) {
+    console.log(group_ids.length);
+    console.log(g < group_ids.length)
+    if(g < group_ids.length) {
+        GroupDB.findByIdAndUpdate(group_ids[g], { $push: {resident_ids: resident_id}}, function (err, group) {
+            if (err) {
+                res.push(err);
             }
-
-            // Add this staff to User Database
-            if (!req.body.username || !req.body.password) {
-                return res.status(400).send('Bad Request');
+            else if(!group){
+                res.push(group_ids[g] + ' not found!')
+            }else{
+                res.push(group._id + ' updated resident_ids successfully');
             }
-
-            newUser = encryptUserPassword(req.body.username, req.body.password);
-
-            if (req.body.group_name) {
-                req.body.group_ids = [];
-                // Find group(s) and add this staff to group(s)
-                for (var i = 0; i < req.body.group_name.length; i++) {
-                    GroupDB.findOne({group_name: req.body.group_name[i]}, function(err, group) {
-                        if (err) {
-                            console.log('Group ' + req.body.group_name + ' was not found.');
-                            // return res.status(404).send('Group ' + req.body.group_name + ' was not found.');
-                        }
-                        // Verify that the group's affiliation in under this admin
-                        if(affiliation._id===group.affiliation_id) {
-                            req.body.group_ids.push(group._id);
-                        }else{
-                            return res.status(401).send('Unauthorized to edit this group');
-                        }
-                    })
-                }
-
-                StaffDB.create({
-                    username: newUser.username,
-                    salt: newUser.salt,
-                    saltedHash: newUser.saltedHash,
-                    first_name: req.body.first_name,
-                    middle_name: req.body.middle_name || '',
-                    last_name: req.body.last_name,
-                    birth_date:req.body.birth_date||'',
-                    age:req.body.age || -1,
-                    gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    country:req.body.country || '',
-                    photo:req.body.photo || '',
-                    group_id: req.body.group_ids|| [],
-                    affiliation_id: affiliation._id || null,
-                    subscription_status:true
-                },
-                function (err, staff) {
-                    if (err) {
-                        console.log(err);
-                        return res.status(500).send('There was a problem adding the staff information to the database.');
-                    }
-                    // Update group staff_ids list
-                    for (var i = 0; i < req.body.group_ids.length; i++) {
-                        GroupDB.findOneAndUpdate({_id: req.body.group_ids[i]}, { $push: {staff_ids: staff._id}}, function(err, group) {
-                            if (err) {
-                                console.log('Cannot add staffID: ' + staff._id + ' to group: ' + group.group_name);
-                                // return res.status(500).send('Cannot add staffID: ' + staff._id + ' to group: ' + group.group_name);
-                            }
-                            // Verify that the group's affiliation in under this admin
-                            if(admin.affiliation_id===group.affiliation_id) {
-                                req.body.group_ids.push(group._id);
-                            }else{
-                                return res.status(401).send('Unauthorized to edit this group');
-                            }
-                        });
-
-                        /*StaffDB.findOneAndUpdate({_id: staff._id}, { $push: {group_ids: req.body.group_ids[i]}}, function(err, staffUpdate) {
-                            if (err) {
-                                console.log(err);
-                                return res.status(500).send('Cannot add groupID to staffID: ' + staff._id);
-                            }
-                        });*/
-                    }
-                    // Update Afffiliation Staff ids list
-                    affiliation.staff_ids.push(staff._id);
-                    staff.group_ids = req.body.group_ids;
-                    affiliation.save(function(err,updatedAffiliation){
-                        if(err){
-                            console.log(err)
-                            return res.status(500).send('Unable to update affiliation staff list');
-                        }
-                        return res.status(200).send(staff);
-                    })
-                });
-            } else {
-                StaffDB.create({
-                    username: newUser.username,
-                    salt: newUser.salt,
-                    saltedHash: newUser.saltedHash,
-                    first_name: req.body.first_name,
-                    middle_name: req.body.middle_name || '',
-                    last_name: req.body.last_name,
-                    birth_date:req.body.birth_date||'',
-                    age:req.body.age || -1,
-                    gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    country:req.body.country || '',
-                    photo:req.body.photo || '',
-                    group_ids:[],
-                    affiliation_id: affiliation._id || null,
-                    subscription_status:true
-                },
-                function (err, staff) {
-                    if (err) {
-                        return res.status(500).send('There was a problem adding the staff information to the database.');
-                    }
-                    // Update Afffiliation Staff ids list
-                    affiliation.staff_ids.push(staff._id);
-                    staff.group_ids = req.body.group_ids;
-                    affiliation.save(function(err,updatedAffiliation){
-                        if(err){
-                            console.log(err)
-                            return res.status(500).send('Unable to update affiliation staff list');
-                        }
-                        return res.status(200).send(staff);
-                    })
-                });
-            }
-                })
- 
-    }else{
-        return res.status(401).send("Unauthorized");
+            pushResToGroups(g+1, resident_id, group_ids, res, callback );
+        })
+    } else {
+        callback();
     }
-   
+}
+
+router.post('/signup',checkAuth, function(req, res) {
+    console.log(req.body);
+
+    // Add this staff to User Database
+    if (!req.body.username || !req.body.password) {
+        return res.status(400).send('Bad Request');
+    } 
+    if (req.userData.user_type==='System'){
+        if(!affiliation_id){
+            return res.status(404).send("Missing affiliation id in request")
+        }
+        newUser = encryptUserPassword(req.body.username, req.body.password);
+        
+        StaffDB.create({
+            username: req.body.username,
+            salt: newUser.salt || '',
+            saltedHash: newUser.saltedHash || '',
+            first_name: req.body.first_name,
+            middle_name: req.body.middle_name || '',
+            last_name: req.body.last_name,
+            birth_date: new Date(req.body.birth_date),
+            age:req.body.age || -1,
+            gender: req.body.gender || '',
+            email: req.body.email || '',
+            country: req.body.country || '',
+            photo:[], //leave empty for now
+            group_ids:req.body.group_ids||[],
+            affiliation_id: req.body.affiliation_id || null,
+            subscription_status: true
+        },
+        function (err, staff) {
+            let res_body = {
+                staff:[],
+                group:[],
+                affiliation:[],
+                Error:{
+                    staff:[]
+                }
+            };
+            if (err) {
+                console.log(err);
+                res_body['Error']['staff'] = err;
+                return res.status(500).json(res_body);
+            }
+            if (!req.body.group_ids) {
+                //Update affiliation staff list
+                AffiliationDB.findByIdAndUpdate(req.body.affiliation_id, {$push: {staff_ids: staff._id}}, function(err, affiliation) {
+                    if(err){
+                        res_body['affiliation'] = err;
+                        // return res.status(500).json(res_body);
+                        // console.log(err)
+                    }if(!affiliation){
+                        res_body['affiliation'] = 'Unable to find affiliation to update';
+                        // console.log('Unable to find affiliation to update')
+
+                    }
+                    staff=deleteSaltAndHash(staff);
+                    res_body['staff'] = staff;
+                    // return res.status(200).send(staff);
+                    return res.status(200).json(res_body);
+                })
+                staff = deleteSaltAndHash(staff);
+                res_body['staff'] = staff;
+                return res.status(200).json(res_body);
+            }
+            // If req.body.group_ids is only 1 length long, then it is a string
+            if (typeof req.body.group_ids === "string") {
+                GroupDB.findByIdAndUpdate(req.body.group_ids, { $push: {staff_ids: staff._id}}, function (err, group) {
+                    if (err) {
+                        res_body['group'] = err;
+                        // return res.status(500).json(res_body);
+                        // console.log('Error updating staff to the group.');
+                    }
+                    //Update affiliation staff list
+                    AffiliationDB.findByIdAndUpdate(req.body.affiliation_id, {$push: {staff_ids: staff._id}}, function(err, affiliation) {
+                        if(err){
+                            res_body['affiliation'] = err;
+                            // return res.status(500).json(res_body);
+                            // console.log(err)
+                        }if(!affiliation){
+                            res_body['affiliation'] = 'Unable to find affiliation to update';
+                            // console.log('Unable to find affiliation to update')
+
+                        }
+                        staff=deleteSaltAndHash(staff);
+                        res_body['staff'] = staff;
+                        // return res.status(200).send(staff);
+                        return res.status(200).json(res_body);
+                    })
+                    
+                })
+            } else {
+                let groupAndErrors = [];
+                pushResToGroups(0, staff._id, req.body.group_ids, groupAndErrors, function() {
+                    console.log(groupAndErrors);
+                    res_body['groups'] = groupAndErrors;
+                    //Update affiliation staff list
+                    AffiliationDB.findByIdAndUpdate(req.body.affiliation_id, {$push: {staff_ids: staff._id}}, function(err, affiliation) {
+                        if(err){
+                            res_body['Error']['affiliation'] = err;
+                            // console.log(err)
+                        }if(!affiliation){
+                            res_body['Error']['affiliation'] = 'Unable to find affiliation to update';
+                            // console.log('Unable to find affiliation to update')
+                        }
+                        staff=deleteSaltAndHash(staff);
+                        res_body['staff'] = staff;
+
+                        return res.status(200).json(res_body);
+                    })
+                })
+            }
+        });
+    } else if (req.userData.user_type==='Admin'){
+        //Create staff under affiliation of admin
+        AffiliationDB.findOne({admin_id: req.userData.userID}, function(err, affiliation){
+            let res_body = {};
+            // will use affiliation ObjectId()
+            if(err){
+                res_body['Error']['affiliation'] = err;
+                return res.status(500).json(res_body);
+            }else if(!affiliation){
+                res_body['Error']['affiliation'] = 'Could not find an affiliation associated with your (admin) account';
+                return res.status(404).json(res_body);
+            }else{
+                newUser = encryptUserPassword(req.body.username, req.body.password);
+        
+                StaffDB.create({
+                    username: req.body.username,
+                    salt: newUser.salt || '',
+                    saltedHash: newUser.saltedHash || '',
+                    first_name: req.body.first_name,
+                    middle_name: req.body.middle_name || '',
+                    last_name: req.body.last_name,
+                    birth_date: new Date(req.body.birth_date),
+                    age:req.body.age || -1,
+                    gender: req.body.gender || '',
+                    email: req.body.email || '',
+                    country: req.body.country || '',
+                    photo:[], //leave empty for now
+                    group_ids:req.body.group_ids||[],
+                    affiliation_id: affiliation._id || null,
+                    subscription_status:true
+                },
+                function (err, staff) {
+                    let res_body = {
+                        staff:[],
+                        group:[],
+                        affiliation:[],
+                        Error:{
+                            staff:[]
+                        }
+                    };
+                    if (err) {
+                        res_body['Error']['staff'] = err;
+                        // console.log(err);
+                        return res.status(500).json(res_body);
+                    }
+                    if (!req.body.group_ids) {
+                        //Update affiliation staff list
+                        affiliation.staff_ids.push(staff._id);
+                        affiliation.save(function(err, affiliation){
+                            if(err){
+                                res_body['Error']['affiliation'] = err;
+                                // console.log(err)
+                            }if(!affiliation){
+                                res_body['Error']['affiliation'] = 'Unable to find affiliation to update';
+                                // console.log('Unable to find affiliation to update')
+                            }
+                            res_body['staff'] = deleteSaltAndHash(staff);
+                            return res.status(200).json(res_body);
+                        })
+                        staff = deleteSaltAndHash(staff);
+                        res_body['staff'] = staff;
+                        return res.status(200).json(res_body);
+                    }
+                    // If req.body.group_ids is only 1 length long, then it is a string
+                    if (typeof req.body.group_ids === "string") {
+                        GroupDB.findByIdAndUpdate(req.body.group_ids, { $push: {staff_ids: staff._id}}, function (err, group) {
+                            if (err) {
+                                res_body['Error']['group'] = err;
+                                // console.log('Error updating staff to the group.');
+                            }
+                            //Update affiliation staff list
+                            affiliation.staff_ids.push(staff._id);
+                            affiliation.save(function(err, affiliation){
+                                if(err){
+                                    res_body['Error']['affiliation'] = err;
+                                    // console.log(err)
+                                }if(!affiliation){
+                                    res_body['Error']['affiliation'] = 'Unable to find affiliation to update';
+                                    // console.log('Unable to find affiliation to update')
+                                }
+                                res_body['staff'] = deleteSaltAndHash(staff);
+                                return res.status(200).json(res_body);
+                            })
+                        })
+                    } else {
+                        let groupAndErrors = [];
+                        pushResToGroups(0, staff._id, req.body.group_ids, groupAndErrors, function() {
+                            console.log(groupAndErrors);
+                            //Update affiliation staff list
+                            affiliation.staff_ids.push(staff._id);
+                            affiliation.save(function(err,affiliation){
+                                if(err){
+                                    // console.log(err)
+                                    res_body['Error']['affiliation'] = err;
+                                }if(!affiliation){
+                                    res_body['Error']['affiliation'] = 'Unable to find affiliation to update';
+                                    // console.log('Unable to find affiliation to update')
+                                }
+                                staff=deleteSaltAndHash(staff);
+                                return res.status(200).send(staff);
+                            })
+                        })
+                    }
+                });
+            }
+        })
+    } else {
+        return res.status(401).send('Unauthorized');
+    }
 })
+
+// router.post('/signup', function(req, res) {
+//     if(req.userData.user_type==='Admin'){
+//         AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
+//             if(err){
+//                 return res.status(500).send(err);
+//             }else if(!affiliation){
+//                 return res.status(404).send('Unable to fetch affiliation linked to your admin account');
+//             }
+
+//             // Add this staff to User Database
+//             if (!req.body.username || !req.body.password) {
+//                 return res.status(400).send('Bad Request');
+//             }
+
+//             newUser = encryptUserPassword(req.body.username, req.body.password);
+
+//             if (req.body.group_name) {
+//                 req.body.group_ids = [];
+//                 // Find group(s) and add this staff to group(s)
+//                 for (var i = 0; i < req.body.group_name.length; i++) {
+//                     GroupDB.findOne({group_name: req.body.group_name[i]}, function(err, group) {
+//                         if (err) {
+//                             console.log('Group ' + req.body.group_name + ' was not found.');
+//                             // return res.status(404).send('Group ' + req.body.group_name + ' was not found.');
+//                         }
+//                         // Verify that the group's affiliation in under this admin
+//                         if(affiliation._id===group.affiliation_id) {
+//                             req.body.group_ids.push(group._id);
+//                         }else{
+//                             return res.status(401).send('Unauthorized to edit this group');
+//                         }
+//                     })
+//                 }
+
+//                 StaffDB.create({
+//                     username: newUser.username,
+//                     salt: newUser.salt,
+//                     saltedHash: newUser.saltedHash,
+//                     first_name: req.body.first_name,
+//                     middle_name: req.body.middle_name || '',
+//                     last_name: req.body.last_name,
+//                     birth_date:req.body.birth_date||'',
+//                     age:req.body.age || -1,
+//                     gender: req.body.gender || '',
+//                     email: req.body.email || '',
+//                     country:req.body.country || '',
+//                     photo:req.body.photo || '',
+//                     group_id: req.body.group_ids|| [],
+//                     affiliation_id: affiliation._id || null,
+//                     subscription_status:true
+//                 },
+//                 function (err, staff) {
+//                     if (err) {
+//                         console.log(err);
+//                         return res.status(500).send('There was a problem adding the staff information to the database.');
+//                     }
+//                     // Update group staff_ids list
+//                     for (var i = 0; i < req.body.group_ids.length; i++) {
+//                         GroupDB.findOneAndUpdate({_id: req.body.group_ids[i]}, { $push: {staff_ids: staff._id}}, function(err, group) {
+//                             if (err) {
+//                                 console.log('Cannot add staffID: ' + staff._id + ' to group: ' + group.group_name);
+//                                 // return res.status(500).send('Cannot add staffID: ' + staff._id + ' to group: ' + group.group_name);
+//                             }
+//                             // Verify that the group's affiliation in under this admin
+//                             if(admin.affiliation_id===group.affiliation_id) {
+//                                 req.body.group_ids.push(group._id);
+//                             }else{
+//                                 return res.status(401).send('Unauthorized to edit this group');
+//                             }
+//                         });
+
+//                         /*StaffDB.findOneAndUpdate({_id: staff._id}, { $push: {group_ids: req.body.group_ids[i]}}, function(err, staffUpdate) {
+//                             if (err) {
+//                                 console.log(err);
+//                                 return res.status(500).send('Cannot add groupID to staffID: ' + staff._id);
+//                             }
+//                         });*/
+//                     }
+//                     // Update Afffiliation Staff ids list
+//                     affiliation.staff_ids.push(staff._id);
+//                     staff.group_ids = req.body.group_ids;
+//                     affiliation.save(function(err,updatedAffiliation){
+//                         if(err){
+//                             console.log(err)
+//                             return res.status(500).send('Unable to update affiliation staff list');
+//                         }
+//                         return res.status(200).send(staff);
+//                     })
+//                 });
+//             } else {
+//                 StaffDB.create({
+//                     username: newUser.username,
+//                     salt: newUser.salt,
+//                     saltedHash: newUser.saltedHash,
+//                     first_name: req.body.first_name,
+//                     middle_name: req.body.middle_name || '',
+//                     last_name: req.body.last_name,
+//                     birth_date:req.body.birth_date||'',
+//                     age:req.body.age || -1,
+//                     gender: req.body.gender || '',
+//                     email: req.body.email || '',
+//                     country:req.body.country || '',
+//                     photo:req.body.photo || '',
+//                     group_ids:[],
+//                     affiliation_id: affiliation._id || null,
+//                     subscription_status:true
+//                 },
+//                 function (err, staff) {
+//                     if (err) {
+//                         return res.status(500).send('There was a problem adding the staff information to the database.');
+//                     }
+//                     // Update Afffiliation Staff ids list
+//                     affiliation.staff_ids.push(staff._id);
+//                     staff.group_ids = req.body.group_ids;
+//                     affiliation.save(function(err,updatedAffiliation){
+//                         if(err){
+//                             console.log(err)
+//                             return res.status(500).send('Unable to update affiliation staff list');
+//                         }
+//                         return res.status(200).send(staff);
+//                     })
+//                 });
+//             }
+//                 })
+ 
+//     }else{
+//         return res.status(401).send("Unauthorized");
+//     }
+   
+// })
 router.post('/login', function(req, res) {
     // Check request body
     console.log(req.body);
