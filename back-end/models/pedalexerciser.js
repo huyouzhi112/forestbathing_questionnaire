@@ -8,7 +8,7 @@ var pedalExerciserSchema = new mongoose.Schema({
   },
   activity: String,
   datetime: Date,
-  data: {}
+  data: Object
 })
 
 module.exports = mongoose.model('PedalExerciser', pedalExerciserSchema)
