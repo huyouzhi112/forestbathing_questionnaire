@@ -102,7 +102,7 @@ app.use('/api/experiential-centivizer', checkAuth,experientialCentivizer);
 app.use('/api/travel-video', checkAuth,travelVideo);
 app.use('/api/personal-tv', checkAuth,personalTv);
 
-app.use('/api/system', system);
+app.use('/api/systems', system);
 app.use('/api/admins', admin);
 app.use('/api/groups', groups);
 app.use('/api/researchers', researcher);

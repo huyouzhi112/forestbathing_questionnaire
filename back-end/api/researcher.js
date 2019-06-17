@@ -5,13 +5,15 @@ const jwt = require("jsonwebtoken");
 const fs = require('fs');
 
 const { AsyncParser } = require('json2csv');
-var SessionDB = require('../models/cognitivecentivizer')
-var ResidentDB = require('../models/user_models/resident')
-// Require library
+var SessionDB = require('../models/cognitivecentivizer');
+var ResidentDB = require('../models/user_models/resident');
+
+// Helper function
+const helper = require('../functions/helper');
 
 // Connect to database
 const ResearcherDB = require('../models/user_models/researcher');
-const checkAuth = require('../middleware/check-auth')
+const checkAuth = require('../middleware/check-auth');
 function deleteSaltAndHash(user){
     user.salt = '';
     user.saltedHash = '';
@@ -44,20 +46,41 @@ function encryptUserPassword(username, password) {
 // Routing
 router.route('/') 
     //Get all users in database, non detailed
-    .get(checkAuth,function(req, res) {
+    .get(checkAuth, function(req, res) {
         // Check authorzation
         if (req.userData.user_type === 'System'){
-            ResearcherDB.find({}, function(err, users) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
-                users.forEach(function(user){
-                   user = deleteSaltAndHash(user);
-                })
-                return res.status(200).send(users);
+            ResearcherDB.find().select('-salt -saltedHash')
+            .then(researchers => {
+                if (!researchers) {
+                    return res.status(404).json({
+                        message: 'Unable to fetch researcher(s)'
+                    });
+                } 
+                return res.status(200).json({
+                    researcher: researchers
+                });
+                // else {
+                //     res.status(200).json({
+                //         researcher: researchers
+                //     });
+                // }
             })
+            .catch(err => {
+                return res.status(500).json({
+                    error: err
+                });
+            });
+            // ResearcherDB.find({}, function(err, researchers) {
+            //     if (err) {
+            //         return res.status(500).send({ error: err });
+            //     }
+            //     researchers.forEach(researcher => {
+            //         researcher = helper.deleteSaltAndHash(researcher);
+            //     });
+            //     return res.status(200).send({researchers: researchers});
+            // })
         } else {
-            return res.status(401).send('Unauthorized');
+            return res.status(401).send({ error: 'Unauthorized' });
         }
     })
     
@@ -66,79 +89,142 @@ router.route('/')
 router.route('/:researcherID')
     .get(checkAuth,function(req, res) {
         // Check authorization
-        if(req.userData.user_type==='System' ){
-            ResearcherDB.findOne({_id: req.params.researcherID}, function(err, user) {
-                if (err) {
-                    console.log(err);
-                    return res.status(404).send('ResidentID: ' + req.params.researcherID + ' is not found.');
+        if(req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)){
+            ResearcherDB.findById(req.params.researcherID).select('-salt -saltedHash -__v')
+            .then(researcher => {
+                if (!researcher) {
+                    return res.status(404).json({
+                        message: 'Unable to fetch researcher ID: ' + req.params.researcherID
+                    });
                 }
-                if(!user){
-                    return res.status(404).send('Unable to find userID: ' + req.params.researcherID);
-                }
-                user=deleteSaltAndHash(user);
-                return res.status(200).send(user);
+                return res.status(200).json({
+                    researcher: researcher
+                });
+                // else {
+                //     res.status(200).json({
+                //         researcher: researchers
+                //     });
+                // }
+                
             })
-        }else if(req.userData.user_type==='Researcher' && req.userData.userID==req.params.researcherID){
-        //Verify if user is getting himself
-        ResearcherDB.findOne({_id: req.params.researcherID}, function(err, user) {
-            if (err) {
-                console.log(err);
-                return res.status(404).send('ResidentID: ' + req.params.researcherID + ' is not found.');
-            }
-            if(!user){
-                return res.status(404).send('Unable to find userID: ' + req.params.researcherID);
-            }
-            user=deleteSaltAndHash(user);
-            return res.status(200).send(user);
-        })
-        }else{
-            return res.status(401).send('Unauthorized');
+            .catch(err => {
+                return res.status(500).json({
+                    error: err
+                });
+            });
+            // ResearcherDB.findOne({_id: req.params.researcherID}, function(err, user) {
+            //     if (err) {
+            //         console.log(err);
+            //         return res.status(404).send('ResidentID: ' + req.params.researcherID + ' is not found.');
+            //     }
+            //     if(!user){
+            //         return res.status(404).send('Unable to find userID: ' + req.params.researcherID);
+            //     }
+            //     user=deleteSaltAndHash(user);
+            //     return res.status(200).send(user);
+            // })
+        // }else if(req.userData.user_type==='Researcher' && req.userData.userID==req.params.researcherID){
+        // //Verify if user is getting himself
+        // ResearcherDB.findOne({_id: req.params.researcherID}, function(err, user) {
+        //     if (err) {
+        //         console.log(err);
+        //         return res.status(404).send('ResidentID: ' + req.params.researcherID + ' is not found.');
+        //     }
+        //     if(!user){
+        //         return res.status(404).send('Unable to find userID: ' + req.params.researcherID);
+        //     }
+        //     user=deleteSaltAndHash(user);
+        //     return res.status(200).send(user);
+        // })
+        } else {
+            return res.status(401).json({ error: 'Unauthorized' });
         }
     })
     .put(checkAuth,function(req, res) {
-        if (req.userData.user_type === 'System'){
-            ResearcherDB.findOneAndUpdate({ _id: req.params.researcherID}, req.body, function (err, user) {
-                if (err) {
-                    return res.status(500).send(err);
+        if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)){
+            ResearcherDB.findByIdAndUpdate(req.params.researcherID, req.body, {new: true})
+            .select('-salt -saltedHash -__v')
+            .then(researcher => {
+                if (!researcher) {
+                    return res.status(404).json({
+                        message: 'Unable to update research ID: ' + req.params.researcherID
+                    });
                 }
-                if(!user){
-                    return res.status(404).send('Unable to find userID:' + req.params.user_id);
-                }else{
-                    return res.status(200).send(user._id + ' successfully updated.');
-                }
+                return res.status(200).json({
+                    researcher: researchers
+                });
+                // else {
+                //     res.status(200).json({
+                //         researcher: researchers
+                //     });
+                // }
             })
-        }else if (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID) {
-            //Verify if the user is changing himself
-            ResearcherDB.findOneAndUpdate({ _id: req.params.researcherID}, req.body, function (err, user) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
-                if(!user){
-                    return res.status(404).send('Unable to find userID:' + req.params.user_id);
-                }else{
-                    return res.status(200).send(user._id + ' successfully updated.');
-                }
-            })
-        }else {
+            .catch(err => {
+                return res.status(500).json({
+                    error: err
+                });
+            });
+        //     ResearcherDB.findOneAndUpdate({ _id: req.params.researcherID}, req.body, function (err, user) {
+        //         if (err) {
+        //             return res.status(500).send(err);
+        //         }
+        //         if(!user){
+        //             return res.status(404).send('Unable to find userID:' + req.params.user_id);
+        //         }else{
+        //             return res.status(200).send(user._id + ' successfully updated.');
+        //         }
+        //     })
+        // }else if (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID) {
+        //     //Verify if the user is changing himself
+        //     ResearcherDB.findOneAndUpdate({ _id: req.params.researcherID}, req.body, function (err, user) {
+        //         if (err) {
+        //             return res.status(500).send(err);
+        //         }
+        //         if(!user){
+        //             return res.status(404).send('Unable to find userID:' + req.params.user_id);
+        //         }else{
+        //             return res.status(200).send(user._id + ' successfully updated.');
+        //         }
+        //     })
+        } else {
             return res.status(401).send('Unauthorized');
         }
     })
     .delete(checkAuth,function(req, res) {
         if (req.userData.user_type === 'System'){
-            // Remove user
-            ResearcherDB.findOneAndRemove({ _id: req.params.researcherID}, function (err, user) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
-                if(!user){
-                    return res.status(404).send("Unable to delete userID: "+ req.params.researcherID);
-                }
-                return res.status(200).send(user._id + " was deleted");
+            ResearcherDB.findByIdAndRemove(req.params.researcherID)
+            .then(researcher => {
+                if (!researcher) {
+                    return res.status(404).json({
+                        message: 'Unable to delete researcher ID: ' + req.params.researcherID
+                    });
+                } 
+                return res.status(200).json({
+                    message: 'Researcher ID: ' + researcher._id + ' deleted successfully'
+                });
+                // else {
+                //     res.status(200).json({
+                //         message: 'Researcher ID: ' + researcher._id + ' deleted successfully'
+                //     });
+                // }
             })
-
-
+            .catch(err => {
+                return res.status(500).json({
+                    error: err
+                });
+            });
+            // Remove user
+            // ResearcherDB.findOneAndRemove({ _id: req.params.researcherID}, function (err, user) {
+            //     if (err) {
+            //         return res.status(500).send(err);
+            //     }
+            //     if(!user){
+            //         return res.status(404).send("Unable to delete userID: "+ req.params.researcherID);
+            //     }
+            //     return res.status(200).send(user._id + " was deleted");
+            // })
         } else {
-            return res.status(401).send('Unauthorized');
+            return res.status(401).json({ error: 'Unauthorized' });
         }
     })
 
@@ -148,67 +234,107 @@ router.post('/signup', checkAuth,function(req, res) {
     if (!req.body.username || !req.body.password) {
         return res.status(400).send('Bad Request');
     }
-    if(req.userData.user_type==='System'){
-        newUser = encryptUserPassword(req.body.username, req.body.password);
-    // Admin created without affiliation
-    ResearcherDB.create({
-        username: newUser.username,
-        salt: newUser.salt || '',
-        saltedHash: newUser.saltedHash || '',
-        first_name: req.body.first_name,
-        last_name: req.body.last_name,
-        email: req.body.email || '',
-        description: req.body.description ||''
-    },function(err,user){
-        if(err){
-            console.log(err);
-            return res.status(500).send('Unable to create new user');
-        }
-        user=deleteSaltAndHash(user);
-        return res.status(200).send(user);
-    })
-    }else{
-        return res.status(401).send('Unauthorized');
+    if (req.userData.user_type === 'System'){
+        newUser = helper.encryptUserPassword(req.body.password);
+        ResearcherDB.create({
+            username: req.body.username,
+            salt: newUser.salt || '',
+            saltedHash: newUser.saltedHash || '',
+            first_name: req.body.first_name,
+            last_name: req.body.last_name,
+            email: req.body.email || '',
+            description: req.body.description || ''
+        })
+        .then(researcher => {
+            return res.status(201).json({
+                message: 'Research created successfully',
+                id: researcher._id,
+                username: researcher.username
+            });
+        })
+        .catch(err => {
+            return res.status(500).json({
+                error: err
+            });
+        });
+        // ,function(err,user){
+        //     if(err){
+        //         console.log(err);
+        //         return res.status(500).send('Unable to create new user');
+        //     }
+        //     user=deleteSaltAndHash(user);
+        //     return res.status(200).send(user);
+        // })
+    } else {
+        return res.status(401).json({ error: 'Unauthorized' });
     }
 })
-router.post('/login', function(req, res) {
-    // Check request body
-    console.log(req.body);
-    if (!req.body.username || !req.body.password) {
-        return res.status(400).send('Bad Request');
-    }
 
-    // Encrypt password before query database
-    ResearcherDB.findOne({username:req.body.username},function(err, user){
-        // There should only be one system
-        if (err) {
-            return res.status(500).send(err);
-        } else if (user === null) {
-            return res.status(404).send(req.body.username + ' is not found.');
+router.post('/login', function(req, res) {
+    if (!req.body.username || !req.body.password) {
+        return res.status(400).json({ error: 'Bad Request' });
+    }
+    ResearcherDB.findOne({username: req.body.username})
+    .then(user => {
+        if (!user) {
+            res.status(404).send({
+                error: 'Username: ' + req.body.username + ' is not found.'
+            });
         } else {
-            if (!checkPassword(user, req.body.password)) {
-                return res.status(401).send('Password is incorrect.');
+            if (!helper.checkPassword(user, req.body.password)) {
+                res.status(401).json({
+                    error: 'Password is incorrect.'
+                });
             } else {
-                console.log(user)
-                // Setup cookie and session for this user
                 const token = jwt.sign(
-                    { /*email:user.username,*/ userId:user._id,user_type:ResearcherDB.modelName},
+                    { /*email:user.username,*/ userId: user._id, user_type: ResearcherDB.modelName},
                     "secret_this_should_be_longer",
                     { expiresIn: "100h" }
-                  );
+                );
                   
-                 return res.status(200).json({
+                return res.status(200).json({
                     token: token,
                     expiresIn: 3600,
                     userId: user._id
-                  });
-                
+                });
             }
         }
     })
+    .catch(err => {
+        res.status(500).json({
+            error: err
+        });
+    });
+
+    // Encrypt password before query database
+    // ResearcherDB.findOne({username: req.body.username},function(err, user){
+    //     // There should only be one system
+    //     if (err) {
+    //         return res.status(500).send(err);
+    //     } else if (user === null) {
+    //         return res.status(404).send(req.body.username + ' is not found.');
+    //     } else {
+    //         if (!checkPassword(user, req.body.password)) {
+    //             return res.status(401).send('Password is incorrect.');
+    //         } else {
+    //             console.log(user)
+    //             // Setup cookie and session for this user
+    //             const token = jwt.sign(
+    //                 { /*email:user.username,*/ userId:user._id,user_type:ResearcherDB.modelName},
+    //                 "secret_this_should_be_longer",
+    //                 { expiresIn: "100h" }
+    //               );
+                  
+    //              return res.status(200).json({
+    //                 token: token,
+    //                 expiresIn: 3600,
+    //                 userId: user._id
+    //               });
+                
+    //         }
+    //     }
+    // })
 })
-
-
 
 router.get('/resident_data/:from-:to',checkAuth,function(req,res){
 var startDate= req.params.from;
