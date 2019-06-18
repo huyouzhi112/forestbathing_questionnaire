@@ -10,104 +10,109 @@ var UserDB = require('../../models/user_models/user')
 var GroupDB = require('../../models/group')
 var StaffDB = require('../../models/user_models/staff')
 var checkAuth = require('../../middleware/check-auth')
-// still need to do delete routes
+
 // Routing
 router.route('/')
     //get all sessions
     .get(function(req, res) {
-        if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
-            SessionDB.find({}, function(err, sessions) {
-                if (err) {
-                    return res.status(500).send('Cannot retrieve Sessions data.');
+        if (req.userData.user_type === 'Researcher' || req.userData.user_type === 'System'){
+            SessionDB.find()
+            .then(sessions => {
+                if (!sessions) {
+                    return res.status(404).json({
+                        message: 'Unable to fetch session(s)'
+                    });
                 }
-                return res.status(200).send(sessions);
+                return res.status(200).json({
+                    session: sessions
+                });
             })
-        }
-        else{
-            return res.status(401).send('Unauthorized');
+            .catch(err => {
+                return res.status(500).json({
+                    error: err
+                });
+            });
+        } else {
+            return res.status(401).json({ error: 'Unauthorized' });
         }
     })
     // post a session
     .post(function(req, res) {
-        if(req.userData.user_type==='User'){
+        if (req.userData.user_type === 'User'){
             SessionDB.create({
                 datetime: req.body.datetime,
                 user_id: req.userData.userID,
                 activity: req.body.activity,
                 data: req.body.data || {}
-            },
-            function(err, session) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
-                //Update user session ids
-                UserDB.findById(req.userData.userID,function(err,user){
-                    if(err){
-                        return res.status(400).send('Could not find resident');
-                    }
-                    let userSessions=user.session_ids;
-                    userSessions.experiential_centivizer.push(session._id);
-                    user.session_ids = userSessions;
-                    user.save(function(err,updatedResident){
-                        if(err){
-                            return res.status(500).send(err);
-                        }
-                        return res.status(200).send(session._id);
+            })
+            .then(session => {
+                return (UserDB.findByIdAndUpdate(req.userData.userID, {$push: {session_ids: { experiential_centivizer: session._id }}}), session._id)
+            })
+            .then(user, session_id => {
+                if (!user) {
+                    return res.status(404).json({
+                        message: 'Unable to update new session to user ID: ' + req.userData.userID
                     });
-                })
+                }
+                return res.status(201).json({
+                    message: 'Session created successfully',
+                    user: 'New session added successfully',
+                    id: session_id
+                });
+            })
+            .catch(err => {
+                return res.status(500).json({
+                    error: err
+                });
             });
-        }
-        else if(req.userData.user_type==='Resident'){
+        } else if (req.userData.user_type === 'Resident'){
             SessionDB.create({
                 datetime: req.body.datetime,
                 user_id:req.userData.userID,
                 activity: req.body.activity,
                 data: req.body.data || {}
-            },
-            function(err, session) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
-                //Update resident session id
-                ResidentDB.findById(req.userData.userID,function(err,resident){
-                    if(err){
-                        return res.status(400).send('Could not find resident');
-                    }
-                    let residentSessions=resident.session_ids;
-                    residentSessions.experiential_centivizer.push(session._id);
-                    resident.session_ids = residentSessions;
-                    resident.save(function(err,updatedUser){
-                        if(err){
-                            return res.status(500).send(err);
-                        }
-                        return res.status(200).send(session._id);
+            })
+            .then(session => {
+                return (ResidentDB.findByIdAndUpdate(req.userData.userID, { $push: {session_ids: { experiential_centivizer: session._id }}}), session._id)
+            })
+            .then(resident, session_id => {
+                if (!resident) {
+                    return res.status(404).json({
+                        message: 'Unable to update new session to resident ID: ' + req.userData.userID
                     });
-                })
+                }
+                return res.status(201).json({
+                    message: 'Session created successfully',
+                    resident: 'New session added successfully',
+                    id: session_id
+                });
+            })
+            .catch(err => {
+                return res.status(500).json({
+                    error: err
+                });
             });
-        }
-        else if(req.userData.user_type==='Unauthorized'){
-            console.log(req.body.time_stamps)
+        } else if (req.userData.user_type === 'Unauthorized'){
             // Guest accounts do not need to verify
             SessionDB.create({
                 user_id: null,
-                
-                settings:{
-                  todo_style:req.body.settings.todo_style
+                settings: {
+                    todo_style: req.body.settings.todo_style
                 },
-                  speedEngine:{
-                    gameMode:req.body.speedEngine.gameMode,
-                    minSpeed:req.body.speedEngine.minSpeed,
-                    acceleration:req.body.speedEngine.acceleration,
-                    maxSpeed:req.body.speedEngine.maxSpeed,
-                    speed:req.body.speedEngine.speed,
-                    deceleration:req.body.speedEngine.deceleration,
-                    acc_acceleration:req.body.speedEngine.acc_acceleration,
-                    dcc_deceleration:req.body.speedEngine.dcc_deceleration,
-                    friction:req.body.speedEngine.friction
-                  },
-                  off_road:req.body.off_road,
-                  dateTime:req.body.dateTime,
-                  time_stamps:req.body.time_stamps,
+                speedEngine: {
+                    gameMode: req.body.speedEngine.gameMode,
+                    minSpeed: req.body.speedEngine.minSpeed,
+                    acceleration: req.body.speedEngine.acceleration,
+                    maxSpeed: req.body.speedEngine.maxSpeed,
+                    speed: req.body.speedEngine.speed,
+                    deceleration: req.body.speedEngine.deceleration,
+                    acc_acceleration: req.body.speedEngine.acc_acceleration,
+                    dcc_deceleration: req.body.speedEngine.dcc_deceleration,
+                    friction: req.body.speedEngine.friction
+                },
+                off_road: req.body.off_road,
+                dateTime: req.body.dateTime,
+                time_stamps: req.body.time_stamps,
                 //   [{
                 //     start_time:req.body.time_stamps.start_time,
                 //     end_time:req.body.time_stamps.end_time,
@@ -125,7 +130,7 @@ router.route('/')
                 //     // },
                 //     operation:req.body.time_stamps.operation
                 //   }],
-                  NPCs:req.body.NPCs,
+                NPCs: req.body.NPCs,
                 //   [
                 //     {
                 //       start_time:req.body.NPCs.start_time,
@@ -135,7 +140,7 @@ router.route('/')
                 //       complete:req.body.NPCs.complete
                 //     }
                 //   ],
-                  speed_report:req.body.speed_report,
+                speed_report: req.body.speed_report,
                 //   [
                 //     {
                 //       start_time:req.body.speed_report.start_time,
@@ -144,200 +149,95 @@ router.route('/')
                 //       instant_end_acceleration:req.body.speed_report.instant_end_acceleration
                 //     }
                 //   ],
-                  collisions:[],
-                  input_aggregate:req.body.input_aggregate,
+                collisions: [],
+                input_aggregate: req.body.input_aggregate,
                 //   {
                 //     num_inputs:req.body.input_aggregate.num_inputs,
                 //     max_time_without_input:req.body.input_aggregate.max_time_without_input,
                 //     collisions:req.body.input_aggregate.collisions,
                 //     collision_time:req.body.input_aggregate.collision_time
                 //   },
-                  interactions:req.body.interactions,
+                interactions: req.body.interactions,
                 //   {
                 //     num_interations:req.body.interactions.num_interations,
                 //     completed_interations:req.body.interactions.completed_interations
                 //   },
-                  off_road:req.body.off_road,
-                  todo_info:{
+                off_road: req.body.off_road,
+                todo_info: {
                     total_num_todo_items:req.body.todo_info.total_num_todo_items,
                     num_todo_completed:req.body.todo_info.num_todo_completed
-                  }
-            },
-            function(err, session) {
-                if (err) {
-                    return res.status(500).send(err);
                 }
-                return res.status(200).send(session._id);
+            })
+            .then(session => {
+                return res.status(201).json({
+                    message: 'Session created successfully',
+                    id: session._id
+                });
+            })
+            .catch(err => {
+                return res.status(500).json({
+                    error: err
+                });
             });
-        }
-        else{
-            return res.status(500).send("Not able to add session");
+        } else {
+            return res.status(401).json({ error: 'Unauthorized' });
         }
     })
 
-
-// delete all sessions for a resident
-// const deleteAllSessionForResident=function(req,res){
-//     if(req.userData.user_type==='System'){
-//         //Update resident sessions to empty
-//         ResidentDB.findById(req.params.residentID,function(err,resident){
-//             if(err||resident===null){
-//                 return res.status(500).send('Error finding resident');
-//             }
-//             resident.session_ids.experiential_centivizer=[];
-//             resident.save(function(err,updatedResident){
-//                 if(err){
-//                     return res.status(500).send(err);
-//                 }else{
-//                     return res.status(200).send("Successfully deleted cognitive centivizer sessions for resident id: " + resident._id);
-//                 }
-//             })
-//         })
-//         //Delete all session from sessions table
-//         SessionDB.deleteMany({user_id: req.params.residentID}, function(err, sessions) {
-//             if (err) {
-//                 return res.status(500).send('There was a problem deleting the sessions of resident, ' + req.params.residentID + '.');
-//             }
-//             return res.status(200).send('Sessions of residentID: '+ req.params.residentID + ' were deleted.');
-//         })
-//     }else if(req.userData.user_type==='Admin'){
-//         // Verify if admin is admin of affiliation, and if resident is under that affilliation
-//         AdminDB.findById(req.userData.residentID,function(err,admin){
-//             if(err){
-//                 return res.status(401).send("Unauthorized");
-//             }
-//             AffiliationDB.findById(admin.affiliation_id,function(err,affiliation){
-//                 if(err){
-//                     return res.status(500).send(err);
-//                 }
-//                 if(affiliation.admin_id!==req.userData.user_type){
-//                     return res.status(401).send('Unauthorized');
-//                 }else{
-
-//                     // Update resident session array to empty
-//                     affiliation.resident_ids.forEach(resident,index => {
-//                         if(resident._id===req.params.residentID){
-//                             resident.session_ids.experiential_centivizer=[];
-//                             resident.save(function(err,updatedResident){
-//                                 if(err){
-//                                     return res.status(500).send(err);
-//                                 }else{
-//                                     return res.status(200).send("Successfully deleted cognitive centivizer sessions for resident id: " + resident._id);
-//                                 }
-//                             });
-//                         }
-//                     });
-
-//                     // Delete all sessions containing user_id
-//                     SessionDB.deleteMany({user_id: req.params.residentID}, function(err, sessions) {
-//                         if (err) {
-//                             return res.status(500).send('There was a problem deleting the sessions of resident, ' + req.params.residentID + '.');
-//                         }
-//                         return res.status(200).send('Sessions of residentID: '+ req.params.residentID + ' were deleted.');
-//                     })
-//                 }
-
-//             })
-//         })
-//     }
-
-// }
-// router.delete('/delete_all_resident/:residentID',function(req,res){deleteAllSessionForResident(req,res)})
-// // delete all sessions for user
-// const deleteAllSessionForUser=function(req,res){
-//     if(req.userData.user_type==='System'){
-//         //Update resident sessions to empty
-//         UserDB.findById(req.params.userID,function(err,user){
-//             if(err||user===null){
-//                 return res.status(500).send('Error finding resident');
-//             }
-//             user.session_ids.experiential_centivizer=[];
-//             user.save(function(err,updatedResident){
-//                 if(err){
-//                     return res.status(500).send(err);
-//                 }else{
-//                     return res.status(200).send("Successfully deleted cognitive centivizer sessions for user id: " + user._id);
-//                 }
-//             })
-//         })
-//         //delete all session from sessions table
-//         SessionDB.deleteMany({user_id: req.params.userID}, function(err, sessions) {
-//             if (err) {
-//                 return res.status(500).send('There was a problem deleting the sessions of user, ' + req.params.userID + '.');
-//             }
-//             return res.status(200).send('Sessions of userID: '+ req.params.userID + ' were deleted.');
-//         })
-//     }
-// }
-// router.delete('delete_all_user/userID',function(req,res){deleteAllSessionForUser(req,res)})
-// // delete all sesions within a group
-// const deleteAllSessionForGroup=function(req,res){
-//     GroupDB.findById(req.params.groupID,function(err,group){
-//         if(err){
-//             return res.status(500).send(err);
-//         }else{
-//             group.resident_ids.forEach(deleteAllSessionForResident(req,res));
-//             //MAY NEED .THEN FOR CALLBACK TO RETURN RESPONSE
-//         }
-//     })
-// }
-// router.delete('/delete_all_group/:groupID',function(req,res){deleteAllSessionForGroup(req,res)});
-// // delete all sesions within a affiliation
-// router.delete('/delete_all_affiliation/:affiliationID',checkAuth,function(req,res){
-//     AffiliationDB.findById(req.params.affiliationID,function(err,affiliation){
-//         if(err){
-//             return res.status(500).send(err);
-//         }else{
-//             affiliation.group_ids.forEach(deleteAllSessionForGroup(req,res));
-//             //MAY NEED .THEN FOR CALLBACK TO RETURN RESPONSE
-//         }
-//     })
-// })
-
 // Get all sessions from a user
 router.get('/user/:userID',checkAuth,function(req,res){
-    if(req.userData.user_type==='System'||req.userData.user_type==='Researcher'){
-        SessionDB.find({user_id:req.params.userID},function(err,sessions){
-            if(err){
-                return res.status(500).send(err);
+    if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher' || (req.userData.user_type === 'User' && req.params.userID === req.userData.userID)){
+        SessionDB.find({user_id:req.params.userID})
+        .then(sessions => {
+            if (!sessions) {
+                return res.status(404).json({
+                    error: 'Unable to fetch session(s) of user ID: ' + req.params.userID
+                });
             }
-            return res.status(200).send(sessions);
+            return res.status(200).json({
+                session: sessions
+            });
         })
-    }else if(req.userData.user_type==='User'){
-        //Verify if same user
-        if(req.params.userID===req.userData.userID){
-            SessionDB.find({user_id:req.params.userID},function(err,user){
-                if(err){
-                    return res.status(500).send(err);
-                }
-                return res.status(200).send(sessions);
-            })
-        }else{
-            return res.status(401).send('Unauthorized');
-        }
-    }else if(req.userData.user_type==='LinkedAccount'){
+        .catch(err => {
+            return res.status(500).json({
+                error: err
+            });
+        });
+    } else if (req.userData.user_type === 'LinkedAccount'){
         // Verify if person requesting is caregiver of user
-        UserDB.findById(req.params.userID,function(err,user){
-            if(err){
-                return res.status(500).send(err);
+        UserDB.findById(req.params.userID)
+        .then(user => {
+            if (!user) {
+                return res.status(404).json({
+                    message: 'Unable to fetch the user ID: ' + req.params.userID
+                });
             }
-            // If a linked account, then good
-            if(user.linked_account_ids.toString().includes(req.userData.userID)){
-                SessionDB.find({user_id:user._id},function(err,sessions){
-                    if(err){
-                        return res.status(500).send(err);
-                    }
-                  return res.status(200).send(sessions)
-
-                })
-            }else{
-                return res.status(401).send('Unauthorized');
+            if (user.linked_account_ids.toString().includes(req.userData.userID)) {
+                return SessionDB.find({user_id: user._id});
+            } else {
+                return res.status(401).json({ error: 'Unauthorized' });
             }
         })
-    }else{
-        return res.status(401).send('Unauthorized');
+        .then(sessions => {
+            if (!sessions) {
+                return res.status(404).json({
+                    message: 'Unable to fetch the session(s) of user ID: ' + req.params.userID
+                });
+            }
+            return res.status(200).json({
+                session: sessions
+            });
+        })
+        .catch(err => {
+            return res.status(500).json({
+                error: err
+            });
+        });
+    } else {
+        return res.status(401).json({ error: 'Unauthorized' });
     }
 })
+
 // get all sessions from a resident
 router.get('/resident/:residentID',function(req,res){
     if(req.userData.user_type==='System'||req.userData.user_type==='Researcher'){
