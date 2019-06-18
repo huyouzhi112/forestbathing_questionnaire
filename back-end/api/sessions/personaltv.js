@@ -46,7 +46,7 @@ router.route('/')
                         return res.status(400).send('Could not find resident');
                     }
                     let userSessions=user.session_ids;
-                    userSessions.cognitive_centivizer.push(session._id);
+                    userSessions.personal_tv.push(session._id);
                     user.session_ids = userSessions;
                     user.save(function(err,updatedResident){
                         if(err){
@@ -74,7 +74,7 @@ router.route('/')
                         return res.status(400).send('Could not find resident');
                     }
                     let residentSessions=resident.session_ids;
-                    residentSessions.cognitive_centivizer.push(session._id);
+                    residentSessions.personal_tv.push(session._id);
                     resident.session_ids = residentSessions;
                     resident.save(function(err,updatedUser){
                         if(err){

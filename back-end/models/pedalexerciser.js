@@ -8,8 +8,16 @@ var pedalExerciserSchema = new mongoose.Schema({
   },
   activity: String,
   datetime: Date,
-  speeds:[{type:Object, required:true}],
-  eventList:[{type:Object, required:true}]
+  speeds:[{
+    timestamp:String,
+    typeOfInteraction:String,
+    interaction:String
+  }],
+  eventList:[{
+    timestamp:String,
+    typeOfInteraction:String,
+    interaction:String
+  }]
 })
 
 module.exports = mongoose.model('PedalExerciser', pedalExerciserSchema)
