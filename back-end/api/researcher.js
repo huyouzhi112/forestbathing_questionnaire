@@ -5,18 +5,10 @@ const jwt = require("jsonwebtoken");
 const fs = require('fs');
 
 const { AsyncParser } = require('json2csv');
-<<<<<<< Updated upstream
-var SessionDB = require('../models/cognitivecentivizer');
-var ResidentDB = require('../models/user_models/resident');
-
-// Helper function
-const helper = require('../functions/helper');
-=======
 var PeddlerDB = require('../models/pedalexerciser')
 var ExperientialDB = require('../models/experientialcentivizer')
 var ResidentDB = require('../models/user_models/resident')
 // Require library
->>>>>>> Stashed changes
 
 // Connect to database
 const ResearcherDB = require('../models/user_models/researcher');
