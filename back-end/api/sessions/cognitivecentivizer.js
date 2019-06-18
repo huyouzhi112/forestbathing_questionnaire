@@ -35,7 +35,8 @@ router.route('/')
                 datetime: req.body.datetime,
                 user_id: req.userData.userID,
                 activity: req.body.activity,
-                data: req.body.data || {}
+                collisions: req.body.collisions || [],
+                interactions:req.body.interactions||[]
             },
             function(err, session) {
                 if (err) {
@@ -90,9 +91,10 @@ router.route('/')
             // Guest accounts do not need to verify
             SessionDB.create({
                 datetime: req.body.datetime,
-                user_id: null,
+                user_id: req.userData.userID,
                 activity: req.body.activity,
-                data: req.body.data || {}
+                collisions: req.body.collisions || [],
+                interactions:req.body.interactions||[]
             },
             function(err, session) {
                 if (err) {

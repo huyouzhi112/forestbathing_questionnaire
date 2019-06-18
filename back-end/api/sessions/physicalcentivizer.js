@@ -34,7 +34,9 @@ router.route('/')
                 datetime: req.body.datetime,
                 user_id: req.userData.userID,
                 activity: req.body.activity,
-                data: req.body.data || {}
+                datetime:req.body.datetime,
+                speeds:req.body.speeds,
+                eventList:req.body.eventList
             },
             function(err, session) {
                 if (err) {
@@ -46,7 +48,7 @@ router.route('/')
                         return res.status(400).send('Could not find resident');
                     }
                     let userSessions=user.session_ids;
-                    userSessions.cognitive_centivizer.push(session._id);
+                    userSessions.pedal_exerciser.push(session._id);
                     user.session_ids = userSessions;
                     user.save(function(err,updatedResident){
                         if(err){
@@ -62,7 +64,9 @@ router.route('/')
                 datetime: req.body.datetime,
                 user_id:req.userData.userID,
                 activity: req.body.activity,
-                data: req.body.data || {}
+                datetime:req.body.datetime,
+                speeds:req.body.speeds,
+                eventList:req.body.eventList
             },
             function(err, session) {
                 if (err) {
@@ -74,7 +78,7 @@ router.route('/')
                         return res.status(400).send('Could not find resident');
                     }
                     let residentSessions=resident.session_ids;
-                    residentSessions.cognitive_centivizer.push(session._id);
+                    residentSessions.pedal_exerciser.push(session._id);
                     resident.session_ids = residentSessions;
                     resident.save(function(err,updatedUser){
                         if(err){
@@ -86,12 +90,15 @@ router.route('/')
             });
         }
         else if(req.userData.user_type==='Unauthorized'){
+            console.log(req.body.speeds);
             // Guest accounts do not need to verify
             SessionDB.create({
                 datetime: req.body.datetime,
                 user_id: null,
                 activity: req.body.activity,
-                data: req.body.data || {}
+                datetime:req.body.datetime,
+                speeds:req.body.speeds,
+                eventList:req.body.eventList
             },
             function(err, session) {
                 if (err) {

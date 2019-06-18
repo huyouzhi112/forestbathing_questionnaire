@@ -8,7 +8,8 @@ var cognitiveCentivizerSchema = new mongoose.Schema({
     },
   activity: String,
   datetime: Date,
-  data: Object
+  collisions: [Object],
+    interactions:[Object]
 })
 
 module.exports = mongoose.model('CognitiveCentivizer', cognitiveCentivizerSchema)

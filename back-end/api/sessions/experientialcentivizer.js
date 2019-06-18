@@ -46,7 +46,7 @@ router.route('/')
                         return res.status(400).send('Could not find resident');
                     }
                     let userSessions=user.session_ids;
-                    userSessions.cognitive_centivizer.push(session._id);
+                    userSessions.experiential_centivizer.push(session._id);
                     user.session_ids = userSessions;
                     user.save(function(err,updatedResident){
                         if(err){
@@ -74,7 +74,7 @@ router.route('/')
                         return res.status(400).send('Could not find resident');
                     }
                     let residentSessions=resident.session_ids;
-                    residentSessions.cognitive_centivizer.push(session._id);
+                    residentSessions.experiential_centivizer.push(session._id);
                     resident.session_ids = residentSessions;
                     resident.save(function(err,updatedUser){
                         if(err){
@@ -86,12 +86,82 @@ router.route('/')
             });
         }
         else if(req.userData.user_type==='Unauthorized'){
+            console.log(req.body.time_stamps)
             // Guest accounts do not need to verify
             SessionDB.create({
-                datetime: req.body.datetime,
                 user_id: null,
-                activity: req.body.activity,
-                data: req.body.data || {}
+                
+                settings:{
+                  todo_style:req.body.settings.todo_style
+                },
+                  speedEngine:{
+                    gameMode:req.body.speedEngine.gameMode,
+                    minSpeed:req.body.speedEngine.minSpeed,
+                    acceleration:req.body.speedEngine.acceleration,
+                    maxSpeed:req.body.speedEngine.maxSpeed,
+                    speed:req.body.speedEngine.speed,
+                    deceleration:req.body.speedEngine.deceleration,
+                    acc_acceleration:req.body.speedEngine.acc_acceleration,
+                    dcc_deceleration:req.body.speedEngine.dcc_deceleration,
+                    friction:req.body.speedEngine.friction
+                  },
+                  off_road:req.body.off_road,
+                  dateTime:req.body.dateTime,
+                  time_stamps:req.body.time_stamps,
+                //   [{
+                //     start_time:req.body.time_stamps.start_time,
+                //     end_time:req.body.time_stamps.end_time,
+                //     start_coor:req.body.timestamps.start_coor,
+                //     // {
+                //     //   x:req.body.time_stamps.start_coor.x,
+                //     //   y:req.body.time_stamps.start_coor.y,
+                //     //   z:req.body.time_stamps.start_coor.z
+                //     // },
+                //     end_coor:req.body.timestamps.end_coor,
+                //     // {
+                //     //   x:req.body.time_stamps.end_coor.x,
+                //     //   y:req.body.time_stamps.end_coor.y,
+                //     //   z:req.body.time_stamps.end_coor.z
+                //     // },
+                //     operation:req.body.time_stamps.operation
+                //   }],
+                  NPCs:req.body.NPCs,
+                //   [
+                //     {
+                //       start_time:req.body.NPCs.start_time,
+                //       NPC:req.body.NPCs.NPC,
+                //       x:req.body.NPCs.x,
+                //       y:req.body.NPCs.y,
+                //       complete:req.body.NPCs.complete
+                //     }
+                //   ],
+                  speed_report:req.body.speed_report,
+                //   [
+                //     {
+                //       start_time:req.body.speed_report.start_time,
+                //       end_time:req.body.speed_report.end_time,
+                //       speed:req.body.speed_report.speed,
+                //       instant_end_acceleration:req.body.speed_report.instant_end_acceleration
+                //     }
+                //   ],
+                  collisions:[],
+                  input_aggregate:req.body.input_aggregate,
+                //   {
+                //     num_inputs:req.body.input_aggregate.num_inputs,
+                //     max_time_without_input:req.body.input_aggregate.max_time_without_input,
+                //     collisions:req.body.input_aggregate.collisions,
+                //     collision_time:req.body.input_aggregate.collision_time
+                //   },
+                  interactions:req.body.interactions,
+                //   {
+                //     num_interations:req.body.interactions.num_interations,
+                //     completed_interations:req.body.interactions.completed_interations
+                //   },
+                  off_road:req.body.off_road,
+                  todo_info:{
+                    total_num_todo_items:req.body.todo_info.total_num_todo_items,
+                    num_todo_completed:req.body.todo_info.num_todo_completed
+                  }
             },
             function(err, session) {
                 if (err) {
@@ -114,7 +184,7 @@ router.route('/')
 //             if(err||resident===null){
 //                 return res.status(500).send('Error finding resident');
 //             }
-//             resident.session_ids.cognitive_centivizer=[];
+//             resident.session_ids.experiential_centivizer=[];
 //             resident.save(function(err,updatedResident){
 //                 if(err){
 //                     return res.status(500).send(err);
@@ -147,7 +217,7 @@ router.route('/')
 //                     // Update resident session array to empty
 //                     affiliation.resident_ids.forEach(resident,index => {
 //                         if(resident._id===req.params.residentID){
-//                             resident.session_ids.cognitive_centivizer=[];
+//                             resident.session_ids.experiential_centivizer=[];
 //                             resident.save(function(err,updatedResident){
 //                                 if(err){
 //                                     return res.status(500).send(err);
@@ -181,7 +251,7 @@ router.route('/')
 //             if(err||user===null){
 //                 return res.status(500).send('Error finding resident');
 //             }
-//             user.session_ids.cognitive_centivizer=[];
+//             user.session_ids.experiential_centivizer=[];
 //             user.save(function(err,updatedResident){
 //                 if(err){
 //                     return res.status(500).send(err);

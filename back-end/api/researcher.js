@@ -5,11 +5,18 @@ const jwt = require("jsonwebtoken");
 const fs = require('fs');
 
 const { AsyncParser } = require('json2csv');
+<<<<<<< Updated upstream
 var SessionDB = require('../models/cognitivecentivizer');
 var ResidentDB = require('../models/user_models/resident');
 
 // Helper function
 const helper = require('../functions/helper');
+=======
+var PeddlerDB = require('../models/pedalexerciser')
+var ExperientialDB = require('../models/experientialcentivizer')
+var ResidentDB = require('../models/user_models/resident')
+// Require library
+>>>>>>> Stashed changes
 
 // Connect to database
 const ResearcherDB = require('../models/user_models/researcher');
@@ -462,27 +469,92 @@ if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
 
 
 })
+// Returns if value is a date object
+function isDate (value) {
+    return value instanceof Date;
+    }
 
-function flatten(object, addToList, prefix) {
-    Object.keys(object).map(key => {
-        if (object[key] === null) {
-            addToList[prefix + key] = "";
-        } else if (object[key] instanceof Array) {
-            // addToList[prefix + key] = listToFlatString(object[key]);
-            for (i in object[key]) {
-                flatten(object[key][i], addToList, prefix + key + "." + i)
-            }
-        } else if (typeof object[key] == 'object' && !object[key].toLocaleDateString) {
-            flatten(object[key], addToList, prefix + key + '.');
-        } else {
-            addToList[prefix + key] = object[key];
-        }
-    });
-    return addToList;
- }
 
-router.get('/resident_data/all',checkAuth,function(req,res){
-        SessionDB.find().lean().exec({},function(err, sessions){
+router.get('/resident_data/peddler',checkAuth,function(req,res){
+        PeddlerDB.find().lean().exec({},function(err, sessions){
+            // var fields = Object.keys(sessions[0])
+            // // console.log(sessions[0].speeds);
+            // console.log(sessions[0])
+            // fields.push(Object.keys((sessions[0].speeds[0])))
+            // fields.push(Object.keys((sessions[0].eventList[0])))
+            // fields.splice(fields.indexOf('__v'),1);
+            // fields.splice(fields.indexOf('eventList'),1);
+            // fields.splice(fields.indexOf('activity'),1);
+
+            // fields.splice(fields.indexOf('speeds'),1);
+            var fields = '_id,datetime,user_id,speeds.timestamp,speeds.typeOfInteraction,speeds.interaction,eventList.timestamp,eventList.typeOfInteraction,eventList.interaction\r\n'
+            var headers =fields// fields.join(',');
+            csv= headers + '\r\n';
+            console.log(csv);
+            var replacer = function(key, value) { return value === null ? '' : value } 
+
+            
+            sessions.forEach(function(session, index){
+                var line1;
+                const firstSpeedJSON=(session.speeds[0]);
+                const firstEventJSON = (session.eventList[0]);
+                
+                line1 = session._id +','+session.datetime+','+ session.user_id+',' 
+                if(firstSpeedJSON){
+                    line1=line1+firstSpeedJSON.timestamp +',' + firstSpeedJSON.typeOfInteraction+','+ firstSpeedJSON.interaction+',';
+                    
+                }else{
+                    line1+=',,,'
+                }
+                if(firstEventJSON){
+                    line1=line1+firstEventJSON.timestamp+','+firstEventJSON.typeOfInteraction+','+firstEventJSON.interaction;
+
+                }else{
+                    line1+=',,'
+                }
+                line1+='\r\n'
+                csv = csv+line1;
+                console.log(line1);
+                 var speedAndInteractionLines;
+                //  speedsJSON.splice(0,1);
+                //  eventListsJSON.splice(0,1);
+                 
+                 let longerArrayLength=0;
+                 if(session.speeds.length>session.eventList.length){
+                     longerArrayLength=session.speeds.length;
+                 }else{
+                     longerArrayLength=session.eventList.length;
+                 }
+                //  const numberOfFields= Object.keys(JSON.parse(sessions[0].eventLists[0])).length + Object.keys(JSON.parse(sessions[0].speeds[0])).length
+                //  +Object.keys(JSON.parse(sessions[0])).length - 2;
+                // console.log(sessions[0])
+                //  const numberOfFieldsNotArray = Object.keys(JSON.parse(sessions[0])).length - 2;
+                 for(var row = 1;row<longerArrayLength;row++){
+                    const speedsRowJSON=(session.speeds[row]);
+                    const eventListRowJSON =(session.eventList[row]);
+
+                     for(var col=0;col<3;col++){
+                            csv= csv+',';
+                     }
+                     if(speedsRowJSON){
+                        csv=csv + speedsRowJSON.timestamp+','+speedsRowJSON.typeOfInteraction+','+speedsRowJSON.interaction+','
+
+                     }else{
+                         csv=csv+',,,'
+                     }
+                     if(eventListRowJSON){
+                        csv=csv+eventListRowJSON.timestamp+','+eventListRowJSON.typeOfInteraction+','+eventListRowJSON.interaction;
+
+                     }else{
+                         csv=csv+',,'
+                     }
+                    //  csv=csv + speedsRowJSON.timestamp+','+speedsRowJSON.typeOfInteraction+','+speedsRowJSON.interaction+','
+                    //  +eventListRowJSON.timestamp+','+eventListRowJSON.typeOfInteraction+','+eventListRowJSON.interaction;
+
+                     csv = csv+'\r\n';
+
+                 }
+        
         //     sessions.forEach(session => {
         //         var dataObject;
         //         try {
@@ -498,51 +570,53 @@ router.get('/resident_data/all',checkAuth,function(req,res){
         //         }
         //         delete session.data;
         // //     });
-            let sessionFlatten = [];
-            i = 1;
-            sessions.forEach(session => {
-                flatten(session, sessionFlatten, i + '.');
-                i++;
-            });
+            // let sessionFlatten = [];
+            // i = 1;
+            // sessions.forEach(session => {
+            //     flatten(session, sessionFlatten, i + '.');
+            //     i++;
+            // });
 
-            console.log(Object.keys(sessions[sessions.length-1]));
-            var json = sessions
-            var fields = Object.keys(json[0])
-            fields.splice(fields.indexOf('__v'),1);
-            console.log(fields);
-            var replacer = function(key, value) { return value === null ? '' : value } 
-            var csv = json.map(function(row){
-            return fields.map(function(fieldName){
-                return JSON.stringify(row[fieldName], replacer)
+            // console.log(Object.keys(sessions[sessions.length-1]));
+            // var json = sessions
+            // var fields = Object.keys(json[0])
+            // fields.splice(fields.indexOf('__v'),1);
+            // console.log(fields);
+            // var replacer = function(key, value) { return value === null ? '' : value } 
+            // var csv = json.map(function(row){
+            // return fields.map(function(fieldName){
+            //     return JSON.stringify(row[fieldName], replacer)
 
         
-            }).join(',')
-            })
-            csv.unshift(fields.join(',')) // add header column
-            fs.writeFile('back-end/files/file-${dateMostRecent}.csv',csv.join('\r\n')
-            ,function(err){
-                if(err){
-                    return res.status(500).send(err);
-                }
-                return res.status(200).send('File created: ' +  'back-end/files/file-${dateMostRecent}.csv')
-            }); 
+            // }).join(',')
+            // })
+            // csv.unshift(fields.join(',')) // add header column
+
 
             // console.log(csv)
         })
+        fs.writeFile('back-end/files/file-${dateMostRecent}.csv',csv
+        ,function(err){
+            if(err){
+                return res.status(500).send(err);
+            }
+            return res.status(200).send('File created: ' +  'back-end/files/file-${dateMostRecent}.csv')
+        }); 
+    })
         // var json = 
         //     {
         //         timestamp:Date.now(),
-        //         hits:[
+        //         typeOfInteractions:[
                     
-        //             {type:"Fiat", model:"500", color:"white"},
-                    
-                
-                    
-        //             {type:"Fiat", model:"500", color:"white"},
+        //             {type:"Fiat", model:"500", color:"wtypeOfInteractione"},
                     
                 
                     
-        //             {type:"Fiat", model:"500", color:"white"}
+        //             {type:"Fiat", model:"500", color:"wtypeOfInteractione"},
+                    
+                
+                    
+        //             {type:"Fiat", model:"500", color:"wtypeOfInteractione"}
                     
         //         ]
         //     };
@@ -692,6 +766,247 @@ router.get('/resident_data/all',checkAuth,function(req,res){
         //     }
         // });
         
+
+})
+router.get('/resident_data/experiential',checkAuth,function(req,res){
+    ExperientialDB.find().lean().exec({},function(err, sessions){
+        // var fields = Object.keys(sessions[0])
+        // // console.log(sessions[0].speeds);
+        // console.log(sessions[0])
+        // fields.push(Object.keys((sessions[0].speeds[0])))
+        // fields.push(Object.keys((sessions[0].eventList[0])))
+        // fields.splice(fields.indexOf('__v'),1);
+        // fields.splice(fields.indexOf('eventList'),1);
+        // fields.splice(fields.indexOf('activity'),1);
+
+        // fields.splice(fields.indexOf('speeds'),1);
+        // console.log(sessions[0].time_stamps)
+        // console.log(sessions[1].time_stamps)
+        // console.log(typeof sessions[0]._id);
+        // console.log(typeof sessions[0].speedEngine);
+
+        // console.log(sessions[0].time_stamps)
+        // console.log(typeof sessions[0].time_stamps)
+        // console.log(sessions[0].speedEngine);
+        // console.log(typeof sessions[0].speedEngine)
+        // console.log(Array.isArray(sessions[0].time_stamps), Array.isArray(sessions[0].speedEngine))
+        
+        var csv='_id,collisions,settings.todo_style,'
+        +'speedEngine.gameMode,speedEngine.minSpeed,speedEngine.acceleration,speedEngine.maxSpeed,speedEngine.speed,speedEngine.deceleration,speedEngine.acc_acceleration,speedEngine.dcc_acceleration,speedEngine.friction,'+
+        'off_road.1,off_road.2,off_road.3,off_road.4,'+        
+        'dateTime,time_stamps.start_time,time_stamps.end_time,time_stamps.start_coor.x,time_stamps.start_coor.y,time_stamps.start_coor.z,time_stamp.end_coor.x,time_stamp.end_coor.y,time_stamp.end_coor.z,operation,'+
+        'NPCs.start_time,NPCs.NPC,NPCs.x,NPCs.y,NPCs.complete'+
+        'speed_report.start_time,speed_report.end_time,speed_report.speed,speed_report.instant_end_acceleration,'+
+        'input_aggregate.num_inputs,input_aggregate.max_time_without_input,input_aggregate.collisions,input_aggregate.collision_time,'+
+        'interactions.num_interations,interactions.completed_interations,'+
+        'todo_info.total_num_todo_items,todo_info.num_todo_completed'+'\r\n';
+        
+        sessions.forEach(function(session,index){
+            let isDone=false;
+            delete session.user_id;
+
+            let largestArraySize = 0;
+            let arrays=[session.NPCs,session.collisions, session.speed_report,session.time_stamps];
+            for(let i =0;i<4;i++){
+                if(arrays[i].length>largestArraySize){
+                    largestArraySize=arrays[i].length;
+                }
+            }
+            let ind=0;
+            console.log(largestArraySize);
+            while(ind<largestArraySize){
+                console.log('start line')
+                let line='';
+
+                for(let key in session){
+                    // Date
+                    if(isDate(session[key])){
+                        if(ind<=0){
+                        line = line + session[key];
+                        }
+                        line = line +',';
+                    }
+                    // Array that is shorter than longest array on 3rd, just add commas
+                    else if(Array.isArray(session[key]) && ind > session[key].length -1 &&session[key].length>0){
+                        console.log('short array')
+                        const object = session[key][0];
+
+                        for(let objKey in object){
+                            if(objKey==='_id'){
+
+                            }else if(Object.keys(object[objKey]).length>0 && typeof object[objKey] ==='object'){
+                                const theObject= object[objKey]
+                                for(let ob in theObject){
+                                    // line = line +theObject[ob];
+                                    line = line +','
+                                }
+                            }else{
+                            console.log(objKey);
+                            // console.log(object[objKey]);
+                            // line = line + object[objKey];
+                            line = line +',';
+                            }
+                        }
+                    }
+                    // Array: will add session[key][ind][objKey]
+                    else if(Array.isArray(session[key]) &&session[key].length>0){
+                        // console.log('array')
+                        const object = session[key][ind]
+                        // console.log(object)
+                    
+                        for(let objKey in object){
+                            if(objKey==='_id'){
+
+                            }else if(Object.keys(object[objKey]).length>0 && typeof object[objKey] ==='object'){
+                                const theObject= object[objKey]
+                                for(let ob in theObject){
+                                    line = line +theObject[ob];
+                                    line = line +','
+                                }
+                            }else{
+                                console.log(object[objKey]);
+                                line = line + object[objKey];
+                                line = line +',';
+                            }
+                           
+                        }
+                        
+                        // if object
+
+                        // if number
+                        // if array
+                    }
+                    // Not array, but past first line
+                    else if(!Array.isArray(session[key]) && ind > 0 && key !='_id'){
+                        // Literal on second lines
+                        if(typeof session[key] ==='object'){
+                            for(let objKey in session[key]){
+                                line = line +','
+                                console.log(session[key][objKey])
+                            }
+                        }else{
+                            console.log(session[key])
+                            line = line +',';
+                        }
+                   
+                    }
+
+                    // Object ID, will just add comma
+                    else if(typeof session[key]==='object' && key =='_id'){
+                        console.log('id')
+                        
+                        line = line + session[key];
+                        line = line + ','
+
+
+                    }
+                    // Object, just add session[key][objKey]
+                    else if(typeof session[key] ==='object' && !Array.isArray(session[key]) && session[key]!==null){
+                        console.log('object')
+                        const object = session[key];
+                        for(let objKey in object){
+                            // console.log(objKey);
+                            // console.log(object[objKey]);
+                            line = line + object[objKey];
+                            line = line +',';
+                        }
+                    }
+                    // Literal, just add session[key]
+                    else{
+                        console.log('literal')
+                        line = line + session[key];
+                        line = line + ','
+
+                    }
+                }  
+
+                ind++;
+                line = line + '\r\n';
+                csv=csv+line;
+            }
+
+            
+
+        })
+
+/*         var fields = '_id,datetime,user_id,speeds.timestamp,speeds.typeOfInteraction,speeds.interaction,eventList.timestamp,eventList.typeOfInteraction,eventList.interaction\r\n'
+        var headers =fields// fields.join(',');
+        csv= headers + '\r\n';
+        console.log(csv);
+        var replacer = function(key, value) { return value === null ? '' : value } 
+
+        
+        sessions.forEach(function(session, index){
+            var line1;
+            const firstSpeedJSON=(session.speeds[0]);
+            const firstEventJSON = (session.eventList[0]);
+            
+            line1 = session._id +','+session.datetime+','+ session.user_id+',' 
+            if(firstSpeedJSON){
+                line1=line1+firstSpeedJSON.timestamp +',' + firstSpeedJSON.typeOfInteraction+','+ firstSpeedJSON.interaction+',';
+                
+            }else{
+                line1+=',,,'
+            }
+            if(firstEventJSON){
+                line1=line1+firstEventJSON.timestamp+','+firstEventJSON.typeOfInteraction+','+firstEventJSON.interaction;
+
+            }else{
+                line1+=',,'
+            }
+            line1+='\r\n'
+            csv = csv+line1;
+            console.log(line1);
+             var speedAndInteractionLines;
+            //  speedsJSON.splice(0,1);
+            //  eventListsJSON.splice(0,1);
+             
+             let longerArrayLength=0;
+             if(session.speeds.length>session.eventList.length){
+                 longerArrayLength=session.speeds.length;
+             }else{
+                 longerArrayLength=session.eventList.length;
+             }
+            //  const numberOfFields= Object.keys(JSON.parse(sessions[0].eventLists[0])).length + Object.keys(JSON.parse(sessions[0].speeds[0])).length
+            //  +Object.keys(JSON.parse(sessions[0])).length - 2;
+            // console.log(sessions[0])
+            //  const numberOfFieldsNotArray = Object.keys(JSON.parse(sessions[0])).length - 2;
+             for(var row = 1;row<longerArrayLength;row++){
+                const speedsRowJSON=(session.speeds[row]);
+                const eventListRowJSON =(session.eventList[row]);
+
+                 for(var col=0;col<3;col++){
+                        csv= csv+',';
+                 }
+                 if(speedsRowJSON){
+                    csv=csv + speedsRowJSON.timestamp+','+speedsRowJSON.typeOfInteraction+','+speedsRowJSON.interaction+','
+
+                 }else{
+                     csv=csv+',,,'
+                 }
+                 if(eventListRowJSON){
+                    csv=csv+eventListRowJSON.timestamp+','+eventListRowJSON.typeOfInteraction+','+eventListRowJSON.interaction;
+
+                 }else{
+                     csv=csv+',,'
+                 }
+                //  csv=csv + speedsRowJSON.timestamp+','+speedsRowJSON.typeOfInteraction+','+speedsRowJSON.interaction+','
+                //  +eventListRowJSON.timestamp+','+eventListRowJSON.typeOfInteraction+','+eventListRowJSON.interaction;
+
+                 csv = csv+'\r\n';
+
+             }
+    
+   
+    })*/
+    fs.writeFile(`back-end/files/file-${Date.now()}.csv`,csv
+    ,function(err){
+        if(err){
+            return res.status(500).send(err);
+        }
+        return res.status(200).send('File created: ' +  `back-end/files/file-${Date.now()}.csv`)
+    });  
+})
 
 })
 module.exports = router;
