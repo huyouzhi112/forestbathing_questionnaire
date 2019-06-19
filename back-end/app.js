@@ -104,19 +104,19 @@ router.get('/', function(req, res) {
 // Set up the route
 app.use('/', router);
 // app.use('/api', api);
-app.use('/api/cognitive-centivizer', checkAuth,cognitiveCentivizer);
-app.use('/api/physical-centivizer', checkAuth,physicalCentivizer);
-app.use('/api/experiential-centivizer', checkAuth,experientialCentivizer);
-app.use('/api/travel-video', checkAuth,travelVideo);
-app.use('/api/personal-tv', checkAuth,personalTv);
+app.use('/api/cognitive-centivizer', checkAuth, cognitiveCentivizer);
+app.use('/api/physical-centivizer', checkAuth, physicalCentivizer);
+app.use('/api/experiential_centivizer', checkAuth, experientialCentivizer);
+app.use('/api/travel-video', checkAuth, travelVideo);
+app.use('/api/personal-tv', checkAuth, personalTv);
 
 app.use('/api/systems', system);
 app.use('/api/admins', admin);
 app.use('/api/groups', groups);
 app.use('/api/researchers', researcher);
 app.use('/api/users', user);
-app.use('/api/residents',resident);
-app.use('/api/linked_accounts',linked_accounts);
+app.use('/api/residents', resident);
+app.use('/api/linked_accounts', linked_accounts);
 app.use('/api/affiliations', checkAuth, affiliations);
 
 app.use('/api/staffs',checkAuth, staffs);
