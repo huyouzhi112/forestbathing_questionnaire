@@ -119,7 +119,7 @@ app.use('/api/residents', resident);
 app.use('/api/linked_accounts', linked_accounts);
 app.use('/api/affiliations', checkAuth, affiliations);
 
-app.use('/api/staffs',checkAuth, staffs);
+app.use('/api/staffs', staffs);
 // app.use('/api/scores', scores);
 app.use('/api/residents', residents);
 // app.use('/api/userType', userType);

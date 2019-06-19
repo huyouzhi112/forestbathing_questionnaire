@@ -101,7 +101,7 @@ function pullStaffFromGroups(g, id, group_ids, res, callback) {
     //     })
     // })
 
-router.get('/', function(req, res) {
+router.get('/', checkAuth,function(req, res) {
     if(req.userData.user_type !== 'System'){
         res.status(401).json({ error: 'Unauthorized' });
     } else {
@@ -148,7 +148,7 @@ router.get('/', function(req, res) {
 //         })
 //     })
 router.route('/:staffID')
-    .get(function(req, res) {
+    .get(checkAuth,function(req, res) {
         if (req.userData.user_type === 'System' || (req.userData.user_type === 'Staff' && req.userData.userID === req.params.staffID)) {
             StaffDB.findById(req.params.staffID).select('-_id -salt -saltedHash -username')
             .then(staff => {
@@ -221,7 +221,7 @@ router.route('/:staffID')
             res.status(401).json({ error: 'Unauthorized' });
         }
     })
-    .put(function(req, res) {
+    .put(checkAuth,function(req, res) {
         // Prevent req.body to change senstive information
         delete req.body.affiliation_id;
         delete req.body.username;
@@ -270,7 +270,7 @@ router.route('/:staffID')
             res.status(401).json({ error: 'Unauthorized' });
         }
     })
-    .delete(function(req, res) {
+    .delete(checkAuth,function(req, res) {
         if (req.userData.user_type === 'System') {
             StaffDB.findByIdAndDelete(req.params.staffID).exec()
             .then(staff => {
