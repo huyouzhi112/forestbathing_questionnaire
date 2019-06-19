@@ -89,7 +89,7 @@ router.route('/')
             .then(sessions => {
                 if (!sessions) {
                     return res.status(404).json({
-                        message: 'Unable to fetch session(s)'
+                        error: 'Unable to fetch session(s)'
                     });
                 }
                 return res.status(200).json({
@@ -120,7 +120,7 @@ router.route('/')
             .then(user, session_id => {
                 if (!user) {
                     return res.status(404).json({
-                        message: 'Unable to update new session to user ID: ' + req.userData.userID
+                        error: 'Unable to update new session to user ID: ' + req.userData.userID
                     });
                 }
                 return res.status(201).json({
@@ -147,7 +147,7 @@ router.route('/')
             .then(resident, session_id => {
                 if (!resident) {
                     return res.status(404).json({
-                        message: 'Unable to update new session to resident ID: ' + req.userData.userID
+                        error: 'Unable to update new session to resident ID: ' + req.userData.userID
                     });
                 }
                 return res.status(201).json({
@@ -278,7 +278,7 @@ router.get('/user/:userID', function(req,res){
         .then(user => {
             if (!user) {
                 return res.status(404).json({
-                    message: 'Unable to fetch the user ID: ' + req.params.userID
+                    error: 'Unable to fetch the user ID: ' + req.params.userID
                 });
             }
             if (user.linked_account_ids.toString().includes(req.userData.userID)) {
@@ -290,7 +290,7 @@ router.get('/user/:userID', function(req,res){
         .then(sessions => {
             if (!sessions) {
                 return res.status(404).json({
-                    message: 'Unable to fetch the session(s) of user ID: ' + req.params.userID
+                    error: 'Unable to fetch the session(s) of user ID: ' + req.params.userID
                 });
             }
             return res.status(200).json({
@@ -314,7 +314,7 @@ router.get('/resident/:residentID', function(req,res){
         .then(sessions => {
             if (!sessions) {
                 return res.status(404).json({
-                    message: 'Unable to fetch session(s) of resident ID: ' + req.params.residentID
+                    error: 'Unable to fetch session(s) of resident ID: ' + req.params.residentID
                 });
             }
             return res.status(200).json({
@@ -345,7 +345,7 @@ router.get('/resident/:residentID', function(req,res){
         .then(sessions => {
             if (!sessions) {
                 return res.status(404).json({
-                    message: 'Unable to fetch session(s) of resident ID: ' + req.params.residentID
+                    error: 'Unable to fetch session(s) of resident ID: ' + req.params.residentID
                 });
             }
             return res.status(200).json({
@@ -404,7 +404,7 @@ router.get('/resident/:residentID', function(req,res){
         .then(affiliation => {
             if (!affiliation) {
                 return res.status(404).json({
-                    message: 'Unable to find the affiliation you belong to'
+                    error: 'Unable to find the affiliation you belong to'
                 });
             }
             if (affiliation.resident_ids.toString().includes(req.params.residentID)) {
@@ -418,7 +418,7 @@ router.get('/resident/:residentID', function(req,res){
         .then(sessions => {
             if (!sessions) {
                 return res.status(404).json({
-                    message: 'Unable to fetch sessions(s) of resident ID: ' + req.params.residentID
+                    error: 'Unable to fetch sessions(s) of resident ID: ' + req.params.residentID
                 });
             }
             return res.status(200).json({
@@ -454,7 +454,7 @@ router.get('/resident/:residentID', function(req,res){
         .then(resident => {
             if (!resident) {
                 return res.status(404).json({
-                    message: 'Unable to fetch resident ID: ' + req.params.residentID
+                    error: 'Unable to fetch resident ID: ' + req.params.residentID
                 });
             }
             if (resident.linked_account_ids.toString().includes(req.userData.userID)) {
@@ -466,7 +466,7 @@ router.get('/resident/:residentID', function(req,res){
         .then(sessions => {
             if (!sessions) {
                 return res.status(404).json({
-                    message: 'Unable to fetch session(s) of resident ID: ' + req.params.residentID
+                    error: 'Unable to fetch session(s) of resident ID: ' + req.params.residentID
                 });
             }
             return res.status(200).json({
@@ -516,7 +516,7 @@ router.get('/group/:groupID', function(req,res){
         .then(group => {
             if (!group) {
                 return res.status(404).json({
-                    message: 'Unable to fetch group ID: ' + req.params.groupID
+                    error: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
             let residentsSessionsAndErrors = {
@@ -574,21 +574,21 @@ router.get('/group/:groupID', function(req,res){
         .then(affiliation => {
             if (!affiliation) {
                 return res.status(404).json({
-                    message: 'Unable to find the affiliation you belong to'
+                    error: 'Unable to find the affiliation you belong to'
                 });
             }
             if (affiliation.group_ids.toString().includes(req.params.groupID)) {
                 return GroupDB.findById(req.params.groupID);
             } else {
                 return res.status(401).json({
-                    message: 'Group ID: ' + req.params.groupID + ' is not under the same affiliation'
+                    error: 'Group ID: ' + req.params.groupID + ' is not under the same affiliation'
                 });
             }
         })
         .then(group => {
             if (!group) {
                 return res.status(404).json({
-                    message: 'Unable to fetch group ID: ' + req.params.groupID
+                    error: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
             let residentsSessionsAndErrors = {
@@ -671,21 +671,21 @@ router.get('/group/:groupID', function(req,res){
         .then(affiliation => {
             if (!affiliation) {
                 return res.status(404).json({
-                    message: 'Unable to find the affiliation you belong to'
+                    error: 'Unable to find the affiliation you belong to'
                 });
             }
             if (affiliation.group_ids.toString().includes(req.params.groupID)) {
                 return GroupDB.findById(req.params.groupID);
             } else {
                 return res.status(401).json({
-                    message: 'Group ID: ' + req.params.groupID + ' is not under the same affiliation'
+                    error: 'Group ID: ' + req.params.groupID + ' is not under the same affiliation'
                 });
             }
         })
         .then(group => {
             if (!group) {
                 return res.status(404).json({
-                    message: 'Unable to fetch the group ID: ' + req.params.groupID
+                    error: 'Unable to fetch the group ID: ' + req.params.groupID
                 });
             }
             if (group.staff_ids.toString().includes(req.userData.userID)) {
@@ -789,7 +789,7 @@ router.get('/affiliation/:affiliationID', function(req,res){
         .then(affiliation => {
             if (!affiliation) {
                 return res.status(404).json({
-                    message: 'Unable to fetch the affiliation ID: ' + req.params.affiliationID
+                    error: 'Unable to fetch the affiliation ID: ' + req.params.affiliationID
                 });
             }
             let residentsSessionsAndErrors={
@@ -865,7 +865,7 @@ router.get('/affiliation/:affiliationID', function(req,res){
         .then(affiliation => {
             if (!affiliation) {
                 return res.status(404).json({
-                    message: 'Unable to find the affiliation you belong to'
+                    error: 'Unable to find the affiliation you belong to'
                 });
             }
             if (affiliation._id == req.params.affiliationID) {
@@ -953,7 +953,7 @@ router.get('/:sessionID', function(req,res){
         .then(session => {
             if (!session) {
                 return res.status(404).json({
-                    message: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
                 });
             }
             return res.status(200).json({
@@ -976,7 +976,7 @@ router.get('/:sessionID', function(req,res){
         .then(session => {
             if (!session) {
                 return res.status(404).json({
-                    message: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
                 });
             }
             if (session.user_id == req.userData.userID) {
@@ -1009,19 +1009,19 @@ router.get('/:sessionID', function(req,res){
         .then(affiliation => {
             if (!affiliation) {
                 return res.status(404).json({
-                    message: 'Unable to find the affiliation you belong to'
+                    error: 'Unable to find the affiliation you belong to'
                 });
             }
             if (affiliation.resident_ids.toString().includes(session.user_id)) {
                 return SessionDB.findById(req.params.sessionID);
             } else {
-                return res.status(401).json({error: 'Unauthorized' });
+                return res.status(401).json({ error: 'Unauthorized' });
             }
         })
         .then(session => {
             if (!session) {
                 return res.status(404).json({
-                    message: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
                 });
             }
             return res.status(200).json({
@@ -1062,7 +1062,7 @@ router.get('/:sessionID', function(req,res){
         .then(session => {
             if (!session) {
                 return res.status(404).json({
-                    message: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
                 });
             }
             return (GroupDB.findOne({staff_ids: req.userData.userID, resident_ids: session.user_id}), session);
@@ -1121,7 +1121,7 @@ router.get('/:sessionID', function(req,res){
         .then(session => {
             if (!session) {
                 return res.status(404).json({
-                    message: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
                 });
             }
             return (ResidentDB.findById(session.user_id), session);
@@ -1140,7 +1140,7 @@ router.get('/:sessionID', function(req,res){
         .then(user, session => {
             if (!user) {
                 return res.status(404).json({
-                    message: 'Session ID: ' + req.params.sessionID + ' not belong to any users in the system'
+                    error: 'Session ID: ' + req.params.sessionID + ' not belong to any users in the system'
                 });
             }
             if (user.linked_account_ids.toString().includes(req.userData.userID)) {
@@ -1201,7 +1201,7 @@ router.get('/:sessionID', function(req,res){
         .then(session => {
             if (!session) {
                 return res.status(404).json({
-                    message: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
                 });
             }
             if (session.user_id === null) {
