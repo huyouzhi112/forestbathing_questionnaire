@@ -21,7 +21,7 @@ router.get('/',checkAuth, function(req, res) {
         AdminDB.find().select('-_id -salt -saltedHash')
         .then(admin => {
             if (!admin) {
-                res.status(404).json({ error: 'Admin(s) not found.' });
+                res.status(404).json({ error: 'Unable to fetch admin(s)' });
             } else {
                 res.status(200).json({
                     admin: admin
@@ -66,7 +66,7 @@ router.route('/:adminID')
             .then(admin => {
                 if (!admin) {
                     return res.status(404).json({
-                        message: 'Unable to find Admin ID: ' + req.params.adminID
+                        error: 'Unable to find Admin ID: ' + req.params.adminID
                     });
                 }
                 return res.status(200).json({
@@ -123,7 +123,7 @@ router.route('/:adminID')
             .then(admin => {
                 if (!admin) {
                     return res.status(404).json({
-                        message: 'Unable to find Admin ID: ' + req.params.adminID
+                        error: 'Unable to find admin ID: ' + req.params.adminID
                     });
                 }
                 return res.status(200).json({
@@ -172,7 +172,7 @@ router.route('/:adminID')
             .then(admin => {
                 if (!admin) {
                     return res.status(404).json({
-                        message: 'Unable to find the admin ID: ' + req.params.adminID
+                        error: 'Unable to find the admin ID: ' + req.params.adminID
                     });
                 }
                 if (admin.affiliation_id) {

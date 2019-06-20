@@ -36,7 +36,7 @@ var port = process.env.PORT || 8000;
 var dbPort = process.env.PORT || 27017;
 
 // Current AWS URL
-var dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
+var dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
 
 // Connect to Database
 mongoose.connect(dbURL);
