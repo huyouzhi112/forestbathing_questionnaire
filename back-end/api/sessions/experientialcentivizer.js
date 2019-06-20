@@ -116,7 +116,11 @@ router.route('/')
         if (req.userData.user_type === 'User'){
             try{
                 const user = await UserDB.findById(req.userData.userID)
-
+                if(!user){
+                    const err = new Error('Unable to fetch userID: ' + req.userData.userID);
+                    err.status = 404;
+                    throw err;
+                }
                 const session = await SessionDB.create({
                     user_id: req.userData.userID,
                     settings: {
@@ -133,7 +137,6 @@ router.route('/')
                         dcc_deceleration: req.body.speedEngine.dcc_deceleration,
                         friction: req.body.speedEngine.friction
                     },
-                    off_road: req.body.off_road,
                     dateTime: req.body.dateTime,
                     time_stamps: req.body.time_stamps,
                     NPCs: req.body.NPCs,
@@ -193,6 +196,11 @@ router.route('/')
                 return (ResidentDB.findById(req.userData.userID) );
             })
             .then(resident => {
+                if(!resident){
+                    const err = new Error('Unable to fetch residentID: ' + req.userData.userID);
+                    err.status = 404;
+                    throw err;
+                }
                 resident.session_ids.experiential_centivizer.push(res_body['session_id']);
                 return resident.save();
             })
@@ -264,9 +272,12 @@ router.get('/user/:userID', function(req,res){
         SessionDB.find({user_id: req.params.userID})
         .then(sessions => {
             if (!sessions) {
-                return res.status(404).json({
-                    error: 'Unable to fetch session(s) of user ID: ' + req.params.userID
-                });
+                const err = new Error('Unable to fetch sessions(s) of user ID: ' + req.params.userID);
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to fetch session(s) of user ID: ' + req.params.userID
+                // });
             }
             return res.status(200).json({
                 session: sessions
@@ -282,9 +293,12 @@ router.get('/user/:userID', function(req,res){
         UserDB.findById(req.params.userID)
         .then(user => {
             if (!user) {
-                return res.status(404).json({
-                    error: 'Unable to fetch the user ID: ' + req.params.userID
-                });
+                const err = new Error('Unable to fetch the user ID: ' + req.params.userID);
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to fetch the user ID: ' + req.params.userID
+                // });
             }
             if (user.linked_account_ids.toString().includes(req.userData.userID)) {
                 return SessionDB.find({user_id: user._id});
