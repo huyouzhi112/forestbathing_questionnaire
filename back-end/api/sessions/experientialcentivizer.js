@@ -20,15 +20,18 @@ function GetAllResidentsFromGroupsAsyncLoop(g, affiliationGroupsIDs, res, callba
                 res.missing.push(affiliationGroupsIDs[i] + ' not found!');
             } else {
                 group.resident_ids.forEach(function(resID){
-                    if (!res.residentIDS.toString().includes(resID)) {
-                        res.residentIDS.push(resID);
-                    }
-                    // if(res.residentsIDS.toString().includes(resID)){
-                    //     // do nothing if already within
+                    // console.log(res);
+                    // if (!res.residentIDS.toString().includes(resID)) {
                     // }else{
-                    //     res.residentsIDS.push(resID);
+                    //     res.residentIDS.push(resID);
 
                     // }
+                    if(res.residentsIDS.toString().includes(resID)){
+                        // do nothing if already within
+                    }else{
+                        res.residentsIDS.push(resID);
+
+                    }
                 })
             }
             GetAllResidentsFromGroupsAsyncLoop(g+1, affiliationGroupsIDs, res, callback)
@@ -112,7 +115,7 @@ router.route('/')
     .post(async function(req, res){
         if (req.userData.user_type === 'User'){
             try{
-                const user = await UserDB.findById(req.userData.userID+'s')
+                const user = await UserDB.findById(req.userData.userID)
 
                 const session = await SessionDB.create({
                     user_id: req.userData.userID,
@@ -760,7 +763,6 @@ router.get('/group/:groupID', function(req,res){
                 };
                 // For each group in affiliation, send group's sessions
                 GetAllSessionsFromResidents(0, group.resident_ids, residentsSessionsAndErrors, function(){
-                    console.log('hi');
                     return res.status(200).json(residentsSessionsAndErrors);
                 });
             } else {
@@ -849,15 +851,18 @@ router.get('/group/:groupID', function(req,res){
 
 // get all sessions from a affliation
 router.get('/affiliation/:affiliationID', function(req,res){
-    let allSessions=[];
+    console.log('hib')
     if(req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
         // Get affiliation
         AffiliationDB.findById(req.params.affiliationID)
         .then(affiliation => {
             if (!affiliation) {
-                return res.status(404).json({
-                    error: 'Unable to fetch the affiliation ID: ' + req.params.affiliationID
-                });
+                const err = new Error('Unable to fetch the affiliation ID: ' + req.params.affiliationID);
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to fetch the affiliation ID: ' + req.params.affiliationID
+                // });
             }
             let residentsSessionsAndErrors={
                 err:[],
@@ -866,15 +871,13 @@ router.get('/affiliation/:affiliationID', function(req,res){
                 sessions:[]
             };
             // For each group in affiliation, send group's sessions
-            GetAllResidentsFromGroupsAsyncLoop(0, affiliation.group_ids, residentsSessionsAndErrors, function(){
-                GetAllSessionsFromResidents(0, residentsSessionsAndErrors.residentsIDS, residentsSessionsAndErrors, function(){
+                GetAllSessionsFromResidents(0, affiliation.resident_ids, residentsSessionsAndErrors, function(){
                     return res.status(200).json(residentsSessionsAndErrors);
                 });
-            });
         })
         .catch(err => {
-            return res.status(500).json({
-                error: err
+            return res.status(err.status||500).json({
+                error: err.message
             });
         });
         // , function(err,affiliation){
@@ -931,9 +934,12 @@ router.get('/affiliation/:affiliationID', function(req,res){
         AffiliationDB.findOne({admin_id: req.userData.userID})
         .then(affiliation => {
             if (!affiliation) {
-                return res.status(404).json({
-                    error: 'Unable to find the affiliation you belong to'
-                });
+                const err = new Error('Unable to find the affiliation you belong to');
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to find the affiliation you belong to'
+                // });
             }
             if (affiliation._id == req.params.affiliationID) {
                 let residentsSessionsAndErrors = {
@@ -942,18 +948,21 @@ router.get('/affiliation/:affiliationID', function(req,res){
                     residentsIDS: [],
                     sessions: []
                 };
-                GetAllResidentsFromGroupsAsyncLoop(0, affiliation.group_ids, residentsSessionsAndErrors, function(){
-                    GetAllSessionsFromResidents(0, residentsSessionsAndErrors.residentsIDS, residentsSessionsAndErrors, function(){
+                // GetAllResidentsFromGroupsAsyncLoop(0, affiliation.group_ids, residentsSessionsAndErrors, function(){
+                    GetAllSessionsFromResidents(0, affiliation.resident_ids, residentsSessionsAndErrors, function(){
                         return res.status(200).json(residentsSessionsAndErrors);
                     });
-                });
+                // });
             } else {
-                return res.status(401).json({ error: 'Unauthorized' });
+                const err = new Error('Unauthorized');
+                err.status = 401;
+                throw err;
+                // return res.status(401).json({ error: 'Unauthorized' });
             }
         })
         .catch(err => {
-            return res.status(500).json({
-                error: err
+            return res.status(err.status||500).json({
+                error: err.message
             });
         });
         // , function(err,affiliation){
@@ -1019,17 +1028,20 @@ router.get('/:sessionID', function(req,res){
         SessionDB.findById(req.params.sessionID)
         .then(session => {
             if (!session) {
-                return res.status(404).json({
-                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
-                });
+                const err = new Error('Unable to fetch the session ID: ' + req.params.sessionID);
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                // });
             }
             return res.status(200).json({
                 session: session
             });
         })
         .catch(err => {
-            return res.status(500).json({
-                error: err
+            return res.status(err.status||500).json({
+                error: err.message
             });
         });
         // , function(err,session){
@@ -1042,21 +1054,27 @@ router.get('/:sessionID', function(req,res){
         SessionDB.findById(req.params.sessionID)
         .then(session => {
             if (!session) {
-                return res.status(404).json({
-                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
-                });
+                const err = new Error('Unable to fetch the session ID: ' + req.params.sessionID);
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                // });
             }
             if (session.user_id == req.userData.userID) {
                 return res.status(200).json({
                     session: session
                 });
             } else {
-                return res.status(401).json({ error: 'Unauthorized' });
+                const err = new Error('Unauthorized');
+                err.status = 401;
+                throw err;
+                // return res.status(401).json({ error: 'Unauthorized' });
             }
         })
         .catch(err => {
-            return res.status(500).json({
-                error: err
+            return res.status(err.status||500).json({
+                error: err.message
             });
         });
         // , function(err,session){
@@ -1072,34 +1090,49 @@ router.get('/:sessionID', function(req,res){
         // })
     } else if (req.userData.user_type === 'Admin'){
         // Get affiliation of admin
-        AffiliationDB.findOne({admin_id: req.userData.userID})
-        .then(affiliation => {
+        let session={};
+        SessionDB.findById(req.params.sessionID)
+        .then((thesession)=>{
+            if (!session) {
+                const err = new Error('Unable to fetch the session ID: ' + req.params.sessionID);
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                // });
+            }
+            session=thesession;
+            return AffiliationDB.findOne({admin_id: req.userData.userID})
+
+        })
+        .then((affiliation)=>{
             if (!affiliation) {
-                return res.status(404).json({
-                    error: 'Unable to find the affiliation you belong to'
-                });
+                const err = new Error('Unable to find the affiliation you belong to');
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to find the affiliation you belong to'
+                // });
             }
             if (affiliation.resident_ids.toString().includes(session.user_id)) {
-                return SessionDB.findById(req.params.sessionID);
-            } else {
-                return res.status(401).json({ error: 'Unauthorized' });
-            }
-        })
-        .then(session => {
-            if (!session) {
-                return res.status(404).json({
-                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                return res.status(200).json({
+                    session: session
                 });
-            }
-            return res.status(200).json({
-                session: session
-            });
+            } else {
+                const err = new Error('Unauthorized');
+                err.status = 401;
+                throw err;
+                // return res.status(401).json({ error: 'Unauthorized' });
+            }        
+        
         })
         .catch(err => {
-            return res.status(500).json({
-                error: err
+            return res.status(err.status||500).json({
+                error: err.message
             });
         });
+
+
         // , function(err,affiliation){
         //     if(err){
         //         return res.status(500).send(err);
@@ -1118,33 +1151,45 @@ router.get('/:sessionID', function(req,res){
         //     })
         // })
     } else if (req.userData.user_type === 'Staff'){
+        let session ={};
         // if staff in same group as resident, then can send session
         StaffDB.findById(req.userData.userID)
         .then(staff => {
             if (!staff) {
-                return res.status(401).json({ error: 'Unauthorized' });
+                const err = new Error('Unauthorized');
+                err.status = 401;
+                throw err;
+                // return res.status(401).json({ error: 'Unauthorized' });
             }
             return SessionDB.findById(req.params.sessionID);
         })
-        .then(session => {
-            if (!session) {
-                return res.status(404).json({
-                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
-                });
+        .then(thesession => {
+            if (!thesession) {
+                const err = new Error('Unable to fetch the session ID: ' + req.params.sessionID);
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                // });
             }
-            return (GroupDB.findOne({staff_ids: req.userData.userID, resident_ids: session.user_id}), session);
+            session = thesession
+            return GroupDB.findOne({resident_ids: thesession.user_id,staff_ids: req.userData.userID});
         })
-        .then(group, session => {
+        .then(group => {
+            console.log(group)
             if (!group) {
-                return res.status(401).json({ error: 'Unauthorized' });
+                const err = new Error('Unauthorized');
+                err.status = 401;
+                throw err;
+                // return res.status(401).json({ error: 'Unauthorized' });
             }
             return res.status(200).json({
                 session: session
             });
         })
         .catch(err => {
-            return res.status(500).json({
-                error: err
+            return res.status(err.status||500).json({
+                error: err.message
             });
         });
         // SessionDB.findById(req.params.sessionID)
@@ -1184,42 +1229,56 @@ router.get('/:sessionID', function(req,res){
             // })
         // })
     } else if (req.userData.user_type === 'LinkedAccount'){
+        let session={};
         SessionDB.findById(req.params.sessionID)
-        .then(session => {
-            if (!session) {
-                return res.status(404).json({
-                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
-                });
+        .then(thesession => {
+            if (!thesession) {
+                const err = new Error('Unable to fetch the session ID: ' + req.params.sessionID);
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                // });
             }
-            return (ResidentDB.findById(session.user_id), session);
+            session = thesession
+            return ResidentDB.findById(thesession.user_id);
         })
-        .then(resident, session => {
+        .then(resident => {
             if (!resident) {
-                return (UserDB.findById(session.user_id), session);
+                return (UserDB.findById(session.user_id));
             }
             if (resident.linked_account_ids.toString().includes(req.userData.userID)) {
                 return res.status(200).json({
                     session: session
                 });
             }
-            return res.status(401).json({ error: 'Unauthorized' });
+            const err = new Error('Unauthorized');
+            err.status = 401;
+            throw err;
+            // return res.status(401).json({ error: 'Unauthorized' });
         })
-        .then(user, session => {
+        .then(user => {
             if (!user) {
-                return res.status(404).json({
-                    error: 'Session ID: ' + req.params.sessionID + ' not belong to any users in the system'
-                });
+                const err = new Error('Session ID: ' + req.params.sessionID + ' not belong to any users in the system');
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Session ID: ' + req.params.sessionID + ' not belong to any users in the system'
+                // });
             }
             if (user.linked_account_ids.toString().includes(req.userData.userID)) {
                 return res.status(200).json({
                     session: session
                 });
             }
-            return res.status(401).json({ error: 'Unauthorized' });
+            const err = new Error('Unauthorized');
+            err.status = 401;
+            throw err;
+            // return res.status(401).json({ error: 'Unauthorized' });
         })
         .catch(err => {
-            return res.status(500).json({
-                error: err
+            return res.status(err.status||500).json({
+                error: err.message
             });
         });
         // , function(err,session){
@@ -1267,21 +1326,27 @@ router.get('/:sessionID', function(req,res){
         SessionDB.findById(req.params.sessionID)
         .then(session => {
             if (!session) {
-                return res.status(404).json({
-                    error: 'Unable to fetch the session ID: ' + req.params.sessionID
-                });
+                const err = new Error('Unable to fetch the session ID: ' + req.params.sessionID);
+                err.status = 404;
+                throw err;
+                // return res.status(404).json({
+                //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                // });
             }
             if (session.user_id === null) {
                 return res.status(200).json({
                     session: session
                 });
             } else {
-                return res.status(401).json({ error: 'Unauthorized' });
+                const err = new Error('Unauthorized');
+                err.status = 401;
+                throw err;
+                // return res.status(401).json({ error: 'Unauthorized' });
             }
         })
         .catch(err => {
-            return res.status(500).json({
-                error: err
+            return res.status(err.status||500).json({
+                error: err.message
             });
         });
         // , function(err,session){
