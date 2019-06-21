@@ -6,14 +6,7 @@ const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth')
 
 // Connect to database
-var SystemDB = require('../models/user_models/system')
-// var GroupDB = require('../models/group');
-// var AffiliationDB = require('../models/affiliation');
-// var cogCenDB = require('../models/cognitivecentivizer');
-// var expCenDB = require('../models/experientialcentivizer');
-// var pedExDB = require('../models/pedalexerciser');
-// var perTVDB = require('../models/personaltv');
-// var travelVDODB = require('../models/travelvideo');
+var SystemDB = require('../models/user_models/system');
 
 // Delete salt and saltedHash after finish signing up
 function deleteSaltAndHash(user){
@@ -42,21 +35,58 @@ function encryptUserPassword(username, password) {
 
 // Routing
 // non detailed get of all user
-
+/**
+ * Get ALL System admin's username(s)
+ */
+router.get('/', function(req, res) {
+    if (req.userData.user_type !== 'System') {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+    SystemDB.find().select('username -_id -__v')
+    .then(systems => {
+        if (!systems) {
+            return res.status(404).json({
+                error: 'Unable to fetch system(s)'
+            });
+        }
+        return res.status(200).json({
+            system_admin: systems
+        });
+    })
+    .catch(err => {
+        return res.status(500).json({
+            error: err
+        })
+    });
+})
 
 router.delete('/:systemID',function(req, res) {
-    if(req.userData.user_type==='System'){
-        SystemDB.findByIdAndDelete(req.params.systemID, function(err, user) {
-            if (err) {
-                return res.status(500).send('There was a problem deleting the resident,' + req.params.systemID + '.');
-            }
-            return res.status(200).send('System: '+ req.params.systemID + ' was deleted.');
+    if (req.userData.user_type !== 'System') {
+        res.status(401).json({ error: 'Unauthorized' });
+    } else {
+        SystemDB.findByIdAndDelete(req.params.systemID)
+        .then(system => {
+            return res.status(200).json({
+                message: 'Syetem admin ID: ' + req.params.systemID + ' deleted successfully'
+            })
         })
-    }else{
-        return res.status(401).send('Unauthorized');
+        .catch(err => {
+            return res.status(500).json({
+                error: err
+            });
+        });
     }
-
-    })
+    // if(req.userData.user_type==='System'){
+    //     SystemDB.findByIdAndDelete(req.params.systemID, function(err, user) {
+    //         if (err) {
+    //             return res.status(500).send('There was a problem deleting the resident,' + req.params.systemID + '.');
+    //         }
+    //         return res.status(200).send('System: '+ req.params.systemID + ' was deleted.');
+    //     })
+    // }else{
+    //     return res.status(401).send('Unauthorized');
+    // }
+})
 
 router.post('/signup',function(req,res){
     if(req.body.superPass!=='KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532'){
