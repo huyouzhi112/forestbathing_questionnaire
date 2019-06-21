@@ -141,6 +141,8 @@ router.route('/:researcherID')
         }
     })
     .put(checkAuth,function(req, res) {
+        delete req.body.username;
+        delete req.body.password;
         if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)){
             ResearcherDB.findByIdAndUpdate(req.params.researcherID, req.body, {new: true})
             .select('-salt -saltedHash -__v')
@@ -151,7 +153,7 @@ router.route('/:researcherID')
                     });
                 }
                 return res.status(200).json({
-                    researcher: researchers
+                    researcher: researcher
                 });
                 // else {
                 //     res.status(200).json({
@@ -469,7 +471,7 @@ function isDate (value) {
     }
 
 
-router.get('/resident_data/peddler',checkAuth,function(req,res){
+router.get('/data/peddler',checkAuth,function(req,res){
 
     if(req.userData.user_type==='Researcher' || req.userData.user_type==='System'){
 
