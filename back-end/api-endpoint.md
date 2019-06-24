@@ -279,3 +279,157 @@ Get CSV for all session data of each game
 
 [Go to Top](#api-endpoints)
 
+
+
+## Admin Routes
+### `GET` /api/admins/
+Get all admins
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {admin:admin} 	|
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+| 401 		  | Authorization Error 	| Unuathorized message if not system|
+
+
+
+
+[Go to Top](#api-endpoints)
+
+### `GET` /api/admins/:adminID
+Get specific admin
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {admin:admin} 	|
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+| 401 		  | Authorization Error 	| Unuathorized message if not system or the admin being queried|
+
+
+
+
+[Go to Top](#api-endpoints)
+
+
+### `PUT` /api/admins/:adminID
+Edit some properties of an admin account
+
+**Request body:**
+
+| Parameter 	| Type 			| Description| Required |
+| :---------: 	| :----: 		| :-----------:| :------: |
+| first_name 	| String 		| First name		| No  |
+| last_name 		| String 		| Last name| No       |
+| middle_name 		| String 		| Middle name| No       |
+| Age 		| Number 		| Age | No       |
+| Birthday 		| String 		| Birthday | No       |
+| Gender 		| Number 		| Birthday | No       |
+| Country 		| Number 		| Birthday | No       |
+| Photo 		| String Array 		| Photo paths, not done yet | No       |
+| Birthday 		| Number 		| Birthday | No       |
+| Birthday 		| Number 		| Birthday | No       |
+
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {admin:admin} 	|
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+| 401 		  | Authorization Error 	| Unuathorized message if not system or reseracher being queried|
+
+
+
+
+[Go to Top](#api-endpoints)
+
+
+### `DELETE` /api/admins/:adminID
+Delete a researcher account
+
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {msg: message: 'Researcher ID: ' + researcher._id + ' deleted successfully'} 	|
+| 404 		  | Not found 		| Unable to delete asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+| 401 		  | Authorization Error 	| Unuathorized message if not system|
+
+
+
+
+[Go to Top](#api-endpoints)
+
+
+### `POST` /api/researchers/signup
+Create a new researcher account 
+
+**Request body:**
+
+| Parameter 	| Type 			| Description| Required |
+| :---------: 	| :----: 		| :-----------:| :------: |
+| first_name 	| String 		| First name		| Yes  |
+| last_name 		| String 		| Last name| Yes       |
+| username 		| String 		| Last name| Yes       |
+| password 		| String 		| Last name| Yes       |
+| (unique) email 		| String 		| Last name| Yes       |
+| description 		| String 		| Last name| No       |
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {message: 'Research created successfully', id: researcher._id, username: researcher.username} 	|
+| 500 		  | Internal error 	| Error Message from server |
+| 401 		  | Authorization Error 	| Unuathorized message if not system|
+
+
+
+
+[Go to Top](#api-endpoints)
+
+
+### `POST` /api/researchers/login
+Login to researcher account 
+
+**Request body:**
+
+| Parameter 	| Type 			| Description| Required |
+| :---------: 	| :----: 		| :-----------:| :------: |
+| username 		| String 		| Last name| Yes       |
+| password 		| String 		| Last name| Yes       |
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
+| 500 		  | Internal error 	| Error Message from server |
+| 401 		  | Authorization Error 	| Unuathorized message if password doesnt match username|
+
+
+
+
+[Go to Top](#api-endpoints)
+
+
+### `GET` /api/researchers/resident_data/peddler
+Get CSV for all session data of each game
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| route to send make a get request to static csv files from server (still need to be authenticated), Will update everyday	|
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+| 401 		  | Authorization Error 	| Unuathorized message if not system or researcher|
+
+
+
+
+[Go to Top](#api-endpoints)
+
+

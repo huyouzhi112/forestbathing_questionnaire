@@ -117,7 +117,7 @@ router.route('/:adminID')
         delete req.body.username;
         delete req.body.password;
         delete req.body.subscription_status;
-
+        delete req.body.email;
         if (req.userData.user_type === 'System' || (req.userData.user_type === 'Admin' && req.userData.userID === req.params.adminID)) {
             AdminDB.findByIdAndUpdate(req.params.adminID, req.body, {new: true}).select('-_id -salt -saltedHash')
             .then(admin => {
