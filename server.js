@@ -1,3 +1,21 @@
+// require('dotenv').config()
+
+// if (process.env.NODE_ENV !== 'production') {
+
+//   const result = dotenv.config()
+  
+//   if (result.error) {
+//     throw result.error
+//   }
+  
+//   console.log(result.parsed)
+// }
+
+if (process.env.NODE_ENV !== 'production') {
+  require('dotenv').config();
+}
+  
+
 const app = require("./back-end/app");
 const debug = require("debug");
 const http = require("http");

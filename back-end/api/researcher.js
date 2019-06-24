@@ -476,7 +476,7 @@ router.get('/data/peddler',checkAuth,function(req,res){
     if(req.userData.user_type==='Researcher' || req.userData.user_type==='System'){
 
         fs.readdir("back-end/peddler-files", (err, entries) => {
-            const timeToUpdate=Math.pow(8.64,7)
+            const timeToUpdate=process.env.TIME_TO_UPDATE_EXCEL;
             if (err) {
                 return res.status(500).send(err);
                 // console.log(entries); // ["file1.js", "file2.js"]
@@ -1198,10 +1198,10 @@ router.get('/data/peddler',checkAuth,function(req,res){
         
 
 })
-router.get('/resident_data/experiential',checkAuth,function(req,res){
+router.get('/data/experiential',checkAuth,function(req,res){
     if(req.userData.user_type==='Researcher' || req.userData.user_type==='System'){
         fs.readdir("back-end/experiential-files", (err, entries) => {
-            const timeToUpdate=Math.pow(8.64,7)
+            const timeToUpdate=process.env.TIME_TO_UPDATE_EXCEL;
             if (err) {
                 return res.status(500).send(err);
                 // console.log(entries); // ["file1.js", "file2.js"]

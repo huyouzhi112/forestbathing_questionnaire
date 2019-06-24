@@ -589,13 +589,15 @@ router.post('/:groupID/resident/:residentID',checkAuth,function(req,res){
     }
 })
 router.post('/:groupID/staff/:staffID',checkAuth,function(req,res){
+    console.log('wtf')
     if(req.userData.user_type==='Admin'){
         AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
             if(err){
                 return res.status(500).send(err);
             }
+            
             if(affiliation.group_ids.toString().includes(req.params.groupID)&&affiliation.staff_ids.toString().includes(req.params.staffID)){
-                StaffDB.findByIdAndUpdate(req.params.staffID, { $push: {group_ids: req.params.groupID}},function(err,staff){
+                StaffDB.findById(req.params.staffID,function(err,staff){
                     if(err){
                         return res.status(500).send(err);
                     }
@@ -603,16 +605,24 @@ router.post('/:groupID/staff/:staffID',checkAuth,function(req,res){
                         return res.status(404).send("Unable to fetch staff");
                     }
                     if(!staff.group_ids.toString().includes(req.params.groupID)){
-                        GroupDB.findByIdAndUpdate(req.params.groupID,{ $push: {staff_ids: req.params.staffID}},function(err,group){
+                        console.log('why')
+                        staff.group_ids.push(req.params.groupID)
+                        staff.save(function(err,updStaff){
                             if(err){
                                 return res.status(500).send(err);
                             }
-                            if(!group){
-                                return res.status(404).send("Unable to fetch group");
-                            }
-                            return res.status(200).send("Successfully updated staff's groups and group's staffs")
+                            GroupDB.findByIdAndUpdate(req.params.groupID,{ $push: {staff_ids: req.params.staffID}},function(err,group){
+                                if(err){
+                                    return res.status(500).send(err);
+                                }
+                                if(!group){
+                                    return res.status(404).send("Unable to fetch group");
+                                }
+                                return res.status(200).send("Successfully updated staff's groups and group's staffs")
+                            })
                         })
                     }else{
+                        console.log('wau')
                         return res.status(404).send("This staff is already a part of this group");
                     }
 

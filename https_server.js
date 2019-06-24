@@ -1,20 +1,39 @@
 var express = require('express');
+var helmet = require('helmet');
 var bodyParser = require('body-parser');
 var logger = require('morgan');
 var session = require('cookie-session');
 var mongoose = require('mongoose');
 var cors = require('cors');
+// const https = require('https');
+// const fs = require('fs');
+var checkAuth = require('./back-end/middleware/check-auth');
+var isResearcher = require('./back-end/middleware/isResearcher')
+const path = require("path");
+
+// Declare api variables
+var cognitiveCentivizer= require('./back-end/api/sessions/cognitivecentivizer');
+var experientialCentivizer= require('./back-end/api/sessions/experientialcentivizer');
+var personalTv= require('./back-end/api/sessions/personaltv');
+var travelVideo= require('./back-end/api/sessions/travelvideo');
+var physicalCentivizer= require('./back-end/api/sessions/physicalcentivizer');
+
+var system = require('./back-end/api/system')
+var admin = require('./back-end/api/admin')
+var groups = require('./back-end/api/groups');
+
+var user = require('./back-end/api/users');
+// var sessions = require('./back-end/api/sessions');
+var staffs = require('./back-end/api/staffs');
+var resident = require('./back-end/api/residents')
+// var scores = require('./back-end/api/scores');
+var residents = require('./back-end/api/residents');
+var researcher = require('./back-end/api/researcher')
+// var userType = require('./back-end/api/userTypes');
+var linked_accounts = require('./back-end/api/linkedAccount')
+var affiliations = require('./back-end/api/affiliation');
 const https = require('https');
 const fs = require('fs');
-// Declare api variables
-var users = require('./back-end/api/users');
-// var sessions = require('./back-end/api/sessions');
-// var staffs = require('./back-end/api/staffs');
-// var scores = require('./back-end/api/scores');
-// var residents = require('./back-end/api/residents');
-// var groups = require('./back-end/api/groups');
-// var userType = require('./back-end/api/userTypes');
-
 var port = process.env.PORT || 8000;
 var dbPort = process.env.PORT || 27017;
 
@@ -33,9 +52,15 @@ db.once('open', function() {
 // Creat the server
 var app = express();
 var router = express.Router();
-
+app.use(helmet());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use("/experiential-files", checkAuth);
+app.use("/experiential-files", isResearcher);
+app.use("/experiential-files", express.static(path.join("back-end/experiential-files")));
+app.use("/peddler-files", checkAuth);
+app.use("/peddler-files", isResearcher);
+app.use("/peddler-files", express.static(path.join("back-end/peddler-files")));
 
 // Log on server
 app.use(logger('tiny'));
@@ -81,11 +106,24 @@ router.get('/', function(req, res) {
 // Set up the route
 app.use('/', router);
 // app.use('/api', api);
-app.use('/api/users', users);
-// app.use('/api/staffs', staffs);
+app.use('/api/cognitive-centivizer', checkAuth, cognitiveCentivizer);
+app.use('/api/physical-centivizer', checkAuth, physicalCentivizer);
+app.use('/api/experiential_centivizer', checkAuth, experientialCentivizer);
+app.use('/api/travel-video', checkAuth, travelVideo);
+app.use('/api/personal-tv', checkAuth, personalTv);
+
+app.use('/api/systems', system);
+app.use('/api/admins', admin);
+app.use('/api/groups', groups);
+app.use('/api/researchers', researcher);
+app.use('/api/users', user);
+app.use('/api/residents', resident);
+app.use('/api/linked_accounts', linked_accounts);
+app.use('/api/affiliations', checkAuth, affiliations);
+
+app.use('/api/staffs', staffs);
 // app.use('/api/scores', scores);
-// app.use('/api/residents', residents);
-// app.use('/api/groups', groups);
+app.use('/api/residents', residents);
 // app.use('/api/userType', userType);
 
 // Set up static route
@@ -103,10 +141,6 @@ router.use(function(err, req, res, next) {
     return res.status(500).send('Internal Error');
 })
 
-// Tell server which port to listen on
-// app.listen(port, function() {
-//     console.log('Magic happens on port ' + port);
-// });
 https.createServer({
     key: fs.readFileSync('./key.pem'),
     cert: fs.readFileSync('./cert.pem'),

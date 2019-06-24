@@ -1,4 +1,5 @@
 var express = require('express');
+var helmet = require('helmet');
 var bodyParser = require('body-parser');
 var logger = require('morgan');
 var session = require('cookie-session');
@@ -32,11 +33,11 @@ var researcher = require('./api/researcher')
 var linked_accounts = require('./api/linkedAccount')
 var affiliations = require('./api/affiliation');
 
-var port = process.env.PORT || 8000;
-var dbPort = process.env.PORT || 27017;
+// var port = process.env.PORT || 8000;
+var dbPort = process.env.DB_PORT || 27017;
 
 // Current AWS URL
-var dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
+var dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // Connect to Database
 mongoose.connect(dbURL);
@@ -50,7 +51,7 @@ db.once('open', function() {
 // Creat the server
 var app = express();
 var router = express.Router();
-
+app.use(helmet());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use("/experiential-files", checkAuth);
