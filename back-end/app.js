@@ -126,8 +126,8 @@ app.use('/api/residents', residents);
 // app.use('/api/userType', userType);
 
 // Set up static route
-app.use('/web', express.static('./front-end'));
-app.use('/app', express.static('./application'));
+// app.use('/web', express.static('./front-end'));
+// app.use('/app', express.static('./application'));
 
 // Handler for 404 - Resource Not Found
 // router.use(function(req, res, next) {
