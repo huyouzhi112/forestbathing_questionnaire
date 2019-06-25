@@ -3,7 +3,8 @@ var router = express.Router();
 
 var crypto = require('crypto');
 const jwt = require("jsonwebtoken");
-const checkAuth = require('../middleware/check-auth')
+const checkAuth = require('../middleware/check-auth');
+const helper = require('../functions/helper');
 
 // Connect to database
 var SystemDB = require('../models/user_models/system');
@@ -66,6 +67,9 @@ router.delete('/:systemID',function(req, res) {
     } else {
         SystemDB.findByIdAndDelete(req.params.systemID)
         .then(system => {
+            if (!system) {
+                return res.status(404).json({ error: 'Unable to delete the system admin ID: ' + req.params.systemID });
+            }
             return res.status(200).json({
                 message: 'Syetem admin ID: ' + req.params.systemID + ' deleted successfully'
             })
@@ -90,22 +94,31 @@ router.delete('/:systemID',function(req, res) {
 
 router.post('/signup',function(req,res){
     if(req.body.superPass!=='KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532'){
-        return res.status(401).send('Unauthorized');
+        return res.status(401).send({ error: 'Unauthorized' });
     }
-    newUser = encryptUserPassword(req.body.username, req.body.password);
+
+    if (!req.body.username || !req.body.password) {
+        return res.status(400).json({ error: 'No username or password'});
+    }
+
+    newUser = helper.encryptUserPassword(req.body.password);
     SystemDB.create({
-        username:req.body.username,
-        salt:newUser.salt,
-        saltedHash:newUser.saltedHash
-    },function(err,system){
-        if(err){
-            console.log(err);
-            return res.status(500).send('Error creating new system');
-        }
-        console.log(system);
-        system = deleteSaltAndHash(system);
-        return res.status(200).send(system);
+        username: req.body.username,
+        salt: newUser.salt,
+        saltedHash: newUser.saltedHash
     })
+    .then(system => {
+        return res.status(201).json({
+            message: 'System admin crreated successfully',
+            id: system._id,
+            username: system.username
+        });
+    })
+    .catch(err => {
+        return res.status(500).json({
+            error: err.message
+        });
+    });
 })
 
 

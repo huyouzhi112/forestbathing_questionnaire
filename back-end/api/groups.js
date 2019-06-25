@@ -548,10 +548,9 @@ router.route('/:groupID')
         }
 
     })
-    .post(checkAuth,function(req,res){
 
-    })
-router.post('/:groupID/resident/:residentID',checkAuth,function(req,res){
+// SHOULD BE PUT instead of POST
+router.post('/:groupID/residents/:residentID',checkAuth,function(req,res){
     if(req.userData.user_type==='Admin'){
         AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
             if(err){
@@ -588,7 +587,7 @@ router.post('/:groupID/resident/:residentID',checkAuth,function(req,res){
         return res.status(401).send("Unauthorized");
     }
 })
-router.post('/:groupID/staff/:staffID',checkAuth,function(req,res){
+router.post('/:groupID/staffs/:staffID',checkAuth,function(req,res){
     console.log('wtf')
     if(req.userData.user_type==='Admin'){
         AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
@@ -635,7 +634,7 @@ router.post('/:groupID/staff/:staffID',checkAuth,function(req,res){
         return res.status(401).send("Unauthorized");
     }
 })
-router.delete('/:groupID/resident/:residentID',checkAuth,function(req,res){
+router.delete('/:groupID/residents/:residentID',checkAuth,function(req,res){
     if(req.userData.user_type==='Admin'){
         AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
             if(err){
@@ -672,7 +671,7 @@ router.delete('/:groupID/resident/:residentID',checkAuth,function(req,res){
         return res.status(401).send("Unauthorized");
     }
 })
-router.delete('/:groupID/staff/:staffID',checkAuth,function(req,res){
+router.delete('/:groupID/staffs/:staffID',checkAuth,function(req,res){
     if(req.userData.user_type==='Admin'){
         AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
             if(err){

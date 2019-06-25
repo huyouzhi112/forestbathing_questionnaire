@@ -23,16 +23,19 @@ router.route('/')
     // Get ALL Affiliations
     .get(function(req, res) {
         if (req.userData.user_type !== 'System') {
-            return res.status(401).send('Unauthorized');
+            return res.status(401).send({error: 'Unauthorized'});
         } else {
-            if (req.userData.user_type === 'System') {
-                AffiliationDB.find({}, function(err, sessions) {
-                    if (err) {
-                        return res.status(500).send('Cannot retrieve Sessions data.');
-                    }
-                    return res.status(200).send(sessions);
-                })
-            }
+            AffiliationDB.find()
+            .then(affiliation => {
+                return res.status(200).json({
+                    affiliation: affiliation
+                });
+            })
+            .catch(err => {
+                return res.status(500).json({
+                    error: err.message
+                });
+            });
         }
     })
     // Add new affiliation
@@ -46,8 +49,9 @@ router.route('/')
                 address: req.body.address || '',
                 num_of_units: req.body.num_of_units || 0,
                 num_of_ppl_dementia: req.body.num_of_ppl_dementia || 0,
-                admin_id: req.body.admin_id || 0,
-                staff_ids: [], // req.body.staff_ids || 
+                admin_id: req.body.admin_id || null,
+                staff_ids: [], // req.body.staff_ids ||
+                resident_ids: [], 
                 group_ids: [], // req.body.group_ids ||
                 linked_account_ids: [] // req.body.linked_account_ids||
             }, function(err, affiliation) {
@@ -71,7 +75,8 @@ router.route('/')
                     num_of_units: req.body.num_of_units || 0,
                     num_of_ppl_dementia: req.body.num_of_ppl_dementia || 0,
                     admin_id: req.userData.userID || 0,
-                    staff_ids: [], // req.body.staff_ids || 
+                    staff_ids: [], // req.body.staff_ids ||,
+                    resident_ids: [], 
                     group_ids: [], // req.body.group_ids ||
                     linked_account_ids: [] // req.body.linked_account_ids||
                 }, function(err, affiliation) {
@@ -370,42 +375,4 @@ router.route('/:affiliation_id/groups')
     }
 })
 
-router.route('/:affiliation_id/groups')
-// Get ALL Staffs in the affiliation
-.get(function(req,res) {
-    if (req.userData.user_type === 'System') {
-        LinkedAccountDB.find({affiliation_id: req.params.affiliation_id}, function(err, linked_accounts) {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            if (!linked_accounts) {
-                return res.status(404).send('No linked_accounts');
-            }
-            return res.status(200).send(linked_accounts);
-        })
-    } else if (req.userData.user_type === 'Admin') {
-        AffiliationDB.findOne({_id: req.params.affiliation_id}, function(err, affiliation) {
-            if (err) {
-                return res.status(500).send(err);
-            }
-            if (!affiliation) {
-                return res.status(404).send('No affiliation');
-            }
-            if (affiliation.admin_id != req.userData.userID) {
-                return res.status(401).send('Unauthorized');
-            }
-            LinkedAccountDB.find({affiliation_id: req.params.affiliation_id}, function(err, linked_accounts) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
-                if (!linked_accounts) {
-                    return res.status(404).send('No linked_accounts');
-                }
-                return res.status(200).send(linked_accounts);
-            })
-        })
-    }else{
-        return res.status(401).send('Unauthorized');
-    }
-})
 module.exports = router;
