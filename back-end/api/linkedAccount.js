@@ -218,7 +218,7 @@ router.route('/:linkedAccountID')
             }else{
                 return res.status(200).json({
                     message:linkedAccount._id + " was deleted and Affiliation's linked account list updated successfuly",
-                    groupUpdateMessage: accountAndErrors
+                    accountAndErrors: accountAndErrors
                 });
             }
             })
@@ -228,7 +228,7 @@ router.route('/:linkedAccountID')
         pullAccountFromUserLinkedAccount(0, linkedAccount._id, linkedAccount.linked_account_ids, accountAndErrors, function() {
             return res.status(200).json({
               message:linkedAccount._id + " was deleted",
-              groupUpdateMessage: accountAndErrors
+              accountAndErrors: accountAndErrors
           });
         })
       }
@@ -464,92 +464,12 @@ router.delete('/remove/:linkedAccountID',checkAuth,function(req,res){
 
     })
   }else{
-    return res.status(500).send('Error you should not have any linked accounts')
+    return res.status(401).send('Error you should not have any linked accounts')
   }
 })
 
 
-/*
-  Sign up for Resident Caregiver done by admin
-  Sign up for User Caregiver no permissions
 
-*/
-router.post('/signup', checkAuth,function(req, res) {
-    // Add this user to User Database
-    if (!req.body.username || !req.body.password) {
-        return res.status(400).send('Bad Request');
-    }
-    if(req.userData.user_type==='Unauthorized'){
-        newUser = encryptUserPassword(req.body.username, req.body.password);
-          // Create linked account without affiliation
-          LinkedAccountDB.create({
-            username: newUser.username,
-            salt: newUser.salt,
-            saltedHash: newUser.saltedHash,
-            first_name: req.body.first_name,
-            middle_name: req.body.middle_name || '',
-            last_name: req.body.last_name,
-            birth_date: req.body.birth_date||'',
-            age: req.body.age || '',
-            gender: req.body.gender || '',
-            email: req.body.email||'',
-            country: req.body.country||'',
-            photo: req.body.photo||'',
-            affiliation_id: null,
-            linked_account_ids: []
-        },function(err,user){
-            if(err){
-                console.log(err);
-                return res.status(500).send('Unable to create new linkedAccount');
-            }
-            user=deleteSaltAndHash(user);
-            return res.status(200).send(user);
-        })
-    }else if(req.userData.user_type==='Admin'){
-        // Create linked account with Admin's affiliation
-      AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
-        if(err){
-          return res.status(500).send(err);
-        }
-        if(!affiliation){
-          return res.status(404).send('Unable to fetch affiliation associated with your admin account');
-        }
-        newUser = encryptUserPassword(req.body.username, req.body.password);
-        LinkedAccountDB.create({
-            username: newUser.username,
-            salt: newUser.salt,
-            saltedHash: newUser.saltedHash,
-            first_name: req.body.first_name,
-            middle_name: req.body.middle_name || '',
-            last_name: req.body.last_name,
-            birth_date: req.body.birth_date||'',
-            age: req.body.age || '',
-            gender: req.body.gender || '',
-            email: req.body.email||'',
-            country: req.body.country||'',
-            photo: req.body.photo||'',
-            affiliation_id: affiliation._id,
-            linked_account_ids: []
-        },function(err,user){
-            if(err){
-                console.log(err);
-                return res.status(500).send('Unable to create new linkedAccount');
-            }
-            // Update affiliation linked accounts 
-            affiliation.linked_account_ids.push(user._id);
-            affiliation.save(function(err,updAffiliation){
-              if(err){
-                return res.status(500).send(err);
-              }
-              user=deleteSaltAndHash(user);
-              return res.status(200).send(user);
-            })
-        })
-      })
-    }else{
-        return res.status(401).send('Unauthorized');
-    }  
-})
 /*
   Caregiver can ask User for permission
       Caregiver sends request to User, User accepts
@@ -654,6 +574,9 @@ router.post('/link_user_resident',checkAuth,function(req,res){
                 }
                 if(!linkedAccount){
                   return res.status(404).send("Unable to find the linkedAccount's account");
+                }
+                if(!linkedAccount.affiliation_id==staff.affiliation_id){
+                  return res.status(401).send("Linked account not within your affiliation")
                 }
                 //Find Resident
                 ResidentDB.findById(req.body.resident_id,function(err,resident){
@@ -800,6 +723,89 @@ router.post('/user_accept/:accept',checkAuth,function(req,res){
     return res.status(401).send('Unauthorized');
   }
 })
+
+/*
+  Sign up for Resident Caregiver done by admin
+  Sign up for User Caregiver no permissions
+
+*/
+router.post('/signup', checkAuth,function(req, res) {
+  // Add this user to User Database
+  if (!req.body.username || !req.body.password) {
+      return res.status(400).send('Bad Request');
+  }
+  if(req.userData.user_type==='Unauthorized'){
+      newUser = encryptUserPassword(req.body.username, req.body.password);
+        // Create linked account without affiliation
+        LinkedAccountDB.create({
+          username: newUser.username,
+          salt: newUser.salt,
+          saltedHash: newUser.saltedHash,
+          first_name: req.body.first_name,
+          middle_name: req.body.middle_name || '',
+          last_name: req.body.last_name,
+          birth_date: req.body.birth_date||'',
+          age: req.body.age || '',
+          gender: req.body.gender || '',
+          email: req.body.email||'',
+          country: req.body.country||'',
+          photo: req.body.photo||'',
+          affiliation_id: null,
+          linked_account_ids: []
+      },function(err,user){
+          if(err){
+              console.log(err);
+              return res.status(500).send('Unable to create new linkedAccount');
+          }
+          user=deleteSaltAndHash(user);
+          return res.status(200).send(user);
+      })
+  }else if(req.userData.user_type==='Admin'){
+      // Create linked account with Admin's affiliation
+    AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
+      if(err){
+        return res.status(500).send(err);
+      }
+      if(!affiliation){
+        return res.status(404).send('Unable to fetch affiliation associated with your admin account');
+      }
+      newUser = encryptUserPassword(req.body.username, req.body.password);
+      LinkedAccountDB.create({
+          username: newUser.username,
+          salt: newUser.salt,
+          saltedHash: newUser.saltedHash,
+          first_name: req.body.first_name,
+          middle_name: req.body.middle_name || '',
+          last_name: req.body.last_name,
+          birth_date: req.body.birth_date||'',
+          age: req.body.age || '',
+          gender: req.body.gender || '',
+          email: req.body.email||'',
+          country: req.body.country||'',
+          photo: req.body.photo||'',
+          affiliation_id: affiliation._id,
+          linked_account_ids: []
+      },function(err,user){
+          if(err){
+              console.log(err);
+              return res.status(500).send('Unable to create new linkedAccount');
+          }
+          // Update affiliation linked accounts 
+          affiliation.linked_account_ids.push(user._id);
+          affiliation.save(function(err,updAffiliation){
+            if(err){
+              return res.status(500).send(err);
+            }
+            user=deleteSaltAndHash(user);
+            return res.status(200).send(user);
+          })
+      })
+    })
+  }else{
+      return res.status(401).send('Unauthorized');
+  }  
+})
+
 router.post('/login', function(req, res) {
   // Check request body
   console.log(req.body);

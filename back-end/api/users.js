@@ -91,7 +91,7 @@ router.route('/:userID')
             UserDB.findOne({_id: req.params.userID}, function(err, user) {
                 if (err) {
                     console.log(err);
-                    return res.status(404).send('ResidentID: ' + req.params.userID + ' is not found.');
+                    return res.status(404).send('UserID: ' + req.params.userID + ' is not found.');
                 }
                 if(!user){
                     return res.status(404).send('Unable to find userID: ' + req.params.userID);
@@ -104,7 +104,7 @@ router.route('/:userID')
         UserDB.findOne({_id: req.params.userID}, function(err, user) {
             if (err) {
                 console.log(err);
-                return res.status(404).send('ResidentID: ' + req.params.userID + ' is not found.');
+                return res.status(404).send('UserID: ' + req.params.userID + ' is not found.');
             }
             if(!user){
                 return res.status(404).send('Unable to find userID: ' + req.params.userID);
@@ -116,7 +116,7 @@ router.route('/:userID')
             UserDB.findOne({_id: req.params.userID}, function(err, user) {
                 if (err) {
                     console.log(err);
-                    return res.status(404).send('ResidentID: ' + req.params.userID + ' is not found.');
+                    return res.status(404).send('UserID: ' + req.params.userID + ' is not found.');
                 }
                 if(!user){
                     return res.status(404).send('Unable to find userID: ' + req.params.userID);
@@ -141,7 +141,8 @@ router.route('/:userID')
         delete req.body.subscription_status;
         delete req.body.session_ids;
         delete req.body.linked_account_ids;
-        
+        delete req.body.requests_to_link;
+        delete req.body.linked_account_ids;
         if (req.userData.user_type === 'System'){
             UserDB.findOneAndUpdate({ _id: req.params.userID}, req.body, function (err, user) {
                 if (err) {
@@ -183,7 +184,7 @@ router.route('/:userID')
                 pullAccountFromUserLinkedAccount(0, user._id, user.linked_account_ids, accountAndErrors, function() {
                     return res.status(200).json({
                       message:user._id + " was deleted",
-                      groupUpdateMessage: accountAndErrors
+                      linkedAccountMessages: accountAndErrors
                   });
                 })
             })
