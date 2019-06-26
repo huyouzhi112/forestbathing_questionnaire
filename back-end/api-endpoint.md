@@ -13,6 +13,7 @@
 Get all system admins in the system
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {system_admin: systems} 	|
@@ -26,6 +27,7 @@ Get all system admins in the system
 Delete the system admin ID
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| message 	|
@@ -39,6 +41,7 @@ Delete the system admin ID
 Create new system admin account
 
 **Request body:**
+
 | Parameter 	| Type 			| Description| Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
 | superPass     | String        | KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532 | **Yes** |
@@ -46,6 +49,7 @@ Create new system admin account
 | password 		| String 		| | **Yes**       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 201 		  | Success 		| JSON {message: 'System admin created successfully', id: researcher._id, username: researcher.username} 	|
@@ -63,6 +67,7 @@ Create new system admin account
 Get all researchers
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {researcher:researchers} 	|
@@ -77,6 +82,7 @@ Get all researchers
 Get specific researcher
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {researcher:researcher} 	|
@@ -98,6 +104,7 @@ Edit some properties of a researcher account
 | last_name 		| String 		| Last name| No       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {researcher:researcher} 	|
@@ -113,6 +120,7 @@ Edit some properties of a researcher account
 Delete a researcher account
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {msg: message: 'Researcher ID: ' + researcher._id + ' deleted successfully'} 	|
@@ -137,6 +145,7 @@ Create a new researcher account
 | description 		| String 		| Last name| No       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {message: 'Research created successfully', id: researcher._id, username: researcher.username} 	|
@@ -152,6 +161,7 @@ Create a new researcher account
 | password 		| String 		| Last name| **Yes**       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
@@ -166,6 +176,7 @@ Create a new researcher account
 Get CSV for all session data of each game
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| route to send make a get request to static csv files from server (still need to be authenticated), Will update everyday	|
@@ -183,6 +194,7 @@ Get CSV for all session data of each game
 Get all admins
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {admin:admin} 	|
@@ -222,6 +234,7 @@ Edit some properties of an admin account
 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {admin:admin} 	|
@@ -237,6 +250,7 @@ Edit some properties of an admin account
 Delete an admin account
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON { message: 'Admin ID: ' + req.params.adminID + ' deleted successfully', affiliation: 'Admin ID: ' + req.params.adminID + ' deleted from the affiliation successfully'}|
@@ -285,6 +299,7 @@ Login to admin account
 | password 		| String 		| Last name| Yes       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
@@ -300,6 +315,7 @@ Login to admin account
 Get all staffs
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {staff:staff} 	|
@@ -310,6 +326,7 @@ Get all staffs
 Get specific staff
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {staff:staff} 	|
@@ -339,6 +356,7 @@ Edit some properties of an staff account
 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {staff:staff} 	|
@@ -354,6 +372,7 @@ Edit some properties of an staff account
 Delete an staff account
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.', groups: res_groups, affiliation: 'Staff ID: ' + staff._id + ' deleted from Group ID: ' + affiliation._id + ' successfully.'}|
@@ -385,6 +404,7 @@ Create a new staff account
 | group_ids 		| String Array 		|Group Ids that staff is to be added into| No       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {staff:msg if created,group:msg if each updated,affiliation:msg if updated,Error:{staff:[]}|
@@ -399,12 +419,14 @@ Create a new staff account
 Login to staff account 
 
 **Request body:**
+
 | Parameter 	| Type 			| Description| Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
 | username 		| String 		| Last name| **Yes**       |
 | password 		| String 		| Last name| **Yes**       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
@@ -418,6 +440,7 @@ Login to staff account
 Get CSV for all session data of each game
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| route to send make a get request to static csv files from server (still need to be authenticated), Will update everyday	|
@@ -435,6 +458,7 @@ Get CSV for all session data of each game
 Get all residents
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {resident:resident} 	|
@@ -449,6 +473,7 @@ Get all residents
 Get specific resident
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {resident:resident} 	|
@@ -479,6 +504,7 @@ Edit some properties of an resident account
 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {resident:resident} 	|
@@ -493,6 +519,7 @@ Edit some properties of an resident account
 Delete an resident account
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {message:resident._id + " was deleted and Affiliation's resident list updated successfuly", groupUpdateMessage: groupAndErrors}|
@@ -526,6 +553,7 @@ Create a new resident account
 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {resident:msg if created,group:msg if each updated,affiliation:msg if updated,Error:{resident:[]}|
@@ -546,6 +574,7 @@ Login to resident account
 | password 		| String 		|              | **Yes**  |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {token: token, expiresIn: 3600,userId: user._id}} 	|
@@ -561,6 +590,7 @@ Login to resident account
 Get all users
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {user:user} 	|
@@ -577,6 +607,7 @@ Get all users
 Get specific user
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {user:user} 	|
@@ -604,6 +635,7 @@ Edit some properties of an user account
 | status 		| String 		| Mental Status| No       |
 
 **Response return:**
+
 | 200 		  | Success 		| JSON {user:user} 	|
 | 401 		  | Authorization Error 	| Unauthorized message if not system,or user being queried|
 | 404 		  | Not found 		| Unable to fetch asset 	|
@@ -618,6 +650,7 @@ Delete an user account
 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON { message:user._id + " was deleted", linkedAccountMessages: accountAndErrors}|
@@ -650,6 +683,7 @@ Create a new user account
 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {user:user}|
@@ -672,6 +706,7 @@ Login to User account
 | password 		| String 		| Last name| Yes       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
@@ -701,6 +736,7 @@ Get all accounts
 Get specific account
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {account:account} 	|
@@ -729,6 +765,7 @@ Edit some properties of an account
 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {account:account} 	|
@@ -744,6 +781,7 @@ Delete an user account
 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {message:linkedAccount._id + " was deleted", accountAndErrors: accountAndErrors}|
@@ -823,6 +861,7 @@ For user, must use this route as a linked account to send a request to the user 
 | user_id 		| String 		| UserID that you (linkedAccount) want to link with| Yes       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| Resident and LinkedAccount are both linked now.	|
@@ -844,6 +883,7 @@ For user account to accept a request made by linked account from route: /api/lin
 | accept 		| String 		| Should be either "accept", anything else counts as a decline to the request| Yes       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| msg: Successfully rejected request, Successfully accepted request, your accounts are now linked,	|
@@ -858,6 +898,7 @@ For user account to accept a request made by linked account from route: /api/lin
 Remove a linked account from a resident or a user 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| Successfully removed linking between the accounts 	|
@@ -871,7 +912,9 @@ Remove a linked account from a resident or a user
 ## Affiliation Routes
 ### `GET` /api/affiliations
 Get all affiliations in the system
+
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {affiliation: affiliation}	|
@@ -884,6 +927,7 @@ Get all affiliations in the system
 Create new affiliation
 
 **Request body:**
+
 | Parameter 	| Type 			| Description| Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
 | affiliation_name    | String 	| Last name    | **Yes**       |
@@ -897,6 +941,7 @@ Create new affiliation
 | linked_account_ids  | Array   | All linked accounts (caregivers, family members) who have access to the residents in this affiliation | No |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {} 	|
@@ -909,6 +954,7 @@ Create new affiliation
 Get the info of this affiliation
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {affiliation: affiliation} 	|
@@ -922,9 +968,11 @@ Get the info of this affiliation
 Update info of this affiliation
 
 **Request body:**
+
 Same as the [`POST` /api/affiliations/](#post-apiaffiliations)
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {affiliation: affiliation} 	|
@@ -938,6 +986,7 @@ Same as the [`POST` /api/affiliations/](#post-apiaffiliations)
 Delete this affiliation
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| message 	|
@@ -951,6 +1000,7 @@ Delete this affiliation
 Get the admin of this affiliation
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {admin:admin} 	|
@@ -964,6 +1014,7 @@ Get the admin of this affiliation
 Get all staffs in this affiliation
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {admin:admin} 	|
@@ -977,6 +1028,7 @@ Get all staffs in this affiliation
 Get all staffs in this affiliation
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {staff: staff} 	|
@@ -990,6 +1042,7 @@ Get all staffs in this affiliation
 Get all groups in this affiliation
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {group: group} 	|
@@ -1006,6 +1059,7 @@ Get all groups in this affiliation
 Get all users
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {group:group} 	|
@@ -1030,6 +1084,7 @@ Create a new group
 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		|{allStaffAndErrors:allResAndErrors,group: group}|
@@ -1043,6 +1098,7 @@ Create a new group
 Get specific group
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {group:group} 	|
@@ -1065,6 +1121,7 @@ Edit some properties of a group
 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {group:group} 	|
@@ -1079,6 +1136,7 @@ Edit some properties of a group
 Delete a group 
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {allStaffAndErrors:allResAndErrors, group: group}|
@@ -1105,6 +1163,7 @@ Add a residentID to a groupID
 Remove a residentID from a groupID
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| Successfully updated resident's groups and group's residents|
@@ -1118,6 +1177,7 @@ Remove a residentID from a groupID
 Add a staffID to a groupID
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| Successfully updated staff's groups and group's staffs|
@@ -1131,6 +1191,7 @@ Add a staffID to a groupID
 Remove a staffID from a groupID
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| Successfully updated staff's groups and group's staffs|
@@ -1146,6 +1207,7 @@ Remove a staffID from a groupID
 Get all sessions in database
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {sessions:sessions} 	|
@@ -1177,6 +1239,7 @@ Post a session
 | todo_info 	| Object 		| Determine by Driving Simulator Team				| No       |
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {msg:"Successfully posted session to your account"} 	|
@@ -1192,6 +1255,7 @@ Post a session
 Get all sessions from a user
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {session:sessions} 	|
@@ -1206,6 +1270,7 @@ Get all sessions from a user
 Get all sessions from a resident
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {session:sessions} 	|
@@ -1220,6 +1285,7 @@ Get all sessions from a resident
 Get all sessions from residents within a group
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {err,missing,residentIDS,sessions} 	|
@@ -1233,6 +1299,7 @@ Get all sessions from residents within a group
 Get all sessions from residents within an affiliation
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {err,missing,residentIDS,sessions} 	|
@@ -1245,6 +1312,7 @@ Get all sessions from residents within an affiliation
 Get a specific session
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {err,missing,residentIDS,sessions} 	|
