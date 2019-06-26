@@ -101,11 +101,7 @@ Post a session
 | 200 		  | Success 		| JSON {msg:"Successfully posted session to your account"} 	|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
-<<<<<<< Updated upstream
 | 401 		  | Authorization Error 	| Unauthorized message if not user, resident, unuathorized|
-=======
-| 401 		  | Authorization Error 	| Unauthorized message if not user, resident, unauthorized|
->>>>>>> Stashed changes
 
 
 
@@ -204,12 +200,6 @@ Get all researchers
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system|
-<<<<<<< Updated upstream
-=======
-
-
-
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -250,12 +240,6 @@ Edit some properties of a researcher account
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system or reseracher being queried|
-<<<<<<< Updated upstream
-=======
-
-
-
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -270,12 +254,6 @@ Delete a researcher account
 | 404 		  | Not found 		| Unable to delete asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system|
-<<<<<<< Updated upstream
-=======
-
-
-
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -299,12 +277,6 @@ Create a new researcher account
 | 200 		  | Success 		| JSON {message: 'Research created successfully', id: researcher._id, username: researcher.username} 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system|
-<<<<<<< Updated upstream
-=======
-
-
-
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -325,12 +297,6 @@ Login to researcher account
 | 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if password doesnt match username|
-<<<<<<< Updated upstream
-=======
-
-
-
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -345,12 +311,6 @@ Get CSV for all session data of each game
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system or researcher|
-<<<<<<< Updated upstream
-=======
-
-
-
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -367,12 +327,6 @@ Get all admins
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system|
-<<<<<<< Updated upstream
-=======
-
-
-
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -416,14 +370,7 @@ Edit some properties of an admin account
 | 200 		  | Success 		| JSON {admin:admin} 	|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
-<<<<<<< Updated upstream
 | 401 		  | Authorization Error 	| Unauthorized message if not system or reseracher being queried|
-=======
-| 401 		  | Authorization Error 	| Unauthorized message if not system or admin being queried|
-
-
-
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -438,12 +385,6 @@ Delete an admin account
 | 404 		  | Not found 		| Unable to delete asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system|
-<<<<<<< Updated upstream
-=======
-
-
-
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -454,14 +395,6 @@ Create a new admin account
 **Request body:**
 | Parameter 	| Type 			| Description| Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
-<<<<<<< Updated upstream
-| first_name 	| String 		| First name		| **Yes**  |
-| last_name 		| String 		| Last name| **Yes**       |
-| username 		| String 		| Last name| **Yes**       |
-| password 		| String 		| Last name| **Yes**       |
-| (unique) email 		| String 		| Last name| **Yes**       |
-| description 		| String 		| Last name| No       |
-=======
 | first_name 	| String 		| First name		| Yes  |
 | last_name 		| String 		| Last name| Yes       |
 | username 		| String 		| username | Yes       |
@@ -497,21 +430,16 @@ Login to admin account
 | :---------: 	| :----: 		| :-----------:| :------: |
 | username 		| String 		| Last name| Yes       |
 | password 		| String 		| Last name| Yes       |
->>>>>>> Stashed changes
 
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
 | 500 		  | Internal error 	| Error Message from server |
-<<<<<<< Updated upstream
-| 401 		  | Authorization Error 	| Unauthorized message if not system|
-=======
 | 401 		  | Authorization Error 	| Unauthorized message if password doesnt match username|
 
 
 
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -1293,12 +1221,17 @@ For user, must use this route as a linked account to send a request to the user 
 ### `POST` /api/linked_accounts/user_accept/:accept
 For user account to accept a request made by linked account from route: /api/linked_accounts/link_user_resident
 
-
-**Request body:**
+**Request params:**
 
 | Parameter 	| Type 			| Description| Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
 | accept 		| String 		| Should be either "accept", anything else counts as a decline to the request| Yes       |
+
+**Request params:**
+
+| Parameter 	| Type 			| Description| Required |
+| :---------: 	| :----: 		| :-----------:| :------: |
+| request_to_link 		| String 		| a request ( which is a user id)| Yes       |
 
 **Response return:**
 | Status code | Status 			| Response body 	|

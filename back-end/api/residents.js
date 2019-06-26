@@ -76,25 +76,7 @@ function deleteSaltAndHash(user){
     return user;
 }
 
-// Routing
-router.route('/') 
-    //Get all residents in database, non detailed
-    .get(checkAuth,function(req, res) {
-        // Check authorzation
-        if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
-            ResidentDB.find({}, function(err, residents) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
-                residents.forEach(function(resident){
-                   resident = deleteSaltAndHash(resident);
-                })
-                return res.status(200).send(residents);
-            })
-        } else {
-            return res.status(401).send('Unauthorized');
-        }
-    })
+
     
 function StaffWithinSameGroupAsResidentAsyncLoop( i, userID, resident_id, group_ids, callback ) {
     if( i < group_ids.length ) {
@@ -120,301 +102,6 @@ function StaffWithinSameGroupAsResidentAsyncLoop( i, userID, resident_id, group_
         return callback(false);
     }
 }
-// Have to check for GET method
-router.route('/:residentID')
-    .get(checkAuth,function(req, res) {
-        // Check authorization
-        if(req.userData.user_type==='System' || req.userData.user_type==='Researcher'){
-            ResidentDB.findOne({_id: req.params.residentID}, function(err, resident) {
-                if (err) {
-                    console.log(err);
-                    return res.status(404).send('ResidentID: ' + req.params.residentID + ' is not found.');
-                }
-                if(!resident){
-                    return res.status(404).send('Unable to find residentID: ' + req.params.residentID);
-                }
-                resident=deleteSaltAndHash(resident);
-                return res.status(200).send(resident);
-            })
-        }else if(req.userData.user_type==='Admin'){
-            // Verify if admin and resident belong to same affiliation
-            AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
-                if(err){
-                    return res.status(500).send(err);
-                }else if(!affiliation){
-                    return res.status(404).send("Could not find affiliation that your admin account is apart of");
-                }else{
-                     // Verify if admin and resident belong to same affiliation
-                    if(affiliation.resident_ids.toString().includes(req.params.residentID)){
-                        ResidentDB.findOne({_id: req.params.residentID}, function(err, resident) {
-                            if (err) {
-                                console.log(err);
-                                return res.status(404).send('ResidentID: ' + req.params.residentID + ' is not found.');
-                            }
-                            if(!resident){
-                                return res.status(404).send('Unable to find residentID: ' + req.params.residentID);
-                            }
-                            resident=deleteSaltAndHash(resident);
-                            return res.status(200).send(resident);
-                        })
-                    }else{
-                        return res.status(401).send('Unauthorized');
-                    }
-                }
-            })
-        }else if(req.userData.user_type==='Staff'){
-            //Find staff's groups and check if staffWithinGroup and residentWithinGroup, if so, then staff can get all sessions
-            StaffDB.findById(req.userData.userID,function(err,staff){
-                if(err){
-                    return res.status(500).send(err);
-                }
-                if(!staff){
-                    return res.status(404).send("Your account is not found")
-                }
-                //Staff has multiple groups so search within each group
-                if(staff.group_ids.length>0){
-                    StaffWithinSameGroupAsResidentAsyncLoop(0,req.userData.userID, req.params.residentID,staff.group_ids,function(inSameGroup){
-                        if(inSameGroup){
-                            ResidentDB.findById(req.params.residentID,function(err,resident){
-                                if(err){
-                                    return res.status(500).send(err);
-                                }
-                                resident.salt='';
-                                resident.saltedHash= '';
-                                return res.status(200).send(resident);
-                            })
-    
-                        }else{
-                            ResidentDB.findById(req.params.residentID,function(err,resident){
-                                if(err){
-                                    return res.status(500).send(err);
-                                }
-                                console.log(staff.affiliation_id,resident.affiliation_id)
-                                if(staff.affiliation_id.toString()==resident.affiliation_id.toString()){
-                                    resident.session_ids={};
-                                    resident.username='';
-                                    resident.salt='';
-                                    resident.saltedHash= '';
-                                    return res.status(200).send(resident);
-                                }else{
-                                    console.log('hi')
-                                    return res.status(401).send("Unauthorized");
-                                }
-
-                            })
-                        }
-            
-                    })
-                    // staff.group_ids.forEach((group_id)=>{
-                    //     GroupDB.findById(group_id,function(err,group){
-                    //         if(err){
-                    //             console.log(err); //only log error do not need to return it
-                    //             // return res.status(500).send(err);
-                    //         }
-                    //         const staffWithinGroup=group.staff_ids.toString().includes(req.userData.userID);//extra error check
-                    //         const residentWithinGroup=group.resident_ids.toString().includes(req.params.residentID);
-                    //         //If true, staff can get all sessions
-                    //         if(staffWithinGroup&&residentWithinGroup){
-                    //             ResidentDB.findById(req.params.userID,function(err,resident){
-                    //                 if(err){
-                    //                     return res.status(500).send(err);
-                    //                 }
-                    //                 return res.status(200).send(resident);
-                    //             })
-                    //         }else{
-                    //             return res.status(401).send('Unauthorized');
-                    //         }
-                    //     })
-                    // })
-                }else{
-                    return res.status(401).send('You are not apart of any groups');
-                }
-
-                
-            })
-        }else if(req.userData.user_type==='Resident' && req.userData.userID==req.params.residentID){
-        //Verify if resident is getting himself
-        ResidentDB.findOne({_id: req.params.residentID}, function(err, resident) {
-            if (err) {
-                console.log(err);
-                return res.status(404).send('ResidentID: ' + req.params.residentID + ' is not found.');
-            }
-            if(!resident){
-                return res.status(404).send('Unable to find residentID: ' + req.params.residentID);
-            }
-            resident=deleteSaltAndHash(resident);
-            return res.status(200).send(resident);
-        })
-        }else if(req.userData.user_type==='LinkedAccount'){
-            ResidentDB.findOne({_id: req.params.residentID}, function(err, resident) {
-                if (err) {
-                    console.log(err);
-                    return res.status(404).send('ResidentID: ' + req.params.residentID + ' is not found.');
-                }
-                if(!resident){
-                    return res.status(404).send('Unable to find residentID: ' + req.params.residentID);
-                }
-                // Verify if the linked account is linked to resident
-                if(resident.linked_account_ids.toString().includes(req.userData.userID)){
-                    resident=deleteSaltAndHash(resident);
-                    return res.status(200).send(resident);
-                }else{
-                    return res.status(401).send('Unauthorized');
-                }
-
-            })
-        }else{
-            return res.status(401).send('Unauthorized');
-        }
-    })
-    .put(checkAuth,function(req, res) {
-        // Prevent req.body to change senstive information
-        delete req.body.affiliation_id;
-        delete req.body.username;
-        delete req.body.password;
-        delete req.body.subscription_status;
-        delete req.body.session_ids;
-        delete req.body.linked_account_ids;
-        delete req.body.group_ids;
-        if (req.userData.user_type === 'System'){
-            ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, function (err, resident) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
-                if(!resident){
-                    return res.status(404).send('Unable to find residentID:' + req.params.residentID);
-                }else{
-                    return res.status(200).send(resident._id + ' successfully updated.');
-                }
-            })
-        }else if(req.userData.user_type === 'Admin'){
-            // Verify if admin and resident belong to same affiliation
-            AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
-                if(err){
-                    return res.status(500).send(err);
-                }else if(!affiliation){
-                    return res.status(404).send("Could not find affiliation that your admin account is apart of");
-                }else{
-                      // Verify if admin and resident belong to same affiliation
-                        if(affiliation.resident_ids.toString().includes(req.params.residentID)){
-                        ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, function (err, resident) {
-                            if (err) {
-                                return res.status(500).send(err);
-                            }
-                            if(!resident){
-                                return res.status(404).send('Unable to find residentID:' + req.params.residentID);
-                            }else{
-                                return res.status(200).send(resident._id + ' successfully updated.');
-                            }
-                        })
-                    }else{
-                        return res.status(401).send('Unauthorized');
-                    }
-                }
-            })
-        }else if (req.userData.user_type === 'Resident' && req.userData.userID == req.params.residentID) {
-            //Verify if the resident is changing himself
-            ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, function (err, resident) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
-                if(!resident){
-                    return res.status(404).send('Unable to find residentID:' + req.params.residentID);
-                }else{
-                    return res.status(200).send(resident._id + ' successfully updated.');
-                }
-            })
-        }else {
-            return res.status(401).send('Unauthorized');
-        }
-    })
-    .delete(checkAuth,function(req, res) {
-        if (req.userData.user_type === 'System'){
-            // Remove resident
-            ResidentDB.findOneAndRemove({ _id: req.params.residentID}, function (err, resident) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
-                if(!resident){
-                    return res.status(404).send("Unable to delete residentID: "+ req.params.residentID);
-                }
-
-                let groupAndErrors = [];
-                pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function() {
-                    pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function() {
-
-                        //Remove resident from affiliation's list of residents
-                        AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}},function(err,affiliation){
-                            if(err){
-                                return res.status(500).send(err);
-                            }
-                            if(!affiliation){
-                                return res.status(404).send("Affiliation's resident list not updated");
-                                // console.log("Affiliation's resident list not updated");
-                            }else{
-                                return res.status(200).json({
-                                    message:resident._id + " was deleted and Affiliation's resident list updated successfuly",
-                                    groupUpdateMessage: groupAndErrors
-                                });
-                            }
-                        })
-                    })
-                })
-            })
-
-
-        } else if( req.userData.user_type === 'Admin'){
-            // Verify if resident belonds to admin's affiliation
-            AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
-                if(err){
-                    return res.status(500).send(err);
-                }else if(!affiliation){
-                    return res.status(404).send("Could not find affiliation that your admin account is apart of");
-                }else{
-                    // Verify here
-                    if(affiliation.resident_ids&&affiliation.resident_ids.toString().includes(req.params.residentID)){
-
-
-                        // Remove resident 
-                        ResidentDB.findOneAndRemove({ _id: req.params.residentID}, function (err, resident) {
-                            if (err) {
-                                return res.status(500).send(err);
-                            }
-                            if(!resident){
-                                return res.status(404).send("Unable to delete residentID: "+ req.params.residentID);
-                            }
-                            let groupAndErrors = [];
-                            pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function() {
-
-                                pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function() {
-
-                                    //Remove resident from affiliation's list of residents
-                                    AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}},function(err,affiliation){
-                                        if(err){
-                                            return res.status(500).send(err);
-                                        }
-                                        if(!affiliation){
-                                            return res.status(404).send("Affiliation's resident list not updated");
-                                            // console.log("Affiliation's resident list not updated");
-                                        }else{
-                                            return res.status(200).json({
-                                                message:resident._id + " was deleted and Affiliation's resident list updated successfuly",
-                                                groupUpdateMessage: groupAndErrors
-                                            });
-                                        }
-                                    })
-                                })
-                            })
-                        })
-                    }else{
-                        return res.status(401).send('Unauthorized');
-                    }
-                }
-            })
-        }else {
-            return res.status(401).send('Unauthorized');
-        }
-    })
 
 // router.route('/:residentID/sessions/experiential-centivizer')
 //     .get(function(req, res) {
@@ -708,8 +395,321 @@ function pullResFromLinkedAccount(g, account_id, linked_account_ids, res, callba
 //         callback();
 //     }
 // }
+// Routing
+router.route('/') 
+    //Get all residents in database, non detailed
+    .get(checkAuth,function(req, res) {
+        // Check authorzation
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
+            ResidentDB.find({}, function(err, residents) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                residents.forEach(function(resident){
+                   resident = deleteSaltAndHash(resident);
+                })
+                return res.status(200).send(residents);
+            })
+        } else {
+            return res.status(401).send('Unauthorized');
+        }
+    })
+// Have to check for GET method
+router.route('/:residentID')
+    .get(checkAuth,async function(req, res) {
+        // Check authorization
+        if(req.userData.user_type==='System' || req.userData.user_type==='Researcher'){
+            try {    
+                const resident = await ResidentDB.findOne({_id: req.params.residentID});
+                if(!resident){
+                    const err = new Error('Unable to fetch residentID: ' +  req.params.residentID);
+                    err.status = 404;
+                    throw err;
+                }
+                resident=deleteSaltAndHash(resident);
+                return res.status(200).send(resident);
+              }catch(err){
+                  console.log(err);
+                  return res.status(err.status || 500).json({err:err.message});
+            }
+        }else if(req.userData.user_type==='Admin'){
+            try {    
+                // Verify if admin and resident belong to same affiliation
+                const affiliation = await AffiliationDB.findOne({admin_id:req.userData.userID});
+                if(!affiliation){
+                    return res.status(404).json({err:"Could not find affiliation that your admin account is apart of"});
+                }
+                if(!affiliation.resident_ids.toString().includes(req.params.residentID)){
+                    return res.status(401).json({err:"Unauthorized"});
+                }
+                const resident = await ResidentDB.findOne({_id: req.params.residentID});
+                if(!resident){
+                    const err = new Error('Unable to fetch residentID: ' +  req.params.residentID);
+                    err.status = 404;
+                    throw err;
+                }
+                resident=deleteSaltAndHash(resident);
+                return res.status(200).json(resident);
+              }catch(err){
+                  console.log(err);
+                  return res.status(err.status || 500).json({err:err.message});
+            }
 
-router.post('/signup',checkAuth, function(req, res) {
+        }else if(req.userData.user_type==='Staff'){
+            //Find staff's groups and check if staffWithinGroup and residentWithinGroup, if so, then staff can get all sessions
+            StaffDB.findById(req.userData.userID,function(err,staff){
+                if(err){
+                    return res.status(500).send(err);
+                }
+                if(!staff){
+                    return res.status(404).send("Your account is not found")
+                }
+                //Staff has multiple groups so search within each group
+                if(staff.group_ids.length>0){
+                    StaffWithinSameGroupAsResidentAsyncLoop(0,req.userData.userID, req.params.residentID,staff.group_ids,function(inSameGroup){
+                        if(inSameGroup){
+                            ResidentDB.findById(req.params.residentID,function(err,resident){
+                                if(err){
+                                    return res.status(500).send(err);
+                                }
+                                resident.salt='';
+                                resident.saltedHash= '';
+                                return res.status(200).send(resident);
+                            })
+    
+                        }else{
+                            ResidentDB.findById(req.params.residentID,function(err,resident){
+                                if(err){
+                                    return res.status(500).send(err);
+                                }
+                                console.log(staff.affiliation_id,resident.affiliation_id)
+                                if(staff.affiliation_id.toString()==resident.affiliation_id.toString()){
+                                    resident.session_ids={};
+                                    resident.username='';
+                                    resident.salt='';
+                                    resident.saltedHash= '';
+                                    return res.status(200).send(resident);
+                                }else{
+                                    console.log('hi')
+                                    return res.status(401).send("Unauthorized");
+                                }
+
+                            })
+                        }
+            
+                    })
+                    // staff.group_ids.forEach((group_id)=>{
+                    //     GroupDB.findById(group_id,function(err,group){
+                    //         if(err){
+                    //             console.log(err); //only log error do not need to return it
+                    //             // return res.status(500).send(err);
+                    //         }
+                    //         const staffWithinGroup=group.staff_ids.toString().includes(req.userData.userID);//extra error check
+                    //         const residentWithinGroup=group.resident_ids.toString().includes(req.params.residentID);
+                    //         //If true, staff can get all sessions
+                    //         if(staffWithinGroup&&residentWithinGroup){
+                    //             ResidentDB.findById(req.params.userID,function(err,resident){
+                    //                 if(err){
+                    //                     return res.status(500).send(err);
+                    //                 }
+                    //                 return res.status(200).send(resident);
+                    //             })
+                    //         }else{
+                    //             return res.status(401).send('Unauthorized');
+                    //         }
+                    //     })
+                    // })
+                }else{
+                    return res.status(401).send('You are not apart of any groups');
+                }
+
+                
+            })
+        }else if(req.userData.user_type==='Resident' && req.userData.userID==req.params.residentID){
+        //Verify if resident is getting himself
+        ResidentDB.findOne({_id: req.params.residentID}, function(err, resident) {
+            if (err) {
+                console.log(err);
+                return res.status(404).send('ResidentID: ' + req.params.residentID + ' is not found.');
+            }
+            if(!resident){
+                return res.status(404).send('Unable to find residentID: ' + req.params.residentID);
+            }
+            resident=deleteSaltAndHash(resident);
+            return res.status(200).send(resident);
+        })
+        }else if(req.userData.user_type==='LinkedAccount'){
+            ResidentDB.findOne({_id: req.params.residentID}, function(err, resident) {
+                if (err) {
+                    console.log(err);
+                    return res.status(404).send('ResidentID: ' + req.params.residentID + ' is not found.');
+                }
+                if(!resident){
+                    return res.status(404).send('Unable to find residentID: ' + req.params.residentID);
+                }
+                // Verify if the linked account is linked to resident
+                if(resident.linked_account_ids.toString().includes(req.userData.userID)){
+                    resident=deleteSaltAndHash(resident);
+                    return res.status(200).send(resident);
+                }else{
+                    return res.status(401).send('Unauthorized');
+                }
+
+            })
+        }else{
+            return res.status(401).send('Unauthorized');
+        }
+    })
+    .put(checkAuth,async function(req, res) {
+        // Prevent req.body to change senstive information
+        delete req.body.affiliation_id;
+        delete req.body.username;
+        delete req.body.password;
+        delete req.body.subscription_status;
+        delete req.body.session_ids;
+        delete req.body.linked_account_ids;
+        delete req.body.group_ids;
+        if (req.userData.user_type === 'System'){
+            ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, function (err, resident) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if(!resident){
+                    return res.status(404).send('Unable to find residentID:' + req.params.residentID);
+                }else{
+                    return res.status(200).send(resident._id + ' successfully updated.');
+                }
+            })
+        }else if(req.userData.user_type === 'Admin'){
+            // Verify if admin and resident belong to same affiliation
+            AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
+                if(err){
+                    return res.status(500).send(err);
+                }else if(!affiliation){
+                    return res.status(404).send("Could not find affiliation that your admin account is apart of");
+                }else{
+                      // Verify if admin and resident belong to same affiliation
+                        if(affiliation.resident_ids.toString().includes(req.params.residentID)){
+                        ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, function (err, resident) {
+                            if (err) {
+                                return res.status(500).send(err);
+                            }
+                            if(!resident){
+                                return res.status(404).send('Unable to find residentID:' + req.params.residentID);
+                            }else{
+                                return res.status(200).send(resident._id + ' successfully updated.');
+                            }
+                        })
+                    }else{
+                        return res.status(401).send('Unauthorized');
+                    }
+                }
+            })
+        }else if (req.userData.user_type === 'Resident' && req.userData.userID == req.params.residentID) {
+            //Verify if the resident is changing himself
+            ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, function (err, resident) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if(!resident){
+                    return res.status(404).send('Unable to find residentID:' + req.params.residentID);
+                }else{
+                    return res.status(200).send(resident._id + ' successfully updated.');
+                }
+            })
+        }else {
+            return res.status(401).send('Unauthorized');
+        }
+    })
+    .delete(checkAuth,async function(req, res) {
+        if (req.userData.user_type === 'System'){
+            // Remove resident
+            ResidentDB.findOneAndRemove({ _id: req.params.residentID}, function (err, resident) {
+                if (err) {
+                    return res.status(500).send(err);
+                }
+                if(!resident){
+                    return res.status(404).send("Unable to delete residentID: "+ req.params.residentID);
+                }
+
+                let groupAndErrors = [];
+                pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function() {
+                    pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function() {
+
+                        //Remove resident from affiliation's list of residents
+                        AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}},function(err,affiliation){
+                            if(err){
+                                return res.status(500).send(err);
+                            }
+                            if(!affiliation){
+                                return res.status(404).send("Affiliation's resident list not updated");
+                                // console.log("Affiliation's resident list not updated");
+                            }else{
+                                return res.status(200).json({
+                                    message:resident._id + " was deleted and Affiliation's resident list updated successfuly",
+                                    groupUpdateMessage: groupAndErrors
+                                });
+                            }
+                        })
+                    })
+                })
+            })
+
+
+        } else if( req.userData.user_type === 'Admin'){
+            // Verify if resident belonds to admin's affiliation
+            AffiliationDB.findOne({admin_id:req.userData.userID},function(err,affiliation){
+                if(err){
+                    return res.status(500).send(err);
+                }else if(!affiliation){
+                    return res.status(404).send("Could not find affiliation that your admin account is apart of");
+                }else{
+                    // Verify here
+                    if(affiliation.resident_ids&&affiliation.resident_ids.toString().includes(req.params.residentID)){
+
+
+                        // Remove resident 
+                        ResidentDB.findOneAndRemove({ _id: req.params.residentID}, function (err, resident) {
+                            if (err) {
+                                return res.status(500).send(err);
+                            }
+                            if(!resident){
+                                return res.status(404).send("Unable to delete residentID: "+ req.params.residentID);
+                            }
+                            let groupAndErrors = [];
+                            pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function() {
+
+                                pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function() {
+
+                                    //Remove resident from affiliation's list of residents
+                                    AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}},function(err,affiliation){
+                                        if(err){
+                                            return res.status(500).send(err);
+                                        }
+                                        if(!affiliation){
+                                            return res.status(404).send("Affiliation's resident list not updated");
+                                            // console.log("Affiliation's resident list not updated");
+                                        }else{
+                                            return res.status(200).json({
+                                                message:resident._id + " was deleted and Affiliation's resident list updated successfuly",
+                                                groupUpdateMessage: groupAndErrors
+                                            });
+                                        }
+                                    })
+                                })
+                            })
+                        })
+                    }else{
+                        return res.status(401).send('Unauthorized');
+                    }
+                }
+            })
+        }else {
+            return res.status(401).send('Unauthorized');
+        }
+    })
+
+router.post('/signup',checkAuth, async function(req, res) {
     console.log(req.body);
 
     // Add this resident to User Database
