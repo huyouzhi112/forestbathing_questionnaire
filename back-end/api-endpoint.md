@@ -4,7 +4,6 @@
 | :---------: 	| :----: 		| :-----------: 									| :------: |
 | Bearer 	|  	Authorization	| Automatically set once logged in, (must include token within Authorization Header)		| No  |
 
-
 --------------------------
 ## API Endpoints
 
@@ -59,6 +58,7 @@ Create new system admin account
 ---
 
 ## Session Routes
+## Experiential_centivizer
 ### `GET` /api/experiential_centivizer/
 Get all sessions in database
 
@@ -69,9 +69,6 @@ Get all sessions in database
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system or researcher|
-
-
-
 
 [Go to Top](#api-endpoints)
 
@@ -103,9 +100,6 @@ Post a session
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not user, resident, unuathorized|
 
-
-
-
 [Go to Top](#api-endpoints)
 
 
@@ -120,9 +114,6 @@ Get all sessions from a user
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system, Linked account linked to user, or User of the session|
 
-
-
-
 [Go to Top](#api-endpoints)
 
 ### `GET` /api/experiential_centivizer/resident/:residentID
@@ -135,9 +126,6 @@ Get all sessions from a resident
 | 404 		  | Not found 		| Unable to fetch asset|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system, Linked account linked to resident, staff in charge group that resident is within, admin in charge of affiliation that resident is within, or Resident of the session|
-
-
-
 
 [Go to Top](#api-endpoints)
 
@@ -154,12 +142,7 @@ Get all sessions from residents within a group
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system, staff in charge group, admin in charge of affiliation that group is within|
 
-
-
-
 [Go to Top](#api-endpoints)
-
-
 
 ### `GET` /api/experiential_centivizer/affiliation/:affiliationID
 Get all sessions from residents within an affiliation
@@ -213,12 +196,6 @@ Get specific researcher
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system or the researcher being queried|
-<<<<<<< Updated upstream
-=======
-
-
-
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
@@ -281,12 +258,6 @@ Create a new researcher account
 [Go to Top](#api-endpoints)
 
 
-### `POST` /api/researchers/login
-Login to researcher account 
-
-**Request body:**
-
-| Parameter 	| Type 			| Description| Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
 | username 		| String 		| Last name| **Yes**       |
 | password 		| String 		| Last name| **Yes**       |
@@ -336,12 +307,6 @@ Get specific admin
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-| 200 		  | Success 		| JSON {admin:admin} 	|
-| 404 		  | Not found 		| Unable to fetch asset 	|
-| 500 		  | Internal error 	| Error Message from server |
-| 401 		  | Authorization Error 	| Unauthorized message if not system or the admin being queried|
-
-
 
 
 [Go to Top](#api-endpoints)
@@ -388,7 +353,6 @@ Delete an admin account
 
 [Go to Top](#api-endpoints)
 
-
 ### `POST` /api/admins/signup
 Create a new admin account 
 
@@ -407,16 +371,11 @@ Create a new admin account
 | age 		| Number 		|age| No       |
 | birth_date 		| String 		|age| No       |
 
-
-
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {message: 'Admin created successfully', id: admin._id, username: admin.username} 	|
 | 500 		  | Internal error 	| Error Message from server |
-
-
-
 
 [Go to Top](#api-endpoints)
 
@@ -438,9 +397,6 @@ Login to admin account
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if password doesnt match username|
 
-
-
-
 [Go to Top](#api-endpoints)
 
 
@@ -454,12 +410,6 @@ Get all staffs
 | 200 		  | Success 		| JSON {staff:staff} 	|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
-| 401 		  | Authorization Error 	| Unauthorized message if not system|
-
-
-
-
-[Go to Top](#api-endpoints)
 
 ### `GET` /api/staffs/:staffID
 Get specific staff
@@ -471,9 +421,6 @@ Get specific staff
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system, the staff being queried, or a staff within the same affiliation as the staff being queried, or the admin of affiliation that staffID belongs to |
-
-
-
 
 [Go to Top](#api-endpoints)
 
@@ -503,15 +450,11 @@ Edit some properties of an staff account
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system,admin of the affiliation that staffID belongs to or staff being queried|
 
-
-
-
 [Go to Top](#api-endpoints)
 
 
 ### `DELETE` /api/staffs/:staffID
 Delete an staff account
-
 
 **Response return:**
 | Status code | Status 			| Response body 	|
@@ -547,17 +490,12 @@ Create a new staff account
 | birth_date 		| String 		|age| No       |
 | group_ids 		| String Array 		|Group Ids that staff is to be added into| No       |
 
-
-
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {staff:msg if created,group:msg if each updated,affiliation:msg if updated,Error:{staff:[]}|
 | 500 		  | Internal error 	| Error Message from server |
 | 401| Authorization error 	| Unauthorized if not system or admin of an affiliation |
-
-
-
 
 [Go to Top](#api-endpoints)
 
@@ -595,76 +533,30 @@ Get CSV for all session data of each game
 
 ---
 
-<<<<<<< Updated upstream
-## Affiliation Routes
-### `GET` /api/affiliations
-Get all affiliations in the system
-=======
 ## Resident Routes
 ### `GET` /api/residents/
 Get all residents
->>>>>>> Stashed changes
 
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-<<<<<<< Updated upstream
-| 200 		  | Success 		| JSON {affiliation: affiliation}	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system |
-| 500 		  | Internal error 	| Error Message from server |
-
-[Go to Top](#api-endpoints)
-
-### `POST` /api/affiliations
-Create new affiliation
-
-**Request body:**
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| affiliation_name    | String 	| Last name    | **Yes**       |
-| address 		| String 		| Last name    | **Yes**       |
-| num_of_units  | Number        | Number of people in this affiliation                  | No |
-| num_of_ppl_dementia | Number  | Number of people who is dementia in this affiliation  | No |
-| admin_id            | String  | Admin in charge in this affiliation                   | No |
-| staff_ids           | Array   | All staffs belong to this affiliation                 | No |
-| resident_ids        | Array   | All residents belong to this affiliation              | No |
-| groups_ids          | Array   | All groups belong to this affiliation                 | No |
-| linked_account_ids  | Array   | All linked accounts (caregivers, family members) who have access to the residents in this affiliation | No |
-=======
 | 200 		  | Success 		| JSON {resident:resident} 	|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system or researcher|
 
-
-
-
 [Go to Top](#api-endpoints)
 
 ### `GET` /api/residents/:residentID
 Get specific resident
->>>>>>> Stashed changes
 
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-<<<<<<< Updated upstream
-| 200 		  | Success 		| JSON {} 	|
-| 500 		  | Internal error 	| Error Message from server |
-| 401 		  | Authorization Error 	| Unauthorized message if not system or admin |
-
-[Go to Top](#api-endpoints)
-
-### `GET` /api/affiliations/:affiliation_id
-Get the info of this affiliation
-=======
 | 200 		  | Success 		| JSON {resident:resident} 	|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system, the resident being queried, or a staff within the same affiliation as the resident being queried (though will get a limited information if not in the same group as the resident), or the admin of affiliation that residentID belongs to, or a linked account linked with the residentID |
-
-
-
 
 [Go to Top](#api-endpoints)
 
@@ -686,65 +578,29 @@ Edit some properties of an resident account
 | country 		| Number 		| Country | No       |
 | photo 		| String Array 		| Photo paths, not done yet | No|
 
->>>>>>> Stashed changes
 
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-<<<<<<< Updated upstream
-| 200 		  | Success 		| JSON {affiliation: affiliation} 	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
-| 404 		  | Not found 		| Unable to fetch asset 	|
-| 500 		  | Internal error 	| Error Message from server |
-
-[Go to Top](#api-endpoints)
-
-### `PUT` /api/affiliations/:affiliation_id
-Update info of this affiliation
-
-**Request body:**
-Same as the [`POST` /api/affiliations/](#post-apiaffiliations)
-=======
 | 200 		  | Success 		| JSON {resident:resident} 	|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system,admin of the affiliation that residentID belongs to or resident being queried|
 
-
-
-
 [Go to Top](#api-endpoints)
-
 
 ### `DELETE` /api/residents/:residentID
 Delete an resident account
 
->>>>>>> Stashed changes
-
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-<<<<<<< Updated upstream
-| 200 		  | Success 		| JSON {affiliation: affiliation} 	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
-| 404 		  | Not found 		| Unable to fetch asset 	|
-| 500 		  | Internal error 	| Error Message from server |
-
-[Go to Top](#api-endpoints)
-
-### `DELETE` /api/affiliations/:affiliation_id
-Delete this affiliation
-=======
 | 200 		  | Success 		| JSON {message:resident._id + " was deleted and Affiliation's resident list updated successfuly", groupUpdateMessage: groupAndErrors}|
 | 404 		  | Not found 		| Unable to delete asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system, or admin of affiliation that ResidentId belongs to|
 
-
-
-
 [Go to Top](#api-endpoints)
-
 
 ### `POST` /api/residents/signup
 Create a new resident account 
@@ -767,124 +623,63 @@ Create a new resident account
 | group_ids 		| String Array 		|Group Ids that resident is to be added into| No       |
 
 
->>>>>>> Stashed changes
 
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-<<<<<<< Updated upstream
-| 200 		  | Success 		| message 	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
-| 404 		  | Not found 		| Unable to fetch asset 	|
-| 500 		  | Internal error 	| Error Message from server |
-
-[Go to Top](#api-endpoints)
-
-### `GET` /api/affiliations/:affilition_id/admin
-Get the admin of this affiliation
-=======
 | 200 		  | Success 		| JSON {resident:msg if created,group:msg if each updated,affiliation:msg if updated,Error:{resident:[]}|
 | 500 		  | Internal error 	| Error Message from server |
 | 401| Authorization error 	| Unauthorized if not system or admin of an affiliation |
 
-
-
-
 [Go to Top](#api-endpoints)
-
 
 ### `POST` /api/residents/login
 Login to resident account 
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
+| Parameter 	| Type 			| Description  | Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
-| username 		| String 		| Last name| Yes       |
-| password 		| String 		| Last name| Yes       |
->>>>>>> Stashed changes
+| username 		| String 		|              | **Yes**  |
+| password 		| String 		|              | **Yes**  |
 
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-<<<<<<< Updated upstream
-| 200 		  | Success 		| JSON {admin:admin} 	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
-| 404 		  | Not found 		| Unable to fetch asset 	|
-| 500 		  | Internal error 	| Error Message from server |
-
-[Go to top](#api-endpoints)
-
-### `GET` /api/affiliations/:affiliation_id/residents
-Get all staffs in this affiliation
-=======
-| 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
-| 500 		  | Internal error 	| Error Message from server |
+| 200 		  | Success 		| JSON {token: token, expiresIn: 3600,userId: user._id}} 	|
 | 401 		  | Authorization Error 	| Unauthorized message if password doesnt match username|
-
-
-
+| 500 		  | Internal error 	| Error Message from server |
 
 [Go to Top](#api-endpoints)
 
+---
 
 ## User Routes
 ### `GET` /api/users/
 Get all users
->>>>>>> Stashed changes
 
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-<<<<<<< Updated upstream
-| 200 		  | Success 		| JSON {admin:admin} 	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system or admin or staff in charge of this affiliation |
-| 404 		  | Not found 		| Unable to fetch asset 	|
-| 500 		  | Internal error 	| Error Message from server |
-
-[Go to Top](#api-endpoints)
-
-### `GET` /api/affiliations/:affiliation_id/staffs
-Get all staffs in this affiliation
-=======
 | 200 		  | Success 		| JSON {user:user} 	|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system or researcher|
 
-
-
-
 [Go to Top](#api-endpoints)
 
 ### `GET` /api/users/:userID
 Get specific user
->>>>>>> Stashed changes
 
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-<<<<<<< Updated upstream
-| 200 		  | Success 		| JSON {staff: staff} 	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system or admin or staff in charge of this affiliation |
-| 404 		  | Not found 		| Unable to fetch asset 	|
-| 500 		  | Internal error 	| Error Message from server |
-
-[Go to Top](#api-endpoints)
-
-### `GET` /api/affiliations/:affiliation_id/groups
-Get all groups in this affiliation
-=======
 | 200 		  | Success 		| JSON {user:user} 	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system, the user being queried, or a linked account linked with the userID |
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
-| 401 		  | Authorization Error 	| Unauthorized message if not system, the user being queried, or a linked account linked with the userID |
-
-
-
 
 [Go to Top](#api-endpoints)
-
 
 ### `PUT` /api/users/:userID
 Edit some properties of an user account
@@ -903,78 +698,16 @@ Edit some properties of an user account
 | photo 		| String Array 		| Photo paths, not done yet | No|
 | status 		| String 		| Mental Status| No       |
 
->>>>>>> Stashed changes
-
 **Response return:**
-| Status code | Status 			| Response body 	|
-| :---------: | :------: 		| :-------------: 	|
-<<<<<<< Updated upstream
-| 200 		  | Success 		| JSON {group: group} 	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
-| 404 		  | Not found 		| Unable to fetch asset 	|
-| 500 		  | Internal error 	| Error Message from server |
-=======
 | 200 		  | Success 		| JSON {user:user} 	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system,or user being queried|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
-| 401 		  | Authorization Error 	| Unauthorized message if not system,or user being queried|
->>>>>>> Stashed changes
 
 [Go to Top](#api-endpoints)
 
 ---
 
-## Group Routes
-### `GET` /api/groups
-Get all groups in the system
-
-**Response return:**
-| Status code | Status 			| Response body 	|
-| :---------: | :------: 		| :-------------: 	|
-| 200 		  | Success 		| JSON {group: group} 	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system |
-| 404 		  | Not found 		| Unable to fetch asset 	|
-| 500 		  | Internal error 	| Error Message from server |
-
-[Go to Top](#api-endpoints)
-
-### `POST` /api/groups
-Create new group
-
-[Go to Top](#api-endpoints)
-
-### `GET` /api/groups/:groupID
-Get the specific group
-
-[Go to Top](#api-endpoints)
-
-### `PUT` /api/groups/:groupID
-Update info of this group
-
-[Go to Top](#api-endpoints)
-
-### `DELETE` /api/groups/:groupID
-Delete this group
-
-[Go to Top](#api-endpoints)
-
-### `POST` /api/groups/:groupID/residents/:residentID
-
-[Go to Top](#api-endpoints)
-
-### `DELETE` /api/groups/:groupID/residents/:residentID
-
-[Go to Top](#api-endpoints)
-
-### `POST` /api/groups/:groupID/staffs/:staffID
-
-[Go to Top](#api-endpoints)
-
-### `DELETE` /api/groups/:groupID/staffs/:staffID
-
-<<<<<<< Updated upstream
-[Go to Top](#api-endpoints)
-=======
 ### `DELETE` /api/users/:userID
 Delete an user account
 
@@ -1043,11 +776,9 @@ Login to User account
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if password doesnt match username|
 
-
-
-
 [Go to Top](#api-endpoints)
 
+---
 
 ## Linked Account Routes
 ### `GET` /api/linked_accounts/
@@ -1221,17 +952,12 @@ For user, must use this route as a linked account to send a request to the user 
 ### `POST` /api/linked_accounts/user_accept/:accept
 For user account to accept a request made by linked account from route: /api/linked_accounts/link_user_resident
 
-**Request params:**
+
+**Request body:**
 
 | Parameter 	| Type 			| Description| Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
 | accept 		| String 		| Should be either "accept", anything else counts as a decline to the request| Yes       |
-
-**Request params:**
-
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| request_to_link 		| String 		| a request ( which is a user id)| Yes       |
 
 **Response return:**
 | Status code | Status 			| Response body 	|
@@ -1250,7 +976,6 @@ For user account to accept a request made by linked account from route: /api/lin
 ### `DELETE` /api/linked_accounts/remove/:linkedAccountID
 Remove a linked account from a resident or a user 
 
-
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
@@ -1258,11 +983,142 @@ Remove a linked account from a resident or a user
 | 500 		  | Internal error 	| Error Message from server,Unable to delink these two accounts |
 | 401 		  | Authorization Error 	| Unauthorized message if not a resident or a user|
 
+[Go to Top](#api-endpoints)
 
+---
 
+## Affiliation Routes
+### `GET` /api/affiliations
+Get all affiliations in the system
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {affiliation: affiliation}	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system |
+| 500 		  | Internal error 	| Error Message from server |
 
 [Go to Top](#api-endpoints)
 
+### `POST` /api/affiliations
+Create new affiliation
+
+**Request body:**
+| Parameter 	| Type 			| Description| Required |
+| :---------: 	| :----: 		| :-----------:| :------: |
+| affiliation_name    | String 	| Last name    | **Yes**       |
+| address 		| String 		| Last name    | **Yes**       |
+| num_of_units  | Number        | Number of people in this affiliation                  | No |
+| num_of_ppl_dementia | Number  | Number of people who is dementia in this affiliation  | No |
+| admin_id            | String  | Admin in charge in this affiliation                   | No |
+| staff_ids           | Array   | All staffs belong to this affiliation                 | No |
+| resident_ids        | Array   | All residents belong to this affiliation              | No |
+| groups_ids          | Array   | All groups belong to this affiliation                 | No |
+| linked_account_ids  | Array   | All linked accounts (caregivers, family members) who have access to the residents in this affiliation | No |
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {} 	|
+| 500 		  | Internal error 	| Error Message from server |
+| 401 		  | Authorization Error 	| Unauthorized message if not system or admin |
+
+[Go to Top](#api-endpoints)
+
+### `GET` /api/affiliations/:affiliation_id
+Get the info of this affiliation
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {affiliation: affiliation} 	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+
+[Go to Top](#api-endpoints)
+
+### `PUT` /api/affiliations/:affiliation_id
+Update info of this affiliation
+
+**Request body:**
+Same as the [`POST` /api/affiliations/](#post-apiaffiliations)
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {affiliation: affiliation} 	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+
+[Go to Top](#api-endpoints)
+
+### `DELETE` /api/affiliations/:affiliation_id
+Delete this affiliation
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| message 	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+
+[Go to Top](#api-endpoints)
+
+### `GET` /api/affiliations/:affilition_id/admin
+Get the admin of this affiliation
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {admin:admin} 	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+
+[Go to top](#api-endpoints)
+
+### `GET` /api/affiliations/:affiliation_id/residents
+Get all staffs in this affiliation
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {admin:admin} 	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system or admin or staff in charge of this affiliation |
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+
+[Go to Top](#api-endpoints)
+
+### `GET` /api/affiliations/:affiliation_id/staffs
+Get all staffs in this affiliation
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {staff: staff} 	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system or admin or staff in charge of this affiliation |
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+
+[Go to Top](#api-endpoints)
+
+### `GET` /api/affiliations/:affiliation_id/groups
+Get all groups in this affiliation
+
+**Response return:**
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {group: group} 	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+
+[Go to Top](#api-endpoints)
+
+---
 
 ## Group Routes
 ### `GET` /api/groups/
@@ -1275,9 +1131,6 @@ Get all users
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 | 401 		  | Authorization Error 	| Unauthorized message if not system |
-
-
-
 
 [Go to Top](#api-endpoints)
 
@@ -1477,4 +1330,3 @@ Remove a staffID from a groupID
 
 
 
->>>>>>> Stashed changes
