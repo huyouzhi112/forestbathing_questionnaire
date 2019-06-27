@@ -37,7 +37,7 @@ var affiliations = require('./api/affiliation');
 var dbPort = process.env.DB_PORT || 27017;
 
 // Current AWS URL
-var dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
+var dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
 
 // Connect to Database
 mongoose.connect(dbURL);
