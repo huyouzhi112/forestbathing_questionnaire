@@ -95,21 +95,14 @@ router.get('/', function(req, res) {
     return res.status(200).send('Welcome to Centivizer API!');
 });
 
-// Middleware to check authorization
-// router.use(function(req, res, next) {
-//     // if (!res.session.username) {
-//     //     return res.redirect()
-//     // }
-// })
-
 // Set up the route
 app.use('/', router);
 // app.use('/api', api);
-app.use('/api/cognitive-centivizer', checkAuth, cognitiveCentivizer);
-app.use('/api/physical-centivizer', checkAuth, physicalCentivizer);
-app.use('/api/experiential_centivizer', checkAuth, experientialCentivizer);
-app.use('/api/travel-video', checkAuth, travelVideo);
-app.use('/api/personal-tv', checkAuth, personalTv);
+app.use('/api/applications/cognitive-centivizer', checkAuth, cognitiveCentivizer);
+app.use('/api/applications/physical-centivizer', checkAuth, physicalCentivizer);
+app.use('/api/applications/experiential-centivizer', checkAuth, experientialCentivizer);
+app.use('/api/applications/travel-video', checkAuth, travelVideo);
+app.use('/api/applications/personal-tv', checkAuth, personalTv);
 
 app.use('/api/systems', system);
 app.use('/api/admins', admin);
