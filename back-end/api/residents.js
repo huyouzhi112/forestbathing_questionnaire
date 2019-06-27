@@ -637,10 +637,12 @@ router.route('/:residentID')
                     throw err;
                 }
                 //Remove resident from affiliation's list of residents
-                const affiliation = await AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}});
-                if(!affiliation){
-                    return res.status(404).json({err:"Affiliation's resident list was not updated"})
-                }
+                affiliation.resident_ids.forEach((_id,index)=>{
+                    if(_id==req.params.residentID){
+                        affiliation.resident_ids.slice(index,1);
+                    }
+                })
+                await affiliation.save();
                 // Remove resident from groups and linked account linking
                 let groupAndErrors = [];
                 pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function () {
@@ -659,8 +661,21 @@ router.route('/:residentID')
             return res.status(401).send('Unauthorized');
         }
     })
-
+function hasDuplicates(array) {
+        var valuesSoFar = Object.create(null);
+        for (var i = 0; i < array.length; ++i) {
+            var value = array[i];
+            if (value in valuesSoFar) {
+                return true;
+            }
+            valuesSoFar[value] = true;
+        }
+        return false;
+}
 router.post('/signup',checkAuth, async function(req, res) {
+    if(hasDuplicates(req.body.group_ids)){
+        return res.status(400).json({err:'Bad Request, group_ids have duplicates'})
+    }
     console.log(req.body);
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({err:'Bad Request'});
@@ -709,18 +724,17 @@ router.post('/signup',checkAuth, async function(req, res) {
             if (!req.body.group_ids) {
                 await resident.save();
                 resident = deleteSaltAndHash(resident);
-                res_body['resident'] = resident;
-                return res.status(200).json(res_body);
+                return res.status(200).json(resident);
             }
             let groupAndErrors = {
                 groupSuccessfullyAddedTo:[],
                 groupErrorToAdd:[]
             };
-            pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, function() {
+            await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors,async function() {
                 groupSuccessfullyAddedTo.forEach((_id)=>{
                     resident.group_ids.push(_id);
                 })
-                resident.save();
+                await resident.save();
                 resident=deleteSaltAndHash(resident);
                 return res.status(500).json(
                     {
@@ -771,18 +785,17 @@ router.post('/signup',checkAuth, async function(req, res) {
             if (!req.body.group_ids) {
                 await resident.save();
                 resident = deleteSaltAndHash(resident);
-                res_body['resident'] = resident;
-                return res.status(200).json(res_body);
+                return res.status(200).json(resident);
             }
             let groupAndErrors = {
                 groupSuccessfullyAddedTo:[],
                 groupErrorToAdd:[]
             };
-            pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, function() {
+            await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
                 groupAndErrors.groupSuccessfullyAddedTo.forEach((_id)=>{
                     resident.group_ids.push(_id);
                 })
-                resident.save();
+                await resident.save();
                 resident=deleteSaltAndHash(resident);
                 return res.status(500).json(
                     {
