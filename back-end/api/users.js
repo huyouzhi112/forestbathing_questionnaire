@@ -85,56 +85,63 @@ router.route('/')
 
 // Have to check for GET method
 router.route('/:userID')
-    .get(checkAuth,function(req, res) {
+    .get(checkAuth,async function(req, res) {
         // Check authorization
+
         if(req.userData.user_type==='System' || req.userData.user_type==='Researcher'){
-            UserDB.findOne({_id: req.params.userID}, function(err, user) {
-                if (err) {
-                    console.log(err);
-                    return res.status(404).send('UserID: ' + req.params.userID + ' is not found.');
-                }
+            try {    
+                const user = await UserDB.findOne({_id: req.params.userID});
                 if(!user){
-                    return res.status(404).send('Unable to find userID: ' + req.params.userID);
+                    const err = new Error('Unable to fetch userID: ' +  req.params.userID);
+                    err.status = 404;
+                    throw err;
                 }
                 user=deleteSaltAndHash(user);
-                return res.status(200).send(user);
-            })
+                return res.status(200).json(user);
+            }catch(err){
+                  console.log(err);
+                  return res.status(err.status || 500).json({err:err.message});
+            }
         }else if(req.userData.user_type==='User' && req.userData.userID==req.params.userID){
-        //Verify if user is getting himself
-        UserDB.findOne({_id: req.params.userID}, function(err, user) {
-            if (err) {
-                console.log(err);
-                return res.status(404).send('UserID: ' + req.params.userID + ' is not found.');
-            }
-            if(!user){
-                return res.status(404).send('Unable to find userID: ' + req.params.userID);
-            }
-            user=deleteSaltAndHash(user);
-            return res.status(200).send(user);
-        })
-        }else if(req.userData.user_type==='LinkedAccount'){
-            UserDB.findOne({_id: req.params.userID}, function(err, user) {
-                if (err) {
-                    console.log(err);
-                    return res.status(404).send('UserID: ' + req.params.userID + ' is not found.');
-                }
+            //Verify if user is getting himself
+            try {    
+                const user = await UserDB.findOne({_id: req.params.userID});
                 if(!user){
-                    return res.status(404).send('Unable to find userID: ' + req.params.userID);
+                    const err = new Error('Unable to fetch userID: ' +  req.params.userID);
+                    err.status = 404;
+                    throw err;
+                }
+                user=deleteSaltAndHash(user);
+                return res.status(200).json(user);
+            }catch(err){
+                console.log(err);
+                return res.status(err.status || 500).json({err:err.message});
+            }
+        }else if(req.userData.user_type==='LinkedAccount'){
+            try {    
+                //Verify if user is getting himself
+                const user = await UserDB.findOne({_id: req.params.userID});
+                if(!user){
+                    const err = new Error('Unable to fetch userID: ' +  req.params.userID);
+                    err.status = 404;
+                    throw err;
                 }
                 // Verify if the linked account is linked to user
-                if(user.linked_accounts.toString().includes(req.userData.userID)){
+                if(user.linked_account_ids.toString().includes(req.userData.userID)){
                     user=deleteSaltAndHash(user);
-                    return res.status(200).send(user);
+                    return res.status(200).json(user);
                 }else{
-                    return res.status(401).send('Unauthorized');
+                    return res.status(401).json({err:"Unauthorized"});
                 }
-
-            })
+              }catch(err){
+                  console.log(err);
+                  return res.status(err.status || 500).json({err:err.message});
+            }
         }else{
             return res.status(401).send('Unauthorized');
         }
     })
-    .put(checkAuth,function(req, res) {
+    .put(checkAuth,async function(req, res) {
         // Prevent req.body to change senstive information
         delete req.body.username;
         delete req.body.password;
@@ -144,42 +151,48 @@ router.route('/:userID')
         delete req.body.requests_to_link;
         delete req.body.linked_account_ids;
         if (req.userData.user_type === 'System'){
-            UserDB.findOneAndUpdate({ _id: req.params.userID}, req.body, function (err, user) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
+            try {    
+                const user = await UserDB.findOneAndUpdate({ _id: req.params.userID}, req.body);
                 if(!user){
-                    return res.status(404).send('Unable to find userID:' + req.params.user_id);
-                }else{
-                    return res.status(200).send(user._id + ' successfully updated.');
+                    const err = new Error('Unable to fetch userID: ' +  req.params.userID);
+                    err.status = 404;
+                    throw err;
                 }
-            })
+                return res.status(200).send(user._id + ' successfully updated.');
+            }catch(err){
+                  console.log(err);
+                  return res.status(err.status || 500).json({err:err.message});
+            }
+
         }else if (req.userData.user_type === 'User' && req.userData.userID == req.params.userID) {
             //Verify if the user is changing himself
-            UserDB.findOneAndUpdate({ _id: req.params.userID}, req.body, function (err, user) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
+            try {    
+                const user = await UserDB.findOneAndUpdate({ _id: req.params.userID}, req.body);
                 if(!user){
-                    return res.status(404).send('Unable to find userID:' + req.params.user_id);
-                }else{
-                    return res.status(200).send(user._id + ' successfully updated.');
+                    const err = new Error('Unable to fetch userID: ' +  req.params.userID);
+                    err.status = 404;
+                    throw err;
                 }
-            })
+                return res.status(200).send(user._id + ' successfully updated.');
+            }catch(err){
+                  console.log(err);
+                  return res.status(err.status || 500).json({err:err.message});
+            }
         }else {
             return res.status(401).send('Unauthorized');
         }
     })
-    .delete(checkAuth,function(req, res) {
+    .delete(checkAuth,async function(req, res) {
         if (req.userData.user_type === 'System'){
-            // Remove user
-            UserDB.findOneAndRemove({ _id: req.params.userID}, function (err, user) {
-                if (err) {
-                    return res.status(500).send(err);
-                }
+            try {    
+                const user = await UserDB.findOneAndRemove({ _id: req.params.userID});
                 if(!user){
-                    return res.status(404).send("Unable to delete userID: "+ req.params.userID);
+                    const err = new Error('Unable to delete userID: ' +  req.params.userID);
+                    err.status = 404;
+                    throw err;
                 }
+
+                // Remove user from linked account linking
                 let accountAndErrors = [];
                 pullAccountFromUserLinkedAccount(0, user._id, user.linked_account_ids, accountAndErrors, function() {
                     return res.status(200).json({
@@ -187,8 +200,10 @@ router.route('/:userID')
                       linkedAccountMessages: accountAndErrors
                   });
                 })
-            })
-
+            }catch(err){
+                  console.log(err);
+                  return res.status(err.status || 500).json({err:err.message});
+            }
 
         } else {
             return res.status(401).send('Unauthorized');
@@ -196,7 +211,7 @@ router.route('/:userID')
     })
 
 
-router.post('/signup', checkAuth, function(req, res) {
+router.post('/signup', checkAuth, async function(req, res) {
     console.log(req.body);
 
     // Add this user to User Database
@@ -204,12 +219,13 @@ router.post('/signup', checkAuth, function(req, res) {
         return res.status(400).send('Bad Request');
     } 
     newUser = encryptUserPassword(req.body.username, req.body.password);
-
-    //Find cognitive centivizer sessions and attach to UserDB.session_ids
-    if(req.body.session_id_cognitive_centivizer){
-        cogDB.findById( req.body.session_id_cognitive_centivizer,function(err,session){
+    try {    
+         //Find cognitive centivizer sessions and attach to UserDB.session_ids
+        if(req.body.session_id_cognitive_centivizer){
+            const session = await cogDB.findById(req.body.session_id_cognitive_centivizer);
+            let user;
             if(session){
-                UserDB.create({
+                user = await UserDB.create({
                     username: req.body.username,
                     salt: newUser.salt,
                     saltedHash: newUser.saltedHash,
@@ -232,61 +248,71 @@ router.post('/signup', checkAuth, function(req, res) {
                     photo:[], //leave empty for now
                     subscription_status:true,
                     linked_accounts:[]
+                })
+            }else{
+                user = await   UserDB.create({
+                    username: req.body.username,
+                    salt: newUser.salt,
+                    saltedHash: newUser.saltedHash,
+                    first_name: req.body.first_name,
+                    middle_name: req.body.middle_name || '',
+                    last_name: req.body.last_name,
+                    birth_date: new Date(req.body.birth_date),
+                    age:req.body.age || -1,
+                    gender: req.body.gender || '',
+                    email: req.body.email || '',
+                    country: req.body.country || '',
+                    session_ids:{
+                        cognitive_centivizer:[],
+                        personal_tv:[],
+                        experiential_centivizer:[],
+                        pedal_exerciser:[],         
+                        travel_video:[]
+                    },
+                    status:req.body.status||'',
+                    photo:[], //leave empty for now
+                    subscription_status:true,
+                    linked_accounts:[]
+                })
+            }
+            user=deleteSaltAndHash(user);
+            return res.status(200).send(user);
+
+        }else{
+            const user = await   UserDB.create({
+                username: req.body.username,
+                salt: newUser.salt,
+                saltedHash: newUser.saltedHash,
+                first_name: req.body.first_name,
+                middle_name: req.body.middle_name || '',
+                last_name: req.body.last_name,
+                birth_date: new Date(req.body.birth_date),
+                age:req.body.age || -1,
+                gender: req.body.gender || '',
+                email: req.body.email || '',
+                country: req.body.country || '',
+                session_ids:{
+                    cognitive_centivizer:[],
+                    personal_tv:[],
+                    experiential_centivizer:[],
+                    pedal_exerciser:[],         
+                    travel_video:[]
                 },
-                function (err, user) {
-                    if (err) {
-                        console.log(err);
-                        return res.status(500).send('There was a problem adding the user information to the database.');
-                    } else {
+                status:req.body.status||'',
+                photo:[], //leave empty for now
+                subscription_status:true,
+                linked_accounts:[]
+            })
 
-                        session.user_id = user._id;
-                        session.save(function(err,updSess){
-                            if(err){
-                                return res.status(500).send("Error updating session's user");
-                            }
-                            user=deleteSaltAndHash(user);
-                            return res.status(200).send(user);
-                        })
-                    }
-                });
-            }
+            user=deleteSaltAndHash(user);
+            return res.status(200).send(user);
 
-        })
-    }else{
-        UserDB.create({
-            username: req.body.username,
-            salt: newUser.salt,
-            saltedHash: newUser.saltedHash,
-            first_name: req.body.first_name,
-            middle_name: req.body.middle_name || '',
-            last_name: req.body.last_name,
-            birth_date: new Date(req.body.birth_date),
-            age:req.body.age || -1,
-            gender: req.body.gender || '',
-            email: req.body.email || '',
-            country: req.body.country || '',
-            session_ids:{
-                cognitive_centivizer:[],
-                personal_tv:[],
-                experiential_centivizer:[],
-                pedal_exerciser:[],         
-                travel_video:[]
-            },
-            status:req.body.status||'',
-            photo:[], //leave empty for now
-            subscription_status:true,
-            linked_accounts:[]
-        },
-        function (err, user) {
-            if (err) {
-                console.log(err);
-                return res.status(500).send('There was a problem adding the user information to the database.');
-            } else {
-                user=deleteSaltAndHash(user);
-                return res.status(200).send(user);
-            }
-        });
+        }
+    }catch(err){
+          console.log(err);
+          return res.status(err.status || 500).json({err:err.message});
     }
+
 
 })    
 
