@@ -372,8 +372,7 @@ router.post('/signup',checkAuth, async function(req, res) {
             if (!req.body.group_ids) {
                 await staff.save();
                 staff = deleteSaltAndHash(staff);
-                res_body['staff'] = staff;
-                return res.status(200).json(res_body);
+                return res.status(200).json(staff);
             }
             let groupAndErrors = {
                 groupSuccessfullyAddedTo:[],
@@ -430,8 +429,7 @@ router.post('/signup',checkAuth, async function(req, res) {
             if (!req.body.group_ids) {
                 await staff.save();
                 staff = deleteSaltAndHash(staff);
-                res_body['staff'] = staff;
-                return res.status(200).json(res_body);
+                return res.status(200).json(staff);
             }
             let groupAndErrors = {
                 groupSuccessfullyAddedTo:[],

@@ -724,8 +724,7 @@ router.post('/signup',checkAuth, async function(req, res) {
             if (!req.body.group_ids) {
                 await resident.save();
                 resident = deleteSaltAndHash(resident);
-                res_body['resident'] = resident;
-                return res.status(200).json(res_body);
+                return res.status(200).json(resident);
             }
             let groupAndErrors = {
                 groupSuccessfullyAddedTo:[],
@@ -786,8 +785,7 @@ router.post('/signup',checkAuth, async function(req, res) {
             if (!req.body.group_ids) {
                 await resident.save();
                 resident = deleteSaltAndHash(resident);
-                res_body['resident'] = resident;
-                return res.status(200).json(res_body);
+                return res.status(200).json(resident);
             }
             let groupAndErrors = {
                 groupSuccessfullyAddedTo:[],
