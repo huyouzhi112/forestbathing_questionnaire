@@ -123,32 +123,10 @@ router.route('/')
                 }
                 const session = await SessionDB.create({
                     user_id: req.userData.userID,
-                    settings: {
-                        todo_style: req.body.settings.todo_style
-                    },
-                    speedEngine: {
-                        gameMode: req.body.speedEngine.gameMode,
-                        minSpeed: req.body.speedEngine.minSpeed,
-                        acceleration: req.body.speedEngine.acceleration,
-                        maxSpeed: req.body.speedEngine.maxSpeed,
-                        speed: req.body.speedEngine.speed,
-                        deceleration: req.body.speedEngine.deceleration,
-                        acc_acceleration: req.body.speedEngine.acc_acceleration,
-                        dcc_deceleration: req.body.speedEngine.dcc_deceleration,
-                        friction: req.body.speedEngine.friction
-                    },
-                    dateTime: req.body.dateTime,
-                    time_stamps: req.body.time_stamps,
-                    NPCs: req.body.NPCs,
-                    speed_report: req.body.speed_report,
-                    collisions: [],
-                    input_aggregate: req.body.input_aggregate,
-                    interactions: req.body.interactions,
-                    off_road: req.body.off_road,
-                    todo_info: {
-                        total_num_todo_items:req.body.todo_info.total_num_todo_items,
-                        num_todo_completed:req.body.todo_info.num_todo_completed
-                    }
+                    activity:'physical-centivizer',
+                    datetime:req.body.datetime,
+                    speeds:req.body.speeds,
+                    eventList:req.body.eventList
                 })
                 user.session_ids.pedal_exerciser.push(session._id);
                 const updUser = await (user.save())
@@ -162,33 +140,10 @@ router.route('/')
             let res_body = {};
             SessionDB.create({
                 user_id: req.userData.userID,
-                settings: {
-                    todo_style: req.body.settings.todo_style
-                },
-                speedEngine: {
-                    gameMode: req.body.speedEngine.gameMode,
-                    minSpeed: req.body.speedEngine.minSpeed,
-                    acceleration: req.body.speedEngine.acceleration,
-                    maxSpeed: req.body.speedEngine.maxSpeed,
-                    speed: req.body.speedEngine.speed,
-                    deceleration: req.body.speedEngine.deceleration,
-                    acc_acceleration: req.body.speedEngine.acc_acceleration,
-                    dcc_deceleration: req.body.speedEngine.dcc_deceleration,
-                    friction: req.body.speedEngine.friction
-                },
-                off_road: req.body.off_road,
-                dateTime: req.body.dateTime,
-                time_stamps: req.body.time_stamps,
-                NPCs: req.body.NPCs,
-                speed_report: req.body.speed_report,
-                collisions: [],
-                input_aggregate: req.body.input_aggregate,
-                interactions: req.body.interactions,
-                off_road: req.body.off_road,
-                todo_info: {
-                    total_num_todo_items:req.body.todo_info.total_num_todo_items,
-                    num_todo_completed:req.body.todo_info.num_todo_completed
-                }
+                activity:'physical-centivizer',
+                datetime:req.body.datetime,
+                speeds:req.body.speeds,
+                eventList:req.body.eventList
             })
             .then(session => {
                 res_body['message'] = 'Session created successfully';
@@ -219,36 +174,14 @@ router.route('/')
                 });
             });
         } else if (req.userData.user_type === 'Unauthorized'){
+            console.log(req.body)
             // Guest accounts do not need to verify
             SessionDB.create({
-                user_id: null,
-                settings: {
-                    todo_style: req.body.settings.todo_style
-                },
-                speedEngine: {
-                    gameMode: req.body.speedEngine.gameMode,
-                    minSpeed: req.body.speedEngine.minSpeed,
-                    acceleration: req.body.speedEngine.acceleration,
-                    maxSpeed: req.body.speedEngine.maxSpeed,
-                    speed: req.body.speedEngine.speed,
-                    deceleration: req.body.speedEngine.deceleration,
-                    acc_acceleration: req.body.speedEngine.acc_acceleration,
-                    dcc_deceleration: req.body.speedEngine.dcc_deceleration,
-                    friction: req.body.speedEngine.friction
-                },
-                off_road: req.body.off_road,
-                dateTime: req.body.dateTime,
-                time_stamps: req.body.time_stamps,
-                NPCs: req.body.NPCs,
-                speed_report: req.body.speed_report,
-                collisions: [],
-                input_aggregate: req.body.input_aggregate,
-                interactions: req.body.interactions,
-                off_road: req.body.off_road,
-                todo_info: {
-                    total_num_todo_items:req.body.todo_info.total_num_todo_items,
-                    num_todo_completed:req.body.todo_info.num_todo_completed
-                }
+                user_id: req.userData.userID,
+                activity:'physical-centivizer',
+                datetime:req.body.datetime,
+                speeds:req.body.speeds,
+                eventList:req.body.eventList
             })
             .then(session => {
                 return res.status(201).json({
