@@ -81,19 +81,19 @@
 - [`GET` /api/groups/:groupID](#GET-apigroupsgroupID)
 - [`PUT` /api/groups/:groupID](#PUT-apigroupsgroupID)
 - [`DELETE` /api/groups/:groupID](#DELETE-apigroupsgroupID)
-- [`POST` /api/groups/:groupID/resident/:residentID](#POST-apigroupsgroupIDresidentresidentID)
-- [`DELETE` /api/groups/:groupID/resident/:residentID](#DELETE-apigroupsgroupIDresidentresidentID)
-- [`POST` /api/groups/:groupID/staff/:staffID](#POST-apigroupsgroupIDstaffstaffID)
-- [`DELETE` /api/groups/:groupID/staff/:staffID](#DELETE-apigroupsgroupIDstaffstaffID)
+- [`POST` /api/groups/:groupID/residents/:residentID](#POST-apigroupsgroupIDresidentsresidentID)
+- [`DELETE` /api/groups/:groupID/residents/:residentID](#DELETE-apigroupsgroupIDresidentsresidentID)
+- [`POST` /api/groups/:groupID/staffs/:staffID](#POST-apigroupsgroupIDstaffsstaffID)
+- [`DELETE` /api/groups/:groupID/staffs/:staffID](#DELETE-apigroupsgroupIDstaffsstaffID)
 
-### Session
+### Application
 1. Experiential Centivizer
-   - [`GET` /api/experiential_centivizer/](#GET-apiexperientialcentivizer)
-   - [`POST` /api/experiential_centivizer/](#POST-apiexperientialcentivizer)
-   - [`GET` /api/experiential_centivizer/users/:userID](#GET-apiexperientialcentivizerusersuserID)
-   - [`GET` /api/experiential_centivizer/residents/:residentID](#GET-apiexperientialcentivizerresidentsresidentID)
-   - [`GET` /api/experiential_centivizer/groups/:groupID](#GET-apiexperientialcentivizergroupsgroupID)
-   - [`GET` /api/experiential_centivizer/affiliations/:affiliationID](#GET-apiexperientialcentivizeraffiliationsaffiliationID)
+   - [`GET` /api/applications/experiential-centivizer/](#GET-apiapplicationsexperiential-centivizer)
+   - [`POST` /api/applications/experiential-centivizer/](#POST-apiapplicationsexperiential-centivizer)
+   - [`GET` /api/applications/experiential-centivizer/users/:userID](#GET-apiapplicationsexperiential-centivizerusersuserID)
+   - [`GET` /api/applications/experiential-centivizer/residents/:residentID](#GET-apiapplicationsexperiential-centivizerresidentsresidentID)
+   - [`GET` /api/applications/experiential-centivizer/groups/:groupID](#GET-apiapplicationsexperiential-centivizergroupsgroupID)
+   - [`GET` /api/applications/experiential-centivizer/affiliations/:affiliationID](#GET-apiapplicationsexperiential-centivizeraffiliationsaffiliationID)
   
 2. Cognitive Centivizer
 3. Physical Exercise
@@ -1277,8 +1277,8 @@ Remove a staffID from a groupID
 [Go to Top](#api-endpoints)
 
 ## Session Routes
-## Experiential_centivizer
-### `GET` /api/experiential_centivizer/
+## Experiential-centivizer
+### `GET` /api/applications/experiential-centivizer/
 Get all sessions in database
 
 **Response return:**
@@ -1293,7 +1293,7 @@ Get all sessions in database
 
 [Go to Top](#api-endpoints)
 
-### `POST` /api/experiential_centivizer/
+### `POST` /api/applications/experiential-centivizer/
 Post a session
 
 **Request body:**
@@ -1326,7 +1326,7 @@ Post a session
 [Go to Top](#api-endpoints)
 
 
-### `GET` /api/experiential_centivizer/users/:userID
+### `GET` /api/applications/experiential-centivizer/users/:userID
 Get all sessions from a user
 
 **Response return:**
@@ -1340,7 +1340,7 @@ Get all sessions from a user
 
 [Go to Top](#api-endpoints)
 
-### `GET` /api/experiential_centivizer/residents/:residentID
+### `GET` /api/applications/experiential-centivizer/residents/:residentID
 Get all sessions from a resident
 
 **Response return:**
@@ -1354,7 +1354,7 @@ Get all sessions from a resident
 
 [Go to Top](#api-endpoints)
 
-### `GET` /api/experiential_centivizer/groups/:groupID
+### `GET` /api/applications/experiential-centivizer/groups/:groupID
 Get all sessions from residents within a group
 
 **Response return:**
@@ -1368,7 +1368,7 @@ Get all sessions from residents within a group
 
 [Go to Top](#api-endpoints)
 
-### `GET` /api/experiential_centivizer/affiliations/:affiliationID
+### `GET` /api/applications/experiential-centivizer/affiliations/:affiliationID
 Get all sessions from residents within an affiliation
 
 **Response return:**
@@ -1382,7 +1382,7 @@ Get all sessions from residents within an affiliation
 
 [Go to Top](#api-endpoints)
 
-### `GET` /api/experiential_centivizer/:sessionID
+### `GET` /api/applications/experiential-centivizer/:sessionID
 Get a specific session
 
 **Response return:**
