@@ -6,8 +6,102 @@
 
 --------------------------
 ## API Endpoints
+### System Admin
+- [`GET` /api/systems](#get-apisystems)
+- [`DELETE` /api/systems/:systemID](#delete-apisystemssystemID)
+- [`POST` /api/systems/signup](#POST-apisystemssignup)
+- [`POST` /api/systems/login](#POST-apisystemslogin)
+
+### Admin
+- [`GET` /api/admins/](#GET-apiadmins)
+- [`GET` /api/admins/:adminID](#GET-apiadminsadminID)
+- [`PUT` /api/admins/:adminID](#PUT-apiadminsadminID)
+- [`DELETE` /api/admins/:adminID](#DELETE-apiadminsadminID)
+- [`POST` /api/admins/signup](#POST-apiadminssignup)
+- [`POST` /api/admins/login](#POST-apiadminslogin)
+
+### Researcher
+- [`GET` /api/researchers/](#GET-apiresearchers)
+- [`GET` /api/researchers/:researcherID](#GET-apiresearchersresearcherID)
+- [`PUT` /api/researchers/:researcherID](#PUT-apiresearchersresearcherID)
+- [`DELETE` /api/researchers/:researcherID](#DELETE-apiresearchersresearcherID)
+- [`POST` /api/researchers/signup](#POST-apiresearcherssignup)
+- [`POST` /api/researchers/login](#POST-apiresearcherslogin)
+- [`GET` /api/researchers/resident_data/peddler](#GET-apiresearchersresidentdatapeddler)
+
+### Staff
+- [`GET` /api/staffs/](#GET-apistaffs)
+- [`GET` /api/staffs/:staffID](#GET-apistaffsstaffID)
+- [`PUT` /api/staffs/:staffID](#PUT-apistaffsstaffID)
+- [`DELETE` /api/staffs/:staffID](#DELETE-apistaffsstaffID)
+- [`POST` /api/staffs/signup](#POST-apistaffssignup)
+- [`POST` /api/staffs/login](#POST-apistaffslogin)
+
+### Resident
+- [`GET` /api/residents/](#GET-apiresidents)
+- [`GET` /api/residents/:residentID](#GET-apiresidentsresidentID)
+- [`PUT` /api/residents/:residentID](#PUT-apiresidentsresidentID)
+- [`DELETE` /api/residents/:residentID](#DELETE-apiresidentsresidentID)
+- [`POST` /api/residents/signup](#POST-apiresidentssignup)
+- [`POST` /api/residents/login](#POST-apiresearcherslogin)
+
+### User
+- [`GET` /api/users/](#GET-apiusers)
+- [`GET` /api/users/:userID](#GET-apiusersuserID)
+- [`PUT` /api/users/:userID](#PUT-apiusersuserID)
+- [`DELETE` /api/users/:userID](#DELETE-apiusersuserID)
+- [`POST` /api/users/signup](#POST-apiuserssignup)
+- [`POST` /api/users/login](#POST-apiuserslogin)
+
+### Linked Account
+- [`GET` /api/linked_accounts/](#GET-apilinkedaccounts)
+- [`GET` /api/linked_accounts/:linkedAccountID](#GET-apilinkedaccountslinkedAccountID)
+- [`PUT` /api/linked_accounts/:linkedAccountID](#PUT-apilinkedaccountslinkedAccountID)
+- [`DELETE` /api/linked_accounts/:linkedAccountID](#DELETE-apilinkedaccountslinkedAccountID)
+- [`POST` /api/linked_accounts/signup](#POST-apilinkedaccountssignup)
+- [`POST` /api/linked_accounts/login](#POST-apilinkedaccountslogin)
+- [`POST` /api/linked_accounts/link_user_resident](#POST-apilinkedaccountslinkuserresident)
+- [`POST` /api/linked_accounts/user_accept/:accept](#POST-apilinkedaccountsuseracceptaccept)
+- [`DELETE` /api/linked_accounts/remove/:linkedAccountID](#DELETE-apilinkedaccountsremovelinkedAccountID)
+
+### Affiliation
+- [`GET` /api/affiliations](#GET-apiaffiliations)
+- [`POST` /api/affiliations](#POST-apiaffiliations)
+- [`GET` /api/affiliations/:affiliation_id](#GET-apiaffiliationsaffiliationid)
+- [`PUT` /api/affiliations/:affiliation_id](#PUT-apiaffiliationsaffiliationid)
+- [`DELETE` /api/affiliations/:affiliation_id](#DELETE-apiaffiliationsaffiliationid)
+- [`GET` /api/affiliations/:affilition_id/admin](#GET-apiaffiliationsaffilitionidadmin)
+- [`GET` /api/affiliations/:affiliation_id/residents](#GET-apiaffiliationsaffiliationidresidents)
+- [`GET` /api/affiliations/:affiliation_id/staffs](#GET-apiaffiliationsaffiliationidstaffs)
+- [`GET` /api/affiliations/:affiliation_id/groups](#GET-apiaffiliationsaffiliationidgroups)
+
+### Group
+- [`GET` /api/groups/](#GET-apigroups)
+- [`POST` /api/groups/](#POST-apigroups)
+- [`GET` /api/groups/:groupID](#GET-apigroupsgroupID)
+- [`PUT` /api/groups/:groupID](#PUT-apigroupsgroupID)
+- [`DELETE` /api/groups/:groupID](#DELETE-apigroupsgroupID)
+- [`POST` /api/groups/:groupID/resident/:residentID](#POST-apigroupsgroupIDresidentresidentID)
+- [`DELETE` /api/groups/:groupID/resident/:residentID](#DELETE-apigroupsgroupIDresidentresidentID)
+- [`POST` /api/groups/:groupID/staff/:staffID](#POST-apigroupsgroupIDstaffstaffID)
+- [`DELETE` /api/groups/:groupID/staff/:staffID](#DELETE-apigroupsgroupIDstaffstaffID)
+
+### Session
+1. Experiential Centivizer
+   - [`GET` /api/experiential_centivizer/](#GET-apiexperientialcentivizer)
+   - [`POST` /api/experiential_centivizer/](#POST-apiexperientialcentivizer)
+   - [`GET` /api/experiential_centivizer/users/:userID](#GET-apiexperientialcentivizerusersuserID)
+   - [`GET` /api/experiential_centivizer/residents/:residentID](#GET-apiexperientialcentivizerresidentsresidentID)
+   - [`GET` /api/experiential_centivizer/groups/:groupID](#GET-apiexperientialcentivizergroupsgroupID)
+   - [`GET` /api/experiential_centivizer/affiliations/:affiliationID](#GET-apiexperientialcentivizeraffiliationsaffiliationID)
+  
+2. Cognitive Centivizer
+3. Physical Exercise
+4. Travel Video
+5. Personal TV
 
 ---
+
 ## System Admin Routes
 ### `GET` /api/systems
 Get all system admins in the system
@@ -42,22 +136,43 @@ Create new system admin account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
+| Parameter 	| Type 			| Description       | Required |
+| :---------: 	| :----: 		| :-----------:     | :------: |
 | superPass     | String        | KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532 | **Yes** |
-| username 		| String 		| | **Yes**       |
-| password 		| String 		| | **Yes**       |
+| username 		| String 		|                   | **Yes**  |
+| password 		| String 		|                   | **Yes**  |
 
 **Response return:**
 
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 201 		  | Success 		| JSON {message: 'System admin created successfully', id: researcher._id, username: researcher.username} 	|
-| 400         | Bad request | {error: 'No username or password'} |
+| 400         | Bad request     | {error: 'No username or password'} |
 | 401 		  | Authorization Error 	| Unauthorized message if not include superPass |
 | 500 		  | Internal error 	| Error Message from server |
 
 [Go to Top](#api-endpoints)
+
+### `POST` /api/systems/login
+
+**Request body:**
+
+| Parameter     | Status |
+| :---------: 	| :----: | :-----------: | :------: |
+| username 		| String |               | **Yes**  |
+| password 		| String |               | **Yes**  |
+
+**Response return:**
+
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
+| 401 		  | Authorization Error 	| Unauthorized message if password doesnt match username|
+| 500 		  | Internal error 	| Error Message from server |
+
+
+[Go to Top](#api-endpoints)
+
 
 ---
 
@@ -98,20 +213,19 @@ Edit some properties of a researcher account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
+| Parameter 	| Type 			| Description  | Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| No  |
-| last_name 		| String 		| Last name| No       |
+| first_name 	| String 		| First name   | No       |
+| last_name 	| String 		| Last name    | No       |
 
 **Response return:**
 
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-| 200 		  | Success 		| JSON {researcher:researcher} 	|
+| 200 		  | Success 		| JSON {researcher: researcher} 	|
 | 401 		  | Authorization Error 	| Unauthorized message if not system or reseracher being queried|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
-
 
 [Go to Top](#api-endpoints)
 
@@ -135,14 +249,14 @@ Create a new researcher account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| **Yes**  |
-| last_name 		| String 		| Last name| **Yes**       |
-| username 		| String 		| Last name| **Yes**       |
-| password 		| String 		| Last name| **Yes**       |
-| (unique) email 		| String 		| Last name| **Yes**       |
-| description 		| String 		| Last name| No       |
+| Parameter 	    | Type 			| Description   | Required |
+| :---------: 	    | :----: 		| :-----------: | :------: |
+| first_name 	    | String 		| First name	| **Yes**  |
+| last_name 		| String 	    | Last name     | **Yes**  |
+| username 		    | String 		| Last name     | **Yes**  |
+| password 		    | String 		| Last name     | **Yes**  |
+| (unique) email 	| String 		| Last name     | **Yes**  |
+| description 		| String 		| Last name     | No       |
 
 **Response return:**
 
@@ -155,6 +269,9 @@ Create a new researcher account
 
 [Go to Top](#api-endpoints)
 
+### `POST` /api/researchers/login
+
+**Request body:**
 
 | :---------: 	| :----: 		| :-----------:| :------: |
 | username 		| String 		| Last name| **Yes**       |
@@ -184,7 +301,6 @@ Get CSV for all session data of each game
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 
-
 [Go to Top](#api-endpoints)
 
 ---
@@ -198,10 +314,9 @@ Get all admins
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {admin:admin} 	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system|
+| 401 		  | Authorization Error 	| Unauthorized message if not system |
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
-
 
 [Go to Top](#api-endpoints)
 
@@ -211,7 +326,10 @@ Get specific admin
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-
+| 200 		  | Success 		| JSON {admin:admin} 	|
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+| 401 		  | Authorization Error 	| Unauthorized message if not system or the admin being queried|
 
 [Go to Top](#api-endpoints)
 
@@ -221,16 +339,16 @@ Edit some properties of an admin account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| No  |
-| last_name 		| String 		| Last name| No       |
-| middle_name 		| String 		| Middle name| No       |
-| age 		| Number 		| Age | No       |
-| birth_date 		| String 		| Birthday | No       |
-| gender 		| Number 		| Birthday | No       |
-| country 		| Number 		| Birthday | No       |
-| photo 		| String Array 		| Photo paths, not done yet | No|
+| Parameter 	| Type 			| Description   | Required |
+| :---------: 	| :----: 		| :-----------: | :------: |
+| first_name 	| String 		| First name	| No       |
+| last_name 	| String 		| Last name     | No       |
+| middle_name 	| String 		| Middle name   | No       |
+| age 		    | Number 		| Age           | No       |
+| birth_date 	| String 		| Birthday      | No       |
+| gender 		| Number 		| Birthday      | No       |
+| country 		| Number 		| Birthday      | No       |
+| photo 		| String Array 	| Photo paths, *not done yet* | No|
 
 
 **Response return:**
@@ -258,26 +376,25 @@ Delete an admin account
 | 404 		  | Not found 		| Unable to delete asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 
-
 [Go to Top](#api-endpoints)
 
 ### `POST` /api/admins/signup
 Create a new admin account 
 
 **Request body:**
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| Yes  |
-| last_name 		| String 		| Last name| Yes       |
-| username 		| String 		| username | Yes       |
-| password 		| String 		| password | Yes       |
-| (unique) email 		| String 		| email| Yes       |
-| affiliation_id 		| String 		| affiliation, if using a system account, can include affiliation_id| No       |
-| country 		| String 		| Country| No       |
-| photo 		| String 		| photo path, not implemented yet| No       |
-| gender 		| String 		| gender| No       |
-| age 		| Number 		|age| No       |
-| birth_date 		| String 		|age| No       |
+| Parameter 	| Type 			| Description   | Required  |
+| :---------: 	| :----: 		| :-----------: | :------:  |
+| first_name 	| String 		| First name	| Yes       |
+| last_name 	| String 		| Last name     | Yes       |
+| username 		| String 		| username      | Yes       |
+| password 		| String 		| password      | Yes       |
+| (unique) email 	| String 	| email         | Yes       |
+| affiliation_id 	| String 	| affiliation, if using a system account, can include affiliation_id | No       |
+| country 		| String 		| Country       | No        |
+| photo 		| String 		| photo path, *not implemented yet* | No       |
+| gender 		| String 		| gender        | No        |
+| age 		    | Number 		| age           | No        |
+| birth_date 	| String 		| birth day     | No        |
 
 **Response return:**
 | Status code | Status 			| Response body 	|
@@ -293,10 +410,10 @@ Login to admin account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| username 		| String 		| Last name| Yes       |
-| password 		| String 		| Last name| Yes       |
+| Parameter 	| Type 			| Description   | Required |
+| :---------: 	| :----: 		| :-----------: | :------: |
+| username 		| String 		|               | Yes      |
+| password 		| String 		|               | Yes      |
 
 **Response return:**
 
@@ -343,17 +460,16 @@ Edit some properties of an staff account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| No  |
-| last_name 		| String 		| Last name| No       |
-| middle_name 		| String 		| Middle name| No       |
-| age 		| Number 		| Age | No       |
-| birth_date 		| String 		| Birthday | No       |
-| gender 		| Number 		| Gender | No       |
-| country 		| Number 		| Country | No       |
-| photo 		| String Array 		| Photo paths, not done yet | No|
-
+| Parameter 	| Type 			| Description   | Required |
+| :---------: 	| :----: 		| :-----------: | :------: |
+| first_name 	| String 		| First name	| No       |
+| last_name 	| String 		| Last name     | No       |
+| middle_name 	| String 		| Middle name   | No       |
+| age 		    | Number 		| Age           | No       |
+| birth_date 	| String 		| Birthday      | No       |
+| gender 		| Number 		| Birthday      | No       |
+| country 		| Number 		| Birthday      | No       |
+| photo 		| String Array 	| Photo paths, *not done yet* | No|
 
 **Response return:**
 
@@ -363,7 +479,6 @@ Edit some properties of an staff account
 | 401 		  | Authorization Error 	| Unauthorized message if not system,admin of the affiliation that staffID belongs to or staff being queried|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
-
 
 [Go to Top](#api-endpoints)
 
@@ -388,20 +503,20 @@ Create a new staff account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| Yes  |
-| last_name 		| String 		| Last name| Yes       |
-| username 		| String 		| username | Yes       |
-| password 		| String 		| password | Yes       |
-| (unique) email 		| String 		| email| Yes       |
-| affiliation_id 		| String 		| affiliation, if using a system account, can include affiliation_id| No       |
-| country 		| String 		| Country| No       |
-| photo 		| String 		| photo path, not implemented yet| No       |
-| gender 		| String 		| gender| No       |
-| age 		| Number 		|age| No       |
-| birth_date 		| String 		|age| No       |
-| group_ids 		| String Array 		|Group Ids that staff is to be added into| No       |
+| Parameter 	| Type 			| Description   | Required  |
+| :---------: 	| :----: 		| :-----------: | :------:  |
+| first_name 	| String 		| First name	| Yes       |
+| last_name 	| String 		| Last name     | Yes       |
+| username 		| String 		| username      | Yes       |
+| password 		| String 		| password      | Yes       |
+| (unique) email 	| String 	| email         | Yes       |
+| affiliation_id 	| String 	| affiliation, if using a system account, can include affiliation_id| No       |
+| country 		| String 		| Country       | No        |
+| photo 		| String 		| photo path, *not implemented yet* | No       |
+| gender 		| String 		| gender        | No        |
+| age 		    | Number 		| age           | No        |
+| birth_date 	| String 		| birth day     | No        |
+| group_ids 	| String Array 	|Group Ids that staff is to be added into | No       |
 
 **Response return:**
 
@@ -420,10 +535,10 @@ Login to staff account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| username 		| String 		| Last name| **Yes**       |
-| password 		| String 		| Last name| **Yes**       |
+| Parameter 	| Type 			| Description   | Required |
+| :---------: 	| :----: 		| :-----------: | :------: |
+| username 		| String 		|               | Yes      |
+| password 		| String 		|               | Yes      |
 
 **Response return:**
 
@@ -432,22 +547,6 @@ Login to staff account
 | 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
 | 401 		  | Authorization Error 	| Unauthorized message if password doesnt match username|
 | 500 		  | Internal error 	| Error Message from server |
-
-
-[Go to Top](#api-endpoints)
-
-### `GET` /api/researchers/resident_data/peddler
-Get CSV for all session data of each game
-
-**Response return:**
-
-| Status code | Status 			| Response body 	|
-| :---------: | :------: 		| :-------------: 	|
-| 200 		  | Success 		| route to send make a get request to static csv files from server (still need to be authenticated), Will update everyday	|
-| 401 		  | Authorization Error 	| Unauthorized message if not system or researcher|
-| 404 		  | Not found 		| Unable to fetch asset 	|
-| 500 		  | Internal error 	| Error Message from server |
-
 
 [Go to Top](#api-endpoints)
 
@@ -481,7 +580,6 @@ Get specific resident
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 
-
 [Go to Top](#api-endpoints)
 
 
@@ -490,18 +588,16 @@ Edit some properties of an resident account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| No  |
-| last_name 		| String 		| Last name| No       |
-| middle_name 		| String 		| Middle name| No       |
-| status 		| String 		| Mental Status| No       |
-| age 		| Number 		| Age | No       |
-| birth_date 		| String 		| Birthday | No       |
-| gender 		| Number 		| Gender | No       |
-| country 		| Number 		| Country | No       |
-| photo 		| String Array 		| Photo paths, not done yet | No|
-
+| Parameter 	| Type 			| Description   | Required |
+| :---------: 	| :----: 		| :-----------: | :------: |
+| first_name 	| String 		| First name	| No       |
+| last_name 	| String 		| Last name     | No       |
+| middle_name 	| String 		| Middle name   | No       |
+| age 		    | Number 		| Age           | No       |
+| birth_date 	| String 		| Birthday      | No       |
+| gender 		| Number 		| Birthday      | No       |
+| country 		| Number 		| Birthday      | No       |
+| photo 		| String Array 	| Photo paths, *not done yet* | No|
 
 **Response return:**
 
@@ -512,11 +608,10 @@ Edit some properties of an resident account
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 
-
 [Go to Top](#api-endpoints)
 
 ### `DELETE` /api/residents/:residentID
-Delete an resident account
+Delete a resident account
 
 **Response return:**
 
@@ -527,7 +622,6 @@ Delete an resident account
 | 404 		  | Not found 		| Unable to delete asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 
-
 [Go to Top](#api-endpoints)
 
 ### `POST` /api/residents/signup
@@ -535,20 +629,20 @@ Create a new resident account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| Yes  |
-| last_name 		| String 		| Last name| Yes       |
-| username 		| String 		| username | Yes       |
-| password 		| String 		| password | Yes       |
-| (unique) email 		| String 		| email| Yes       |
-| affiliation_id 		| String 		| affiliation, if using a system account, can include affiliation_id| No       |
-| country 		| String 		| Country| No       |
-| photo 		| String 		| photo path, not implemented yet| No       |
-| gender 		| String 		| gender| No       |
-| age 		| Number 		|age| No       |
-| birth_date 		| String 		|age| No       |
-| group_ids 		| String Array 		|Group Ids that resident is to be added into| No       |
+| Parameter 	| Type 			| Description   | Required  |
+| :---------: 	| :----: 		| :-----------: | :------:  |
+| first_name 	| String 		| First name	| Yes       |
+| last_name 	| String 		| Last name     | Yes       |
+| username 		| String 		| username      | Yes       |
+| password 		| String 		| password      | Yes       |
+| (unique) email	| String 	| email         | Yes       |
+| affiliation_id	| String 	| affiliation, if using a system account, can include affiliation_id | No       |
+| country 		| String 		| Country       | No        |
+| photo 		| String 		| photo path, *not implemented yet* | No       |
+| gender 		| String 		| gender        | No        |
+| age 		    | Number 		| age           | No        |
+| birth_date 	| String 		| birth day     | No        |
+| group_ids 	| String Array 	| Group Ids that resident is to be added into| No       |
 
 
 
@@ -598,10 +692,7 @@ Get all users
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
 
-
 [Go to Top](#api-endpoints)
-
-
 
 ### `GET` /api/users/:userID
 Get specific user
@@ -622,17 +713,16 @@ Edit some properties of an user account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| No  |
-| last_name 		| String 		| Last name| No       |
-| middle_name 		| String 		| Middle name| No       |
-| age 		| Number 		| Age | No       |
-| birth_date 		| String 		| Birthday | No       |
-| gender 		| Number 		| Gender | No       |
-| country 		| Number 		| Country | No       |
-| photo 		| String Array 		| Photo paths, not done yet | No|
-| status 		| String 		| Mental Status| No       |
+| Parameter 	| Type 			| Description   | Required |
+| :---------: 	| :----: 		| :-----------: | :------: |
+| first_name 	| String 		| First name	| No       |
+| last_name 	| String 		| Last name     | No       |
+| middle_name 	| String 		| Middle name   | No       |
+| age 		    | Number 		| Age           | No       |
+| birth_date 	| String 		| Birthday      | No       |
+| gender 		| Number 		| Birthday      | No       |
+| country 		| Number 		| Birthday      | No       |
+| photo 		| String Array 	| Photo paths, *not done yet* | No|
 
 **Response return:**
 
@@ -647,7 +737,6 @@ Edit some properties of an user account
 
 ### `DELETE` /api/users/:userID
 Delete an user account
-
 
 **Response return:**
 
@@ -666,21 +755,20 @@ Create a new user account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| Yes  |
-| last_name 		| String 		| Last name| Yes       |
-| username 		| String 		| username | Yes       |
-| password 		| String 		| password | Yes       |
-| (unique) email 		| String 		| email| Yes       |
-| country 		| String 		| Country| No       |
-| photo 		| String 		| photo path, not implemented yet| No       |
-| gender 		| String 		| gender| No       |
-| status 		| String 		| Mental status| No       |
-| age 		| Number 		|age| No       |
-| birth_date 		| String 		|age| No       |
-|session_id_cognitive_centivizer|Object|If user played without an account and then makes an account, then add that session to this new account|No|
-
+| Parameter 	| Type 			| Description   | Required  |
+| :---------: 	| :----: 		| :-----------: | :------:  |
+| first_name 	| String 		| First name	| Yes       |
+| last_name 	| String 		| Last name     | Yes       |
+| username 		| String 		| username      | Yes       |
+| password 		| String 		| password      | Yes       |
+| (unique) email	| String 	| email         | Yes       |
+| country 		| String 		| Country       | No        |
+| photo 		| String 		| photo path, *not implemented yet* | No       |
+| gender 		| String 		| gender        | No        |
+| status 		| String 		| Mental status | No        |
+| age 		    | Number 		| age           | No        |
+| birth_date 	| String 		| birth day     | No        |
+| session_id_cognitive_centivizer | Object      | If user played without an account and then makes an account, then add that session to this new account | No |
 
 **Response return:**
 
@@ -689,21 +777,17 @@ Create a new user account
 | 200 		  | Success 		| JSON {user:user}|
 | 500 		  | Internal error 	| Error Message from server |
 
-
-
-
 [Go to Top](#api-endpoints)
-
 
 ### `POST` /api/users/login
 Login to User account 
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
+| Parameter 	| Type 			| Description  | Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
-| username 		| String 		| Last name| Yes       |
-| password 		| String 		| Last name| Yes       |
+| username 		| String 		|              | **Yes**  |
+| password 		| String 		|              | **Yes**  |
 
 **Response return:**
 
@@ -712,7 +796,6 @@ Login to User account
 | 200 		  | Success 		| JSON {token: token,expiresIn: 3600,userId: user._id}} 	|
 | 401 		  | Authorization Error 	| Unauthorized message if password doesnt match username|
 | 500 		  | Internal error 	| Error Message from server |
-
 
 [Go to Top](#api-endpoints)
 
@@ -751,18 +834,17 @@ Edit some properties of an account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| No  |
-| last_name 		| String 		| Last name| No       |
-| middle_name 		| String 		| Middle name| No       |
-| age 		| Number 		| Age | No       |
-| birth_date 		| String 		| Birthday | No       |
-| gender 		| Number 		| Gender | No       |
-| country 		| Number 		| Country | No       |
-| photo 		| String Array 		| Photo paths, not done yet | No|
-| status 		| String 		| Mental Status| No       |
-
+| Parameter 	| Type 			| Description   | Required |
+| :---------: 	| :----: 		| :-----------: | :------: |
+| first_name 	| String 		| First name	| No       |
+| last_name 	| String 		| Last name     | No       |
+| middle_name 	| String 		| Middle name   | No       |
+| age 		    | Number 		| Age           | No       |
+| birth_date 	| String 		| Birthday      | No       |
+| gender 		| Number 		| Gender        | No       |
+| country 		| Number 		| Country       | No       |
+| photo 		| String Array 	| Photo paths, *not done yet* | No|
+| status 		| String 		| Mental Status | No       |
 
 **Response return:**
 
@@ -775,10 +857,8 @@ Edit some properties of an account
 
 [Go to Top](#api-endpoints)
 
-
 ### `DELETE` /api/linked_accounts/:linkedAccountID
 Delete an user account
-
 
 **Response return:**
 
@@ -797,30 +877,26 @@ Create a new  account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| first_name 	| String 		| First name		| Yes  |
-| last_name 		| String 		| Last name| Yes       |
-| username 		| String 		| username | Yes       |
-| password 		| String 		| password | Yes       |
-| (unique) email 		| String 		| email| Yes       |
-| country 		| String 		| Country| No       |
+| Parameter 	| Type 			| Description   | Required |
+| :---------: 	| :----: 		| :-----------: | :------: |
+| first_name 	| String 		| First name	| **Yes**  |
+| last_name 	| String 		| Last name     | **Yes**  |
+| username 		| String 		| username      | **Yes**  |
+| password 		| String 		| password      | **Yes**  |
+| (unique) email	| String 	| email         | **Yes**  |
+| country 		| String 		| Country       | No       |
 | photo 		| String 		| photo path, not implemented yet| No       |
-| gender 		| String 		| gender| No       |
-| status 		| String 		| Mental status| No       |
-| age 		| Number 		|age| No       |
-| birth_date 		| String 		|age| No       |
+| gender 		| String 		| Gender        | No       |
+| status 		| String 		| Mental status | No       |
+| age 		    | Number 		| Age           | No       |
+| birth_date 	| String 		| Birthday      | No       |
 |affiliation (do not put in)|String|if logged into, admin, will place new account under admin's affiliation, else if its a unauthorized account, then will have null as affiliation|No|
-
 
 **Response return:**
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| JSON {user:user}|
 | 500 		  | Internal error 	| Error Message from server |
-
-
-
 
 [Go to Top](#api-endpoints)
 
@@ -830,10 +906,10 @@ Login to account
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
+| Parameter 	| Type 			| Description  | Required |
 | :---------: 	| :----: 		| :-----------:| :------: |
-| username 		| String 		| Last name| Yes       |
-| password 		| String 		| Last name| Yes       |
+| username 		| String 		|              | **Yes**  |
+| password 		| String 		|              | **Yes**  |
 
 **Response return:**
 | Status code | Status 			| Response body 	|
@@ -854,11 +930,11 @@ For user, must use this route as a linked account to send a request to the user 
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| linked_account_id 		| String 		| linked_account_id that you (admin) want to link with ResidentID| Yes       |
-| resident_id 		| String 		| ResidentID that you (admin) want to link with linked_account_id| Yes       |
-| user_id 		| String 		| UserID that you (linkedAccount) want to link with| Yes       |
+| Parameter 	    | Type 	 | Description   | Required |
+| :---------: 	    | :----: | :-----------: | :------: |
+| linked_account_id | String | linked_account_id that you (admin) want to link with ResidentID | Yes       |
+| resident_id 		| String | ResidentID that you (admin) want to link with linked_account_id | Yes       |
+| user_id 		    | String | UserID that you (linkedAccount) want to link with| Yes       |
 
 **Response return:**
 
@@ -873,14 +949,13 @@ For user, must use this route as a linked account to send a request to the user 
 
 
 ### `POST` /api/linked_accounts/user_accept/:accept
-For user account to accept a request made by linked account from route: /api/linked_accounts/link_user_resident
-
+For user account to accept a request made by linked account from route: [/api/linked_accounts/link_user_resident](#POST-apilinkedaccountslinkuserresident)
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| accept 		| String 		| Should be either "accept", anything else counts as a decline to the request| Yes       |
+| Parameter 	| Type 	 | Description  | Required |
+| :---------: 	| :----: | :-----------:| :------: |
+| accept 		| String | Should be either "accept", anything else counts as a decline to the request | Yes       |
 
 **Response return:**
 
@@ -951,7 +1026,7 @@ Create new affiliation
 [Go to Top](#api-endpoints)
 
 ### `GET` /api/affiliations/:affiliation_id
-Get the info of this affiliation
+Get the info of specific affiliation
 
 **Response return:**
 
@@ -965,7 +1040,7 @@ Get the info of this affiliation
 [Go to Top](#api-endpoints)
 
 ### `PUT` /api/affiliations/:affiliation_id
-Update info of this affiliation
+Update info of specific affiliation
 
 **Request body:**
 
@@ -983,7 +1058,7 @@ Same as the [`POST` /api/affiliations/](#post-apiaffiliations)
 [Go to Top](#api-endpoints)
 
 ### `DELETE` /api/affiliations/:affiliation_id
-Delete this affiliation
+Delete specific affiliation
 
 **Response return:**
 
@@ -997,7 +1072,7 @@ Delete this affiliation
 [Go to Top](#api-endpoints)
 
 ### `GET` /api/affiliations/:affilition_id/admin
-Get the admin of this affiliation
+Get the admin of specific affiliation
 
 **Response return:**
 
@@ -1011,7 +1086,7 @@ Get the admin of this affiliation
 [Go to top](#api-endpoints)
 
 ### `GET` /api/affiliations/:affiliation_id/residents
-Get all staffs in this affiliation
+Get all staffs in specific affiliation
 
 **Response return:**
 
@@ -1074,13 +1149,13 @@ Create a new group
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| group_name 	| String 		| Name		| Yes  |
-| description 		| String 		| Description of group| No|
-| staff_ids 		| String Array	| staff_ids | No       |
-| resident_ids 		| String Array	| resident_ids | No       |
-| affiliation_id 		| String | Only put in if logged in to system| Yes       |
+| Parameter 	| Type 			| Description   | Required |
+| :---------: 	| :----: 		| :-----------: | :------: |
+| group_name 	| String 		| Name		    | **Yes**  |
+| description 	| String 		| Description of group | No |
+| staff_ids 	| String Array	| staff_ids     | No       |
+| resident_ids 	| String Array	| resident_ids  | No       |
+| affiliation_id | String       | Only put in if logged in to system | **Yes**     |
 
 
 **Response return:**
@@ -1114,11 +1189,10 @@ Edit some properties of a group
 
 **Request body:**
 
-| Parameter 	| Type 			| Description| Required |
-| :---------: 	| :----: 		| :-----------:| :------: |
-| group_name 	| String 		| Name		| Yes  |
-| description 		| String 		| Description of group| No|
-
+| Parameter 	| Type 			| Description   | Required |
+| :---------: 	| :----: 		| :-----------: | :------: |
+| group_name 	| String 		| Name		    | **Yes**  |
+| description 	| String 		| Description of group | No |
 
 **Response return:**
 
@@ -1146,10 +1220,11 @@ Delete a group
 
 [Go to Top](#api-endpoints)
 
-### `POST` /api/groups/:groupID/resident/:residentID
+### `POST` /api/groups/:groupID/residents/:residentID
 Add a residentID to a groupID
 
 **Response return:**
+
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
 | 200 		  | Success 		| Successfully updated resident's groups and group's residents|
@@ -1159,7 +1234,7 @@ Add a residentID to a groupID
 
 [Go to Top](#api-endpoints)
 
-### `DELETE` /api/groups/:groupID/resident/:residentID
+### `DELETE` /api/groups/:groupID/residents/:residentID
 Remove a residentID from a groupID
 
 **Response return:**
@@ -1173,7 +1248,7 @@ Remove a residentID from a groupID
 
 [Go to Top](#api-endpoints)
 
-### `POST` /api/groups/:groupID/staff/:staffID
+### `POST` /api/groups/:groupID/staffs/:staffID
 Add a staffID to a groupID
 
 **Response return:**
@@ -1187,7 +1262,7 @@ Add a staffID to a groupID
 
 [Go to Top](#api-endpoints)
 
-### `DELETE` /api/groups/:groupID/staff/:staffID
+### `DELETE` /api/groups/:groupID/staffs/:staffID
 Remove a staffID from a groupID
 
 **Response return:**
@@ -1223,20 +1298,20 @@ Post a session
 
 **Request body:**
 
-| Parameter 	| Type 			| Description 										| Required |
-| :---------: 	| :----: 		| :-----------: 									| :------: |
+| Parameter 	| Type 			| Description 							| Required |
+| :---------: 	| :----: 		| :-----------: 						| :------: |
 | user_id 	    | String 		| Automatically set once logged in, (must include token within Authorization Header)		| No  |
-| dateTime 		| Date 		| Time that the game was played| No       |
-| settings      | Object 		| Determine by Driving Simulator Team| No  |
-| speedEngine 	| Object 		| Determine by Driving Simulator Team| No 	   |
-| off_road 	    | Object Array 		| Determine by Driving Simulator Team| No  |
-| time_stamps 	| Object Array 			| Determine by Driving Simulator Team| No       |
-| NPCs 			|  Object Array 		| Determine by Driving Simulator Team| No       |
-| speed_report 	|  Object Array 		|Determine by Driving Simulator Team	| No       |
-| collisions 	|  Object Array 		| Determine by Driving Simulator Team| No 	   |
-| input_aggregate 		| Object 	| Determine by Driving Simulator Team| No	   |
-| interactions 	| Object 		| Determine by Driving Simulator Team		| No       |
-| todo_info 	| Object 		| Determine by Driving Simulator Team				| No       |
+| dateTime 		| Date 		    | Time that the game was played         | No       |
+| settings      | Object 		| Determine by Driving Simulator Team   | No       |
+| speedEngine 	| Object 		| Determine by Driving Simulator Team   | No 	   |
+| off_road 	    | Object Array 	| Determine by Driving Simulator Team   | No       |
+| time_stamps 	| Object Array 	| Determine by Driving Simulator Team   | No       |
+| NPCs 			| Object Array 	| Determine by Driving Simulator Team   | No       |
+| speed_report 	| Object Array 	| Determine by Driving Simulator Team	| No       |
+| collisions 	| Object Array 	| Determine by Driving Simulator Team   | No 	   |
+| input_aggregate 	| Object	| Determine by Driving Simulator Team   | No	   |
+| interactions 	| Object 		| Determine by Driving Simulator Team	| No       |
+| todo_info 	| Object 		| Determine by Driving Simulator Team	| No       |
 
 **Response return:**
 
@@ -1251,7 +1326,7 @@ Post a session
 [Go to Top](#api-endpoints)
 
 
-### `GET` /api/experiential_centivizer/user/:userID
+### `GET` /api/experiential_centivizer/users/:userID
 Get all sessions from a user
 
 **Response return:**
@@ -1263,10 +1338,9 @@ Get all sessions from a user
 | 404 		  | Not found 		| Unable to fetch asset|
 | 500 		  | Internal error 	| Error Message from server |
 
-
 [Go to Top](#api-endpoints)
 
-### `GET` /api/experiential_centivizer/resident/:residentID
+### `GET` /api/experiential_centivizer/residents/:residentID
 Get all sessions from a resident
 
 **Response return:**
@@ -1278,10 +1352,9 @@ Get all sessions from a resident
 | 404 		  | Not found 		| Unable to fetch asset|
 | 500 		  | Internal error 	| Error Message from server |
 
-
 [Go to Top](#api-endpoints)
 
-### `GET` /api/experiential_centivizer/group/:groupID
+### `GET` /api/experiential_centivizer/groups/:groupID
 Get all sessions from residents within a group
 
 **Response return:**
@@ -1295,7 +1368,7 @@ Get all sessions from residents within a group
 
 [Go to Top](#api-endpoints)
 
-### `GET` /api/experiential_centivizer/affiliation/:affiliationID
+### `GET` /api/experiential_centivizer/affiliations/:affiliationID
 Get all sessions from residents within an affiliation
 
 **Response return:**
@@ -1307,6 +1380,7 @@ Get all sessions from residents within an affiliation
 | 404 		  | Not found 		| Unable to fetch asset|
 | 500 		  | Internal error 	| Error Message from server |
 
+[Go to Top](#api-endpoints)
 
 ### `GET` /api/experiential_centivizer/:sessionID
 Get a specific session
