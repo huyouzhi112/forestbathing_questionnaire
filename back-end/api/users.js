@@ -65,18 +65,27 @@ function pullAccountFromUserLinkedAccount(g, account_id, linked_account_ids, res
 // Routing
 router.route('/') 
     //Get all users in database, non detailed
-    .get(checkAuth,function(req, res) {
+    .get(checkAuth, async function(req, res) {
         // Check authorzation
         if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
-            UserDB.find({}, function(err, users) {
-                if (err) {
-                    return res.status(500).send(err);
+            try {
+                const user = UserDB.find().select('-__v -_id -salt -saltedHash');
+                if (!user) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch user(s)'
+                    });
                 }
-                users.forEach(function(user){
-                   user = deleteSaltAndHash(user);
-                })
-                return res.status(200).send(users);
-            })
+                return res.status(200).json({
+                    success: true,
+                    user: user
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+            }
         } else {
             return res.status(401).json({
                 success: false,
@@ -85,62 +94,58 @@ router.route('/')
         }
     })
     
-
 // Have to check for GET method
 router.route('/:userID')
-    .get(checkAuth,async function(req, res) {
+    .get(checkAuth, async function(req, res) {
         // Check authorization
-
-        if(req.userData.user_type==='System' || req.userData.user_type==='Researcher'){
+        if(req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'|| (req.userData.user_type==='User' && req.userData.userID==req.params.userID)) {
             try {    
-                const user = await UserDB.findOne({_id: req.params.userID});
-                if(!user){
-                    const err = new Error('Unable to fetch userID: ' +  req.params.userID);
-                    err.status = 404;
-                    throw err;
+                const user = await UserDB.findOne({_id: req.params.userID}).select('-__v -_id -salt -saltedHash');
+                if (!user) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch userID: ' +  req.params.userID
+                    });
                 }
-                user=deleteSaltAndHash(user);
-                return res.status(200).json(user);
-            }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+                return res.status(200).json({
+                    success: true,
+                    user: user
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
-        }else if(req.userData.user_type==='User' && req.userData.userID==req.params.userID){
-            //Verify if user is getting himself
-            try {    
-                const user = await UserDB.findOne({_id: req.params.userID});
-                if(!user){
-                    const err = new Error('Unable to fetch userID: ' +  req.params.userID);
-                    err.status = 404;
-                    throw err;
-                }
-                user=deleteSaltAndHash(user);
-                return res.status(200).json(user);
-            }catch(err){
-                console.log(err);
-                return res.status(err.status || 500).json({err:err.message});
-            }
-        }else if(req.userData.user_type==='LinkedAccount'){
+        } else if (req.userData.user_type === 'LinkedAccount'){
             try {    
                 //Verify if user is getting himself
-                const user = await UserDB.findOne({_id: req.params.userID});
-                if(!user){
-                    const err = new Error('Unable to fetch userID: ' +  req.params.userID);
-                    err.status = 404;
-                    throw err;
+                const user = await UserDB.findOne({_id: req.params.userID}).select('-__v -_id -salt -saltedHash');
+                if (!user) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch userID: ' +  req.params.userID
+                    });
                 }
                 // Verify if the linked account is linked to user
-                if(user.linked_account_ids.toString().includes(req.userData.userID)){
-                    user=deleteSaltAndHash(user);
-                    return res.status(200).json(user);
-                }else{
-                    return res.status(401).json({err:"Unauthorized"});
+                if (user.linked_account_ids.toString().includes(req.userData.userID)) {
+                    return res.status(200).json({
+                        success: true,
+                        user: user
+                    });
+                } else {
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized' 
+                    });
                 }
-              }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
-        }else{
+        } else {
             return res.status(401).json({
                 success: false,
                 error: 'Unauthorized' 
@@ -156,33 +161,25 @@ router.route('/:userID')
         delete req.body.linked_account_ids;
         delete req.body.requests_to_link;
         delete req.body.linked_account_ids;
-        if (req.userData.user_type === 'System'){
-            try {    
-                const user = await UserDB.findOneAndUpdate({ _id: req.params.userID}, req.body);
-                if(!user){
-                    const err = new Error('Unable to fetch userID: ' +  req.params.userID);
-                    err.status = 404;
-                    throw err;
-                }
-                return res.status(200).send(user._id + ' successfully updated.');
-            }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
-            }
 
-        } else if (req.userData.user_type === 'User' && req.userData.userID == req.params.userID) {
-            //Verify if the user is changing himself
+        if (req.userData.user_type === 'System' || (req.userData.user_type === 'User' && req.userData.userID == req.params.userID)) {
             try {    
                 const user = await UserDB.findOneAndUpdate({ _id: req.params.userID}, req.body);
-                if(!user){
-                    const err = new Error('Unable to fetch userID: ' +  req.params.userID);
-                    err.status = 404;
-                    throw err;
+                if (!user) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch and update userID: ' +  req.params.userID
+                    });
                 }
-                return res.status(200).send(user._id + ' successfully updated.');
-            }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+                return res.status(200).json({
+                    success: true,
+                    message: 'User ID: ' + user._id + ' successfully updated'
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
         } else {
             return res.status(401).json({
@@ -195,25 +192,27 @@ router.route('/:userID')
         if (req.userData.user_type === 'System'){
             try {    
                 const user = await UserDB.findOneAndRemove({ _id: req.params.userID});
-                if(!user){
-                    const err = new Error('Unable to delete userID: ' +  req.params.userID);
-                    err.status = 404;
-                    throw err;
+                if (!user) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch and delete userID: ' +  req.params.userID
+                    });
                 }
-
                 // Remove user from linked account linking
                 let accountAndErrors = [];
                 pullAccountFromUserLinkedAccount(0, user._id, user.linked_account_ids, accountAndErrors, function() {
                     return res.status(200).json({
-                      message:user._id + " was deleted",
-                      linkedAccountMessages: accountAndErrors
-                  });
-                })
-            }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+                        success: true,
+                        message: ' User ID: ' + user._id + " was deleted",
+                        linkedAccountMessages: accountAndErrors
+                    });
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
-
         } else {
             return res.status(401).json({
                 success: false,
@@ -223,7 +222,7 @@ router.route('/:userID')
     })
 
 
-router.post('/signup', checkAuth, async function(req, res) {
+router.post('/signup', async function(req, res) {
     console.log(req.body);
 
     // Add this user to User Database
@@ -233,13 +232,13 @@ router.post('/signup', checkAuth, async function(req, res) {
             error: 'Username or Password is incorrect'
         });
     }
-    newUser = encryptUserPassword(req.body.username, req.body.password);
+    newUser = helper.encryptUserPassword(req.body.password);
     try {    
          //Find cognitive centivizer sessions and attach to UserDB.session_ids
         if(req.body.session_id_cognitive_centivizer){
             const session = await cogDB.findById(req.body.session_id_cognitive_centivizer);
             let user;
-            if(session){
+            if (session) {
                 user = await UserDB.create({
                     username: req.body.username,
                     salt: newUser.salt,
@@ -264,8 +263,8 @@ router.post('/signup', checkAuth, async function(req, res) {
                     subscription_status:true,
                     linked_accounts:[]
                 })
-            }else{
-                user = await   UserDB.create({
+            } else {
+                user = await UserDB.create({
                     username: req.body.username,
                     salt: newUser.salt,
                     saltedHash: newUser.saltedHash,
@@ -290,10 +289,13 @@ router.post('/signup', checkAuth, async function(req, res) {
                     linked_accounts:[]
                 })
             }
-            user=deleteSaltAndHash(user);
-            return res.status(200).send(user);
-
-        }else{
+            return res.status(200).json({
+                success: true,
+                message: 'User created successfully',
+                id: user._id,
+                username: user.username
+            });
+        } else {
             const user = await   UserDB.create({
                 username: req.body.username,
                 salt: newUser.salt,
@@ -318,17 +320,19 @@ router.post('/signup', checkAuth, async function(req, res) {
                 subscription_status:true,
                 linked_accounts:[]
             })
-
-            user=deleteSaltAndHash(user);
-            return res.status(200).send(user);
-
+            return res.status(200).json({
+                success: true,
+                message: 'User created successfully',
+                id: user._id,
+                username: user.username
+            });
         }
-    }catch(err){
-          console.log(err);
-          return res.status(err.status || 500).json({err:err.message});
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: error.message
+        });
     }
-
-
 })    
 
 router.post('/login', async function(req, res) {
