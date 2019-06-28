@@ -98,7 +98,7 @@ router.get('/', function(req, res) {
 });
 
 // Set up the route
-app.use('/', router);
+// app.use('/', router);
 app.use('/api/applications', applications);
 app.use('/api/applications/cognitive-centivizer', checkAuth, cognitiveCentivizer);
 app.use('/api/applications/physical-centivizer', checkAuth, physicalCentivizer);
@@ -106,7 +106,7 @@ app.use('/api/applications/experiential-centivizer', checkAuth, experientialCent
 app.use('/api/applications/travel-video', checkAuth, travelVideo);
 app.use('/api/applications/personal-tv', checkAuth, personalTv);
 
-app.use('/api/systems', system);
+app.use('/api/systems', checkAuth, system);
 app.use('/api/admins', admin);
 app.use('/api/staffs', staffs);
 app.use('/api/researchers', researcher);

@@ -85,9 +85,8 @@ router.post('/signup', async function(req,res){
     }
 
     newUser = helper.encryptUserPassword(req.body.password);
-
     try {
-        const system = SystemDB.create({
+        const system = await SystemDB.create({
             username: req.body.username,
             salt: newUser.salt,
             saltedHash: newUser.saltedHash
@@ -132,7 +131,7 @@ router.post('/login', async function(req, res) {
         } else {
             // Setup cookie and session for this user
             const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: AdminDB.modelName },
+                { email: user.username, userId: user._id, user_type: SystemDB.modelName },
                 "secret_this_should_be_longer",
                 { expiresIn: "100h" }
             );

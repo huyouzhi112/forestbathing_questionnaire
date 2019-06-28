@@ -157,7 +157,7 @@ router.post('/signup', async function(req, res) {
     }
     newUser = helper.encryptUserPassword(req.body.password);
     try {
-        const admin = AdminDB.create({
+        const admin = await AdminDB.create({
             username: req.body.username,
             salt: newUser.salt,
             saltedHash: newUser.saltedHash,
