@@ -12,11 +12,11 @@ var isResearcher = require('./middleware/isResearcher')
 const path = require("path");
 
 // Declare api variables
-var cognitiveCentivizer= require('./api/sessions/cognitivecentivizer');
-var experientialCentivizer= require('./api/sessions/experientialcentivizer');
-var personalTv= require('./api/sessions/personaltv');
-var travelVideo= require('./api/sessions/travelvideo');
-var physicalCentivizer= require('./api/sessions/physicalcentivizer');
+var cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
+var experientialCentivizer = require('./api/sessions/experientialcentivizer');
+var personalTv = require('./api/sessions/personaltv');
+var travelVideo = require('./api/sessions/travelvideo');
+var physicalCentivizer = require('./api/sessions/physicalcentivizer');
 
 var system = require('./api/system')
 var admin = require('./api/admin')
@@ -32,6 +32,8 @@ var researcher = require('./api/researcher')
 // var userType = require('./back-end/api/userTypes');
 var linked_accounts = require('./api/linkedAccount')
 var affiliations = require('./api/affiliation');
+
+var applications = require('./api/applications');
 
 // var port = process.env.PORT || 8000;
 var dbPort = process.env.DB_PORT || 27017;
@@ -97,7 +99,7 @@ router.get('/', function(req, res) {
 
 // Set up the route
 app.use('/', router);
-// app.use('/api', api);
+app.use('/api/applications', applications);
 app.use('/api/applications/cognitive-centivizer', checkAuth, cognitiveCentivizer);
 app.use('/api/applications/physical-centivizer', checkAuth, physicalCentivizer);
 app.use('/api/applications/experiential-centivizer', checkAuth, experientialCentivizer);
@@ -106,16 +108,17 @@ app.use('/api/applications/personal-tv', checkAuth, personalTv);
 
 app.use('/api/systems', system);
 app.use('/api/admins', admin);
-app.use('/api/groups', groups);
+app.use('/api/staffs', staffs);
 app.use('/api/researchers', researcher);
 app.use('/api/users', user);
 app.use('/api/residents', resident);
 app.use('/api/linked_accounts', linked_accounts);
+
+app.use('/api/groups', checkAuth, groups);
 app.use('/api/affiliations', checkAuth, affiliations);
 
-app.use('/api/staffs', staffs);
+
 // app.use('/api/scores', scores);
-app.use('/api/residents', residents);
 // app.use('/api/userType', userType);
 
 // Set up static route
@@ -123,15 +126,16 @@ app.use('/api/residents', residents);
 // app.use('/app', express.static('./application'));
 
 // Handler for 404 - Resource Not Found
-// router.use(function(req, res, next) {
-//     return res.status(404).send('We think you are lost!')
-// })
+router.use(function(req, res, next) {
+    const err = new Error('Not found');
+    err.status = 404;
+    next(err);
+});
 
 // Handler for 500 - Internal Error
 router.use(function(err, req, res, next) {
-    console.error(err.stack);
-    return res.status(500).send('Internal Error');
-})
+    return res.status( err.status || 500 ).json( err.message || 'Internal Error' );
+});
 
 // Tell server which port to listen on
 // app.listen(port, function() {
