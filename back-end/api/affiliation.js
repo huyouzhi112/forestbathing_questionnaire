@@ -63,7 +63,7 @@ router.route('/')
             });
         }
 
-        if (req.userData.user_type === 'System') {
+/*         if (req.userData.user_type === 'System') {
             try {
                 const affiliation = await AffiliationDB.create({
                     affiliation_name: req.body.affiliation_name,
@@ -89,7 +89,7 @@ router.route('/')
                     error: error.message
                 });
             }
-        }
+        } */
         if (req.userData.user_type === 'Admin') {
             try {
                 const admin = await AdminDB.findById(req.userData.userID);
@@ -126,6 +126,11 @@ router.route('/')
                     error: error.message
                 });
             }
+        }else {
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized'
+            });
         }
     })
 
@@ -239,7 +244,7 @@ router.route('/:affiliation_id')
         }
     })
     // Delete the affiliation
-    .delete(function(req, res) {
+    .delete(async function(req, res) {
         if (req.userData.user_type === 'System') {
             try {
                 const affiliation = await AffiliationDB.findByIdAndDelete(req.params.affiliation_id);

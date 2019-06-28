@@ -5,7 +5,7 @@ const checkAuth = require('../middleware/check-auth');
 const ApplicationDB = require('../models/application');
 
 router.route('/')
-    .get('/', async function(req, res) {
+    .get(async function(req, res) {
         try {
             const application = await ApplicationDB.find().select('-__v');
             return res.status(200).json({
@@ -20,7 +20,7 @@ router.route('/')
         }
     })
 
-    .post('/', async function(req, res) {
+    .post(async function(req, res) {
         if (!req.body.application_name) {
             return res.status(400).json({
                 success: false,
@@ -107,3 +107,4 @@ router.route('/:application_id')
             });
         }
     })
+    module.exports = router;
