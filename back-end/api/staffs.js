@@ -497,7 +497,13 @@ router.post('/signup', checkAuth, async function(req, res) {
             });
         }
     } else if (req.userData.user_type === 'Admin') {
-        try {    
+        try {
+            if (affiliation.admin_id != req.userData.userID) {
+                return res.status(401).json({
+                    success: false,
+                    error: "Unable to fetch affiliationID assocaited with your account"
+                });
+            }
             newUser = helper.encryptUserPassword(req.body.password);
             //Create staff under affiliation of admin
             let staff = await StaffDB.create({

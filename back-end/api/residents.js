@@ -398,134 +398,163 @@ function pullResFromLinkedAccount(g, account_id, linked_account_ids, res, callba
 // Routing
 router.route('/') 
     //Get all residents in database, non detailed
-    .get(checkAuth,function(req, res) {
+    .get(checkAuth, async function(req, res) {
         // Check authorzation
         if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
-            ResidentDB.find({}, function(err, residents) {
-                if (err) {
-                    return res.status(500).send(err);
+            try {
+                const resident = ResidentDB.find().select('-__v -_id -salt -saltedHash');
+                if (!resident) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch resident(s)'
+                    });
                 }
-                residents.forEach(function(resident){
-                   resident = deleteSaltAndHash(resident);
-                })
-                return res.status(200).send(residents);
-            })
+                return res.status(200).json({
+                    success: true,
+                    resident: resident
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+            }
         } else {
-            return res.status(401).send('Unauthorized');
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
 // Have to check for GET method
 router.route('/:residentID')
     .get(checkAuth,async function(req, res) {
         // Check authorization
-        if(req.userData.user_type==='System' || req.userData.user_type==='Researcher'){
+        if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher' || (req.userData.user_type==='Resident' && req.userData.userID==req.params.residentID)) {
             try {    
-                const resident = await ResidentDB.findOne({_id: req.params.residentID});
-                if(!resident){
-                    const err = new Error('Unable to fetch residentID: ' +  req.params.residentID);
-                    err.status = 404;
-                    throw err;
+                const resident = await ResidentDB.findOne({_id: req.params.residentID}).select('-__v -_id -salt -saltedHash');
+                if (!resident) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch resident ID: ' +  req.params.residentID
+                    });
                 }
-                resident=deleteSaltAndHash(resident);
-                return res.status(200).send(resident);
-              }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+                return res.status(200).json({
+                    success: true,
+                    resident: resident
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
         }else if(req.userData.user_type==='Admin'){
             try {    
                 // Verify if admin and resident belong to same affiliation
-                const affiliation = await AffiliationDB.findOne({admin_id:req.userData.userID});
+                const affiliation = await AffiliationDB.findOne({admin_id: req.userData.userID});
                 if(!affiliation){
-                    return res.status(404).json({err:"Could not find affiliation that your admin account is apart of"});
+                    return res.status(404).json({
+                        success: false,
+                        error:"Could not find affiliation that your admin account is apart of"
+                    });
                 }
                 if(!affiliation.resident_ids.toString().includes(req.params.residentID)){
-                    return res.status(401).json({err:"Unauthorized"});
+                    return res.status(401).json({
+                        success: false,
+                        error:"Unauthorized"
+                    });
                 }
-                const resident = await ResidentDB.findOne({_id: req.params.residentID});
-                if(!resident){
-                    const err = new Error('Unable to fetch residentID: ' +  req.params.residentID);
-                    err.status = 404;
-                    throw err;
+                const resident = await ResidentDB.findOne({_id: req.params.residentID}).select('-__v -_id -salt -saltedHash');
+                if (!resident) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch resident ID: ' +  req.params.residentID
+                    });
                 }
-                resident=deleteSaltAndHash(resident);
-                return res.status(200).json(resident);
-              }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+                return res.status(200).json({
+                    success: true,
+                    resident: resident
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
-
         }else if(req.userData.user_type==='Staff'){
             try {    
-                const resident = await ResidentDB.findById(req.params.residentID);
-                if(!resident){
-                    const err = new Error('Unable to fetch residentID: ' +  req.params.residentID);
-                    err.status = 404;
-                    throw err;
+                const resident = await ResidentDB.findOne({_id: req.params.residentID}).select('-__v -_id -salt -saltedHash');
+                if (!resident) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch resident ID: ' +  req.params.residentID
+                    });
                 }
                 const group = await GroupDB.findOne({staff_ids: req.userData.userID, resident_ids: req.params.residentID});
-                if(!group){
+                if (!group) {
                     // Not within same group
                     const staff = await StaffDB.findById(req.userData.userID);
                     // Check if within same affiliation, get less
-                    if(staff.affiliation_id.toString()==resident.affiliation_id.toString()){
+                    if (staff.affiliation_id.toString() == resident.affiliation_id.toString()) {
                         resident.session_ids={};
                         resident.username='';
-                        resident.salt='';
-                        resident.saltedHash= '';
-                        return res.status(200).json(resident);
-                    }else{
-                        return res.status(404).json({err:"Unauthorized"})
+                        return res.status(200).json({
+                            success: true,
+                            resident: resident
+                        });
+                    } else {
+                        return res.status(401).json({
+                            success: false,
+                            error: 'Unauthorized' 
+                        });
                     }
-                    // const err = new Error('Not within same group as resident');
-                    // err.status = 401;
-                    // throw err;
-                }else{
+                } else {
                     // Within same group
-                    resident=deleteSaltAndHash(resident);
-                    return res.status(200).json(resident);
+                    return res.status(200).json({
+                        success: true,
+                        resident: resident
+                    });
                 }
-              }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
-              }          
-        }else if(req.userData.user_type==='Resident' && req.userData.userID==req.params.residentID){
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+            }        
+        } else if (req.userData.user_type === 'LinkedAccount') {
             try {    
                 //Verify if resident is getting himself
-                const resident = await ResidentDB.findOne({_id: req.params.residentID});
-                if(!resident){
-                    const err = new Error('Unable to fetch residentID: ' +  req.params.residentID);
-                    err.status = 404;
-                    throw err;
-                }
-                resident=deleteSaltAndHash(resident);
-                return res.status(200).json(resident);
-              }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
-            }
-        }else if(req.userData.user_type==='LinkedAccount'){
-            try {    
-                //Verify if resident is getting himself
-                const resident = await ResidentDB.findOne({_id: req.params.residentID});
-                if(!resident){
-                    const err = new Error('Unable to fetch residentID: ' +  req.params.residentID);
-                    err.status = 404;
-                    throw err;
+                const resident = await ResidentDB.findOne({_id: req.params.residentID}).select('-__v -_id -salt -saltedHash');
+                if (!resident) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch resident ID: ' +  req.params.residentID
+                    });
                 }
                 // Verify if the linked account is linked to resident
                 if(resident.linked_account_ids.toString().includes(req.userData.userID)){
-                    resident=deleteSaltAndHash(resident);
-                    return res.status(200).json(resident);
-                }else{
-                    return res.status(401).json({err:"Unauthorized"});
+                    return res.status(200).json({
+                        success: true,
+                        resident: resident
+                    });
+                } else {
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized' 
+                    });
                 }
-              }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
-        }else{
-            return res.status(401).send('Unauthorized');
+        } else {
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
     .put(checkAuth,async function(req, res) {
@@ -537,57 +566,64 @@ router.route('/:residentID')
         delete req.body.session_ids;
         delete req.body.linked_account_ids;
         delete req.body.group_ids;
-        if (req.userData.user_type === 'System'){
+        if (req.userData.user_type === 'System' || (req.userData.user_type === 'Resident' && req.userData.userID == req.params.residentID)) {
             try {    
-                const resident = await  ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body);
-                if(!resident){
-                    const err = new Error('Unable to fetch residentID: ' +  req.params.residentID);
-                    err.status = 404;
-                    throw err;
+                const resident = await  ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, {new: true}).select('-__v -_id -salt -saltedHash');
+                if (!resident) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch and update resident ID: ' +  req.params.residentID
+                    });
                 }
-                return res.status(200).send(resident._id + ' successfully updated.');
-            }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+                return res.status(200).json({
+                    success: true,
+                    message: 'Resident ID: '+ resident._id + ' successfully updated.'
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
-        }else if(req.userData.user_type === 'Admin'){
+        } else if (req.userData.user_type === 'Admin') {
             try { 
                 // Verify if admin and resident belong to same affiliation
                 const affiliation = await AffiliationDB.findOne({admin_id:req.userData.userID}); 
                 if(!affiliation){
-                    return res.status(404).json({err:"Could not find affiliation that your admin account is apart of"});
+                    return res.status(404).json({
+                        success: false,
+                        error: "Could not find affiliation that your admin account is apart of"
+                    });
                 } 
                 // Verify if admin and resident belong to same affiliation
-                if(!affiliation.resident_ids.toString().includes(req.params.residentID)){
-                    return res.status(401).json({err:"Unauthorized"});
+                if (!affiliation.resident_ids.toString().includes(req.params.residentID)) {
+                    return res.status(401).json({
+                        success: false,
+                        error: "Unauthorized"
+                    });
                 }
-                const resident = await  ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body);
-                if(!resident){
-                    const err = new Error('Unable to fetch residentID: ' +  req.params.residentID);
-                    err.status = 404;
-                    throw err;
+                const resident = await  ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, {new: true}).select('-__v -_id -salt -saltedHash');
+                if (!resident) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch and update resident ID: ' +  req.params.residentID
+                    });
                 }
-                return res.status(200).send(resident._id + ' successfully updated.');
-            }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+                return res.status(200).json({
+                    success: true,
+                    message: 'Resident ID: '+ resident._id + ' successfully updated.'
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
-        }else if (req.userData.user_type === 'Resident' && req.userData.userID == req.params.residentID) {
-            //Verify if the resident is changing himself
-            try {    
-                const resident = await  ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body);
-                if(!resident){
-                    const err = new Error('Unable to fetch residentID: ' +  req.params.residentID);
-                    err.status = 404;
-                    throw err;
-                }
-                return res.status(200).send(resident._id + ' successfully updated.');
-            }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
-            }
-        }else {
-            return res.status(401).send('Unauthorized');
+        } else {
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
     .delete(checkAuth,async function(req, res) {
@@ -595,49 +631,56 @@ router.route('/:residentID')
             // Remove resident
             try {    
                 const resident = await ResidentDB.findOneAndRemove({ _id: req.params.residentID});
-                if(!resident){
-                    const err = new Error('Unable to delete residentID: ' +  req.params.residentID);
-                    err.status = 404;
-                    throw err;
+                if (!resident) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to delete resident ID: ' +  req.params.residentID
+                    });
                 }
                 //Remove resident from affiliation's list of residents
                 const affiliation = await AffiliationDB.findByIdAndUpdate(resident.affiliation_id,{ $pull: {resident_ids: resident._id}});
-                if(!affiliation){
-                    return res.status(404).json({err:"Affiliation's resident list was not updated"})
+                if (!affiliation) {
+                    return res.status(404).json({
+                        success: false,
+                        error: "Affiliation's resident list was not updated"
+                    });
                 }
                 // Remove resident from groups and linked account linking
                 let groupAndErrors = [];
                 pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function () {
                     pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function () {
                         return res.status(200).json({
+                            success: true,
                             message: resident._id + " was deleted and Affiliation's resident list updated successfuly",
                             groupUpdateMessage: groupAndErrors
                         });
-                    })
+                    });
                 })
-            }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
         } else if( req.userData.user_type === 'Admin'){
             // Remove resident
             try {    
                 // Verify if resident belonds to admin's affiliation
                 const affiliation = await AffiliationDB.findOne({admin_id: req.userData.userID});
-                if(!affiliation){
+                if (!affiliation) {
                     return res.status(404).json({
                         success: false,
                         error:"Could not find affiliation that your admin account is apart of"
                     });
                 }
-                if(!affiliation.resident_ids||!affiliation.resident_ids.toString().includes(req.params.residentID)){
+                if (!affiliation.resident_ids || !affiliation.resident_ids.toString().includes(req.params.residentID)) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized' 
                     });
                 }
                 const resident = await ResidentDB.findOneAndRemove({ _id: req.params.residentID});
-                if(!resident){
+                if (!resident) {
                     return res.status(404).json({
                         success: false,
                         error: 'Unable to delete resident ID: ' +  req.params.residentID
@@ -689,7 +732,10 @@ function hasDuplicates(array) {
 
 router.post('/signup',checkAuth, async function(req, res) {
     if(hasDuplicates(req.body.group_ids)){
-        return res.status(400).json({err:'Bad Request, group_ids have duplicates'})
+        return res.status(400).json({
+            success: false,
+            error:'Bad Request, group_ids have duplicates'
+        });
     }
     console.log(req.body);
     if (!req.body.username || !req.body.password) {
@@ -704,18 +750,18 @@ router.post('/signup',checkAuth, async function(req, res) {
             error: "Missing affiliation id in request"
         });
     }
+    const affiliation = await AffiliationDB.findById(req.body.affiliation_id);
+    if (!affiliation) {
+        return res.status(404).json({
+            success: false,
+            error: "Unable to fetch affiliationID: " + req.body.affiliation_id
+        });
+    }
 
     // Add this resident to User Database
     if (req.userData.user_type === 'System') {
         try {    
             newUser = helper.encryptUserPassword(req.body.password);
-            const affiliation = await AffiliationDB.findById(req.body.affiliation_id);
-            if (!affiliation) {
-                return res.status(404).json({
-                    success: false,
-                    error: "Unable to fetch affiliationID: " + req.body.affiliation_id
-                });
-            }
             const resident = await ResidentDB.create({
                 username: req.body.username,
                 salt: newUser.salt || '',
@@ -779,16 +825,16 @@ router.post('/signup',checkAuth, async function(req, res) {
             });
         }
     } else if (req.userData.user_type === 'Admin') {
-        try {    
-            newUser = helper.encryptUserPassword(req.body.password);
-            //Create resident under affiliation of admin
-            const affiliation = await AffiliationDB.findOne({admin_id: req.userData.userID});
-            if (!affiliation) {
-                return res.status(404).json({
+        try {
+            if (affiliation.admin_id != req.userData.userID) {
+                return res.status(401).json({
                     success: false,
                     error: "Unable to fetch affiliationID assocaited with your account"
                 });
             }
+            newUser = helper.encryptUserPassword(req.body.password);
+            //Create resident under affiliation of admin
+            
             const resident = await ResidentDB.create({
                 username: req.body.username,
                 salt: newUser.salt || '',
