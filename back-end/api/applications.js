@@ -87,7 +87,6 @@ router.route('/:application_id')
             });
         }
     })
-
     .delete(async function(req, res) {
         try {
             const application = await ApplicationDB.findByIdAndDelete(req.params.application_id).select('-__v');
