@@ -595,7 +595,7 @@ router.post('/login', async function(req, res) {
         } else {
             // Setup cookie and session for this user
             const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: AdminDB.modelName },
+                { email: user.username, userId: user._id, user_type: StaffDB.modelName },
                 "secret_this_should_be_longer",
                 { expiresIn: "100h" }
             );

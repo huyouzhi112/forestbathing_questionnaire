@@ -22,6 +22,8 @@ const GroupDB = require('../models/group')
 var crypto = require('crypto');
 const jwt = require("jsonwebtoken");
 
+const helper = require('../functions/helper');
+
 function pullAccountFromResLinkedAccount(g, account_id, linked_account_ids, res, callback) {
     if(g < linked_account_ids.length) {
         ResidentDB.findByIdAndUpdate(linked_account_ids[g], { $pull: {linked_account_ids: account_id}}, function (err, account) {
@@ -549,7 +551,7 @@ router.post('/link_user_resident', checkAuth, async function(req,res){
             const user = await UserDB.findById(req.body.user_id);
             if (!user) {
                 return res.status(404).json({
-                    success: true,
+                    success: false,
                     error: 'Unable to fetch userID: ' +  req.body.user_id
                 });
             }
@@ -611,8 +613,8 @@ router.post('/user_accept/:accept',checkAuth,async function(req,res){
             const user = await UserDB.findById(req.userData.userID);
             if (!user) {
                 return res.status(404).json({
-                    success: true,
-                    error: 'Unable to fetch user ID: ' +  req.body.user_id
+                    success: false,
+                    error: 'Unable to fetch user ID: ' +  req.userData.userID
                 });
             }
             const linkedAccount = await LinkedAccountDB.findById(req.body.request_to_link);
@@ -648,7 +650,7 @@ router.post('/user_accept/:accept',checkAuth,async function(req,res){
                     success: true,
                     message:'Successfully accepted request, your accounts are now linked'
                 });
-            } else {
+            } else if (req.params.accept === 'reject') {
                 // If didn't accept, find the request and delete
                 user.requests_to_link.find(function(eachReq, index) {
                     if (eachReq.toString() === req.body.request_to_link) {
@@ -659,6 +661,11 @@ router.post('/user_accept/:accept',checkAuth,async function(req,res){
                 return res.status(200).json({
                     success: true,
                     message:'Successfully rejected request'
+                });
+            } else {
+                return res.status(400).json({
+                    success: false,
+                    error: 'You request can be either accept or reject'
                 });
             }
         } catch (error) {
@@ -795,7 +802,7 @@ router.post('/login', async function(req, res) {
         } else {
             // Setup cookie and session for this user
             const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: AdminDB.modelName },
+                { email: user.username, userId: user._id, user_type: LinkedAccountDB.modelName },
                 "secret_this_should_be_longer",
                 { expiresIn: "100h" }
             );

@@ -15,6 +15,8 @@ const travDB = require('../models/travelvideo');
 const cogDB = require('../models/cognitivecentivizer');
 const perTVDB = require('../models/personaltv');
 const LinkedAccountDB = require('../models/user_models/linked_accounts')
+
+const helper = require('../functions/helper');
 function deleteSaltAndHash(user){
     user.salt = '';
     user.saltedHash = '';
@@ -289,7 +291,7 @@ router.post('/signup', async function(req, res) {
                     linked_accounts:[]
                 })
             }
-            return res.status(200).json({
+            return res.status(201).json({
                 success: true,
                 message: 'User created successfully',
                 id: user._id,
@@ -320,7 +322,7 @@ router.post('/signup', async function(req, res) {
                 subscription_status:true,
                 linked_accounts:[]
             })
-            return res.status(200).json({
+            return res.status(201).json({
                 success: true,
                 message: 'User created successfully',
                 id: user._id,
@@ -359,7 +361,7 @@ router.post('/login', async function(req, res) {
         } else {
             // Setup cookie and session for this user
             const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: AdminDB.modelName },
+                { email: user.username, userId: user._id, user_type: UserDB.modelName },
                 "secret_this_should_be_longer",
                 { expiresIn: "100h" }
             );
