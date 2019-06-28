@@ -170,7 +170,7 @@ router.post('/signup', async function(req, res) {
             email: req.body.email || '',
             country: req.body.country || '',
             photo: req.body.photo || '',
-            affiliation_id: req.body.affiliation_id || null,
+            affiliation_id: null,
             subscription_status: true
         });
         return res.status(201).json({

@@ -50,12 +50,6 @@ router.route('/')
     })
     // Add new affiliation
     .post(async function(req, res) {
-        if (req.userData.user_type !== 'System' || req.userData.user_type !== 'Admin') {
-            return res.status(401).json({
-                success: false,
-                error: 'Unauthorized'
-            });
-        }
         if (!req.body.affiliation_name) {
             return res.status(400).json({
                 success: false,
@@ -254,6 +248,13 @@ router.route('/:affiliation_id')
                         error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
                     });
                 }
+                const admin = await AdminDB.findByIdAndUpdate(affiliation.admin_id,{affiliation_id:null});
+                if(!admin){
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Deleted affiliation however, unable fetch admin ID: ' + affiliation.admin_id
+                    });
+                }
                 return res.status(200).json({
                     success: true,
                     message: 'Affiliation ID: '+ req.params.affiliation_id + ' was successfully deleted'
@@ -271,6 +272,13 @@ router.route('/:affiliation_id')
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized'
+                    });
+                }
+                const admin = await AdminDB.findByIdAndUpdate(affiliation.admin_id,{affiliation_id:null});
+                if(!admin){
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Deleted affiliation however, unable fetch admin ID: ' + affiliation.admin_id
                     });
                 }
                 return res.status(200).json({

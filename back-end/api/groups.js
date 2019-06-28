@@ -233,7 +233,7 @@ router.route('/')
                 error: 'Missing staff_ids or resident_ids'
             });
         }
-        if (req.userData.user_type === 'System') {
+/*         if (req.userData.user_type === 'System') {
             try {    
                 const group = await GroupDB.create({
                     group_name: req.body.group_name,
@@ -267,7 +267,7 @@ router.route('/')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Admin') {
+        } else  */if (req.userData.user_type === 'Admin') {
             try {
                 // Get admin's affiliation
                 const affiliation = await AffiliationDB.findOne({admin_id: req.userData.userID});
@@ -432,7 +432,7 @@ router.route('/:groupID')
                         error: 'Unable to fetch the affiliation associated with your account'
                     });
                 }
-                if (!affiliation.group_ids.includes(req.params.groupID)) {
+                if (!affiliation.group_ids.toString().includes(req.params.groupID)) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized'
@@ -496,7 +496,6 @@ router.route('/:groupID')
         } else if (req.userData.user_type === 'Admin') {
             try {
                 const affiliation = await AffiliationDB.findOne({admin_id: req.userData.userID});
-                const group = await GroupDB.findByIdAndRemove(req.params.groupID);
                 
                 // Verify if the Admin's affiliation contains the group
                 if (!affiliation) {
@@ -505,19 +504,25 @@ router.route('/:groupID')
                         error: 'Unable to fetch the affiliation associated with your account'
                     });
                 }
-                if (!affiliation.group_ids.includes(req.params.groupID) || affiliation._id !=group.affiliation_id) {
+                if (!affiliation.group_ids.toString().includes(req.params.groupID)/*  || affiliation._id !=group.affiliation_id */) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized'
                     });
                 }
+                const group = await GroupDB.findByIdAndRemove(req.params.groupID);
                 if (!group) {
                     return res.status(404).json({
                         success: false,
                         error: 'Unable to fetch and delete group ID: ' + req.params.groupID
                     });
                 }
-
+                affiliation.group_ids.forEach((id,index)=>{
+                    if(id.toString()==req.params.groupID){
+                        affiliation.group_ids.splice(index,1);
+                    }
+                })
+                await affiliation.save();
                 let allResAndErrors = [];
                 findAndPullAsyncLoop(0,0,group.staff_ids, group.resident_ids,group._id, allResAndErrors,function(){
                     return res.status(200).json({

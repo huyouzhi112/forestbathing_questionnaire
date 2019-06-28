@@ -402,7 +402,7 @@ router.route('/')
         // Check authorzation
         if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
             try {
-                const resident = ResidentDB.find().select('-__v -_id -salt -saltedHash');
+                const resident = await ResidentDB.find().select('-__v -_id -salt -saltedHash');
                 if (!resident) {
                     return res.status(404).json({
                         success: false,
@@ -568,7 +568,7 @@ router.route('/:residentID')
         delete req.body.group_ids;
         if (req.userData.user_type === 'System' || (req.userData.user_type === 'Resident' && req.userData.userID == req.params.residentID)) {
             try {    
-                const resident = await  ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, {new: true}).select('-__v -_id -salt -saltedHash');
+                const resident = await  ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, {new: true}).select('-__v -salt -saltedHash');
                 if (!resident) {
                     return res.status(404).json({
                         success: false,
@@ -602,7 +602,7 @@ router.route('/:residentID')
                         error: "Unauthorized"
                     });
                 }
-                const resident = await  ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, {new: true}).select('-__v -_id -salt -saltedHash');
+                const resident = await  ResidentDB.findOneAndUpdate({ _id: req.params.residentID}, req.body, {new: true}).select('-__v -salt -saltedHash');
                 if (!resident) {
                     return res.status(404).json({
                         success: false,
@@ -689,7 +689,7 @@ router.route('/:residentID')
                 //Remove resident from affiliation's list of residents
                 affiliation.resident_ids.forEach((_id, index) => {
                     if(_id == req.params.residentID){
-                        affiliation.resident_ids.slice(index, 1);
+                        affiliation.resident_ids.splice(index, 1);
                     }
                 })
                 await affiliation.save();
@@ -731,7 +731,7 @@ function hasDuplicates(array) {
 }
 
 router.post('/signup',checkAuth, async function(req, res) {
-    if(hasDuplicates(req.body.group_ids)){
+    if(req.body.group_ids&&hasDuplicates(req.body.group_ids)){
         return res.status(400).json({
             success: false,
             error:'Bad Request, group_ids have duplicates'
@@ -744,23 +744,24 @@ router.post('/signup',checkAuth, async function(req, res) {
             error: 'Username or Password is incorrect'
         });
     }
-    if(!req.body.affiliation_id){
-        return res.status(400).json({
-            success: false,
-            error: "Missing affiliation id in request"
-        });
-    }
-    const affiliation = await AffiliationDB.findById(req.body.affiliation_id);
-    if (!affiliation) {
-        return res.status(404).json({
-            success: false,
-            error: "Unable to fetch affiliationID: " + req.body.affiliation_id
-        });
-    }
+
 
     // Add this resident to User Database
     if (req.userData.user_type === 'System') {
         try {    
+            if(!req.body.affiliation_id){
+                return res.status(400).json({
+                    success: false,
+                    error: "Missing affiliation id in request"
+                });
+            }
+            const affiliation = await AffiliationDB.findById(req.body.affiliation_id);
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch affiliationID: " + req.body.affiliation_id
+                });
+            }
             newUser = helper.encryptUserPassword(req.body.password);
             const resident = await ResidentDB.create({
                 username: req.body.username,
@@ -826,6 +827,13 @@ router.post('/signup',checkAuth, async function(req, res) {
         }
     } else if (req.userData.user_type === 'Admin') {
         try {
+            const affiliation = await AffiliationDB.findOne({admin_id:req.userData.userID});
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch affiliationID associated with your account "
+                });
+            }
             if (affiliation.admin_id != req.userData.userID) {
                 return res.status(401).json({
                     success: false,
@@ -929,7 +937,7 @@ router.post('/login', async function(req, res) {
         } else {
             // Setup cookie and session for this user
             const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: AdminDB.modelName },
+                { email: user.username, userId: user._id, user_type: ResidentDB.modelName },
                 "secret_this_should_be_longer",
                 { expiresIn: "100h" }
             );
