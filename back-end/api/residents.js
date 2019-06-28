@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const crypto = require('crypto')
 const jwt = require("jsonwebtoken");
-const checkAuth=require('../middleware/check-auth')
+const checkAuth=require('../middleware/check-auth');
 
 // Connect to database
 const UserDB = require('../models/user_models/user');
@@ -17,6 +17,8 @@ const pedDB = require('../models/pedalexerciser');
 const travDB = require('../models/travelvideo');
 const cogDB = require('../models/cognitivecentivizer');
 const perTVDB = require('../models/personaltv');
+
+const helper = require('../functions/helper');
 
 // Authentication
 var checkPassword = function(username, password){
@@ -75,9 +77,7 @@ function deleteSaltAndHash(user){
     user.saltedHash = '';
     return user;
 }
-
-
-    
+ 
 function StaffWithinSameGroupAsResidentAsyncLoop( i, userID, resident_id, group_ids, callback ) {
     if( i < group_ids.length ) {
         GroupDB.findById(group_ids[i],function(err,group){
@@ -365,7 +365,7 @@ function pullResFromLinkedAccount(g, account_id, linked_account_ids, res, callba
    } else {
        callback();
    }
-  }
+}
 // function findAsyncLoop(s, r, staff_ids, resident_ids, push_group_id,res, callback ) {
 //     if( s < staff_ids.length ) {
 //          StaffDB.findOneAndUpdate({_id: staff_ids[s]}, { $push: {group_ids: push_group_id}}, function (err, user) {
@@ -623,23 +623,30 @@ router.route('/:residentID')
             // Remove resident
             try {    
                 // Verify if resident belonds to admin's affiliation
-                const affiliation = await AffiliationDB.findOne({admin_id:req.userData.userID});
+                const affiliation = await AffiliationDB.findOne({admin_id: req.userData.userID});
                 if(!affiliation){
-                    return res.status(404).json({err:"Could not find affiliation that your admin account is apart of"});
+                    return res.status(404).json({
+                        success: false,
+                        error:"Could not find affiliation that your admin account is apart of"
+                    });
                 }
                 if(!affiliation.resident_ids||!affiliation.resident_ids.toString().includes(req.params.residentID)){
-                    return res.status(401).json({err:'Unauthorized'});                
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized' 
+                    });
                 }
                 const resident = await ResidentDB.findOneAndRemove({ _id: req.params.residentID});
                 if(!resident){
-                    const err = new Error('Unable to delete residentID: ' +  req.params.residentID);
-                    err.status = 404;
-                    throw err;
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to delete resident ID: ' +  req.params.residentID
+                    });
                 }
                 //Remove resident from affiliation's list of residents
-                affiliation.resident_ids.forEach((_id,index)=>{
-                    if(_id==req.params.residentID){
-                        affiliation.resident_ids.slice(index,1);
+                affiliation.resident_ids.forEach((_id, index) => {
+                    if(_id == req.params.residentID){
+                        affiliation.resident_ids.slice(index, 1);
                     }
                 })
                 await affiliation.save();
@@ -648,50 +655,66 @@ router.route('/:residentID')
                 pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function () {
                     pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function () {
                         return res.status(200).json({
-                            message: resident._id + " was deleted and Affiliation's resident list updated successfuly",
+                            success: true,
+                            message: "Resident ID:" + resident._id + " was deleted and Affiliation's resident list updated successfuly",
                             groupUpdateMessage: groupAndErrors
                         });
                     })
                 })
-            }catch(err){
-                    console.log(err);
-                    return res.status(err.status || 500).json({err:err.message});
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
-        }else {
-            return res.status(401).send('Unauthorized');
+        } else {
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
+
 function hasDuplicates(array) {
-        var valuesSoFar = Object.create(null);
-        for (var i = 0; i < array.length; ++i) {
-            var value = array[i];
-            if (value in valuesSoFar) {
-                return true;
-            }
-            valuesSoFar[value] = true;
+    var valuesSoFar = Object.create(null);
+    for (var i = 0; i < array.length; ++i) {
+        var value = array[i];
+        if (value in valuesSoFar) {
+            return true;
         }
-        return false;
+        valuesSoFar[value] = true;
+    }
+    return false;
 }
+
 router.post('/signup',checkAuth, async function(req, res) {
     if(hasDuplicates(req.body.group_ids)){
         return res.status(400).json({err:'Bad Request, group_ids have duplicates'})
     }
     console.log(req.body);
     if (!req.body.username || !req.body.password) {
-        return res.status(400).json({err:'Bad Request'});
-    } 
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
+    }
+    if(!req.body.affiliation_id){
+        return res.status(400).json({
+            success: false,
+            error: "Missing affiliation id in request"
+        });
+    }
 
     // Add this resident to User Database
-
-    if (req.userData.user_type==='System'){
+    if (req.userData.user_type === 'System') {
         try {    
-            if(!req.body.affiliation_id){
-                return res.status(400).json({err:"Missing affiliation id in request"})
-            }
-            newUser = encryptUserPassword(req.body.username, req.body.password);
+            newUser = helper.encryptUserPassword(req.body.password);
             const affiliation = await AffiliationDB.findById(req.body.affiliation_id);
-            if(!affiliation){
-                return res.status(404).json({err:"Unable to fetch affiliationID: " + req.body.affiliation_id});
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch affiliationID: " + req.body.affiliation_id
+                });
             }
             const resident = await ResidentDB.create({
                 username: req.body.username,
@@ -723,38 +746,50 @@ router.post('/signup',checkAuth, async function(req, res) {
             // If no groups
             if (!req.body.group_ids) {
                 await resident.save();
-                resident = deleteSaltAndHash(resident);
-                return res.status(200).json(resident);
+                // resident = deleteSaltAndHash(resident);
+                return res.status(201).json({
+                    success: true,
+                    message: 'Resident created successfully',
+                    id: resident._id,
+                    username: resident.username
+                });
             }
+
             let groupAndErrors = {
                 groupSuccessfullyAddedTo:[],
                 groupErrorToAdd:[]
             };
-            await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors,async function() {
-                groupSuccessfullyAddedTo.forEach((_id)=>{
+            await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
+                groupAndErrors.groupSuccessfullyAddedTo.forEach((_id) => {
                     resident.group_ids.push(_id);
-                })
+                });
                 await resident.save();
-                resident=deleteSaltAndHash(resident);
-                return res.status(500).json(
-                    {
-                        groupAndErrors: groupAndErrors,
-                        resident: resident
-                    })
+                return res.status(500).json({
+                    groupAndErrors: groupAndErrors,
+                    resident: {
+                        id: resident._id,
+                        username: resident.username
+                    }
+                });
             })
-        }catch(err){
-              console.log(err);
-              return res.status(err.status || 500).json({err:err.message});
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
         }
-    } else if (req.userData.user_type==='Admin'){
+    } else if (req.userData.user_type === 'Admin') {
         try {    
-            newUser = encryptUserPassword(req.body.username, req.body.password);
+            newUser = helper.encryptUserPassword(req.body.password);
             //Create resident under affiliation of admin
             const affiliation = await AffiliationDB.findOne({admin_id: req.userData.userID});
-            if(!affiliation){
-                return res.status(404).json({err:"Unable to fetch affiliationID assocaited with your account"});
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch affiliationID assocaited with your account"
+                });
             }
-            let resident = await ResidentDB.create({
+            const resident = await ResidentDB.create({
                 username: req.body.username,
                 salt: newUser.salt || '',
                 saltedHash: newUser.saltedHash || '',
@@ -784,71 +819,88 @@ router.post('/signup',checkAuth, async function(req, res) {
             // If no groups
             if (!req.body.group_ids) {
                 await resident.save();
-                resident = deleteSaltAndHash(resident);
-                return res.status(200).json(resident);
+                // resident = deleteSaltAndHash(resident);
+                return res.status(201).json({
+                    success: true,
+                    message: 'Resident created successfully',
+                    id: resident._id,
+                    username: resident.username
+                });
             }
+
             let groupAndErrors = {
                 groupSuccessfullyAddedTo:[],
                 groupErrorToAdd:[]
             };
             await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
-                groupAndErrors.groupSuccessfullyAddedTo.forEach((_id)=>{
+                groupAndErrors.groupSuccessfullyAddedTo.forEach((_id) => {
                     resident.group_ids.push(_id);
-                })
+                });
                 await resident.save();
-                resident=deleteSaltAndHash(resident);
-                return res.status(500).json(
-                    {
-                        groupAndErrors: groupAndErrors,
-                        resident: resident
-                    })
+                return res.status(500).json({
+                    groupAndErrors: groupAndErrors,
+                    resident: {
+                        id: resident._id,
+                        username: resident.username
+                    }
+                });
             })
-        }catch(err){
-              console.log(err);
-              return res.status(err.status || 500).json({err:err.message});
-        }      
-
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
     } else {
-        return res.status(401).send('Unauthorized');
+        return res.status(401).json({
+            success: false,
+            error: 'Unauthorized' 
+        });
     }
 })    
 
-router.post('/login', function(req, res) {
-    // Check request body
-    console.log(req.body);
+router.post('/login', async function(req, res) {
     if (!req.body.username || !req.body.password) {
-        return res.status(400).send('Bad Request');
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
     }
 
-    // Encrypt password before query database
-    ResidentDB.findOne({username:req.body.username},function(err, user){
-        // There should only be one system
-        if (err) {
-            return res.status(500).send(err);
-        } else if (user === null) {
-            return res.status(404).send(req.body.username + ' is not found.');
-        } else {
-            if (!checkPassword(user, req.body.password)) {
-                return res.status(401).send('Password is incorrect.');
-            } else {
-                console.log(user)
-                // Setup cookie and session for this user
-                const token = jwt.sign(
-                    { /*email:user.username,*/ userId:user._id,user_type:ResidentDB.modelName},
-                    "secret_this_should_be_longer",
-                    { expiresIn: "100h" }
-                  );
-                  
-                 return res.status(200).json({
-                    token: token,
-                    expiresIn: 3600,
-                    userId: user._id
-                  });
-                // res.cookie("username", user.username);
-                // res.cookie("userID", user._id);
-                
-            }
+    try {
+        const user = await ResidentDB.findOne({username: req.body.username});
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                error: 'User not found'
+            });
         }
-    })
+        if (!helper.checkPassword(user, req.body.password)) {
+            return res.status(401).json({
+                success: false,
+                error: 'Password is incorrect'
+            });
+        } else {
+            // Setup cookie and session for this user
+            const token = jwt.sign(
+                { email: user.username, userId: user._id, user_type: AdminDB.modelName },
+                "secret_this_should_be_longer",
+                { expiresIn: "100h" }
+            );
+            
+            return res.status(200).json({
+                success: true,
+                token: token,
+                expiresIn: 3600,
+                userID: user._id
+            });
+        }
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
 })
+
 module.exports = router;

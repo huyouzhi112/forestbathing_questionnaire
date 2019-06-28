@@ -78,7 +78,10 @@ router.route('/')
                 return res.status(200).send(users);
             })
         } else {
-            return res.status(401).send('Unauthorized');
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
     
@@ -138,7 +141,10 @@ router.route('/:userID')
                   return res.status(err.status || 500).json({err:err.message});
             }
         }else{
-            return res.status(401).send('Unauthorized');
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
     .put(checkAuth,async function(req, res) {
@@ -164,7 +170,7 @@ router.route('/:userID')
                   return res.status(err.status || 500).json({err:err.message});
             }
 
-        }else if (req.userData.user_type === 'User' && req.userData.userID == req.params.userID) {
+        } else if (req.userData.user_type === 'User' && req.userData.userID == req.params.userID) {
             //Verify if the user is changing himself
             try {    
                 const user = await UserDB.findOneAndUpdate({ _id: req.params.userID}, req.body);
@@ -178,8 +184,11 @@ router.route('/:userID')
                   console.log(err);
                   return res.status(err.status || 500).json({err:err.message});
             }
-        }else {
-            return res.status(401).send('Unauthorized');
+        } else {
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
     .delete(checkAuth,async function(req, res) {
@@ -206,7 +215,10 @@ router.route('/:userID')
             }
 
         } else {
-            return res.status(401).send('Unauthorized');
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
 
@@ -216,8 +228,11 @@ router.post('/signup', checkAuth, async function(req, res) {
 
     // Add this user to User Database
     if (!req.body.username || !req.body.password) {
-        return res.status(400).send('Bad Request');
-    } 
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
+    }
     newUser = encryptUserPassword(req.body.username, req.body.password);
     try {    
          //Find cognitive centivizer sessions and attach to UserDB.session_ids
@@ -316,42 +331,48 @@ router.post('/signup', checkAuth, async function(req, res) {
 
 })    
 
-router.post('/login',function(req, res) {
-    // Check request body
-    console.log(req.body);
+router.post('/login', async function(req, res) {
     if (!req.body.username || !req.body.password) {
-        return res.status(400).send('Bad Request');
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
     }
 
-    // Encrypt password before query database
-    UserDB.findOne({username:req.body.username},function(err, user){
-        // There should only be one system
-        if (err) {
-            return res.status(500).send(err);
-        } else if (user === null) {
-            return res.status(404).send(req.body.username + ' is not found.');
-        } else {
-            if (!checkPassword(user, req.body.password)) {
-                return res.status(401).send('Password is incorrect.');
-            } else {
-                console.log(user)
-                // Setup cookie and session for this user
-                const token = jwt.sign(
-                    { /*email:user.username,*/ userId:user._id,user_type:UserDB.modelName},
-                    "secret_this_should_be_longer",
-                    { expiresIn: "100h" }
-                  );
-                  
-                 return res.status(200).json({
-                    token: token,
-                    expiresIn: 3600,
-                    userId: user._id
-                  });
-                // res.cookie("username", user.username);
-                // res.cookie("userID", user._id);
-                
-            }
+    try {
+        const user = await UserDB.findOne({username: req.body.username});
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                error: 'User not found'
+            });
         }
-    })
+        if (!helper.checkPassword(user, req.body.password)) {
+            return res.status(401).json({
+                success: false,
+                error: 'Password is incorrect'
+            });
+        } else {
+            // Setup cookie and session for this user
+            const token = jwt.sign(
+                { email: user.username, userId: user._id, user_type: AdminDB.modelName },
+                "secret_this_should_be_longer",
+                { expiresIn: "100h" }
+            );
+            
+            return res.status(200).json({
+                success: true,
+                token: token,
+                expiresIn: 3600,
+                userID: user._id
+            });
+        }
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
 })
+
 module.exports = router;

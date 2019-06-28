@@ -83,19 +83,31 @@ function pullStaffFromGroups(g, id, group_ids, res, callback) {
 
 // Routing
 
-router.get('/', checkAuth,function(req, res) {
+router.get('/', checkAuth, async function(req, res) {
     if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
-        StaffDB.find({}, function(err, users) {
-            if (err) {
-                return res.status(500).send(err);
+        try {
+            const staff = StaffDB.find().select('-__v -_id -salt -saltedHash');
+            if (!staff) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch staff(s)'
+                });
             }
-            users.forEach(function(user){
-               user = deleteSaltAndHash(user);
-            })
-            return res.status(200).send(users);
-        })
+            return res.status(200).json({
+                success: true,
+                staff: staff
+            });
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
     } else {
-        return res.status(401).send('Unauthorized');
+        return res.status(401).json({
+            success: false,
+            error: 'Unauthorized' 
+        });
     }
 })
 
@@ -103,17 +115,22 @@ router.route('/:staffID')
     .get(checkAuth,async function(req, res) {
         if (req.userData.user_type === 'System' || (req.userData.user_type === 'Staff' && req.userData.userID === req.params.staffID)) {
             try {    
-                const staff = await StaffDB.findOne({_id: req.params.staffID});
-                if(!staff){
-                    const err = new Error('Unable to fetch staffID: ' +  req.params.staffID);
-                    err.status = 404;
-                    throw err;
+                const staff = await StaffDB.findOne({_id: req.params.staffID}).select('-__v -_id -salt -saltedHash');
+                if (!staff) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch staff ID: ' +  req.params.staffID
+                    });
                 }
-                staff=deleteSaltAndHash(staff);
-                return res.status(200).send(staff);
-              }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+                return res.status(200).send({
+                    success: true,
+                    staff: staff
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
         } else if (req.userData.user_type === 'Admin') {
             try {    
@@ -125,27 +142,33 @@ router.route('/:staffID')
                 if(!affiliation.staff_ids.toString().includes(req.params.staffID)){
                     return res.status(401).json({err:"Unauthorized"});
                 }
-                const staff = await StaffDB.findOne({_id: req.params.staffID});
-                if(!staff){
-                    const err = new Error('Unable to fetch staffID: ' +  req.params.staffID);
-                    err.status = 404;
-                    throw err;
+                const staff = await StaffDB.findOne({_id: req.params.staffID}).select('-__v -_id -salt -saltedHash');
+                if (!staff) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch staff ID: ' +  req.params.staffID
+                    });
                 }
-                staff=deleteSaltAndHash(staff);
-                return res.status(200).json(staff);
-              }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+                return res.status(200).send({
+                    success: true,
+                    staff: staff
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
         } else if (req.userData.user_type === 'Staff') {
             try {    
                 // Verify if other staff and staffID belong to same affiliation
                 // Get staff
-                const staff = await StaffDB.findOne({_id: req.params.staffID});
-                if(!staff){
-                    const err = new Error('Unable to fetch staffID: ' +  req.params.staffID);
-                    err.status = 404;
-                    throw err;
+                const staff = await StaffDB.findOne({_id: req.params.staffID}).select('-__v -_id -salt -saltedHash');
+                if (!staff) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch staff ID: ' +  req.params.staffID
+                    });
                 }
                 // Get affiliation  and check
                 const affiliation = await AffiliationDB.findById(staff.affiliation_id);
@@ -155,15 +178,23 @@ router.route('/:staffID')
                 if(!affiliation.staff_ids.toString().includes(req.userData.userID)){
                     return res.status(401).json({err:"You are not apart of the same affiliation as this staff account"});
                 }
-                staff=deleteSaltAndHash(staff);
-                return res.status(200).json(staff);
-              }catch(err){
-                  console.log(err);
-                  return res.status(err.status || 500).json({err:err.message});
+
+                return res.status(200).send({
+                    success: true,
+                    staff: staff
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
         }
         else {
-            res.status(401).json({ error: 'Unauthorized' });
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
     .put(checkAuth,async function(req, res) {
@@ -205,14 +236,20 @@ router.route('/:staffID')
                         res.status(500).json({ error: err });
                     });
                 } else {
-                    res.status(401).json({ error: 'Unauthorized' });
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized' 
+                    });
                 }
             })
             .catch(err => {
                 res.status(500).json({ error: err });
             });
         } else {
-            res.status(401).json({ error: 'Unauthorized' });
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
     .delete(checkAuth, async function(req, res) {
@@ -289,7 +326,10 @@ router.route('/:staffID')
                     return res.status(err.status || 500).json({err:err.message});
             }
         } else {
-            res.status(401).json({ error: 'Unauthorized' });
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
 
@@ -323,15 +363,18 @@ function hasDuplicates(array) {
     }
     return false;
 }
-router.post('/signup',checkAuth, async function(req, res) {
+router.post('/signup', checkAuth, async function(req, res) {
     
     if(hasDuplicates(req.body.group_ids)){
         return res.status(400).json({err:'Bad Request, group_ids have duplicates'})
     }
     console.log(req.body);
     if (!req.body.username || !req.body.password) {
-        return res.status(400).json({err:'Bad Request'});
-    } 
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
+    }
 
     // Add this staff to User Database
 
@@ -453,46 +496,55 @@ router.post('/signup',checkAuth, async function(req, res) {
         }      
 
     } else {
-        return res.status(401).send('Unauthorized');
+        return res.status(401).json({
+            success: false,
+            error: 'Unauthorized' 
+        });
     }
 })
 
-router.post('/login', function(req, res) {
-    // Check request body
-    console.log(req.body);
+router.post('/login', async function(req, res) {
     if (!req.body.username || !req.body.password) {
-        return res.status(400).send('Bad Request');
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
     }
 
-    // Encrypt password before query database
-    StaffDB.findOne({username:req.body.username},function(err, user){
-        // There should only be one system
-        if (err) {
-            return res.status(500).send(err);
-        } else if (user === null) {
-            return res.status(404).send(req.body.username + ' is not found.');
-        } else {
-            if (!checkPassword(user, req.body.password)) {
-                return res.status(401).send('Password is incorrect.');
-            } else {
-                console.log(user)
-                // Setup cookie and session for this user
-                const token = jwt.sign(
-                    { /*email:user.username,*/ userId:user._id,user_type:StaffDB.modelName},
-                    "secret_this_should_be_longer",
-                    { expiresIn: "100h" }
-                  );
-                  
-                 return res.status(200).json({
-                    token: token,
-                    expiresIn: 3600,
-                    userId: user._id
-                  });
-                // res.cookie("username", user.username);
-                // res.cookie("userID", user._id);
-                
-            }
+    try {
+        const user = await StaffDB.findOne({username: req.body.username});
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                error: 'User not found'
+            });
         }
-    })
+        if (!helper.checkPassword(user, req.body.password)) {
+            return res.status(401).json({
+                success: false,
+                error: 'Password is incorrect'
+            });
+        } else {
+            // Setup cookie and session for this user
+            const token = jwt.sign(
+                { email: user.username, userId: user._id, user_type: AdminDB.modelName },
+                "secret_this_should_be_longer",
+                { expiresIn: "100h" }
+            );
+            
+            return res.status(200).json({
+                success: true,
+                token: token,
+                expiresIn: 3600,
+                userID: user._id
+            });
+        }
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
 })
+
 module.exports = router;
