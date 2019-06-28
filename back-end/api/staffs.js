@@ -136,11 +136,17 @@ router.route('/:staffID')
             try {    
                 // Verify if admin and staff belong to same affiliation
                 const affiliation = await AffiliationDB.findOne({admin_id:req.userData.userID});
-                if(!affiliation){
-                    return res.status(404).json({err:"Could not find affiliation that your admin account is apart of"});
+                if (!affiliation) {
+                    return res.status(404).json({
+                        success: false,
+                        error: "Could not find affiliation that your admin account is apart of"
+                    });
                 }
-                if(!affiliation.staff_ids.toString().includes(req.params.staffID)){
-                    return res.status(401).json({err:"Unauthorized"});
+                if (!affiliation.staff_ids.toString().includes(req.params.staffID)) {
+                    return res.status(401).json({
+                        success: false,
+                        error: "Unauthorized"
+                    });
                 }
                 const staff = await StaffDB.findOne({_id: req.params.staffID}).select('-__v -_id -salt -saltedHash');
                 if (!staff) {
@@ -172,11 +178,17 @@ router.route('/:staffID')
                 }
                 // Get affiliation  and check
                 const affiliation = await AffiliationDB.findById(staff.affiliation_id);
-                if(!affiliation){
-                    return res.status(404).json({err:"Could not find affiliation that your admin account is apart of"});
+                if (!affiliation) {
+                    return res.status(404).json({
+                        success: false,
+                        error: "Could not find affiliation that your admin account is apart of"
+                    });
                 }
-                if(!affiliation.staff_ids.toString().includes(req.userData.userID)){
-                    return res.status(401).json({err:"You are not apart of the same affiliation as this staff account"});
+                if (!affiliation.staff_ids.toString().includes(req.userData.userID) ){
+                    return res.status(401).json({
+                        success: false,
+                        error:"You are not apart of the same affiliation as this staff account"
+                    });
                 }
 
                 return res.status(200).send({
@@ -204,47 +216,63 @@ router.route('/:staffID')
         delete req.body.password;
         delete req.body.subscription_status;
         delete req.body.group_ids;
-
+        
         if (req.userData.user_type === 'System' || (req.userData.user_type ==='Staff' && req.userData.userID===req.params.staffID)) {
-            StaffDB.findByIdAndUpdate(req.params.staffID, req.body, {new: true}).select('-_id -salt -saltedHash')
-            .then(staff => {
-                res.status(200).json({
+            try {
+                const staff = StaffDB.findByIdAndUpdate(req.params.staffID, req.body, {new: true}).select('-_id -salt -saltedHash');
+                if (!staff) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch and update staff ID: ' + req.params.staffID
+                    });
+                }
+                return res.status(200).json({
+                    success: true,
                     message: 'Staff ID: ' + req.params.staffID + ' updated successfully.',
                     staff: staff
                 });
-            })
-            .catch(err => {
-                res.status(500).json({ error: err });
-            });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+            }
         } else if (req.userData.user_type === 'Admin') {
-            // Check whether the admin is in the affiliation
-            AffiliationDB.findOne({admin_id: req.userData.userID})
-            .then(affiliation => {
+            try {
+                // Check whether the admin is in the affiliation
+                const affiliation = AffiliationDB.findOne({admin_id: req.userData.userID});
                 if (!affiliation) {
-                    res.status(401).json({ error: 'Unauthorized' });
+                    res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized'
+                    });
                 }
                 // Get the staff
                 if (affiliation.staff_ids.toString().includes(req.params.staffID)) {
-                    StaffDB.findByIdAndUpdate(req.params.staffID, req.body, {new: true}).select('-_id -salt -saltedHash')
-                    .then(staff => {
-                        res.status(200).json({
-                            message: 'Staff ID: ' + req.params.staffID + ' updated successfully.',
-                            staff: staff
+                    const staff = StaffDB.findByIdAndUpdate(req.params.staffID, req.body, {new: true}).select('-_id -salt -saltedHash');
+                    if (!staff) {
+                        return res.status(404).json({
+                            success: false,
+                            error: 'Unable to fetch and update staff ID: ' + req.params.staffID
                         });
-                    })
-                    .catch(err => {
-                        res.status(500).json({ error: err });
+                    }
+                    return res.status(200).json({
+                        success: true,
+                        message: 'Staff ID: ' + req.params.staffID + ' updated successfully.',
+                        staff: staff
                     });
                 } else {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized' 
+                        error: 'This staff is not in the same affiliation'
                     });
                 }
-            })
-            .catch(err => {
-                res.status(500).json({ error: err });
-            });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+            }
         } else {
             return res.status(401).json({
                 success: false,
@@ -257,15 +285,19 @@ router.route('/:staffID')
             // Remove staff
             try {    
                 const staff = await StaffDB.findOneAndRemove({ _id: req.params.staffID});
-                if(!staff){
-                    const err = new Error('Unable to delete staffID: ' +  req.params.staffID);
-                    err.status = 404;
-                    throw err;
+                if (!staff) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch and delete staffID: ' +  req.params.staffID
+                    });
                 }
                 //Remove staff from affiliation's list of staffs
                 const affiliation = await AffiliationDB.findByIdAndUpdate(staff.affiliation_id,{ $pull: {staff_ids: staff._id}});
-                if(!affiliation){
-                    return res.status(404).json({err:"Affiliation's staff list was not updated"})
+                if (!affiliation) {
+                    return res.status(404).json({
+                        success: false,
+                        error: "Affiliation's staff list was not updated"
+                    });
                 }
                 // Remove staff from groups and linked account linking
                 if (staff.group_ids.length > 0) {
@@ -273,16 +305,18 @@ router.route('/:staffID')
                     let res_groups = [];
                     pullStaffFromGroups(0, staff._id, staff.group_ids, res_groups, function() {
                         res.status(200).json({
+                            success: true,
                             message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
                             groups: res_groups,
                             affiliation: 'Staff ID: ' + staff._id + ' deleted from Group ID: ' + affiliation._id + ' successfully.'
                         });
                     });
                 }
-
-            }catch(err){
-                    console.log(err);
-                    return res.status(err.status || 500).json({err:err.message});
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
         } else if ( req.userData.user_type === 'Admin'){
             // Remove staff
@@ -290,21 +324,28 @@ router.route('/:staffID')
                 // Verify if staff belonds to admin's affiliation
                 const affiliation = await AffiliationDB.findOne({admin_id:req.userData.userID});
                 if(!affiliation){
-                    return res.status(404).json({err:"Could not find affiliation that your admin account is apart of"});
+                    return res.status(404).json({
+                        success: false,
+                        error: "Could not find affiliation that your admin account is apart of"
+                    });
                 }
                 if(!affiliation.staff_ids||!affiliation.staff_ids.toString().includes(req.params.staffID)){
-                    return res.status(401).json({err:'Unauthorized'});                
+                    return res.status(401).json({
+                        success: false,
+                        error:'Unauthorized'
+                    });                
                 }
                 const staff = await StaffDB.findOneAndRemove({ _id: req.params.staffID});
-                if(!staff){
-                    const err = new Error('Unable to delete staffID: ' +  req.params.staffID);
-                    err.status = 404;
-                    throw err;
+                if (!staff) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch and delete staffID: ' +  req.params.staffID
+                    });
                 }
                 //Remove staff from affiliation's list of staffs
-                affiliation.staff_ids.forEach((_id,index)=>{
-                    if(_id==req.params.staffID){
-                        affiliation.staff_ids.slice(index,1);
+                affiliation.staff_ids.forEach((_id, index) => {
+                    if (_id == req.params.staffID) {
+                        affiliation.staff_ids.slice(index, 1);
                     }
                 })
                 await affiliation.save();
@@ -314,16 +355,18 @@ router.route('/:staffID')
                     let res_groups = [];
                     pullStaffFromGroups(0, staff._id, staff.group_ids, res_groups, function() {
                         res.status(200).json({
+                            success: true,
                             message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
                             groups: res_groups,
                             affiliation: 'Staff ID: ' + staff._id + ' deleted from Group ID: ' + affiliation._id + ' successfully.'
                         });
                     });
                 }
-
-            }catch(err){
-                    console.log(err);
-                    return res.status(err.status || 500).json({err:err.message});
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
         } else {
             return res.status(401).json({
@@ -352,6 +395,7 @@ function pushStaffToGroup(g, staff_id, group_ids, res, callback) {
        callback();
    }
 }
+
 function hasDuplicates(array) {
     var valuesSoFar = Object.create(null);
     for (var i = 0; i < array.length; ++i) {
@@ -363,10 +407,13 @@ function hasDuplicates(array) {
     }
     return false;
 }
+
 router.post('/signup', checkAuth, async function(req, res) {
-    
-    if(hasDuplicates(req.body.group_ids)){
-        return res.status(400).json({err:'Bad Request, group_ids have duplicates'})
+    if (hasDuplicates(req.body.group_ids)) {
+        return res.status(400).json({
+            success: false,
+            error:'Bad Request, group_ids have duplicates'
+        });
     }
     console.log(req.body);
     if (!req.body.username || !req.body.password) {
@@ -375,19 +422,24 @@ router.post('/signup', checkAuth, async function(req, res) {
             error: 'Username or Password is incorrect'
         });
     }
+    if (!req.body.affiliation_id) {
+        return res.status(400).json({
+            success: false,
+            error: "Missing affiliation id in request"
+        });
+    }
+    const affiliation = await AffiliationDB.findById(req.body.affiliation_id);
+    if (!affiliation) {
+        return res.status(404).json({
+            success: false,
+            error: "Unable to fetch affiliationID: " + req.body.affiliation_id}
+        );
+    }
 
     // Add this staff to User Database
-
-    if (req.userData.user_type==='System'){
-        try {    
-            if(!req.body.affiliation_id){
-                return res.status(400).json({err:"Missing affiliation id in request"})
-            }
-            newUser = encryptUserPassword(req.body.username, req.body.password);
-            const affiliation = await AffiliationDB.findById(req.body.affiliation_id);
-            if(!affiliation){
-                return res.status(404).json({err:"Unable to fetch affiliationID: " + req.body.affiliation_id});
-            }
+    if (req.userData.user_type === 'System') {
+        try {
+            newUser = helper.encryptUserPassword(req.body.password);
             const staff = await StaffDB.create({
                 username: req.body.username,
                 salt: newUser.salt,
@@ -414,8 +466,12 @@ router.post('/signup', checkAuth, async function(req, res) {
             // If no groups
             if (!req.body.group_ids) {
                 await staff.save();
-                staff = deleteSaltAndHash(staff);
-                return res.status(200).json(staff);
+                return res.status(201).json({
+                    success: true,
+                    message: 'Staff created successfully',
+                    id: staff._id,
+                    username: staff.username
+                });
             }
             let groupAndErrors = {
                 groupSuccessfullyAddedTo:[],
@@ -426,25 +482,24 @@ router.post('/signup', checkAuth, async function(req, res) {
                     staff.group_ids.push(_id);
                 })
                 await staff.save();
-                staff=deleteSaltAndHash(staff);
-                return res.status(500).json(
-                    {
-                        groupAndErrors: groupAndErrors,
-                        staff: staff
-                    })
+                return res.status(500).json({
+                    groupAndErrors: groupAndErrors,
+                    staff: {
+                        id: staff._id,
+                        username: staff.username
+                    }
+                })
             })
-        }catch(err){
-              console.log(err);
-              return res.status(err.status || 500).json({err:err.message});
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
         }
-    } else if (req.userData.user_type==='Admin'){
+    } else if (req.userData.user_type === 'Admin') {
         try {    
-            newUser = encryptUserPassword(req.body.username, req.body.password);
+            newUser = helper.encryptUserPassword(req.body.password);
             //Create staff under affiliation of admin
-            const affiliation = await AffiliationDB.findOne({admin_id: req.userData.userID});
-            if(!affiliation){
-                return res.status(404).json({err:"Unable to fetch affiliationID assocaited with your account"});
-            }
             let staff = await StaffDB.create({
                 username: req.body.username,
                 salt: newUser.salt,
@@ -471,8 +526,12 @@ router.post('/signup', checkAuth, async function(req, res) {
             // If no groups
             if (!req.body.group_ids) {
                 await staff.save();
-                staff = deleteSaltAndHash(staff);
-                return res.status(200).json(staff);
+                return res.status(201).json({
+                    success: true,
+                    message: 'Staff created successfully',
+                    id: staff._id,
+                    username: staff.username
+                });
             }
             let groupAndErrors = {
                 groupSuccessfullyAddedTo:[],
@@ -484,17 +543,20 @@ router.post('/signup', checkAuth, async function(req, res) {
                 })
                 await staff.save();
                 // staff=deleteSaltAndHash(staff);
-                return res.status(500).json(
-                    {
-                        groupAndErrors: groupAndErrors,
-                        staff: staff
-                    })
+                return res.status(500).json({
+                    groupAndErrors: groupAndErrors,
+                    staff: {
+                        id: staff._id,
+                        username: staff.username
+                    }
+                })
             })
-        }catch(err){
-              console.log(err);
-              return res.status(err.status || 500).json({err:err.message});
-        }      
-
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
     } else {
         return res.status(401).json({
             success: false,
