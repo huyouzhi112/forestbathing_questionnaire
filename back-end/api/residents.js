@@ -533,6 +533,8 @@ router.route('/:residentID')
                     });
                 }
                 // Verify if the linked account is linked to resident
+                console.log(resident.linked_account_ids)
+                console.log(req.userData.userID);
                 if(resident.linked_account_ids.toString().includes(req.userData.userID)){
                     return res.status(200).json({
                         success: true,

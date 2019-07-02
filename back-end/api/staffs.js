@@ -318,12 +318,13 @@ router.route('/:staffID')
                             affiliation: 'Staff ID: ' + staff._id + ' deleted from Affiliation ID: ' + affiliation._id + ' successfully.'
                         });
                     });
+                }else{
+                    return res.status(200).json({
+                        success: true,
+                        message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
+                        affiliation: 'Staff ID: ' + staff._id + ' deleted from Affiliation ID: ' + affiliation._id + ' successfully.'
+                    });
                 }
-                return res.status(200).json({
-                    success: true,
-                    message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
-                    affiliation: 'Staff ID: ' + staff._id + ' deleted from Affiliation ID: ' + affiliation._id + ' successfully.'
-                });
             } catch (error) {
                 return res.status(500).json({
                     success: false,

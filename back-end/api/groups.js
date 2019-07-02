@@ -634,6 +634,7 @@ router.delete('/:groupID/residents/:residentID', async function(req,res){
                     group.resident_ids.splice(index,1);
                 }
             });
+            console.log(group.resident_ids);
             await resident.save();
             await group.save();
             return res.status(200).json({

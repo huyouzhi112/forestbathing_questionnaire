@@ -61,13 +61,16 @@ function pullAccountFromUserLinkedAccount(g, account_id, linked_account_ids, res
 router.get('/',checkAuth, async function(req,res){
     if (req.userData.user_type === 'System') {
         try {
-            const linked_acc = LinkedAccountDB.find().select('-__v -_id -salt -saltedHash');
+            const linked_acc = await LinkedAccountDB.find().select('-__v -_id -salt -saltedHash');
             if (!linked_acc) {
                 return res.status(404).json({
                   success: false,
                   error: 'Unable to fetch linked account(s)'
                 });
             }
+            return res.status(200).json({
+                linked_accounts:linked_acc
+            })
         } catch (error) {
             return res.status(500).json({
                 success: false,
@@ -288,8 +291,8 @@ router.route('/:linkedAccountID')
     })
 
 // Remove linking from two accounts
-router.delete('/remove/:linkedAccountID',checkAuth,async function(req,res){
-    if (req.userData.user_type === 'User') {
+router.put('/remove/:linkedAccountID/:resUserID',checkAuth,async function(req,res){
+    if (req.userData.user_type === 'User' && req.params.resUserID===req.userData.userID) {
         try {    
             // Get user
             const user = await UserDB.findById(req.userData.userID);
@@ -300,7 +303,7 @@ router.delete('/remove/:linkedAccountID',checkAuth,async function(req,res){
                 });
             }
             // Get linked account
-            const linkedAccount = await LinkedAccountDB.findById(req.params.linkedAccountID).select('-__v -_id -salt -saltedHash');
+            const linkedAccount = await LinkedAccountDB.findById(req.params.linkedAccountID);
             if (!linkedAccount) {
                 return res.status(404).json({
                     success: false,
@@ -315,13 +318,13 @@ router.delete('/remove/:linkedAccountID',checkAuth,async function(req,res){
                 });
             }
             // remove linkedAccount from user's linkedaccounts 
-            user.linked_account_ids.find(function(eachAccount, index) {
+            user.linked_account_ids.forEach(function(eachAccount, index) {
                 if (eachAccount.toString() === req.params.linkedAccountID) {
                     user.linked_account_ids.splice(index, 1);
                 }
             });
             // remove user from linkedAccount's linkedaccounts
-            linkedAccount.linked_account_ids.find(function(eachAccount, index) {
+            linkedAccount.linked_account_ids.forEach(function(eachAccount, index) {
                 if (eachAccount.toString() === req.userData.userID) {
                     linkedAccount.linked_account_ids.splice(index, 1);
                 }
@@ -338,7 +341,7 @@ router.delete('/remove/:linkedAccountID',checkAuth,async function(req,res){
                 error: error.message
             });
         }
-    } else if (req.userData.user_type === 'Resident') {
+    } else if (req.userData.user_type === 'Resident'&& req.params.resUserID===req.userData.userID) {
         try {    
             // Get resident
             const resident = await ResidentDB.findById(req.userData.userID);
@@ -349,7 +352,7 @@ router.delete('/remove/:linkedAccountID',checkAuth,async function(req,res){
                 });
             }
             // Get linked account
-            const linkedAccount = await LinkedAccountDB.findById(req.params.linkedAccountID).select('-__v -_id -salt -saltedHash');
+            const linkedAccount = await LinkedAccountDB.findById(req.params.linkedAccountID);
             if (!linkedAccount) {
                 return res.status(404).json({
                     success: false,
@@ -364,13 +367,13 @@ router.delete('/remove/:linkedAccountID',checkAuth,async function(req,res){
                 });
             }
             // remove linkedAccount from user's linkedaccounts 
-            resident.linked_account_ids.find(function(eachAccount, index) {
+            resident.linked_account_ids.forEach(function(eachAccount, index) {
                 if (eachAccount.toString() === req.params.linkedAccountID) {
                     resident.linked_account_ids.splice(index, 1);
                 }
             })
             // remove user from linkedAccount's linkedaccounts
-            linkedAccount.linked_account_ids.find(function(eachAccount, index) {
+            linkedAccount.linked_account_ids.forEach(function(eachAccount, index) {
                 if (eachAccount.toString() === req.userData.userID) {
                     linkedAccount.linked_account_ids.splice(index, 1);
                 }
@@ -387,7 +390,132 @@ router.delete('/remove/:linkedAccountID',checkAuth,async function(req,res){
                 error: error.message
             });
         }
-    } else {
+    } else if (req.userData.user_type === 'Admin') {
+        try { 
+            //Verify if the Resident and LinkedAccount are under Admin's affiliation.
+            const affiliation = await AffiliationDB.findOne({admin_id: req.userData.userID});
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch affiliation associated with your account'
+                });
+            }
+            //Verify if the Resident and LinkedAccount are under Admin's affiliation.
+            if (!affiliation.linked_account_ids.toString().includes(req.params.linkedAccountID) || !affiliation.resident_ids.toString().includes(req.params.resUserID)) {
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized to link these two accounts'
+                });
+            }   
+            // Get resident
+            const resident = await ResidentDB.findById(req.params.resUserID);
+            if (!resident) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch resident ID: ' +  req.params.resUserID
+                });
+            }
+            // Get linked account
+            const linkedAccount = await LinkedAccountDB.findById(req.params.linkedAccountID);
+            if (!linkedAccount) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch linked account ID: ' +  req.params.linkedAccountID
+                });
+            }
+
+            // Check if linkedAccount exists in User and linkedAccount
+            if (!resident.linked_account_ids.toString().includes(req.params.linkedAccountID) || !linkedAccount.linked_account_ids.toString().includes(req.params.resUserID)) {
+                return res.status(401).json({
+                    success: false,
+                    error: "These accounts are not linked"
+                });
+            }
+            // remove linkedAccount from user's linkedaccounts 
+            resident.linked_account_ids.forEach((eachAccount, index)=> {
+
+                if (eachAccount == req.params.linkedAccountID) {
+                    resident.linked_account_ids.splice(index, 1);
+                }
+            })
+            // remove user from linkedAccount's linkedaccounts
+            linkedAccount.linked_account_ids.forEach((eachAccount, index)=> {
+                if (eachAccount == req.params.resUserID) {
+                    linkedAccount.linked_account_ids.splice(index, 1);
+                }
+            })
+            await linkedAccount.save();
+            await resident.save();
+            return res.status(200).json({
+                success: true,
+                message:'Successfully removed linking between the accounts'
+            });
+        } catch (error) {
+            console.log(error);
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
+    } else if (req.userData.user_type === 'Staff') {
+        try { 
+            //Verify if the Resident and LinkedAccount are under Admin's affiliation.
+            const group = await GroupDB.findOne({staff_ids: req.userData.userID, resident_ids: req.params.resUserID});
+            if (!group) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Not witin same group as resident'
+                });
+            }
+
+            // Get resident
+            const resident = await ResidentDB.findById(req.params.resUserID);
+            if (!resident) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch resident ID: ' +  req.params.resUserID
+                });
+            }
+            // Get linked account
+            const linkedAccount = await LinkedAccountDB.findById(req.params.linkedAccountID);
+            if (!linkedAccount) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch linked account ID: ' +  req.params.linkedAccountID
+                });
+            }
+            // Check if linkedAccount exists in User and linkedAccount
+            if (!resident.linked_account_ids.toString().includes(req.params.linkedAccountID) || !linkedAccount.linked_account_ids.toString().includes(req.params.resUserID)) {
+                return res.status(401).json({
+                    success: false,
+                    error: "These accounts are not linked"
+                });
+            }
+            // remove linkedAccount from user's linkedaccounts 
+            resident.linked_account_ids.forEach(function(eachAccount, index) {
+                if (eachAccount.toString() === req.params.linkedAccountID) {
+                    resident.linked_account_ids.splice(index, 1);
+                }
+            })
+            // remove user from linkedAccount's linkedaccounts
+            linkedAccount.linked_account_ids.forEach(function(eachAccount, index) {
+                if (eachAccount.toString() === req.params.resUserID) {
+                    linkedAccount.linked_account_ids.splice(index, 1);
+                }
+            })
+            await linkedAccount.save();
+            await resident.save();
+            return res.status(200).json({
+                success: true,
+                message:'Successfully removed linking between the accounts'
+            });
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
+    }  else {
         return res.status(401).json({
             success: false,
             error: 'Error you should not have any linked accounts'
@@ -508,7 +636,8 @@ router.post('/link_user_resident', checkAuth, async function(req,res){
                 });
             }
             // Verify if linked account is under same affiliation
-            if (linkedAccount.affiliation_id != staff.affiliation_id) {
+            console.log(linkedAccount.affiliation_id, group.affiliation_id)
+            if (linkedAccount.affiliation_id.toString() != group.affiliation_id.toString()) {
                 return res.status(401).json({
                     success: false,
                     error: "Linked account not within your affiliation"
@@ -633,7 +762,7 @@ router.post('/user_accept/:accept',checkAuth,async function(req,res){
             }
             // If also they accepted
             if (req.params.accept === 'accept') {
-                user.requests_to_link.find(function(eachReq, index) {
+                user.requests_to_link.forEach(function(eachReq, index) {
                     //Remove the request from user's requests array
                     if (eachReq.toString() === req.body.request_to_link) {
                         user.requests_to_link.splice(index, 1);
@@ -652,7 +781,7 @@ router.post('/user_accept/:accept',checkAuth,async function(req,res){
                 });
             } else if (req.params.accept === 'reject') {
                 // If didn't accept, find the request and delete
-                user.requests_to_link.find(function(eachReq, index) {
+                user.requests_to_link.forEach(function(eachReq, index) {
                     if (eachReq.toString() === req.body.request_to_link) {
                         user.requests_to_link.splice(index, 1);
                     }
@@ -751,7 +880,7 @@ router.post('/signup', checkAuth, async function(req, res) {
                 email: req.body.email || '',
                 country: req.body.country || '',
                 photo: req.body.photo || '',
-                affiliation_id: null,
+                affiliation_id: affiliation._id,
                 linked_account_ids: []
             });
             
