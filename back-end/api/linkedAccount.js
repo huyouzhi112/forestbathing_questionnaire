@@ -560,7 +560,7 @@ function StaffWithinSameGroupAsResidentAsyncLoop( i, userID, resident_id, group_
     }
 }
 
-router.post('/link_user_resident', checkAuth, async function(req,res){
+router.post('/link-user-resident', checkAuth, async function(req,res){
     if (req.userData.user_type === 'Admin') {
         try {    
             //Verify if the Resident and LinkedAccount are under Admin's affiliation.

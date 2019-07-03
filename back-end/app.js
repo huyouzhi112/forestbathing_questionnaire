@@ -39,7 +39,7 @@ var applications = require('./api/applications');
 var dbPort = process.env.DB_PORT || 27017;
 
 // Current AWS URL
-var dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
+var dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
 
 // Connect to Database
 mongoose.connect(dbURL);
@@ -100,11 +100,11 @@ router.get('/', function(req, res) {
 // Set up the route
 // app.use('/', router);
 app.use('/api/applications', applications);
-app.use('/api/applications/cognitive-centivizer', checkAuth, cognitiveCentivizer);
-app.use('/api/applications/physical-centivizer', checkAuth, physicalCentivizer);
-app.use('/api/applications/experiential-centivizer', checkAuth, experientialCentivizer);
-app.use('/api/applications/travel-video', checkAuth, travelVideo);
-app.use('/api/applications/personal-tv', checkAuth, personalTv);
+app.use('/api/cognitive-centivizer', checkAuth, cognitiveCentivizer);
+app.use('/api/physical-centivizer', checkAuth, physicalCentivizer);
+app.use('/api/experiential-centivizer', checkAuth, experientialCentivizer);
+app.use('/api/travel-video', checkAuth, travelVideo);
+app.use('/api/personal-tv', checkAuth, personalTv);
 
 app.use('/api/systems', checkAuth, system);
 app.use('/api/admins', admin);
@@ -112,7 +112,7 @@ app.use('/api/staffs', staffs);
 app.use('/api/researchers', researcher);
 app.use('/api/users', user);
 app.use('/api/residents', resident);
-app.use('/api/linked_accounts', linked_accounts);
+app.use('/api/linked-accounts', linked_accounts);
 
 app.use('/api/groups', checkAuth, groups);
 app.use('/api/affiliations', checkAuth, affiliations);
