@@ -5,10 +5,10 @@ const jwt = require("jsonwebtoken");
 const fs = require('fs');
 
 const { AsyncParser } = require('json2csv');
-var PeddlerDB = require('../models/pedalexerciser')
-var ExperientialDB = require('../models/experientialcentivizer')
-var ResidentDB = require('../models/user_models/resident')
-var helper = require('../functions/helper')
+var PeddlerDB = require('../models/pedalexerciser');
+var ExperientialDB = require('../models/experientialcentivizer');
+var ResidentDB = require('../models/user_models/resident');
+var helper = require('../functions/helper');
 // Require library
 
 // Connect to database
@@ -43,6 +43,7 @@ function encryptUserPassword(username, password) {
 
     return user;
 };
+
 // Routing
 router.route('/') 
     //Get all users in database, non detailed
@@ -53,10 +54,12 @@ router.route('/')
             .then(researchers => {
                 if (!researchers) {
                     return res.status(404).json({
+                        success: false,
                         message: 'Unable to fetch researcher(s)'
                     });
                 } 
                 return res.status(200).json({
+                    success: true,
                     researcher: researchers
                 });
                 // else {
@@ -67,7 +70,8 @@ router.route('/')
             })
             .catch(err => {
                 return res.status(500).json({
-                    error: err
+                    success: false,
+                    error: err.message
                 });
             });
             // ResearcherDB.find({}, function(err, researchers) {
@@ -83,7 +87,6 @@ router.route('/')
             return res.status(401).send({ error: 'Unauthorized' });
         }
     })
-    
 
 // Have to check for GET method
 router.route('/:researcherID')
@@ -94,50 +97,26 @@ router.route('/:researcherID')
             .then(researcher => {
                 if (!researcher) {
                     return res.status(404).json({
+                        success: false,
                         message: 'Unable to fetch researcher ID: ' + req.params.researcherID
                     });
                 }
                 return res.status(200).json({
+                    success: true,
                     researcher: researcher
                 });
-                // else {
-                //     res.status(200).json({
-                //         researcher: researchers
-                //     });
-                // }
-                
             })
             .catch(err => {
                 return res.status(500).json({
-                    error: err
+                    success: false,
+                    error: err.message
                 });
             });
-            // ResearcherDB.findOne({_id: req.params.researcherID}, function(err, user) {
-            //     if (err) {
-            //         console.log(err);
-            //         return res.status(404).send('ResidentID: ' + req.params.researcherID + ' is not found.');
-            //     }
-            //     if(!user){
-            //         return res.status(404).send('Unable to find userID: ' + req.params.researcherID);
-            //     }
-            //     user=deleteSaltAndHash(user);
-            //     return res.status(200).send(user);
-            // })
-        // }else if(req.userData.user_type==='Researcher' && req.userData.userID==req.params.researcherID){
-        // //Verify if user is getting himself
-        // ResearcherDB.findOne({_id: req.params.researcherID}, function(err, user) {
-        //     if (err) {
-        //         console.log(err);
-        //         return res.status(404).send('ResidentID: ' + req.params.researcherID + ' is not found.');
-        //     }
-        //     if(!user){
-        //         return res.status(404).send('Unable to find userID: ' + req.params.researcherID);
-        //     }
-        //     user=deleteSaltAndHash(user);
-        //     return res.status(200).send(user);
-        // })
         } else {
-            return res.status(401).json({ error: 'Unauthorized' });
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
     .put(checkAuth,function(req, res) {
@@ -149,47 +128,26 @@ router.route('/:researcherID')
             .then(researcher => {
                 if (!researcher) {
                     return res.status(404).json({
+                        success: false,
                         message: 'Unable to update research ID: ' + req.params.researcherID
                     });
                 }
                 return res.status(200).json({
+                    success: true,
                     researcher: researcher
                 });
-                // else {
-                //     res.status(200).json({
-                //         researcher: researchers
-                //     });
-                // }
             })
             .catch(err => {
                 return res.status(500).json({
-                    error: err
+                    success: false,
+                    error: err.message
                 });
             });
-        //     ResearcherDB.findOneAndUpdate({ _id: req.params.researcherID}, req.body, function (err, user) {
-        //         if (err) {
-        //             return res.status(500).send(err);
-        //         }
-        //         if(!user){
-        //             return res.status(404).send('Unable to find userID:' + req.params.user_id);
-        //         }else{
-        //             return res.status(200).send(user._id + ' successfully updated.');
-        //         }
-        //     })
-        // }else if (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID) {
-        //     //Verify if the user is changing himself
-        //     ResearcherDB.findOneAndUpdate({ _id: req.params.researcherID}, req.body, function (err, user) {
-        //         if (err) {
-        //             return res.status(500).send(err);
-        //         }
-        //         if(!user){
-        //             return res.status(404).send('Unable to find userID:' + req.params.user_id);
-        //         }else{
-        //             return res.status(200).send(user._id + ' successfully updated.');
-        //         }
-        //     })
         } else {
-            return res.status(401).send('Unauthorized');
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
     .delete(checkAuth,function(req, res) {
@@ -198,44 +156,38 @@ router.route('/:researcherID')
             .then(researcher => {
                 if (!researcher) {
                     return res.status(404).json({
+                        success: false,
                         message: 'Unable to delete researcher ID: ' + req.params.researcherID
                     });
                 } 
                 return res.status(200).json({
+                    success: true,
                     message: 'Researcher ID: ' + researcher._id + ' deleted successfully'
                 });
-                // else {
-                //     res.status(200).json({
-                //         message: 'Researcher ID: ' + researcher._id + ' deleted successfully'
-                //     });
-                // }
             })
             .catch(err => {
                 return res.status(500).json({
-                    error: err
+                    success: false,
+                    error: err.message
                 });
             });
-            // Remove user
-            // ResearcherDB.findOneAndRemove({ _id: req.params.researcherID}, function (err, user) {
-            //     if (err) {
-            //         return res.status(500).send(err);
-            //     }
-            //     if(!user){
-            //         return res.status(404).send("Unable to delete userID: "+ req.params.researcherID);
-            //     }
-            //     return res.status(200).send(user._id + " was deleted");
-            // })
         } else {
-            return res.status(401).json({ error: 'Unauthorized' });
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized' 
+            });
         }
     })
-
 
 router.post('/signup', checkAuth,function(req, res) {
     // Add this user to User Database
     if (!req.body.username || !req.body.password) {
-        return res.status(400).send('Bad Request');
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
     }
+    
     if (req.userData.user_type === 'System'){
         newUser = helper.encryptUserPassword(req.body.password);
         ResearcherDB.create({
@@ -259,217 +211,200 @@ router.post('/signup', checkAuth,function(req, res) {
                 error: err
             });
         });
-        // ,function(err,user){
-        //     if(err){
-        //         console.log(err);
-        //         return res.status(500).send('Unable to create new user');
-        //     }
-        //     user=deleteSaltAndHash(user);
-        //     return res.status(200).send(user);
-        // })
     } else {
-        return res.status(401).json({ error: 'Unauthorized' });
+        return res.status(401).json({
+            success: false,
+            error: 'Unauthorized' 
+        });
     }
 })
 
-router.post('/login', function(req, res) {
+router.post('/login', async function(req, res) {
     if (!req.body.username || !req.body.password) {
-        return res.status(400).json({ error: 'Bad Request' });
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
     }
-    ResearcherDB.findOne({username: req.body.username})
-    .then(user => {
+
+    try {
+        const user = await ResidentDB.findOne({username: req.body.username});
         if (!user) {
-            res.status(404).send({
-                error: 'Username: ' + req.body.username + ' is not found.'
+            return res.status(404).json({
+                success: false,
+                error: 'User not found'
+            });
+        }
+        if (!helper.checkPassword(user, req.body.password)) {
+            return res.status(401).json({
+                success: false,
+                error: 'Password is incorrect'
             });
         } else {
-            if (!helper.checkPassword(user, req.body.password)) {
-                res.status(401).json({
-                    error: 'Password is incorrect.'
-                });
-            } else {
-                const token = jwt.sign(
-                    { /*email:user.username,*/ userId: user._id, user_type: ResearcherDB.modelName},
-                    "secret_this_should_be_longer",
-                    { expiresIn: "100h" }
-                );
-                  
-                return res.status(200).json({
-                    token: token,
-                    expiresIn: 3600,
-                    userId: user._id
-                });
-            }
+            // Setup cookie and session for this user
+            const token = jwt.sign(
+                { email: user.username, userId: user._id, user_type: ResearcherDB.modelName },
+                "secret_this_should_be_longer",
+                { expiresIn: "100h" }
+            );
+            
+            return res.status(200).json({
+                success: true,
+                token: token,
+                expiresIn: 3600,
+                userID: user._id
+            });
         }
-    })
-    .catch(err => {
-        console.log(err);
-        res.status(500).json({
-            error: err
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: error.message
         });
-    });
-
-    // Encrypt password before query database
-    // ResearcherDB.findOne({username: req.body.username},function(err, user){
-    //     // There should only be one system
-    //     if (err) {
-    //         return res.status(500).send(err);
-    //     } else if (user === null) {
-    //         return res.status(404).send(req.body.username + ' is not found.');
-    //     } else {
-    //         if (!checkPassword(user, req.body.password)) {
-    //             return res.status(401).send('Password is incorrect.');
-    //         } else {
-    //             console.log(user)
-    //             // Setup cookie and session for this user
-    //             const token = jwt.sign(
-    //                 { /*email:user.username,*/ userId:user._id,user_type:ResearcherDB.modelName},
-    //                 "secret_this_should_be_longer",
-    //                 { expiresIn: "100h" }
-    //               );
-                  
-    //              return res.status(200).json({
-    //                 token: token,
-    //                 expiresIn: 3600,
-    //                 userId: user._id
-    //               });
-                
-    //         }
-    //     }
-    // })
+    }
 })
 
 router.get('/resident_data/:from-:to',checkAuth,function(req,res){
-var startDate= req.params.from;
-var endDate= req.params.to;
-console.log(req.params.from)
-console.log(req.params.to)
-console.log(startDate)
-console.log(endDate)
-if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
-    fs.readdir("back-end/filters", (err, entries) => {
-        const timeToUpdate=10000;//Math.pow(8.64,7)
-        if (err) {
-            return res.status(500).send(err);
-            // console.log(entries); // ["file1.js", "file2.js"]
-        }
-        console.log(entries.length)
-        if(entries.length>=1||!entries){
-            // let dateMostRecent=entries[entries.length-1].split("-")[1].split(".")[0]
-            // // Updates every day
-            // if(Date.now()-dateMostRecent<timeToUpdate){
-            //     return res.status(200).send(`back-end/files/file-${dateMostRecent}.csv`);
-            // }else{
-            SessionDB.find({datetime: {$gte: startDate, $lte: endDate}}).lean().exec({},function(err, data){
-                // console.log(data);
-                if(err){
-                    return res.status(500).send(err)
-                }
-                if(!data){
-                    return res.status(404).send('Unable to fetch resident information')
-                }
-                data=JSON.stringify(data) //Stringify data
-                const fields = ['_id', 'activity', 'datetime', 'data'];
-                const opts = { fields };
-                const transformOpts = { highWaterMark: 8192 };
+    var startDate= req.params.from;
+    var endDate= req.params.to;
+    console.log(req.params.from)
+    console.log(req.params.to)
+    console.log(startDate)
+    console.log(endDate)
+    if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
+        fs.readdir("back-end/filters", (err, entries) => {
+            const timeToUpdate=10000;//Math.pow(8.64,7)
+            if (err) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+                // console.log(entries); // ["file1.js", "file2.js"]
+            }
+            console.log(entries.length)
+            if(entries.length>=1||!entries){
+                // let dateMostRecent=entries[entries.length-1].split("-")[1].split(".")[0]
+                // // Updates every day
+                // if(Date.now()-dateMostRecent<timeToUpdate){
+                //     return res.status(200).send(`back-end/files/file-${dateMostRecent}.csv`);
+                // }else{
+                SessionDB.find({datetime: {$gte: startDate, $lte: endDate}}).lean().exec({},function(err, data){
+                    // console.log(data);
+                    if(err){
+                        return res.status(500).json({
+                            success: false,
+                            error: error.message
+                        });
+                    }
+                    if(!data){
+                        return res.status(404).send('Unable to fetch resident information')
+                    }
+                    data=JSON.stringify(data) //Stringify data
+                    const fields = ['_id', 'activity', 'datetime', 'data'];
+                    const opts = { fields };
+                    const transformOpts = { highWaterMark: 8192 };
+                    
+                    const asyncParser = new AsyncParser(opts, transformOpts);
+                    // const input = createReadStream('file.csv', { encoding: 'utf8' });
+                    const outputPath =`back-end/filters/file-${Date.now()}.csv`;
+                    const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
+                    let csv = '';
+                    asyncParser.processor
+                    .on('data', chunk => (csv += chunk.toString()))
+                    .on('end', () => console.log(csv))
+                    .on('error', err => console.error(err));
+                    
+                    // You can also listen for events on the conversion and see how the header or the lines are coming out.
+                    asyncParser.transform
+                    .on('header', header => console.log(header))
+                    .on('line', line => console.log(line))
+                    .on('error', err => console.log(err));
+                    
+                    asyncParser.input.push(data); // DATA FROM THE DATABASE
+                    asyncParser.input.push(null); 
                 
-                const asyncParser = new AsyncParser(opts, transformOpts);
-                // const input = createReadStream('file.csv', { encoding: 'utf8' });
-                const outputPath =`back-end/filters/file-${Date.now()}.csv`;
-                const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
-                let csv = '';
-                asyncParser.processor
-                .on('data', chunk => (csv += chunk.toString()))
-                .on('end', () => console.log(csv))
-                .on('error', err => console.error(err));
                 
-                // You can also listen for events on the conversion and see how the header or the lines are coming out.
-                asyncParser.transform
-                .on('header', header => console.log(header))
-                .on('line', line => console.log(line))
-                .on('error', err => console.log(err));
-                
-                asyncParser.input.push(data); // DATA FROM THE DATABASE
-                asyncParser.input.push(null); 
-            
-            
-                
-                
-                //Writing to file.csv
-                asyncParser./*fromInput(input).*/toOutput(output).promise()
-                .then(csv => {
-                    console.log(csv)
-                    return res.status(200).send(outputPath); //Return output path to get as a static file
+                    
+                    
+                    //Writing to file.csv
+                    asyncParser./*fromInput(input).*/toOutput(output).promise()
+                    .then(csv => {
+                        console.log(csv)
+                        return res.status(200).send(outputPath); //Return output path to get as a static file
+                    })
+                    .catch(error =>{
+                        return res.status(500).json({
+                            success: false,
+                            error: error.message
+                        });
+                    });;
                 })
-                .catch(err =>{
+                // }
+            }
+            else{
+                SessionDB.find({datetime: {$gte: startDate, $lte: endDate}}).lean().exec({},function(error, data){
+                    // console.log(data);
+                    if(err){
+                        return res.status(500).json({
+                            success: false,
+                            error: error.message
+                        });
+                    }
+                    if(!data){
+                        return res.status(404).send('Unable to fetch resident information')
+                    }
+                    data=JSON.stringify(data) //Stringify data
+                    const fields = ['_id', 'activity', 'datetime', 'data'];
+                    const opts = { fields };
+                    const transformOpts = { highWaterMark: 8192 };
+                    
+                    const asyncParser = new AsyncParser(opts, transformOpts);
+                    // const input = createReadStream('file.csv', { encoding: 'utf8' });
+                    const outputPath =`back-end/filters/file-${Date.now()}.csv`;
+                    const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
+                    let csv = '';
+                    asyncParser.processor
+                    .on('data', chunk => (csv += chunk.toString()))
+                    .on('end', () => console.log(csv))
+                    .on('error', err => console.error(err));
+                    
+                    // You can also listen for events on the conversion and see how the header or the lines are coming out.
+                    asyncParser.transform
+                    .on('header', header => console.log(header))
+                    .on('line', line => console.log(line))
+                    .on('error', err => console.log(err));
+                    
+                    asyncParser.input.push(data); // DATA FROM THE DATABASE
+                    asyncParser.input.push(null); 
+                
+                
+                    
+                    
+                    //Writing to file.csv
+                    asyncParser./*fromInput(input).*/toOutput(output).promise()
+                    .then(csv => {
+                        console.log(csv)
+                        return res.status(200).send(outputPath); //Return output path to get as a static file
+                    })
+                    .catch(err =>{
                         console.error(err)
                         return res.status(500).send(err);
-                    });;
-            })
-            // }
-        }
-        else{
-            SessionDB.find({datetime: {$gte: startDate, $lte: endDate}}).lean().exec({},function(err, data){
-                // console.log(data);
-                if(err){
-                    return res.status(500).send(err)
-                }
-                if(!data){
-                    return res.status(404).send('Unable to fetch resident information')
-                }
-                data=JSON.stringify(data) //Stringify data
-                const fields = ['_id', 'activity', 'datetime', 'data'];
-                const opts = { fields };
-                const transformOpts = { highWaterMark: 8192 };
-                
-                const asyncParser = new AsyncParser(opts, transformOpts);
-                // const input = createReadStream('file.csv', { encoding: 'utf8' });
-                const outputPath =`back-end/filters/file-${Date.now()}.csv`;
-                const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
-                let csv = '';
-                asyncParser.processor
-                .on('data', chunk => (csv += chunk.toString()))
-                .on('end', () => console.log(csv))
-                .on('error', err => console.error(err));
-                
-                // You can also listen for events on the conversion and see how the header or the lines are coming out.
-                asyncParser.transform
-                .on('header', header => console.log(header))
-                .on('line', line => console.log(line))
-                .on('error', err => console.log(err));
-                
-                asyncParser.input.push(data); // DATA FROM THE DATABASE
-                asyncParser.input.push(null); 
-            
-            
-                
-                
-                //Writing to file.csv
-                asyncParser./*fromInput(input).*/toOutput(output).promise()
-                .then(csv => {
-                    console.log(csv)
-                    return res.status(200).send(outputPath); //Return output path to get as a static file
+                        });;
                 })
-                .catch(err =>{
-                     console.error(err)
-                     return res.status(500).send(err);
-                    });;
-            })
-        }
-    });
-    
-}else{
-    return res.status(401).send('Unauthorized');
-}
-
-
-
+            }
+        });
+        
+    } else {
+        return res.status(401).json({
+            success: false,
+            error: 'Unauthorized' 
+        });
+    }
 })
+
 // Returns if value is a date object
 function isDate (value) {
     return value instanceof Date;
-    }
-
+}
 
 router.get('/data/peddler',checkAuth,function(req,res){
 
@@ -1688,4 +1623,5 @@ router.get('/data/experiential',checkAuth,function(req,res){
 
 
 })
+
 module.exports = router;
