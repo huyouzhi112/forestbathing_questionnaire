@@ -6,10 +6,16 @@ var cognitiveCentivizerSchema = new mongoose.Schema({
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User'
     },
-  activity: String,
+  gameID: Number,
   datetime: Date,
-  collisions: [Object],
-    interactions:[Object]
+  interactions:[{
+    moleType:String,
+    responseTime:Number, 
+    hitType:String,
+    ruleSwitch:Number, 
+    holeProb:String, 
+    waitTime:Number
+  }]
 })
 
 module.exports = mongoose.model('CognitiveCentivizer', cognitiveCentivizerSchema)
