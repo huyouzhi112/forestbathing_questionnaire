@@ -116,42 +116,65 @@ router.route('/')
             }
  
         } else if (req.userData.user_type === 'Resident'){
-            let res_body = {};
-            SessionDB.create({
-                user_id: req.userData.userID,
-                activity:'physical-centivizer',
-                datetime:req.body.datetime,
-                speeds:req.body.speeds,
-                eventList:req.body.eventList
-            })
-            .then(session => {
-                res_body['message'] = 'Session created successfully';
-                res_body['session_id'] = session._id;
-                return (ResidentDB.findById(req.userData.userID) );
-            })
-            .then(resident => {
-                if(!resident){
-                    const err = new Error('Unable to fetch residentID: ' + req.userData.userID);
+            try{
+                const user = await ResidentDB.findById(req.userData.userID)
+                if(!user){
+                    const err = new Error('Unable to fetch userID: ' + req.userData.userID);
                     err.status = 404;
                     throw err;
                 }
-                resident.session_ids.pedal_exerciser.push(res_body['session_id']);
-                return resident.save();
-            })
-            .then(resident => {
-                if (!resident) {
-                    res_body['resident'] = 'Unable to update new session to resident ID: ' + req.userData.userID;
-                } else {
-                    res_body['resident'] = 'New session added successfully';
-                }
-                return res.status(201).json(res_body);
-            })
-            .catch(err => {
+                const session = await SessionDB.create({
+                    user_id: req.userData.userID,
+                    affiliation_id:user.affiliation_id,
+                    group_ids:user.group_ids,
+                    activity:'physical-centivizer',
+                    datetime:req.body.datetime,
+                    speeds:req.body.speeds,
+                    eventList:req.body.eventList
+                })
+                user.session_ids.pedal_exerciser.push(session._id);
+                const updUser = await (user.save())
+                return res.status(200).json({msg:"Successfully posted session to your account"})
+            }catch(err){
                 console.log(err);
-                return res.status(500).json({
-                    error: err
-                });
-            });
+                return res.status(err.status || 500).json({err:err.message});
+            }
+            // let res_body = {};
+            // SessionDB.create({
+            //     user_id: req.userData.userID,
+            //     activity:'physical-centivizer',
+            //     datetime:req.body.datetime,
+            //     speeds:req.body.speeds,
+            //     eventList:req.body.eventList
+            // })
+            // .then(session => {
+            //     res_body['message'] = 'Session created successfully';
+            //     res_body['session_id'] = session._id;
+            //     return (ResidentDB.findById(req.userData.userID) );
+            // })
+            // .then(resident => {
+            //     if(!resident){
+            //         const err = new Error('Unable to fetch residentID: ' + req.userData.userID);
+            //         err.status = 404;
+            //         throw err;
+            //     }
+            //     resident.session_ids.pedal_exerciser.push(res_body['session_id']);
+            //     return resident.save();
+            // })
+            // .then(resident => {
+            //     if (!resident) {
+            //         res_body['resident'] = 'Unable to update new session to resident ID: ' + req.userData.userID;
+            //     } else {
+            //         res_body['resident'] = 'New session added successfully';
+            //     }
+            //     return res.status(201).json(res_body);
+            // })
+            // .catch(err => {
+            //     console.log(err);
+            //     return res.status(500).json({
+            //         error: err
+            //     });
+            // });
         } else if (req.userData.user_type === 'Unauthorized'){
             console.log(req.body)
             // Guest accounts do not need to verify

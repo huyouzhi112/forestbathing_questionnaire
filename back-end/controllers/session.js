@@ -340,26 +340,27 @@ exports.getOneResidentAllSessions=function(req,res,SessionDB){
 exports.getOneGroupAllSessions=function(req,res,SessionDB){
     if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
         // Get group
-        GroupDB.findById(req.params.groupID)
-        .then(group => {
-            if (!group) {
-                const err = new Error('Unable to fetch group ID: ' + req.params.groupID);
-                err.status = 404;
-                throw err;
-                // return res.status(404).json({
-                //     error: 'Unable to fetch group ID: ' + req.params.groupID
-                // });
-            }
-            let residentsSessionsAndErrors = {
-                err: [],
-                missing: [],
-                residentsIDS: [],
-                sessions: []
-            };
-            // For each group in affiliation, send group's sessions
-            GetAllSessionsFromResidents(0, group.resident_ids, residentsSessionsAndErrors,SessionDB, function(){
-                return res.status(200).json(residentsSessionsAndErrors);
-            });
+        SessionDB.find({group_ids:req.params.groupID})
+        .then(sessions => {
+            return res.status(200).json({sessions:sessions})
+            // if (!group) {
+            //     const err = new Error('Unable to fetch group ID: ' + req.params.groupID);
+            //     err.status = 404;
+            //     throw err;
+            //     // return res.status(404).json({
+            //     //     error: 'Unable to fetch group ID: ' + req.params.groupID
+            //     // });
+            // }
+            // let residentsSessionsAndErrors = {
+            //     err: [],
+            //     missing: [],
+            //     residentsIDS: [],
+            //     sessions: []
+            // };
+            // // For each group in affiliation, send group's sessions
+            // GetAllSessionsFromResidents(0, group.resident_ids, residentsSessionsAndErrors,SessionDB, function(){
+            //     return res.status(200).json(residentsSessionsAndErrors);
+            // });
         })
         .catch(err => {
             return res.status(err.status||500).json({
@@ -412,7 +413,8 @@ exports.getOneGroupAllSessions=function(req,res,SessionDB){
                 // });
             }
             if (affiliation.group_ids.toString().includes(req.params.groupID)) {
-                return GroupDB.findById(req.params.groupID);
+                return SessionDB.find({group_ids:req.params.groupID})
+
             } else {
                 const err = new Error('Group ID: ' + req.params.groupID + ' is not under the same affiliation');
                 err.status = 401;
@@ -422,26 +424,28 @@ exports.getOneGroupAllSessions=function(req,res,SessionDB){
                 // });
             }
         })
-        .then(group => {
-            if (!group) {
-                const err = new Error('Unable to fetch group ID: ' + req.params.groupID);
-                err.status = 401;
-                throw err;
-                // return res.status(404).json({
-                //     error: 'Unable to fetch group ID: ' + req.params.groupID
-                // });
-            }
-            console.log(group);
-            let residentsSessionsAndErrors = {
-                err: [],
-                missing: [],
-                residentsIDS: [],
-                sessions: []
-            };
-            // For each group in affiliation, send group's sessions
-            GetAllSessionsFromResidents(0, group.resident_ids, residentsSessionsAndErrors, SessionDB,function(){
-                return res.status(200).json(residentsSessionsAndErrors);
-            });
+        .then(sessions => {
+            return res.status(200).json({sessions:sessions});
+
+            // if (!group) {
+            //     const err = new Error('Unable to fetch group ID: ' + req.params.groupID);
+            //     err.status = 401;
+            //     throw err;
+            //     // return res.status(404).json({
+            //     //     error: 'Unable to fetch group ID: ' + req.params.groupID
+            //     // });
+            // }
+            // console.log(group);
+            // let residentsSessionsAndErrors = {
+            //     err: [],
+            //     missing: [],
+            //     residentsIDS: [],
+            //     sessions: []
+            // };
+            // // For each group in affiliation, send group's sessions
+            // GetAllSessionsFromResidents(0, group.resident_ids, residentsSessionsAndErrors, SessionDB,function(){
+            //     return res.status(200).json(residentsSessionsAndErrors);
+            // });
         })
         .catch(err => {
             return res.status(err.status||500).json({
@@ -543,22 +547,26 @@ exports.getOneGroupAllSessions=function(req,res,SessionDB){
                 // });
             }
             if (group.staff_ids.toString().includes(req.userData.userID)) {
-                let residentsSessionsAndErrors = {
-                    err: [],
-                    missing: [],
-                    residentsIDS: [],
-                    sessions: []
-                };
-                // For each group in affiliation, send group's sessions
-                GetAllSessionsFromResidents(0, group.resident_ids, residentsSessionsAndErrors,SessionDB, function(){
-                    return res.status(200).json(residentsSessionsAndErrors);
-                });
+                return SessionDB.find({group_ids:req.params.groupID})
+                // let residentsSessionsAndErrors = {
+                //     err: [],
+                //     missing: [],
+                //     residentsIDS: [],
+                //     sessions: []
+                // };
+                // // For each group in affiliation, send group's sessions
+                // GetAllSessionsFromResidents(0, group.resident_ids, residentsSessionsAndErrors,SessionDB, function(){
+                //     return res.status(200).json(residentsSessionsAndErrors);
+                // });
             } else {
                 const err = new Error('Unauthorized');
                 err.status = 401;
                 throw err;
                 // return res.status(401).json({ error: 'Unauthorized' });
             }
+        })
+        .then((sessions)=>{
+            return res.status(200).json({sessions:sessions})
         })
         .catch(err => {
             return res.status(err.status||500).json({
@@ -638,28 +646,32 @@ exports.getOneGroupAllSessions=function(req,res,SessionDB){
 }
 exports.getOneAffiliationAllSessions=function(req,res,SessionDB){
     if(req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
-        // Get affiliation
-        AffiliationDB.findById(req.params.affiliationID)
-        .then(affiliation => {
-            if (!affiliation) {
-                const err = new Error('Unable to fetch the affiliation ID: ' + req.params.affiliationID);
-                err.status = 404;
-                throw err;
-                // return res.status(404).json({
-                //     error: 'Unable to fetch the affiliation ID: ' + req.params.affiliationID
-                // });
-            }
-            let residentsSessionsAndErrors={
-                err:[],
-                missing:[],
-                residentsIDS:[],
-                sessions:[]
-            };
-            // For each group in affiliation, send group's sessions
-                GetAllSessionsFromResidents(0, affiliation.resident_ids, residentsSessionsAndErrors, SessionDB, function(){
-                    return res.status(200).json(residentsSessionsAndErrors);
-                });
+        SessionDB.find({affiliation_id:req.params.affiliationID})
+        .then(sessions=>{
+            return res.status(200).json({sessions:sessions})
         })
+        // // Get affiliation
+        // AffiliationDB.findById(req.params.affiliationID)
+        // .then(affiliation => {
+        //     if (!affiliation) {
+        //         const err = new Error('Unable to fetch the affiliation ID: ' + req.params.affiliationID);
+        //         err.status = 404;
+        //         throw err;
+        //         // return res.status(404).json({
+        //         //     error: 'Unable to fetch the affiliation ID: ' + req.params.affiliationID
+        //         // });
+        //     }
+        //     let residentsSessionsAndErrors={
+        //         err:[],
+        //         missing:[],
+        //         residentsIDS:[],
+        //         sessions:[]
+        //     };
+        //     // For each group in affiliation, send group's sessions
+        //         GetAllSessionsFromResidents(0, affiliation.resident_ids, residentsSessionsAndErrors, SessionDB, function(){
+        //             return res.status(200).json(residentsSessionsAndErrors);
+        //         });
+        // })
         .catch(err => {
             return res.status(err.status||500).json({
                 error: err.message
@@ -726,24 +738,28 @@ exports.getOneAffiliationAllSessions=function(req,res,SessionDB){
                 //     error: 'Unable to find the affiliation you belong to'
                 // });
             }
-            if (affiliation._id == req.params.affiliationID) {
-                let residentsSessionsAndErrors = {
-                    err: [],
-                    missing: [],
-                    residentsIDS: [],
-                    sessions: []
-                };
-                // GetAllResidentsFromGroupsAsyncLoop(0, affiliation.group_ids, residentsSessionsAndErrors, function(){
-                    GetAllSessionsFromResidents(0, affiliation.resident_ids, residentsSessionsAndErrors, SessionDB,function(){
-                        return res.status(200).json(residentsSessionsAndErrors);
-                    });
-                // });
-            } else {
+            if (affiliation._id != req.params.affiliationID) {
                 const err = new Error('Unauthorized');
                 err.status = 401;
                 throw err;
+                // let residentsSessionsAndErrors = {
+                //     err: [],
+                //     missing: [],
+                //     residentsIDS: [],
+                //     sessions: []
+                // };
+                // // GetAllResidentsFromGroupsAsyncLoop(0, affiliation.group_ids, residentsSessionsAndErrors, function(){
+                //     GetAllSessionsFromResidents(0, affiliation.resident_ids, residentsSessionsAndErrors, SessionDB,function(){
+                //         return res.status(200).json(residentsSessionsAndErrors);
+                //     });
+                // // });
+            } else {
+                return SessionDB.find({affiliation_id:req.params.affiliationID})
                 // return res.status(401).json({ error: 'Unauthorized' });
             }
+        })
+        .then(sessions=>{
+            return res.status(200).json({sessions:sessions})
         })
         .catch(err => {
             return res.status(err.status||500).json({

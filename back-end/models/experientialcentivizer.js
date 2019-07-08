@@ -1,12 +1,19 @@
-var mongoose = require('mongoose')
-var validator = require('validator')
+const mongoose = require('mongoose')
+const validator = require('validator')
 
-var experientialCentivizerSchema = new mongoose.Schema({
+const experientialCentivizerSchema = new mongoose.Schema({
   user_id: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
-    },
-
+  },
+  affiliation_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Affiliation'
+  },
+  group_ids: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Group'
+  }],
   settings:{
     todo_style:String
   },
@@ -77,6 +84,8 @@ var experientialCentivizerSchema = new mongoose.Schema({
     num_todo_completed:Number
   }
 
-})
+}/* ,{ autoIndex: false } */)
+
+experientialCentivizerSchema.index({ affiliation_id: 1,user_id:1}); // schema level
 
 module.exports = mongoose.model('ExperientialCentivizer', experientialCentivizerSchema)
