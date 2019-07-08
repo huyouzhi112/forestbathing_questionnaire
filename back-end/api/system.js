@@ -8,6 +8,7 @@ const helper = require('../functions/helper');
 
 // Connect to database
 var SystemDB = require('../models/user_models/system');
+const login = require('../controllers/login')
 
 // Routing
 /**
@@ -108,47 +109,7 @@ router.post('/signup', async function(req,res){
 
 // Routing
 router.post('/login', async function(req, res) {
-    if (!req.body.username || !req.body.password) {
-        return res.status(400).json({
-            success: false,
-            error: 'Username or Password is incorrect'
-        });
-    }
-
-    try {
-        const user = await SystemDB.findOne({username: req.body.username});
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                error: 'User not found'
-            });
-        }
-        if (!helper.checkPassword(user, req.body.password)) {
-            return res.status(401).json({
-                success: false,
-                error: 'Password is incorrect'
-            });
-        } else {
-            // Setup cookie and session for this user
-            const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: SystemDB.modelName },
-                "secret_this_should_be_longer",
-                { expiresIn: "100h" }
-            );
-            
-            return res.status(200).json({
-                success: true,
-                token: token,
-                expiresIn: 3600,
-                userID: user._id
-            });
-        }
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
-    }
+    login.login(req,res,SystemDB);
 })
 
 router.post('/logout', function(req, res) {

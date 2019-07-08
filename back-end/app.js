@@ -1,49 +1,49 @@
-var express = require('express');
-var helmet = require('helmet');
-var bodyParser = require('body-parser');
-var logger = require('morgan');
-var session = require('cookie-session');
-var mongoose = require('mongoose');
-var cors = require('cors');
+const express = require('express');
+const helmet = require('helmet');
+const bodyParser = require('body-parser');
+const logger = require('morgan');
+const session = require('cookie-session');
+const mongoose = require('mongoose');
+const cors = require('cors');
 // const https = require('https');
 // const fs = require('fs');
-var checkAuth = require('./middleware/check-auth');
-var isResearcher = require('./middleware/isResearcher')
+const checkAuth = require('./middleware/check-auth');
+const isResearcher = require('./middleware/isResearcher')
 const path = require("path");
 
-// Declare api variables
-var cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
-var experientialCentivizer = require('./api/sessions/experientialcentivizer');
-var personalTv = require('./api/sessions/personaltv');
-var travelVideo = require('./api/sessions/travelvideo');
-var physicalCentivizer = require('./api/sessions/physicalcentivizer');
+// Declare api constiables
+const cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
+const experientialCentivizer = require('./api/sessions/experientialcentivizer');
+const personalTv = require('./api/sessions/personaltv');
+const travelVideo = require('./api/sessions/travelvideo');
+const physicalCentivizer = require('./api/sessions/physicalcentivizer');
 
-var system = require('./api/system')
-var admin = require('./api/admin')
-var groups = require('./api/groups');
+const system = require('./api/system')
+const admin = require('./api/admin')
+const groups = require('./api/groups');
 
-var user = require('./api/users');
-// var sessions = require('./back-end/api/sessions');
-var staffs = require('./api/staffs');
-var resident = require('./api/residents')
-// var scores = require('./back-end/api/scores');
-var residents = require('./api/residents');
-var researcher = require('./api/researcher')
-// var userType = require('./back-end/api/userTypes');
-var linked_accounts = require('./api/linkedAccount')
-var affiliations = require('./api/affiliation');
+const user = require('./api/users');
+// const sessions = require('./back-end/api/sessions');
+const staffs = require('./api/staffs');
+const resident = require('./api/residents')
+// const scores = require('./back-end/api/scores');
+const residents = require('./api/residents');
+const researcher = require('./api/researcher')
+// const userType = require('./back-end/api/userTypes');
+const linked_accounts = require('./api/linkedAccount')
+const affiliations = require('./api/affiliation');
 
-var applications = require('./api/applications');
+const applications = require('./api/applications');
 
-// var port = process.env.PORT || 8000;
-var dbPort = process.env.DB_PORT || 27017;
+// const port = process.env.PORT || 8000;
+const dbPort = process.env.DB_PORT || 27017;
 
 // Current AWS URL
-var dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
+const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // Connect to Database
 mongoose.connect(dbURL);
-var db = mongoose.connection;
+const db = mongoose.connection;
 db.on('error', console.error.bind(console, 'connection error:'));
 db.once('open', function() {
     // we're connected!
@@ -51,8 +51,8 @@ db.once('open', function() {
 });
 
 // Creat the server
-var app = express();
-var router = express.Router();
+const app = express();
+const router = express.Router();
 app.use(helmet());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));

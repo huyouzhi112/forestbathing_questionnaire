@@ -9,6 +9,8 @@ var PeddlerDB = require('../models/pedalexerciser');
 var ExperientialDB = require('../models/experientialcentivizer');
 var ResidentDB = require('../models/user_models/resident');
 var helper = require('../functions/helper');
+const login = require('../controllers/login')
+
 // Require library
 
 // Connect to database
@@ -219,48 +221,8 @@ router.post('/signup', checkAuth,function(req, res) {
     }
 })
 
-router.post('/login', async function(req, res) {
-    if (!req.body.username || !req.body.password) {
-        return res.status(400).json({
-            success: false,
-            error: 'Username or Password is incorrect'
-        });
-    }
-
-    try {
-        const user = await ResidentDB.findOne({username: req.body.username});
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                error: 'User not found'
-            });
-        }
-        if (!helper.checkPassword(user, req.body.password)) {
-            return res.status(401).json({
-                success: false,
-                error: 'Password is incorrect'
-            });
-        } else {
-            // Setup cookie and session for this user
-            const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: ResearcherDB.modelName },
-                "secret_this_should_be_longer",
-                { expiresIn: "100h" }
-            );
-            
-            return res.status(200).json({
-                success: true,
-                token: token,
-                expiresIn: 3600,
-                userID: user._id
-            });
-        }
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
-    }
+router.post('/login', function(req,res){
+    login.login(req,res,ResearcherDB)
 })
 
 router.get('/resident_data/:from-:to',checkAuth,function(req,res){
