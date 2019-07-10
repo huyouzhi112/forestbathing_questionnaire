@@ -116,6 +116,8 @@ router.route('/')
                 }
                 const session = await SessionDB.create({
                     user_id: req.userData.userID,
+                    affiliation_id:null,
+                    group_ids:[],
                     settings: {
                         todo_style: req.body.settings.todo_style
                     },
@@ -262,6 +264,8 @@ router.route('/')
             // Guest accounts do not need to verify
             SessionDB.create({
                 user_id: null,
+                affiliation_id:null,
+                group_ids:[],
                 settings: {
                     todo_style: req.body.settings.todo_style
                 },

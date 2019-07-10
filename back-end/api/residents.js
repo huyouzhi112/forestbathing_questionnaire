@@ -648,6 +648,8 @@ router.route('/:residentID')
                         error: "Affiliation's resident list was not updated"
                     });
                 }
+                // await GroupDB.update({_id:resident.group_ids},{$pull:{resident_ids:resident._id}}, { multi: true })
+                // await LinkedAccountDB.update({_id:resident.linked_account_ids},{$pull:{linked_account_ids:resident._id}}, { multi: true })
                 // Remove resident from groups and linked account linking
                 let groupAndErrors = [];
                 pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function () {
@@ -696,6 +698,8 @@ router.route('/:residentID')
                     }
                 })
                 await affiliation.save();
+                 // await GroupDB.update({_id:resident.group_ids},{$pull:{resident_ids:resident._id}}, { multi: true })
+                // await LinkedAccountDB.update({_id:resident.linked_account_ids},{$pull:{linked_account_ids:resident._id}}, { multi: true })
                 // Remove resident from groups and linked account linking
                 let groupAndErrors = [];
                 pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function () {
@@ -809,6 +813,7 @@ router.post('/signup',checkAuth, async function(req, res) {
                 groupSuccessfullyAddedTo:[],
                 groupErrorToAdd:[]
             };
+            // await GroupDB.update({_id:req.body.group_ids},{$push:{resident_ids:resident._id}},{multi:true});
             await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
                 groupAndErrors.groupSuccessfullyAddedTo.forEach((_id) => {
                     resident.group_ids.push(_id);
@@ -889,6 +894,7 @@ router.post('/signup',checkAuth, async function(req, res) {
                 groupSuccessfullyAddedTo:[],
                 groupErrorToAdd:[]
             };
+            // await GroupDB.update({_id:req.body.group_ids},{$push:{resident_ids:resident._id}},{multi:true});
             await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
                 groupAndErrors.groupSuccessfullyAddedTo.forEach((_id) => {
                     resident.group_ids.push(_id);

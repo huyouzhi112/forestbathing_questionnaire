@@ -13,7 +13,7 @@ exports.login = async function(req, res, DB) {
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
             success: false,
-            error: 'Username or Password is incorrect'
+            error: 'Username or Password is missing from request'
         });
     }
 
@@ -23,13 +23,13 @@ exports.login = async function(req, res, DB) {
         if (!user) {
             return res.status(404).json({
                 success: false,
-                error: 'User not found'
+                error: 'Username and password do not match'
             });
         }
         if (!helper.checkPassword(user, req.body.password)) {
             return res.status(401).json({
                 success: false,
-                error: 'Password is incorrect'
+                error: 'Username and password do not match'
             });
         } else {
             // Setup cookie and session for this user

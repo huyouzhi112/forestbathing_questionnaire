@@ -101,6 +101,8 @@ router.route('/')
                 }
                 const session = await SessionDB.create({
                     user_id: req.userData.userID,
+                    affiliation_id:null,
+                    group_ids:[],
                     datetime: req.body.datetime||'',
                     gameID: req.body.gameID,
                     interactions:req.body.interactions
@@ -117,6 +119,8 @@ router.route('/')
             let res_body = {};
             SessionDB.create({
                 user_id: req.userData.userID,
+                affiliation_id:null,
+                group_ids:[],
                 datetime: req.body.datetime||'',
                 gameID: req.body.gameID,
                 interactions:req.body.interactions
@@ -153,6 +157,8 @@ router.route('/')
             // Guest accounts do not need to verify
             SessionDB.create({
                 user_id: null,
+                affiliation_id:null,
+                group_ids:[],
                 datetime: req.body.datetime||'',
                 gameID: req.body.gameID,
                 interactions:req.body.interactions

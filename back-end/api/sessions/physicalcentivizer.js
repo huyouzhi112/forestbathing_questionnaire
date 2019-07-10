@@ -102,10 +102,14 @@ router.route('/')
                 }
                 const session = await SessionDB.create({
                     user_id: req.userData.userID,
+                    affiliation_id:null,
+                    group_ids:[],
                     activity:'physical-centivizer',
                     datetime:req.body.datetime,
                     speeds:req.body.speeds,
-                    eventList:req.body.eventList
+                    eventList:req.body.eventList,
+                    pedalsPerInterval:req.body.pedalsPerInterval,
+                    rejectedVideos:req.body.rejectedVideos
                 })
                 user.session_ids.pedal_exerciser.push(session._id);
                 const updUser = await (user.save())
@@ -130,7 +134,9 @@ router.route('/')
                     activity:'physical-centivizer',
                     datetime:req.body.datetime,
                     speeds:req.body.speeds,
-                    eventList:req.body.eventList
+                    eventList:req.body.eventList,
+                    pedalsPerInterval:req.body.pedalsPerInterval,
+                    rejectedVideos:req.body.rejectedVideos
                 })
                 user.session_ids.pedal_exerciser.push(session._id);
                 const updUser = await (user.save())
@@ -179,11 +185,15 @@ router.route('/')
             console.log(req.body)
             // Guest accounts do not need to verify
             SessionDB.create({
-                user_id: req.userData.userID,
+                user_id: null,
+                affiliation_id:null,
+                group_ids:[],
                 activity:'physical-centivizer',
                 datetime:req.body.datetime,
                 speeds:req.body.speeds,
-                eventList:req.body.eventList
+                eventList:req.body.eventList,
+                pedalsPerInterval:req.body.pedalsPerInterval,
+                rejectedVideos:req.body.rejectedVideos
             })
             .then(session => {
                 return res.status(201).json({

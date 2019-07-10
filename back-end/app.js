@@ -35,11 +35,13 @@ const affiliations = require('./api/affiliation');
 
 const applications = require('./api/applications');
 
-// const port = process.env.PORT || 8000;
+const port = process.env.PORT || 8000;
 const dbPort = process.env.DB_PORT || 27017;
 
 // Current AWS URL
 const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
+// const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
+// const dbURL = 'mongodb://127.0.0.1:55257' + '/centivizer_newbrunswick';
 
 // Connect to Database
 mongoose.connect(dbURL);
