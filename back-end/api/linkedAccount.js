@@ -269,15 +269,24 @@ router.route('/:linkedAccountID')
                         });
                     }
                 }
-                // ResidentDB.update({$in:{linked_account_ids:linkedAccount._id}},{$pull:{linked_account_ids:linkedAccount._id}},{multi:true});
-                let accountAndErrors = [];
-                pullAccountFromResLinkedAccount(0, linkedAccount._id, linkedAccount.linked_account_ids, accountAndErrors, function() {
-                    return res.status(200).json({
-                        success: true,
-                        message: linkedAccount._id + " was deleted successfully",
-                        accountAndErrors: accountAndErrors
-                    });
-                })
+                // Update residents linked to linkedAccount
+                await ResidentDB.update(
+                    { _id: { $in: linkedAccount.linked_account_ids } },
+                    { $pull: {linked_account_ids:linkedAccount._id } },
+                    { multi: true }
+                )
+                return res.status(200).json({
+                    success: true,
+                    message: linkedAccount._id + " was deleted successfully"
+                });
+                // let accountAndErrors = [];
+                // pullAccountFromResLinkedAccount(0, linkedAccount._id, linkedAccount.linked_account_ids, accountAndErrors, function() {
+                //     return res.status(200).json({
+                //         success: true,
+                //         message: linkedAccount._id + " was deleted successfully",
+                //         accountAndErrors: accountAndErrors
+                //     });
+                // })
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -563,6 +572,7 @@ function StaffWithinSameGroupAsResidentAsyncLoop( i, userID, resident_id, group_
 }
 
 router.post('/link-user-resident', checkAuth, async function(req,res){
+    console.log('ii')
     if (req.userData.user_type === 'Admin') {
         try {    
             //Verify if the Resident and LinkedAccount are under Admin's affiliation.

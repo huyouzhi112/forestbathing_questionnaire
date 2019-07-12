@@ -20,7 +20,7 @@ var pedalExerciserSchema = new mongoose.Schema({
     timestamp:String,
     typeOfInteraction:String,
     interaction:String,
-    timeElasped:Number
+    elapsedTime:Number
   }]
 }/* ,{ autoIndex: false } */)
 pedalExerciserSchema.index({ affiliation_id: 1,user_id:1}); // schema level

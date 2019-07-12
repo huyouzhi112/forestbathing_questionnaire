@@ -648,19 +648,35 @@ router.route('/:residentID')
                         error: "Affiliation's resident list was not updated"
                     });
                 }
+                // Update group's resident lists
+                await GroupDB.update(
+                    { _id: { $in: resident.group_ids } },
+                    { $pull: {resident_ids: resident._id} },
+                    { multi: true }
+                )
+                await LinkedAccountDB.update(
+                    { _id: { $in: resident.linked_account_ids } },
+                    { $pull: {linked_account_ids: resident._id} },
+                    { multi: true }
+                )
+
+                return res.status(200).json({
+                    success: true,
+                    message: resident._id + " was deleted and Affiliation's resident list updated successfuly"
+                });
                 // await GroupDB.update({_id:resident.group_ids},{$pull:{resident_ids:resident._id}}, { multi: true })
                 // await LinkedAccountDB.update({_id:resident.linked_account_ids},{$pull:{linked_account_ids:resident._id}}, { multi: true })
                 // Remove resident from groups and linked account linking
-                let groupAndErrors = [];
-                pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function () {
-                    pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function () {
-                        return res.status(200).json({
-                            success: true,
-                            message: resident._id + " was deleted and Affiliation's resident list updated successfuly",
-                            groupUpdateMessage: groupAndErrors
-                        });
-                    });
-                })
+                // let groupAndErrors = [];
+                // pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function () {
+                //     pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function () {
+                //         return res.status(200).json({
+                //             success: true,
+                //             message: resident._id + " was deleted and Affiliation's resident list updated successfuly",
+                //             groupUpdateMessage: groupAndErrors
+                //         });
+                //     });
+                // })
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -698,19 +714,34 @@ router.route('/:residentID')
                     }
                 })
                 await affiliation.save();
-                 // await GroupDB.update({_id:resident.group_ids},{$pull:{resident_ids:resident._id}}, { multi: true })
-                // await LinkedAccountDB.update({_id:resident.linked_account_ids},{$pull:{linked_account_ids:resident._id}}, { multi: true })
-                // Remove resident from groups and linked account linking
-                let groupAndErrors = [];
-                pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function () {
-                    pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function () {
-                        return res.status(200).json({
-                            success: true,
-                            message: "Resident ID:" + resident._id + " was deleted and Affiliation's resident list updated successfuly",
-                            groupUpdateMessage: groupAndErrors
-                        });
-                    })
-                })
+                await GroupDB.update(
+                    { _id: { $in: resident.group_ids } },
+                    { $pull: {resident_ids: resident._id} },
+                    { multi: true }
+                )
+                await LinkedAccountDB.update(
+                    { _id: { $in: resident.linked_account_ids } },
+                    { $pull: {linked_account_ids: resident._id} },
+                    { multi: true }
+                )
+
+                return res.status(200).json({
+                    success: true,
+                    message: resident._id + " was deleted and Affiliation's resident list updated successfuly"
+                });
+                //  // await GroupDB.update({_id:resident.group_ids},{$pull:{resident_ids:resident._id}}, { multi: true })
+                // // await LinkedAccountDB.update({_id:resident.linked_account_ids},{$pull:{linked_account_ids:resident._id}}, { multi: true })
+                // // Remove resident from groups and linked account linking
+                // let groupAndErrors = [];
+                // pullResFromGroups(0, resident._id, resident.group_ids, groupAndErrors, function () {
+                //     pullResFromLinkedAccount(0, resident._id, resident.linked_account_ids, groupAndErrors, function () {
+                //         return res.status(200).json({
+                //             success: true,
+                //             message: "Resident ID:" + resident._id + " was deleted and Affiliation's resident list updated successfuly",
+                //             groupUpdateMessage: groupAndErrors
+                //         });
+                //     })
+                // })
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -748,7 +779,7 @@ router.post('/signup',checkAuth, async function(req, res) {
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
             success: false,
-            error: 'Username or Password is incorrect'
+            error: 'Username or Password is missing from request'
         });
     }
 
@@ -769,6 +800,19 @@ router.post('/signup',checkAuth, async function(req, res) {
                     error: "Unable to fetch affiliationID: " + req.body.affiliation_id
                 });
             }
+            // Verify if groups are under the affiliation 
+            let verified= true;
+            req.body.group_ids.forEach((group)=>{
+                if(!affiliation.group_ids.toString().includes(group)){
+                    verified=false;
+                }
+            })
+            if(!verified){
+                return res.status(401).json({
+                    success:false,
+                    error:"Not all group_ids in request are apart of the affiliation your account is in charge of"
+                })
+            }
             newUser = helper.encryptUserPassword(req.body.password);
             const resident = await ResidentDB.create({
                 username: req.body.username,
@@ -786,7 +830,7 @@ router.post('/signup',checkAuth, async function(req, res) {
                 status:req.body.status||'',
                 photo:[], //leave empty for now
                 audio:[], // leave empty for now
-                group_ids:/* req.body.group_ids|| */[],
+                group_ids: req.body.group_ids||[],
                 affiliation_id: /* req.body.affiliation_id || */ null,
                 subscription_status:true,
                 linked_account_ids:[]
@@ -808,25 +852,39 @@ router.post('/signup',checkAuth, async function(req, res) {
                     username: resident.username
                 });
             }
+            // Update group's resident lists
+            await GroupDB.update(
+                { _id: { $in: req.body.group_ids} },
+                { $push: {resident_ids:resident._id} },
+                { multi: true }
+            )
+        
 
-            let groupAndErrors = {
-                groupSuccessfullyAddedTo:[],
-                groupErrorToAdd:[]
-            };
-            // await GroupDB.update({_id:req.body.group_ids},{$push:{resident_ids:resident._id}},{multi:true});
-            await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
-                groupAndErrors.groupSuccessfullyAddedTo.forEach((_id) => {
-                    resident.group_ids.push(_id);
-                });
-                await resident.save();
-                return res.status(500).json({
-                    groupAndErrors: groupAndErrors,
-                    resident: {
-                        id: resident._id,
-                        username: resident.username
-                    }
-                });
-            })
+            await resident.save();
+            return res.status(200).json({
+                resident: {
+                    id: resident._id,
+                    username: resident.username
+                }
+            });
+            // let groupAndErrors = {
+            //     groupSuccessfullyAddedTo:[],
+            //     groupErrorToAdd:[]
+            // };
+            // // await GroupDB.update({_id:req.body.group_ids},{$push:{resident_ids:resident._id}},{multi:true});
+            // await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
+            //     groupAndErrors.groupSuccessfullyAddedTo.forEach((_id) => {
+            //         resident.group_ids.push(_id);
+            //     });
+            //     await resident.save();
+            //     return res.status(500).json({
+            //         groupAndErrors: groupAndErrors,
+            //         resident: {
+            //             id: resident._id,
+            //             username: resident.username
+            //         }
+            //     });
+            // })
         } catch (error) {
             return res.status(500).json({
                 success: false,
@@ -848,6 +906,19 @@ router.post('/signup',checkAuth, async function(req, res) {
                     error: "Unable to fetch affiliationID assocaited with your account"
                 });
             }
+            // Verify if groups are under the affiliation 
+            let verified= true;
+            req.body.group_ids.forEach((group)=>{
+                if(!affiliation.group_ids.toString().includes(group)){
+                    verified=false;
+                }
+            })
+            if(!verified){
+                return res.status(401).json({
+                    success:false,
+                    error:"Not all group_ids in request are apart of the affiliation your account is in charge of"
+                })
+            }
             newUser = helper.encryptUserPassword(req.body.password);
             //Create resident under affiliation of admin
             
@@ -867,7 +938,7 @@ router.post('/signup',checkAuth, async function(req, res) {
                 status:req.body.status||'',
                 photo:[], //leave empty for now
                 audio:[], // leave empty for now
-                group_ids:/* req.body.group_ids|| */[],
+                group_ids: req.body.group_ids|| [],
                 affiliation_id: /* req.body.affiliation_id || */ null,
                 subscription_status:true,
                 linked_account_ids:[]
@@ -889,25 +960,37 @@ router.post('/signup',checkAuth, async function(req, res) {
                     username: resident.username
                 });
             }
-
-            let groupAndErrors = {
-                groupSuccessfullyAddedTo:[],
-                groupErrorToAdd:[]
-            };
-            // await GroupDB.update({_id:req.body.group_ids},{$push:{resident_ids:resident._id}},{multi:true});
-            await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
-                groupAndErrors.groupSuccessfullyAddedTo.forEach((_id) => {
-                    resident.group_ids.push(_id);
-                });
-                await resident.save();
-                return res.status(500).json({
-                    groupAndErrors: groupAndErrors,
-                    resident: {
-                        id: resident._id,
-                        username: resident.username
-                    }
-                });
-            })
+            // Update group's resident lists
+            await GroupDB.update(
+                { _id: { $in: req.body.group_ids} },
+                { $push: {resident_ids:resident._id} },
+                { multi: true }
+            )
+            await resident.save();
+            return res.status(200).json({
+                resident: {
+                    id: resident._id,
+                    username: resident.username
+                }
+            });
+            // let groupAndErrors = {
+            //     groupSuccessfullyAddedTo:[],
+            //     groupErrorToAdd:[]
+            // };
+            // // await GroupDB.update({_id:req.body.group_ids},{$push:{resident_ids:resident._id}},{multi:true});
+            // await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
+            //     groupAndErrors.groupSuccessfullyAddedTo.forEach((_id) => {
+            //         resident.group_ids.push(_id);
+            //     });
+            //     await resident.save();
+            //     return res.status(500).json({
+            //         groupAndErrors: groupAndErrors,
+            //         resident: {
+            //             id: resident._id,
+            //             username: resident.username
+            //         }
+            //     });
+            // })
         } catch (error) {
             return res.status(500).json({
                 success: false,

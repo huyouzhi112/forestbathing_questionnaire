@@ -198,14 +198,23 @@ router.route('/:userID')
                     });
                 }
                 // Remove user from linked account linking
-                let accountAndErrors = [];
-                pullAccountFromUserLinkedAccount(0, user._id, user.linked_account_ids, accountAndErrors, function() {
-                    return res.status(200).json({
-                        success: true,
-                        message: ' User ID: ' + user._id + " was deleted",
-                        linkedAccountMessages: accountAndErrors
-                    });
+                await LinkedAccountDB.update(
+                    { _id: { $in: user.linked_account_ids } },
+                    { $pull: {linked_account_ids:user._id } },
+                    { multi: true }
+                )
+                return res.status(200).json({
+                    success: true,
+                    message: ' User ID: ' + user._id + " was deleted"
                 });
+                // let accountAndErrors = [];
+                // pullAccountFromUserLinkedAccount(0, user._id, user.linked_account_ids, accountAndErrors, function() {
+                //     return res.status(200).json({
+                //         success: true,
+                //         message: ' User ID: ' + user._id + " was deleted",
+                //         linkedAccountMessages: accountAndErrors
+                //     });
+                // });
             } catch (error) {
                 return res.status(500).json({
                     success: false,

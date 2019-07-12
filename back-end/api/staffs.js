@@ -252,22 +252,32 @@ router.route('/:staffID')
                 }
                 // Remove staff from groups and linked account linking
                 if (staff.group_ids.length > 0) {
-                    // Delelte this staff from the group
-                    let res_groups = [];
-                    pullStaffFromGroups(0, staff._id, staff.group_ids, res_groups, function() {
-                        return res.status(200).json({
-                            success: true,
-                            message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
-                            groups: res_groups,
-                            affiliation: 'Staff ID: ' + staff._id + ' deleted from Group ID: ' + affiliation._id + ' successfully.'
-                        });
+                    // Update group's staff lists
+                    await GroupDB.update(
+                        { _id: { $in: staff.group_ids } },
+                        { $pull: {staff_ids: staff._id} },
+                        { multi: true }
+                    )
+                    return res.status(200).json({
+                        success: true,
+                        message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.'
+                    });
+                    // let res_groups = [];
+                    // pullStaffFromGroups(0, staff._id, staff.group_ids, res_groups, function() {
+                    //     return res.status(200).json({
+                    //         success: true,
+                    //         message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
+                    //         groups: res_groups,
+                    //         affiliation: 'Staff ID: ' + staff._id + ' deleted from Group ID: ' + affiliation._id + ' successfully.'
+                    //     });
+                    // });
+                }else{
+                    return res.status(200).json({
+                        success: true,
+                        message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.'
                     });
                 }
-                return res.status(200).json({
-                    success: true,
-                    message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
-                    affiliation: 'Staff ID: ' + staff._id + ' deleted from Affiliation ID: ' + affiliation._id + ' successfully.'
-                });
+
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -308,22 +318,31 @@ router.route('/:staffID')
                 })
                 await affiliation.save();
                 // Remove staff from groups and linked account linking
+                // Remove staff from groups and linked account linking
                 if (staff.group_ids.length > 0) {
-                    // Delelte this staff from the group
-                    let res_groups = [];
-                    pullStaffFromGroups(0, staff._id, staff.group_ids, res_groups, function() {
-                        return res.status(200).json({
-                            success: true,
-                            message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
-                            groups: res_groups,
-                            affiliation: 'Staff ID: ' + staff._id + ' deleted from Affiliation ID: ' + affiliation._id + ' successfully.'
-                        });
+                    // Update group's staff lists
+                    await GroupDB.update(
+                        { _id: { $in: staff.group_ids } },
+                        { $pull: {staff_ids: staff._id} },
+                        { multi: true }
+                    )
+                    return res.status(200).json({
+                        success: true,
+                        message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.'
                     });
+                    // let res_groups = [];
+                    // pullStaffFromGroups(0, staff._id, staff.group_ids, res_groups, function() {
+                    //     return res.status(200).json({
+                    //         success: true,
+                    //         message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
+                    //         groups: res_groups,
+                    //         affiliation: 'Staff ID: ' + staff._id + ' deleted from Group ID: ' + affiliation._id + ' successfully.'
+                    //     });
+                    // });
                 }else{
                     return res.status(200).json({
                         success: true,
-                        message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.',
-                        affiliation: 'Staff ID: ' + staff._id + ' deleted from Affiliation ID: ' + affiliation._id + ' successfully.'
+                        message: 'Staff ID: ' + req.params.staffID + ' deleted successfully.'
                     });
                 }
             } catch (error) {
@@ -403,7 +422,19 @@ router.post('/signup', checkAuth, async function(req, res) {
                     error: "Unable to fetch affiliationID: " + req.body.affiliation_id}
                 );
             }
-        
+            // Verify if groups are under the affiliation 
+            let verified= true;
+            req.body.group_ids.forEach((group)=>{
+                if(!affiliation.group_ids.toString().includes(group)){
+                    verified=false;
+                }
+            })
+            if(!verified){
+                return res.status(401).json({
+                    success:false,
+                    error:"Not all group_ids in request are apart of the affiliation your account is in charge of"
+                })
+            }
             newUser = helper.encryptUserPassword(req.body.password);
             const staff = await StaffDB.create({
                 username: req.body.username,
@@ -418,7 +449,7 @@ router.post('/signup', checkAuth, async function(req, res) {
                 email: req.body.email || '',
                 country: req.body.country || '',
                 photo:[], //leave empty for now
-                group_ids:/* req.body.group_ids|| */[],
+                group_ids: req.body.group_ids|| [],
                 affiliation_id: /* req.body.affiliation_id || */ null,
                 subscription_status:true,
             });
@@ -438,23 +469,36 @@ router.post('/signup', checkAuth, async function(req, res) {
                     username: staff.username
                 });
             }
-            let groupAndErrors = {
-                groupSuccessfullyAddedTo:[],
-                groupErrorToAdd:[]
-            };
-            await pushStaffToGroup(0, staff._id, req.body.group_ids, groupAndErrors,async function() {
-                groupSuccessfullyAddedTo.forEach((_id)=>{
-                    staff.group_ids.push(_id);
-                })
-                await staff.save();
-                return res.status(500).json({
-                    groupAndErrors: groupAndErrors,
-                    staff: {
-                        id: staff._id,
-                        username: staff.username
-                    }
-                })
+            await GroupDB.update(
+                { _id: { $in: req.body.group_ids } },
+                { $push: {staff_ids: staff._id} },
+                { multi: true }
+            )
+            await staff.save();
+            return res.status(200).json({
+                staff: {
+                    id: staff._id,
+                    username: staff.username
+                }
             })
+
+            // let groupAndErrors = {
+            //     groupSuccessfullyAddedTo:[],
+            //     groupErrorToAdd:[]
+            // };
+            // await pushStaffToGroup(0, staff._id, req.body.group_ids, groupAndErrors,async function() {
+            //     groupSuccessfullyAddedTo.forEach((_id)=>{
+            //         staff.group_ids.push(_id);
+            //     })
+            //     await staff.save();
+            //     return res.status(500).json({
+            //         groupAndErrors: groupAndErrors,
+            //         staff: {
+            //             id: staff._id,
+            //             username: staff.username
+            //         }
+            //     })
+            // })
         } catch (error) {
             return res.status(500).json({
                 success: false,
@@ -477,6 +521,19 @@ router.post('/signup', checkAuth, async function(req, res) {
                     error: "Unable to fetch affiliationID assocaited with your account"
                 });
             }
+            // Verify if groups are under the affiliation 
+            let verified= true;
+            req.body.group_ids.forEach((group)=>{
+                if(!affiliation.group_ids.toString().includes(group)){
+                    verified=false;
+                }
+            })
+            if(!verified){
+                return res.status(401).json({
+                    success:false,
+                    error:"Not all group_ids in request are apart of the affiliation your account is in charge of"
+                })
+            }
             newUser = helper.encryptUserPassword(req.body.password);
             //Create staff under affiliation of admin
             let staff = await StaffDB.create({
@@ -492,7 +549,7 @@ router.post('/signup', checkAuth, async function(req, res) {
                 email: req.body.email || '',
                 country: req.body.country || '',
                 photo:[], //leave empty for now
-                group_ids:/* req.body.group_ids|| */[],
+                group_ids: req.body.group_ids|| [],
                 affiliation_id: /* req.body.affiliation_id || */ null,
                 subscription_status:true,
             });
@@ -512,24 +569,36 @@ router.post('/signup', checkAuth, async function(req, res) {
                     username: staff.username
                 });
             }
-            let groupAndErrors = {
-                groupSuccessfullyAddedTo:[],
-                groupErrorToAdd:[]
-            };
-            await pushStaffToGroup(0, staff._id, req.body.group_ids, groupAndErrors,async function() {
-                groupAndErrors.groupSuccessfullyAddedTo.forEach((_id)=>{
-                    staff.group_ids.push(_id);
-                })
-                await staff.save();
-                // staff=deleteSaltAndHash(staff);
-                return res.status(500).json({
-                    groupAndErrors: groupAndErrors,
-                    staff: {
-                        id: staff._id,
-                        username: staff.username
-                    }
-                })
+            await GroupDB.update(
+                { _id: { $in: req.body.group_ids } },
+                { $push: {staff_ids: staff._id} },
+                { multi: true }
+            )
+            await staff.save();
+            return res.status(200).json({
+                staff: {
+                    id: staff._id,
+                    username: staff.username
+                }
             })
+            // let groupAndErrors = {
+            //     groupSuccessfullyAddedTo:[],
+            //     groupErrorToAdd:[]
+            // };
+            // await pushStaffToGroup(0, staff._id, req.body.group_ids, groupAndErrors,async function() {
+            //     groupAndErrors.groupSuccessfullyAddedTo.forEach((_id)=>{
+            //         staff.group_ids.push(_id);
+            //     })
+            //     await staff.save();
+            //     // staff=deleteSaltAndHash(staff);
+            //     return res.status(500).json({
+            //         groupAndErrors: groupAndErrors,
+            //         staff: {
+            //             id: staff._id,
+            //             username: staff.username
+            //         }
+            //     })
+            // })
         } catch (error) {
             return res.status(500).json({
                 success: false,
