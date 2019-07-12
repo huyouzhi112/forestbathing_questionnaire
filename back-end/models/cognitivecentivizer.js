@@ -14,6 +14,11 @@ var cognitiveCentivizerSchema = new mongoose.Schema({
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Group'
     },
+    gender:String,
+    age:Number,
+    city:String,
+    ethnicity:String,
+    education:String,
   gameID: Number,
   datetime: Date,
   interactions:[{

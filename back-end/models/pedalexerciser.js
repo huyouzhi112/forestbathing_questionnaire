@@ -16,25 +16,11 @@ var pedalExerciserSchema = new mongoose.Schema({
   }],
   activity: String,
   datetime: Date,
-  speeds:[{
-    timestamp:String,
-    typeOfInteraction:String,
-    interaction:String
-  }],
   eventList:[{
     timestamp:String,
     typeOfInteraction:String,
-    interaction:String
-  }],
-  pedalsPerInterval:[{
-    timestamp:String,
-    typeOfInteraction:String,
-    interaction:String
-  }],
-  rejectedVideos:[{
-    timestamp:String,
-    typeOfInteraction:String,
-    interaction:String
+    interaction:String,
+    timeElasped:Number
   }]
 }/* ,{ autoIndex: false } */)
 pedalExerciserSchema.index({ affiliation_id: 1,user_id:1}); // schema level

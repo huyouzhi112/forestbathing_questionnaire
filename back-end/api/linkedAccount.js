@@ -269,6 +269,7 @@ router.route('/:linkedAccountID')
                         });
                     }
                 }
+                // ResidentDB.update({$in:{linked_account_ids:linkedAccount._id}},{$pull:{linked_account_ids:linkedAccount._id}},{multi:true});
                 let accountAndErrors = [];
                 pullAccountFromResLinkedAccount(0, linkedAccount._id, linkedAccount.linked_account_ids, accountAndErrors, function() {
                     return res.status(200).json({

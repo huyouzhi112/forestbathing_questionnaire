@@ -4,7 +4,6 @@ const crypto = require('crypto')
 const jwt = require("jsonwebtoken");
 const fs = require('fs');
 
-const { AsyncParser } = require('json2csv');
 var PeddlerDB = require('../models/pedalexerciser');
 var ExperientialDB = require('../models/experientialcentivizer');
 const CognitiveDB= require('../models/cognitivecentivizer')
@@ -370,7 +369,7 @@ function isDate (value) {
 }
 
 router.get('/data/peddler',checkAuth,function(req,res){
-    researcher.excel(req,res,PeddlerDB,'peddler','_id,group_ids,user_id,affiliation_id,activity,datetime,speeds.timestamp,speeds.typeOfInteraction,speeds.interaction,eventList.timestamp,eventList.typeOfInteraction,eventList.interaction,pedalsPerInterval.timestamp,pedalsPerInterval.typeOfInteraction,pedalsPerInterval.interaction, rejectedVideos.timestamp,rejectedVideos.typeOfInteraction,rejectedVideos.interaction\r\n',['speeds','eventList','pedalsPerInterval','rejectedVideos'])
+    researcher.excel(req,res,PeddlerDB,'peddler',['_id','group_ids','user_id','affiliation_id','activity','datetime','eventList.timestamp','eventList.typeOfInteraction','eventList.interaction'],['eventList'])
     // if(req.userData.user_type==='Researcher' || req.userData.user_type==='System'){
 
     //     fs.readdir("back-end/peddler-files", (err, entries) => {
@@ -1361,8 +1360,7 @@ router.get('/data/experiential',checkAuth,function(req,res){
 
 })
 router.get('/data/cognitive',checkAuth,function(req,res){
-    researcher.excel(req,res,CognitiveDB,'cognitive','_id,user_id,datetime,gameID,interactions.moleType,interactions.responseTime,interactions.hitType\r\n',
+    researcher.excel(req,res,CognitiveDB,'cognitive', ['_id', 'user_id', 'group_ids', 'gameID','interactions.moleType','interactions.responseTime','interactions.hitType','interactions.hitProb','interactions.ruleSwitch','interactions.waitTime'],
     ['interactions'])
-
 })
 module.exports = router;

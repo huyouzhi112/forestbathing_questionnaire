@@ -106,10 +106,7 @@ router.route('/')
                     group_ids:[],
                     activity:'physical-centivizer',
                     datetime:req.body.datetime,
-                    speeds:req.body.speeds,
-                    eventList:req.body.eventList,
-                    pedalsPerInterval:req.body.pedalsPerInterval,
-                    rejectedVideos:req.body.rejectedVideos
+                    eventList:req.body.eventList
                 })
                 user.session_ids.pedal_exerciser.push(session._id);
                 const updUser = await (user.save())
@@ -133,10 +130,7 @@ router.route('/')
                     group_ids:user.group_ids,
                     activity:'physical-centivizer',
                     datetime:req.body.datetime,
-                    speeds:req.body.speeds,
-                    eventList:req.body.eventList,
-                    pedalsPerInterval:req.body.pedalsPerInterval,
-                    rejectedVideos:req.body.rejectedVideos
+                    eventList:req.body.eventList
                 })
                 user.session_ids.pedal_exerciser.push(session._id);
                 const updUser = await (user.save())
@@ -190,10 +184,7 @@ router.route('/')
                 group_ids:[],
                 activity:'physical-centivizer',
                 datetime:req.body.datetime,
-                speeds:req.body.speeds,
-                eventList:req.body.eventList,
-                pedalsPerInterval:req.body.pedalsPerInterval,
-                rejectedVideos:req.body.rejectedVideos
+                eventList:req.body.eventList
             })
             .then(session => {
                 return res.status(201).json({
