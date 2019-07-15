@@ -18,6 +18,8 @@ const LinkedAccountDB = require('../models/user_models/linked_accounts')
 
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
+const LoginValidation = require("../request-schemas/accounts/login")
+const {celebrate} =require('celebrate');
 
 
 // Authentication
@@ -343,7 +345,7 @@ router.post('/signup', async function(req, res) {
     }
 })    
 
-router.post('/login', async function(req, res) {
+router.post('/login',celebrate({body:LoginValidation.login}),   async function(req, res) {
     login.login(req,res,UserDB);
 })
 

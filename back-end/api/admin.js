@@ -12,6 +12,7 @@ var AffiliationDB = require('../models/affiliation');
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
+const {celebrate} =require('celebrate');
 const RequestValidation = require("../request-schemas/accounts/login")
 // Routing
 router.get('/',checkAuth, async function(req, res) {

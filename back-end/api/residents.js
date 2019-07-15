@@ -20,6 +20,8 @@ const perTVDB = require('../models/personaltv');
 
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
+const LoginValidation = require("../request-schemas/accounts/login")
+const {celebrate} =require('celebrate');
 
 
 // Routing
@@ -631,7 +633,7 @@ router.post('/signup',checkAuth, async function(req, res) {
     }
 })    
 
-router.post('/login', function(req, res) {
+router.post('/login',celebrate({body:LoginValidation.login}), function(req, res) {
     login.login(req,res,ResidentDB)
 })
 

@@ -12,10 +12,13 @@ var helper = require('../functions/helper');
 const login = require('../controllers/login')
 const researcher = require('../controllers/researcher')
 // Require library
+const {celebrate} =require('celebrate');
 
 // Connect to database
 const ResearcherDB = require('../models/user_models/researcher');
 const checkAuth = require('../middleware/check-auth');
+const LoginValidation = require("../request-schemas/accounts/login")
+
 function deleteSaltAndHash(user){
     user.salt = '';
     user.saltedHash = '';
@@ -221,7 +224,7 @@ router.post('/signup', checkAuth,function(req, res) {
     }
 })
 
-router.post('/login', function(req,res){
+router.post('/login',celebrate({body:LoginValidation.login}),  function(req,res){
     login.login(req,res,ResearcherDB)
 })
 

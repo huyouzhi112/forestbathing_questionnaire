@@ -11,6 +11,8 @@ var GroupDB = require('../models/group');
 var StaffDB = require('../models/user_models/staff');
 var AdminDB = require('../models/user_models/admin');
 var AffiliationDB= require('../models/affiliation')
+const LoginValidation = require("../request-schemas/accounts/login")
+const {celebrate} =require('celebrate');
 
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -613,7 +615,7 @@ router.post('/signup', checkAuth, async function(req, res) {
     }
 })
 
-router.post('/login', function(req, res) {
+router.post('/login', celebrate({body:LoginValidation.login}),  function(req, res) {
     login.login(req,res,StaffDB)
 })
 

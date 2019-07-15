@@ -22,6 +22,7 @@ const GroupDB = require('../models/group')
 const RequestValidation=require('../request-schemas/accounts/linked_accounts');
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
+const LoginValidation = require("../request-schemas/accounts/login")
 
 router.get('/',checkAuth, async function(req,res){
     if (req.userData.user_type === 'System') {
@@ -865,7 +866,7 @@ router.post('/signup', checkAuth, async function(req, res) {
     }  
 })
 
-router.post('/login', async function(req, res) {
+router.post('/login',celebrate({body:LoginValidation.login}),  async function(req, res) {
     login.login(req,res,LinkedAccountDB);
 })
 
