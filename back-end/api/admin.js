@@ -12,6 +12,7 @@ var AffiliationDB = require('../models/affiliation');
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
+const RequestValidation = require("../request-schemas/accounts/login")
 // Routing
 router.get('/',checkAuth, async function(req, res) {
     if (req.userData.user_type !== 'System') {
@@ -187,7 +188,7 @@ router.post('/signup', async function(req, res) {
     }
 })
 
-router.post('/login', function(req,res){
+router.post('/login',celebrate({body:RequestValidation.login}), function(req,res){
         login.login(req,res,AdminDB)
     }
 )
