@@ -9,7 +9,7 @@ const checkAuth = require('../middleware/check-auth')
 const PeddlerDB = require('../models/pedalexerciser');
 const ExperientialDB = require('../models/experientialcentivizer');
 const CognitiveDB = require('../models/cognitivecentivizer');
-const POSTBodyValidation = require('../request-schemas/groups/groups')
+const RequestValidation = require('../request-schemas/groups/groups')
 const {celebrate} =require('celebrate');
 router.route('/')
     // Get all groups
@@ -42,7 +42,7 @@ router.route('/')
     })
     // Create a group in an affiliation
     .post(celebrate({
-        body:POSTBodyValidation.groups_POST_schema
+        body:RequestValidation.groups_POST_schema
     }),async function (req, res) {
         if (!req.body.group_name) {
             return res.status(400).json({
@@ -166,7 +166,9 @@ router.route('/')
                     { $push: { group_ids: group._id } },
                     { multi: true }
                 )
-                return res.status(201).json({ message: "Group Created Successfully" })
+                return res.status(201).json({
+                    success: true,
+                    message: "Group Created Successfully" })
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -265,7 +267,9 @@ router.route('/:groupID')
         }
 
     })
-    .put(async function (req, res) {
+    .put(celebrate({
+        body:RequestValidation.groups_PUT_groupID_schema
+    }),async function (req, res) {
         delete req.body.affiliation_id;
         delete req.body.staff_ids;
         delete req.body.resident_ids;
@@ -468,7 +472,8 @@ router.route('/:groupID')
         }
     })
 
-router.put('/:groupID/residents/:residentID', async function (req, res) {
+router.put('/:groupID/residents/:residentID',celebrate({params:RequestValidation.groups_PUT_DELETE_ResidentID_Schema}), async function (req, res) {
+    console.log(req.body);
     if (req.userData.user_type === 'Admin') {
         try {
             // Verify if the affiliation contains the group and resident ids
@@ -535,7 +540,7 @@ router.put('/:groupID/residents/:residentID', async function (req, res) {
     }
 })
 
-router.delete('/:groupID/residents/:residentID', async function (req, res) {
+router.delete('/:groupID/residents/:residentID',celebrate({params:RequestValidation.groups_PUT_DELETE_ResidentID_Schema}), async function (req, res) {
     if (req.userData.user_type === 'Admin') {
         try {
             const affiliation = await AffiliationDB.findOne({ admin_id: req.userData.userID });
@@ -610,7 +615,7 @@ router.delete('/:groupID/residents/:residentID', async function (req, res) {
     }
 })
 
-router.put('/:groupID/staffs/:staffID', async function (req, res) {
+router.put('/:groupID/staffs/:staffID', celebrate({params:RequestValidation.groups_PUT_DELETE_StaffID_Schema}),async function (req, res) {
     if (req.userData.user_type === 'Admin') {
         try {
             // Verify if the affiliation contains the group and staff ids
@@ -661,7 +666,7 @@ router.put('/:groupID/staffs/:staffID', async function (req, res) {
     }
 })
 
-router.delete('/:groupID/staffs/:staffID', async function (req, res) {
+router.delete('/:groupID/staffs/:staffID', celebrate({params:RequestValidation.groups_PUT_DELETE_StaffID_Schema}),async function (req, res) {
     if (req.userData.user_type === 'Admin') {
         try {
             // Verify if the affiliation contains the group and staff ids

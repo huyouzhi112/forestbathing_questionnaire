@@ -10,7 +10,7 @@ System, admin
 */
 var express = require('express');
 var router = express.Router();
-
+const {celebrate}=require('celebrate')
 const LinkedAccountDB = require('../models/user_models/linked_accounts');
 const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB=require('../models/affiliation');
@@ -19,46 +19,10 @@ const AdminDB = require('../models/user_models/admin');
 const StaffDB = require('../models/user_models/staff');
 const checkAuth = require('../middleware/check-auth')
 const GroupDB = require('../models/group')
-var crypto = require('crypto');
-const jwt = require("jsonwebtoken");
-
+const RequestValidation=require('../request-schemas/accounts/linked_accounts');
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
 
-function pullAccountFromResLinkedAccount(g, account_id, linked_account_ids, res, callback) {
-    if(g < linked_account_ids.length) {
-        ResidentDB.findByIdAndUpdate(linked_account_ids[g], { $pull: {linked_account_ids: account_id}}, function (err, account) {
-            if (err) {
-                res.push(err);
-            }
-            else if(!account){
-                res.push(linked_account_ids[g] + ' not found!')
-            }else{
-                res.push(account._id + ' updated linked accounts successfully');
-            }
-            pullAccountFromResLinkedAccount(g+1, account_id, linked_account_ids, res, callback );
-        })
-    } else {
-        callback();
-    }
-}
-function pullAccountFromUserLinkedAccount(g, account_id, linked_account_ids, res, callback) {
-    if(g < linked_account_ids.length) {
-        UserDB.findByIdAndUpdate(linked_account_ids[g], { $pull: {linked_account_ids: account_id}}, function (err, account) {
-            if (err) {
-                res.push(err);
-            }
-            else if(!account){
-                res.push(linked_account_ids[g] + ' not found!')
-            }else{
-                res.push(account._id + ' updated linked accounts successfully');
-            }
-            pullAccountFromUserLinkedAccount(g+1, account_id, linked_account_ids, res, callback );
-        })
-    } else {
-        callback();
-    }
-}
 router.get('/',checkAuth, async function(req,res){
     if (req.userData.user_type === 'System') {
         try {
@@ -302,7 +266,9 @@ router.route('/:linkedAccountID')
     })
 
 // Remove linking from two accounts
-router.put('/remove/:linkedAccountID/:resUserID',checkAuth,async function(req,res){
+router.put('/remove/:linkedAccountID/:resUserID',checkAuth,
+celebrate({params:RequestValidation.linked_accounts_PUT_remove_linkedAccountID_resUserID_schema}),
+async function(req,res){
     if (req.userData.user_type === 'User' && req.params.resUserID===req.userData.userID) {
         try {    
             // Get user
@@ -534,47 +500,17 @@ router.put('/remove/:linkedAccountID/:resUserID',checkAuth,async function(req,re
     }
 })
 
-/*
-  Caregiver can ask User for permission
-      Caregiver sends request to User, User accepts
-  Admin can give Caregiver permission for Resident as long as the resident and linkedAccount are under the admin
-  Resident can give Caregiver permission maybe
-
-  Can do it after creating account
-*/
-
-/*How will the LinkedAccount be able to find the resident's id? may need to expose a non detailed route of all 
-  residents within an affiliation that  LinkedAccount is apart of
-*/
-function StaffWithinSameGroupAsResidentAsyncLoop( i, userID, resident_id, group_ids, callback ) {
-    if( i < group_ids.length ) {
-        GroupDB.findById(group_ids[i],function(err,group){
-            if(err){
-                console.log(err); //only log error do not need to return it
-                // return res.status(500).send(err);
-            }else if(!group){
-                console.log('Group not found'); //only log error do not need to return it
-            }else{
-                // If includesstaff and resident then send
-                const includesStaff = group.staff_ids.toString().includes(userID);
-                const includesResident = group.resident_ids.toString().includes(resident_id);
-                // Base case 1, if the staff and resident are in the same group
-                if(includesStaff&&includesResident){
-                    return callback(true)
-                }
-            }
-            StaffWithinSameGroupAsResidentAsyncLoop( i+1, userID, resident_id, group_ids, callback  );
-        })
-    }else{
-        // Base case 2, if the staff and resident are not in the same group
-        return callback(false);
-    }
-}
-
-router.post('/link-user-resident', checkAuth, async function(req,res){
-    console.log('ii')
+router.post('/link-user-resident', checkAuth, 
+celebrate({body:RequestValidation.linked_accounts_POST_link_user_resident_schema}),
+async function(req,res){
     if (req.userData.user_type === 'Admin') {
         try {    
+            if(!req.body.resident_id||!req.body.linked_account_id){
+                return res.status(404).json({
+                    success: false,
+                    error: 'Bad request'
+                });
+            }
             //Verify if the Resident and LinkedAccount are under Admin's affiliation.
             const affiliation = await AffiliationDB.findOne({admin_id: req.userData.userID});
             if (!affiliation) {
@@ -631,6 +567,12 @@ router.post('/link-user-resident', checkAuth, async function(req,res){
         }
     } else if (req.userData.user_type === 'Staff') {
         try {    
+            if(!req.body.resident_id||!req.body.linked_account_id){
+                return res.status(404).json({
+                    success: false,
+                    error: 'Bad request'
+                });
+            }
             // Find a group that includes staff and resident in same place
             const group = await GroupDB.findOne({staff_ids: req.userData.userID, resident_ids: req.body.resident_id});
             if(!group){
@@ -688,6 +630,12 @@ router.post('/link-user-resident', checkAuth, async function(req,res){
         }
     } else if (req.userData.user_type === 'LinkedAccount') {
         try { 
+            if(!req.body.user_id){
+                return res.status(404).json({
+                    success: false,
+                    error: 'Bad request'
+                });
+            }
             // User   
             const user = await UserDB.findById(req.body.user_id);
             if (!user) {
@@ -747,10 +695,12 @@ router.post('/link-user-resident', checkAuth, async function(req,res){
     }
 })
 
-router.post('/user_accept/:accept',checkAuth,async function(req,res){
+router.post('/user_accept/:accept/:request_to_link',checkAuth,
+celebrate({params:RequestValidation.linked_accounts_POST_user_accept_request_to_link_schema}),
+async function(req,res){
     if (req.userData.user_type === 'User') {
         try {    
-            // Find user and get their requests to match with the req.body.request_to_link
+            // Find user and get their requests to match with the req.params.request_to_link
             const user = await UserDB.findById(req.userData.userID);
             if (!user) {
                 return res.status(404).json({
@@ -758,15 +708,15 @@ router.post('/user_accept/:accept',checkAuth,async function(req,res){
                     error: 'Unable to fetch user ID: ' +  req.userData.userID
                 });
             }
-            const linkedAccount = await LinkedAccountDB.findById(req.body.request_to_link);
+            const linkedAccount = await LinkedAccountDB.findById(req.params.request_to_link);
             if (!linkedAccount) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch linked AccountID: ' + req.body.request_to_link
+                    error: 'Unable to fetch linked AccountID: ' + req.params.request_to_link
                 });
             }
             // Check match
-            if (!user.requests_to_link.toString().includes(req.body.request_to_link)) {
+            if (!user.requests_to_link.toString().includes(req.params.request_to_link)) {
                 return res.status(404).json({
                     success: false,
                     error: "This user has not sent you a request"
@@ -776,7 +726,7 @@ router.post('/user_accept/:accept',checkAuth,async function(req,res){
             if (req.params.accept === 'accept') {
                 user.requests_to_link.forEach(function(eachReq, index) {
                     //Remove the request from user's requests array
-                    if (eachReq.toString() === req.body.request_to_link) {
+                    if (eachReq.toString() === req.params.request_to_link) {
                         user.requests_to_link.splice(index, 1);
                         // Update user's linked accounts
                         user.linked_account_ids.push(linkedAccount);
@@ -794,7 +744,7 @@ router.post('/user_accept/:accept',checkAuth,async function(req,res){
             } else if (req.params.accept === 'reject') {
                 // If didn't accept, find the request and delete
                 user.requests_to_link.forEach(function(eachReq, index) {
-                    if (eachReq.toString() === req.body.request_to_link) {
+                    if (eachReq.toString() === req.params.request_to_link) {
                         user.requests_to_link.splice(index, 1);
                     }
                 });
@@ -806,7 +756,7 @@ router.post('/user_accept/:accept',checkAuth,async function(req,res){
             } else {
                 return res.status(400).json({
                     success: false,
-                    error: 'You request can be either accept or reject'
+                    error: 'Your request can be either accept or reject'
                 });
             }
         } catch (error) {
@@ -823,11 +773,7 @@ router.post('/user_accept/:accept',checkAuth,async function(req,res){
     }
 })
 
-/*
-  Sign up for Resident Caregiver done by admin
-  Sign up for User Caregiver no permissions
 
-*/
 router.post('/signup', checkAuth, async function(req, res) {
   // Add this user to User Database
     if (!req.body.username || !req.body.password) {
