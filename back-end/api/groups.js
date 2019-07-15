@@ -9,7 +9,8 @@ const checkAuth = require('../middleware/check-auth')
 const PeddlerDB = require('../models/pedalexerciser');
 const ExperientialDB = require('../models/experientialcentivizer');
 const CognitiveDB = require('../models/cognitivecentivizer');
-
+const POSTBodyValidation = require('../request-schemas/groups/groups')
+const {celebrate} =require('celebrate');
 router.route('/')
     // Get all groups
     .get(async function (req, res) {
@@ -40,7 +41,9 @@ router.route('/')
         }
     })
     // Create a group in an affiliation
-    .post(async function (req, res) {
+    .post(celebrate({
+        body:POSTBodyValidation.groups_POST_schema
+    }),async function (req, res) {
         if (!req.body.group_name) {
             return res.status(400).json({
                 success: false,

@@ -19,6 +19,7 @@
   "homepage": "https://github.com/smiile8888/centivizer-website#readme",
   "dependencies": {
     "body-parser": "^1.18.3",
+    "celebrate": "^10.0.1",
     "cookie-session": "^2.0.0-beta.3",
     "cors": "^2.8.5",
     "dotenv": "^8.0.0",
@@ -31,7 +32,5 @@
     "request": "^2.88.0",
     "validator": "^10.11.0"
   },
-  "devDependencies": {
-    "nodemon": "^1.19.1"
-  }
+  "devDependencies": {}
 }

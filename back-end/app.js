@@ -34,6 +34,7 @@ const linked_accounts = require('./api/linkedAccount')
 const affiliations = require('./api/affiliation');
 
 const applications = require('./api/applications');
+const { errors } = require('celebrate');
 
 const port = process.env.PORT || 8000;
 const dbPort = process.env.DB_PORT || 27017;
@@ -118,7 +119,7 @@ app.use('/api/linked-accounts', linked_accounts);
 
 app.use('/api/groups', checkAuth, groups);
 app.use('/api/affiliations', checkAuth, affiliations);
-
+app.use(errors());
 
 // app.use('/api/scores', scores);
 // app.use('/api/userType', userType);
