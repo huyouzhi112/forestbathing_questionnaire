@@ -18,6 +18,8 @@ router.route('/')
     })
     // post a session
     .post(async function(req, res){
+        console.log(req.body);
+
         if (req.userData.user_type === 'User'){
             try{
                 const user = await UserDB.findById(req.userData.userID)
@@ -82,6 +84,7 @@ router.route('/')
                 });
             });
         } else if (req.userData.user_type === 'Unauthorized'){
+            console.log('unauthorized')
             // Guest accounts do not need to verify
             SessionDB.create({
                 user_id: null,
@@ -93,6 +96,7 @@ router.route('/')
                 interactions:req.body.interactions
             })
             .then(session => {
+                console.log('created')
                 return res.status(201).json({
                     message: 'Session created successfully',
                     session_id: session._id
