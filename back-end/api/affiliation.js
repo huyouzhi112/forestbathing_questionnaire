@@ -1,14 +1,16 @@
-var express = require('express');
-var router = express.Router();
+const express = require('express');
+const router = express.Router();
 
 //Connect to Database
-var UserDB = require('../models/user_models/user');
-var ResidentDB = require('../models/user_models/resident');
-var AffiliationDB = require('../models/affiliation');
-var GroupDB = require('../models/group');
-var AdminDB = require('../models/user_models/admin');
-var StaffDB = require('../models/user_models/staff');
-var LinkedAccountDB = require('../models/user_models/linked_accounts')
+const UserDB = require('../models/user_models/user');
+const ResidentDB = require('../models/user_models/resident');
+const AffiliationDB = require('../models/affiliation');
+const GroupDB = require('../models/group');
+const AdminDB = require('../models/user_models/admin');
+const StaffDB = require('../models/user_models/staff');
+const LinkedAccountDB = require('../models/user_models/linked_accounts')
+const {Joi,celebrate} =require('celebrate');
+const RequestValidation = require('../request-schemas/affiliations/affiliation')
 
 function deleteSaltAndHash(user){
     user.salt = '';
@@ -49,7 +51,7 @@ router.route('/')
         }
     })
     // Add new affiliation
-    .post(async function(req, res) {
+    .post(celebrate({body:RequestValidation.affiliations_POST_schema}),async function(req, res) {
         if (!req.body.affiliation_name) {
             return res.status(400).json({
                 success: false,
@@ -185,7 +187,12 @@ router.route('/:affiliation_id')
         }
     })
     // Edit the affiliation info
-    .put(async function(req, res) {
+    .put(celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().alphanum().length(24).required()
+        }),
+        body:RequestValidation.affiliations_POST_schema
+    }),async function(req, res) {
         // Prevent req.body to change senstive information
         delete req.body.linked_account_ids;
         delete req.body.staff_ids;

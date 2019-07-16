@@ -1,23 +1,21 @@
 const express = require('express');
 const router = express.Router();
-const crypto = require('crypto')
-const jwt = require("jsonwebtoken");
 const fs = require('fs');
 
-var PeddlerDB = require('../models/pedalexerciser');
-var ExperientialDB = require('../models/experientialcentivizer');
+const PeddlerDB = require('../models/pedalexerciser');
+const ExperientialDB = require('../models/experientialcentivizer');
 const CognitiveDB= require('../models/cognitivecentivizer')
-var ResidentDB = require('../models/user_models/resident');
-var helper = require('../functions/helper');
+const helper = require('../functions/helper');
 const login = require('../controllers/login')
 const researcher = require('../controllers/researcher')
 // Require library
-const {celebrate} =require('celebrate');
+const {Joi, celebrate} =require('celebrate');
 
 // Connect to database
 const ResearcherDB = require('../models/user_models/researcher');
 const checkAuth = require('../middleware/check-auth');
 const LoginValidation = require("../request-schemas/accounts/login")
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
 // Routing
 router.route('/') 
@@ -94,7 +92,14 @@ router.route('/:researcherID')
             });
         }
     })
-    .put(checkAuth,function(req, res) {
+    .put(checkAuth,
+        celebrate({
+        params: Joi.object().keys({ 
+            researcherID :Joi.string().alphanum().length(24).required()
+        }),
+        body:SignupEditValidation.researchers_PUT_schema
+    }),
+        function(req, res) {
         delete req.body.username;
         delete req.body.password;
         if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)){
@@ -154,7 +159,7 @@ router.route('/:researcherID')
         }
     })
 
-router.post('/signup', checkAuth,function(req, res) {
+router.post('/signup', checkAuth,celebrate({body:SignupEditValidation.researchers_POST_schema}),function(req, res) {
     // Add this user to User Database
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({

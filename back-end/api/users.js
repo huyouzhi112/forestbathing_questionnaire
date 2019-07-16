@@ -1,43 +1,18 @@
 const express = require('express');
 const router = express.Router();
-const crypto = require('crypto')
-const jwt = require("jsonwebtoken");
 const checkAuth=require('../middleware/check-auth')
 // Connect to database
 const UserDB = require('../models/user_models/user');
-const AffiliationDB = require('../models/affiliation');
-const GroupDB = require('../models/group');
-const staffDB = require('../models/user_models/staff')
 // const ScoresDB = require('../models/score');
-const expDB = require('../models/experientialcentivizer');
-const pedDB = require('../models/pedalexerciser');
-const travDB = require('../models/travelvideo');
 const cogDB = require('../models/cognitivecentivizer');
-const perTVDB = require('../models/personaltv');
 const LinkedAccountDB = require('../models/user_models/linked_accounts')
 
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
 const LoginValidation = require("../request-schemas/accounts/login")
-const {celebrate} =require('celebrate');
+const {Joi,celebrate} =require('celebrate');
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
-function pullAccountFromUserLinkedAccount(g, account_id, linked_account_ids, res, callback) {
-    if(g < linked_account_ids.length) {
-        LinkedAccountDB.findByIdAndUpdate(linked_account_ids[g], { $pull: {linked_account_ids: account_id}}, function (err, account) {
-           if (err) {
-               res.push(err);
-           }
-           else if(!account){
-               res.push(linked_account_ids[g] + ' not found!')
-           }else{
-               res.push(account._id + ' updated linked accounts successfully');
-           }
-           pullAccountFromUserLinkedAccount(g+1, account_id, linked_account_ids, res, callback );
-       })
-   } else {
-       callback();
-   }
-  }
   
 // Routing
 router.route('/') 
@@ -129,7 +104,12 @@ router.route('/:userID')
             });
         }
     })
-    .put(checkAuth,async function(req, res) {
+    .put(checkAuth, celebrate({
+        params: Joi.object().keys({ 
+            userID :Joi.string().alphanum().length(24).required()
+        }),
+        body:SignupEditValidation.accounts_PUT_schema
+    }),async function(req, res) {
         // Prevent req.body to change senstive information
         delete req.body.username;
         delete req.body.password;
@@ -208,7 +188,7 @@ router.route('/:userID')
     })
 
 
-router.post('/signup', async function(req, res) {
+router.post('/signup',celebrate({body:SignupEditValidation.users_POST_schema}), async function(req, res) {
     console.log(req.body);
 
     // Add this user to User Database
@@ -222,59 +202,42 @@ router.post('/signup', async function(req, res) {
     try {    
          //Find cognitive centivizer sessions and attach to UserDB.session_ids
         if(req.body.session_id_cognitive_centivizer){
-            const session = await cogDB.findById(req.body.session_id_cognitive_centivizer);
-            let user;
-            if (session) {
-                user = await UserDB.create({
-                    username: req.body.username,
-                    salt: newUser.salt,
-                    saltedHash: newUser.saltedHash,
-                    first_name: req.body.first_name,
-                    middle_name: req.body.middle_name || '',
-                    last_name: req.body.last_name,
-                    birth_date: new Date(req.body.birth_date),
-                    age:req.body.age || -1,
-                    gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    country: req.body.country || '',
-                    session_ids:{
-                        cognitive_centivizer:[session],
-                        personal_tv:[],
-                        experiential_centivizer:[],
-                        pedal_exerciser:[],         
-                        travel_video:[]
-                    },
-                    status:req.body.status||'',
-                    photo:[], //leave empty for now
-                    subscription_status:true,
-                    linked_accounts:[]
-                })
-            } else {
-                user = await UserDB.create({
-                    username: req.body.username,
-                    salt: newUser.salt,
-                    saltedHash: newUser.saltedHash,
-                    first_name: req.body.first_name,
-                    middle_name: req.body.middle_name || '',
-                    last_name: req.body.last_name,
-                    birth_date: new Date(req.body.birth_date),
-                    age:req.body.age || -1,
-                    gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    country: req.body.country || '',
-                    session_ids:{
-                        cognitive_centivizer:[],
-                        personal_tv:[],
-                        experiential_centivizer:[],
-                        pedal_exerciser:[],         
-                        travel_video:[]
-                    },
-                    status:req.body.status||'',
-                    photo:[], //leave empty for now
-                    subscription_status:true,
-                    linked_accounts:[]
-                })
-            }
+            let pre = await cogDB.find({_id:{$in:req.body.session_id_cognitive_centivizer}});
+            let sessions=[]
+            pre.forEach((session,i)=>{
+                if(session.user_id===null){
+                    console.log(session._id);
+                    sessions.push(session._id);
+                }
+            })
+
+            console.log(sessions);
+            const user = await UserDB.create({
+                username: req.body.username,
+                salt: newUser.salt,
+                saltedHash: newUser.saltedHash,
+                first_name: req.body.first_name,
+                middle_name: req.body.middle_name || '',
+                last_name: req.body.last_name,
+                birth_date: new Date(req.body.birth_date),
+                age:req.body.age || -1,
+                gender: req.body.gender || '',
+                email: req.body.email || '',
+                country: req.body.country || '',
+                session_ids:{
+                    cognitive_centivizer:sessions||[],
+                    personal_tv:[],
+                    experiential_centivizer:[],
+                    pedal_exerciser:[],         
+                    travel_video:[]
+                },
+                status:req.body.status||'',
+                // photo:[], //leave empty for now
+                subscription_status:true,
+                linked_accounts:[]
+            })
+            await cogDB.update({_id:{$in:sessions}},{user_id:user._id}, { multi: true });
+            
             return res.status(201).json({
                 success: true,
                 message: 'User created successfully',

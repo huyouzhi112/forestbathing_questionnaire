@@ -8,9 +8,10 @@ System, admin
 DELETE /api/linkedAccounts/:linkedAccount_id
 System, admin
 */
-var express = require('express');
-var router = express.Router();
-const {celebrate}=require('celebrate')
+const express = require('express');
+const router = express.Router();
+const {Joi,celebrate}=require('celebrate')
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const LinkedAccountDB = require('../models/user_models/linked_accounts');
 const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB=require('../models/affiliation');
@@ -179,7 +180,12 @@ router.route('/:linkedAccountID')
             });
         }
     })
-    .put(checkAuth, async function(req,res){
+    .put(checkAuth, celebrate({
+        params: Joi.object().keys({ 
+            linkedAccountID :Joi.string().alphanum().length(24).required()
+        }),
+        body:SignupEditValidation.accounts_PUT_schema
+    }),async function(req,res){
         // Prevent req.body to change senstive information
         delete req.body.affiliation_id;
         delete req.body.username;
@@ -775,7 +781,8 @@ async function(req,res){
 })
 
 
-router.post('/signup', checkAuth, async function(req, res) {
+router.post('/signup', checkAuth,  celebrate({body:SignupEditValidation.accounts_POST_schema}), 
+async function(req, res) {
   // Add this user to User Database
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
@@ -799,7 +806,7 @@ router.post('/signup', checkAuth, async function(req, res) {
                 gender: req.body.gender || '',
                 email: req.body.email || '',
                 country: req.body.country || '',
-                photo: req.body.photo || '',
+                // photo: req.body.photo || '',
                 affiliation_id: null,
                 linked_account_ids: []
             });
@@ -838,7 +845,7 @@ router.post('/signup', checkAuth, async function(req, res) {
                 gender: req.body.gender || '',
                 email: req.body.email || '',
                 country: req.body.country || '',
-                photo: req.body.photo || '',
+                // photo: req.body.photo || '',
                 affiliation_id: affiliation._id,
                 linked_account_ids: []
             });

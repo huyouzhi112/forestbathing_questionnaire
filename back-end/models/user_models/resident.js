@@ -61,8 +61,8 @@ var residentSchema = new mongoose.Schema({
   },
   // status {String}  linked to user type described role of this user
   status: String,
-  photo: [String],
-  audio: [String],
+  // photo: [String],
+  // audio: [String],
   group_ids: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Group'

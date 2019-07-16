@@ -1,27 +1,21 @@
 const express = require('express');
 const router = express.Router();
-const crypto = require('crypto')
-const jwt = require("jsonwebtoken");
 const checkAuth=require('../middleware/check-auth');
 
 // Connect to database
-const UserDB = require('../models/user_models/user');
 const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB = require('../models/affiliation');
 const GroupDB = require('../models/group');
 const StaffDB = require('../models/user_models/staff')
 const LinkedAccountDB =require('../models/user_models/linked_accounts')
 // const ScoresDB = require('../models/score');
-const expDB = require('../models/experientialcentivizer');
-const pedDB = require('../models/pedalexerciser');
-const travDB = require('../models/travelvideo');
-const cogDB = require('../models/cognitivecentivizer');
-const perTVDB = require('../models/personaltv');
 
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
 const LoginValidation = require("../request-schemas/accounts/login")
-const {celebrate} =require('celebrate');
+const {Joi, celebrate} =require('celebrate');
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
+
 
 
 // Routing
@@ -188,7 +182,12 @@ router.route('/:residentID')
             });
         }
     })
-    .put(checkAuth,async function(req, res) {
+    .put(checkAuth, celebrate({
+        params: Joi.object().keys({ 
+            residentID :Joi.string().alphanum().length(24).required()
+        }),
+        body:SignupEditValidation.residents_PUT_schema
+    }), async function(req, res) {
         // Prevent req.body to change senstive information
         delete req.body.affiliation_id;
         delete req.body.username;
@@ -396,7 +395,8 @@ function hasDuplicates(array) {
     return false;
 }
 
-router.post('/signup',checkAuth, async function(req, res) {
+router.post('/signup',checkAuth, celebrate({body:SignupEditValidation.residents_POST_schema}), 
+async function(req, res) {
     if(req.body.group_ids&&hasDuplicates(req.body.group_ids)){
         return res.status(400).json({
             success: false,
@@ -456,8 +456,8 @@ router.post('/signup',checkAuth, async function(req, res) {
                 country: req.body.country || '',
                 session_ids:[],
                 status:req.body.status||'',
-                photo:[], //leave empty for now
-                audio:[], // leave empty for now
+                // photo:[], //leave empty for now
+                // audio:[], // leave empty for now
                 group_ids: req.body.group_ids||[],
                 affiliation_id: /* req.body.affiliation_id || */ null,
                 subscription_status:true,
@@ -564,8 +564,8 @@ router.post('/signup',checkAuth, async function(req, res) {
                 country: req.body.country || '',
                 session_ids:[],
                 status:req.body.status||'',
-                photo:[], //leave empty for now
-                audio:[], // leave empty for now
+                // photo:[], //leave empty for now
+                // audio:[], // leave empty for now
                 group_ids: req.body.group_ids|| [],
                 affiliation_id: /* req.body.affiliation_id || */ null,
                 subscription_status:true,

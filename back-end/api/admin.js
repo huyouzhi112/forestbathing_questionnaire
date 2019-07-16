@@ -6,14 +6,15 @@ const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth');
 
 // Connect to database
-var AdminDB = require('../models/user_models/admin')
-var AffiliationDB = require('../models/affiliation');
+const AdminDB = require('../models/user_models/admin')
+const AffiliationDB = require('../models/affiliation');
 
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
-const {celebrate} =require('celebrate');
+const {Joi,celebrate} =require('celebrate');
 const RequestValidation = require("../request-schemas/accounts/login")
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 // Routing
 router.get('/',checkAuth, async function(req, res) {
     if (req.userData.user_type !== 'System') {
@@ -71,7 +72,13 @@ router.route('/:adminID')
             });
         }
     })
-    .put(checkAuth, async function(req, res) {
+    .put(checkAuth, celebrate({
+        params: Joi.object().keys({ 
+            adminID :Joi.string().alphanum().length(24).required()
+        }),
+        body:SignupEditValidation.accounts_PUT_schema
+    }),
+    async function(req, res) {
         // Prevent req.body to change senstive information
         delete req.body.affiliation_id;
         delete req.body.username;
@@ -148,7 +155,8 @@ router.route('/:adminID')
         }
     })
 
-router.post('/signup', async function(req, res) {
+router.post('/signup', celebrate({body:SignupEditValidation.accounts_POST_schema}),
+async function(req, res) {
     // get from middle ware the usertype
     // Add this user to User Database
     if (!req.body.username || !req.body.password) {
@@ -171,7 +179,7 @@ router.post('/signup', async function(req, res) {
             gender: req.body.gender || '',
             email: req.body.email || '',
             country: req.body.country || '',
-            photo: req.body.photo || '',
+            // photo: req.body.photo || '',
             affiliation_id: null,
             subscription_status: true
         });

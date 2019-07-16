@@ -1,38 +1,19 @@
-var express = require('express');
-var router = express.Router();
-
-var crypto = require('crypto');
-const jwt = require("jsonwebtoken");
+const express = require('express');
+const router = express.Router();
 
 const checkAuth = require('../middleware/check-auth');
 
 // Connect to database
-var GroupDB = require('../models/group');
-var StaffDB = require('../models/user_models/staff');
-var AdminDB = require('../models/user_models/admin');
-var AffiliationDB= require('../models/affiliation')
+const GroupDB = require('../models/group');
+const StaffDB = require('../models/user_models/staff');
+const AdminDB = require('../models/user_models/admin');
+const AffiliationDB= require('../models/affiliation')
 const LoginValidation = require("../request-schemas/accounts/login")
-const {celebrate} =require('celebrate');
+const {Joi, celebrate} =require('celebrate');
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
-
-function pullStaffFromGroups(g, id, group_ids, res, callback) {
-    if(g < group_ids.length) {
-        GroupDB.findByIdAndUpdate(group_ids[g], { $pull: {staff_ids: id}}, function (err, group) {
-           if (err) {
-               res.push(err);
-           } else if (!group) {
-               res.push(group_ids[g] + ' not found!')
-           } else {
-               res.push('Staff ID: ' + id + ' deleted from Group ID: ' + group_ids[g] + ' successfully.');
-           }
-           pullStaffFromGroups(g+1, id, group_ids, res, callback);
-       })
-   } else {
-       callback();
-   }
- }
 
 // Routing
 
@@ -162,7 +143,12 @@ router.route('/:staffID')
             });
         }
     })
-    .put(checkAuth,async function(req, res) {
+    .put(checkAuth, celebrate({
+        params: Joi.object().keys({ 
+            staffID :Joi.string().alphanum().length(24).required()
+        }),
+        body:SignupEditValidation.accounts_PUT_schema
+    }),async function(req, res) {
         // Prevent req.body to change senstive information
         delete req.body.affiliation_id;
         delete req.body.username;
@@ -361,25 +347,6 @@ router.route('/:staffID')
         }
     })
 
-function pushStaffToGroup(g, staff_id, group_ids, res, callback) {
-    console.log(group_ids.length);
-    console.log(g < group_ids.length)
-    if(g < group_ids.length) {
-        GroupDB.findByIdAndUpdate(group_ids[g], { $push: {staff_ids: staff_id}}, function (err, group) {
-           if (err) {
-               res.groupErrorToAdd.push("Unable to push to groupID: "+ group_ids[g]);
-           }
-           else if(!group){
-               res.groupErrorToAdd.push(group_ids[g] + ' not found!')
-           }else{
-               res.groupSuccessfullyAddedTo.push(group._id/*  + ' updated staff_ids successfully' */);
-           }
-           pushStaffToGroup(g+1, staff_id, group_ids, res, callback );
-       })
-   } else {
-       callback();
-   }
-}
 
 function hasDuplicates(array) {
     var valuesSoFar = Object.create(null);
@@ -393,7 +360,7 @@ function hasDuplicates(array) {
     return false;
 }
 
-router.post('/signup', checkAuth, async function(req, res) {
+router.post('/signup', checkAuth, celebrate({body:SignupEditValidation.staffs_POST_schema}), async function(req, res) {
     if (req.body.group_ids&& hasDuplicates(req.body.group_ids)) {
         return res.status(400).json({
             success: false,
@@ -409,7 +376,7 @@ router.post('/signup', checkAuth, async function(req, res) {
     }
 
     // Add this staff to User Database
-    if (req.userData.user_type === 'System') {
+/*     if (req.userData.user_type === 'System') {
         try {
             if (!req.body.affiliation_id) {
                 return res.status(400).json({
@@ -450,9 +417,9 @@ router.post('/signup', checkAuth, async function(req, res) {
                 gender: req.body.gender || '',
                 email: req.body.email || '',
                 country: req.body.country || '',
-                photo:[], //leave empty for now
+                // photo:[], //leave empty for now
                 group_ids: req.body.group_ids|| [],
-                affiliation_id: /* req.body.affiliation_id || */ null,
+                affiliation_id: /* req.body.affiliation_id || null,
                 subscription_status:true,
             });
 
@@ -507,7 +474,7 @@ router.post('/signup', checkAuth, async function(req, res) {
                 error: error.message
             });
         }
-    } else if (req.userData.user_type === 'Admin') {
+    } else  */if (req.userData.user_type === 'Admin') {
         try {
             const affiliation = await AffiliationDB.findOne({admin_id:req.userData.userID});
             if (!affiliation) {
@@ -550,7 +517,7 @@ router.post('/signup', checkAuth, async function(req, res) {
                 gender: req.body.gender || '',
                 email: req.body.email || '',
                 country: req.body.country || '',
-                photo:[], //leave empty for now
+                // photo:[], //leave empty for now
                 group_ids: req.body.group_ids|| [],
                 affiliation_id: /* req.body.affiliation_id || */ null,
                 subscription_status:true,
