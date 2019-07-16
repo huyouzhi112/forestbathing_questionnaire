@@ -9,6 +9,8 @@ var linkedAccountSchema = new mongoose.Schema({
     username: {
         type: String,
         required: true,
+        minlength: 4,
+        maxlength: 30,
         unique: true
     },
     // If they sign up with Facebook or Gmail

@@ -4,6 +4,8 @@ var adminSchema = new mongoose.Schema({
   // username {String}  userID from Facebook and Gmail (?)
   username: {
     type: String,
+    minlength: 4,
+    maxlength: 30,
     required: true,
     unique: true
   },

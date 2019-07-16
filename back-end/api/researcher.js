@@ -19,36 +19,6 @@ const ResearcherDB = require('../models/user_models/researcher');
 const checkAuth = require('../middleware/check-auth');
 const LoginValidation = require("../request-schemas/accounts/login")
 
-function deleteSaltAndHash(user){
-    user.salt = '';
-    user.saltedHash = '';
-    return user;
-}
-// Authentication
-var checkPassword = function(username, password){
-    var hash = crypto.createHmac('sha512', username.salt);
-    hash.update(password);
-    var value = hash.digest('base64');
-    return (username.saltedHash === value);
-};
-// Encrypt a new user's password
-function encryptUserPassword(username, password) {
-    user = {};
-    if (password) {
-        var salt = crypto.randomBytes(16).toString('base64');
-        var hash = crypto.createHmac('sha512', salt);
-        hash.update(password);
-        user.salt = salt;
-        user.saltedHash = hash.digest('base64');
-    } else {
-        user.salt = null;
-        user.saltedHash = null;
-    }
-    user.username = username;
-
-    return user;
-};
-
 // Routing
 router.route('/') 
     //Get all users in database, non detailed

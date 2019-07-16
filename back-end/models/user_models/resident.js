@@ -8,6 +8,8 @@ var residentSchema = new mongoose.Schema({
   // username {String}  userID from Facebook and Gmail (?)
   username: {
     type: String,
+    minlength: 4,
+    maxlength: 30,
     unique: true
   },
   // If they sign up with Facebook or Gmail
