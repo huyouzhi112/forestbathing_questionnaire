@@ -697,7 +697,7 @@ const createExcel = function(req,res,DB, name,fields,arrayKeys){
         // You can also listen for events on the conversion and see how the header or the lines are coming out.
         asyncParser.transform
         .on('header', header =>{} /* console.log(header) */)
-        .on('line', line =>{} /* console.log(line) */)
+        .on('line', line =>console.log(line))
         .on('error', err =>{} /* console.log(err) */);
         
         asyncParser.input.push(data); // DATA FROM THE DATABASE
