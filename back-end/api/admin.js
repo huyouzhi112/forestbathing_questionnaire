@@ -165,6 +165,14 @@ async function(req, res) {
             error: 'Username or Password is incorrect'
         });
     }
+    const strongRegex= new RegExp(process.env.STRONG_REGEX);
+    if(!strongRegex.test(req.body.password)){
+        console.log('fail regex test')
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
+    }
     newUser = helper.encryptUserPassword(req.body.password);
     try {
         const admin = await AdminDB.create({

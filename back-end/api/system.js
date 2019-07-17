@@ -1,13 +1,13 @@
-var express = require('express');
-var router = express.Router();
+const express = require('express');
+const router = express.Router();
 
-var crypto = require('crypto');
+const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth');
 const helper = require('../functions/helper');
 
 // Connect to database
-var SystemDB = require('../models/user_models/system');
+const SystemDB = require('../models/user_models/system');
 const login = require('../controllers/login')
 
 // Routing

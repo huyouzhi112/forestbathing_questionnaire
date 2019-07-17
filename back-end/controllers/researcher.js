@@ -7,9 +7,9 @@ function isDate (value) {
 }
 
 exports.excel=function(req,res,DB,name,fields,arrayKeys){
-    fs.readdir(`back-end/${name}-files`, (err, entries) => {
+    fs.readdir(`back-end/${name}-files`, (error, entries) => {
         const timeToUpdate=process.env.TIME_TO_UPDATE_EXCEL;//Math.pow(8.64,7)
-        if (err) {
+        if (error) {
             return res.status(500).json({
                 success: false,
                 error: error.message
@@ -21,7 +21,7 @@ exports.excel=function(req,res,DB,name,fields,arrayKeys){
             let dateMostRecent=entries[entries.length-1].split("-")[1].split(".")[0]
             // // Updates every day
             if(Date.now()-dateMostRecent<timeToUpdate){
-                return res.status(200).send(`back-end/${name}-files/${name}-${dateMostRecent}.csv`);
+                return res.status(200).send(`${process.env.domain}back-end/${name}-files/${name}-${dateMostRecent}.csv`);
             }else{
                 createExcel(req,res,DB,name,fields,arrayKeys);
             }
@@ -667,9 +667,9 @@ const old = function(req,res,DB,name, fields,arrayKeys){
 
 
 const createExcel = function(req,res,DB, name,fields,arrayKeys){
-    DB.find(/* {datetime: {$gte: startDate, $lte: endDate}} */).lean().exec({},function(err, data){
+    DB.find(/* {datetime: {$gte: startDate, $lte: endDate}} */).lean().exec({},function(error, data){
         // console.log(data);
-        if(err){
+        if(error){
             return res.status(500).json({
                 success: false,
                 error: error.message
@@ -710,7 +710,7 @@ const createExcel = function(req,res,DB, name,fields,arrayKeys){
         asyncParser./*fromInput(input).*/toOutput(output).promise()
         .then(csv => {
             console.log(csv)
-            return res.status(200).send(outputPath); //Return output path to get as a static file
+            return res.status(200).send(process.env.domain+outputPath); //Return output path to get as a static file
         })
         .catch(error =>{
             return res.status(500).json({
@@ -720,3 +720,9 @@ const createExcel = function(req,res,DB, name,fields,arrayKeys){
         });;
     })
 }
+// sessions indexed by datetime
+// return excel of all sessions > last excel datetime
+// if more than 1000 sessions.... will be slow, thus use
+// if(newNumberOfSessions>0){
+//     createExcelForNewSessions();
+// }

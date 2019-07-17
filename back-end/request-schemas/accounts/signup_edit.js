@@ -1,7 +1,7 @@
 const { Joi } = require('celebrate');
 // Fields 
 const username = Joi.string().alphanum().min(4).max(30).required();
-const password = Joi.string().alphanum().min(4).max(30);
+const password = Joi.string().min(4).max(30);
 const first_name = Joi.string().min(1).max(30);
 const middle_name =Joi.string().min(1).max(30);
 const last_name = Joi.string().min(1).max(30);

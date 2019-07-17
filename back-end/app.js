@@ -59,12 +59,12 @@ const router = express.Router();
 app.use(helmet());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use("/experiential-files", checkAuth);
-app.use("/experiential-files", isResearcher);
-app.use("/experiential-files", express.static(path.join("back-end/experiential-files")));
-app.use("/peddler-files", checkAuth);
-app.use("/peddler-files", isResearcher);
-app.use("/peddler-files", express.static(path.join("back-end/peddler-files")));
+app.use("/back-end/experiential-files", checkAuth);
+app.use("/back-end/experiential-files", isResearcher);
+app.use("/back-end/experiential-files", express.static(path.join("back-end/experiential-files")));
+app.use("/back-end/peddler-files", checkAuth);
+app.use("/back-end/peddler-files", isResearcher);
+app.use("/back-end/peddler-files", express.static(path.join("back-end/peddler-files")));
 
 // Log on server
 app.use(logger('tiny'));

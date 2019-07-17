@@ -188,11 +188,35 @@ router.route('/:userID')
     })
 
 
+    function hasDuplicates(array) {
+        var valuesSoFar = Object.create(null);
+        for (var i = 0; i < array.length; ++i) {
+            var value = array[i];
+            if (value in valuesSoFar) {
+                return true;
+            }
+            valuesSoFar[value] = true;
+        }
+        return false;
+    }
 router.post('/signup',celebrate({body:SignupEditValidation.users_POST_schema}), async function(req, res) {
     console.log(req.body);
-
+    if (req.body.session_id_cognitive_centivizer&& hasDuplicates(req.body.session_id_cognitive_centivizer)) {
+        return res.status(400).json({
+            success: false,
+            error:'Bad Request, cognitive sessions ids have duplicates'
+        });
+    }
     // Add this user to User Database
     if (!req.body.username || !req.body.password) {
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
+    }
+    const strongRegex= new RegExp(process.env.STRONG_REGEX);
+    if(!strongRegex.test(req.body.password)){
+        console.log('fail regex test')
         return res.status(400).json({
             success: false,
             error: 'Username or Password is incorrect'

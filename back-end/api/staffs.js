@@ -374,7 +374,14 @@ router.post('/signup', checkAuth, celebrate({body:SignupEditValidation.staffs_PO
             error: 'Username or Password is incorrect'
         });
     }
-
+    const strongRegex= new RegExp(process.env.STRONG_REGEX);
+    if(!strongRegex.test(req.body.password)){
+        console.log('fail regex test')
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
+    }
     // Add this staff to User Database
 /*     if (req.userData.user_type === 'System') {
         try {
