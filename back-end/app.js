@@ -57,7 +57,7 @@ db.once('open', function() {
 const app = express();
 const router = express.Router();
 app.use(helmet());
-app.use(bodyParser.json());
+app.use(bodyParser.json({limit:'10MB'}));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use("/back-end/experiential-files", checkAuth);
 app.use("/back-end/experiential-files", isResearcher);

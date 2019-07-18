@@ -354,7 +354,7 @@ function isDate (value) {
 }
 
 router.get('/data/peddler',checkAuth,function(req,res){
-    researcher.excel(req,res,PeddlerDB,'peddler',['_id','group_ids','user_id','affiliation_id','activity','datetime','eventList.timestamp','eventList.typeOfInteraction','eventList.interaction'],['eventList'])
+    researcher.excel(req,res,PeddlerDB,'peddler',['_id','group_ids','user_id','affiliation_id','activity','datetime','eventList.timestamp','eventList.typeOfInteraction','eventList.interaction','eventList.elapsedTime'],['eventList'])
     // if(req.userData.user_type==='Researcher' || req.userData.user_type==='System'){
 
     //     fs.readdir("back-end/peddler-files", (err, entries) => {
