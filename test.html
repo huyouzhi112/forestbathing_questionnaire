@@ -1,232 +1,68 @@
 <html>
-    <head>
+<button id="but">Send Sessions</button>
+<!-- <button id="login">Group</button> -->
+<script>
+    const sessionData = {
+        datetime: Date.now(),
+        gameID: 1,
+        interactions: [
+            {
+                moleType: 'a',
+                responseTime: 1,
+                hitType: 'a',
+                ruleSwitch: 1,
+                holeProb: 1,
+                waitTime: 1
+            }
+        ]
+    }
+    for (let i = 0; i < 2; i++) {
+        sessionData.interactions.push({
+            moleType: 'b',
+            responseTime: 2,
+            hitType: 'b',
+            ruleSwitch: 2,
+            holeProb: 2,
+            waitTime: 2
+        })
+    }
+    console.log(sessionData);
+    const tokensys = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InJlc2VhcmNoZXIiLCJ1c2VySWQiOiI1ZDJmNzk3NDRhMWUzMzMxZTZiYmZiYzEiLCJ1c2VyX3R5cGUiOiJSZXNlYXJjaGVyIiwiaWF0IjoxNTYzMzk2NTY2LCJleHAiOjE1NjM3NTY1NjZ9._LyQC9npVYcG34UZNgLgxnyPpUwYU-ch1PD1vCppKJM'
+    const tokenadmin = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluIiwidXNlcklkIjoiNWQxNjM0ODk1NjhlYTYxYWQ0MmIwZDVkIiwidXNlcl90eXBlIjoiQWRtaW4iLCJpYXQiOjE1NjI1OTk4OTQsImV4cCI6MTU2Mjk1OTg5NH0.My7aMxlmbSIYV7txa-T25WrvV54p93PK7ysssO81zGM'
+    const sendSession = function () {
+        const sendDate = Date.now();
+        // fetch('http://localhost:8000/api/physical-centivizer/', {
 
-    </head>
-    <button id ="but">
-Create new user    </button>
-    <button id ="login">
-        Group
-    </button>
-    <!-- <form action="" id="myform" method="post" enctype="multipart/form-data" >
-        <input type="text" name="first_name" placeholder="first name"/>
-        <input type="text" name="last_name" placeholder="last name"/>
-        <input type="email" name="email" placeholder="email"/>
-        <input type="text" name="username" placeholder="username"/>
-        <input type="password" name="password" placeholder="pass"/> -->
-        <!-- <button>Send data</button>
-    </form> -->
-    <!-- <input id='myinput' type="file" multiple="multiple"> -->
-    <form method="post" action="http://localhost:8000/api/residents/fun" enctype="multipart/form-data">
-        <div>
-          <label for="file">Choose avatar</label>
-          <input type="file" id="file" name="avatar">
-        </div>
-        <div>
-            <label for="file">Choose photos</label>
-            <input type="file" id="file" name="photos" multiple='multiple'>
-          </div>
-        <div>
-          <button>Send the file</button>
-        </div>
-        <input type="text">
-      </form>
-    <!-- <input type="file" multiple="multiple"> -->
-    <script>
-        const groupData = {
-            group_name:"Group Beed",
-            description:"for oedi",
-            staff_ids:['5d1b78856778ea077cf07901','5d1b78c26778ea077cf07903'],
-            resident_ids:['5d1bb83893afec34d887b590','5d1cc3554b837f397cdf5ced']
-        }
-        const data ={
-    "settings":{
-        "todo_style":"objective"
-    },
-    "speedEngine":{
-        "gameMode":"objective",
-        "minSpeed":0,
-        "acceleration":0.009,
-        "maxSpeed":1,
-        "speed":0.42527327900000755,
-        "deceleration":-0.02,
-        "acc_acceleration":0.0008,
-        "dcc_deceleration":-0.005,
-        "friction":-0.005
-    },
-    "off_road":true,
-    "dateTime":1560370906739,
-    "time_stamps":[
-        {
-            "start_time":11.436869999999544,
-            "end_time":11.601534999999785,
-            "start_coor":{
-                "x":97.20000000000024,
-                "y":5.993043712382015,
-                "z":60
+        fetch('http://localhost:8000/api/cognitive-centivizer/', {
+            method: 'POST', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json'/* ,
+                'Authorization': 'Bearer ' + tokenuser5 */
+                // 'Content-Type': 'application/x-www-form-urlencoded',
             },
-            "end_coor":{
-                "x":97.40912127367848,
-                "y":5.993043712382015,
-                "z":60.00209128240959
-            },
-            "operation":"Left"
-        },
-        {
-            "start_time":11.436869999999544,
-            "end_time":11.601534999999785,
-            "start_coor":{
-                "x":97.20000000000024,
-                "y":5.993043712382015,
-                "z":60
-            },
-            "end_coor":{
-                "x":97.40912127367848,
-                "y":5.993043712382015,
-                "z":60.00209128240959
-            },
-            "operation":"Left"
-        }
-    ],
-    "NPCs":[
-        {
-            "start_time":30.796290000000226,
-            "NPC":"book",
-            "x":137.5,
-            "y":127.5,
-            "complete":true
-        },
-        {
-            "start_time":30.796290000000226,
-            "NPC":"book",
-            "x":137.5,
-            "y":127.5,
-            "complete":true
-        },       {
-            "start_time":30.796290000000226,
-            "NPC":"book",
-            "x":137.5,
-            "y":127.5,
-            "complete":true
-        }
-    ],
-    "speed_report":[
-        {
-            "start_time":11.436869999999544,
-            "end_time":11.601534999999785,
-            "speed":0.2091317320000002,
-            "instant_end_acceleration":0
-        }
-    ],
-    "collisions":[
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+            body: JSON.stringify(sessionData), // body data type must match "Content-Type" header
+        })
+            .then(response => {
+                const receiveDate = Date.now();
+                // console.log(response.json())
+                console.log(receiveDate - sendDate + ' ms');
+            });
 
-    ],
-    "input_aggregate":{
-        "num_inputs":181,
-        "max_time_without_input":7.3489849999996295,
-        "collisions":0,
-        "collision_time":0
-    },
-    "interactions":{
-        "num_interactions":9,
-        "completed_interactions":7
-    },
-    "off_road":{
-        "1":false,
-        "2":false,
-        "3":true,
-        "4":false
-   },
-    "todo_info":{
-        "total_num_todo_items":5,
-        "num_todo_completed":5    }
-}
+    }
 
-const tokensys ='Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InN5cyIsInVzZXJJZCI6IjVkMTYzMmU4NTY4ZWE2MWFkNDJiMGQ1YyIsInVzZXJfdHlwZSI6IlN5c3RlbSIsImlhdCI6MTU2MTczNTkxNywiZXhwIjoxNTYyMDk1OTE3fQ.2sbm8XnfhbuAmtyR6VQDCEpO5XwiR097DWLWd7uGiBM'
-const tokenadmin = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluIiwidXNlcklkIjoiNWQxNjM0ODk1NjhlYTYxYWQ0MmIwZDVkIiwidXNlcl90eXBlIjoiQWRtaW4iLCJpYXQiOjE1NjI1OTk4OTQsImV4cCI6MTU2Mjk1OTg5NH0.My7aMxlmbSIYV7txa-T25WrvV54p93PK7ysssO81zGM'
-const sendSession = function(newUser){
-           
-           // fetch('http://localhost:8000/api/experiential_centivizer/5d0bc6e5d2261c083c60994b', {
-           //     method: 'GET', // *GET, POST, PUT, DELETE, etc.
-           //     mode: 'cors', // no-cors, cors, *same-origin
-           //     cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-           //     credentials: 'same-origin', // include, *same-origin, omit
-           //     headers: {
-           //         'Content-Type': 'application/json',
-           //         'Authorization':'Bearer ' + tokenuser5
-           //         // 'Content-Type': 'application/x-www-form-urlencoded',
-           //     },
-           //     redirect: 'follow', // manual, *follow, error
-           //     referrer: 'no-referrer'/* , // no-referrer, *client
-           //     body: JSON.stringify(data), */ // body data type must match "Content-Type" header
-           // })
-           // .then(response =>console.log( response.json()));
-               // sendData(data, function(err,res){
-               //     console.log(err,res);
-               // })
+    document.querySelector("#but").addEventListener('click', () => {
+        // for (let i = 0; i < 100; i++) {
+            console.log('a')
+            sendSession();
+        // }
+    });
+    // document.querySelector("#login").addEventListener('click', group);
 
-           // fetch('http://99.79.49.40:8000/api/experiential_centivizer', {
-           //     method: 'POST', // *GET, POST, PUT, DELETE, etc.
-           //     mode: 'cors', // no-cors, cors, *same-origin
-           //     cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-           //     credentials: 'same-origin', // include, *same-origin, omit
-           //     headers: {
-           //         'Content-Type': 'application/json',
-           //         'Authorization':'Bearer ' + tokenuser5
-           //         // 'Content-Type': 'application/x-www-form-urlencoded',
-           //     },
-           //     redirect: 'follow', // manual, *follow, error
-           //     referrer: 'no-referrer', // no-referrer, *client
-           //     body: JSON.stringify(data),  // body data type must match "Content-Type" header
-           // })
-           // .then(response =>console.log( response.json()));
-           fetch('http://localhost:8000/api/residents/signup', {
-               method: 'POST', // *GET, POST, PUT, DELETE, etc.
-               mode: 'cors', // no-cors, cors, *same-origin
-               cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-               credentials: 'same-origin', // include, *same-origin, omit
-               headers: {
-                   'Content-Type': 'application/json',
-           'Authorization':tokenadmin
-               },
-               redirect: 'follow', // manual, *follow, error
-               referrer: 'no-referrer', // no-referrer, *client
-               body: JSON.stringify(newUser),  // body data type must match "Content-Type" header
-           })
-           .then(response =>console.log( response.json()));
-       }
-const group = function(){
-           fetch('http://localhost:8000/api/groups/', {
-               method: 'POST', // *GET, POST, PUT, DELETE, etc.
-               mode: 'cors', // no-cors, cors, *same-origin
-               cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-               credentials: 'same-origin', // include, *same-origin, omit
-               headers: {
-                   'Content-Type': 'application/json',
-                   'Authorization':tokenadmin
-                   // 'Content-Type': 'application/x-www-form-urlencoded',
-               },
-               redirect: 'follow', // manual, *follow, error
-               referrer: 'no-referrer', // no-referrer, *client
-               body: JSON.stringify(groupData),  // body data type must match "Content-Type" header
-           })
-           .then(response =>console.log( response.json()));
-       }
- document.querySelector("#but").addEventListener('click',()=>{
-    const input= document.getElementById("myinput");
-    console.log(input);
-    const newUser={
-            first_name:'staff',
-            last_name:'Chang',
-            email:'s@crffkr',
-            username:'res5',
-            password:'1234',
-            group_ids:['5d237a57fff3253b1c0f9ad5','5d237b20fff3253b1c0f9ad5']
+</script>
 
-        }
-
-    sendSession(newUser);
-}); 
-document.querySelector("#login").addEventListener('click',group);
-
-   </script>
 </html>

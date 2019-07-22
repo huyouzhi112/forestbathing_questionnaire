@@ -176,7 +176,7 @@ router.route('/')
             //     });
             // });
         } else if (req.userData.user_type === 'Unauthorized'){
-            console.log(req.body)
+            // console.log(req.body)
             // Guest accounts do not need to verify
             SessionDB.create({
                 user_id: null,
