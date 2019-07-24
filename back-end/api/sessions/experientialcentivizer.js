@@ -106,6 +106,7 @@ router.route('/')
     })
     // post a session
     .post(async function(req, res){
+        console.log(req.body)
         if (req.userData.user_type === 'User'){
             try{
                 const user = await UserDB.findById(req.userData.userID)
@@ -133,7 +134,7 @@ router.route('/')
                         friction: req.body.speedEngine.friction,
                         rotation_info:req.body.speedEngine.rotation_info
                     },
-                    datetime: req.body.dateTime,
+                    datetime: req.body.datetime,
                     time_stamps: req.body.time_stamps,
                     NPCs: req.body.NPCs,
                     speed_report: req.body.speed_report,
@@ -178,9 +179,10 @@ router.route('/')
                         deceleration: req.body.speedEngine.deceleration,
                         acc_acceleration: req.body.speedEngine.acc_acceleration,
                         dcc_deceleration: req.body.speedEngine.dcc_deceleration,
-                        friction: req.body.speedEngine.friction
+                        friction: req.body.speedEngine.friction,
+                        rotation_info:req.body.speedEngine.rotation_info
                     },
-                    dateTime: req.body.dateTime,
+                    datetime: req.body.datetime,
                     time_stamps: req.body.time_stamps,
                     NPCs: req.body.NPCs,
                     speed_report: req.body.speed_report,
@@ -262,6 +264,7 @@ router.route('/')
             //     });
             // });
         } else if (req.userData.user_type === 'Unauthorized'){
+            console.log('unauthorized')
             // Guest accounts do not need to verify
             SessionDB.create({
                 user_id: null,
@@ -279,10 +282,10 @@ router.route('/')
                     deceleration: req.body.speedEngine.deceleration,
                     acc_acceleration: req.body.speedEngine.acc_acceleration,
                     dcc_deceleration: req.body.speedEngine.dcc_deceleration,
-                    friction: req.body.speedEngine.friction
+                    friction: req.body.speedEngine.friction,
+                    rotation_info:req.body.speedEngine.rotation_info
                 },
-                off_road: req.body.off_road,
-                dateTime: req.body.dateTime,
+                datetime: req.body.datetime,
                 time_stamps: req.body.time_stamps,
                 NPCs: req.body.NPCs,
                 speed_report: req.body.speed_report,
@@ -296,6 +299,7 @@ router.route('/')
                 }
             })
             .then(session => {
+                console.log('sesion', session)
                 return res.status(201).json({
                     message: 'Session created successfully',
                     session_id: session._id
