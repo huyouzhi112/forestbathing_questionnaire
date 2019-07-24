@@ -26,10 +26,18 @@ const experientialCentivizerSchema = new mongoose.Schema({
     deceleration:Number,
     acc_acceleration:Number,
     dcc_deceleration:Number,
-    friction:Number
+    friction:Number,
+    rotation_info:{
+      rot_speed_control: Number,
+      rot_speed: Number,
+      rot_acc: Number,
+      rot_speed_threshold: Number,
+      rotationSpeed: Number,
+      onIntersection_times: Number      
+    }
   },
   off_road:Boolean,
-  dateTime:Date,
+  datetime:Date,
   time_stamps:[{
     start_time:Number,
     end_time:Number,
@@ -77,7 +85,9 @@ const experientialCentivizerSchema = new mongoose.Schema({
     1:Boolean,
     2:Boolean,
     3:Boolean,
-    4:Boolean
+    4:Boolean,
+    5:Boolean,
+    6:Boolean
   },
   todo_info:{
     total_num_todo_items:Number,

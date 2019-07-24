@@ -130,9 +130,10 @@ router.route('/')
                         deceleration: req.body.speedEngine.deceleration,
                         acc_acceleration: req.body.speedEngine.acc_acceleration,
                         dcc_deceleration: req.body.speedEngine.dcc_deceleration,
-                        friction: req.body.speedEngine.friction
+                        friction: req.body.speedEngine.friction,
+                        rotation_info:req.body.speedEngine.rotation_info
                     },
-                    dateTime: req.body.dateTime,
+                    datetime: req.body.dateTime,
                     time_stamps: req.body.time_stamps,
                     NPCs: req.body.NPCs,
                     speed_report: req.body.speed_report,
