@@ -40,6 +40,9 @@ const createExcel =  function (req, res, DB, name) {
         console.log('child exited!')
     })
     child.on('message',function(data){
+        if(data.newFile){
+            return res.status(200).json({url:data.newFile});
+        }
         if(data.toString()=='killme'){
             console.log('child is killed')
             child.kill();

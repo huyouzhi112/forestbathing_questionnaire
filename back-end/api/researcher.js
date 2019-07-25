@@ -354,18 +354,7 @@ function isDate (value) {
 }
 
 router.get('/data/peddler',checkAuth,function(req,res){
-    researcher.excel(req,res,PeddlerDB,'peddler',[{
-        _id:'_id',
-        group_ids:'group_ids',
-        user_id:'user_id',
-        affiliation_id:'affiliation_id',
-        activity:'activity',
-        datetime:'datetime',
-        timestamp:'eventList.timestamp',
-        typeOfInteraction:'eventList.typeOfInteraction',
-        interaction:'eventList.interaction',
-        elapsedTime:'eventList.elapsedTime'
-    }],['eventList'], ['_id','group_ids','user_id','affiliation_id','activity','datetime'])
+    researcher.excel(req,res,PeddlerDB,'peddler')
 })
 router.get('/data/experiential',checkAuth,function(req,res){
     researcher.excel(req,res,ExperientialDB,'experiential','_id,group_ids, collisions,user_id,affiliation_id,settings.todo_style,'

@@ -13,9 +13,11 @@ if(process.argv[2]=='cognitive'){
   arraykeys= ['interactions'];
   fields = ['_id', 'user_id', 'group_ids', 'gameID', 'interactions.moleType', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime'];
 }else if(process.argv[2]=='experiential'){
-
+ 
 }else if(process.argv[2]=='peddler'){
-
+  name = 'peddler';
+  arraykeys= ['eventList'];
+  fields = ['_id','group_ids','user_id','affiliation_id','activity','datetime','eventList.timestamp','eventList.typeOfInteraction','eventList.interaction','eventList.elapsedTime']
 }else{
   console.log('no name')
 }
@@ -72,6 +74,7 @@ const outputPath = `back-end/${name}-files/${name}-${Date.now()}.csv`;
 const output = fs.createWriteStream(outputPath, { encoding: 'utf8', flags: 'a' });
 output.on('finish',function(){
   console.log('output ended')
+  process.send({newFile:process.env.domain + outputPath});
   process.send('killme')
 })
 
