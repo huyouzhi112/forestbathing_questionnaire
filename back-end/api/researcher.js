@@ -354,7 +354,18 @@ function isDate (value) {
 }
 
 router.get('/data/peddler',checkAuth,function(req,res){
-    researcher.excel(req,res,PeddlerDB,'peddler',['_id','group_ids','user_id','affiliation_id','activity','datetime','eventList.timestamp','eventList.typeOfInteraction','eventList.interaction','eventList.elapsedTime'],['eventList'])
+    researcher.excel(req,res,PeddlerDB,'peddler',[{
+        _id:'_id',
+        group_ids:'group_ids',
+        user_id:'user_id',
+        affiliation_id:'affiliation_id',
+        activity:'activity',
+        datetime:'datetime',
+        timestamp:'eventList.timestamp',
+        typeOfInteraction:'eventList.typeOfInteraction',
+        interaction:'eventList.interaction',
+        elapsedTime:'eventList.elapsedTime'
+    }],['eventList'], ['_id','group_ids','user_id','affiliation_id','activity','datetime'])
     // if(req.userData.user_type==='Researcher' || req.userData.user_type==='System'){
 
     //     fs.readdir("back-end/peddler-files", (err, entries) => {
@@ -1345,7 +1356,6 @@ router.get('/data/experiential',checkAuth,function(req,res){
 
 })
 router.get('/data/cognitive',checkAuth,function(req,res){
-    researcher.excel(req,res,CognitiveDB,'cognitive', ['_id', 'user_id', 'group_ids', 'gameID','interactions.moleType','interactions.responseTime','interactions.hitType','interactions.hitProb','interactions.ruleSwitch','interactions.waitTime'],
-    ['interactions'])
+    researcher.excel(req,res,CognitiveDB,'cognitive')
 })
 module.exports = router;
