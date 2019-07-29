@@ -8,7 +8,7 @@ const GroupDB = require('../models/group');
 const StaffDB = require('../models/user_models/staff');
 const AdminDB = require('../models/user_models/admin');
 const AffiliationDB= require('../models/affiliation')
-const LoginValidation = require("../request-schemas/accounts/login")
+const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const {Joi, celebrate} =require('celebrate');
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
@@ -589,8 +589,10 @@ router.post('/signup', checkAuth, celebrate({body:SignupEditValidation.staffs_PO
     }
 })
 
-router.post('/login', celebrate({body:LoginValidation.login}),  function(req, res) {
+router.post('/login', celebrate({body:AuthenticateValidation.login}),  function(req, res) {
     login.login(req,res,StaffDB)
 })
-
+router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+    edit_account.change_password(req,res,AdminDB);
+})
 module.exports = router;

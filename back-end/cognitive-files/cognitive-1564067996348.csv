@@ -1,0 +1,1 @@
+_id,user_id,group_ids,gameID,interactions.moleType,interactions.responseTime,interactions.hitType,interactions.hitProb,interactions.ruleSwitch,interactions.waitTime

@@ -16,7 +16,7 @@
             }
         ]
     }
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 1000; i++) {
         sessionData.interactions.push({
             moleType: 'b',
             responseTime: 2,
@@ -29,6 +29,7 @@
     console.log(sessionData);
     const tokensys = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InJlc2VhcmNoZXIiLCJ1c2VySWQiOiI1ZDJmNzk3NDRhMWUzMzMxZTZiYmZiYzEiLCJ1c2VyX3R5cGUiOiJSZXNlYXJjaGVyIiwiaWF0IjoxNTYzMzk2NTY2LCJleHAiOjE1NjM3NTY1NjZ9._LyQC9npVYcG34UZNgLgxnyPpUwYU-ch1PD1vCppKJM'
     const tokenadmin = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluIiwidXNlcklkIjoiNWQxNjM0ODk1NjhlYTYxYWQ0MmIwZDVkIiwidXNlcl90eXBlIjoiQWRtaW4iLCJpYXQiOjE1NjI1OTk4OTQsImV4cCI6MTU2Mjk1OTg5NH0.My7aMxlmbSIYV7txa-T25WrvV54p93PK7ysssO81zGM'
+    const token = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InJlc2VhcmNoZXIiLCJ1c2VySWQiOiI1ZDI0YWM5ZmU4N2U2ZTFkODhjYjM5NDgiLCJ1c2VyX3R5cGUiOiJSZXNlYXJjaGVyIiwiaWF0IjoxNTYzODA3ODYxLCJleHAiOjE1NjQxNjc4NjF9.SfCDaPSCqnw0s_w_5rdHPYt60M3pecd8EWq1Ba5Yw1w'
     const sendSession = function () {
         const sendDate = Date.now();
         // fetch('http://localhost:8000/api/physical-centivizer/', {
@@ -39,8 +40,8 @@
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
             credentials: 'same-origin', // include, *same-origin, omit
             headers: {
-                'Content-Type': 'application/json'/* ,
-                'Authorization': 'Bearer ' + tokenuser5 */
+                'Content-Type': 'application/json',
+                // 'Authorization': token
                 // 'Content-Type': 'application/x-www-form-urlencoded',
             },
             redirect: 'follow', // manual, *follow, error
@@ -56,10 +57,10 @@
     }
 
     document.querySelector("#but").addEventListener('click', () => {
-        // for (let i = 0; i < 100; i++) {
+        for (let i = 0; i < 100; i++) {
             console.log('a')
             sendSession();
-        // }
+        }
     });
     // document.querySelector("#login").addEventListener('click', group);
 

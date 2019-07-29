@@ -23,7 +23,7 @@ const GroupDB = require('../models/group')
 const RequestValidation=require('../request-schemas/accounts/linked_accounts');
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
-const LoginValidation = require("../request-schemas/accounts/login")
+const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 
 router.get('/',checkAuth, async function(req,res){
     if (req.userData.user_type === 'System') {
@@ -881,8 +881,10 @@ async function(req, res) {
     }  
 })
 
-router.post('/login',celebrate({body:LoginValidation.login}),  async function(req, res) {
+router.post('/login',celebrate({body:AuthenticateValidation.login}),  async function(req, res) {
     login.login(req,res,LinkedAccountDB);
 })
-
+router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+    edit_account.change_password(req,res,AdminDB);
+})
 module.exports = router;

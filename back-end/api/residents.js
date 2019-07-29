@@ -12,7 +12,7 @@ const LinkedAccountDB =require('../models/user_models/linked_accounts')
 
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
-const LoginValidation = require("../request-schemas/accounts/login")
+const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const {Joi, celebrate} =require('celebrate');
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
@@ -640,8 +640,10 @@ async function(req, res) {
     }
 })    
 
-router.post('/login',celebrate({body:LoginValidation.login}), function(req, res) {
+router.post('/login',celebrate({body:AuthenticateValidation.login}), function(req, res) {
     login.login(req,res,ResidentDB)
 })
-
+router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+    edit_account.change_password(req,res,AdminDB);
+})
 module.exports = router;

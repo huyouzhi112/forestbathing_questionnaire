@@ -9,6 +9,7 @@ const helper = require('../functions/helper');
 // Connect to database
 const SystemDB = require('../models/user_models/system');
 const login = require('../controllers/login')
+const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 
 // Routing
 /**
@@ -119,5 +120,7 @@ router.post('/logout', function(req, res) {
     // Delete session
     return res.status(200).send('Success');
 })
-
+router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+    edit_account.change_password(req,res,AdminDB);
+})
 module.exports = router;

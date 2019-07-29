@@ -14,7 +14,7 @@ const {Joi, celebrate} =require('celebrate');
 // Connect to database
 const ResearcherDB = require('../models/user_models/researcher');
 const checkAuth = require('../middleware/check-auth');
-const LoginValidation = require("../request-schemas/accounts/login")
+const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
 // Routing
@@ -206,10 +206,12 @@ router.post('/signup', checkAuth,celebrate({body:SignupEditValidation.researcher
     }
 })
 
-router.post('/login',celebrate({body:LoginValidation.login}),  function(req,res){
+router.post('/login',celebrate({body:AuthenticateValidation.login}),  function(req,res){
     login.login(req,res,ResearcherDB)
 })
-
+router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+    edit_account.change_password(req,res,AdminDB);
+})
 // router.get('/resident_data/:from-:to',checkAuth,function(req,res){
 //     var startDate= req.params.from;
 //     var endDate= req.params.to;
@@ -357,16 +359,7 @@ router.get('/data/peddler',checkAuth,function(req,res){
     researcher.excel(req,res,PeddlerDB,'peddler')
 })
 router.get('/data/experiential',checkAuth,function(req,res){
-    researcher.excel(req,res,ExperientialDB,'experiential','_id,group_ids, collisions,user_id,affiliation_id,settings.todo_style,'
-                            +'speedEngine.gameMode,speedEngine.minSpeed,speedEngine.acceleration,speedEngine.maxSpeed,speedEngine.speed,speedEngine.deceleration,speedEngine.acc_acceleration,speedEngine.dcc_acceleration,speedEngine.friction,'+
-                            'off_road.1,off_road.2,off_road.3,off_road.4,'+        
-                            'dateTime,time_stamps.start_time,time_stamps.end_time,time_stamps.start_coor.x,time_stamps.start_coor.y,time_stamps.start_coor.z,time_stamp.end_coor.x,time_stamp.end_coor.y,time_stamp.end_coor.z,operation,'+
-                            'NPCs.start_time,NPCs.NPC,NPCs.x,NPCs.y,NPCs.complete'+
-                            'speed_report.start_time,speed_report.end_time,speed_report.speed,speed_report.instant_end_acceleration,'+
-                            'input_aggregate.num_inputs,input_aggregate.max_time_without_input,input_aggregate.collisions,input_aggregate.collision_time,'+
-                            'interactions.num_interations,interactions.completed_interations,'+
-                            'todo_info.total_num_todo_items,todo_info.num_todo_completed'+'\r\n',
-                            ['time_stamps','NPCs','speed_report','collisions'])
+    researcher.excel(req,res,ExperientialDB,'experiential')
 
 
 })

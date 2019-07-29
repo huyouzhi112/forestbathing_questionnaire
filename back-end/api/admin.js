@@ -12,8 +12,9 @@ const AffiliationDB = require('../models/affiliation');
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
+const edit_account = require('../controllers/edit_account')
 const {Joi,celebrate} =require('celebrate');
-const RequestValidation = require("../request-schemas/accounts/login")
+const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 // Routing
 router.get('/',checkAuth, async function(req, res) {
@@ -205,7 +206,7 @@ async function(req, res) {
     }
 })
 
-router.post('/login',celebrate({body:RequestValidation.login}), function(req,res){
+router.post('/login',celebrate({body:AuthenticateValidation.login}), function(req,res){
         login.login(req,res,AdminDB)
     }
 )
@@ -216,5 +217,8 @@ router.post('/logout',checkAuth, function(req, res) {
     // if (req.sessio)
     // Delete session
     return res.status(200).send('Success');
+})
+router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+    edit_account.change_password(req,res,AdminDB);
 })
 module.exports = router;

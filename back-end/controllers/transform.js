@@ -12,12 +12,21 @@ if(process.argv[2]=='cognitive'){
   name = 'cognitive';
   arraykeys= ['interactions'];
   fields = ['_id', 'user_id', 'group_ids', 'gameID', 'interactions.moleType', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime'];
-}else if(process.argv[2]=='experiential'){
- 
 }else if(process.argv[2]=='peddler'){
   name = 'peddler';
   arraykeys= ['eventList'];
   fields = ['_id','group_ids','user_id','affiliation_id','activity','datetime','eventList.timestamp','eventList.typeOfInteraction','eventList.interaction','eventList.elapsedTime']
+}else if(process.argv[2]=='experiential'){
+  name = 'experiential'
+  arraykeys=['time_stamps','NPCs','speed_report','collisions'];
+  fields = ['_id','group_ids','collisions','user_id','affiliation_id','settings.todo_style','speedEngine.gameMode','speedEngine.minSpeed','speedEngine.acceleration','speedEngine.maxSpeed','speedEngine.speed','speedEngine.deceleration','speedEngine.acc_acceleration','speedEngine.dcc_deceleration','speedEngine.friction',
+                            'off_road.1','off_road.2','off_road.3','off_road.4',       
+                            'dateTime','time_stamps.start_time','time_stamps.end_time','time_stamps.start_coor.x','time_stamps.start_coor.y','time_stamps.start_coor.z','time_stamp.end_coor.x','time_stamp.end_coor.y','time_stamp.end_coor.z','operation',
+                            'NPCs.start_time','NPCs.NPC','NPCs.x','NPCs.y','NPCs.complete',
+                            'speed_report.start_time','speed_report.end_time','speed_report.speed','speed_report.instant_end_acceleration',
+                            'input_aggregate.num_inputs','input_aggregate.max_time_without_input','input_aggregate.collisions','input_aggregate.collision_time',
+                            'interactions.num_interations','interactions.completed_interations',
+                            'todo_info.total_num_todo_items','todo_info.num_todo_completed']
 }else{
   console.log('no name')
 }
