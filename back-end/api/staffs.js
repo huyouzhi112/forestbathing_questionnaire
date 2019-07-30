@@ -593,6 +593,6 @@ router.post('/login', celebrate({body:AuthenticateValidation.login}),  function(
     login.login(req,res,StaffDB)
 })
 router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
-    edit_account.change_password(req,res,AdminDB);
+    edit_account.change_password(req,res,StaffDB);
 })
 module.exports = router;

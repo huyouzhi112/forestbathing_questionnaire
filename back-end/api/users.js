@@ -312,6 +312,6 @@ router.post('/login',celebrate({body:AuthenticateValidation.login}),   async fun
     login.login(req,res,UserDB);
 })
 router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
-    edit_account.change_password(req,res,AdminDB);
+    edit_account.change_password(req,res,UserDB);
 })
 module.exports = router;

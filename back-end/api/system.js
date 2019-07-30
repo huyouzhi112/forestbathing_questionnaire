@@ -121,6 +121,6 @@ router.post('/logout', function(req, res) {
     return res.status(200).send('Success');
 })
 router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
-    edit_account.change_password(req,res,AdminDB);
+    edit_account.change_password(req,res,SystemDB);
 })
 module.exports = router;

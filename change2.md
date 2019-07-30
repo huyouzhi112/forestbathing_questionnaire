@@ -19,3 +19,9 @@ index residents by affiliation, groups by affilaition, staff by affilation
 2. linked account sent request 
 3. admin, resident, staff, user, linked account, researcher,  sign up, put
 4. Validator for session post
+
+
+
+
+/affiliation/id/admins
+/affiliation/id/ DELETE

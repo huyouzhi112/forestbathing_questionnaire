@@ -116,7 +116,7 @@ router.route('/:adminID')
     .delete(checkAuth, async function(req, res) {
         if (req.userData.user_type === 'System') {
             try {
-                const admin = await AdminDB.findByIdAndDelete(req.params.adminID).select('-__v -salt -saltedHash');
+                const admin = await AdminDB.findById(req.params.adminID);
                 if (!admin) {
                     return res.status(404).json({
                         success: false,
@@ -129,6 +129,7 @@ router.route('/:adminID')
                         error:'Are you sure you want to delete the original admin of an affiliation?'
                     })
                 }
+                await admin.remove();
                 if (admin.affiliation_id){
                     const affiliation = await AffiliationDB.findOneAndUpdate({admin_id: req.params.adminID}, {$pull: {admin_id: req.params.adminID}}, {new: true});
                     /* if(affiliation.original_admin.toString()==admin._id){

@@ -256,7 +256,13 @@ router.route('/:affiliation_id')
                         error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
                     });
                 }
-                const admin = await AdminDB.findByIdAndUpdate(affiliation.admin_id,{affiliation_id:null});
+                if(affiliation.resident_ids || affiliation.staff_ids){
+                    return res.status(400).json({
+                        success: false,
+                        error: 'This affiliation still contains staff or resident ids'
+                    });
+                }
+                const admin = await AdminDB.update({_id:{$in:affiliation.admin_id}},{affiliation_id:null},{multi:true});
                 if(!admin){
                     return res.status(404).json({
                         success: false,
@@ -273,7 +279,7 @@ router.route('/:affiliation_id')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Admin') {
+        } /* else if (req.userData.user_type === 'Admin') {
             try {
                 const affiliation = await AffiliationDB.findOneAndDelete({_id: req.params.affiliation_id, admin_id: req.userData.userID});
                 if (!affiliation) {
@@ -282,7 +288,7 @@ router.route('/:affiliation_id')
                         error: 'Unauthorized'
                     });
                 }
-                const admin = await AdminDB.findByIdAndUpdate(affiliation.admin_id,{affiliation_id:null});
+                const admin = await AdminDB.update({_id:{$in:affiliation.admin_id}},{affiliation_id:null},{multi:true});
                 if(!admin){
                     return res.status(404).json({
                         success: false,
@@ -299,7 +305,7 @@ router.route('/:affiliation_id')
                     error: error.message
                 });
             }
-        } else {
+        } */ else {
             return res.status(401).json({
                 success: false,
                 error: 'Unauthorized'
@@ -400,11 +406,11 @@ router.get('/:affiliation_id/residents', async function(req,res) {
 router.get('/:affiliation_id/admin', async function(req,res) {
     if (req.userData.user_type === 'System') {
         try {
-            const admin = await AdminDB.findOne({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
+            const admin = await AdminDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
             if (!admin) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch the admin of affiliation ID: ' + req.params.affiliation_id
+                    error: 'Unable fetch the admin(s) of affiliation ID: ' + req.params.affiliation_id
                 });
             }
             return res.status(200).json({
@@ -419,20 +425,28 @@ router.get('/:affiliation_id/admin', async function(req,res) {
         }
     } else if (req.userData.user_type === 'Admin') {
         try {
-            const admin = await AdminDB.findOne({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
+            const admin = await AdminDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
             if (!admin) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch the admin of affiliation ID: ' + req.params.affiliation_id
+                    error: 'Unable fetch your admin account'
                 });
             }
-            if (admin._id != req.userData.userID) {
+            console.log(admin);
+            let verified = false;
+            admin.forEach((ad,ind)=>{
+                if(ad._id.toString()==req.userData.userID){
+                    verified=true;
+                }
+            })
+            if(!verified){
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized',
-                    message: 'This account is not authorized as the admin of affiliation ID: ' + req.params.affiliation_id
+                    message: 'This account is not authorized as an admin of affiliation ID: ' + req.params.affiliation_id
                 });
             }
+
             return res.status(200).json({
                 success: true,
                 admin: admin
@@ -754,6 +768,12 @@ router.delete('/:affiliation_id/admin/:adminID',async function(req,res){
                 })
             }
             const admin = await AdminDB.findById(req.params.adminID);
+            if(admin.original_admin){
+                return res.status(400).json({
+                    success:false,
+                    error:'This admin is the original admin of an affiliation, cannot delete'
+                })
+            }
             if(!admin){
                 return res.status(404).json({
                     sucess:false,
@@ -766,9 +786,8 @@ router.delete('/:affiliation_id/admin/:adminID',async function(req,res){
                     affiliation.admin_id.splice(ind,1);
                 }
             })
-            admin.affiliation_id=null;
             await affiliation.save();
-            await admin.save();
+            await admin.remove();
             return res.status(201).json({
                 success: true,
                 message: 'Admin removed successfully',

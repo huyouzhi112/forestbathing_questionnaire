@@ -210,7 +210,7 @@ router.post('/login',celebrate({body:AuthenticateValidation.login}),  function(r
     login.login(req,res,ResearcherDB)
 })
 router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
-    edit_account.change_password(req,res,AdminDB);
+    edit_account.change_password(req,res,ResearcherDB);
 })
 // router.get('/resident_data/:from-:to',checkAuth,function(req,res){
 //     var startDate= req.params.from;
