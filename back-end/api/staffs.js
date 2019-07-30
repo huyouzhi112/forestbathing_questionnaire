@@ -491,7 +491,7 @@ router.post('/signup', checkAuth, celebrate({body:SignupEditValidation.staffs_PO
                 );
             }
         
-            if (affiliation.admin_id != req.userData.userID) {
+            if (!affiliation.admin_id.toString().includes(req.userData.userID)) {
                 return res.status(401).json({
                     success: false,
                     error: "Unable to fetch affiliationID assocaited with your account"

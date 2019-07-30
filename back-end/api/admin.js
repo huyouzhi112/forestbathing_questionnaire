@@ -123,8 +123,18 @@ router.route('/:adminID')
                         error: 'Unable to fetch the admin ID: ' + req.params.adminID
                     });
                 }
+                if(admin.original_admin){
+                    return res.status(401).json({
+                        success:false,
+                        error:'Are you sure you want to delete the original admin of an affiliation?'
+                    })
+                }
                 if (admin.affiliation_id){
                     const affiliation = await AffiliationDB.findOneAndUpdate({admin_id: req.params.adminID}, {$pull: {admin_id: req.params.adminID}}, {new: true});
+                    /* if(affiliation.original_admin.toString()==admin._id){
+                        affiliation.original_admin=null;
+                        await affiliation.save();
+                    } */
                     if (!affiliation) {
                         return res.status(500).json({
                             success: false,
@@ -156,54 +166,59 @@ router.route('/:adminID')
         }
     })
 
-router.post('/signup', celebrate({body:SignupEditValidation.accounts_POST_schema}),
+router.post('/signup', checkAuth,celebrate({body:SignupEditValidation.accounts_POST_schema}),
 async function(req, res) {
-    // get from middle ware the usertype
-    // Add this user to User Database
-    if (!req.body.username || !req.body.password) {
-        return res.status(400).json({
-            success: false,
-            error: 'Username or Password is incorrect'
-        });
+    if(req.userData.user_type==='System'){
+        // get from middle ware the usertype
+        // Add this user to User Database
+        if (!req.body.username || !req.body.password) {
+            return res.status(400).json({
+                success: false,
+                error: 'Username or Password is incorrect'
+            });
+        }
+        const strongRegex= new RegExp(process.env.STRONG_REGEX);
+        if(!strongRegex.test(req.body.password)){
+            console.log('fail regex test')
+            return res.status(400).json({
+                success: false,
+                error: 'Username or Password is incorrect'
+            });
+        }
+        newUser = helper.encryptUserPassword(req.body.password);
+        try {
+            const admin = await AdminDB.create({
+                username: req.body.username,
+                salt: newUser.salt,
+                saltedHash: newUser.saltedHash,
+                first_name: req.body.first_name,
+                middle_name: req.body.middle_name || '',
+                last_name: req.body.last_name,
+                birth_date: req.body.birth_date || '',
+                age: req.body.age || -1,
+                gender: req.body.gender || '',
+                email: req.body.email || '',
+                country: req.body.country || '',
+                original_admin:true,
+                affiliation_id: null,
+                subscription_status: true
+            });
+            return res.status(201).json({
+                success: true,
+                message: 'Admin created successfully',
+                id: admin._id,
+                username: admin.username
+            });
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
+    }else{
+        return res.status(401).json({success:false,error:"Unauthorized"})
     }
-    const strongRegex= new RegExp(process.env.STRONG_REGEX);
-    if(!strongRegex.test(req.body.password)){
-        console.log('fail regex test')
-        return res.status(400).json({
-            success: false,
-            error: 'Username or Password is incorrect'
-        });
-    }
-    newUser = helper.encryptUserPassword(req.body.password);
-    try {
-        const admin = await AdminDB.create({
-            username: req.body.username,
-            salt: newUser.salt,
-            saltedHash: newUser.saltedHash,
-            first_name: req.body.first_name,
-            middle_name: req.body.middle_name || '',
-            last_name: req.body.last_name,
-            birth_date: req.body.birth_date || '',
-            age: req.body.age || -1,
-            gender: req.body.gender || '',
-            email: req.body.email || '',
-            country: req.body.country || '',
-            // photo: req.body.photo || '',
-            affiliation_id: null,
-            subscription_status: true
-        });
-        return res.status(201).json({
-            success: true,
-            message: 'Admin created successfully',
-            id: admin._id,
-            username: admin.username
-        });
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
-    }
+        
 })
 
 router.post('/login',celebrate({body:AuthenticateValidation.login}), function(req,res){

@@ -10,7 +10,7 @@ const helper = require('../functions/helper');
 const SystemDB = require('../models/user_models/system');
 const login = require('../controllers/login')
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
-
+const {Joi, celebrate} =require('celebrate')
 // Routing
 /**
  * Get ALL System admin's username(s)
@@ -72,7 +72,7 @@ router.delete('/:systemID', async function(req, res) {
 })
 
 router.post('/signup', async function(req,res){
-    if(req.body.superPass!=='KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532'){
+    if(req.body.superPass!==process.env.SUPER_PASSWORD){
         return res.status(401).send({
             success: false,
             error: 'Unauthorized'

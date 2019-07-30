@@ -44,6 +44,7 @@ const adminSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Affiliation'
   },
+  original_admin:Boolean,
   subscription_status: Boolean
   // user_type {String} Used for setting up permission
   // Need to think about it further!
