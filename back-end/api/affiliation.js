@@ -317,7 +317,7 @@ router.route('/:affiliation_id')
 router.get('/:affiliation_id/residents', async function(req,res) {
     if (req.userData.user_type === 'System') {
         try {
-            const residents = await ResidentDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
+            const residents = await ResidentDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -salt -saltedHash');
             if (!residents) {
                 return res.status(404).json({
                     success: false,
@@ -326,7 +326,7 @@ router.get('/:affiliation_id/residents', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                resident: residents
+                residents: residents
             });
         } catch (error) {
             return res.status(500).json({
@@ -350,7 +350,7 @@ router.get('/:affiliation_id/residents', async function(req,res) {
                     message: 'This account is not authorized as the admin of affiliation ID: ' + req.params.affiliation_id
                 });
             }
-            const residents = await ResidentDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
+            const residents = await ResidentDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -salt -saltedHash');
             if (!residents) {
                 return res.status(404).json({
                     success: false,
@@ -359,7 +359,7 @@ router.get('/:affiliation_id/residents', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                resident: residents
+                residents: residents
             });
         } catch (error) {
             return res.status(500).json({
@@ -377,7 +377,7 @@ router.get('/:affiliation_id/residents', async function(req,res) {
                     message: 'This account is not authorized as the staff of affiliation ID: ' + req.params.affiliation_id
                 });
             }
-            const residents = await ResidentDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
+            const residents = await ResidentDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -salt -saltedHash');
             if (!residents) {
                 return res.status(404).json({
                     success: false,
@@ -386,7 +386,7 @@ router.get('/:affiliation_id/residents', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                resident: residents
+                residents: residents
             });
         } catch (error) {
             return res.status(500).json({
@@ -403,10 +403,10 @@ router.get('/:affiliation_id/residents', async function(req,res) {
 })
 
 // Only System Admin and Admin
-router.get('/:affiliation_id/admin', async function(req,res) {
+router.get('/:affiliation_id/admins', async function(req,res) {
     if (req.userData.user_type === 'System') {
         try {
-            const admin = await AdminDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
+            const admin = await AdminDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -salt -saltedHash');
             if (!admin) {
                 return res.status(404).json({
                     success: false,
@@ -415,7 +415,7 @@ router.get('/:affiliation_id/admin', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                admin: admin
+                admins: admin
             });
         } catch (error) {
             return res.status(500).json({
@@ -425,7 +425,7 @@ router.get('/:affiliation_id/admin', async function(req,res) {
         }
     } else if (req.userData.user_type === 'Admin') {
         try {
-            const admin = await AdminDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
+            const admin = await AdminDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -salt -saltedHash');
             if (!admin) {
                 return res.status(404).json({
                     success: false,
@@ -449,9 +449,10 @@ router.get('/:affiliation_id/admin', async function(req,res) {
 
             return res.status(200).json({
                 success: true,
-                admin: admin
+                admins: admin
             });
         } catch (error) {
+            console.log(error);
             return res.status(500).json({
                 success: false,
                 error: error.message
@@ -469,7 +470,7 @@ router.get('/:affiliation_id/admin', async function(req,res) {
 router.get('/:affiliation_id/staffs', async function(req,res) {
     if (req.userData.user_type === 'System') {
         try {
-            const staffs = await StaffDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
+            const staffs = await StaffDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -salt -saltedHash');
             if (!staffs) {
                 return res.status(404).json({
                     success: false,
@@ -478,7 +479,7 @@ router.get('/:affiliation_id/staffs', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                staff: staffs
+                staffs: staffs
             });
         } catch (error) {
             return res.status(500).json({
@@ -502,7 +503,7 @@ router.get('/:affiliation_id/staffs', async function(req,res) {
                     message: 'This account is not authorized as the admin of affiliation ID: ' + req.params.affiliation_id
                 });
             }
-            const staffs = await StaffDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
+            const staffs = await StaffDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -salt -saltedHash');
             if (!staffs) {
                 return res.status(404).json({
                     success: false,
@@ -511,7 +512,7 @@ router.get('/:affiliation_id/staffs', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                staff: staffs
+                staffs: staffs
             });
         } catch (error) {
             return res.status(500).json({
@@ -535,7 +536,7 @@ router.get('/:affiliation_id/staffs', async function(req,res) {
                     message: 'This account is not authorized as the staff of affiliation ID: ' + req.params.affiliation_id
                 });
             }
-            const staffs = await StaffDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -_id -salt -saltedHash');
+            const staffs = await StaffDB.find({affiliation_id: req.params.affiliation_id}).select('-__v -salt -saltedHash');
             if (!staffs) {
                 return res.status(404).json({
                     success: false,
@@ -544,7 +545,7 @@ router.get('/:affiliation_id/staffs', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                staff: staffs
+                staffs: staffs
             });
         } catch (error) {
             return res.status(500).json({
@@ -573,7 +574,7 @@ router.get('/:affiliation_id/groups', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                group: groups
+                groups: groups
             });
         } catch (error) {
             return res.status(500).json({
@@ -606,7 +607,7 @@ router.get('/:affiliation_id/groups', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                group: groups
+                groups: groups
             });
         } catch (error) {
             return res.status(500).json({
@@ -634,7 +635,7 @@ router.get('/:affiliation_id/linked_accounts', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                linked_account: linked_accounts
+                linked_accounts: linked_accounts
             });
         } catch (error) {
             return res.status(500).json({
@@ -667,7 +668,7 @@ router.get('/:affiliation_id/linked_accounts', async function(req,res) {
             }
             return res.status(200).json({
                 success: true,
-                linked_account: linked_accounts
+                linked_accounts: linked_accounts
             });
         } catch (error) {
             return res.status(500).json({
@@ -682,7 +683,7 @@ router.get('/:affiliation_id/linked_accounts', async function(req,res) {
         });
     }
 })
-router.post('/:affiliation_id/admin',async function(req,res){
+router.post('/:affiliation_id/admins',async function(req,res){
     if(req.userData.user_type==='Admin'){
         try {
             //Find affiliation that this admin is super admin of
@@ -742,7 +743,7 @@ router.post('/:affiliation_id/admin',async function(req,res){
     }
 
 })
-router.delete('/:affiliation_id/admin/:adminID',async function(req,res){
+router.delete('/:affiliation_id/admins/:adminID',async function(req,res){
     if(req.userData.user_type==='Admin'){
         try {
             //Find affiliation that this admin is super admin of

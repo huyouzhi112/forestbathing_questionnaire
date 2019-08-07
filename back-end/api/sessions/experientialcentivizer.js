@@ -8,95 +8,22 @@ const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');
 const session =require('../../controllers/session')
 // helper function
-function GetAllResidentsFromGroupsAsyncLoop(g, affiliationGroupsIDs, res, callback){
-    if (g < affiliationGroupsIDs.length) {
-        GroupDB.findById(affiliationGroupsIDs[g], function(err,group){
-            if (err) {
-                res.err.push(err);
-            } else if (!group){
-                res.missing.push(affiliationGroupsIDs[i] + ' not found!');
-            } else {
-                group.resident_ids.forEach(function(resID){
-                    // console.log(res);
-                    // if (!res.residentIDS.toString().includes(resID)) {
-                    // }else{
-                    //     res.residentIDS.push(resID);
 
-                    // }
-                    if(res.residentsIDS.toString().includes(resID)){
-                        // do nothing if already within
-                    }else{
-                        res.residentsIDS.push(resID);
-
-                    }
-                })
-            }
-            GetAllResidentsFromGroupsAsyncLoop(g+1, affiliationGroupsIDs, res, callback)
-        })
-    } else {
-        callback();
-    }
-}
-
-function GetAllSessionsFromResidents(i, resident_ids, res, callback){
-    if (i < resident_ids.length){
-        
-        SessionDB.find({user_id: resident_ids[i]}, function(err,sessions){
-            if (err) {
-                res.err.push(err);
-            } else if (!sessions){
-                res.missing.push(sessions[i] + ' not found!');
-            } else {
-                res.sessions.push(sessions);
-            }
-    console.log(i,resident_ids.length)
-
-            GetAllSessionsFromResidents(i+1,resident_ids,res,callback)
-        })
-    }else{
-        callback();
-    }
-}
-
-function StaffWithinSameGroupAsResidentAsyncLoop(i, userID, resident_id, group_ids, callback) {
-    if (i < group_ids.length) {
-        GroupDB.findById(group_ids[i], function(err,group){
-            if (err) {
-                console.log(err); //only log error do not need to return it
-                // return res.status(500).send(err);
-            } else if (!group){
-                console.log('Group not found'); //only log error do not need to return it
-            } else {
-                // If includesstaff and resident then send
-                const includesStaff = group.staff_ids.toString().includes(userID);
-                const includesResident = group.resident_ids.toString().includes(resident_id);
-                // Base case 1, if the staff and resident are in the same group
-                if(includesStaff && includesResident){
-                    return callback(true);
-                }
-            }
-            StaffWithinSameGroupAsResidentAsyncLoop(i+1, userID, resident_id, group_ids, callback);
-        })
-    } else {
-        // Base case 2, if the staff and resident are not in the same group
-        return callback(false);
-    }
-}
 SessionDB.ensureIndexes(function(err,s){
-    console.log(err,s);
+    // console.log(err,s);
   });
   
 SessionDB.on('index',async function(error) {
     // console.log(SessionDB)
-    console.log(SessionDB.schema._indexes)
+    // console.log(SessionDB.schema._indexes)
     // SessionDB.collection.indexes(function(err, indexes){
     //     console.log(indexes, err);
     // })
     // const drop = await SessionDB.collection.dropIndex('affiliation_id_1_group_ids_1')
-    const index=await SessionDB.collection.getIndexes()
-    console.log(index);
+    // const index=await SessionDB.collection.getIndexes()
+    // console.log(index);
     // "_id index cannot be sparse"
-    console.log(error);
+    // console.log(error);
   });
 // Routing
 router.route('/')
@@ -132,7 +59,13 @@ router.route('/')
                         acc_acceleration: req.body.speedEngine.acc_acceleration,
                         dcc_deceleration: req.body.speedEngine.dcc_deceleration,
                         friction: req.body.speedEngine.friction,
-                        rotation_info:req.body.speedEngine.rotation_info
+                        rot_speed_control:req.body.speedEngine.rot_speed_control,
+                        rot_speed:req.body.speedEngine.rot_speed,
+                        rot_acc:req.body.speedEngine.rot_acc,
+                        rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
+                        rotationSpeed:req.body.speedEngine.rotationSpeed,
+                        rotationSpeed:req.body.speedEngine.rotationSpeed,
+
                     },
                     datetime: req.body.datetime,
                     time_stamps: req.body.time_stamps,
@@ -180,7 +113,13 @@ router.route('/')
                         acc_acceleration: req.body.speedEngine.acc_acceleration,
                         dcc_deceleration: req.body.speedEngine.dcc_deceleration,
                         friction: req.body.speedEngine.friction,
-                        rotation_info:req.body.speedEngine.rotation_info
+                        rot_speed_control:req.body.speedEngine.rot_speed_control,
+                        rot_speed:req.body.speedEngine.rot_speed,
+                        rot_acc:req.body.speedEngine.rot_acc,
+                        rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
+                        rotationSpeed:req.body.speedEngine.rotationSpeed,
+                        rotationSpeed:req.body.speedEngine.rotationSpeed,
+
                     },
                     datetime: req.body.datetime,
                     time_stamps: req.body.time_stamps,
@@ -283,7 +222,13 @@ router.route('/')
                     acc_acceleration: req.body.speedEngine.acc_acceleration,
                     dcc_deceleration: req.body.speedEngine.dcc_deceleration,
                     friction: req.body.speedEngine.friction,
-                    rotation_info:req.body.speedEngine.rotation_info
+                    rot_speed_control:req.body.speedEngine.rot_speed_control,
+                    rot_speed:req.body.speedEngine.rot_speed,
+                    rot_acc:req.body.speedEngine.rot_acc,
+                    rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
+                    rotationSpeed:req.body.speedEngine.rotationSpeed,
+                    rotationSpeed:req.body.speedEngine.rotationSpeed,
+
                 },
                 datetime: req.body.datetime,
                 time_stamps: req.body.time_stamps,

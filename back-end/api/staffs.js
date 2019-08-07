@@ -498,18 +498,21 @@ router.post('/signup', checkAuth, celebrate({body:SignupEditValidation.staffs_PO
                 });
             }
             // Verify if groups are under the affiliation 
-            let verified= true;
-            req.body.group_ids.forEach((group)=>{
-                if(!affiliation.group_ids.toString().includes(group)){
-                    verified=false;
-                }
-            })
-            if(!verified){
-                return res.status(401).json({
-                    success:false,
-                    error:"Not all group_ids in request are apart of the affiliation your account is in charge of"
+            if(req.body.group_ids){
+                let verified= true;
+                req.body.group_ids.forEach((group)=>{
+                    if(!affiliation.group_ids.toString().includes(group)){
+                        verified=false;
+                    }
                 })
+                if(!verified){
+                    return res.status(401).json({
+                        success:false,
+                        error:"Not all group_ids in request are apart of the affiliation your account is in charge of"
+                    })
+                }
             }
+
             newUser = helper.encryptUserPassword(req.body.password);
             //Create staff under affiliation of admin
             let staff = await StaffDB.create({

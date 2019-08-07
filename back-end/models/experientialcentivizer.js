@@ -27,30 +27,30 @@ const experientialCentivizerSchema = new mongoose.Schema({
     acc_acceleration:Number,
     dcc_deceleration:Number,
     friction:Number,
-    rotation_info:{
+    // rotation_info:{
       rot_speed_control: Number,
       rot_speed: Number,
       rot_acc: Number,
       rot_speed_threshold: Number,
       rotationSpeed: Number,
       onIntersection_times: Number      
-    }
+    // }
   },
   off_road:Boolean,
   datetime:Date,
   time_stamps:[{
     start_time:Number,
     end_time:Number,
-    start_coor:{
-      x:Number,
-      y:Number,
-      z:Number
-    },
-    end_coor:{
-      x:Number,
-      y:Number,
-      z:Number
-    },
+    // start_coor:{
+      start_coor_x:Number,
+      start_coor_y:Number,
+      start_coor_z:Number,
+    // },
+    // end_coor:{
+      end_coor_x:Number,
+      end_coor_y:Number,
+      end_coor_z:Number,
+    // },
     operation:String
   }],
   NPCs:[

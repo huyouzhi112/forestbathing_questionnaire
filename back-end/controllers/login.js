@@ -43,7 +43,7 @@ exports.login = async function(req, res, DB) {
                 success: true,
                 token: token,
                 expiresIn: 60*60*100,
-                userID: user._id
+                user: user
             });
         }
     } catch (error) {

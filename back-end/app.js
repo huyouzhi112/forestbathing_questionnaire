@@ -117,7 +117,7 @@ app.use('/api/staffs', staffs);
 app.use('/api/researchers', researcher);
 app.use('/api/users', user);
 app.use('/api/residents', resident);
-app.use('/api/linked-accounts', linked_accounts);
+app.use('/api/linked_accounts', linked_accounts);
 
 app.use('/api/groups', checkAuth, groups);
 app.use('/api/affiliations', checkAuth, affiliations);
