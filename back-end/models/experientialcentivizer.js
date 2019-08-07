@@ -36,7 +36,6 @@ const experientialCentivizerSchema = new mongoose.Schema({
       onIntersection_times: Number      
     // }
   },
-  off_road:Boolean,
   datetime:Date,
   time_stamps:[{
     start_time:Number,
