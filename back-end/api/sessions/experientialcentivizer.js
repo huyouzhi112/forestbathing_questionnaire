@@ -65,6 +65,7 @@ router.route('/')
                         rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
                         rotationSpeed:req.body.speedEngine.rotationSpeed,
                         rotationSpeed:req.body.speedEngine.rotationSpeed,
+                        speed_buffer_factor:req.body.speedEngine.speed_buffer_factor
 
                     },
                     datetime: req.body.datetime,
@@ -119,6 +120,7 @@ router.route('/')
                         rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
                         rotationSpeed:req.body.speedEngine.rotationSpeed,
                         rotationSpeed:req.body.speedEngine.rotationSpeed,
+                        speed_buffer_factor:req.body.speedEngine.speed_buffer_factor
 
                     },
                     datetime: req.body.datetime,
@@ -228,7 +230,7 @@ router.route('/')
                     rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
                     rotationSpeed:req.body.speedEngine.rotationSpeed,
                     rotationSpeed:req.body.speedEngine.rotationSpeed,
-
+                    speed_buffer_factor:req.body.speedEngine.speed_buffer_factor
                 },
                 datetime: req.body.datetime,
                 time_stamps: req.body.time_stamps,

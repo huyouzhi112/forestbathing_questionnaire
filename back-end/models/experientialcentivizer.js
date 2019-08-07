@@ -33,7 +33,8 @@ const experientialCentivizerSchema = new mongoose.Schema({
       rot_acc: Number,
       rot_speed_threshold: Number,
       rotationSpeed: Number,
-      onIntersection_times: Number      
+      onIntersection_times: Number,
+      speed_buffer_factor:Number     
     // }
   },
   datetime:Date,
