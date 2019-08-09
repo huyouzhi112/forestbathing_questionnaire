@@ -311,6 +311,7 @@ router.route('/:residentID')
                 });
             }
         } else if (req.userData.user_type === 'Admin') {
+            console.log('multiple')
             // Remove resident
             try {
                 // Verify if resident belonds to admin's affiliation
@@ -321,26 +322,20 @@ router.route('/:residentID')
                         error: "Could not find affiliation that your admin account is apart of"
                     });
                 }
-                if (!affiliation.resident_ids || !affiliation.resident_ids.toString().includes(req.params.residentID)) {
+                if (!affiliation.resident_ids.toString().includes(req.params.residentID)) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized'
                     });
                 }
-                const resident = await ResidentDB.findOneAndRemove({ _id: req.params.residentID });
+                const resident = await ResidentDB.findOneAndDelete({ _id: req.params.residentID });
                 if (!resident) {
                     return res.status(404).json({
                         success: false,
                         error: 'Unable to delete resident ID: ' + req.params.residentID
                     });
                 }
-                //Remove resident from affiliation's list of residents
-                affiliation.resident_ids.forEach((_id, index) => {
-                    if (_id == req.params.residentID) {
-                        affiliation.resident_ids.splice(index, 1);
-                    }
-                })
-                await affiliation.save();
+
                 await GroupDB.update(
                     { _id: { $in: resident.group_ids } },
                     { $pull: { resident_ids: resident._id } },
@@ -351,7 +346,18 @@ router.route('/:residentID')
                     { $pull: { linked_account_ids: resident._id } },
                     { multi: true }
                 )
-
+                console.log('1affiliation residents' , affiliation.resident_ids.length)
+                //Remove resident from affiliation's list of residents
+                await AffiliationDB.findByIdAndUpdate(affiliation._id, {$pull:{resident_ids:resident._id}})
+                // affiliation.resident_ids.forEach((_id, index) => {
+                //     if (_id.toString() == req.params.residentID) {
+                //         affiliation.resident_ids.splice(index, 1);
+                //     }
+                // })
+                // console.log('2affiliation residents' , affiliation.resident_ids.length)
+    
+                // await affiliation.save();
+                console.log('3affiliation residents' , affiliation.resident_ids.length)
                 return res.status(200).json({
                     success: true,
                     message: resident._id + " was deleted and Affiliation's resident list updated successfuly"
@@ -370,6 +376,7 @@ router.route('/:residentID')
                 //     })
                 // })
             } catch (error) {
+                console.log(error);
                 return res.status(500).json({
                     success: false,
                     error: error.message
@@ -474,13 +481,16 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                 });
 
                 // Update affiliation resident list
-                affiliation.resident_ids.push(resident._id);
-                await affiliation.save();
-                resident.affiliation_id = affiliation._id;
+                await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{resident_ids:resident._id}})
+
+                // affiliation.resident_ids.push(resident._id);
+                // await affiliation.save();
+                await ResidentDB.findByIdAndUpdate(resident._id,{affiliation_id:affiliation._id})
+                // resident.affiliation_id = affiliation._id;
 
                 // If no groups
                 if (!req.body.group_ids) {
-                    await resident.save();
+                    // await resident.save();
                     // resident = deleteSaltAndHash(resident);
                     return res.status(201).json({
                         success: true,
@@ -497,7 +507,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                 )
 
 
-                await resident.save();
+                // await resident.save();
                 return res.status(200).json({
                     resident: {
                         id: resident._id,
@@ -580,13 +590,18 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                 });
 
                 // Update affiliation resident list
-                affiliation.resident_ids.push(resident._id);
-                await affiliation.save();
-                resident.affiliation_id = affiliation._id;
+                await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{resident_ids:resident._id}})
+
+                // affiliation.resident_ids.push(resident._id);
+                // await affiliation.save();
+                await ResidentDB.findByIdAndUpdate(resident._id,{affiliation_id:affiliation._id})
+                // affiliation.resident_ids.push(resident._id);
+                // await affiliation.save();
+                // resident.affiliation_id = affiliation._id;
 
                 // If no groups
                 if (!req.body.group_ids) {
-                    await resident.save();
+                    // await resident.save();
                     // resident = deleteSaltAndHash(resident);
                     return res.status(201).json({
                         success: true,
@@ -601,7 +616,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     { $push: { resident_ids: resident._id } },
                     { multi: true }
                 )
-                await resident.save();
+                // await resident.save();
                 return res.status(200).json({
                     resident: {
                         id: resident._id,

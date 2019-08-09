@@ -297,14 +297,16 @@ router.route('/:staffID')
                     });
                 }
                 //Remove staff from affiliation's list of staffs
-                affiliation.staff_ids.forEach((_id, index) => {
-                    if (_id.toString() == req.params.staffID) {
-                        console.log(index)
-                        affiliation.staff_ids.splice(index, 1);
-                        console.log(affiliation.staff_ids);
-                    }
-                })
-                await affiliation.save();
+                // affiliation.staff_ids.forEach((_id, index) => {
+                //     if (_id.toString() == req.params.staffID) {
+                //         console.log(index)
+                //         affiliation.staff_ids.splice(index, 1);
+                //         console.log(affiliation.staff_ids);
+                //     }
+                // })
+                // await affiliation.save();
+                await AffiliationDB.findByIdAndUpdate(affiliation._id,{$pull:{staff_ids:staff._id}})
+
                 // Remove staff from groups and linked account linking
                 // Remove staff from groups and linked account linking
                 if (staff.group_ids.length > 0) {
@@ -534,13 +536,17 @@ router.post('/signup', checkAuth, celebrate({body:SignupEditValidation.staffs_PO
             });
             console.log(staff);
             // Update affiliation staff list
-            affiliation.staff_ids.push(staff._id);
-            await affiliation.save();
-            staff.affiliation_id = affiliation._id;
+            await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{staff_ids:staff._id}})
+
+            // affiliation.staff_ids.push(staff._id);
+            // await affiliation.save();
+            await StaffDB.findByIdAndUpdate(staff._id,{affiliation_id:affiliation._id})
+
+            // staff.affiliation_id = affiliation._id;
 
             // If no groups
             if (!req.body.group_ids) {
-                await staff.save();
+                // await staff.save();
                 return res.status(201).json({
                     success: true,
                     message: 'Staff created successfully',
@@ -553,7 +559,7 @@ router.post('/signup', checkAuth, celebrate({body:SignupEditValidation.staffs_PO
                 { $push: {staff_ids: staff._id} },
                 { multi: true }
             )
-            await staff.save();
+            // await staff.save();
             return res.status(200).json({
                 staff: {
                     id: staff._id,

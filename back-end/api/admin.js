@@ -129,7 +129,8 @@ router.route('/:adminID')
                         error:'Are you sure you want to delete the original admin of an affiliation?'
                     })
                 }
-                await admin.remove();
+                await AdminDB.findByIdAndDelete(admin._id)
+                // await admin.remove();
                 if (admin.affiliation_id){
                     const affiliation = await AffiliationDB.findOneAndUpdate({admin_id: req.params.adminID}, {$pull: {admin_id: req.params.adminID}}, {new: true});
                     /* if(affiliation.original_admin.toString()==admin._id){

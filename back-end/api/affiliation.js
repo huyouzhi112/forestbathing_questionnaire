@@ -108,8 +108,9 @@ router.route('/')
                         group_ids: [], // req.body.group_ids ||
                         linked_account_ids: [] // req.body.linked_account_ids||
                     });
-                    admin.affiliation_id = affiliation._id;
-                    await admin.save();
+                    await AdminDB.findByIdAndUpdate(admin._id, {affiliation_id:affiliation._id})
+                    // admin.affiliation_id = affiliation._id;
+                    // await admin.save();
                     return res.status(200).json({
                         success: true,
                         message: 'Affiliation successfully created',
@@ -720,8 +721,9 @@ router.post('/:affiliation_id/admins',async function(req,res){
                 affiliation_id: affiliation._id,
                 subscription_status: true
             });
-            affiliation.admin_id.push(admin._id);
-            await affiliation.save();
+            await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{admin_id:admin._id}})
+            // affiliation.admin_id.push(admin._id);
+            // await affiliation.save();
             return res.status(201).json({
                 success: true,
                 message: 'Admin created successfully',
@@ -782,13 +784,14 @@ router.delete('/:affiliation_id/admins/:adminID',async function(req,res){
                 })
             }
             // Remove
-            affiliation.admin_id.forEach((id,ind)=>{
-                if(id.toString()==req.params.adminID){
-                    affiliation.admin_id.splice(ind,1);
-                }
-            })
-            await affiliation.save();
-            await admin.remove();
+            await AffiliationDB.findByIdAndUpdate(affiliation._id, {$pull:{admin_id:req.params.adminID}});
+            // affiliation.admin_id.forEach((id,ind)=>{
+            //     if(id.toString()==req.params.adminID){
+            //         affiliation.admin_id.splice(ind,1);
+            //     }
+            // })
+            // await affiliation.save();
+            await AdminDB.findByIdAndDelete(admin_id);
             return res.status(201).json({
                 success: true,
                 message: 'Admin removed successfully',

@@ -125,8 +125,9 @@ router.route('/')
                     affiliation_id: affiliation._id || null
                 });
                 // Update affiliation of the admin
-                affiliation.group_ids.push(group._id);
-                affiliation.save();
+                await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{group_ids:group._id}})
+                // affiliation.group_ids.push(group._id);
+                // affiliation.save();
 
                 // Update resident and staffs
 
@@ -417,12 +418,14 @@ router.route('/:groupID')
                         error: 'Unable to fetch and delete group ID: ' + req.params.groupID
                     });
                 }
-                affiliation.group_ids.forEach((id, index) => {
-                    if (id.toString() == req.params.groupID) {
-                        affiliation.group_ids.splice(index, 1);
-                    }
-                })
-                await affiliation.save();
+                await AffiliationDB.findByIdAndUpdate(affiliation._id,{$pull:{group_ids:group._id}})
+
+                // affiliation.group_ids.forEach((id, index) => {
+                //     if (id.toString() == req.params.groupID) {
+                //         affiliation.group_ids.splice(index, 1);
+                //     }
+                // })
+                // await affiliation.save();
                 // let allResAndErrors = [];
                 // findAndPullAsyncLoop(0,0,group.staff_ids, group.resident_ids,group._id, allResAndErrors,function(){
                 //     return res.status(200).json({
@@ -501,10 +504,13 @@ router.put('/:groupID/residents/:residentID',celebrate({params:RequestValidation
                 });
             }
             // Update the resident and the group
-            resident.group_ids.push(group._id);
-            group.resident_ids.push(resident._id);
-            await resident.save();
-            await group.save();
+            await ResidentDB.findByIdAndUpdate(resident._id,{$push:{group_ids:group._id}})
+            await GroupDB.findByIdAndUpdate(group._id,{$push:{resident_ids:resident._id}})
+
+            // resident.group_ids.push(group._id);
+            // group.resident_ids.push(resident._id);
+            // await resident.save();
+            // await group.save();
 
             // Update session's group ids
             await PeddlerDB.update(
@@ -567,20 +573,23 @@ router.delete('/:groupID/residents/:residentID',celebrate({params:RequestValidat
                 });
             }
 
-            resident.group_ids.forEach((grpID, index) => {
-                if (grpID == req.params.groupID) {
-                    resident.group_ids.splice(index, 1);
-                }
-            });
+            // resident.group_ids.forEach((grpID, index) => {
+            //     if (grpID == req.params.groupID) {
+            //         resident.group_ids.splice(index, 1);
+            //     }
+            // });
 
-            group.resident_ids.forEach((resID, index) => {
-                if (resID == req.params.residentID) {
-                    group.resident_ids.splice(index, 1);
-                }
-            });
-            console.log(group.resident_ids);
-            await resident.save();
-            await group.save();
+            // group.resident_ids.forEach((resID, index) => {
+            //     if (resID == req.params.residentID) {
+            //         group.resident_ids.splice(index, 1);
+            //     }
+            // });
+            // console.log(group.resident_ids);
+            // await resident.save();
+            // await group.save();
+            await ResidentDB.findByIdAndUpdate(resident._id,{$pull:{group_ids:group._id}})
+            await GroupDB.findByIdAndUpdate(group._id,{$pull:{resident_ids:resident._id}})
+
             // Update session's group ids
             await PeddlerDB.update(
                 { user_id: resident._id },
@@ -643,10 +652,13 @@ router.put('/:groupID/staffs/:staffID', celebrate({params:RequestValidation.grou
                 });
             }
             // Update the staff and the group
-            staff.group_ids.push(group._id);
-            group.staff_ids.push(staff._id);
-            await staff.save();
-            await group.save();
+            await StaffDB.findByIdAndUpdate(staff._id,{$push:{group_ids:group._id}})
+            await GroupDB.findByIdAndUpdate(group._id,{$push:{staff_ids:staff._id}})
+
+            // staff.group_ids.push(group._id);
+            // group.staff_ids.push(staff._id);
+            // await staff.save();
+            // await group.save();
 
             return res.status(200).json({
                 success: true,
@@ -691,18 +703,20 @@ router.delete('/:groupID/staffs/:staffID', celebrate({params:RequestValidation.g
                     message: 'Staff does not belong to this group'
                 });
             }
-            staff.group_ids.forEach((grpID, index) => {
-                if (grpID == req.params.groupID) {
-                    staff.group_ids.splice(index, 1);
-                }
-            });
-            group.staff_ids.forEach((stfID, index) => {
-                if (stfID == req.params.staffID) {
-                    group.staff_ids.splice(index, 1);
-                }
-            });
-            await staff.save();
-            await group.save();
+            // staff.group_ids.forEach((grpID, index) => {
+            //     if (grpID == req.params.groupID) {
+            //         staff.group_ids.splice(index, 1);
+            //     }
+            // });
+            // group.staff_ids.forEach((stfID, index) => {
+            //     if (stfID == req.params.staffID) {
+            //         group.staff_ids.splice(index, 1);
+            //     }
+            // });
+            // await staff.save();
+            // await group.save();
+            await StaffDB.findByIdAndUpdate(staff._id,{$pull:{group_ids:group._id}})
+            await GroupDB.findByIdAndUpdate(group._id,{$pull:{staff_ids:staff._id}})
 
             return res.status(200).json({
                 success: true,

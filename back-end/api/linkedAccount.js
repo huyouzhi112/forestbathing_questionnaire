@@ -302,7 +302,7 @@ async function(req,res){
                 });
             }
             // remove linkedAccount from user's linkedaccounts 
-            user.linked_account_ids.forEach(function(eachAccount, index) {
+/*             user.linked_account_ids.forEach(function(eachAccount, index) {
                 if (eachAccount.toString() === req.params.linkedAccountID) {
                     user.linked_account_ids.splice(index, 1);
                 }
@@ -314,7 +314,10 @@ async function(req,res){
                 }
             })
             await linkedAccount.save();
-            await user.save();
+            await user.save(); */
+            await UserDB.findByIdAndUpdate(user._id,{$pull:{linked_account_ids:linkedAccount._id}})
+            await LinkedAccountDB.findByIdAndUpdate(linkedAccount._id,{$pull:{linked_account_ids:user._id}})
+
             return res.status(200).json({
                 success: true,
                 message:'Successfully removed linking between the accounts'
@@ -351,19 +354,21 @@ async function(req,res){
                 });
             }
             // remove linkedAccount from user's linkedaccounts 
-            resident.linked_account_ids.forEach(function(eachAccount, index) {
-                if (eachAccount.toString() === req.params.linkedAccountID) {
-                    resident.linked_account_ids.splice(index, 1);
-                }
-            })
-            // remove user from linkedAccount's linkedaccounts
-            linkedAccount.linked_account_ids.forEach(function(eachAccount, index) {
-                if (eachAccount.toString() === req.userData.userID) {
-                    linkedAccount.linked_account_ids.splice(index, 1);
-                }
-            })
-            await linkedAccount.save();
-            await resident.save();
+            // resident.linked_account_ids.forEach(function(eachAccount, index) {
+            //     if (eachAccount.toString() === req.params.linkedAccountID) {
+            //         resident.linked_account_ids.splice(index, 1);
+            //     }
+            // })
+            // // remove user from linkedAccount's linkedaccounts
+            // linkedAccount.linked_account_ids.forEach(function(eachAccount, index) {
+            //     if (eachAccount.toString() === req.userData.userID) {
+            //         linkedAccount.linked_account_ids.splice(index, 1);
+            //     }
+            // })
+            // await linkedAccount.save();
+            // await resident.save();
+            await ResidentDB.findByIdAndUpdate(resident._id,{$pull:{linked_account_ids:linkedAccount._id}})
+            await LinkedAccountDB.findByIdAndUpdate(linkedAccount._id,{$pull:{linked_account_ids:resident._id}})
             return res.status(200).json({
                 success: true,
                 message:'Successfully removed linking between the accounts'
@@ -415,21 +420,23 @@ async function(req,res){
                     error: "These accounts are not linked"
                 });
             }
-            // remove linkedAccount from user's linkedaccounts 
-            resident.linked_account_ids.forEach((eachAccount, index)=> {
+            // // remove linkedAccount from user's linkedaccounts 
+            // resident.linked_account_ids.forEach((eachAccount, index)=> {
 
-                if (eachAccount == req.params.linkedAccountID) {
-                    resident.linked_account_ids.splice(index, 1);
-                }
-            })
-            // remove user from linkedAccount's linkedaccounts
-            linkedAccount.linked_account_ids.forEach((eachAccount, index)=> {
-                if (eachAccount == req.params.resUserID) {
-                    linkedAccount.linked_account_ids.splice(index, 1);
-                }
-            })
-            await linkedAccount.save();
-            await resident.save();
+            //     if (eachAccount == req.params.linkedAccountID) {
+            //         resident.linked_account_ids.splice(index, 1);
+            //     }
+            // })
+            // // remove user from linkedAccount's linkedaccounts
+            // linkedAccount.linked_account_ids.forEach((eachAccount, index)=> {
+            //     if (eachAccount == req.params.resUserID) {
+            //         linkedAccount.linked_account_ids.splice(index, 1);
+            //     }
+            // })
+            // await linkedAccount.save();
+            // await resident.save();
+            await ResidentDB.findByIdAndUpdate(resident._id,{$pull:{linked_account_ids:linkedAccount._id}})
+            await LinkedAccountDB.findByIdAndUpdate(linkedAccount._id,{$pull:{linked_account_ids:resident._id}})
             return res.status(200).json({
                 success: true,
                 message:'Successfully removed linking between the accounts'
@@ -476,19 +483,21 @@ async function(req,res){
                 });
             }
             // remove linkedAccount from user's linkedaccounts 
-            resident.linked_account_ids.forEach(function(eachAccount, index) {
-                if (eachAccount.toString() === req.params.linkedAccountID) {
-                    resident.linked_account_ids.splice(index, 1);
-                }
-            })
-            // remove user from linkedAccount's linkedaccounts
-            linkedAccount.linked_account_ids.forEach(function(eachAccount, index) {
-                if (eachAccount.toString() === req.params.resUserID) {
-                    linkedAccount.linked_account_ids.splice(index, 1);
-                }
-            })
-            await linkedAccount.save();
-            await resident.save();
+            // resident.linked_account_ids.forEach(function(eachAccount, index) {
+            //     if (eachAccount.toString() === req.params.linkedAccountID) {
+            //         resident.linked_account_ids.splice(index, 1);
+            //     }
+            // })
+            // // remove user from linkedAccount's linkedaccounts
+            // linkedAccount.linked_account_ids.forEach(function(eachAccount, index) {
+            //     if (eachAccount.toString() === req.params.resUserID) {
+            //         linkedAccount.linked_account_ids.splice(index, 1);
+            //     }
+            // })
+            // await linkedAccount.save();
+            // await resident.save();
+            await ResidentDB.findByIdAndUpdate(resident._id,{$pull:{linked_account_ids:linkedAccount._id}})
+            await LinkedAccountDB.findByIdAndUpdate(linkedAccount._id,{$pull:{linked_account_ids:resident._id}})
             return res.status(200).json({
                 success: true,
                 message:'Successfully removed linking between the accounts'
@@ -556,12 +565,14 @@ async function(req,res){
                     error: 'These accounts are already linked'
                 });
             }
-            // Update resident's linked account's list
+/*             // Update resident's linked account's list
             resident.linked_account_ids.push(linkedAccount);
             // Update LinkedAccount's linkedaccount's list
             linkedAccount.linked_account_ids.push(resident);
             await resident.save();
-            await linkedAccount.save();
+            await linkedAccount.save(); */
+            await ResidentDB.findByIdAndUpdate(resident._id,{$push:{linked_account_ids:linkedAccount._id}})
+            await LinkedAccountDB.findByIdAndUpdate(linkedAccount._id,{$push:{linked_account_ids:resident._id}})
             return res.status(200).json({
                 success: true,
                 message:'Resident and LinkedAccount are both linked now.'
@@ -620,11 +631,13 @@ async function(req,res){
                 });
             }
             // Update resident's linked account's list
-            resident.linked_account_ids.push(linkedAccount);
-            // Update LinkedAccount's linkedaccount's list
-            linkedAccount.linked_account_ids.push(resident);
-            await resident.save();
-            await linkedAccount.save();
+            // resident.linked_account_ids.push(linkedAccount);
+            // // Update LinkedAccount's linkedaccount's list
+            // linkedAccount.linked_account_ids.push(resident);
+            // await resident.save();
+            // await linkedAccount.save();
+            await ResidentDB.findByIdAndUpdate(resident._id,{$push:{linked_account_ids:linkedAccount._id}})
+            await LinkedAccountDB.findByIdAndUpdate(linkedAccount._id,{$push:{linked_account_ids:resident._id}})
             return res.status(200).json({
                 success: true,
                 message:'Resident and LinkedAccount are both linked now.'
@@ -682,8 +695,11 @@ async function(req,res){
                     error: "You have already sent a request to this user"
                 });
             }
-            user.requests_to_link.push(linkedAccount);
-            await user.save();
+            // user.requests_to_link.push(linkedAccount);
+            // await user.save();
+            await UserDB.findByIdAndUpdate(user._id,{$push:{requests_to_link:linkedAccount._id}})
+            // await LinkedAccountDB.findByIdAndUpdate(linkedAccount._id,{$push:{linked_account_ids:resident._id}})
+
             return res.status(200).json({
                 success: true,
                 message:'Successfully sent request to userID: ' + req.body.user_id
@@ -731,31 +747,38 @@ async function(req,res){
             }
             // If also they accepted
             if (req.params.accept === 'accept') {
-                user.requests_to_link.forEach(function(eachReq, index) {
-                    //Remove the request from user's requests array
-                    if (eachReq.toString() === req.params.request_to_link) {
-                        user.requests_to_link.splice(index, 1);
-                        // Update user's linked accounts
-                        user.linked_account_ids.push(linkedAccount);
-                        // Save
-                    }
-                });
-                await user.save();
+                // user.requests_to_link.forEach(function(eachReq, index) {
+                //     //Remove the request from user's requests array
+                //     if (eachReq.toString() === req.params.request_to_link) {
+                //         user.requests_to_link.splice(index, 1);
+                //         // Update user's linked accounts
+                //         user.linked_account_ids.push(linkedAccount);
+                //         // Save
+                //     }
+                // });
+                // await user.save();
+                await UserDB.findByIdAndUpdate(user._id,{$pull:{requests_to_link:req.params.request_to_link}})
+                await UserDB.findByIdAndUpdate(user._id,{$push:{linked_account_ids:linkedAccount._id}})
+
                 // Update linked account's Linkedaccounts
-                linkedAccount.linked_account_ids.push(user);
-                await linkedAccount.save();
+                // linkedAccount.linked_account_ids.push(user);
+                // await linkedAccount.save();
+                await LinkedAccountDB.findByIdAndUpdate(linkedAccount._id,{$push:{linked_account_ids:user._id}})
+
                 return res.status(200).json({
                     success: true,
                     message:'Successfully accepted request, your accounts are now linked'
                 });
             } else if (req.params.accept === 'reject') {
                 // If didn't accept, find the request and delete
-                user.requests_to_link.forEach(function(eachReq, index) {
-                    if (eachReq.toString() === req.params.request_to_link) {
-                        user.requests_to_link.splice(index, 1);
-                    }
-                });
-                await user.save();
+                // user.requests_to_link.forEach(function(eachReq, index) {
+                //     if (eachReq.toString() === req.params.request_to_link) {
+                //         user.requests_to_link.splice(index, 1);
+                //     }
+                // });
+                // await user.save();
+                await UserDB.findByIdAndUpdate(user._id,{$pull:{requests_to_link:req.params.request_to_link}})
+
                 return res.status(200).json({
                     success: true,
                     message:'Successfully rejected request'
@@ -859,8 +882,10 @@ async function(req, res) {
             });
             
             // Update affiliation linked accounts 
-            affiliation.linked_account_ids.push(user._id);
-            await affiliation.save();
+            // affiliation.linked_account_ids.push(user._id);
+            // await affiliation.save();
+            await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{linked_account_ids:user._id}})
+
             return res.status(201).json({
                 success: true,
                 message: 'Linked account created successfully',

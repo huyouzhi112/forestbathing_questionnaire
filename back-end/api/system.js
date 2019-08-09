@@ -73,6 +73,7 @@ router.delete('/:systemID', async function(req, res) {
 
 router.post('/signup', async function(req,res){
     if(req.body.superPass!==process.env.SUPER_PASSWORD){
+        console.log("fail superpassword")
         return res.status(401).send({
             success: false,
             error: 'Unauthorized'
