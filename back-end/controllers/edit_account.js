@@ -42,9 +42,12 @@ exports.change_password = async function(req, res, DB) {
             // Change password here
             newUser = helper.encryptUserPassword(req.body.new_password);
 
-            user.salt=newUser.salt;
-            user.saltedHash=newUser.saltedHash;
-            await user.save();
+            await DB.findByIdAndUpdate(user._id,{salt:newUser.salt})
+            await DB.findByIdAndUpdate(user._id,{saltedHash:newUser.saltedHash})
+
+            // user.salt=newUser.salt;
+            // user.saltedHash=newUser.saltedHash;
+            // await user.save();
             return res.status(200).json({
               success:true,
               message:"Password successfully updated"
