@@ -665,6 +665,7 @@ router.put('/:groupID/staffs/:staffID', celebrate({params:RequestValidation.grou
                 message: "Successfully updated staff's groups and group's staffs"
             });
         } catch (error) {
+            console.log(error)
             return res.status(500).json({
                 success: false,
                 error: error.message
