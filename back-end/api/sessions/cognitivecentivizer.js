@@ -20,14 +20,7 @@ router.route('/')
     .post()
 router.post('/braintagger',async function(req, res){
         console.log(req.body);
-        if(req.body.gameVersion=='Cognitive Centivzer'||req.body.gameVersion=='Braintagger'){
 
-        }else{
-            return res.status(400).json({
-                sucess:false,
-                error:"gameVersion should be either 'Cognitive Centivizer' or 'Braintagger'"
-            })
-        }
         if (req.userData.user_type === 'Resident'){
             try{
                 const resident = await ResidentDB.findById(req.userData.userID)
@@ -39,12 +32,17 @@ router.post('/braintagger',async function(req, res){
                 }
                 const session = await SessionDB.create({
                     user_id: req.userData.userID,
-                    affiliation_id:null,
-                    group_ids:[],
+                    affiliation_id:resident.affiliation_id,
+                    group_ids:resident.group_ids,
+                    age:req.body.age,
                     datetime: req.body.datetime||'',
                     gameID: req.body.gameID,
                     interactions:req.body.interactions,
-                    gameVersion:"Cognitive Centivizer"
+                    gameVersion:"Cognitive Centivizer",
+                    birth_date:resident.birth_date,
+                    gender:resident.gender,
+                    education:resident.education,
+                    country:resident.country
                 })
                 await ResidentDB.findByIdAndUpdate(resident._id,{$push:{"session_ids.cognitive_centivizer":session._id}})
                 return res.status(201).json({
@@ -94,8 +92,17 @@ router.post('/braintagger',async function(req, res){
             //     });
             // });
         } else if (req.userData.user_type === 'Unauthorized'){
+            if(req.body.gameVersion=='Cognitive Centivzer'||req.body.gameVersion=='Braintagger'){
+
+            }else{
+                return res.status(400).json({
+                    sucess:false,
+                    error:"gameVersion should be either 'Cognitive Centivizer' or 'Braintagger'"
+                })
+            }
             console.log('unauthorized')
             // Guest accounts do not need to verify
+            // year education country 
             SessionDB.create({
                 guest_id: req.body.guest_id,
                 // affiliation_id:null,
@@ -104,7 +111,11 @@ router.post('/braintagger',async function(req, res){
                 datetime: req.body.datetime||'',
                 gameID: req.body.gameID,
                 interactions:req.body.interactions,
-                gameVersion:req.body.gameVersion
+                gameVersion:req.body.gameVersion,
+                birth_date:req.body.birth_date,
+                gender:req.body.gender,
+                education:req.body.education,
+                country:req.body.country
             })
             .then(session => {
                 console.log('created')

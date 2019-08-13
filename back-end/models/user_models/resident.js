@@ -36,6 +36,7 @@ var residentSchema = new mongoose.Schema({
     unique: true
   },
   country: String,
+  education:String,
   // session_ids {Object} for ALL sessions done by this user.
   session_ids: {
     cognitive_centivizer: [{
