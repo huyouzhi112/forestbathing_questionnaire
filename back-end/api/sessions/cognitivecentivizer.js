@@ -39,10 +39,10 @@ router.post('/braintagger',async function(req, res){
                     gameID: req.body.gameID,
                     interactions:req.body.interactions,
                     gameVersion:"Cognitive Centivizer",
-                    birth_date:resident.birth_date,
-                    gender:resident.gender,
-                    education:resident.education,
-                    country:resident.country
+                    birth_date:resident.birth_date||'',
+                    gender:resident.gender||'',
+                    education:resident.education||'',
+                    country:resident.country||''
                 })
                 await ResidentDB.findByIdAndUpdate(resident._id,{$push:{"session_ids.cognitive_centivizer":session._id}})
                 return res.status(201).json({
@@ -112,10 +112,10 @@ router.post('/braintagger',async function(req, res){
                 gameID: req.body.gameID,
                 interactions:req.body.interactions,
                 gameVersion:req.body.gameVersion,
-                birth_date:req.body.birth_date,
-                gender:req.body.gender,
-                education:req.body.education,
-                country:req.body.country
+                birth_date:resident.birth_date||'',
+                gender:resident.gender||'',
+                education:resident.education||'',
+                country:resident.country||''
             })
             .then(session => {
                 console.log('created')
