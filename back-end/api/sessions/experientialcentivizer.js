@@ -207,44 +207,52 @@ router.route('/')
         } else if (req.userData.user_type === 'Unauthorized'){
             console.log('unauthorized')
             // Guest accounts do not need to verify
-            SessionDB.create({
-                user_id: null,
-                affiliation_id:null,
-                group_ids:[],
-                settings: {
-                    todo_style: req.body.settings.todo_style
-                },
-                speedEngine: {
-                    gameMode: req.body.speedEngine.gameMode,
-                    minSpeed: req.body.speedEngine.minSpeed,
-                    acceleration: req.body.speedEngine.acceleration,
-                    maxSpeed: req.body.speedEngine.maxSpeed,
-                    speed: req.body.speedEngine.speed,
-                    deceleration: req.body.speedEngine.deceleration,
-                    acc_acceleration: req.body.speedEngine.acc_acceleration,
-                    dcc_deceleration: req.body.speedEngine.dcc_deceleration,
-                    friction: req.body.speedEngine.friction,
-                    rot_speed_control:req.body.speedEngine.rot_speed_control,
-                    rot_speed:req.body.speedEngine.rot_speed,
-                    rot_acc:req.body.speedEngine.rot_acc,
-                    rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
-                    rotationSpeed:req.body.speedEngine.rotationSpeed,
-                    rotationSpeed:req.body.speedEngine.rotationSpeed,
-                    speed_buffer_factor:req.body.speedEngine.speed_buffer_factor
-                },
-                datetime: req.body.datetime,
-                time_stamps: req.body.time_stamps,
-                NPCs: req.body.NPCs,
-                speed_report: req.body.speed_report,
-                collisions: [],
-                input_aggregate: req.body.input_aggregate,
-                interactions: req.body.interactions,
-                off_road: req.body.off_road,
-                todo_info: {
-                    total_num_todo_items:req.body.todo_info.total_num_todo_items,
-                    num_todo_completed:req.body.todo_info.num_todo_completed
-                }
-            })
+            try{
+                const session = await SessionDB.create({
+                    user_id: null,
+                    affiliation_id:null,
+                    group_ids:[],
+                    settings: {
+                        todo_style: req.body.settings.todo_style
+                    },
+                    speedEngine: {
+                        gameMode: req.body.speedEngine.gameMode,
+                        minSpeed: req.body.speedEngine.minSpeed,
+                        acceleration: req.body.speedEngine.acceleration,
+                        maxSpeed: req.body.speedEngine.maxSpeed,
+                        speed: req.body.speedEngine.speed,
+                        deceleration: req.body.speedEngine.deceleration,
+                        acc_acceleration: req.body.speedEngine.acc_acceleration,
+                        dcc_deceleration: req.body.speedEngine.dcc_deceleration,
+                        friction: req.body.speedEngine.friction,
+                        rot_speed_control:req.body.speedEngine.rot_speed_control,
+                        rot_speed:req.body.speedEngine.rot_speed,
+                        rot_acc:req.body.speedEngine.rot_acc,
+                        rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
+                        rotationSpeed:req.body.speedEngine.rotationSpeed,
+                        rotationSpeed:req.body.speedEngine.rotationSpeed,
+                        speed_buffer_factor:req.body.speedEngine.speed_buffer_factor
+                    },
+                    datetime: req.body.datetime,
+                    time_stamps: req.body.time_stamps,
+                    NPCs: req.body.NPCs,
+                    speed_report: req.body.speed_report,
+                    collisions: [],
+                    input_aggregate: req.body.input_aggregate,
+                    interactions: req.body.interactions,
+                    off_road: req.body.off_road,
+                    todo_info: {
+                        total_num_todo_items:req.body.todo_info.total_num_todo_items,
+                        num_todo_completed:req.body.todo_info.num_todo_completed
+                    }
+                })
+                return res.status(200).json({msg:"Successfully posted session to your account"})
+
+            }catch(err){
+                console.log(err);
+                return res.status(err.status || 500).json({err:err.message});
+            }
+ 
             .then(session => {
                 console.log('sesion', session)
                 return res.status(201).json({
