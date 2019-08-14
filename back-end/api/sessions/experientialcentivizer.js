@@ -253,18 +253,7 @@ router.route('/')
                 return res.status(err.status || 500).json({err:err.message});
             }
  
-            .then(session => {
-                console.log('sesion', session)
-                return res.status(201).json({
-                    message: 'Session created successfully',
-                    session_id: session._id
-                });
-            })
-            .catch(err => {
-                return res.status(500).json({
-                    error: err
-                });
-            });
+
         } else {
             return res.status(401).json({ error: 'Unauthorized' });
         }
