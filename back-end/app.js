@@ -14,6 +14,7 @@ const path = require("path");
 // Declare api constiables
 const cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
 const experientialCentivizer = require('./api/sessions/experientialcentivizer');
+const virtualReality = require('./api/sessions/virtualreality')
 const personalTv = require('./api/sessions/personaltv');
 const travelVideo = require('./api/sessions/travelvideo');
 const physicalCentivizer = require('./api/sessions/physicalcentivizer');
@@ -108,6 +109,7 @@ app.use('/api/applications', applications);
 app.use('/api/cognitive-centivizer', checkAuth, cognitiveCentivizer);
 app.use('/api/physical-centivizer', checkAuth, physicalCentivizer);
 app.use('/api/experiential-centivizer', checkAuth, experientialCentivizer);
+app.use('/api/experiential-centivizer-vr', checkAuth, virtualReality);
 app.use('/api/travel-video', checkAuth, travelVideo);
 app.use('/api/personal-tv', checkAuth, personalTv);
 
