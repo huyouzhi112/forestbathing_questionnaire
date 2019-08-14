@@ -246,7 +246,7 @@ router.route('/')
                         num_todo_completed:req.body.todo_info.num_todo_completed
                     }
                 })
-                return res.status(200).json({msg:"Successfully posted session to your account"})
+                return res.status(201).json({msg:"Successfully posted session to your account"})
 
             }catch(err){
                 console.log(err);
