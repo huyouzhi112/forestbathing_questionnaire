@@ -61,7 +61,7 @@ router.route('/')
                 })
                 user.session_ids.experiential_centivizer.push(session._id);
                 const updUser = await (user.save())
-                return res.status(200).json({msg:"Successfully posted session to your account"})
+                return res.status(201).json({msg:"Successfully posted session to your account"})
             }catch(err){
                 console.log(err);
                 return res.status(err.status || 500).json({err:err.message});
@@ -94,7 +94,7 @@ router.route('/')
                 })
                 user.session_ids.experiential_centivizer.push(session._id);
                 const updUser = await (user.save())
-                return res.status(200).json({msg:"Successfully posted session to your account"})
+                return res.status(201).json({msg:"Successfully posted session to your account"})
             }catch(err){
                 console.log(err);
                 return res.status(err.status || 500).json({err:err.message});
@@ -181,7 +181,7 @@ router.route('/')
                         video_name:req.body.video_watched.video_name
                     }
                 })
-                return res.status(200).json({msg:"Successfully posted session to your account"})
+                return res.status(201).json({msg:"Successfully posted session to your account"})
 
             }catch(err){
                 console.log(err);
