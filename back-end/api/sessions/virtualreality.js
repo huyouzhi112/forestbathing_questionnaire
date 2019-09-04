@@ -176,9 +176,9 @@ router.route('/')
                     video_order:req.body.video_order,
                     video_pause:req.body.video_pause,
                     video_watched:{
-                        start_time:req.body.start_time,
-                        end_time:req.body.end_time,
-                        video_name:req.body.video_name
+                        start_time:req.body.video_watched.start_time,
+                        end_time:req.body.video_watched.end_time,
+                        video_name:req.body.video_watched.video_name
                     }
                 })
                 return res.status(200).json({msg:"Successfully posted session to your account"})
