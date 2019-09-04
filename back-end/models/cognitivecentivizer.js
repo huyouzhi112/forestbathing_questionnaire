@@ -29,8 +29,10 @@ var cognitiveCentivizerSchema = new mongoose.Schema({
     hitType:String,
     ruleSwitch:Number, 
     holeProb:String, 
-    waitTime:Number
+    waitTime:Number,
+    currentScore:Number
   }],
+  finalScore:Number, 
   gameVersion:String
 }/* ,{ autoIndex: false } */)
 cognitiveCentivizerSchema.index({ affiliation_id: 1,user_id:1}); // schema level

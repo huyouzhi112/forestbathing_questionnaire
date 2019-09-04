@@ -169,7 +169,9 @@ router.route('/')
                 )
                 return res.status(201).json({
                     success: true,
-                    message: "Group Created Successfully" })
+                    message: "Group Created Successfully",
+                    id:group.id
+                 })
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -187,6 +189,7 @@ router.route('/')
 router.route('/:groupID')
     //Get group
     .get(async function (req, res) {
+        console.log(req.userData)
         if (req.userData.user_type === 'System') {
             try {
                 const group = await GroupDB.findOne({ _id: req.params.groupID });
@@ -260,7 +263,35 @@ router.route('/:groupID')
                     error: error.message
                 });
             }
+        } else if (req.userData.user_type === 'Resident') {
+            try {
+                const group = await GroupDB.findById(req.params.groupID);
+                if (!group) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch group ID: ' + req.params.groupID
+                    });
+                }
+                // Verify if the group's staff includes the Staff
+                if (group.resident_ids.toString().includes(req.userData.userID)) {
+                    return res.status(200).json({
+                        success: true,
+                        group: group
+                    });
+                } else {
+                    return res.status(200).json({
+                        message: 'Not within same group',
+                        group_name: group.group_name
+                    });
+                }
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+            }
         } else {
+            console.log('why me')
             return res.status(401).json({
                 success: false,
                 error: 'Unauthorized'
@@ -287,7 +318,9 @@ router.route('/:groupID')
                 }
                 return res.status(200).json({
                     success: true,
-                    group: group
+                    group: group,
+                    message:'Group updated successfully',
+                    id:group.id
                 });
             } catch (error) {
                 return res.status(500).json({
@@ -320,7 +353,9 @@ router.route('/:groupID')
                 }
                 return res.status(200).json({
                     success: true,
-                    group: group
+                    group: group,
+                    message:'Group updated successfully',
+                    id:group.id
                 });
             } catch (error) {
                 return res.status(500).json({
@@ -386,7 +421,7 @@ router.route('/:groupID')
                     { $pull: { group_ids: group._id } },
                     { multi: true }
                 )
-                return res.status(200).json({ message: "Group Deleted Successfully" })
+                return res.status(200).json({ success:true, message: "Group Deleted Successfully" })
 
             } catch (error) {
                 return res.status(500).json({
@@ -460,7 +495,7 @@ router.route('/:groupID')
                     { $pull: { group_ids: group._id } },
                     { multi: true }
                 )
-                return res.status(200).json({ message: "Group Deleted Successfully" })
+                return res.status(200).json({ success:true, message: "Group Deleted Successfully" })
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -488,6 +523,7 @@ router.put('/:groupID/residents/:residentID',celebrate({params:RequestValidation
                 });
             }
             if (!affiliation.group_ids.toString().includes(req.params.groupID) || !affiliation.resident_ids.toString().includes(req.params.residentID)) {
+                console.log('whyyu',affiliation.group_ids.toString().includes(req.params.groupID),affiliation.resident_ids.toString().includes(req.params.residentID))
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized'
@@ -498,7 +534,7 @@ router.put('/:groupID/residents/:residentID',celebrate({params:RequestValidation
             const group = await GroupDB.findById(req.params.groupID);
 
             if (resident.group_ids.toString().includes(req.params.groupID) && group.resident_ids.toString().includes(resident._id)) {
-                return res.status(500).json({
+                return res.status(400).json({
                     success: false,
                     message: 'This resident is already apart of this group'
                 });
@@ -567,7 +603,7 @@ router.delete('/:groupID/residents/:residentID',celebrate({params:RequestValidat
             const group = await GroupDB.findById(req.params.groupID);
 
             if (!resident.group_ids.toString().includes(req.params.groupID) && !group.resident_ids.toString().includes(req.params.residentID)) {
-                return res.status(500).json({
+                return res.status(400).json({
                     success: true,
                     message: "Resident does not belong to this group"
                 });
@@ -646,7 +682,7 @@ router.put('/:groupID/staffs/:staffID', celebrate({params:RequestValidation.grou
             const group = await GroupDB.findById(req.params.groupID);
 
             if (staff.group_ids.toString().includes(req.params.groupID) && group.staff_ids.toString().includes(staff._id)) {
-                return res.status(500).json({
+                return res.status(400).json({
                     success: false,
                     message: 'This staff is already apart of this group'
                 });
@@ -699,7 +735,7 @@ router.delete('/:groupID/staffs/:staffID', celebrate({params:RequestValidation.g
             const staff = await StaffDB.findById(req.params.staffID);
             const group = await GroupDB.findById(req.params.groupID);
             if (!staff.group_ids.toString().includes(req.params.groupID) && !group.staff_ids.toString().includes(req.params.staffID)) {
-                return res.status(500).json({
+                return res.status(400).json({
                     success: false,
                     message: 'Staff does not belong to this group'
                 });
@@ -736,5 +772,393 @@ router.delete('/:groupID/staffs/:staffID', celebrate({params:RequestValidation.g
         });
     }
 })
+router.get('/associated_groups/:userID/:user_type',async function(req,res){
+    const userType = ['residents','staffs','linked_accounts']
+    if(!userType.includes(req.params.user_type)){
+        return res.status(400).json({
+            success:false,
+            err:"User type parameter is not correct"
+        })
+    }
+    // If they are themself, then just give
+    if(req.userData.user_type==='System'||req.userData.userID==req.params.userID){
+        const type = req.params.user_type
+        try{
+            let groups_associated
+            if(type=='residents'){
+                // Verify if the Admin's affiliation is same as requested affiliation
+                groups_associated = await GroupDB.find({resident_ids:req.params.userID})
+            }else if(type=='staffs'){
+                // Verify if the Admin's affiliation is same as requested affiliation
+                groups_associated = await GroupDB.find({staff_ids:req.params.userID})
+            }else{
+                return res.status(500).json({
+                    success:false,
+                    err:"Unable to fetch associated groups"
+                })
+            }
+            return res.status(200).json({
+                success:true,
+                groupsUserWithin:groups_associated
+            })
+        }catch(error){
+            console.log(error)
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
+    } else if(req.userData.user_type==='Staff'){
+        const type = req.params.user_type
+        try{
+            const staff = await StaffDB.findById(req.userData.userID)
+            if(!staff){
+                return res.status(404).json({
+                    success:false,
+                    error:'Unable to fetch your account'
+                })
+            }
+            const affiliation = await AffiliationDB.findById(staff.affiliation_id)
+            if(!affiliation){
+                return res.status(404).json({
+                    success:false,
+                    error:'Unable to fetch your affiliation you are within '
+                })
+            }
+            let groups_associated
+            if(type=='residents'){
+                // Verify if the Admin's affiliation is same as requested affiliation
+                if(!affiliation.resident_ids.toString().includes(req.params.userID)){
+                    return res.status(401).json({
+                        success:false,
+                        error:'Unauthorized'
+                    })
+                }
+                groups_associated = await GroupDB.find({resident_ids:req.params.userID})
+            }else if(type=='staffs'){
+                // Verify if the Admin's affiliation is same as requested affiliation
+                if(!affiliation.staff_ids.toString().includes(req.params.userID)){
+                    return res.status(401).json({
+                        success:false,
+                        error:'Unauthorized'
+                    })
+                }
+                groups_associated = await GroupDB.find({staff_ids:req.params.userID})
+            }else{
+                return res.status(500).json({
+                    success:false,
+                    err:"Unable to fetch associated groups"
+                })
+            }
+            return res.status(200).json({
+                success:true,
+                groupsUserWithin:groups_associated
+            })
+        }catch(error){
+            console.log(error)
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
+    } else if(req.userData.user_type==='LinkedAccount'){
+        const type = req.params.user_type
+        try{
+            const linkedAccount = await LinkedAccountDB.findById(req.userData.userID);
+            if (!linkedAccount) {
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unable to fetch your account'
+                });
+            }
+            if(!linkedAccount.linked_account_ids.toString().includes(req.params.userID)){
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                });
+            }
 
+            let groups_associated
+            if(type=='residents'){
+                // Verify if the Admin's affiliation is same as requested affiliation
+                groups_associated = await GroupDB.find({resident_ids:req.params.userID})
+    
+            }else if(type=='staffs'){
+                // Verify if the Admin's affiliation is same as requested affiliation
+                groups_associated = await GroupDB.find({staff_ids:req.params.userID})
+    
+            }else{
+                return res.status(500).json({
+                    success:false,
+                    err:"Unable to fetch associated groups"
+                })
+            }
+            return res.status(200).json({
+                success:true,
+                groupsUserWithin:groups_associated
+            })
+        }catch(error){
+            console.log(error)
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
+    } else if(req.userData.user_type==='Admin'){
+        const type = req.params.user_type
+        try{
+            const affiliation = await AffiliationDB.findOne({ admin_id: req.userData.userID });
+            if (!affiliation) {
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                });
+            }
+
+            let groups_associated
+            if(type=='residents'){
+                // Verify if the Admin's affiliation is same as requested affiliation
+                if (!affiliation.resident_ids.toString().includes(req.params.userID)) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unauthorized'
+                    });
+                }
+                groups_associated = await GroupDB.find({resident_ids:req.params.userID})
+    
+            }else if(type=='staffs'){
+                // Verify if the Admin's affiliation is same as requested affiliation
+                if (!affiliation.staff_ids.toString().includes(req.params.userID)) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unauthorized'
+                    });
+                }
+                groups_associated = await GroupDB.find({staff_ids:req.params.userID})
+    
+            }else{
+                return res.status(500).json({
+                    success:false,
+                    err:"Unable to fetch associated groups"
+                })
+            }
+            return res.status(200).json({
+                success:true,
+                groupsUserWithin:groups_associated
+            })
+        }catch(error){
+            console.log(error)
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
+    }else{
+        return res.status(401).json({
+            success:false,
+            error:'Unauthorized'
+        })
+    }
+    // const type = req.params.user_type
+    // try{
+    //     let groups_associated
+    //     if(type=='residents'){
+    //         groups_associated = await GroupDB.find({resident_ids:req.params.userID})
+
+    //     }else if(type=='staffs'){
+    //         groups_associated = await GroupDB.find({staff_ids:req.params.userID})
+
+    //     }else{
+    //         return res.status(500).json({
+    //             success:false,
+    //             err:"Unable to fetch associated groups"
+    //         })
+    //     }
+    //     return res.status(200).json({
+    //         success:true,
+    //         groupsUserWithin:groups_associated
+    //     })
+    // }catch(err){
+    //     console.log(error)
+    //     return res.status(500).json({
+    //         success: false,
+    //         error: error.message
+    //     });
+    // }
+})
+router.get('/:groupID/residents',async function(req,res){
+    // if(req.userData.user_type==='Staff'){
+    //     try{
+    //         const staff = await StaffDB.findById(req.userData.userID)
+    //         if(!staff){
+    //             return res.status(404).json({
+    //                 success: false,
+    //                 error: error.message
+    //             });
+    //         }
+    //         const group_residents = await ResidentDB.find({group_ids:req.params.groupID}).select('-__v')
+    
+    //         return res.status(200).json({
+    //             success:true,
+    //             residents:group_residents
+    //         })
+    //     }catch(error){
+    //         console.log(error)
+    //         return res.status(500).json({
+    //             success: false,
+    //             error: error.message
+    //         });
+    //     }
+    // } else if(req.userData.user_type==='LinkedAccount'){
+    //     const type = req.params.user_type
+    //     try{
+    //         const linkedAccount = await LinkedAccountDB.findById(req.userData.userID);
+    //         if (!linkedAccount) {
+    //             return res.status(401).json({
+    //                 success: false,
+    //                 error: 'Unable to fetch your account'
+    //             });
+    //         }
+    //         if(!linkedAccount.linked_account_ids.toString().includes(req.params.userID)){
+    //             return res.status(401).json({
+    //                 success: false,
+    //                 error: 'Unauthorized'
+    //             });
+    //         }
+
+    //         let groups_associated
+    //         if(type=='residents'){
+    //             // Verify if the Admin's affiliation is same as requested affiliation
+    //             groups_associated = await GroupDB.find({resident_ids:req.params.userID})
+    
+    //         }else if(type=='staffs'){
+    //             // Verify if the Admin's affiliation is same as requested affiliation
+    //             groups_associated = await GroupDB.find({staff_ids:req.params.userID})
+    
+    //         }else{
+    //             return res.status(500).json({
+    //                 success:false,
+    //                 err:"Unable to fetch associated groups"
+    //             })
+    //         }
+    //         return res.status(200).json({
+    //             success:true,
+    //             groupsUserWithin:groups_associated
+    //         })
+    //     }catch(err){
+    //         console.log(error)
+    //         return res.status(500).json({
+    //             success: false,
+    //             error: error.message
+    //         });
+    //     }
+    // } else if(req.userData.user_type==='Admin'){
+    //     const type = req.params.user_type
+    //     try{
+    //         const affiliation = await AffiliationDB.findOne({ admin_id: req.userData.userID });
+    //         if (!affiliation) {
+    //             return res.status(401).json({
+    //                 success: false,
+    //                 error: 'Unauthorized'
+    //             });
+    //         }
+
+    //         let groups_associated
+    //         if(type=='residents'){
+    //             // Verify if the Admin's affiliation is same as requested affiliation
+    //             if (!affiliation.resident_ids.toString().includes(req.params.userID)) {
+    //                 return res.status(404).json({
+    //                     success: false,
+    //                     error: 'Unauthorized'
+    //                 });
+    //             }
+    //             groups_associated = await GroupDB.find({resident_ids:req.params.userID})
+    
+    //         }else if(type=='staffs'){
+    //             // Verify if the Admin's affiliation is same as requested affiliation
+    //             if (!affiliation.staff_ids.toString().includes(req.params.userID)) {
+    //                 return res.status(404).json({
+    //                     success: false,
+    //                     error: 'Unauthorized'
+    //                 });
+    //             }
+    //             groups_associated = await GroupDB.find({staff_ids:req.params.userID})
+    
+    //         }else{
+    //             return res.status(500).json({
+    //                 success:false,
+    //                 err:"Unable to fetch associated groups"
+    //             })
+    //         }
+    //         return res.status(200).json({
+    //             success:true,
+    //             groupsUserWithin:groups_associated
+    //         })
+    //     }catch(err){
+    //         console.log(error)
+    //         return res.status(500).json({
+    //             success: false,
+    //             error: error.message
+    //         });
+    //     }
+    // }else{
+    //     return res.status(401).json({
+    //         success:false,
+    //         error:'Unauthorized'
+    //     })
+    // }
+    try{
+        const group_residents = await ResidentDB.find({group_ids:req.params.groupID}).select('-__v')
+
+        return res.status(200).json({
+            success:true,
+            residents:group_residents
+        })
+    }catch(err){
+        console.log(error)
+        return res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
+})
+router.get('/:groupID/staffs',async function(req,res){
+    try{
+        const group_staffs = await StaffDB.find({group_ids:req.params.groupID}).select('-__v')
+
+        return res.status(200).json({
+            success:true,
+            staffs:group_staffs
+        })
+    }catch(err){
+        console.log(error)
+        return res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
+})
+router.get('/staff_in_charge/:staffID/residents',async function(req,res){
+    try{
+        const staff = await StaffDB.findById(req.params.staffID)
+        console.log('staff.groupsids', staff.group_ids)
+        const groups = await GroupDB.find({_id:{ $in: staff.group_ids }}).select('-__v')
+        let allRes=[]
+        groups.forEach((grp)=>{
+            allRes=allRes.concat(grp.resident_ids)
+        })
+        console.log('allres',allRes)
+        const finalRes = await ResidentDB.find({_id:{$in:allRes}}).select('-__v')
+        return res.status(200).json({
+            success:true,
+            residentsUnderStaff:finalRes
+        })
+    }catch(err){
+        console.log(err)
+        return res.status(500).json({
+            success: false,
+            error: err.message
+        });
+    }
+})
 module.exports = router;

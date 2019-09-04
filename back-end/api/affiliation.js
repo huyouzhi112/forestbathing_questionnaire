@@ -616,7 +616,40 @@ router.get('/:affiliation_id/groups', async function(req,res) {
                 error: error.message
             });
         }
-    } else {
+    } else if (req.userData.user_type === 'Staff') {
+        try {
+            const affiliation = await AffiliationDB.findOne({_id: req.params.affiliation_id});
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
+                });
+            }
+            if (!affiliation.staff_ids.toString().includes(req.userData.userID)) {
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized',
+                    message: 'This account is not authorized as the admin of affiliation ID: ' + req.params.affiliation_id
+                });
+            }
+            const groups = await GroupDB.find({affiliation_id: req.params.affiliation_id});
+            if (!groups) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch group(s) of affiliation ID: ' + req.params.affiliation_id
+                });
+            }
+            return res.status(200).json({
+                success: true,
+                groups: groups
+            });
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
+    }else {
         return res.status(401).json({
             success: false,
             error: 'Unauthorized'
@@ -677,7 +710,40 @@ router.get('/:affiliation_id/linked_accounts', async function(req,res) {
                 error: error.message
             });
         }
-    } else {
+    } else if (req.userData.user_type === 'Staff') {
+        try {
+            const affiliation = await AffiliationDB.findOne({_id: req.params.affiliation_id});
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
+                });
+            }
+            if (!affiliation.staff_ids.toString().includes(req.userData.userID)) {
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized',
+                    message: 'This account is not authorized as the admin of affiliation ID: ' + req.params.affiliation_id
+                });
+            }
+            const linked_accounts = await LinkedAccountDB.find({affiliation_id: req.params.affiliation_id});
+            if (!linked_accounts) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch linked_account(s) of affiliation ID: ' + req.params.affiliation_id
+                });
+            }
+            return res.status(200).json({
+                success: true,
+                linked_accounts: linked_accounts
+            });
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+        }
+    }else {
         return res.status(401).json({
             success: false,
             error: 'Unauthorized'

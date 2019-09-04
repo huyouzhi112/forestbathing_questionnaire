@@ -93,6 +93,8 @@ exports.residents_POST_schema=Joi.object().keys({
     email:email,
     country:country ,
     group_ids:Joi.array().items(Joi.string().alphanum().length(24)),
+    linked_account_ids:Joi.array().items(Joi.string().alphanum().length(24)),
+
     status: status,
     subscription_status: subscription_status
 });

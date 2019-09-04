@@ -47,38 +47,16 @@ router.route('/')
                     affiliation_id:null,
                     group_ids:[],
                     settings: {
-                        todo_style: req.body.settings.todo_style
-                    },
-                    speedEngine: {
-                        gameMode: req.body.speedEngine.gameMode,
-                        minSpeed: req.body.speedEngine.minSpeed,
-                        acceleration: req.body.speedEngine.acceleration,
-                        maxSpeed: req.body.speedEngine.maxSpeed,
-                        speed: req.body.speedEngine.speed,
-                        deceleration: req.body.speedEngine.deceleration,
-                        acc_acceleration: req.body.speedEngine.acc_acceleration,
-                        dcc_deceleration: req.body.speedEngine.dcc_deceleration,
-                        friction: req.body.speedEngine.friction,
-                        rot_speed_control:req.body.speedEngine.rot_speed_control,
-                        rot_speed:req.body.speedEngine.rot_speed,
-                        rot_acc:req.body.speedEngine.rot_acc,
-                        rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
-                        rotationSpeed:req.body.speedEngine.rotationSpeed,
-                        rotationSpeed:req.body.speedEngine.rotationSpeed,
-                        speed_buffer_factor:req.body.speedEngine.speed_buffer_factor
-
+                        input_modules: req.body.settings.input_modules
                     },
                     datetime: req.body.datetime,
                     time_stamps: req.body.time_stamps,
-                    NPCs: req.body.NPCs,
-                    speed_report: req.body.speed_report,
-                    collisions: [],
-                    input_aggregate: req.body.input_aggregate,
-                    interactions: req.body.interactions,
-                    off_road: req.body.off_road,
-                    todo_info: {
-                        total_num_todo_items:req.body.todo_info.total_num_todo_items,
-                        num_todo_completed:req.body.todo_info.num_todo_completed
+                    video_order:req.body.video_order,
+                    video_pause:req.body.video_pause,
+                    video_watched:{
+                        start_time:req.body.start_time,
+                        end_time:req.body.end_time,
+                        video_name:req.body.video_name
                     }
                 })
                 user.session_ids.experiential_centivizer.push(session._id);
@@ -102,38 +80,16 @@ router.route('/')
                     affiliation_id:user.affiliation_id,
                     group_ids:user.group_ids,
                     settings: {
-                        todo_style: req.body.settings.todo_style
-                    },
-                    speedEngine: {
-                        gameMode: req.body.speedEngine.gameMode,
-                        minSpeed: req.body.speedEngine.minSpeed,
-                        acceleration: req.body.speedEngine.acceleration,
-                        maxSpeed: req.body.speedEngine.maxSpeed,
-                        speed: req.body.speedEngine.speed,
-                        deceleration: req.body.speedEngine.deceleration,
-                        acc_acceleration: req.body.speedEngine.acc_acceleration,
-                        dcc_deceleration: req.body.speedEngine.dcc_deceleration,
-                        friction: req.body.speedEngine.friction,
-                        rot_speed_control:req.body.speedEngine.rot_speed_control,
-                        rot_speed:req.body.speedEngine.rot_speed,
-                        rot_acc:req.body.speedEngine.rot_acc,
-                        rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
-                        rotationSpeed:req.body.speedEngine.rotationSpeed,
-                        rotationSpeed:req.body.speedEngine.rotationSpeed,
-                        speed_buffer_factor:req.body.speedEngine.speed_buffer_factor
-
+                        input_modules: req.body.settings.input_modules
                     },
                     datetime: req.body.datetime,
                     time_stamps: req.body.time_stamps,
-                    NPCs: req.body.NPCs,
-                    speed_report: req.body.speed_report,
-                    collisions: [],
-                    input_aggregate: req.body.input_aggregate,
-                    interactions: req.body.interactions,
-                    off_road: req.body.off_road,
-                    todo_info: {
-                        total_num_todo_items:req.body.todo_info.total_num_todo_items,
-                        num_todo_completed:req.body.todo_info.num_todo_completed
+                    video_order:req.body.video_order,
+                    video_pause:req.body.video_pause,
+                    video_watched:{
+                        start_time:req.body.start_time,
+                        end_time:req.body.end_time,
+                        video_name:req.body.video_name
                     }
                 })
                 user.session_ids.experiential_centivizer.push(session._id);
@@ -213,37 +169,16 @@ router.route('/')
                     affiliation_id:null,
                     group_ids:[],
                     settings: {
-                        todo_style: req.body.settings.todo_style
-                    },
-                    speedEngine: {
-                        gameMode: req.body.speedEngine.gameMode,
-                        minSpeed: req.body.speedEngine.minSpeed,
-                        acceleration: req.body.speedEngine.acceleration,
-                        maxSpeed: req.body.speedEngine.maxSpeed,
-                        speed: req.body.speedEngine.speed,
-                        deceleration: req.body.speedEngine.deceleration,
-                        acc_acceleration: req.body.speedEngine.acc_acceleration,
-                        dcc_deceleration: req.body.speedEngine.dcc_deceleration,
-                        friction: req.body.speedEngine.friction,
-                        rot_speed_control:req.body.speedEngine.rot_speed_control,
-                        rot_speed:req.body.speedEngine.rot_speed,
-                        rot_acc:req.body.speedEngine.rot_acc,
-                        rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
-                        rotationSpeed:req.body.speedEngine.rotationSpeed,
-                        rotationSpeed:req.body.speedEngine.rotationSpeed,
-                        speed_buffer_factor:req.body.speedEngine.speed_buffer_factor
+                        input_modules: req.body.settings.input_modules
                     },
                     datetime: req.body.datetime,
                     time_stamps: req.body.time_stamps,
-                    NPCs: req.body.NPCs,
-                    speed_report: req.body.speed_report,
-                    collisions: [],
-                    input_aggregate: req.body.input_aggregate,
-                    interactions: req.body.interactions,
-                    off_road: req.body.off_road,
-                    todo_info: {
-                        total_num_todo_items:req.body.todo_info.total_num_todo_items,
-                        num_todo_completed:req.body.todo_info.num_todo_completed
+                    video_order:req.body.video_order,
+                    video_pause:req.body.video_pause,
+                    video_watched:{
+                        start_time:req.body.start_time,
+                        end_time:req.body.end_time,
+                        video_name:req.body.video_name
                     }
                 })
                 return res.status(200).json({msg:"Successfully posted session to your account"})

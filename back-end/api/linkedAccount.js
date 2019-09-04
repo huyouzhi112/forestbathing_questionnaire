@@ -905,7 +905,42 @@ async function(req, res) {
         });
     }  
 })
+router.get('/linked_to/:userID/:user_type',async function(req,res){
+    console.log('co')
+    const userType = ['residents','linked_accounts']
+    if(!userType.includes(req.params.user_type)){
+        return res.status(400).json({
+            success:false,
+            err:"User type parameter is not correct"
+        })
+    }
+    const type = req.params.user_type
+    try{
+        let linkedaccounts
+        if(type=='residents'){
+            linkedaccounts = await LinkedAccountDB.find({linked_account_ids:req.params.userID})
 
+        }else if(type=='linked_accounts'){
+            linkedaccounts = await ResidentDB.find({linked_account_ids:req.params.userID})
+
+        }else{
+            return res.status(500).json({
+                success:false,
+                err:"Unable to fetch associated linked_accounts"
+            })
+        }
+        return res.status(200).json({
+            success:true,
+            linked_accounts:linkedaccounts
+        })
+    }catch(err){
+        console.log(error)
+        return res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
+})
 router.post('/login',celebrate({body:AuthenticateValidation.login}),  async function(req, res) {
     login.login(req,res,LinkedAccountDB);
 })
