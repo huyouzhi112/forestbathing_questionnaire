@@ -91,14 +91,46 @@ router.route('/')
             //         error: err
             //     });
             // });
-        }  else {
+        } else {
             return res.status(401).json({ error: 'Unauthorized' });
         }
     })
 router.post('/braintagger',async function(req, res){
         console.log(req.body);
 
-        if (req.userData.user_type === 'Unauthorized'){
+        if (req.userData.user_type === 'User'){
+            try{
+                const user = await UserDB.findById(req.userData.userID)
+                if(!user){
+                    return res.stauts(404).json({
+                        success:false,
+                        error:"Unable to fetch userID" +req.userData.userID
+                    })
+                }
+                const session = await SessionDB.create({
+                    user_id: req.userData.userID,
+                    age:req.body.age,
+                    datetime: req.body.datetime||'',
+                    gameID: req.body.gameID,
+                    interactions:req.body.interactions,
+                    gameVersion:"Cognitive Centivizer",
+                    birth_date:user.birth_date||'',
+                    gender:user.gender||'',
+                    education:user.education||'',
+                    country:user.country||'',
+                    finalScore:req.body.interactions[req.body.interactions.length-1]
+                })
+                await UserDB.findByIdAndUpdate(user._id,{$push:{"session_ids.cognitive_centivizer":session._id}})
+                return res.status(201).json({
+                    success:true,
+                    message:"Sucessfully created and added session to resident account"
+                })
+            }catch(err){
+                console.log(err);
+                return res.status(err.status || 500).json({err:err.message});
+            }
+
+        } else if (req.userData.user_type === 'Unauthorized'){
             if(req.body.gameVersion=='Cognitive Centivzer'||req.body.gameVersion=='Braintagger'){
 
             }else{
