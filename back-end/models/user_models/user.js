@@ -30,9 +30,12 @@ var userSchema = new mongoose.Schema({
   },
   birth_date: {
     type: String,
-    required: true
   },
-  age: Number,
+  age: {
+    type:Number,
+    required: true
+
+  },
   gender: String,
   email: {
     type: String,
