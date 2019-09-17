@@ -131,14 +131,14 @@ router.post('/braintagger',async function(req, res){
             }
 
         } else if (req.userData.user_type === 'Unauthorized'){
-            if(req.body.gameVersion=='Cognitive Centivzer'||req.body.gameVersion=='Braintagger'){
+            // if(req.body.gameVersion=='Cognitive Centivzer'||req.body.gameVersion=='Braintagger'){
 
-            }else{
-                return res.status(400).json({
-                    sucess:false,
-                    error:"gameVersion should be either 'Cognitive Centivizer' or 'Braintagger'"
-                })
-            }
+            // }else{
+            //     return res.status(400).json({
+            //         sucess:false,
+            //         error:"gameVersion should be either 'Cognitive Centivizer' or 'Braintagger'"
+            //     })
+            // }
             console.log('unauthorized')
             // Guest accounts do not need to verify
             // year education country 
