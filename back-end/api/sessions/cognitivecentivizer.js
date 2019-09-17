@@ -151,10 +151,10 @@ router.post('/braintagger',async function(req, res){
                 gameID: req.body.gameID,
                 interactions:req.body.interactions,
                 gameVersion:req.body.gameVersion,
-                birth_date:resident.birth_date||'',
-                gender:resident.gender||'',
-                education:resident.education||'',
-                country:resident.country||'',
+                birth_date:req.body.birth_date||'',
+                gender:req.body.gender||'',
+                education:req.body.education||'',
+                country:req.body.country||'',
                 finalScore:req.body.interactions[req.body.interactions.length-1]
             })
             .then(session => {
