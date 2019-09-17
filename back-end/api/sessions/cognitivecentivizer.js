@@ -155,7 +155,7 @@ router.post('/braintagger',async function(req, res){
                 gender:req.body.gender||'',
                 education:req.body.education||'',
                 country:req.body.country||'',
-                finalScore:req.body.interactions[req.body.interactions.length-1]
+                finalScore:req.body.interactions[req.body.interactions.length-1].responseTime
             })
             .then(session => {
                 console.log('created')
