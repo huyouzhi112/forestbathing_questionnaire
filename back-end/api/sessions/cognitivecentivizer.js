@@ -146,7 +146,7 @@ router.post('/braintagger',async function(req, res){
                 guest_id: req.body.guest_id,
                 // affiliation_id:null,
                 // group_ids:[],
-                age:req.body.age,
+                age:req.body.age||'',
                 datetime: req.body.datetime||'',
                 gameID: req.body.gameID,
                 interactions:req.body.interactions,
