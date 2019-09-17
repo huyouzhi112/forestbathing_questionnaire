@@ -42,6 +42,8 @@ router.route('/')
                     gender:resident.gender||'',
                     education:resident.education||'',
                     country:resident.country||'',
+                    activity:'Cognitive Centivizer',
+
                     finalScore:req.body.interactions[req.body.interactions.length-1]
                 })
                 await ResidentDB.findByIdAndUpdate(resident._id,{$push:{"session_ids.cognitive_centivizer":session._id}})
@@ -118,6 +120,8 @@ router.post('/braintagger',async function(req, res){
                     gender:user.gender||'',
                     education:user.education||'',
                     country:user.country||'',
+                    activity:'Cognitive Centivizer',
+
                     finalScore:req.body.interactions[req.body.interactions.length-1]
                 })
                 await UserDB.findByIdAndUpdate(user._id,{$push:{"session_ids.cognitive_centivizer":session._id}})
@@ -155,6 +159,8 @@ router.post('/braintagger',async function(req, res){
                 gender:req.body.gender||'',
                 education:req.body.education||'',
                 country:req.body.country||'',
+                activity:'Cognitive Centivizer',
+
                 finalScore:req.body.interactions[req.body.interactions.length-1].responseTime
             })
             .then(session => {

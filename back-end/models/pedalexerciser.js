@@ -16,6 +16,8 @@ var pedalExerciserSchema = new mongoose.Schema({
   }],
   activity: String,
   datetime: Date,
+  start_time:Date,
+  end_time:Date, 
   eventList:[{
     timestamp:String,
     typeOfInteraction:String,

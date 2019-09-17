@@ -100,12 +100,15 @@ router.route('/')
                     err.status = 404;
                     throw err;
                 }
+                
                 const session = await SessionDB.create({
                     user_id: req.userData.userID,
                     affiliation_id:null,
                     group_ids:[],
-                    activity:'physical-centivizer',
+                    activity:'Physical Centivizer',
                     datetime:req.body.datetime,
+                    start_time:Date.toString(req.body.datetime),
+                    end_time:Date.toString(req.body.eventList[req.body.eventList.length-1].timestamp),
                     eventList:req.body.eventList
                 })
                 user.session_ids.pedal_exerciser.push(session._id);
@@ -128,8 +131,10 @@ router.route('/')
                     user_id: req.userData.userID,
                     affiliation_id:user.affiliation_id,
                     group_ids:user.group_ids,
-                    activity:'physical-centivizer',
+                    activity:'Physical Centivizer',
                     datetime:req.body.datetime,
+                    start_time:Date.toString(req.body.datetime),
+                    end_time:Date.toString(req.body.eventList[req.body.eventList.length-1].timestamp),
                     eventList:req.body.eventList
                 })
                 user.session_ids.pedal_exerciser.push(session._id);
@@ -182,8 +187,10 @@ router.route('/')
                 user_id: null,
                 affiliation_id:null,
                 group_ids:[],
-                activity:'physical-centivizer',
+                activity:'Physical Centivizer',
                 datetime:req.body.datetime,
+                start_time:Date.toString(req.body.datetime),
+                end_time:Date.toString(req.body.eventList[req.body.eventList.length-1].timestamp),
                 eventList:req.body.eventList
             })
             .then(session => {

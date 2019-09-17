@@ -38,6 +38,8 @@ const experientialCentivizerSchema = new mongoose.Schema({
     // }
   },
   datetime:Date,
+  start_time:Date,
+  end_time:Date,
   time_stamps:[{
     start_time:Number,
     end_time:Number,
@@ -81,6 +83,8 @@ const experientialCentivizerSchema = new mongoose.Schema({
     num_interactions:Number,
     completed_interactions:Number
   },
+  activity: String,
+
   off_road:{
     1:Boolean,
     2:Boolean,

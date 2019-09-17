@@ -76,6 +76,9 @@ router.route('/')
                     input_aggregate: req.body.input_aggregate,
                     interactions: req.body.interactions,
                     off_road: req.body.off_road,
+                    activity:'Experiential Centivizer',
+                    start_time:req.body.datetime,
+                    end_time:Date(Date.parse(req.body.datetime)+req.body.time_stamps[req.body.time_stamps.length-1].end_time).toString(),
                     todo_info: {
                         total_num_todo_items:req.body.todo_info.total_num_todo_items,
                         num_todo_completed:req.body.todo_info.num_todo_completed
@@ -131,6 +134,9 @@ router.route('/')
                     input_aggregate: req.body.input_aggregate,
                     interactions: req.body.interactions,
                     off_road: req.body.off_road,
+                    activity:'Experiential Centivizer',
+                    start_time:req.body.datetime,
+                    end_time:Date(Date.parse(req.body.datetime)+req.body.time_stamps[req.body.time_stamps.length-1].end_time).toString(),
                     todo_info: {
                         total_num_todo_items:req.body.todo_info.total_num_todo_items,
                         num_todo_completed:req.body.todo_info.num_todo_completed
@@ -241,6 +247,9 @@ router.route('/')
                     input_aggregate: req.body.input_aggregate,
                     interactions: req.body.interactions,
                     off_road: req.body.off_road,
+                    activity:'Experiential Centivizer',
+                    start_time:req.body.datetime,
+                    end_time:Date(Date.parse(req.body.datetime)+req.body.time_stamps[req.body.time_stamps.length-1].end_time).toString(),
                     todo_info: {
                         total_num_todo_items:req.body.todo_info.total_num_todo_items,
                         num_todo_completed:req.body.todo_info.num_todo_completed

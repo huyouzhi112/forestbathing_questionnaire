@@ -22,6 +22,8 @@ var cognitiveCentivizerSchema = new mongoose.Schema({
     education:String,
   gameID: Number,
   datetime: Date,
+  activity: String,
+
   interactions:[{
     holeRow:Number,
     holeColumn:Number, 
