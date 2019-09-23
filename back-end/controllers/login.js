@@ -13,23 +13,35 @@ exports.login = async function(req, res, DB) {
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
             success: false,
-            error: 'Username or Password is missing from request'
+            error: 'Username/Email or Password is missing from request'
+        });
+    }
+    if(!req.body.email){
+        return res.status(400).json({
+            success: false,
+            error: 'Username/Email or Password is missing from request'
         });
     }
 
     try {
-        const user = await DB.findOne({username: req.body.username});
+        let user
+        if(req.body.username){
+             user = await DB.findOne({username: req.body.username});
+
+        }else if(req.body.email){
+            user =await DB.findOne({email:req.body.email})
+        }
         console.log(DB.modelName)
         if (!user) {
             return res.status(404).json({
                 success: false,
-                error: 'Username and password do not match'
+                error: 'Username/Email and password do not match'
             });
         }
         if (!helper.checkPassword(user, req.body.password)) {
             return res.status(401).json({
                 success: false,
-                error: 'Username and password do not match'
+                error: 'Username/Email and password do not match'
             });
         } else {
             // Setup cookie and session for this user
