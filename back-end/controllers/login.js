@@ -16,20 +16,14 @@ exports.login = async function(req, res, DB) {
             error: 'Username/Email or Password is missing from request'
         });
     }
-    if(!req.body.email){
-        return res.status(400).json({
-            success: false,
-            error: 'Username/Email or Password is missing from request'
-        });
-    }
 
     try {
         let user
-        if(req.body.username){
+        if(!req.body.username.toString().includes('@')){
              user = await DB.findOne({username: req.body.username});
 
-        }else if(req.body.email){
-            user =await DB.findOne({email:req.body.email})
+        }else{
+            user =await DB.findOne({email:req.body.username})
         }
         console.log(DB.modelName)
         if (!user) {
