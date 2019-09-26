@@ -523,13 +523,13 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                         )
                     }
 
-                    return res.status(200).json({
-                        resident: {
+                    return res.status(201).json({
+                        
                             id: resident._id,
                             success: true,
                             message: 'Resident created successfully',
                             username: resident.username
-                        }
+                        
                     });
                     // await resident.save();
                     // resident = deleteSaltAndHash(resident);
@@ -661,13 +661,13 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                         )
                     }
 
-                    return res.status(200).json({
-                        resident: {
+                    return res.status(201).json({
+                        
                             id: resident._id,
                             success: true,
                             message: 'Resident created successfully',
                             username: resident.username
-                        }
+                        
                     });
                     // await resident.save();
                     // resident = deleteSaltAndHash(resident);

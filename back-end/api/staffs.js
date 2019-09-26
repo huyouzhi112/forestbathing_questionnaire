@@ -560,12 +560,12 @@ router.post('/signup', checkAuth, celebrate({body:SignupEditValidation.staffs_PO
                 { multi: true }
             )
             // await staff.save();
-            return res.status(200).json({
-                staff: {
-                    id: staff._id,
-                    username: staff.username
-                }
-            })
+            return res.status(201).json({
+                success: true,
+                message: 'Staff created successfully',
+                id: staff._id,
+                username: staff.username
+            });
             // let groupAndErrors = {
             //     groupSuccessfullyAddedTo:[],
             //     groupErrorToAdd:[]

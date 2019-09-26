@@ -7,6 +7,7 @@ const ResidentDB = require('../../models/user_models/resident');
 const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');
 const session =require('../../controllers/session')
+const AffiliationDB = require('../../models/affiliation')
 // helper function
 
 SessionDB.ensureIndexes(function(err,s){
@@ -34,7 +35,75 @@ router.route('/')
     // post a session
     .post(async function(req, res){
         console.log(req.body)
-        if (req.userData.user_type === 'User'){
+        if(req.userData.user_type==='Admin'){
+            try{
+                const affiliation = await AffiliationDB.findOne({admin_id:req.userData.userID})
+                if(!affiliation.resident_ids.toString().includes(req.body.special_id)){
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized'
+                      })
+                }
+                const user = await UserDB.findById(req.body.special_id)
+                if(!user){
+                    return res.status(404).json({
+                        success: false,
+                        error: 'SpecialId User not found'
+                      })
+                }
+                const session = await SessionDB.create({
+                    user_id: req.body.special_id,
+                    affiliation_id:affiliaiton._id,
+                    group_ids:user.group_ids,
+                    settings: {
+                        todo_style: req.body.settings.todo_style
+                    },
+                    speedEngine: {
+                        gameMode: req.body.speedEngine.gameMode,
+                        minSpeed: req.body.speedEngine.minSpeed,
+                        acceleration: req.body.speedEngine.acceleration,
+                        maxSpeed: req.body.speedEngine.maxSpeed,
+                        speed: req.body.speedEngine.speed,
+                        deceleration: req.body.speedEngine.deceleration,
+                        acc_acceleration: req.body.speedEngine.acc_acceleration,
+                        dcc_deceleration: req.body.speedEngine.dcc_deceleration,
+                        friction: req.body.speedEngine.friction,
+                        rot_speed_control:req.body.speedEngine.rot_speed_control,
+                        rot_speed:req.body.speedEngine.rot_speed,
+                        rot_acc:req.body.speedEngine.rot_acc,
+                        rot_speed_threshold:req.body.speedEngine.rot_speed_threshold,
+                        rotationSpeed:req.body.speedEngine.rotationSpeed,
+                        rotationSpeed:req.body.speedEngine.rotationSpeed,
+                        speed_buffer_factor:req.body.speedEngine.speed_buffer_factor
+
+                    },
+                    datetime: req.body.datetime,
+                    time_stamps: req.body.time_stamps,
+                    NPCs: req.body.NPCs,
+                    speed_report: req.body.speed_report,
+                    collisions: [],
+                    input_aggregate: req.body.input_aggregate,
+                    interactions: req.body.interactions,
+                    off_road: req.body.off_road,
+                    activity:'Experiential Centivizer',
+                    start_time:req.body.datetime,
+                    end_time:Date(Date.parse(req.body.datetime)+req.body.time_stamps[req.body.time_stamps.length-1].end_time).toString(),
+                    todo_info: {
+                        total_num_todo_items:req.body.todo_info.total_num_todo_items,
+                        num_todo_completed:req.body.todo_info.num_todo_completed
+                    }
+                })
+                const user = await UserDB.findByIdAndUpdate(req.body.special_id,{$push:{'session_ids.experiential_centivizer':session._id}})
+
+
+                return res.status(201).json({msg:"Successfully posted session to your account"})
+            }catch(err){
+                console.log(err);
+                return res.status(err.status || 500).json({err:err.message});
+            }
+ 
+        }
+        else if (req.userData.user_type === 'User'){
             try{
                 const user = await UserDB.findById(req.userData.userID)
                 if(!user){
@@ -78,7 +147,7 @@ router.route('/')
                     off_road: req.body.off_road,
                     activity:'Experiential Centivizer',
                     start_time:req.body.datetime,
-                    end_time:Date(Date.parse(req.body.datetime)+req.body.time_stamps[req.body.time_stamps.length-1].end_time).toString(),
+                    end_time:Date(Date.parse(req.body.datetime)+req.body.time_stamps[req.body.time_stamps.length-1].end_time).toString()||Date.now(),
                     todo_info: {
                         total_num_todo_items:req.body.todo_info.total_num_todo_items,
                         num_todo_completed:req.body.todo_info.num_todo_completed
