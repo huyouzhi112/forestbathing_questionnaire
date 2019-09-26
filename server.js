@@ -19,7 +19,9 @@ if (process.env.NODE_ENV !== 'production') {
 const app = require("./back-end/app");
 const debug = require("debug");
 const http = require("http");
-
+let https = require('https');
+let path = require('path');
+const fs = require('fs')
 const normalizePort = val => {
   var port = parseInt(val, 10);
 
@@ -63,8 +65,16 @@ const onListening = () => {
 
 const port = normalizePort(process.env.PORT || "8000");
 app.set("port", port);
-
-const server = http.createServer(app);
+//comodo certificate
+let options = {
+  key: fs.readFileSync('STAR_braintagger.com.key.pem')
+, ca: [ fs.readFileSync('STAR_braintagger_com.ca-bundle.pem')]
+, cert: fs.readFileSync('STAR_braintagger_com.crt.pem')
+, requestCert: false
+, rejectUnauthorized: false
+,passphrase: 'chignell'
+}
+const server = https.createServer(options,app);
 server.on("error", onError);
 server.on("listening", onListening);
 server.listen(port);
