@@ -93,7 +93,7 @@ router.route('/')
                         num_todo_completed:req.body.todo_info.num_todo_completed
                     }
                 })
-                const user = await UserDB.findByIdAndUpdate(req.body.special_id,{$push:{'session_ids.experiential_centivizer':session._id}})
+                await UserDB.findByIdAndUpdate(req.body.special_id,{$push:{'session_ids.experiential_centivizer':session._id}})
 
 
                 return res.status(201).json({msg:"Successfully posted session to your account"})
