@@ -1,13 +1,11 @@
-var mongoose = require('mongoose')
-var validator = require('validator')
-var express = require('express');
-var fs = require('fs');
-// var multer = require('multer');
+const mongoose = require('mongoose')
 
-var staffSchema = new mongoose.Schema({
+const staffSchema = new mongoose.Schema({
   // username {String}  userID from Facebook and Gmail (?)
   username: {
     type: String,
+    minlength: 4,
+    maxlength: 30,
     required: true,
     unique: true
   },
@@ -42,7 +40,7 @@ var staffSchema = new mongoose.Schema({
     type: String,
     unique: true
   },
-  photo: String,
+  // photo: String,
   country: String,
   // status {String}  linked to user type described role of this user
   group_ids: [{

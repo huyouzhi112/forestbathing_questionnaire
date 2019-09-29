@@ -1,0 +1,51 @@
+const fs = require('fs');
+const { fork } = require('child_process');
+
+
+exports.excel = function (req, res, DB, name) {
+    fs.readdir(`back-end/${name}-files`, (error, entries) => {
+        const timeToUpdate = process.env.TIME_TO_UPDATE_EXCEL;//Math.pow(8.64,7)
+        if (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
+            });
+            // console.log(entries); // ["file1.js", "file2.js"]
+        }
+        console.log(entries.length)
+        if (entries.length >= 1 || !entries) {
+            let dateMostRecent = entries[entries.length - 1].split("-")[1].split(".")[0]
+            // // Updates every day
+            if (Date.now() - dateMostRecent < timeToUpdate) {
+                return res.status(200).send(`${process.env.domain}back-end/${name}-files/${name}-${dateMostRecent}.csv`);
+            } else {
+                createExcel(req, res, DB, name);
+            }
+        }
+        else {
+            createExcel(req, res, DB, name);
+        }
+    });
+}
+const createExcel =  function (req, res, DB, name) {
+    const input = DB.find().select('-__v').lean().cursor();
+    input.on('data',function(session){
+        child.send(session)
+    })
+    input.on('close',function(){
+        child.send('end')
+    })
+    const child = fork('back-end/controllers/transform.js',[name]);
+    child.on('exit',function(){
+        console.log('child exited!')
+    })
+    child.on('message',function(data){
+        if(data.newFile){
+            return res.status(200).json({url:data.newFile});
+        }
+        if(data.toString()=='killme'){
+            console.log('child is killed')
+            child.kill();
+        }
+    })
+}

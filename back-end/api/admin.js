@@ -6,12 +6,16 @@ const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth');
 
 // Connect to database
-var AdminDB = require('../models/user_models/admin')
-var AffiliationDB = require('../models/affiliation');
+const AdminDB = require('../models/user_models/admin')
+const AffiliationDB = require('../models/affiliation');
 
 // Import helper function
 const helper = require('../functions/helper');
-
+const login = require('../controllers/login')
+const edit_account = require('../controllers/edit_account')
+const {Joi,celebrate} =require('celebrate');
+const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 // Routing
 router.get('/',checkAuth, async function(req, res) {
     if (req.userData.user_type !== 'System') {
@@ -69,7 +73,13 @@ router.route('/:adminID')
             });
         }
     })
-    .put(checkAuth, async function(req, res) {
+    .put(checkAuth, celebrate({
+        params: Joi.object().keys({ 
+            adminID :Joi.string().alphanum().length(24).required()
+        }),
+        body:SignupEditValidation.accounts_PUT_schema
+    }),
+    async function(req, res) {
         // Prevent req.body to change senstive information
         delete req.body.affiliation_id;
         delete req.body.username;
@@ -106,15 +116,27 @@ router.route('/:adminID')
     .delete(checkAuth, async function(req, res) {
         if (req.userData.user_type === 'System') {
             try {
-                const admin = await AdminDB.findByIdAndDelete(req.params.adminID).select('-__v -salt -saltedHash');
+                const admin = await AdminDB.findById(req.params.adminID);
                 if (!admin) {
                     return res.status(404).json({
                         success: false,
                         error: 'Unable to fetch the admin ID: ' + req.params.adminID
                     });
                 }
+                if(admin.original_admin){
+                    return res.status(401).json({
+                        success:false,
+                        error:'Are you sure you want to delete the original admin of an affiliation?'
+                    })
+                }
+                await AdminDB.findByIdAndDelete(admin._id)
+                // await admin.remove();
                 if (admin.affiliation_id){
                     const affiliation = await AffiliationDB.findOneAndUpdate({admin_id: req.params.adminID}, {$pull: {admin_id: req.params.adminID}}, {new: true});
+                    /* if(affiliation.original_admin.toString()==admin._id){
+                        affiliation.original_admin=null;
+                        await affiliation.save();
+                    } */
                     if (!affiliation) {
                         return res.status(500).json({
                             success: false,
@@ -146,90 +168,65 @@ router.route('/:adminID')
         }
     })
 
-router.post('/signup', async function(req, res) {
-    // get from middle ware the usertype
-    // Add this user to User Database
-    if (!req.body.username || !req.body.password) {
-        return res.status(400).json({
-            success: false,
-            error: 'Username or Password is incorrect'
-        });
-    }
-    newUser = helper.encryptUserPassword(req.body.password);
-    try {
-        const admin = await AdminDB.create({
-            username: req.body.username,
-            salt: newUser.salt,
-            saltedHash: newUser.saltedHash,
-            first_name: req.body.first_name,
-            middle_name: req.body.middle_name || '',
-            last_name: req.body.last_name,
-            birth_date: req.body.birth_date || '',
-            age: req.body.age || -1,
-            gender: req.body.gender || '',
-            email: req.body.email || '',
-            country: req.body.country || '',
-            photo: req.body.photo || '',
-            affiliation_id: null,
-            subscription_status: true
-        });
-        return res.status(201).json({
-            success: true,
-            message: 'Admin created successfully',
-            id: admin._id,
-            username: admin.username
-        });
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
-    }
-})
-
-router.post('/login', async function(req, res) {
-    if (!req.body.username || !req.body.password) {
-        return res.status(400).json({
-            success: false,
-            error: 'Username or Password is incorrect'
-        });
-    }
-
-    try {
-        const user = await AdminDB.findOne({username: req.body.username});
-        if (!user) {
-            return res.status(404).json({
+router.post('/signup', checkAuth,celebrate({body:SignupEditValidation.accounts_POST_schema}),
+async function(req, res) {
+    if(req.userData.user_type==='System'){
+        // get from middle ware the usertype
+        // Add this user to User Database
+        if (!req.body.username || !req.body.password) {
+            return res.status(400).json({
                 success: false,
-                error: 'User not found'
+                error: 'Username or Password is incorrect'
             });
         }
-        if (!helper.checkPassword(user, req.body.password)) {
-            return res.status(401).json({
+        const strongRegex= new RegExp(process.env.STRONG_REGEX);
+        if(!strongRegex.test(req.body.password)){
+            console.log('fail regex test')
+            return res.status(400).json({
                 success: false,
-                error: 'Password is incorrect'
+                error: 'Username or Password is incorrect'
             });
-        } else {
-            // Setup cookie and session for this user
-            const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: AdminDB.modelName },
-                "secret_this_should_be_longer",
-                { expiresIn: "100h" }
-            );
-            
-            return res.status(200).json({
+        }
+        newUser = helper.encryptUserPassword(req.body.password);
+        try {
+            const admin = await AdminDB.create({
+                username: req.body.username,
+                salt: newUser.salt,
+                saltedHash: newUser.saltedHash,
+                first_name: req.body.first_name,
+                middle_name: req.body.middle_name || '',
+                last_name: req.body.last_name,
+                birth_date: req.body.birth_date || '',
+                age: req.body.age || -1,
+                gender: req.body.gender || '',
+                email: req.body.email || '',
+                country: req.body.country || '',
+                original_admin:true,
+                affiliation_id: null,
+                subscription_status: true
+            });
+            return res.status(201).json({
                 success: true,
-                token: token,
-                expiresIn: 3600,
-                userID: user._id
+                message: 'Admin created successfully',
+                id: admin._id,
+                username: admin.username
+            });
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
             });
         }
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
+    }else{
+        return res.status(401).json({success:false,error:"Unauthorized"})
     }
+        
 })
+
+router.post('/login',celebrate({body:AuthenticateValidation.login}), function(req,res){
+        login.login(req,res,AdminDB)
+    }
+)
 
 router.post('/logout',checkAuth, function(req, res) {
     // Check session
@@ -237,5 +234,8 @@ router.post('/logout',checkAuth, function(req, res) {
     // if (req.sessio)
     // Delete session
     return res.status(200).send('Success');
+})
+router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+    edit_account.change_password(req,res,AdminDB);
 })
 module.exports = router;

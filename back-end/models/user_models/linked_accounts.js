@@ -9,6 +9,8 @@ var linkedAccountSchema = new mongoose.Schema({
     username: {
         type: String,
         required: true,
+        minlength: 4,
+        maxlength: 30,
         unique: true
     },
     // If they sign up with Facebook or Gmail
@@ -43,8 +45,8 @@ var linkedAccountSchema = new mongoose.Schema({
     country: String,
     // session_ids {Object} for ALL sessions done by this user.
     // status {String}  linked to user type described role of this user
-    status: String,
-    photo: [String],
+    // status: String,
+    // photo: [String],
 
     affiliation_id: {
         type: mongoose.Schema.Types.ObjectId,

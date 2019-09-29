@@ -292,14 +292,14 @@ Create a new researcher account
 [Go to Top](#Researcher)
 
 
-### `GET` /api/researchers/resident_data/peddler
+### `GET` /api/researchers/resident_data/$name of game
 Get CSV for all session data of each game
-
+$name of game can be 'peddler', 'experiential', 'cognitive'.
 **Response return:**
 
 | Status code | Status 			| Response body 	|
 | :---------: | :------: 		| :-------------: 	|
-| 200 		  | Success 		| route to send make a get request to static csv files from server (still need to be authenticated), Will update everyday	|
+| 200 		  | Success 		| Will return a route to send make a get request to static csv files from server (still need to be authenticated), Will update hour	|
 | 401 		  | Authorization Error 	| Unauthorized message if not system or researcher|
 | 404 		  | Not found 		| Unable to fetch asset 	|
 | 500 		  | Internal error 	| Error Message from server |
@@ -774,7 +774,7 @@ Create a new user account
 | status 		| String 		| Mental status | No        |
 | age 		    | Number 		| age           | No        |
 | birth_date 	| String 		| birth day     | No        |
-| session_id_cognitive_centivizer | Object      | If user played without an account and then makes an account, then add that session to this new account | No |
+| session_id_cognitive_centivizer | Object      | If user played without an account and then makes an account, then add multiple sessions without a user to this new account | No |
 
 **Response return:**
 
@@ -957,7 +957,7 @@ For user, must use this route as a linked account to send a request to the user 
 [Go to Top](#Linked-Account)
 
 
-### `POST` /api/linked-accounts/user-accept/:accept
+### `POST` /api/linked-accounts/user-accept/:accept/:request_to_link
 For user account to accept a request made by linked account from route: [/api/linked-accounts/link_user_resident](#POST-apilinkedaccountslinkuserresident)
 
 **Request body:**
@@ -965,6 +965,7 @@ For user account to accept a request made by linked account from route: [/api/li
 | Parameter 	| Type 	 | Description  | Required |
 | :---------: 	| :----: | :-----------:| :------: |
 | accept 		| String | Should be either **"accept" or "reject"**, anything else counts as a decline to the request | Yes       |
+| request_to_link 		| String | Should be request of linked Account ID that wants to link | Yes       |
 
 **Response return:**
 
@@ -1138,6 +1139,20 @@ Get all groups in this affiliation
 
 ---
 
+### `GET` /api/affiliations/:affiliation_id/linked_accounts
+Get all linked accounts in this affiliation
+
+**Response return:**
+
+| Status code | Status 			| Response body 	|
+| :---------: | :------: 		| :-------------: 	|
+| 200 		  | Success 		| JSON {linked accounts: linkedaccounts} 	|
+| 401 		  | Authorization Error 	| Unauthorized message if not system or admin in charge of this affiliation |
+| 404 		  | Not found 		| Unable to fetch asset 	|
+| 500 		  | Internal error 	| Error Message from server |
+
+[Go to Top](#Affiliation)
+
 ## Group Routes
 ### `GET` /api/groups/
 Get all users
@@ -1288,8 +1303,8 @@ Remove a staffID from a groupID
 ---
 
 ## Session Routes
-## Experiential-centivizer
-### `GET` /api/experiential-centivizer/
+Replace session-name with: experiential-centivizer, cognitive-centivizer,physical-centivizer
+### `GET` /api/session-name/
 Get all sessions in database
 
 **Response return:**
@@ -1304,7 +1319,7 @@ Get all sessions in database
 
 [Go to Top](#Session)
 
-### `POST` /api/experiential-centivizer/
+### `POST` /api/session-name/
 Post a session
 
 **Request body:**
@@ -1336,7 +1351,7 @@ Post a session
 [Go to Top](#Session)
 
 
-### `GET` /api/experiential-centivizer/users/:userID
+### `GET` /api/session-name/users/:userID
 Get all sessions from a user
 
 **Response return:**
@@ -1350,7 +1365,7 @@ Get all sessions from a user
 
 [Go to Top](#Session)
 
-### `GET` /api/experiential-centivizer/residents/:residentID
+### `GET` /api/session-name/residents/:residentID
 Get all sessions from a resident
 
 **Response return:**
@@ -1364,7 +1379,7 @@ Get all sessions from a resident
 
 [Go to Top](#Session)
 
-### `GET` /api/experiential-centivizer/groups/:groupID
+### `GET` /api/session-name/groups/:groupID
 Get all sessions from residents within a group
 
 **Response return:**
@@ -1378,7 +1393,7 @@ Get all sessions from residents within a group
 
 [Go to Top](#Session)
 
-### `GET` /api/experiential-centivizer/affiliations/:affiliationID
+### `GET` /api/session-name/affiliations/:affiliationID
 Get all sessions from residents within an affiliation
 
 **Response return:**
@@ -1392,7 +1407,7 @@ Get all sessions from residents within an affiliation
 
 [Go to Top](#Session)
 
-### `GET` /api/experiential-centivizer/:sessionID
+### `GET` /api/session-name/:sessionID
 Get a specific session
 
 **Response return:**
@@ -1408,3 +1423,6 @@ Get a specific session
 [Go to Top](#Session)
 
 ---
+
+## Accessing Static Excel files: see Researcher routes `GET` /api/researchers/resident_data/$name of game
+

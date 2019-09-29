@@ -8,6 +8,8 @@ var residentSchema = new mongoose.Schema({
   // username {String}  userID from Facebook and Gmail (?)
   username: {
     type: String,
+    minlength: 4,
+    maxlength: 30,
     unique: true
   },
   // If they sign up with Facebook or Gmail
@@ -34,6 +36,7 @@ var residentSchema = new mongoose.Schema({
     unique: true
   },
   country: String,
+  education:String,
   // session_ids {Object} for ALL sessions done by this user.
   session_ids: {
     cognitive_centivizer: [{
@@ -59,8 +62,8 @@ var residentSchema = new mongoose.Schema({
   },
   // status {String}  linked to user type described role of this user
   status: String,
-  photo: [String],
-  audio: [String],
+  // photo: [String],
+  // audio: [String],
   group_ids: [{
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Group'

@@ -1,14 +1,16 @@
-var express = require('express');
-var router = express.Router();
+const express = require('express');
+const router = express.Router();
 
-var crypto = require('crypto');
+const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth');
 const helper = require('../functions/helper');
 
 // Connect to database
-var SystemDB = require('../models/user_models/system');
-
+const SystemDB = require('../models/user_models/system');
+const login = require('../controllers/login')
+const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
+const {Joi, celebrate} =require('celebrate')
 // Routing
 /**
  * Get ALL System admin's username(s)
@@ -70,7 +72,8 @@ router.delete('/:systemID', async function(req, res) {
 })
 
 router.post('/signup', async function(req,res){
-    if(req.body.superPass!=='KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532'){
+    if(req.body.superPass!==process.env.SUPER_PASSWORD){
+        console.log("fail superpassword")
         return res.status(401).send({
             success: false,
             error: 'Unauthorized'
@@ -108,47 +111,7 @@ router.post('/signup', async function(req,res){
 
 // Routing
 router.post('/login', async function(req, res) {
-    if (!req.body.username || !req.body.password) {
-        return res.status(400).json({
-            success: false,
-            error: 'Username or Password is incorrect'
-        });
-    }
-
-    try {
-        const user = await SystemDB.findOne({username: req.body.username});
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                error: 'User not found'
-            });
-        }
-        if (!helper.checkPassword(user, req.body.password)) {
-            return res.status(401).json({
-                success: false,
-                error: 'Password is incorrect'
-            });
-        } else {
-            // Setup cookie and session for this user
-            const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: SystemDB.modelName },
-                "secret_this_should_be_longer",
-                { expiresIn: "100h" }
-            );
-            
-            return res.status(200).json({
-                success: true,
-                token: token,
-                expiresIn: 3600,
-                userID: user._id
-            });
-        }
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
-    }
+    login.login(req,res,SystemDB);
 })
 
 router.post('/logout', function(req, res) {
@@ -158,5 +121,7 @@ router.post('/logout', function(req, res) {
     // Delete session
     return res.status(200).send('Success');
 })
-
+router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+    edit_account.change_password(req,res,SystemDB);
+})
 module.exports = router;

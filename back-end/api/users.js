@@ -1,69 +1,19 @@
 const express = require('express');
 const router = express.Router();
-const crypto = require('crypto')
-const jwt = require("jsonwebtoken");
 const checkAuth=require('../middleware/check-auth')
 // Connect to database
 const UserDB = require('../models/user_models/user');
-const AffiliationDB = require('../models/affiliation');
-const GroupDB = require('../models/group');
-const staffDB = require('../models/user_models/staff')
 // const ScoresDB = require('../models/score');
-const expDB = require('../models/experientialcentivizer');
-const pedDB = require('../models/pedalexerciser');
-const travDB = require('../models/travelvideo');
 const cogDB = require('../models/cognitivecentivizer');
-const perTVDB = require('../models/personaltv');
 const LinkedAccountDB = require('../models/user_models/linked_accounts')
 
 const helper = require('../functions/helper');
-function deleteSaltAndHash(user){
-    user.salt = '';
-    user.saltedHash = '';
-    return user;
-}
+const login = require('../controllers/login')
+const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
+const {Joi,celebrate} =require('celebrate');
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
-// Authentication
-var checkPassword = function(username, password){
-    var hash = crypto.createHmac('sha512', username.salt);
-    hash.update(password);
-    var value = hash.digest('base64');
-    return (username.saltedHash === value);
-};
-// Encrypt a new user's password
-function encryptUserPassword(username, password) {
-    user = {};
-    if (password) {
-        var salt = crypto.randomBytes(16).toString('base64');
-        var hash = crypto.createHmac('sha512', salt);
-        hash.update(password);
-        user.salt = salt;
-        user.saltedHash = hash.digest('base64');
-    } else {
-        user.salt = null;
-        user.saltedHash = null;
-    }
-    user.username = username;
-
-    return user;
-};
-function pullAccountFromUserLinkedAccount(g, account_id, linked_account_ids, res, callback) {
-    if(g < linked_account_ids.length) {
-        LinkedAccountDB.findByIdAndUpdate(linked_account_ids[g], { $pull: {linked_account_ids: account_id}}, function (err, account) {
-           if (err) {
-               res.push(err);
-           }
-           else if(!account){
-               res.push(linked_account_ids[g] + ' not found!')
-           }else{
-               res.push(account._id + ' updated linked accounts successfully');
-           }
-           pullAccountFromUserLinkedAccount(g+1, account_id, linked_account_ids, res, callback );
-       })
-   } else {
-       callback();
-   }
-  }
+  
 // Routing
 router.route('/') 
     //Get all users in database, non detailed
@@ -154,7 +104,12 @@ router.route('/:userID')
             });
         }
     })
-    .put(checkAuth,async function(req, res) {
+    .put(checkAuth, celebrate({
+        params: Joi.object().keys({ 
+            userID :Joi.string().alphanum().length(24).required()
+        }),
+        body:SignupEditValidation.accounts_PUT_schema
+    }),async function(req, res) {
         // Prevent req.body to change senstive information
         delete req.body.username;
         delete req.body.password;
@@ -201,14 +156,23 @@ router.route('/:userID')
                     });
                 }
                 // Remove user from linked account linking
-                let accountAndErrors = [];
-                pullAccountFromUserLinkedAccount(0, user._id, user.linked_account_ids, accountAndErrors, function() {
-                    return res.status(200).json({
-                        success: true,
-                        message: ' User ID: ' + user._id + " was deleted",
-                        linkedAccountMessages: accountAndErrors
-                    });
+                await LinkedAccountDB.update(
+                    { _id: { $in: user.linked_account_ids } },
+                    { $pull: {linked_account_ids:user._id } },
+                    { multi: true }
+                )
+                return res.status(200).json({
+                    success: true,
+                    message: ' User ID: ' + user._id + " was deleted"
                 });
+                // let accountAndErrors = [];
+                // pullAccountFromUserLinkedAccount(0, user._id, user.linked_account_ids, accountAndErrors, function() {
+                //     return res.status(200).json({
+                //         success: true,
+                //         message: ' User ID: ' + user._id + " was deleted",
+                //         linkedAccountMessages: accountAndErrors
+                //     });
+                // });
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -224,11 +188,35 @@ router.route('/:userID')
     })
 
 
-router.post('/signup', async function(req, res) {
+    function hasDuplicates(array) {
+        var valuesSoFar = Object.create(null);
+        for (var i = 0; i < array.length; ++i) {
+            var value = array[i];
+            if (value in valuesSoFar) {
+                return true;
+            }
+            valuesSoFar[value] = true;
+        }
+        return false;
+    }
+router.post('/signup',celebrate({body:SignupEditValidation.users_POST_schema}), async function(req, res) {
     console.log(req.body);
-
+    if (req.body.session_id_cognitive_centivizer&& hasDuplicates(req.body.session_id_cognitive_centivizer)) {
+        return res.status(400).json({
+            success: false,
+            error:'Bad Request, cognitive sessions ids have duplicates'
+        });
+    }
     // Add this user to User Database
     if (!req.body.username || !req.body.password) {
+        return res.status(400).json({
+            success: false,
+            error: 'Username or Password is incorrect'
+        });
+    }
+    const strongRegex= new RegExp(process.env.STRONG_REGEX);
+    if(!strongRegex.test(req.body.password)){
+        console.log('fail regex test')
         return res.status(400).json({
             success: false,
             error: 'Username or Password is incorrect'
@@ -238,59 +226,42 @@ router.post('/signup', async function(req, res) {
     try {    
          //Find cognitive centivizer sessions and attach to UserDB.session_ids
         if(req.body.session_id_cognitive_centivizer){
-            const session = await cogDB.findById(req.body.session_id_cognitive_centivizer);
-            let user;
-            if (session) {
-                user = await UserDB.create({
-                    username: req.body.username,
-                    salt: newUser.salt,
-                    saltedHash: newUser.saltedHash,
-                    first_name: req.body.first_name,
-                    middle_name: req.body.middle_name || '',
-                    last_name: req.body.last_name,
-                    birth_date: new Date(req.body.birth_date),
-                    age:req.body.age || -1,
-                    gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    country: req.body.country || '',
-                    session_ids:{
-                        cognitive_centivizer:[session],
-                        personal_tv:[],
-                        experiential_centivizer:[],
-                        pedal_exerciser:[],         
-                        travel_video:[]
-                    },
-                    status:req.body.status||'',
-                    photo:[], //leave empty for now
-                    subscription_status:true,
-                    linked_accounts:[]
-                })
-            } else {
-                user = await UserDB.create({
-                    username: req.body.username,
-                    salt: newUser.salt,
-                    saltedHash: newUser.saltedHash,
-                    first_name: req.body.first_name,
-                    middle_name: req.body.middle_name || '',
-                    last_name: req.body.last_name,
-                    birth_date: new Date(req.body.birth_date),
-                    age:req.body.age || -1,
-                    gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    country: req.body.country || '',
-                    session_ids:{
-                        cognitive_centivizer:[],
-                        personal_tv:[],
-                        experiential_centivizer:[],
-                        pedal_exerciser:[],         
-                        travel_video:[]
-                    },
-                    status:req.body.status||'',
-                    photo:[], //leave empty for now
-                    subscription_status:true,
-                    linked_accounts:[]
-                })
-            }
+            let pre = await cogDB.find({_id:{$in:req.body.session_id_cognitive_centivizer}});
+            let sessions=[]
+            pre.forEach((session,i)=>{
+                if(session.user_id===null){
+                    console.log(session._id);
+                    sessions.push(session._id);
+                }
+            })
+
+            console.log(sessions);
+            const user = await UserDB.create({
+                username: req.body.username,
+                salt: newUser.salt,
+                saltedHash: newUser.saltedHash,
+                first_name: req.body.first_name,
+                middle_name: req.body.middle_name || '',
+                last_name: req.body.last_name,
+                birth_date: new Date(req.body.birth_date),
+                age:req.body.age || -1,
+                gender: req.body.gender || '',
+                email: req.body.email || '',
+                country: req.body.country || '',
+                session_ids:{
+                    cognitive_centivizer:sessions||[],
+                    personal_tv:[],
+                    experiential_centivizer:[],
+                    pedal_exerciser:[],         
+                    travel_video:[]
+                },
+                status:req.body.status||'',
+                // photo:[], //leave empty for now
+                subscription_status:true,
+                linked_accounts:[]
+            })
+            await cogDB.update({_id:{$in:sessions}},{user_id:user._id}, { multi: true });
+            
             return res.status(201).json({
                 success: true,
                 message: 'User created successfully',
@@ -337,48 +308,10 @@ router.post('/signup', async function(req, res) {
     }
 })    
 
-router.post('/login', async function(req, res) {
-    if (!req.body.username || !req.body.password) {
-        return res.status(400).json({
-            success: false,
-            error: 'Username or Password is incorrect'
-        });
-    }
-
-    try {
-        const user = await UserDB.findOne({username: req.body.username});
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                error: 'User not found'
-            });
-        }
-        if (!helper.checkPassword(user, req.body.password)) {
-            return res.status(401).json({
-                success: false,
-                error: 'Password is incorrect'
-            });
-        } else {
-            // Setup cookie and session for this user
-            const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: UserDB.modelName },
-                "secret_this_should_be_longer",
-                { expiresIn: "100h" }
-            );
-            
-            return res.status(200).json({
-                success: true,
-                token: token,
-                expiresIn: 3600,
-                userID: user._id
-            });
-        }
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
-    }
+router.post('/login',celebrate({body:AuthenticateValidation.login}),   async function(req, res) {
+    login.login(req,res,UserDB);
 })
-
+router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+    edit_account.change_password(req,res,UserDB);
+})
 module.exports = router;

@@ -6,16 +6,36 @@ var cognitiveCentivizerSchema = new mongoose.Schema({
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User'
     },
+    guest_id:Number,
+  affiliation_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Affiliation'
+    },
+    group_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Group'
+    },
+    gender:String,
+    age:Number,
+    // city:String,
+    // ethnicity:String,
+    education:String,
   gameID: Number,
   datetime: Date,
+  activity: String,
+
   interactions:[{
-    moleType:String,
+    holeRow:Number,
+    holeColumn:Number, 
     responseTime:Number, 
     hitType:String,
     ruleSwitch:Number, 
     holeProb:String, 
-    waitTime:Number
-  }]
-})
-
+    waitTime:Number,
+    currentScore:Number
+  }],
+  finalScore:Number, 
+  gameVersion:String
+}/* ,{ autoIndex: false } */)
+cognitiveCentivizerSchema.index({ affiliation_id: 1,user_id:1}); // schema level
 module.exports = mongoose.model('CognitiveCentivizer', cognitiveCentivizerSchema)
