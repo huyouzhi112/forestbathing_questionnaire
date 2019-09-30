@@ -67,9 +67,9 @@ const port = normalizePort(process.env.PORT || "8000");
 app.set("port", port);
 //comodo certificate
 let options = {
-  key: fs.readFileSync('STAR_braintagger.com.key.pem')
-, ca: [ fs.readFileSync('STAR_braintagger_com.ca-bundle.pem')]
-, cert: fs.readFileSync('STAR_braintagger_com.crt.pem')
+  key: fs.readFileSync('../key/STAR_braintagger.com.key.pem')
+, ca: [ fs.readFileSync('../key/STAR_braintagger_com.ca-bundle.pem')]
+, cert: fs.readFileSync('../key/STAR_braintagger_com.crt.pem')
 , requestCert: false
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
