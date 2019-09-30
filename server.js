@@ -66,15 +66,15 @@ const onListening = () => {
 const port = normalizePort(process.env.PORT || "8000");
 app.set("port", port);
 //comodo certificate
-let options = {
-  key: fs.readFileSync('STAR_braintagger.com.key.pem')
-, ca: [ fs.readFileSync('STAR_braintagger_com.ca-bundle.pem')]
-, cert: fs.readFileSync('STAR_braintagger_com.crt.pem')
-, requestCert: false
-, rejectUnauthorized: false
-,passphrase: 'chignell'
-}
-const server = https.createServer(options,app);
+// let options = {
+//   key: fs.readFileSync('STAR_braintagger.com.key.pem')
+// , ca: [ fs.readFileSync('STAR_braintagger_com.ca-bundle.pem')]
+// , cert: fs.readFileSync('STAR_braintagger_com.crt.pem')
+// , requestCert: false
+// , rejectUnauthorized: false
+// ,passphrase: 'chignell'
+// }
+const server = http.createServer(app);
 server.on("error", onError);
 server.on("listening", onListening);
 server.listen(port);
