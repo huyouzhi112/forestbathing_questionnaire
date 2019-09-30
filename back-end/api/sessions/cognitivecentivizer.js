@@ -8,7 +8,7 @@ const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');
 const session= require('../../controllers/session')
 // helper function
-
+const LogDB = require('../../models/log')
 
 // Routing
 router.route('/')
@@ -18,8 +18,12 @@ router.route('/')
     })
     // post a session
     .post(async function(req, res){
-        console.log(req.body);
-
+        // //console.log(req.body);
+        const ifExists = await LogDB.findOne({datetime:req.body.datetime})
+        if(ifExists){
+        }else{
+            await LogDB.create({datetime:req.body.datetime,activity:"Cognitive Centivizer",log:req.body})
+        }
         if (req.userData.user_type === 'Resident'){
             try{
                 const resident = await ResidentDB.findById(req.userData.userID)
@@ -52,7 +56,7 @@ router.route('/')
                     message:"Sucessfully created and added session to resident account"
                 })
             }catch(err){
-                console.log(err);
+                //console.log(err);
                 return res.status(err.status || 500).json({err:err.message});
             }
             
@@ -88,7 +92,7 @@ router.route('/')
             //     return res.status(201).json(res_body);
             // })
             // .catch(err => {
-            //     console.log(err);
+            //     //console.log(err);
             //     return res.status(500).json({
             //         error: err
             //     });
@@ -98,7 +102,7 @@ router.route('/')
         }
     })
 router.post('/braintagger',async function(req, res){
-        console.log(req.body);
+        //console.log(req.body);
 
         if (req.userData.user_type === 'User'){
             try{
@@ -130,7 +134,7 @@ router.post('/braintagger',async function(req, res){
                     message:"Sucessfully created and added session to resident account"
                 })
             }catch(err){
-                console.log(err);
+                //console.log(err);
                 return res.status(err.status || 500).json({err:err.message});
             }
 
@@ -143,7 +147,7 @@ router.post('/braintagger',async function(req, res){
             //         error:"gameVersion should be either 'Cognitive Centivizer' or 'Braintagger'"
             //     })
             // }
-            console.log('unauthorized')
+            //console.log('unauthorized')
             // Guest accounts do not need to verify
             // year education country 
             SessionDB.create({
@@ -164,14 +168,14 @@ router.post('/braintagger',async function(req, res){
                 finalScore:req.body.interactions[req.body.interactions.length-1].responseTime
             })
             .then(session => {
-                console.log('created')
+                //console.log('created')
                 return res.status(201).json({
                     message: 'Session created successfully',
                     session_id: session._id
                 });
             })
             .catch(err => {
-                console.log(err)
+                //console.log(err)
                 return res.status(500).json({
                     error: err
                 });

@@ -1,0 +1,80 @@
+// require('dotenv').config()
+
+// if (process.env.NODE_ENV !== 'production') {
+
+//   const result = dotenv.config()
+  
+//   if (result.error) {
+//     throw result.error
+//   }
+  
+//   console.log(result.parsed)
+// }
+
+if (process.env.NODE_ENV !== 'production') {
+  require('dotenv').config();
+}
+  
+
+const app = require("./back-end/app");
+const debug = require("debug");
+const http = require("http");
+let https = require('https');
+let path = require('path');
+const fs = require('fs')
+const normalizePort = val => {
+  var port = parseInt(val, 10);
+
+  if (isNaN(port)) {
+    // named pipe
+    return val;
+  }
+
+  if (port >= 0) {
+    // port number
+    return port;
+  }
+
+  return false;
+};
+
+const onError = error => {
+  if (error.syscall !== "listen") {
+    throw error;
+  }
+  const bind = typeof addr === "string" ? "pipe " + addr : "port " + port;
+  switch (error.code) {
+    case "EACCES":
+      console.error(bind + " requires elevated privileges");
+      process.exit(1);
+      break;
+    case "EADDRINUSE":
+      console.error(bind + " is already in use");
+      process.exit(1);
+      break;
+    default:
+      throw error;
+  }
+};
+
+const onListening = () => {
+  const addr = server.address();
+  const bind = typeof addr === "string" ? "pipe " + addr : "port " + port;
+  debug("Listening on " + bind);
+};
+
+const port = normalizePort(process.env.PORT || "8000");
+app.set("port", port);
+//comodo certificate
+// let options = {
+//   key: fs.readFileSync('STAR_braintagger.com.key.pem')
+// , ca: [ fs.readFileSync('STAR_braintagger_com.ca-bundle.pem')]
+// , cert: fs.readFileSync('STAR_braintagger_com.crt.pem')
+// , requestCert: false
+// , rejectUnauthorized: false
+// ,passphrase: 'chignell'
+// }
+const server = http.createServer(app);
+server.on("error", onError);
+server.on("listening", onListening);
+server.listen(port);
