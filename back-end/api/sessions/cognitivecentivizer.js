@@ -155,7 +155,7 @@ router.post('/braintagger', async function (req, res) {
                 session = await CognitiveFridayDB.create({
                     guest_id: req.body.user_id,
                     // affiliation_id:null,
-                    group:req.body.group,
+                    group:req.body.group||"Cool Group",
                     age: req.body.age || '',
                     datetime: req.body.datetime || '',
                     gameID: req.body.gameID,

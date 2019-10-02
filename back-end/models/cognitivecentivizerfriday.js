@@ -22,6 +22,7 @@ var cognitiveCentivizerFridaySchema = new mongoose.Schema({
     falseAlarm: Number,
     miss: Number
   }],
+  group:String,
   finalScore: Number,
   gameVersion: String // Friday Lab
 }/* ,{ autoIndex: false } */)
