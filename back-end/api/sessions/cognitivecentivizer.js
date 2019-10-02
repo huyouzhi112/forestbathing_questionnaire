@@ -152,8 +152,10 @@ router.post('/braintagger', async function (req, res) {
                 }else{
                     theTask='No Back?'
                 }
+                let userid = req.body.user_id
+                userid = userid.split(' ').join('_').toLowerCase() + "-" + group.split(' ').join('_').toLowerCase() 
                 session = await CognitiveFridayDB.create({
-                    guest_id: req.body.user_id,
+                    guest_id: userid,
                     // affiliation_id:null,
                     group:req.body.group||"Cool Group",
                     age: req.body.age || '',
