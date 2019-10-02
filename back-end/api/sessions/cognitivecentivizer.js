@@ -143,9 +143,9 @@ router.post('/braintagger', async function (req, res) {
     } else if (req.userData.user_type === 'Unauthorized') {
         try {
             let session
-            if(req.body.task){
+            if(req.body.group){
                 let theTask
-                if(req.body.group==1){
+                if(req.body.gameID==1){
                     theTask='1-Back'
                 }else if(req.body.gameID==2){
                     theTask='2-Back'
