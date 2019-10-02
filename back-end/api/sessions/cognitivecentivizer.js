@@ -145,7 +145,7 @@ router.post('/braintagger', async function (req, res) {
             let session
             if(req.body.task){
                 let theTask
-                if(req.body.gameID==1){
+                if(req.body.group==1){
                     theTask='1-Back'
                 }else if(req.body.gameID==2){
                     theTask='2-Back'
