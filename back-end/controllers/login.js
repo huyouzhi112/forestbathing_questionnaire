@@ -55,7 +55,7 @@ exports.login = async function(req, res, DB) {
     } catch (error) {
         return res.status(500).json({
             success: false,
-            error: error.message +"dsajoifjdsaoifsoa"
+            error: error.message + process.env.JWT_KEY
         });
     }
 }
