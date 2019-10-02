@@ -5,6 +5,7 @@ const fs = require('fs');
 const PeddlerDB = require('../models/pedalexerciser');
 const ExperientialDB = require('../models/experientialcentivizer');
 const CognitiveDB= require('../models/cognitivecentivizer')
+const CognitiveFridayDB = require('../models/cognitivecentivizerfriday')
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
 const researcher = require('../controllers/researcher')
@@ -212,145 +213,7 @@ router.post('/login',celebrate({body:AuthenticateValidation.login}),  function(r
 router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
     edit_account.change_password(req,res,ResearcherDB);
 })
-// router.get('/resident_data/:from-:to',checkAuth,function(req,res){
-//     var startDate= req.params.from;
-//     var endDate= req.params.to;
-//     console.log(req.params.from)
-//     console.log(req.params.to)
-//     console.log(startDate)
-//     console.log(endDate)
-//     if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
-//         fs.readdir("back-end/filters", (err, entries) => {
-//             const timeToUpdate=10000;//Math.pow(8.64,7)
-//             if (err) {
-//                 return res.status(500).json({
-//                     success: false,
-//                     error: error.message
-//                 });
-//                 // console.log(entries); // ["file1.js", "file2.js"]
-//             }
-//             console.log(entries.length)
-//             if(entries.length>=1||!entries){
-//                 // let dateMostRecent=entries[entries.length-1].split("-")[1].split(".")[0]
-//                 // // Updates every day
-//                 // if(Date.now()-dateMostRecent<timeToUpdate){
-//                 //     return res.status(200).send(`back-end/files/file-${dateMostRecent}.csv`);
-//                 // }else{
-//                 SessionDB.find({datetime: {$gte: startDate, $lte: endDate}}).lean().exec({},function(err, data){
-//                     // console.log(data);
-//                     if(err){
-//                         return res.status(500).json({
-//                             success: false,
-//                             error: error.message
-//                         });
-//                     }
-//                     if(!data){
-//                         return res.status(404).send('Unable to fetch resident information')
-//                     }
-//                     data=JSON.stringify(data) //Stringify data
-//                     const fields = ['_id', 'activity', 'datetime', 'data'];
-//                     const opts = { fields };
-//                     const transformOpts = { highWaterMark: 8192 };
-                    
-//                     const asyncParser = new AsyncParser(opts, transformOpts);
-//                     // const input = createReadStream('file.csv', { encoding: 'utf8' });
-//                     const outputPath =`back-end/filters/file-${Date.now()}.csv`;
-//                     const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
-//                     let csv = '';
-//                     asyncParser.processor
-//                     .on('data', chunk => (csv += chunk.toString()))
-//                     .on('end', () => console.log(csv))
-//                     .on('error', err => console.error(err));
-                    
-//                     // You can also listen for events on the conversion and see how the header or the lines are coming out.
-//                     asyncParser.transform
-//                     .on('header', header => console.log(header))
-//                     .on('line', line => console.log(line))
-//                     .on('error', err => console.log(err));
-                    
-//                     asyncParser.input.push(data); // DATA FROM THE DATABASE
-//                     asyncParser.input.push(null); 
-                
-                
-                    
-                    
-//                     //Writing to file.csv
-//                     asyncParser./*fromInput(input).*/toOutput(output).promise()
-//                     .then(csv => {
-//                         console.log(csv)
-//                         return res.status(200).send(outputPath); //Return output path to get as a static file
-//                     })
-//                     .catch(error =>{
-//                         return res.status(500).json({
-//                             success: false,
-//                             error: error.message
-//                         });
-//                     });;
-//                 })
-//                 // }
-//             }
-//             else{
-//                 SessionDB.find({datetime: {$gte: startDate, $lte: endDate}}).lean().exec({},function(error, data){
-//                     // console.log(data);
-//                     if(err){
-//                         return res.status(500).json({
-//                             success: false,
-//                             error: error.message
-//                         });
-//                     }
-//                     if(!data){
-//                         return res.status(404).send('Unable to fetch resident information')
-//                     }
-//                     data=JSON.stringify(data) //Stringify data
-//                     const fields = ['_id', 'activity', 'datetime', 'data'];
-//                     const opts = { fields };
-//                     const transformOpts = { highWaterMark: 8192 };
-                    
-//                     const asyncParser = new AsyncParser(opts, transformOpts);
-//                     // const input = createReadStream('file.csv', { encoding: 'utf8' });
-//                     const outputPath =`back-end/filters/file-${Date.now()}.csv`;
-//                     const output = fs.createWriteStream(outputPath, { encoding: 'utf8' });
-//                     let csv = '';
-//                     asyncParser.processor
-//                     .on('data', chunk => (csv += chunk.toString()))
-//                     .on('end', () => console.log(csv))
-//                     .on('error', err => console.error(err));
-                    
-//                     // You can also listen for events on the conversion and see how the header or the lines are coming out.
-//                     asyncParser.transform
-//                     .on('header', header => console.log(header))
-//                     .on('line', line => console.log(line))
-//                     .on('error', err => console.log(err));
-                    
-//                     asyncParser.input.push(data); // DATA FROM THE DATABASE
-//                     asyncParser.input.push(null); 
-                
-                
-                    
-                    
-//                     //Writing to file.csv
-//                     asyncParser./*fromInput(input).*/toOutput(output).promise()
-//                     .then(csv => {
-//                         console.log(csv)
-//                         return res.status(200).send(outputPath); //Return output path to get as a static file
-//                     })
-//                     .catch(err =>{
-//                         console.error(err)
-//                         return res.status(500).send(err);
-//                         });;
-//                 })
-//             }
-//         });
-        
-//     } else {
-//         return res.status(401).json({
-//             success: false,
-//             error: 'Unauthorized' 
-//         });
-//     }
-// })
 
-// Returns if value is a date object
 function isDate (value) {
     return value instanceof Date;
 }
@@ -360,10 +223,11 @@ router.get('/data/peddler',checkAuth,function(req,res){
 })
 router.get('/data/experiential',checkAuth,function(req,res){
     researcher.excel(req,res,ExperientialDB,'experiential')
-
-
 })
 router.get('/data/cognitive',checkAuth,function(req,res){
     researcher.excel(req,res,CognitiveDB,'cognitive')
+})
+router.get('/data/cognitive/:userID',checkAuth,function(req,res){
+    researcher.excel(req,res,CognitiveFridayDB,'cognitive',req.params.userID)
 })
 module.exports = router;

@@ -2,40 +2,51 @@ const fs = require('fs');
 const { fork } = require('child_process');
 
 
-exports.excel = function (req, res, DB, name) {
-    fs.readdir(`back-end/${name}-files`, (error, entries) => {
-        const timeToUpdate = process.env.TIME_TO_UPDATE_EXCEL;//Math.pow(8.64,7)
-        if (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
-            // console.log(entries); // ["file1.js", "file2.js"]
-        }
-        console.log(entries.length)
-        if (entries.length >= 1 || !entries) {
-            let dateMostRecent = entries[entries.length - 1].split("-")[1].split(".")[0]
-            // // Updates every day
-            if (Date.now() - dateMostRecent < timeToUpdate) {
-                return res.status(200).send(`${process.env.domain}back-end/${name}-files/${name}-${dateMostRecent}.csv`);
-            } else {
+exports.excel = function (req, res, DB, name,userid) {
+    if(userid){
+        createExcel(req, res, DB, name,userid);
+    }else{
+        fs.readdir(`back-end/${name}-files`, (error, entries) => {
+            const timeToUpdate = process.env.TIME_TO_UPDATE_EXCEL;//Math.pow(8.64,7)
+            if (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+                // console.log(entries); // ["file1.js", "file2.js"]
+            }
+            console.log(entries.length)
+            if (entries.length >= 1 || !entries) {
+                let dateMostRecent = entries[entries.length - 1].split("-")[1].split(".")[0]
+                // // Updates every day
+                if (Date.now() - dateMostRecent < timeToUpdate) {
+                    return res.status(200).send(`${process.env.domain}back-end/${name}-files/${name}-${dateMostRecent}.csv`);
+                } else {
+                    createExcel(req, res, DB, name);
+                }
+            }
+            else {
                 createExcel(req, res, DB, name);
             }
-        }
-        else {
-            createExcel(req, res, DB, name);
-        }
-    });
+        });
+    }
+
 }
-const createExcel =  function (req, res, DB, name) {
-    const input = DB.find().select('-__v').lean().cursor();
+const createExcel =  function (req, res, DB, name,userid) {
+    let input;
+    if(userid){
+        input = DB.find({guest_id:userid}).select('-__v').lean().cursor();
+    }else{
+        input = DB.find().select('-__v').lean().cursor();
+
+    }
     input.on('data',function(session){
         child.send(session)
     })
     input.on('close',function(){
         child.send('end')
     })
-    const child = fork('back-end/controllers/transform.js',[name]);
+    const child = fork('back-end/controllers/transform.js',[name,userid]);
     child.on('exit',function(){
         console.log('child exited!')
     })

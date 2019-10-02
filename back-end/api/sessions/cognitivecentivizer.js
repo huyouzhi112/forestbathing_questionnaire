@@ -3,63 +3,65 @@ const router = express.Router();
 
 // Connect to database
 const SessionDB = require('../../models/cognitivecentivizer');
+const CognitiveFridayDB = require('../../models/cognitivecentivizerfriday');
+
 const ResidentDB = require('../../models/user_models/resident');
 const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');
-const session= require('../../controllers/session')
+const session = require('../../controllers/session')
 // helper function
 const LogDB = require('../../models/log')
 
 // Routing
 router.route('/')
     //get all sessions
-    .get(function(req,res){
-        session.getAllSessions(req,res,SessionDB);
+    .get(function (req, res) {
+        session.getAllSessions(req, res, SessionDB);
     })
     // post a session
-    .post(async function(req, res){
+    .post(async function (req, res) {
         // //console.log(req.body);
-        const ifExists = await LogDB.findOne({datetime:req.body.datetime})
-        if(ifExists){
-        }else{
-            await LogDB.create({datetime:req.body.datetime,activity:"Cognitive Centivizer",log:req.body})
+        const ifExists = await LogDB.findOne({ datetime: req.body.datetime })
+        if (ifExists) {
+        } else {
+            await LogDB.create({ datetime: req.body.datetime, activity: "Cognitive Centivizer", log: req.body })
         }
-        if (req.userData.user_type === 'Resident'){
-            try{
+        if (req.userData.user_type === 'Resident') {
+            try {
                 const resident = await ResidentDB.findById(req.userData.userID)
-                if(!resident){
+                if (!resident) {
                     return res.stauts(404).json({
-                        success:false,
-                        error:"Unable to fetch residentID" +req.userData.userID
+                        success: false,
+                        error: "Unable to fetch residentID" + req.userData.userID
                     })
                 }
                 const session = await SessionDB.create({
                     user_id: req.userData.userID,
-                    affiliation_id:resident.affiliation_id,
-                    group_ids:resident.group_ids,
-                    age:req.body.age,
-                    datetime: req.body.datetime||'',
+                    affiliation_id: resident.affiliation_id,
+                    group_ids: resident.group_ids,
+                    age: req.body.age,
+                    datetime: req.body.datetime || '',
                     gameID: req.body.gameID,
-                    interactions:req.body.interactions,
-                    gameVersion:"Cognitive Centivizer",
-                    birth_date:resident.birth_date||'',
-                    gender:resident.gender||'',
-                    education:resident.education||'',
-                    country:resident.country||'',
-                    activity:'Cognitive Centivizer',
+                    interactions: req.body.interactions,
+                    gameVersion: "Cognitive Centivizer",
+                    birth_date: resident.birth_date || '',
+                    gender: resident.gender || '',
+                    education: resident.education || '',
+                    country: resident.country || '',
+                    activity: 'Cognitive Centivizer',
 
-                    finalScore:req.body.interactions[req.body.interactions.length-1]
+                    finalScore: req.body.interactions[req.body.interactions.length - 1]
                 })
-                await ResidentDB.findByIdAndUpdate(resident._id,{$push:{"session_ids.cognitive_centivizer":session._id}})
+                await ResidentDB.findByIdAndUpdate(resident._id, { $push: { "session_ids.cognitive_centivizer": session._id } })
                 return res.status(201).json({
-                    success:true,
-                    message:"Sucessfully created and added session to resident account"
+                    success: true,
+                    message: "Sucessfully created and added session to resident account"
                 })
-            }catch(err){
+            } catch (err) {
                 //console.log(err);
-                return res.status(err.status || 500).json({err:err.message});
+                return res.status(err.status || 500).json({ err: err.message });
             }
-            
+
             // let res_body = {};
             // SessionDB.create({
             //     user_id: req.userData.userID,
@@ -101,112 +103,129 @@ router.route('/')
             return res.status(401).json({ error: 'Unauthorized' });
         }
     })
-router.post('/braintagger',async function(req, res){
-        //console.log(req.body);
+router.post('/braintagger', async function (req, res) {
+    //console.log(req.body);
 
-        if (req.userData.user_type === 'User'){
-            try{
-                const user = await UserDB.findById(req.userData.userID)
-                if(!user){
-                    return res.stauts(404).json({
-                        success:false,
-                        error:"Unable to fetch userID" +req.userData.userID
-                    })
+    if (req.userData.user_type === 'User') {
+        try {
+            const user = await UserDB.findById(req.userData.userID)
+            if (!user) {
+                return res.stauts(404).json({
+                    success: false,
+                    error: "Unable to fetch userID" + req.userData.userID
+                })
+            }
+            const session = await SessionDB.create({
+                user_id: req.userData.userID,
+                age: req.body.age,
+                datetime: req.body.datetime || '',
+                gameID: req.body.gameID,
+                interactions: req.body.interactions,
+                gameVersion: "Cognitive Centivizer",
+                birth_date: user.birth_date || '',
+                gender: user.gender || '',
+                education: user.education || '',
+                country: user.country || '',
+                activity: 'Cognitive Centivizer',
+
+                finalScore: req.body.interactions[req.body.interactions.length - 1]
+            })
+            await UserDB.findByIdAndUpdate(user._id, { $push: { "session_ids.cognitive_centivizer": session._id } })
+            return res.status(201).json({
+                success: true,
+                message: "Sucessfully created and added session to resident account"
+            })
+        } catch (err) {
+            //console.log(err);
+            return res.status(err.status || 500).json({ err: err.message });
+        }
+
+    } else if (req.userData.user_type === 'Unauthorized') {
+        try {
+            let session
+            if(req.body.task){
+                let theTask
+                if(req.body.gameID==1){
+                    theTask='1-Back'
+                }else if(req.body.gameID==2){
+                    theTask='2-Back'
+                }else{
+                    theTask='No Back?'
                 }
-                const session = await SessionDB.create({
-                    user_id: req.userData.userID,
-                    age:req.body.age,
-                    datetime: req.body.datetime||'',
+                session = await CognitiveFridayDB.create({
+                    guest_id: req.body.user_id,
+                    // affiliation_id:null,
+                    group:req.body.group,
+                    age: req.body.age || '',
+                    datetime: req.body.datetime || '',
                     gameID: req.body.gameID,
-                    interactions:req.body.interactions,
-                    gameVersion:"Cognitive Centivizer",
-                    birth_date:user.birth_date||'',
-                    gender:user.gender||'',
-                    education:user.education||'',
-                    country:user.country||'',
-                    activity:'Cognitive Centivizer',
-
-                    finalScore:req.body.interactions[req.body.interactions.length-1]
+                    interactions: req.body.interactions,
+                    gameVersion: "Friday Lab",
+                    // birth_date: req.body.birth_date || '',
+                    // gender: req.body.gender || '',
+                    // education: req.body.education || '',
+                    // country: req.body.country || '',
+                    // activity: 'Cognitive Centivizer',
+                    task: theTask,
+                    // finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0
                 })
-                await UserDB.findByIdAndUpdate(user._id,{$push:{"session_ids.cognitive_centivizer":session._id}})
-                return res.status(201).json({
-                    success:true,
-                    message:"Sucessfully created and added session to resident account"
+            }else{
+                session = await SessionDB.create({
+                    guest_id: req.body.guest_id,
+                    // affiliation_id:null,
+                    // group_ids:[],
+                    age: req.body.age || '',
+                    datetime: req.body.datetime || '',
+                    gameID: req.body.gameID,
+                    interactions: req.body.interactions,
+                    gameVersion: req.body.gameVersion,
+                    birth_date: req.body.birth_date || '',
+                    gender: req.body.gender || '',
+                    education: req.body.education || '',
+                    country: req.body.country || '',
+                    activity: 'Cognitive Centivizer',
+                    finalScore: req.body.interactions[req.body.interactions.length - 1].responseTime || 0
                 })
-            }catch(err){
-                //console.log(err);
-                return res.status(err.status || 500).json({err:err.message});
             }
 
-        } else if (req.userData.user_type === 'Unauthorized'){
-            // if(req.body.gameVersion=='Cognitive Centivzer'||req.body.gameVersion=='Braintagger'){
-
-            // }else{
-            //     return res.status(400).json({
-            //         sucess:false,
-            //         error:"gameVersion should be either 'Cognitive Centivizer' or 'Braintagger'"
-            //     })
-            // }
-            //console.log('unauthorized')
-            // Guest accounts do not need to verify
-            // year education country 
-            SessionDB.create({
-                guest_id: req.body.guest_id,
-                // affiliation_id:null,
-                // group_ids:[],
-                age:req.body.age||'',
-                datetime: req.body.datetime||'',
-                gameID: req.body.gameID,
-                interactions:req.body.interactions,
-                gameVersion:req.body.gameVersion,
-                birth_date:req.body.birth_date||'',
-                gender:req.body.gender||'',
-                education:req.body.education||'',
-                country:req.body.country||'',
-                activity:'Cognitive Centivizer',
-
-                finalScore:req.body.interactions[req.body.interactions.length-1].responseTime
-            })
-            .then(session => {
-                //console.log('created')
-                return res.status(201).json({
-                    message: 'Session created successfully',
-                    session_id: session._id
-                });
-            })
-            .catch(err => {
-                //console.log(err)
-                return res.status(500).json({
-                    error: err
-                });
+            
+            return res.status(201).json({
+                message: 'Session created successfully',
+                session_id: session._id
             });
-        } else {
-            return res.status(401).json({ error: 'Unauthorized' });
+        } catch (error) {
+            return res.status(500).json({
+                error: error
+            });
         }
-    })
+
+    } else {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+})
 // Get all sessions from a user
-router.get('/user/:userID', function(req,res){
-    session.getOneUserAllSessions(req,res,SessionDB);
+router.get('/user/:userID', function (req, res) {
+    session.getOneUserAllSessions(req, res, SessionDB);
 })
 
 // get all sessions from a resident
-router.get('/resident/:residentID', function(req,res){
-    session.getOneResidentAllSessions(req,res,SessionDB);
+router.get('/resident/:residentID', function (req, res) {
+    session.getOneResidentAllSessions(req, res, SessionDB);
 })
 
 // get all sessions from a group
-router.get('/group/:groupID', function(req,res){
-    session.getOneGroupAllSessions(req,res,SessionDB);
+router.get('/group/:groupID', function (req, res) {
+    session.getOneGroupAllSessions(req, res, SessionDB);
 })
 
 // get all sessions from a affliation
-router.get('/affiliation/:affiliationID', function(req,res){
-    session.getOneAffiliationAllSessions(req,res,SessionDB);
+router.get('/affiliation/:affiliationID', function (req, res) {
+    session.getOneAffiliationAllSessions(req, res, SessionDB);
 })
 
 // get a specific session
-router.get('/:sessionID', function(req,res){
-    session.getOneSession(req,res,SessionDB);
+router.get('/:sessionID', function (req, res) {
+    session.getOneSession(req, res, SessionDB);
 })
 
 module.exports = router;

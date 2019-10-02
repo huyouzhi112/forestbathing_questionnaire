@@ -7,11 +7,20 @@ const streamTransformer = require('stream').Transform;
 let fields;
 let arraykeys;
 let name;
+let userid;
 console.log('args',process.argv,process.argv[2])
 if(process.argv[2]=='cognitive'){
-  name = 'cognitive';
+  if(process.argv[3]){
+    name = 'cognitive' 
+    userid=process.argv[3];
+    fields = ['_id', 'guest_id','datetime',  'interactions.responseTime','interactions.correctHit','interactions.falseAlarm','interactions.miss'];
+
+  }else{
+    name = 'cognitive';
+    fields = ['_id', 'user_id', 'group_ids', 'gameID', 'interactions.moleType', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime'];
+
+  }
   arraykeys= ['interactions'];
-  fields = ['_id', 'user_id', 'group_ids', 'gameID', 'interactions.moleType', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime'];
 }else if(process.argv[2]=='peddler'){
   name = 'peddler';
   arraykeys= ['eventList'];
@@ -121,8 +130,12 @@ json2csv.on('end',function(){
   // output.push(null);
 })
 
+let outputPath =`back-end/${name}-files/${name}-${Date.now()}.csv`;
 // FileWriter Stream
-const outputPath = `back-end/${name}-files/${name}-${Date.now()}.csv`;
+if(userid.length>0){
+   outputPath = `back-end/friday-lab-files/${name}-${userid}-${Date.now()}.csv`;
+
+}
 const output = fs.createWriteStream(outputPath, { encoding: 'utf8', flags: 'a' });
 output.on('finish',function(){
   console.log('output ended')
