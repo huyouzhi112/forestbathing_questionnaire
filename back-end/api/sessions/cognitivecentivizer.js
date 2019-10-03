@@ -171,6 +171,8 @@ router.post('/braintagger', async function (req, res) {
                     task: theTask,
                     // finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0
                 })
+                return res.status(201).json("Visit this link to get your data: https://braintagger.com:80/back-end/friday-lab-files/friday.html?userid="+userid)
+
             }else{
                 session = await SessionDB.create({
                     guest_id: req.body.guest_id,
