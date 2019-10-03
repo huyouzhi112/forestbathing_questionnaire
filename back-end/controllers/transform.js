@@ -13,7 +13,7 @@ if(process.argv[2]=='cognitive'){
   if(process.argv[3]){
     name = 'cognitive' 
     userid=process.argv[3];
-    fields = ['_id', 'guest_id','datetime',  'interactions.responseTime','interactions.correctHit','interactions.falseAlarm','interactions.miss'];
+    fields = ['_id', 'group','task','guest_id','datetime',  'interactions.responseTime','interactions.correctHit','interactions.falseAlarm','interactions.miss','interactions.correctRejection'];
 
   }else{
     name = 'cognitive';
