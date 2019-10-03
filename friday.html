@@ -1,0 +1,54 @@
+<!-- 99.79.49:8081/friday.html?userid=ryan31404214 -->
+<html>
+<button id="but">Get Data</button>
+<!-- <button id="login">Group</button> -->
+<script>
+ const getData = async function () {
+        let userid=new URL(window.location.href).searchParams.get("userid");
+        // let domain = 'http://localhost:8000/'
+        let domain =  'https://braintagger.com:80/'
+        fetch(domain + 'api/researchers/data/cognitive/'+userid, {
+            method: 'GET', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                // 'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+        })
+            .then(async(response) => {
+                const theresponse=await response.json()
+                console.log(theresponse.urlForData)
+                const url = theresponse.urlForData
+                alert("Visit this link: " + url)
+
+                fetch(url, {
+                    method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                    mode: 'cors', // no-cors, cors, *same-origin
+                    cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                    credentials: 'same-origin', // include, *same-origin, omit
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                        // 'Authorization': token
+                        // 'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    redirect: 'follow', // manual, *follow, error
+                    referrer: 'no-referrer', // no-referrer, *client
+                })
+
+            });
+
+    }
+
+    document.querySelector("#but").addEventListener('click', () => {
+        getData();
+    });
+    // document.querySelector("#login").addEventListener('click', group);
+
+</script>
+
+</html>
