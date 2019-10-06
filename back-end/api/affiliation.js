@@ -39,7 +39,7 @@ router.route('/')
                 } else {
                     return res.status(200).json({
                         success: true,
-                        affiliation: affiliation
+                        affiliations: affiliation
                     });
                 }
             } catch (error) {
