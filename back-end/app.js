@@ -69,6 +69,8 @@ app.use("/back-end/peddler-files", express.static(path.join("back-end/peddler-fi
 app.use("/back-end/cognitive-files", checkAuth);
 app.use("/back-end/cognitive-files", isResearcher);
 app.use("/back-end/cognitive-files", express.static(path.join("back-end/cognitive-files")));
+app.use("/back-end/cognitivefriday-files", express.static(path.join("back-end/cognitivefriday-files")));
+
 app.use("/back-end/friday-lab-files", express.static(path.join("back-end/friday-lab-files")));
 
 // Log on server

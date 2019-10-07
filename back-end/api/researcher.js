@@ -228,7 +228,7 @@ router.get('/data/cognitive',checkAuth,function(req,res){
     researcher.excel(req,res,CognitiveDB,'cognitive')
 })
 router.get('/data/cognitivefriday',checkAuth,function(req,res){
-    researcher.excel(req,res,CognitiveDB,'cognitive')
+    researcher.excel(req,res,CognitiveDB,'cognitivefriday')
 })
 router.get('/data/cognitive/:userID',checkAuth,function(req,res){
     researcher.excel(req,res,CognitiveFridayDB,'cognitive',req.params.userID)
