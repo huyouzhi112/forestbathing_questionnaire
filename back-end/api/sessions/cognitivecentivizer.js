@@ -105,8 +105,8 @@ router.route('/')
         }
     })
 router.post('/braintagger', async function (req, res) {
-    //console.log(req.body);
-
+    console.log(req.body);
+    
     if (req.userData.user_type === 'User') {
         try {
             const user = await UserDB.findById(req.userData.userID)
