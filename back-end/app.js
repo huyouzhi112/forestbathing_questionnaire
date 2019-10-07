@@ -84,13 +84,17 @@ app.use(session({
 
 app.use(cors());
 //disable for testing locally force http
-app.use(function(req, res, next){
-    if(req.secure){
-      // OK, continue
-      return next();
-    }
-    res.redirect('https://'+req.hostname+req.url); // handle port numbers if non 443
-  });
+if(process.env.NODE_ENV==='production'){
+    app.use(function(req, res, next){
+        console.log('forcing https!!!!')
+        if(req.secure){
+          // OK, continue
+          return next();
+        }
+        res.redirect('https://'+req.hostname+req.url); // handle port numbers if non 443
+      });
+}
+
 // Middleware to use for all requests
 router.use(function(req, res, next) {
     // do logging
