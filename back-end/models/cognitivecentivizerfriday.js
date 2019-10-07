@@ -26,5 +26,5 @@ var cognitiveCentivizerFridaySchema = new mongoose.Schema({
   finalScore: Number,
   gameVersion: String // Friday Lab
 }/* ,{ autoIndex: false } */)
-cognitiveCentivizerSchema.index({ guest_id: 1}); // schema level
+cognitiveCentivizerFridaySchema.index({ guest_id: 1}); // schema level
 module.exports = mongoose.model('CognitiveCentivizerFriday', cognitiveCentivizerFridaySchema)
