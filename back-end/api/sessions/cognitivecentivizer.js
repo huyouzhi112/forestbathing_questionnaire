@@ -4,6 +4,7 @@ const router = express.Router();
 // Connect to database
 const SessionDB = require('../../models/cognitivecentivizer');
 const CognitiveFridayDB = require('../../models/cognitivecentivizerfriday');
+const CognitiveFRMIDB = require('../../models/cognitivecentivizerfmri');
 
 const ResidentDB = require('../../models/user_models/resident');
 const UserDB = require('../../models/user_models/user');
@@ -179,7 +180,7 @@ router.post('/braintagger', async function (req, res) {
             else if (req.body.triggers) {
                 let participant_name = req.body.participant
                 participant_name = participant_name.split(' ').join('_').toLowerCase()
-                session = await CognitiveFridayDB.create({
+                session = await CognitiveFRMIDB.create({
                     guest_id: participant_name||"No_name",
                     age: req.body.age || '',
                     sessionNumber: req.body.session||-1,
