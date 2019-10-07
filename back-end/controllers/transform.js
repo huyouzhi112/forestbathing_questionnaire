@@ -21,6 +21,18 @@ if(process.argv[2]=='cognitive'){
 
   }
   arraykeys= ['interactions'];
+}else if(process.argv[2]=='cognitivefriday'){
+  // if(process.argv[3]){
+    name = 'cognitive' 
+    userid='Entire_friday_lab';
+    fields = ['_id', 'group','task','guest_id','datetime',  'interactions.responseTime','interactions.correctHit','interactions.falseAlarm','interactions.miss','interactions.correctRejection'];
+
+  // }else{
+    // name = 'cognitive';
+    // fields = ['_id', 'user_id', 'group_ids', 'gameID', 'interactions.moleType', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime'];
+
+  // }
+  arraykeys= ['interactions'];
 }else if(process.argv[2]=='peddler'){
   name = 'peddler';
   arraykeys= ['eventList'];

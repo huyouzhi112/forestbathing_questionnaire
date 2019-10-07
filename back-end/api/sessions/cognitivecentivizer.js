@@ -143,21 +143,22 @@ router.post('/braintagger', async function (req, res) {
     } else if (req.userData.user_type === 'Unauthorized') {
         try {
             let session
-            if(req.body.group){
+            // For the friday lab for MIE 244
+            if (req.body.group) {
                 let theTask
-                if(req.body.gameID==1){
-                    theTask='1-Back'
-                }else if(req.body.gameID==2){
-                    theTask='2-Back'
-                }else{
-                    theTask='No Back?'
+                if (req.body.gameID == 1) {
+                    theTask = '1-Back'
+                } else if (req.body.gameID == 2) {
+                    theTask = '2-Back'
+                } else {
+                    theTask = 'No Back?'
                 }
                 let userid = req.body.user_id
-                userid = userid.split(' ').join('_').toLowerCase() + "-" + req.body.group.split(' ').join('_').toLowerCase() 
+                userid = userid.split(' ').join('_').toLowerCase() + "-" + req.body.group.split(' ').join('_').toLowerCase()
                 session = await CognitiveFridayDB.create({
                     guest_id: userid,
                     // affiliation_id:null,
-                    group:req.body.group||"Cool Group",
+                    group: req.body.group || "Cool Group",
                     age: req.body.age || '',
                     datetime: req.body.datetime || '',
                     gameID: req.body.gameID,
@@ -171,9 +172,28 @@ router.post('/braintagger', async function (req, res) {
                     task: theTask,
                     // finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0
                 })
-                return res.status(201).json("Visit this link to get your data: https://braintagger.com:80/back-end/friday-lab-files/friday.html?userid="+userid)
+                return res.status(201).json("Visit this link to get your data: https://braintagger.com:80/back-end/friday-lab-files/friday.html?userid=" + userid)
 
-            }else{
+            }
+            // For FMRI
+            else if (req.body.triggers) {
+                let participant_name = req.body.participant
+                participant_name = participant_name.split(' ').join('_').toLowerCase()
+                session = await CognitiveFridayDB.create({
+                    guest_id: participant_name||"No_name",
+                    age: req.body.age || '',
+                    sessionNumber: req.body.session||-1,
+                    participantName: participant_name||"No_name",
+                    gameID: req.body.gameID||-1,
+                    datetime: req.body.datetime || '',
+                    interactions: req.body.interactions||[],
+                    triggers:req.body.triggers||[],
+                    finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
+                    gameVersion: "FRMI",
+                })
+                return res.status(201).json({success:true,message:"Successfully created sessionid:" + session._id})
+
+            } else {
                 session = await SessionDB.create({
                     guest_id: req.body.guest_id,
                     // affiliation_id:null,
@@ -188,11 +208,11 @@ router.post('/braintagger', async function (req, res) {
                     education: req.body.education || '',
                     country: req.body.country || '',
                     activity: 'Cognitive Centivizer',
-                    finalScore: req.body.interactions[req.body.interactions.length - 1].responseTime || 0
+                    finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0
                 })
             }
 
-            
+
             return res.status(201).json({
                 message: 'Session created successfully',
                 session_id: session._id
