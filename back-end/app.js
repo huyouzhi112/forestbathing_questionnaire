@@ -86,7 +86,7 @@ app.use(cors());
 //disable for testing locally force http
 if(process.env.NODE_ENV==='production'){
     app.use(function(req, res, next){
-        console.log('forcing https!!!!')
+        console.log('forcing https!!!!', req.hostname, req.url)
         if(req.secure){
           // OK, continue
           return next();
