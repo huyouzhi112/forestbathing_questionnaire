@@ -10,6 +10,11 @@ const checkAuth = require('../middleware/check-auth');
 // const AffiliationDB = require('../models/affiliation');
 const helper = require('../functions/helper')
 exports.login = async function(req, res, DB) {
+    let ip = req.headers['x-forwarded-for'] || 
+     req.connection.remoteAddress || 
+     req.socket.remoteAddress ||
+     (req.connection.socket ? req.connection.socket.remoteAddress : null);
+    console.log("IP ADDRESS: ",ip,"<")
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
             success: false,
