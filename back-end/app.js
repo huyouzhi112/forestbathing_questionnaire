@@ -59,6 +59,7 @@ const app = express();
 const router = express.Router();
 app.enable('trust proxy');
 app.use (function (req, res, next) {
+    console.log('wihiw')
     if (req.secure) {
             // request was via https, so do no special handling
             next();

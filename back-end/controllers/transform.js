@@ -144,7 +144,7 @@ json2csv.on('end',function(){
 
 let outputPath =`back-end/${name}-files/${name}-${Date.now()}.csv`;
 // FileWriter Stream
-if(userid.length>0){
+if(userid&&userid.length>0){
    outputPath = `back-end/friday-lab-files/${name}-${userid}-${Date.now()}.csv`;
 
 }
