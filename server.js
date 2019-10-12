@@ -93,7 +93,7 @@ server.listen(port);
 const httpserver = http.createServer(app);
 httpserver.on("error", onError);
 httpserver.on("listening", onListening);
-httpserver.listen(port);
+httpserver.listen(8000);
 // // redirect HTTP server
 // http.createServer(function (req, res) {
 //   res.writeHead(301, { "Location": "https://" + req.headers['host'] + req.url });
