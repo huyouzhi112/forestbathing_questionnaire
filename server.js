@@ -15,6 +15,7 @@ if (process.env.NODE_ENV !== 'production') {
   require('dotenv').config();
 }
   
+const express = require('express');
 
 const app = require("./back-end/app");
 // const httpApp = require("./back-end/app");
