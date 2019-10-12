@@ -93,6 +93,6 @@ server.listen(port);
 
 // redirect HTTP server
 const httpApp = express();
-httpApp.all('*', forceHttps);
+httpApp.use(forceHttps)
 const httpServer = http.createServer(app);
 httpServer.listen(80, () => console.log(`HTTP server listening: http://localhost`));
