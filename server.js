@@ -85,10 +85,10 @@ let options = {
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
 }
-const http_server = http.createServer(app);
-http_server.on("error", onError);
-http_server.on("listening", onListening);
-http_server.listen(port);
+const server = https.createServer(options,app);
+server.on("error", onError);
+server.on("listening", onListening);
+server.listen(port);
 
 // redirect HTTP server
 const httpApp = express();
