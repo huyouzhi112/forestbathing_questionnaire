@@ -17,7 +17,7 @@ if (process.env.NODE_ENV !== 'production') {
   
 
 const app = require("./back-end/app");
-const httpApp = require("./back-end/app");
+// const httpApp = require("./back-end/app");
 //force https
 function forceHttps(req, res, next){
   if(req.secure){
