@@ -30,7 +30,8 @@ const virtualRealitySchema = new mongoose.Schema({
     start_time:Number,
     end_time:Number,
     video_name:String
-  }
+  },
+  ip_address:String
 
 }/* ,{ autoIndex: false } */)
 

@@ -7,6 +7,8 @@ const ResidentDB = require('../../models/user_models/resident');
 const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');
 const session =require('../../controllers/session')
+const getIpAddress = require("../../controllers/getIPaddress")
+
 // helper function
 
 SessionDB.ensureIndexes(function(err,s){
@@ -57,7 +59,8 @@ router.route('/')
                         start_time:req.body.video_watched.start_time,
                         end_time:req.body.video_watched.end_time,
                         video_name:req.body.video_watched.video_name
-                    }
+                    },
+                    ip_address:getIpAddress.getIp(req)||"No where"
                 })
                 user.session_ids.experiential_centivizer.push(session._id);
                 const updUser = await (user.save())
@@ -90,7 +93,8 @@ router.route('/')
                         start_time:req.body.video_watched.start_time,
                         end_time:req.body.video_watched.end_time,
                         video_name:req.body.video_watched.video_name
-                    }
+                    },
+                    ip_address:getIpAddress.getIp(req)||"No where"
                 })
                 user.session_ids.experiential_centivizer.push(session._id);
                 const updUser = await (user.save())
@@ -179,7 +183,8 @@ router.route('/')
                         start_time:req.body.video_watched.start_time,
                         end_time:req.body.video_watched.end_time,
                         video_name:req.body.video_watched.video_name
-                    }
+                    },
+                    ip_address:getIpAddress.getIp(req)||"No where"
                 })
                 return res.status(201).json({msg:"Successfully posted session to your account"})
 

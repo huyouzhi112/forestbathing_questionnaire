@@ -23,7 +23,8 @@ var pedalExerciserSchema = new mongoose.Schema({
     typeOfInteraction:String,
     interaction:String,
     elapsedTime:Number
-  }]
+  }],
+  ip_address:String
 }/* ,{ autoIndex: false } */)
 pedalExerciserSchema.index({ affiliation_id: 1,user_id:1}); // schema level
 module.exports = mongoose.model('PedalExerciser', pedalExerciserSchema)

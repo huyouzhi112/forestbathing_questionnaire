@@ -12,7 +12,7 @@ const GroupDB = require('../../models/group');
 const session = require('../../controllers/session')
 // helper function
 const LogDB = require('../../models/log')
-
+const getIpAddress = require("../../controllers/getIPaddress")
 // Routing
 router.route('/')
     //get all sessions
@@ -22,11 +22,11 @@ router.route('/')
     // post a session
     .post(async function (req, res) {
         // //console.log(req.body);
-        const ifExists = await LogDB.findOne({ datetime: req.body.datetime })
-        if (ifExists) {
-        } else {
-            await LogDB.create({ datetime: req.body.datetime, activity: "Cognitive Centivizer", log: req.body })
-        }
+        // const ifExists = await LogDB.findOne({ datetime: req.body.datetime })
+        // if (ifExists) {
+        // } else {
+        //     await LogDB.create({ datetime: req.body.datetime, activity: "Cognitive Centivizer", log: req.body })
+        // }
         if (req.userData.user_type === 'Resident') {
             try {
                 const resident = await ResidentDB.findById(req.userData.userID)
@@ -51,7 +51,8 @@ router.route('/')
                     country: resident.country || '',
                     activity: 'Cognitive Centivizer',
 
-                    finalScore: req.body.interactions[req.body.interactions.length - 1]
+                    finalScore: req.body.interactions[req.body.interactions.length - 1]||0,
+                    ip_address:getIpAddress.getIp(req)||"No where"
                 })
                 await ResidentDB.findByIdAndUpdate(resident._id, { $push: { "session_ids.cognitive_centivizer": session._id } })
                 return res.status(201).json({
@@ -128,8 +129,8 @@ router.post('/braintagger', async function (req, res) {
                 education: user.education || '',
                 country: user.country || '',
                 activity: 'Cognitive Centivizer',
-
-                finalScore: req.body.interactions[req.body.interactions.length - 1]
+                finalScore: req.body.interactions[req.body.interactions.length - 1]||0,
+                ip_address:getIpAddress.getIp(req)||"No where"
             })
             await UserDB.findByIdAndUpdate(user._id, { $push: { "session_ids.cognitive_centivizer": session._id } })
             return res.status(201).json({
@@ -145,7 +146,7 @@ router.post('/braintagger', async function (req, res) {
         try {
             let session
             // For the friday lab for MIE 244
-            if (req.body.group) {
+/*             if (req.body.group) {
                 let theTask
                 if (req.body.gameID == 1) {
                     theTask = '1-Back'
@@ -177,7 +178,7 @@ router.post('/braintagger', async function (req, res) {
 
             }
             // For FMRI
-            else if (req.body.triggers) {
+            else */ if (req.body.triggers) {
                 console.log("WE GOT INTO FRMI")
                 let participant_name = req.body.participant
                 participant_name = participant_name.split(' ').join('_').toLowerCase()
@@ -192,6 +193,7 @@ router.post('/braintagger', async function (req, res) {
                     triggers:req.body.triggers||[],
                     finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
                     gameVersion: "FRMI",
+                    ip_address:getIpAddress.getIp(req)||"No where"
                 })
                 return res.status(201).json({success:true,message:"Successfully created sessionid:" + session._id})
 
@@ -210,7 +212,9 @@ router.post('/braintagger', async function (req, res) {
                     education: req.body.education || '',
                     country: req.body.country || '',
                     activity: 'Cognitive Centivizer',
-                    finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0
+                    finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
+                    ip_address:getIpAddress.getIp(req)||"No where"
+                    
                 })
             }
 

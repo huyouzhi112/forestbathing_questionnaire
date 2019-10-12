@@ -96,7 +96,8 @@ const experientialCentivizerSchema = new mongoose.Schema({
   todo_info:{
     total_num_todo_items:Number,
     num_todo_completed:Number
-  }
+  },
+  ip_address:String
 
 }/* ,{ autoIndex: false } */)
 

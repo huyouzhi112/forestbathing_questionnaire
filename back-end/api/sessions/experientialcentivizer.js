@@ -9,6 +9,7 @@ const GroupDB = require('../../models/group');
 const session =require('../../controllers/session')
 const AffiliationDB = require('../../models/affiliation')
 // helper function
+const getIpAddress = require("../../controllers/getIPaddress")
 
 SessionDB.ensureIndexes(function(err,s){
     // console.log(err,s);
@@ -91,7 +92,8 @@ router.route('/')
                     todo_info: {
                         total_num_todo_items:req.body.todo_info.total_num_todo_items,
                         num_todo_completed:req.body.todo_info.num_todo_completed
-                    }
+                    },
+                    ip_address:getIpAddress.getIp(req)||"No where"
                 })
                 await UserDB.findByIdAndUpdate(req.body.special_id,{$push:{'session_ids.experiential_centivizer':session._id}})
 
@@ -151,7 +153,8 @@ router.route('/')
                     todo_info: {
                         total_num_todo_items:req.body.todo_info.total_num_todo_items,
                         num_todo_completed:req.body.todo_info.num_todo_completed
-                    }
+                    },
+                    ip_address:getIpAddress.getIp(req)||"No where"
                 })
                 user.session_ids.experiential_centivizer.push(session._id);
                 const updUser = await (user.save())
@@ -209,7 +212,8 @@ router.route('/')
                     todo_info: {
                         total_num_todo_items:req.body.todo_info.total_num_todo_items,
                         num_todo_completed:req.body.todo_info.num_todo_completed
-                    }
+                    },
+                    ip_address:getIpAddress.getIp(req)||"No where"
                 })
                 user.session_ids.experiential_centivizer.push(session._id);
                 const updUser = await (user.save())
@@ -322,7 +326,8 @@ router.route('/')
                     todo_info: {
                         total_num_todo_items:req.body.todo_info.total_num_todo_items,
                         num_todo_completed:req.body.todo_info.num_todo_completed
-                    }
+                    },
+                    ip_address:getIpAddress.getIp(req)||"No where"
                 })
                 return res.status(201).json({msg:"Successfully posted session to your account"})
 

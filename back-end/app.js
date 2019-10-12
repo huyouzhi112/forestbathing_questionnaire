@@ -128,7 +128,7 @@ app.use('/api/experiential-centivizer-vr', checkAuth, virtualReality);
 app.use('/api/travel-video', checkAuth, travelVideo);
 app.use('/api/personal-tv', checkAuth, personalTv);
 
-app.use('/api/systems', checkAuth, system);
+app.use('/api/systems', system);
 app.use('/api/admins', admin);
 app.use('/api/staffs', staffs);
 app.use('/api/researchers', researcher);

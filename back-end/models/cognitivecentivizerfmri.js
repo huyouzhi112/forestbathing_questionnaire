@@ -24,7 +24,8 @@ var cognitiveCentivizerFRMISchema = new mongoose.Schema({
         trigger: Number
     }],
     finalScore: Number,
-    gameVersion: String // FRMI
+    gameVersion: String,
+    ip_address:String // FRMI
 }/* ,{ autoIndex: false } */)
 // cognitiveCentivizerSchema.index({ affiliation_id: 1,user_id:1}); // schema level
 module.exports = mongoose.model('CognitiveCentivizerFMRI', cognitiveCentivizerFRMISchema)

@@ -11,11 +11,12 @@ const SystemDB = require('../models/user_models/system');
 const login = require('../controllers/login')
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const {Joi, celebrate} =require('celebrate')
+// const checkAuth=require('../middleware/check-auth')
 // Routing
 /**
  * Get ALL System admin's username(s)
  */
-router.get('/', async function(req, res) {
+router.get('/',checkAuth, async function(req, res) {
     if (req.userData.user_type !== 'System') {
         return res.status(401).json({
             success: false,
@@ -43,7 +44,7 @@ router.get('/', async function(req, res) {
     }
 })
 
-router.delete('/:systemID', async function(req, res) {
+router.delete('/:systemID', checkAuth,async function(req, res) {
     if (req.userData.user_type !== 'System') {
         return res.status(401).json({
             success: false,
