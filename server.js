@@ -75,7 +75,7 @@ const onListening = () => {
   debug("Listening on " + bind);
 };
 
-const port = normalizePort(process.env.PORT || "443");
+const port = normalizePort(process.env.PORT || "80");
 app.set("port", port);
 //comodo certificate
 let options = {
@@ -91,8 +91,8 @@ server.on("error", onError);
 server.on("listening", onListening);
 server.listen(port);
 
-// redirect HTTP server
-const httpApp = express();
-httpApp.use(forceHttps)
-const httpServer = http.createServer(httpApp);
-httpServer.listen(80, () => console.log(`HTTP server listening: http://localhost`));
+// // redirect HTTP server
+// http.createServer(function (req, res) {
+//   res.writeHead(301, { "Location": "https://" + req.headers['host'] + req.url });
+//   res.end();
+// }).listen(80);
