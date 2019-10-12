@@ -57,7 +57,7 @@ db.once('open', function() {
 // Creat the server
 const app = express();
 const router = express.Router();
-// app.enable('trust proxy');
+app.set('trust proxy',true);
 // app.use (function (req, res, next) {
 //     console.log('wihiw')
 //     if (req.secure) {
