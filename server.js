@@ -17,6 +17,10 @@ if (process.env.NODE_ENV !== 'production') {
   
 
 const app = require("./back-end/app");
+const httpApp = require("./back-end/app");
+httpApp.get("*", function (req, res, next) {
+  res.redirect("https://" + req.headers.host + "/" + req.path);
+});
 const debug = require("debug");
 const http = require("http");
 let https = require('https');
@@ -74,6 +78,11 @@ let options = {
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
 }
+const http_server = http.createServer(app);
+http_server.on("error", onError);
+http_server.on("listening", onListening);
+http_server.listen(port);
+
 const server = https.createServer(options,app);
 server.on("error", onError);
 server.on("listening", onListening);
