@@ -18,9 +18,15 @@ if (process.env.NODE_ENV !== 'production') {
 
 const app = require("./back-end/app");
 const httpApp = require("./back-end/app");
-httpApp.get("*", function (req, res, next) {
-  res.redirect("https://" + req.headers.host + "/" + req.path);
-});
+//force https
+function forceHttps(req, res, next){
+  if(req.secure){
+    // OK, continue
+    return next();
+  };
+  res.redirect('https://'+req.hostname+req.url); // handle port numbers if non 443
+};
+// httpApp.use(forceHttps)
 const debug = require("debug");
 const http = require("http");
 let https = require('https');
@@ -67,7 +73,7 @@ const onListening = () => {
   debug("Listening on " + bind);
 };
 
-const port = normalizePort(process.env.PORT || "80");
+const port = normalizePort(process.env.PORT || "443");
 app.set("port", port);
 //comodo certificate
 let options = {
@@ -83,7 +89,8 @@ http_server.on("error", onError);
 http_server.on("listening", onListening);
 http_server.listen(port);
 
-const server = https.createServer(options,app);
-server.on("error", onError);
-server.on("listening", onListening);
-server.listen(port);
+// redirect HTTP server
+const httpApp = express();
+httpApp.all('*', forceHttps);
+const httpServer = http.createServer(app);
+httpServer.listen(80, () => console.log(`HTTP server listening: http://localhost`));
