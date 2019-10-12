@@ -71,6 +71,7 @@ const onError = error => {
 const onListening = () => {
   const addr = server.address();
   const bind = typeof addr === "string" ? "pipe " + addr : "port " + port;
+  console.log("Listening on " + port)
   debug("Listening on " + bind);
 };
 
