@@ -89,11 +89,11 @@ let options = {
 const server = https.createServer(options,app);
 server.on("error", onError);
 server.on("listening", onListening);
-server.listen(port);
-const httpserver = http.createServer(app);
-httpserver.on("error", onError);
-httpserver.on("listening", onListening);
-httpserver.listen(8000);
+server.listen(8081);
+// const httpserver = http.createServer(app);
+// httpserver.on("error", onError);
+// httpserver.on("listening", onListening);
+// httpserver.listen(80);
 // // redirect HTTP server
 // http.createServer(function (req, res) {
 //   res.writeHead(301, { "Location": "https://" + req.headers['host'] + req.url });
