@@ -68,13 +68,12 @@ app.set('trust proxy',true);
 //             res.redirect('https://' + req.headers.host + req.url);
 //     }
 // });
-app.use(function(req, res, next) {
-    if(!req.secure) {
-        console.log(['https://', req.get('Host'),":80/", req.url].join(''))
-      return res.redirect(['https://', req.get('Host'),":80/", req.url].join(''));
-    }
-    next();
-  });
+// app.use(function(req, res, next) {
+//     if(!req.secure) {
+//       return res.redirect(['https://', req.get('Host'),":80/", req.url].join(''));
+//     }
+//     next();
+//   });
 app.use(helmet());
 app.use(bodyParser.json({limit:'10MB'}));
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -102,7 +101,7 @@ app.use(session({
 
 app.use(cors());
 //disable for testing locally force http
-if(process.env.NODE_ENV==='production'){
+// if(process.env.NODE_ENV==='production'){
     app.use(function(req, res, next){
         console.log('forcing https!!!!',req.headers['host'] , req.url)
         if(req.secure){
@@ -111,7 +110,7 @@ if(process.env.NODE_ENV==='production'){
         }
         res.redirect('https://'+req.headers['host']+req.url); // handle port numbers if non 443
       });
-}
+// }
 
 // Middleware to use for all requests
 router.use(function(req, res, next) {
