@@ -106,8 +106,11 @@ app.use(cors());
         console.log('forcing https!!!!',req.headers['host'] , req.url)
         if(req.secure){
           // OK, continue
+          console.log('bhttps://'+req.headers['host']+req.url)
           return next();
         }
+        console.log('ahttps://'+req.headers['host']+req.url)
+
         res.redirect('https://'+req.headers['host']+req.url); // handle port numbers if non 443
       });
 // }
