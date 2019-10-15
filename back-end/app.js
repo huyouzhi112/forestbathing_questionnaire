@@ -41,7 +41,7 @@ const port = process.env.PORT || 8000;
 const dbPort = process.env.DB_PORT || 27017;
 
 // Current AWS URL
-const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
+const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
 // const dbURL = 'mongodb://127.0.0.1:53771' + '/centivizer_newbrunswick';
 
@@ -70,7 +70,7 @@ app.set('trust proxy',true);
 // });
 app.use(function(req, res, next) {
     if(!req.secure) {
-      return res.redirect(['https://', req.get('Host'),":80", req.url].join(''));
+      return res.redirect(['https://', req.get('Host'),":80/", req.url].join(''));
     }
     next();
   });
