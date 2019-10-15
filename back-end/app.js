@@ -70,6 +70,7 @@ app.set('trust proxy',true);
 // });
 app.use(function(req, res, next) {
     if(!req.secure) {
+        console.log(['https://', req.get('Host'),":80/", req.url].join(''))
       return res.redirect(['https://', req.get('Host'),":80/", req.url].join(''));
     }
     next();
