@@ -89,6 +89,7 @@ app.use("/back-end/cognitive-files", express.static(path.join("back-end/cognitiv
 app.use("/back-end/cognitivefriday-files", express.static(path.join("back-end/cognitivefriday-files")));
 
 app.use("/back-end/friday-lab-files", express.static(path.join("back-end/friday-lab-files")));
+app.use("/back-end/cognitivefrmi-files", express.static(path.join("back-end/cognitivefrmi-files")));
 
 // Log on server
 app.use(logger('tiny'));
@@ -101,18 +102,18 @@ app.use(session({
 
 app.use(cors());
 //disable for testing locally force http
-// if(process.env.NODE_ENV==='production'){
-    app.use(function(req, res, next){
-        console.log('forcing https!!!!',req.headers['host'] , req.url)
-        if(req.secure){
-          // OK, continue
-          console.log('bhttps://'+req.headers['host']+req.url)
-          return next();
-        }
-        console.log('ahttps://'+req.headers['host']+req.url)
+// // if(process.env.NODE_ENV==='production'){
+//     app.use(function(req, res, next){
+//         console.log('forcing https!!!!',req.headers['host'] , req.url)
+//         if(req.secure){
+//           // OK, continue
+//           console.log('bhttps://'+req.headers['host']+req.url)
+//           return next();
+//         }
+//         console.log('ahttps://'+req.headers['host']+req.url)
 
-        res.redirect('https://'+req.headers['host']+req.url); // handle port numbers if non 443
-      });
+//         res.redirect('https://'+req.headers['host']+req.url); // handle port numbers if non 443
+//       });
 // }
 
 // Middleware to use for all requests
