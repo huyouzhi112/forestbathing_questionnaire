@@ -6,6 +6,8 @@ const PeddlerDB = require('../models/pedalexerciser');
 const ExperientialDB = require('../models/experientialcentivizer');
 const CognitiveDB= require('../models/cognitivecentivizer')
 const CognitiveFridayDB = require('../models/cognitivecentivizerfriday')
+const CognitiveFRMIDB = require('../models/cognitivecentivizerfmri')
+
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
 const researcher = require('../controllers/researcher')
@@ -232,5 +234,8 @@ router.get('/data/cognitivefriday',checkAuth,function(req,res){
 })
 router.get('/data/cognitive/:userID',checkAuth,function(req,res){
     researcher.excel(req,res,CognitiveFridayDB,'cognitive',req.params.userID)
+})
+router.get('/data/cognitivefrmi',function(req,res){
+    researcher.excel(req,res,CognitiveFRMIDB,'cognitivefrmi')
 })
 module.exports = router;
