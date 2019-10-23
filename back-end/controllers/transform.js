@@ -25,7 +25,7 @@ if(process.argv[2]=='cognitive'){
     name = 'cognitivefrmi' 
     // userid=process.argv[3];
     fields = ['_id', 'guest_id','age','sessionNumber','participantName','gameID','datetime','gameVersion','finalScore', 'interactions.timeUp','interactions.responseTime','interactions.hitType','interactions.targetHole','interactions.holeRow','interactions.holeColumn','interactions.currentScore','interactions.triggers' /*,'interactions.triggers.time','interactions.triggers.trigger' */,'interactions.timeSinceTrigger'];
-  arraykeys= ['interactions','interactions.triggers'];
+  arraykeys= ['interactions','triggers'];
 }else if(process.argv[2]=='cognitivefriday'){
   // if(process.argv[3]){
     name = 'cognitive' 
