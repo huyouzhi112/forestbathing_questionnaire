@@ -66,6 +66,34 @@ router.route('/:adminID')
                     error: error.message
                 });
             }
+        }else if(req.userData.user_type === 'Admin'){
+            try {
+                const admin = await AdminDB.findById(req.params.adminID).select('-__v -_id -salt -saltedHash');
+            if (!admin) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch admin(s)'
+                });
+            }
+            const you = await AdminDB.findById(req.userData.userID);
+            if(you.affiliation_id.toString()!=admin.affiliation_id.toString()){
+                console.log('does it work')
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                });
+            }
+            return res.status(200).json({
+                success: true,
+                admin: admin
+            });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+            }
+
         } else {
             return res.status(401).json({
                 success: false,

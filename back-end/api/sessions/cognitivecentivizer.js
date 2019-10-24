@@ -180,8 +180,12 @@ router.post('/braintagger', async function (req, res) {
             // For FMRI
             else */ if (req.body.triggers) {
                 console.log("WE GOT INTO FRMI")
-                let participant_name = req.body.participant
-                participant_name = participant_name.split(' ').join('_').toLowerCase()
+                let participant_name 
+                if(req.body.participant){
+                    participant_name = req.body.participant
+                    participant_name = participant_name.split(' ').join('_').toLowerCase()
+                }
+                
                 session = await CognitiveFRMIDB.create({
                     guest_id: participant_name||"No_name",
                     age: req.body.age || '',
@@ -193,7 +197,7 @@ router.post('/braintagger', async function (req, res) {
                     triggers:req.body.triggers||[],
                     finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
                     gameVersion: "FRMI",
-                    ip_address:getIpAddress.getIp(req)||"No where"
+                    // ip_address:getIpAddress.getIp(req)||"No where"
                 })
                 return res.status(201).json({success:true,message:"Successfully created sessionid:" + session._id})
 
@@ -224,6 +228,7 @@ router.post('/braintagger', async function (req, res) {
                 session_id: session._id
             });
         } catch (error) {
+            console.log(error)
             return res.status(500).json({
                 error: error
             });
