@@ -40,8 +40,10 @@ const createExcel =  function (req, res, DB, name,userid) {
         if(name == 'cognitivefriday'){
             input = DB.find().sort({guest_id:1}).select('-__v').lean().cursor();
 
+        }else{
+            input = DB.find().select('-__v').lean().cursor();
+
         }
-        // input = DB.find().select('-__v').lean().cursor();
 
     }
     input.on('data',function(session){
