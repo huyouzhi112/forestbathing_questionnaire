@@ -1,7 +1,7 @@
 var mongoose = require('mongoose')
 var validator = require('validator')
 
-var cognitiveCentivizerFRMISchema = new mongoose.Schema({
+var cognitiveCentivizerFMRISchema = new mongoose.Schema({
     guest_id: String, // datetime + name or something 
     age: Number,
     sessionNumber: Number,
@@ -27,5 +27,5 @@ var cognitiveCentivizerFRMISchema = new mongoose.Schema({
     gameVersion: String,
     ip_address:String // FRMI
 }/* ,{ autoIndex: false } */)
-cognitiveCentivizerFRMISchema.index({user_id:1}); // schema level
-module.exports = mongoose.model('CognitiveCentivizerFMRI', cognitiveCentivizerFRMISchema)
+cognitiveCentivizerFMRISchema.index({guest_id:1}); // schema level
+module.exports = mongoose.model('CognitiveCentivizerFMRI', cognitiveCentivizerFMRISchema)

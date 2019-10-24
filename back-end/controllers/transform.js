@@ -21,8 +21,8 @@ if(process.argv[2]=='cognitive'){
 
   }
   arraykeys= ['interactions'];
-}else if(process.argv[2]=='cognitivefrmi'){
-    name = 'cognitivefrmi' 
+}else if(process.argv[2]=='cognitivefmri'){
+    name = 'cognitivefmri' 
     // userid=process.argv[3];
     fields = ['_id', 'guest_id','age','sessionNumber','participantName','gameID','datetime','gameVersion','finalScore', 'interactions.timeUp','interactions.responseTime','interactions.hitType','interactions.targetHole','interactions.holeRow','interactions.holeColumn','interactions.currentScore','interactions.timeSinceTrigger','interactions.time','interactions.trigger' /*,'interactions.triggers.time','interactions.triggers.trigger' */];
   arraykeys= ['interactions'];
@@ -124,7 +124,7 @@ process.on('message', (session) => {
       session.events=myarray
 
     }
-    if(name=='cognitivefrmi'){
+    if(name=='cognitivefmri'){
       // let myarray =[];
       // myarray=myarray.concat(session.NPCs);
       let myarray=[];
