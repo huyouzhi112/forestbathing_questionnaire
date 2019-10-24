@@ -41,7 +41,7 @@ const createExcel =  function (req, res, DB, name,userid) {
             input = DB.find().sort({guest_id:1}).select('-__v').lean().cursor();
 
         }
-        input = DB.find().select('-__v').lean().cursor();
+        // input = DB.find().select('-__v').lean().cursor();
 
     }
     input.on('data',function(session){
