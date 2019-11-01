@@ -24,7 +24,31 @@ var pedalExerciserSchema = new mongoose.Schema({
     interaction:String,
     elapsedTime:Number
   }],
-  ip_address:String
+  rejectedVideos:[{
+    videoName:String,
+    timestamp:Number
+  }],
+  videoPlayed:{
+    videoName:String,
+    timestamp:Number
+  },
+  numberOfPeddlesPerPlayer:[{
+    numberOfPeddles: Number,
+    playerID:String
+  }],
+  gameMode:String,
+  numberOfPlayers:Number,
+  playerIDs:[{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User'
+  }]
 }/* ,{ autoIndex: false } */)
 pedalExerciserSchema.index({ affiliation_id: 1,user_id:1}); // schema level
 module.exports = mongoose.model('PedalExerciser', pedalExerciserSchema)
+
+// two routes:
+/* 
+one for competitive
+   one request made for each player to get useridgroup ids, affiliation ids
+one for single 
+*/
