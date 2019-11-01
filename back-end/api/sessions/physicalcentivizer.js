@@ -118,7 +118,7 @@ router.route('/')
                 activity:'Physical Centivizer',
                 datetime:req.body.datetime,
                 start_time:Date.toString(req.body.datetime),
-                end_time:Date.toString(req.body.eventList[req.body.eventList.length-1].timestamp)||Date.now(),
+                // end_time:Date.toString(req.body.eventList[req.body.eventList.length-1].timestamp)||Date.now(),
                 eventList:req.body.eventList,
                 ip_address:getIpAddress.getIp(req)||"No where"
             })
