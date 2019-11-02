@@ -24,7 +24,14 @@ if(process.argv[2]=='cognitive'){
 }else if(process.argv[2]=='cognitivefmri'){
     name = 'cognitivefmri' 
     // userid=process.argv[3];
-    fields = ['_id', 'guest_id','age','sessionNumber','participantName','gameID','datetime','gameVersion','finalScore', 'interactions.timeUp','interactions.responseTime','interactions.hitType','interactions.targetHole','interactions.holeRow','interactions.holeColumn','interactions.currentScore','interactions.timeSinceTrigger','interactions.time','interactions.trigger' /*,'interactions.triggers.time','interactions.triggers.trigger' */];
+    fields = ['_id', 'guest_id','age','sessionNumber',
+    'participantName','gameID','datetime','start_time',
+    'end_time','firstTrigger','firstMole','gameVersion',
+    'finalScore', 'interactions.timeUp','interactions.responseTime',
+    'interactions.hitType','interactions.targetHole','interactions.holeRow',
+    'interactions.holeColumn','interactions.currentScore',
+    'interactions.timeSinceTrigger','interactions.timeSinceFirstTrigger','interactions.timeSinceFirstMole',
+    'interactions.time','interactions.trigger' /*,'interactions.triggers.time','interactions.triggers.trigger' */];
   arraykeys= ['interactions'];
 }else if(process.argv[2]=='cognitivefriday'){
   // if(process.argv[3]){
