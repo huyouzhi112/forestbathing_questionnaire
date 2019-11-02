@@ -42,6 +42,8 @@ const dbPort = process.env.DB_PORT || 27017;
 
 // Current AWS URL
 const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
+// const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
+
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
 // const dbURL = 'mongodb://127.0.0.1:53771' + '/centivizer_newbrunswick';
 
@@ -89,7 +91,7 @@ app.use("/back-end/cognitive-files", express.static(path.join("back-end/cognitiv
 app.use("/back-end/cognitivefriday-files", express.static(path.join("back-end/cognitivefriday-files")));
 
 app.use("/back-end/friday-lab-files", express.static(path.join("back-end/friday-lab-files")));
-app.use("/back-end/cognitivefrmi-files", express.static(path.join("back-end/cognitivefrmi-files")));
+app.use("/back-end/cognitivefmri-files", express.static(path.join("back-end/cognitivefmri-files")));
 
 // Log on server
 app.use(logger('tiny'));
