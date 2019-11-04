@@ -127,7 +127,7 @@ router.route('/')
                 numberOfPeddlesPerPlayer:req.body.numberOfPeddlesPerPlayer,
                 gameMode:req.body.gameMode,
                 // numberOfPlayers:req.body.numberOfPlayers,
-                // ip_address:getIpAddress.getIp(req)||"No where"
+                ip_address:getIpAddress.getIp(req)||"No where"
             })
             .then(session => {
                 return res.status(201).json({

@@ -8,7 +8,7 @@ const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');
 const session =require('../../controllers/session')
 const getIpAddress = require("../../controllers/getIPaddress")
-
+const logging = require("../../models/log")
 // helper function
 
 SessionDB.ensureIndexes(function(err,s){
@@ -189,6 +189,8 @@ router.route('/')
                 return res.status(201).json({msg:"Successfully posted session to your account"})
 
             }catch(err){
+                logging.logError(err, "Virtual Reality")
+
                 console.log(err);
                 return res.status(err.status || 500).json({err:err.message});
             }
