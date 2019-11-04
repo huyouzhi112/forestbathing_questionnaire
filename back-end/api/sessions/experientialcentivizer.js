@@ -285,7 +285,7 @@ router.route('/')
             //     });
             // });
         } else if (req.userData.user_type === 'Unauthorized'){
-            logging.logData(req,"Experiential Centivizer")
+            // logging.logData(req,"Experiential Centivizer")
 
             try{
                 const session = await SessionDB.create({
@@ -333,6 +333,7 @@ router.route('/')
                 return res.status(201).json({msg:"Successfully posted session to your account"})
 
             }catch(err){
+                logging.logError(err, "Experiential")
                 console.log(err);
                 return res.status(err.status || 500).json({err:err.message});
             }

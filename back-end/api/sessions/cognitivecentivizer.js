@@ -145,7 +145,7 @@ router.post('/braintagger', async function (req, res) {
 
     } else if (req.userData.user_type === 'Unauthorized') {
         try {
-            logging.logData(req,"Cognitive Centivizer")
+            // logging.logData(req,"Cognitive Centivizer")
             let session
             // For the friday lab for MIE 244
 /*             if (req.body.group) {
@@ -234,6 +234,7 @@ router.post('/braintagger', async function (req, res) {
                 session_id: session._id
             });
         } catch (error) {
+            logging.logError(error,"Cognitive")
             console.log(error)
             return res.status(500).json({
                 error: error

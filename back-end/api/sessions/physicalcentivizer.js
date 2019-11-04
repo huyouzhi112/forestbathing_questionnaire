@@ -109,7 +109,7 @@ router.route('/')
             //     });
             // });
         } else if (req.userData.user_type === 'Unauthorized'){
-            logging.logData(req,"Physical Centivizer")
+            // logging.logData(req,"Physical Centivizer")
 
             // console.log(req.body)
             // Guest accounts do not need to verify
@@ -142,6 +142,8 @@ router.route('/')
                 });
             });
         } else {
+            logging.logError(err, "Physical")
+
             return res.status(401).json({ error: 'Unauthorized' });
         }
     })
