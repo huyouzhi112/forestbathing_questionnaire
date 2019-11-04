@@ -187,7 +187,7 @@ router.post('/braintagger', async function (req, res) {
                     participant_name = req.body.participant
                     participant_name = participant_name.split(' ').join('_').toLowerCase()
                 }
-                console.log(getIpAddress.getIp(req))
+                // console.log(getIpAddress.getIp(req))
                 session = await CognitiveFRMIDB.create({
                     guest_id: participant_name || "No_name",
                     age: req.body.age || -1,

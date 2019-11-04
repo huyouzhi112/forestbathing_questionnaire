@@ -24,7 +24,7 @@ exports.getIp = async function(req) {
                 final = final + req.connection.socket.remoteAddress
             }
         }
-        console.log(final)
+        console.log('final',final)
         return final; 
     }catch(err){
         console.log(err)
