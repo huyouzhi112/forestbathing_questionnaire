@@ -3,6 +3,7 @@ const cleanLogDB = require('../models/cleanLog')
 const cleanLogStringDB = require('../models/cleanLogString')
 exports.logData = async function (req, activity) {
   try {
+
     const log = await LogDB.create({
       activity: activity,
       datetime: req.body.datetime || Date.now(),
@@ -22,10 +23,11 @@ exports.logData = async function (req, activity) {
         log: req.body
       })
     }
-    await cleanLogStringDB.create(req.body)
+    // Final storage
+    await cleanLogStringDB.create({log:JSON.parse(req.body)})
   } catch (err) {
     const log = await LogDB.create({
-      activity: "Cognitive Centivizer",
+      activity: "Error",
       datetime: req.body.datetime|| Date.now(),
       recievedDateTime: Date.now(),
       log: { err: err }
