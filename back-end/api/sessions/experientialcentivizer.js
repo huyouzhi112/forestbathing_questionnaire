@@ -10,7 +10,7 @@ const session =require('../../controllers/session')
 const AffiliationDB = require('../../models/affiliation')
 // helper function
 const getIpAddress = require("../../controllers/getIPaddress")
-const LogDB = require('../../models/log')
+const getIpAddress = require("../../controllers/getIPaddress")
 
 SessionDB.ensureIndexes(function(err,s){
     // console.log(err,s);
@@ -285,13 +285,8 @@ router.route('/')
             //     });
             // });
         } else if (req.userData.user_type === 'Unauthorized'){
-            console.log('unauthorized')
-            // Guest accounts do not need to verify
-            const log = await LogDB.create({
-                activity:"Experiential Centivizer",
-                datetime:Date.now(),
-                log:req.body
-            })
+            logging.logData(req,"Experiential Centivizer")
+
             try{
                 const session = await SessionDB.create({
                     user_id: null,

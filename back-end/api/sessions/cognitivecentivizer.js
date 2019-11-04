@@ -11,7 +11,8 @@ const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');
 const session = require('../../controllers/session')
 // helper function
-const LogDB = require('../../models/log')
+const logging = require('../../controllers/logging')
+
 const getIpAddress = require("../../controllers/getIPaddress")
 // Routing
 router.route('/')
@@ -51,8 +52,8 @@ router.route('/')
                     country: resident.country || '',
                     activity: 'Cognitive Centivizer',
 
-                    finalScore: req.body.interactions[req.body.interactions.length - 1]||0,
-                    ip_address:getIpAddress.getIp(req)||"No where"
+                    finalScore: req.body.interactions[req.body.interactions.length - 1] || 0,
+                    ip_address: getIpAddress.getIp(req) || "No where"
                 })
                 await ResidentDB.findByIdAndUpdate(resident._id, { $push: { "session_ids.cognitive_centivizer": session._id } })
                 return res.status(201).json({
@@ -107,7 +108,7 @@ router.route('/')
     })
 router.post('/braintagger', async function (req, res) {
     console.log(req.body);
-    
+
     if (req.userData.user_type === 'User') {
         try {
             const user = await UserDB.findById(req.userData.userID)
@@ -129,8 +130,8 @@ router.post('/braintagger', async function (req, res) {
                 education: user.education || '',
                 country: user.country || '',
                 activity: 'Cognitive Centivizer',
-                finalScore: req.body.interactions[req.body.interactions.length - 1]||0,
-                ip_address:getIpAddress.getIp(req)||"No where"
+                finalScore: req.body.interactions[req.body.interactions.length - 1] || 0,
+                ip_address: getIpAddress.getIp(req) || "No where"
             })
             await UserDB.findByIdAndUpdate(user._id, { $push: { "session_ids.cognitive_centivizer": session._id } })
             return res.status(201).json({
@@ -144,12 +145,7 @@ router.post('/braintagger', async function (req, res) {
 
     } else if (req.userData.user_type === 'Unauthorized') {
         try {
-            const log = await LogDB.create({
-                activity:"Cognitive Centivizer",
-                datetime:Date.now(),
-                log:req.body
-            })
-
+            logging.logData(req,"Cognitive Centivizer")
             let session
             // For the friday lab for MIE 244
 /*             if (req.body.group) {
@@ -186,30 +182,30 @@ router.post('/braintagger', async function (req, res) {
             // For FMRI
             else */ if (req.body.triggers) {
                 console.log("WE GOT INTO FRMI")
-                let participant_name 
-                if(req.body.participant){
+                let participant_name
+                if (req.body.participant) {
                     participant_name = req.body.participant
                     participant_name = participant_name.split(' ').join('_').toLowerCase()
                 }
-                
+                console.log(getIpAddress.getIp(req))
                 session = await CognitiveFRMIDB.create({
-                    guest_id: participant_name||"No_name",
+                    guest_id: participant_name || "No_name",
                     age: req.body.age || -1,
-                    sessionNumber: req.body.session||"-1",
-                    participantName: participant_name||"No_name",
-                    gameID: req.body.gameID||"Not specified",
+                    sessionNumber: req.body.session || "-1",
+                    participantName: participant_name || "No_name",
+                    gameID: req.body.gameID || "Not specified",
                     datetime: req.body.datetime || '',
-                    start_time:new Date(req.body.datetime)||null,
-                    end_time:req.body.gameEnd||-1,
-                    firstTrigger:req.body.firstTrigger||-1,
-                    firstMole:req.body.firstMole||-1,
-                    interactions: req.body.interactions||[],
-                    triggers:req.body.triggers||[],
+                    start_time: new Date(req.body.datetime) || null,
+                    end_time: req.body.gameEnd || -1,
+                    firstTrigger: req.body.firstTrigger || -1,
+                    firstMole: req.body.firstMole || -1,
+                    interactions: req.body.interactions || [],
+                    triggers: req.body.triggers || [],
                     finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
                     gameVersion: "FRMI",
-                    ip_address:getIpAddress.getIp(req)||"No where"
+                    ip_address: getIpAddress.getIp(req) || "No where"
                 })
-                return res.status(201).json({success:true,message:"Successfully created sessionid:" + session._id})
+                return res.status(201).json({ success: true, message: "Successfully created sessionid:" + session._id })
 
             } else {
                 session = await SessionDB.create({
@@ -227,8 +223,8 @@ router.post('/braintagger', async function (req, res) {
                     country: req.body.country || '',
                     activity: 'Cognitive Centivizer',
                     finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
-                    ip_address:getIpAddress.getIp(req)||"No where"
-                    
+                    ip_address: getIpAddress.getIp(req) || "No where"
+
                 })
             }
 
