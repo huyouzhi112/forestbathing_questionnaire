@@ -4,7 +4,7 @@ var logSchema = new mongoose.Schema({
     datetime:Date,
     activity:String,
     recievedDateTime:Date,
-    log:Schema.Types.Mixed
+    log:Object
 })
 
 module.exports = mongoose.model('Log', logSchema)
