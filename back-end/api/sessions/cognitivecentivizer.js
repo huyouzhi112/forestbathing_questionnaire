@@ -203,7 +203,7 @@ router.post('/braintagger', async function (req, res) {
                     triggers: req.body.triggers || [],
                     finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
                     gameVersion: "FRMI",
-                    ip_address: getIpAddress.getIp(req) || "No where"
+                    ip_address: JSON.stringify(getIpAddress.getIp(req)) || "No where"
                 })
                 return res.status(201).json({ success: true, message: "Successfully created sessionid:" + session._id })
 
