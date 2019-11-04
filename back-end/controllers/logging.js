@@ -10,6 +10,7 @@ exports.logData = async function (req, activity) {
       log: req.body
     })
     const alreadyExists = await cleanLogDB.find({ datetime: req.body.datetime })
+    console.log('already exists',alreadyExists)
     if (alreadyExists) {
 
     }
