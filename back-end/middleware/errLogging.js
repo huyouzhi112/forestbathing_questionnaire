@@ -6,7 +6,7 @@ module.exports = async (error, req, res, next) => {
       const log = await errorLogDB.create({
         activity: "Error" + req.originalUrl,
         datetime: Date.now(),
-        log: { err: error }
+        log: { err: JSON.parse(error) }
       })
     } catch (err) {
       const log = await errorLogDB.create({
