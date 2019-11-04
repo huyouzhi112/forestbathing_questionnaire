@@ -35,14 +35,16 @@ const linked_accounts = require('./api/linkedAccount')
 const affiliations = require('./api/affiliation');
 
 const applications = require('./api/applications');
+const errLogging = require('./middleware/errLogging')
+const reqLogging = require('./middleware/requestLogging')
 const { errors } = require('celebrate');
 
 const port = process.env.PORT || 8000;
 const dbPort = process.env.DB_PORT || 27017;
 
 // Current AWS URL
-const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
-// const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
+// const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
+const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
 // const dbURL = 'mongodb://127.0.0.1:53771' + '/centivizer_newbrunswick';
@@ -144,10 +146,10 @@ router.get('/', function(req, res) {
 // Set up the route
 // app.use('/', router);
 app.use('/api/applications', applications);
-app.use('/api/cognitive-centivizer', checkAuth, cognitiveCentivizer);
-app.use('/api/physical-centivizer', checkAuth, physicalCentivizer);
-app.use('/api/experiential-centivizer', checkAuth, experientialCentivizer);
-app.use('/api/experiential-centivizer-vr', checkAuth, virtualReality);
+app.use('/api/cognitive-centivizer', reqLogging, errLogging,checkAuth, cognitiveCentivizer);
+app.use('/api/physical-centivizer', reqLogging,  errLogging,checkAuth, physicalCentivizer);
+app.use('/api/experiential-centivizer', reqLogging, errLogging,checkAuth, experientialCentivizer);
+app.use('/api/experiential-centivizer-vr', reqLogging, errLogging,checkAuth, virtualReality);
 app.use('/api/travel-video', checkAuth, travelVideo);
 app.use('/api/personal-tv', checkAuth, personalTv);
 
