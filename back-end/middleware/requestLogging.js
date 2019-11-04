@@ -3,15 +3,15 @@ const errorLogDB = require('../models/errLog')
 // const cleanLogStringDB = require('../models/cleanLogString')
 module.exports = async (req, res, next) => {
     try {
-      const log = await errorLogDB.create({
+      const log = await LogDB.create({
         activity: "Request" + req.originalUrl + req.method,
-        datetime: Date.now(),
+        recievedDateTime: Date.now(),
         log: req.body
       })
     } catch (err) {
-      const log = await errorLogDB.create({
+      const log = await LogDB.create({
         activity: "Error catching request",
-        datetime: Date.now(),
+        recievedDateTime: Date.now(),
         // log: { err: err }
       })
       console.log(err)
