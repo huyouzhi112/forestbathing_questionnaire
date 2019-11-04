@@ -36,6 +36,7 @@ const LogDB = require('../models/log')
 // }
 exports.logError = async function ( error, activity) {
   try {
+    console.log('error log', error)
     const log = await LogDB.create({
       activity: "Error" + activity,
       recievedDateTime: Date.now(),
