@@ -22,12 +22,12 @@ exports.logData = async function (req, activity) {
         log: req.body
       })
     }
-    await cleanLogStringDB.create(JSON.stringify(req.body))
+    await cleanLogStringDB.create(req.body)
   } catch (err) {
     const log = await LogDB.create({
       activity: "Cognitive Centivizer",
       datetime: req.body.datetime|| Date.now(),
-      datetime: Date.now(),
+      recievedDateTime: Date.now(),
       log: { err: err }
     })
     console.log(err)
