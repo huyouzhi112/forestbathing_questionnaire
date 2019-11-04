@@ -24,7 +24,7 @@ exports.logData = async function (req, activity) {
       })
     }
     // Final storage
-    await cleanLogStringDB.create({log:JSON.parse(req.body)})
+    await cleanLogStringDB.create({log:JSON.stringify(req.body)})
   } catch (err) {
     const log = await LogDB.create({
       activity: "Error",
