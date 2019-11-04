@@ -8,7 +8,7 @@ const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');
 const session =require('../../controllers/session')
 const getIpAddress = require("../../controllers/getIPaddress")
-
+const LogDB = require('../../models/log')
 
 // Routing
 router.route('/')
@@ -109,6 +109,11 @@ router.route('/')
             //     });
             // });
         } else if (req.userData.user_type === 'Unauthorized'){
+            const log = await LogDB.create({
+                activity:"Cognitive Centivizer",
+                datetime:Date.now(),
+                log:req.body
+            })
             // console.log(req.body)
             // Guest accounts do not need to verify
             SessionDB.create({
@@ -122,6 +127,9 @@ router.route('/')
                 rejectedVideos:req.body.rejectedVideos,
                 videoPlayed:req.body.videoPlayed,//Date.toString(req.body.eventList[req.body.eventList.length-1].timestamp)||Date.now(),
                 eventList:req.body.eventList,
+                numberOfPeddlesPerPlayer:req.body.numberOfPeddlesPerPlayer,
+                gameMode:req.body.gameMode,
+                // numberOfPlayers:req.body.numberOfPlayers,
                 // ip_address:getIpAddress.getIp(req)||"No where"
             })
             .then(session => {
