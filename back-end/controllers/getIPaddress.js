@@ -1,4 +1,4 @@
-exports.getIp = async function(req) {
+exports.getIp =  function(req) {
     try{
         let ip_address = req.headers['x-forwarded-for'] || 
         req.connection.remoteAddress || 
