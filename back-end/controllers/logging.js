@@ -36,6 +36,7 @@ const LogDB = require('../models/log')
 // }
 exports.logError = async function ( error, activity) {
   try {
+    console.log('dsafa')
     for(let key in error){
       console.log("error: ", key, error[key])
     }
