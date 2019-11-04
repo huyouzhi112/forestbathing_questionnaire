@@ -5,10 +5,10 @@ exports.getIp = async function(req) {
         req.socket.remoteAddress ||
         (req.connection.socket ? req.connection.socket.remoteAddress : null);
         let ip = (req.connection.socket ? req.connection.socket.remoteAddress : null);
-        console.log("IP ADDRESS: ", req.headers['x-forwarded-for'],"<")
-        console.log("IP ADDRESS: ", req.connection.remoteAddress ,"<")
-        console.log("IP ADDRESS: ",  req.socket.remoteAddress ,"<")
-        console.log("IP ADDRESS: ", ip ,"<")
+        // console.log("IP ADDRESS: ", req.headers['x-forwarded-for'],"<")
+        // console.log("IP ADDRESS: ", req.connection.remoteAddress ,"<")
+        // console.log("IP ADDRESS: ",  req.socket.remoteAddress ,"<")
+        // console.log("IP ADDRESS: ", ip ,"<")
         let final = ""
         if(req.headers['x-forwarded-for']){
             final = final + req.headers['x-forwarded-for']
@@ -24,6 +24,7 @@ exports.getIp = async function(req) {
                 final = final + req.connection.socket.remoteAddress
             }
         }
+        console.log(final)
         return final; 
     }catch(err){
         console.log(err)
