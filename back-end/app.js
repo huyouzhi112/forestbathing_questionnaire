@@ -146,10 +146,10 @@ router.get('/', function(req, res) {
 // Set up the route
 // app.use('/', router);
 app.use('/api/applications', applications);
-app.use('/api/cognitive-centivizer', reqLogging, errLogging,checkAuth, cognitiveCentivizer);
-app.use('/api/physical-centivizer', reqLogging,  errLogging,checkAuth, physicalCentivizer);
-app.use('/api/experiential-centivizer', reqLogging, errLogging,checkAuth, experientialCentivizer);
-app.use('/api/experiential-centivizer-vr', reqLogging, errLogging,checkAuth, virtualReality);
+app.use('/api/cognitive-centivizer', reqLogging,checkAuth, cognitiveCentivizer);
+app.use('/api/physical-centivizer', reqLogging,checkAuth, physicalCentivizer);
+app.use('/api/experiential-centivizer', reqLogging,checkAuth, experientialCentivizer);
+app.use('/api/experiential-centivizer-vr', reqLogging,checkAuth, virtualReality);
 app.use('/api/travel-video', checkAuth, travelVideo);
 app.use('/api/personal-tv', checkAuth, personalTv);
 
