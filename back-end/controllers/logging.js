@@ -40,7 +40,7 @@ exports.logError = async function ( error, activity) {
     const log = await LogDB.create({
       activity: "Error" + activity,
       recievedDateTime: Date.now(),
-      log: { err: JSON.parse(error) }
+      log: { err: error.message}
     })
   } catch (err) {
     const log = await LogDB.create({
