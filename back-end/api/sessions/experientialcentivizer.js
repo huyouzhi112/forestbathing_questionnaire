@@ -10,7 +10,7 @@ const session =require('../../controllers/session')
 const AffiliationDB = require('../../models/affiliation')
 // helper function
 const getIpAddress = require("../../controllers/getIPaddress")
-const getIpAddress = require("../../controllers/getIPaddress")
+const logging = require('../../controllers/logging')
 
 SessionDB.ensureIndexes(function(err,s){
     // console.log(err,s);

@@ -7,7 +7,7 @@ const ResidentDB = require('../../models/user_models/resident');
 const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');
 const session =require('../../controllers/session')
-const getIpAddress = require("../../controllers/getIPaddress")
+const logging = require('../../controllers/logging')
 const getIpAddress = require("../../controllers/getIPaddress")
 
 // Routing
