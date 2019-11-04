@@ -9,7 +9,7 @@ exports.getIp = async function(req) {
         console.log("IP ADDRESS: ", req.connection.remoteAddress ,"<")
         console.log("IP ADDRESS: ",  req.socket.remoteAddress ,"<")
         console.log("IP ADDRESS: ", ip ,"<")
-        return ip_address; 
+        return ip_address.toString(); 
     }catch(err){
         console.log(err)
     }
