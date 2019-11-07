@@ -16,8 +16,10 @@ var cognitiveCentivizerFMRISchema = new mongoose.Schema({
     datetime: Date,
     interactions: [{
         timeUp: Number,
-        timeSinceFirstTrigger:Number,
-        timeSinceFirstMole:Number,
+        timeSinceFirstTriggerOfRun:Number,
+        timeSinceInitialTrigger:Number,
+        timeSinceRunStart:Number,
+        timeSinceTrigger: Number,
         responseTime: Number,
         hitType: String,
         targetHole: Number,
@@ -25,7 +27,6 @@ var cognitiveCentivizerFMRISchema = new mongoose.Schema({
         holeColumn: Number,
         currentScore: Number,
         triggers: Array,
-        timeSinceTrigger: Number,
     }],
     triggers: [{
         time: Number,
@@ -34,7 +35,6 @@ var cognitiveCentivizerFMRISchema = new mongoose.Schema({
     finalScore: Number,
     gameVersion: String,
     runNumber:Number,
-    firstTriggerOfRun:Number,
 
     ip_address:String // FRMI
 }/* ,{ autoIndex: false } */)
