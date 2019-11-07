@@ -197,12 +197,14 @@ router.post('/braintagger', async function (req, res) {
                     datetime: req.body.datetime || '',
                     start_time: new Date(req.body.datetime) || null,
                     end_time: req.body.gameEnd || -1,
-                    firstTrigger: req.body.firstTrigger || -1,
+                    firstTrigger: req.body.initialTrigger || -1,
+                    firstTriggerOfRun:req.body.firstTriggerOfRun||-1,
                     firstMole: req.body.firstMole || -1,
                     interactions: req.body.interactions || [],
                     triggers: req.body.triggers || [],
                     finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
                     gameVersion: "FRMI",
+                    runNumber:req.body.runNumber,
                     ip_address: getIpAddress.getIp(req)|| "No where"
                 })
                 return res.status(201).json({ success: true, message: "Successfully created sessionid:" + session._id })

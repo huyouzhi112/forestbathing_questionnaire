@@ -7,6 +7,7 @@ var cognitiveCentivizerFMRISchema = new mongoose.Schema({
     sessionNumber: String,
     participantName: String,
     firstTrigger:Number,
+    firstTriggerOfRun:Number,
     firstMole:Number,
     datetime:Date,
     start_time:Number,
@@ -32,6 +33,9 @@ var cognitiveCentivizerFMRISchema = new mongoose.Schema({
     }],
     finalScore: Number,
     gameVersion: String,
+    runNumber:Number,
+    firstTriggerOfRun:Number,
+
     ip_address:String // FRMI
 }/* ,{ autoIndex: false } */)
 cognitiveCentivizerFMRISchema.index({guest_id:1}); // schema level
