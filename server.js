@@ -75,7 +75,7 @@ const onListening = () => {
   debug("Listening on " + bind);
 };
 
-const port = normalizePort(process.env.PORT || "443");
+const port = normalizePort(process.env.PORT || "3000");
 app.set("port", port);
 const httpport = normalizePort(process.env.PORT || "80");
 

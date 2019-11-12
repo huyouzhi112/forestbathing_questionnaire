@@ -2,7 +2,7 @@
 <button id="but">Send Sessions</button>
 <!-- <button id="login">Group</button> -->
 <script>
-    const sessionData = {
+    let sessionData = {
         datetime: Date.now(),
         gameID: 1,
         interactions: [
@@ -26,6 +26,10 @@
             waitTime: 2
         })
     }
+    sessionData={
+        interactions:[{currentScore:10}],
+        triggers:[]
+    }
     console.log(sessionData);
     const tokensys = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InJlc2VhcmNoZXIiLCJ1c2VySWQiOiI1ZDJmNzk3NDRhMWUzMzMxZTZiYmZiYzEiLCJ1c2VyX3R5cGUiOiJSZXNlYXJjaGVyIiwiaWF0IjoxNTYzMzk2NTY2LCJleHAiOjE1NjM3NTY1NjZ9._LyQC9npVYcG34UZNgLgxnyPpUwYU-ch1PD1vCppKJM'
     const tokenadmin = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluIiwidXNlcklkIjoiNWQxNjM0ODk1NjhlYTYxYWQ0MmIwZDVkIiwidXNlcl90eXBlIjoiQWRtaW4iLCJpYXQiOjE1NjI1OTk4OTQsImV4cCI6MTU2Mjk1OTg5NH0.My7aMxlmbSIYV7txa-T25WrvV54p93PK7ysssO81zGM'
@@ -34,7 +38,7 @@
         const sendDate = Date.now();
         // fetch('http://localhost:8000/api/physical-centivizer/', {
 
-        fetch('http://localhost:8000/api/cognitive-centivizer/', {
+        fetch('http://localhost:8000/api/cognitive-centivizer/braintagger', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -57,10 +61,10 @@
     }
 
     document.querySelector("#but").addEventListener('click', () => {
-        for (let i = 0; i < 100; i++) {
+        // for (let i = 0; i < 100; i++) {
             console.log('a')
             sendSession();
-        }
+        // }
     });
     // document.querySelector("#login").addEventListener('click', group);
 
