@@ -90,14 +90,18 @@ let options = {
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
 }
-const server = https.createServer(options,app);
+// const server = https.createServer(options,app);
+// server.on("error", onError);
+// server.on("listening", onListening);
+// server.listen(3000);
+// http.createServer(function (req, res) {
+//   res.writeHead(301, { "Location": "https://" + req.headers['host'] + req.url });
+//   res.end();
+// }).listen(80);
+const server = http.createServer(app);
 server.on("error", onError);
 server.on("listening", onListening);
-server.listen(3000);
-http.createServer(function (req, res) {
-  res.writeHead(301, { "Location": "https://" + req.headers['host'] + req.url });
-  res.end();
-}).listen(80);
+server.listen(port);
 // const httpserver = http.createServer(app);
 // httpserver.on("error", onError);
 // httpserver.on("listening", onListening);
