@@ -93,7 +93,7 @@ let options = {
 const server = https.createServer(options,app);
 server.on("error", onError);
 server.on("listening", onListening);
-server.listen(443);
+server.listen(3000);
 http.createServer(function (req, res) {
   res.writeHead(301, { "Location": "https://" + req.headers['host'] + req.url });
   res.end();
