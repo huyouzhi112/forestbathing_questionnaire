@@ -75,12 +75,8 @@ const onListening = () => {
   debug("Listening on " + bind);
 };
 
-const port = normalizePort(process.env.PORT || "3000");
+const port = normalizePort(process.env.PORT || "80");
 app.set("port", port);
-const httpport = normalizePort(process.env.PORT || "80");
-
-const httpapp= app;
-httpapp.set("port",httpport)
 //comodo certificate
 let options = {
   key: fs.readFileSync('../key/STAR_braintagger.com.key.pem')
@@ -90,20 +86,16 @@ let options = {
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
 }
-// const server = https.createServer(options,app);
-// server.on("error", onError);
-// server.on("listening", onListening);
-// server.listen(3000);
-// http.createServer(function (req, res) {
-//   res.writeHead(301, { "Location": "https://" + req.headers['host'] + req.url });
-//   res.end();
-// }).listen(80);
-const server = http.createServer(app);
+const server = https.createServer(options,app);
 server.on("error", onError);
 server.on("listening", onListening);
-server.listen(port);
+server.listen(80);
 // const httpserver = http.createServer(app);
 // httpserver.on("error", onError);
 // httpserver.on("listening", onListening);
 // httpserver.listen(80);
 // // redirect HTTP server
+// http.createServer(function (req, res) {
+//   res.writeHead(301, { "Location": "https://" + req.headers['host'] + req.url });
+//   res.end();
+// }).listen(80);
