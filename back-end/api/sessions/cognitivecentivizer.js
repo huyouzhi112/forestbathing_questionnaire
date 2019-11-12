@@ -195,7 +195,7 @@ router.post('/braintagger', async function (req, res) {
                     participantName: participant_name || "No_name",
                     gameID: req.body.gameID || "Not specified",
                     datetime: req.body.datetime || '',
-                    start_time: new Date(req.body.datetime) || null,
+                    start_time: new Date(req.body.firstMole) || null,
                     end_time: req.body.gameEnd || -1,
                     firstTrigger: req.body.initialTrigger || -1,
                     firstTriggerOfRun:req.body.firstTriggerOfRun||-1,

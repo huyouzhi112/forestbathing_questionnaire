@@ -24,10 +24,12 @@ if(process.argv[2]=='cognitive'){
 }else if(process.argv[2]=='cognitivefmri'){
     name = 'cognitivefmri' 
     // userid=process.argv[3];
-    fields = ['_id', 'guest_id','age','sessionNumber','runNumber',
-    'participantName','gameID','datetime','start_time',
-    'end_time','firstTrigger','firstTriggerOfRun','firstMole','gameVersion',
-    'finalScore', 'interactions.timeUp',
+    //, 'guest_id','datetime',
+    fields = ['_id','participantName','sessionNumber','gameID','runNumber','age',
+    'finalScore','gameVersion','ip_address',
+    'start_time','end_time',
+    'firstTrigger','firstTriggerOfRun','firstMole',
+    'interactions.timeUp',
     'interactions.timeSinceFirstTriggerOfRun',
     'interactions.timeSinceInitialTrigger',
     'interactions.timeSinceRunStart',
