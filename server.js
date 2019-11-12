@@ -94,16 +94,12 @@ const server = https.createServer(options,app);
 server.on("error", onError);
 server.on("listening", onListening);
 server.listen(443);
-const httpserver = http.createServer(options,httpapp);
-httpserver.on("error", onError);
-httpserver.on("listening", onListening);
-httpserver.listen(80);
+http.createServer(function (req, res) {
+  res.writeHead(301, { "Location": "https://" + req.headers['host'] + req.url });
+  res.end();
+}).listen(80);
 // const httpserver = http.createServer(app);
 // httpserver.on("error", onError);
 // httpserver.on("listening", onListening);
 // httpserver.listen(80);
 // // redirect HTTP server
-// http.createServer(function (req, res) {
-//   res.writeHead(301, { "Location": "https://" + req.headers['host'] + req.url });
-//   res.end();
-// }).listen(80);
