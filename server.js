@@ -76,7 +76,7 @@ const onListening = () => {
 };
 
 const port = normalizePort(process.env.PORT || "443");
-app.set("port", port);
+// app.set("port", port);
 //comodo certificate
 let options = {
   key: fs.readFileSync('../key/STAR_braintagger.com.key.pem')
@@ -86,10 +86,12 @@ let options = {
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
 }
-const server = https.createServer(options,app);
-server.on("error", onError);
-server.on("listening", onListening);
-server.listen(443);
+const server = https.createServer(options,app).listen(443)
+http.createServer(app).listen(80);
+
+// server.on("error", onError);
+// server.on("listening", onListening);
+// server.listen(443);
 // const httpserver = http.createServer(app);
 // httpserver.on("error", onError);
 // httpserver.on("listening", onListening);
