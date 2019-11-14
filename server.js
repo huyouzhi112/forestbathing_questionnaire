@@ -76,7 +76,7 @@ const onListening = () => {
   debug("Listening on " + bind);
 };
 
-const port = normalizePort(process.env.PORT || "8001");
+const port = normalizePort(process.env.PORT || "8000");
 // app.set("port", port);
 //comodo certificate
 let options = {
@@ -87,7 +87,7 @@ let options = {
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
 }
-const server = https.createServer(options,app).listen(8001)
+const server = https.createServer(options,app).listen(8000)
 // http.createServer(app).listen(80);
 
 // server.on("error", onError);
