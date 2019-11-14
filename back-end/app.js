@@ -94,6 +94,8 @@ app.use("/back-end/cognitivefriday-files", express.static(path.join("back-end/co
 
 app.use("/back-end/friday-lab-files", express.static(path.join("back-end/friday-lab-files")));
 app.use("/back-end/cognitivefmri-files", express.static(path.join("back-end/cognitivefmri-files")));
+app.use("/back-end/chinarural-files", express.static(path.join("back-end/chinarural-files")));
+app.use("/back-end/japan-files", express.static(path.join("back-end/japan-files")));
 
 // Log on server
 app.use(logger('tiny'));

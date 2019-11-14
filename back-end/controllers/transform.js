@@ -39,8 +39,8 @@ if (process.argv[2] == 'cognitive') {
     'interactions.holeColumn', 'interactions.currentScore',
     'interactions.time', 'interactions.trigger' /*,'interactions.triggers.time','interactions.triggers.trigger' */];
   arraykeys = ['interactions'];
-}  else if (process.argv[2] == 'chinarural') {
-  name = 'chinarural'
+}  else if (process.argv[2] == 'chinarural'||process.argv[2]=='japan') {
+  name = process.argv[2]
   // userid=process.argv[3];
   //, 'guest_id','datetime',
   fields = ['_id', 'group', 'task', 'guest_id', 'datetime', 'interactions.responseTime', 'interactions.correctHit', 'interactions.falseAlarm', 'interactions.miss', 'interactions.correctRejection'];
