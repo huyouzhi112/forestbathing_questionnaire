@@ -43,7 +43,7 @@ if (process.argv[2] == 'cognitive') {
   name = process.argv[2]
   // userid=process.argv[3];
   //, 'guest_id','datetime',
-  fields = ['_id', 'group', 'task', 'guest_id', 'datetime', 'interactions.responseTime', 'interactions.correctHit', 'interactions.falseAlarm', 'interactions.miss', 'interactions.correctRejection'];
+  fields = ['_id', 'group', 'task', 'guest_id', 'datetime', 'interactions.responseTime', 'interactions.hitType', 'interactions.holeRow', 'interactions.holeColumn', 'interactions.currentScore','interactions.waitTime','interactions.ruleSwitch'];
 
   arraykeys = ['interactions'];
 }else if (process.argv[2] == 'cognitivefriday') {
