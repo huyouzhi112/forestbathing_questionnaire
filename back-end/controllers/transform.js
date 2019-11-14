@@ -17,7 +17,7 @@ if (process.argv[2] == 'cognitive') {
 
   } else {
     name = 'cognitive';
-    fields = ['_id', 'user_id', 'group_ids', 'gameID', 'interactions.moleType', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime'];
+    fields = ['_id', 'guest_id','age','gameVersion', 'gameID', 'interactions.moleType', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime'];
 
   }
   arraykeys = ['interactions'];
@@ -39,7 +39,14 @@ if (process.argv[2] == 'cognitive') {
     'interactions.holeColumn', 'interactions.currentScore',
     'interactions.time', 'interactions.trigger' /*,'interactions.triggers.time','interactions.triggers.trigger' */];
   arraykeys = ['interactions'];
-} else if (process.argv[2] == 'cognitivefriday') {
+}  else if (process.argv[2] == 'chinarural') {
+  name = 'chinarural'
+  // userid=process.argv[3];
+  //, 'guest_id','datetime',
+  fields = ['_id', 'group', 'task', 'guest_id', 'datetime', 'interactions.responseTime', 'interactions.correctHit', 'interactions.falseAlarm', 'interactions.miss', 'interactions.correctRejection'];
+
+  arraykeys = ['interactions'];
+}else if (process.argv[2] == 'cognitivefriday') {
   // if(process.argv[3]){
   name = 'cognitive'
   userid = 'Entire_friday_lab';
