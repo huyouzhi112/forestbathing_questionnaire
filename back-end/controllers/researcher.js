@@ -40,6 +40,12 @@ const createExcel =  function (req, res, DB, name,userid) {
         if(name == 'cognitivefriday'||name =='cognitivefmri'){
             input = DB.find().sort({guest_id:1}).select('-__v').lean().cursor();
 
+        }else if(name =='chinarural'){
+            input = DB.find({gameVersion:"ChinaRural"}).select('-__v').lean().cursor();
+
+        }else if(name =='japan'){
+            input = DB.find({gameVersion:"Japan"}).select('-__v').lean().cursor();
+
         }else{
             input = DB.find().select('-__v').lean().cursor();
 

@@ -238,4 +238,10 @@ router.get('/data/cognitive/:userID',checkAuth,function(req,res){
 router.get('/data/cognitivefmri',function(req,res){
     researcher.excel(req,res,CognitiveFRMIDB,'cognitivefmri')
 })
+router.get('/data/chinarural',function(req,res){
+    researcher.excel(req,res,CognitiveDB,'chinarural')
+})
+router.get('/data/japan',function(req,res){
+    researcher.excel(req,res,CognitiveDB,'japan')
+})
 module.exports = router;
