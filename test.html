@@ -16,7 +16,7 @@
             }
         ]
     }
-    for (let i = 0; i < 1000; i++) {
+    for (let i = 0; i < 10; i++) {
         sessionData.interactions.push({
             moleType: 'b',
             responseTime: 2,
@@ -38,7 +38,7 @@
         const sendDate = Date.now();
         // fetch('http://localhost:8000/api/physical-centivizer/', {
 
-        fetch('http://localhost:8000/api/cognitive-centivizer/braintagger', {
+        fetch('http://99.79.49.40:8000/api/cognitive-centivizer/braintagger', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
