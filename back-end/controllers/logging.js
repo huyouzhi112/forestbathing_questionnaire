@@ -1,4 +1,5 @@
 const LogDB = require('../models/log')
+const getIpAddress = require('../controllers/getIPaddress')
 // const cleanLogStringDB = require('../models/cleanLogString')
 // exports.logData = async function (req, activity) {
 //   try {
