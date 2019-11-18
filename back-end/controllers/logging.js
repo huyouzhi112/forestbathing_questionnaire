@@ -48,7 +48,8 @@ exports.logError = async function ( error, activity) {
       activity: "Error" + activity,
       recievedDateTime: Date.now(),
       log: error.toString(),
-      error: JSON.stringify(error)
+      error: JSON.stringify(error),
+      ip_address: getIpAddress.getIp(req) || "No where"
     })
   } catch (err) {
     const log = await LogDB.create({
