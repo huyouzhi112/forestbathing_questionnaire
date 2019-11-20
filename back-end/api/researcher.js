@@ -210,7 +210,71 @@ router.post('/signup', checkAuth,celebrate({body:SignupEditValidation.researcher
 })
 
 router.post('/login',celebrate({body:AuthenticateValidation.login}),  function(req,res){
-    login.login(req,res,ResearcherDB)
+    let ip = (req.connection.socket ? req.connection.socket.remoteAddress : null);
+    console.log("IP ADDRESS: ", req.headers['x-forwarded-for'],"<")
+    console.log("IP ADDRESS: ", req.connection.remoteAddress ,"<")
+    console.log("IP ADDRESS: ",  req.socket.remoteAddress ,"<")
+    console.log("IP ADDRESS: ", ip ,"<")
+    
+
+    if (!req.body.username || !req.body.password) {
+        return res.status(400).json({
+            success: false,
+            error: 'Username/Email or Password is missing from request'
+        });
+    }
+
+    try {
+        let user
+        if(!req.body.username.toString().includes('@')){
+             user = await DB.findOne({username: req.body.username});
+
+        }else{
+            user =await DB.findOne({email:req.body.username})
+        }
+        console.log(DB.modelName)
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                error: 'Username/Email and password do not match'
+            });
+        }
+        if (!helper.checkPassword(user, req.body.password)) {
+            return res.status(401).json({
+                success: false,
+                error: 'Username/Email and password do not match'
+            });
+        } else {
+
+            // Setup cookie and session for this user
+            let token 
+            if(user.username.includes('japan')){
+                token = jwt.sign(
+                    { email: user.username, userId: user._id, user_type: DB.modelName, researchType:"japan" },
+                    process.env.JWT_KEY,
+                    { expiresIn: "100h" }
+                );
+            }else if(user.username.includes('china')){
+                token = jwt.sign(
+                    { email: user.username, userId: user._id, user_type: DB.modelName, researchType:"china"},
+                    process.env.JWT_KEY,
+                    { expiresIn: "100h" }
+                )
+                
+            }
+            return res.status(200).json({
+                success: true,
+                token: token,
+                expiresIn: 60*60*100,
+                user: user
+            });
+        }
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: error.message + process.env.JWT_KEY
+        });
+    }
 })
 router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
     edit_account.change_password(req,res,ResearcherDB);
@@ -238,10 +302,10 @@ router.get('/data/cognitive/:userID',checkAuth,function(req,res){
 router.get('/data/cognitivefmri',function(req,res){
     researcher.excel(req,res,CognitiveFRMIDB,'cognitivefmri')
 })
-router.get('/data/chinarural',function(req,res){
+router.get('/data/chinarural', checkAuth, isResearcher, function(req,res){
     researcher.excel(req,res,CognitiveDB,'chinarural')
 })
-router.get('/data/japan',function(req,res){
+router.get('/data/japan', checkAuth, isResearcher,function(req,res){
     researcher.excel(req,res,CognitiveDB,'japan')
 })
 module.exports = router;

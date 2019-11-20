@@ -5,6 +5,25 @@ module.exports = (req, res, next) => {
     console.log(req.userData);
     if(req.userData){
         if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
+          if(req.url.includes('japan')&&req.userData.researchType=="japan"){
+
+            next();
+          }else{
+            throw new Error("You are not a japan researcher")
+
+          }
+          
+          if(req.url.includes('chinarural')&&req.userData.researchType=="chinarural"){
+            next()
+
+          }else{
+            throw new Error("You are not a china researcher")
+
+
+          }/* else if(req.url.includes('fmri')&&req.userData.researchType=="fmri"){
+
+
+          } */
           console.log(req.originalUrl,req.url)
           next();
         }else{
