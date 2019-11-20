@@ -98,6 +98,7 @@ app.use("/back-end/chinarural-files", express.static(path.join("back-end/chinaru
 app.use("/back-end/japan-files", checkAuth);
 app.use("/back-end/japan-files", isResearcher);
 app.use("/back-end/japan-files", express.static(path.join("back-end/japan-files")));
+app.use("/back-end/get-data", express.static(path.join("back-end/get-data")));
 
 // Log on server
 app.use(logger('tiny'));
