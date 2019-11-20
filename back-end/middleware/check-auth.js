@@ -9,7 +9,10 @@ module.exports = (req, res, next) => {
     const token = req.headers.authorization.split(" ")[1];
     const decodedToken = jwt.verify(token, process.env.JWT_KEY);
     console.log(decodedToken);
-    req.userData = { email:decodedToken.email, userID:decodedToken.userId, user_type:decodedToken.user_type };
+    req.userData = { email:decodedToken.email, userID:decodedToken.userId, user_type:decodedToken.user_type};
+    if(decodedToken.researchType){
+      req.userData.researchType = decodedToken.researchType
+    }
     next();
     }
   } catch (error) {

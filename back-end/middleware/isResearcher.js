@@ -5,6 +5,7 @@ module.exports = (req, res, next) => {
     console.log(req.userData);
     if(req.userData){
         if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
+          console.log('includes',req.url.includes('japan'),req.url)
           if(req.url.includes('japan')&&req.userData.researchType=="japan"){
 
             next();
