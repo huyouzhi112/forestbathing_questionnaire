@@ -44,7 +44,7 @@ if (process.argv[2] == 'cognitive') {
   // userid=process.argv[3];
   //, 'guest_id','datetime',
   // fields = ['_id', 'group', 'task', 'guest_id', 'datetime', 'interactions.responseTime', 'interactions.hitType', 'interactions.holeRow', 'interactions.holeColumn', 'interactions.currentScore','interactions.waitTime','interactions.ruleSwitch'];
-  fields = ['_id', 'guest_id','age','gameVersion', 'gameID', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime','interactions.holeRow','interactions.holeColumn','interactions.currentScore'];
+  fields = ['_id', 'guest_id','age','gameVersion', 'gameID','datetime', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime','interactions.holeRow','interactions.holeColumn','interactions.currentScore'];
 
   arraykeys = ['interactions'];
 }else if (process.argv[2] == 'cognitivefriday') {
