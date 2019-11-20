@@ -1,5 +1,8 @@
 <!-- 99.79.49:8081/friday.html?userid=ryan31404214 -->
 <html>
+    <head>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/downloadjs/1.4.8/download.js"></script>
+    </head>
 <h1>Cognitive Centivizer Data </h1>
 <br>
 <input type="text" placeholder="username" id='username'>
@@ -10,12 +13,15 @@
 
 <!-- <button id="login">Group</button> -->
 <script>
+    
+    // https://braintagger.com/back-end/japan-files/japan-1574270448970.csv
     let token = localStorage.getItem('japantoken');
     if (!token) {
         alert("Please login")
     } else {
         alert("You are already logged in. Remember to re-log every 100 hours!")
     }
+    console.log(token)
     const getData = async function () {
         let domain = 'https://braintagger.com/'
         fetch(domain + 'api/researchers/data/japan', {
@@ -24,7 +30,7 @@
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
             credentials: 'same-origin', // include, *same-origin, omit
             headers: {
-                'Content-Type': 'application/json',
+                // 'Content-Type': 'application/json',
                 'Authorization': token
                 // 'Content-Type': 'application/x-www-form-urlencoded',
             },
@@ -34,21 +40,31 @@
             .then(async (response) => {
                 const theresponse = await response.json()
                 console.log(theresponse.urlForData)
+                console.log('token',token)
                 const url = theresponse.urlForData
-                alert("Visit this link or press okay: " + url)
-                location.href = url;
+                // alert("Visit this link or press okay: " + url)
+                // location.href = url;
+                // let headers = new Headers();
+                // headers.append('Authorization', token);
+                // headers.append('method', 'GET');
+
                 fetch(url, {
+                    // headers
                     method: 'GET', // *GET, POST, PUT, DELETE, etc.
                     mode: 'cors', // no-cors, cors, *same-origin
                     cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
-                    credentials: 'same-origin', // include, *same-origin, omit
+                    // credentials: 'same-origin', // include, *same-origin, omit
                     headers: {
-                        'Content-Type': 'multipart/form-data'
-                        // 'Authorization': token
+                        'Content-Type': 'multipart/form-data',
+                        'Authorization': token,
                         // 'Content-Type': 'application/x-www-form-urlencoded',
                     },
                     redirect: 'follow', // manual, *follow, error
                     referrer: 'no-referrer', // no-referrer, *client
+                }).then(res=>{
+                    return res.blob()
+                }).then(function(blob){
+                    download(blob)
                 })
 
             });
