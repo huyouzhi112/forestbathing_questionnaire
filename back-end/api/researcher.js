@@ -209,7 +209,7 @@ router.post('/signup', checkAuth,celebrate({body:SignupEditValidation.researcher
     }
 })
 
-router.post('/login',celebrate({body:AuthenticateValidation.login}),  function(req,res){
+router.post('/login',celebrate({body:AuthenticateValidation.login}), async function(req,res){
     let ip = (req.connection.socket ? req.connection.socket.remoteAddress : null);
     console.log("IP ADDRESS: ", req.headers['x-forwarded-for'],"<")
     console.log("IP ADDRESS: ", req.connection.remoteAddress ,"<")
