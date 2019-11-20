@@ -1,5 +1,5 @@
 const LogDB = require('../models/log')
-const getIpAddress = require('../controllers/getIPaddress')
+// const getIpAddress = require('../controllers/getIPaddress')
 // const cleanLogStringDB = require('../models/cleanLogString')
 // exports.logData = async function (req, activity) {
 //   try {
@@ -49,8 +49,8 @@ exports.logError = async function ( error, activity) {
       activity: "Error" + activity,
       recievedDateTime: Date.now(),
       log: error.toString(),
-      error: JSON.stringify(error),
-      ip_address: getIpAddress.getIp(req) || "No where"
+      error: JSON.stringify(error)
+      // ip_address: getIpAddress.getIp(req) || "No where"
     })
   } catch (err) {
     const log = await LogDB.create({
