@@ -1,11 +1,11 @@
 const jwt = require("jsonwebtoken");
-
+const researcherDB = require("../models/user_models/researcher")
 module.exports = (req, res, next) => {
   try {
     console.log(req.userData);
     if(req.userData){
         if(req.userData.user_type==='Researcher'||req.userData.user_type==='System'){
-          
+          console.log(req.originalUrl,req.url)
           next();
         }else{
           console.log('a error not researcher')
