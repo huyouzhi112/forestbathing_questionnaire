@@ -227,12 +227,12 @@ router.post('/login',celebrate({body:AuthenticateValidation.login}), async funct
     try {
         let user
         if(!req.body.username.toString().includes('@')){
-             user = await DB.findOne({username: req.body.username});
+             user = await ResearcherDB.findOne({username: req.body.username});
 
         }else{
-            user =await DB.findOne({email:req.body.username})
+            user =await ResearcherDB.findOne({email:req.body.username})
         }
-        console.log(DB.modelName)
+        console.log(ResearcherDB.modelName)
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -250,13 +250,13 @@ router.post('/login',celebrate({body:AuthenticateValidation.login}), async funct
             let token 
             if(user.username.includes('japan')){
                 token = jwt.sign(
-                    { email: user.username, userId: user._id, user_type: DB.modelName, researchType:"japan" },
+                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType:"japan" },
                     process.env.JWT_KEY,
                     { expiresIn: "100h" }
                 );
             }else if(user.username.includes('china')){
                 token = jwt.sign(
-                    { email: user.username, userId: user._id, user_type: DB.modelName, researchType:"china"},
+                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType:"china"},
                     process.env.JWT_KEY,
                     { expiresIn: "100h" }
                 )
