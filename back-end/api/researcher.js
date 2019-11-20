@@ -7,7 +7,7 @@ const ExperientialDB = require('../models/experientialcentivizer');
 const CognitiveDB= require('../models/cognitivecentivizer')
 const CognitiveFridayDB = require('../models/cognitivecentivizerfriday')
 const CognitiveFRMIDB = require('../models/cognitivecentivizerfmri')
-
+const isResearcher = require('../middleware/isResearcher')
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
 const researcher = require('../controllers/researcher')
