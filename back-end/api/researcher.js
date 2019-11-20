@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const fs = require('fs');
+const jwt = require("jsonwebtoken");
 
 const PeddlerDB = require('../models/pedalexerciser');
 const ExperientialDB = require('../models/experientialcentivizer');
