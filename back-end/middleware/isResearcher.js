@@ -16,7 +16,7 @@ module.exports = (req, res, next) => {
           }
         }
 
-        if (req.url.includes('chinarural')) {
+        else if (req.url.includes('chinarural')) {
           if (req.userData.researchType == "chinarural") {
             next()
 
@@ -25,9 +25,11 @@ module.exports = (req, res, next) => {
 
 
           }
-        } 
-        console.log('reach end')
-        next()
+        } else{
+          console.log('reach end')
+          next()
+        }
+
       } else {
         console.log('b error not researcher')
 
