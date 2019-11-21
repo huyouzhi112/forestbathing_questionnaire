@@ -9,6 +9,7 @@ exports.excel = function (req, res, DB, name,userid) {
         fs.readdir(`back-end/${name}-files`, (error, entries) => {
             const timeToUpdate = process.env.TIME_TO_UPDATE_EXCEL;//Math.pow(8.64,7)
             if (error) {
+                console.log('got an error')
                 return res.status(500).json({
                     success: false,
                     error: error.message
