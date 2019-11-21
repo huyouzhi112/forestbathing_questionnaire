@@ -24,23 +24,15 @@ module.exports = (req, res, next) => {
             throw new Error("You are not a china researcher")
 
 
-          }/* else if(req.url.includes('fmri')&&req.userData.researchType=="fmri"){
-
           }
-          } */
-          console.log(req.originalUrl, req.url)
-          next();
-        } else {
-          console.log('a error not researcher')
-          throw new Error("You are not a researcher")
-
-        }
+        } 
+        next()
       } else {
         console.log('b error not researcher')
 
         throw new Error("You are not a researcher")
       }
-
+    }
     } catch (error) {
       console.log(error);
       return res.status(401).json({ message: "You are not authenticated!" });
