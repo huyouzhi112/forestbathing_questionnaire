@@ -17,7 +17,7 @@ module.exports = (req, res, next) => {
         }
 
         else if (req.url.includes('chinarural')) {
-          if (req.userData.researchType == "chinarural") {
+          if (req.userData.researchType == "china") {
             next()
 
           } else {
