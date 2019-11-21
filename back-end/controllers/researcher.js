@@ -65,6 +65,7 @@ const createExcel =  function (req, res, DB, name,userid) {
     })
     child.on('message',function(data){
         if(data.newFile){
+            console.log(data.newFile)
             return res.status(200).json({urlForData:data.newFile});
         }
         if(data.toString()=='killme'){
