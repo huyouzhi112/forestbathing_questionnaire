@@ -26,6 +26,7 @@ module.exports = (req, res, next) => {
 
           }
         } 
+        console.log('reach end')
         next()
       } else {
         console.log('b error not researcher')
