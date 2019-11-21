@@ -1,0 +1,161 @@
+<!-- 99.79.49:8081/friday.html?userid=ryan31404214 -->
+<html>
+
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/downloadjs/1.4.8/download.js"></script>
+</head>
+<h1>Cognitive Centivizer Data </h1>
+<br>
+<input type="text" placeholder="username" id='username'>
+<input type="password" placeholder="password" id='password'>
+<button id='login'>Login</button>
+<button id="but">Get Data</button>
+
+
+<!-- <button id="login">Group</button> -->
+<script>
+
+    // https://braintagger.com/back-end/japan-files/japan-1574270448970.csv
+    let token = localStorage.getItem('japantoken');
+    if (!token) {
+        alert("Please login")
+    } else {
+        alert("You are already logged in. Remember to re-log every 100 hours!")
+    }
+    console.log(token)
+    const getData = async function () {
+        let domain = 'https://braintagger.com/'
+        fetch(domain + 'api/researchers/signup', {
+            method: 'POST', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                // 'Content-Type': 'application/json',
+                'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+            body:JSON.stringify({
+                first_name:"chinaresearcher",
+            last_name:"researcher",
+            email:"china@gmail.com",
+            username:"chinaresearcher",
+            password:"HexingChina987!"})
+        })
+            .then(async (response) => {
+                const theresponse = await response.json()
+                console.log(theresponse)
+                // console.log(theresponse.urlForData)
+                // console.log('token', token)
+                // const url = theresponse.urlForData
+                // // alert("Visit this link or press okay: " + url)
+                // // location.href = url;
+                // // let headers = new Headers();
+                // // headers.append('Authorization', token);
+                // // headers.append('method', 'GET');
+
+                // fetch(url, {
+                //     // headers
+                //     method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                //     mode: 'cors', // no-cors, cors, *same-origin
+                //     cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                //     // credentials: 'same-origin', // include, *same-origin, omit
+                //     headers: {
+                //         'Content-Type': 'multipart/form-data',
+                //         'Authorization': token,
+                //         // 'Content-Type': 'application/x-www-form-urlencoded',
+                //     },
+                //     redirect: 'follow', // manual, *follow, error
+                //     referrer: 'no-referrer', // no-referrer, *client
+                // }).then(res => {
+                //     if(res.status==200){
+                //         return res.blob()
+
+
+                //     }else{
+                //         throw new Error("Not Authorized")
+                //     }
+                // }).then(function (blob) {
+                //     // download(blob)
+                //     console.log(blob)
+                //     var url = window.URL.createObjectURL(blob);
+                //     var a = document.createElement('a');
+                //     a.href = url;
+                //     a.download = "japandata"+Date.now()+".csv";
+                //     document.body.appendChild(a); // we need to append the element to the dom -> otherwise it will not work in firefox
+                //     a.click();
+                //     a.remove();  //afterwards we remove the element again    
+                // }).catch((err)=>{
+                //     alert(err.message)
+                // })
+
+            });
+
+    }
+    const login = async function () {
+        let domain = 'https://braintagger.com/'
+        fetch(domain + 'api/systems/login', {
+            method: 'POST', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                // 'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client,
+            body: JSON.stringify({
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            })
+        })
+            .then(async (response) => {
+                const theresponse = await response.json()
+                console.log(theresponse);
+                if (theresponse.success) {
+                    token = "Bearer " + theresponse.token
+                    localStorage.setItem('japantoken', token)
+                    alert("You have logged in. Remember to re-log every 100 hours!")
+
+                } else {
+
+                    alert("Try again")
+                }
+
+                // console.log(theresponse.urlForData)
+                // const url = theresponse.urlForData
+                // alert("Visit this link or press okay: " + url)
+                // location.href=url;
+                // fetch(url, {
+                //     method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                //     mode: 'cors', // no-cors, cors, *same-origin
+                //     cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                //     credentials: 'same-origin', // include, *same-origin, omit
+                //     headers: {
+                //         'Content-Type': 'multipart/form-data'
+                //         // 'Authorization': token
+                //         // 'Content-Type': 'application/x-www-form-urlencoded',
+                //     },
+                //     redirect: 'follow', // manual, *follow, error
+                //     referrer: 'no-referrer', // no-referrer, *client
+                // })
+
+            });
+
+    }
+    document.querySelector("#but").addEventListener('click', () => {
+        getData();
+    });
+
+    document.querySelector("#login").addEventListener('click', () => {
+        login();
+    });
+    // document.querySelector("#login").addEventListener('click', group);
+
+</script>
+
+</html>
