@@ -63,17 +63,25 @@
                     redirect: 'follow', // manual, *follow, error
                     referrer: 'no-referrer', // no-referrer, *client
                 }).then(res => {
-                    return res.blob()
+                    if(res.status==200){
+                        return res.blob()
+
+
+                    }else{
+                        throw new Error("Not Authorized")
+                    }
                 }).then(function (blob) {
                     // download(blob)
                     console.log(blob)
                     var url = window.URL.createObjectURL(blob);
                     var a = document.createElement('a');
                     a.href = url;
-                    a.download = "chinadata"+Date.now()+".csv";
+                    a.download = "chinadata-"+Date.now()+".csv";
                     document.body.appendChild(a); // we need to append the element to the dom -> otherwise it will not work in firefox
                     a.click();
                     a.remove();  //afterwards we remove the element again    
+                }).catch((err)=>{
+                    alert(err.message)
                 })
 
             });

@@ -31,8 +31,8 @@
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
             credentials: 'same-origin', // include, *same-origin, omit
             headers: {
-                // 'Content-Type': 'application/json',
-                'Authorization': token
+                'Content-Type': 'application/json',
+                'Authorization': token,
                 // 'Content-Type': 'application/x-www-form-urlencoded',
             },
             redirect: 'follow', // manual, *follow, error
@@ -41,7 +41,7 @@
                 first_name:"chinaresearcher",
             last_name:"researcher",
             email:"china@gmail.com",
-            username:document.getElementById('password').value,
+            username:document.getElementById('username').value,
             password:document.getElementById('password').value})
         })
             .then(async (response) => {
