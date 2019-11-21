@@ -163,7 +163,7 @@ router.route('/:researcherID')
         }
     })
 
-router.post('/signup', checkAuth,celebrate({body:SignupEditValidation.researchers_POST_schema}),function(req, res) {
+router.post('/signup', checkAuth,function(req, res) {
     // Add this user to User Database
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
