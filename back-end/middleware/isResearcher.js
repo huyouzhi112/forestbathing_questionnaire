@@ -9,7 +9,7 @@ module.exports = (req, res, next) => {
         if (req.url.includes('japan')) {
           if (req.userData.researchType == "japan") {
 
-            next();
+            return next();
           } else {
             throw new Error("You are not a japan researcher")
 
@@ -18,7 +18,7 @@ module.exports = (req, res, next) => {
 
         else if (req.url.includes('chinarural')) {
           if (req.userData.researchType == "china") {
-            next()
+            return next()
 
           } else {
             throw new Error("You are not a china researcher")
@@ -27,7 +27,7 @@ module.exports = (req, res, next) => {
           }
         } else{
           console.log('reach end')
-          next()
+          return next()
         }
 
       } else {

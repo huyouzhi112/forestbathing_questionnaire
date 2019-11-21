@@ -16,12 +16,12 @@
 <script>
 
     // https://braintagger.com/back-end/japan-files/japan-1574270448970.csv
-    let token = localStorage.getItem('japantoken');
-    if (!token) {
-        alert("Please login")
-    } else {
-        alert("You are already logged in. Remember to re-log every 100 hours!")
-    }
+    let token// = localStorage.getItem('japantoken');
+    // if (!token) {
+    //     alert("Please login")
+    // } else {
+    //     alert("You are already logged in. Remember to re-log every 100 hours!")
+    // }
     console.log(token)
     const getData = async function () {
         let domain = 'https://braintagger.com/'
@@ -111,8 +111,8 @@
                 console.log(theresponse);
                 if (theresponse.success) {
                     token = "Bearer " + theresponse.token
-                    localStorage.setItem('japantoken', token)
-                    alert("You have logged in. Remember to re-log every 100 hours!")
+                    // localStorage.setItem('japantoken', token)
+                    // alert("You have logged in. Remember to re-log every 100 hours!")
 
                 } else {
 
