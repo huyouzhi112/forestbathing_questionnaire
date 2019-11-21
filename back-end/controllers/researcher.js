@@ -20,6 +20,7 @@ exports.excel = function (req, res, DB, name,userid) {
                 let dateMostRecent = entries[entries.length - 1].split("-")[1].split(".")[0]
                 // // Updates every day
                 if (Date.now() - dateMostRecent < timeToUpdate) {
+                    console.log('within recent')
                     return res.status(200).send(`${process.env.domain}back-end/${name}-files/${name}-${dateMostRecent}.csv`);
                 } else {
                     createExcel(req, res, DB, name);
