@@ -165,6 +165,7 @@ router.route('/:researcherID')
 
 router.post('/signup', checkAuth,function(req, res) {
     // Add this user to User Database
+    console.log(req.body)
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
             success: false,
