@@ -8,7 +8,7 @@ let fields;
 let arraykeys;
 let name;
 let userid;
-console.log('args', process.argv, process.argv[2])
+//console.log('args', process.argv, process.argv[2])
 if (process.argv[2] == 'cognitive') {
   if (process.argv[3]) {
     name = 'cognitive'
@@ -87,7 +87,7 @@ if (process.argv[2] == 'cognitive') {
   // 'interactions.num_interations','interactions.completed_interations',
   // 'todo_info.total_num_todo_items','todo_info.num_todo_completed']
 } else {
-  console.log('no name')
+  //console.log('no name')
 }
 
 
@@ -109,13 +109,13 @@ const myTransform = new streamTransformer({
   }
 });
 myTransform.on('data', (chunk) => {
-  // console.log('chunk', chunk)
+  // //console.log('chunk', chunk)
 });
 myTransform.setEncoding('utf8')
 
 process.on('message', (session) => {
   if (session != 'end') {
-    // console.log('new session', session);
+    // //console.log('new session', session);
     if (name == 'experiential') {
       // let myarray =[];
       // myarray=myarray.concat(session.NPCs);
@@ -123,12 +123,12 @@ process.on('message', (session) => {
       myarray = myarray.concat(session.NPCs);
       myarray = myarray.concat(session.time_stamps);
       myarray = myarray.concat(session.speed_report);
-      console.log(session.NPCs.length, session.time_stamps.length, session.speed_report.length);
+      //console.log(session.NPCs.length, session.time_stamps.length, session.speed_report.length);
 
       session.NPCs = [];
       session.time_stamps = [];
       session.speed_report = [];
-      console.log(session.myarray);
+      //console.log(session.myarray);
       // myarray=myarray.concat(session.time_stamps);
       // myarray=myarray.concat(session.speed_report);
 
@@ -141,7 +141,7 @@ process.on('message', (session) => {
           return 0;
         }
       })
-      console.log(myarray);
+      //console.log(myarray);
       session.events = myarray
 
     }
@@ -155,7 +155,7 @@ process.on('message', (session) => {
       // session.NPCs=[];
       // session.time_stamps=[];
       // session.speed_report=[];
-      console.log(session.myarray);
+      //console.log(session.myarray);
       // myarray=myarray.concat(session.time_stamps);
       // myarray=myarray.concat(session.speed_report);
 
@@ -173,16 +173,16 @@ process.on('message', (session) => {
           return 0;
         }
       })
-      console.log(myarray);
+      //console.log(myarray);
       session.interactions = myarray
 
     }
-    console.log(session);
+    //console.log(session);
 
     myTransform.push(session, 'utf8');
 
   } else {
-    console.log('my transform ended')
+    //console.log('my transform ended')
     myTransform.push(null);
   }
 
@@ -193,10 +193,10 @@ const opts = { fields: fields, unwind: arraykeys, quote: '' }
 const transformOpts = { highWaterMark: 8192, objectMode: true };
 const json2csv = new Transform(opts, transformOpts);
 json2csv.on('data', function (data) {
-  // console.log('json ', data)
+  // //console.log('json ', data)
 })
 json2csv.on('end', function () {
-  console.log('json2csv ended')
+  //console.log('json2csv ended')
   // output.push(null);
 })
 
@@ -208,7 +208,7 @@ if (userid && userid.length > 0) {
 }
 const output = fs.createWriteStream(outputPath, { encoding: 'utf8', flags: 'a' });
 output.on('finish', function () {
-  console.log('output ended')
+  //console.log('output ended')
   process.send({ newFile: process.env.domain + outputPath });
   process.send('killme')
 })
