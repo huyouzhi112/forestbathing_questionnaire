@@ -161,7 +161,7 @@ app.use('/api/personal-tv', checkAuth, personalTv);
 app.use('/api/systems', system);
 app.use('/api/admins', admin);
 app.use('/api/staffs', staffs);
-app.use('/api/researchers', researcher);
+app.use('/api/researchers', reqLogging,researcher);
 app.use('/api/users', user);
 app.use('/api/residents', resident);
 app.use('/api/linked_accounts', linked_accounts);
