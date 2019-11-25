@@ -313,7 +313,7 @@ router.route('/')
                         rotationSpeed:req.body.speedEngine.rotationSpeed,
                         speed_buffer_factor:req.body.speedEngine.speed_buffer_factor
                     },
-                    datetime: req.body.datetime,
+                    datetime: req.body.dateTime,
                     time_stamps: req.body.time_stamps,
                     NPCs: req.body.NPCs,
                     speed_report: req.body.speed_report,
