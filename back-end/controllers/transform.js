@@ -17,7 +17,7 @@ if (process.argv[2] == 'cognitive') {
 
   } else {
     name = 'cognitive';
-    fields = ['_id', 'guest_id','age','gameVersion', 'gameID', 'interactions.moleType', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime'];
+    fields = ['_id', 'guest_id','age','gameVersion', 'gameID', 'currentDeviceID','interactions.moleType', 'interactions.responseTime', 'interactions.hitType', 'interactions.hitProb', 'interactions.ruleSwitch', 'interactions.waitTime'];
 
   }
   arraykeys = ['interactions'];

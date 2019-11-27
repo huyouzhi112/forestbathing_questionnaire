@@ -224,7 +224,7 @@ router.post('/braintagger', async function (req, res) {
                     education: req.body.education || '',
                     country: req.body.country || '',
                     activity: 'Cognitive Centivizer',
-                    currentGame: req.body.currentID,
+                    currentDeviceID: req.body.currentID,
                     // finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
                     ip_address: getIpAddress.getIp(req) || "No where"
 
