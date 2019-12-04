@@ -25,13 +25,21 @@ module.exports = (req, res, next) => {
 
 
           }
+        } else if (req.url.includes('newbrunswick')) {
+          if (req.userData.researchType == "newbrunswick") {
+            return next()
+
+          } else {
+            throw new Error("You are not a china researcher")
+
+
+          }
         } else{
           console.log('reach end')
           return next()
         }
 
       } else {
-        console.log('b error not researcher')
 
         throw new Error("You are not a researcher")
       }

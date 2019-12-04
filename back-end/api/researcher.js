@@ -213,11 +213,6 @@ router.post('/signup', checkAuth, function (req, res) {
 })
 
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), async function (req, res) {
-    let ip = (req.connection.socket ? req.connection.socket.remoteAddress : null);
-    console.log("IP ADDRESS: ", req.headers['x-forwarded-for'], "<")
-    console.log("IP ADDRESS: ", req.connection.remoteAddress, "<")
-    console.log("IP ADDRESS: ", req.socket.remoteAddress, "<")
-    console.log("IP ADDRESS: ", ip, "<")
 
 
     if (!req.body.username || !req.body.password) {
@@ -260,6 +255,13 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), async f
             } else if (user.username.includes('china')) {
                 token = jwt.sign(
                     { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType: "china" },
+                    process.env.JWT_KEY,
+                    { expiresIn: "100h" }
+                )
+
+            }else if (user.username.includes('newbrunswick')) {
+                token = jwt.sign(
+                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType: "newbrunswick" },
                     process.env.JWT_KEY,
                     { expiresIn: "100h" }
                 )
@@ -312,12 +314,14 @@ router.get('/data/japan', checkAuth, isResearcher, function (req, res) {
     researcher.excel(req, res, CognitiveDB, 'japan')
 })
 
-router.get('/data/bson/newbrunswick/:DB_ID', /* checkAuth, isResearcher */function (req, res) {
+router.get('/data/bson/newbrunswick/:DB_ID', checkAuth, isResearcher,function (req, res) {
     let acceptableDBs= ['experientialcentivizers', 'pedalexercisers','virtualrealities','users']
     if(!acceptableDBs.includes(req.params.DB_ID)){
         return res.status(404).json({  success: false,
             message: 'Unable to fetch ' + req.params.DB_ID})
     }
+    // if a lot of people use mongodump will have to create file first then send it back to them so that
+    // stuff doesn't get conflicted
     var args = ['--db', 'centivizer_newbrunswick', 
     '--collection', req.params.DB_ID,
     '--out','back-end/bin/',
