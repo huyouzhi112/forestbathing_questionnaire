@@ -313,12 +313,12 @@ router.get('/data/japan', checkAuth, isResearcher, function (req, res) {
 })
 
 router.get('/data/bson/:DB_ID', /* checkAuth, isResearcher*/function (req, res) {
-    let acceptableDBs= ['ExperientialCentivizer', 'CognitiveCentivizer', 'PedalExerciser','VirtualReality','users']
+    let acceptableDBs= ['experientialcentivizers', 'pedalexercisers','virtualrealities','users']
     if(!acceptableDBs.includes(req.params.DB_ID)){
         return res.status(404).json({  success: false,
             message: 'Unable to fetch ' + req.params.DB_ID})
     }
-    var args = ['--db', 'centivizer_newbrunswick', '--collection', req.params.DB_ID],mongodump = spawn( 'mongodump' , args);
+    var args = ['--db', 'centivizer_newbrunswick', '--collection','--out','back-end/bin/', req.params.DB_ID],mongodump = spawn( 'mongodump' , args);
     mongodump.stdout.on('data', function (data) {
         console.log('stdout: ' + data);
     });
@@ -328,6 +328,9 @@ router.get('/data/bson/:DB_ID', /* checkAuth, isResearcher*/function (req, res) 
     mongodump.on('exit', function (code) {
         console.log('mongodump exited with code ' + code);
     });
+    return res.status(200).json({success:true,
+        message:"Access data here: " + process.env.domain + "back-end/bin/dump"
+    })
     
 
 })
