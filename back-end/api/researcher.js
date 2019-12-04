@@ -312,13 +312,16 @@ router.get('/data/japan', checkAuth, isResearcher, function (req, res) {
     researcher.excel(req, res, CognitiveDB, 'japan')
 })
 
-router.get('/data/bson/:DB_ID', /* checkAuth, isResearcher*/function (req, res) {
+router.get('/data/bson/newbrunswick/:DB_ID', /* checkAuth, isResearcher */function (req, res) {
     let acceptableDBs= ['experientialcentivizers', 'pedalexercisers','virtualrealities','users']
     if(!acceptableDBs.includes(req.params.DB_ID)){
         return res.status(404).json({  success: false,
             message: 'Unable to fetch ' + req.params.DB_ID})
     }
-    var args = ['--db', 'centivizer_newbrunswick', '--collection', req.params.DB_ID,'--out','back-end/bin/'],mongodump = spawn( 'mongodump' , args);
+    var args = ['--db', 'centivizer_newbrunswick', 
+    '--collection', req.params.DB_ID,
+    '--out','back-end/bin/',
+    '--query', "{ ip_address:'::ffff:142.166.42.222::ffff:142.166.42.222'}"],mongodump = spawn( 'mongodump' , args);
     mongodump.stdout.on('data', function (data) {
         console.log('stdout: ' + data);
     });
