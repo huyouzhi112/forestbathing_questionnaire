@@ -318,7 +318,7 @@ router.get('/data/bson/:DB_ID', /* checkAuth, isResearcher*/function (req, res) 
         return res.status(404).json({  success: false,
             message: 'Unable to fetch ' + req.params.DB_ID})
     }
-    var args = ['--db', 'centivizer_newbrunswick', '--collection','--out','back-end/bin/', req.params.DB_ID],mongodump = spawn( 'mongodump' , args);
+    var args = ['--db', 'centivizer_newbrunswick', '--collection', req.params.DB_ID,'--out','back-end/bin/'],mongodump = spawn( 'mongodump' , args);
     mongodump.stdout.on('data', function (data) {
         console.log('stdout: ' + data);
     });
