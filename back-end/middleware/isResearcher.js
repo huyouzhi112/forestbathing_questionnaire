@@ -30,7 +30,7 @@ module.exports = (req, res, next) => {
             return next()
 
           } else {
-            throw new Error("You are not a china researcher")
+            throw new Error("You are not a newbrunswick researcher")
 
 
           }
