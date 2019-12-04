@@ -2,10 +2,11 @@ const express = require('express');
 const router = express.Router();
 const fs = require('fs');
 const jwt = require("jsonwebtoken");
+let spawn = require('child_process').spawn;
 
 const PeddlerDB = require('../models/pedalexerciser');
 const ExperientialDB = require('../models/experientialcentivizer');
-const CognitiveDB= require('../models/cognitivecentivizer')
+const CognitiveDB = require('../models/cognitivecentivizer')
 const CognitiveFridayDB = require('../models/cognitivecentivizerfriday')
 const CognitiveFRMIDB = require('../models/cognitivecentivizerfmri')
 const isResearcher = require('../middleware/isResearcher')
@@ -13,7 +14,7 @@ const helper = require('../functions/helper');
 const login = require('../controllers/login')
 const researcher = require('../controllers/researcher')
 // Require library
-const {Joi, celebrate} =require('celebrate');
+const { Joi, celebrate } = require('celebrate');
 
 // Connect to database
 const ResearcherDB = require('../models/user_models/researcher');
@@ -22,35 +23,35 @@ const AuthenticateValidation = require("../request-schemas/accounts/authenticate
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
 // Routing
-router.route('/') 
+router.route('/')
     //Get all users in database, non detailed
-    .get(checkAuth, function(req, res) {
+    .get(checkAuth, function (req, res) {
         // Check authorzation
-        if (req.userData.user_type === 'System'){
+        if (req.userData.user_type === 'System') {
             ResearcherDB.find().select('-salt -saltedHash')
-            .then(researchers => {
-                if (!researchers) {
-                    return res.status(404).json({
-                        success: false,
-                        message: 'Unable to fetch researcher(s)'
+                .then(researchers => {
+                    if (!researchers) {
+                        return res.status(404).json({
+                            success: false,
+                            message: 'Unable to fetch researcher(s)'
+                        });
+                    }
+                    return res.status(200).json({
+                        success: true,
+                        researcher: researchers
                     });
-                } 
-                return res.status(200).json({
-                    success: true,
-                    researcher: researchers
+                    // else {
+                    //     res.status(200).json({
+                    //         researcher: researchers
+                    //     });
+                    // }
+                })
+                .catch(err => {
+                    return res.status(500).json({
+                        success: false,
+                        error: err.message
+                    });
                 });
-                // else {
-                //     res.status(200).json({
-                //         researcher: researchers
-                //     });
-                // }
-            })
-            .catch(err => {
-                return res.status(500).json({
-                    success: false,
-                    error: err.message
-                });
-            });
             // ResearcherDB.find({}, function(err, researchers) {
             //     if (err) {
             //         return res.status(500).send({ error: err });
@@ -67,103 +68,103 @@ router.route('/')
 
 // Have to check for GET method
 router.route('/:researcherID')
-    .get(checkAuth,function(req, res) {
+    .get(checkAuth, function (req, res) {
         // Check authorization
-        if(req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)){
+        if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)) {
             ResearcherDB.findById(req.params.researcherID).select('-salt -saltedHash -__v')
-            .then(researcher => {
-                if (!researcher) {
-                    return res.status(404).json({
-                        success: false,
-                        message: 'Unable to fetch researcher ID: ' + req.params.researcherID
+                .then(researcher => {
+                    if (!researcher) {
+                        return res.status(404).json({
+                            success: false,
+                            message: 'Unable to fetch researcher ID: ' + req.params.researcherID
+                        });
+                    }
+                    return res.status(200).json({
+                        success: true,
+                        researcher: researcher
                     });
-                }
-                return res.status(200).json({
-                    success: true,
-                    researcher: researcher
+                })
+                .catch(err => {
+                    return res.status(500).json({
+                        success: false,
+                        error: err.message
+                    });
                 });
-            })
-            .catch(err => {
-                return res.status(500).json({
-                    success: false,
-                    error: err.message
-                });
-            });
         } else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized' 
+                error: 'Unauthorized'
             });
         }
     })
     .put(checkAuth,
         celebrate({
-        params: Joi.object().keys({ 
-            researcherID :Joi.string().alphanum().length(24).required()
+            params: Joi.object().keys({
+                researcherID: Joi.string().alphanum().length(24).required()
+            }),
+            body: SignupEditValidation.researchers_PUT_schema
         }),
-        body:SignupEditValidation.researchers_PUT_schema
-    }),
-        function(req, res) {
-        delete req.body.username;
-        delete req.body.password;
-        if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)){
-            ResearcherDB.findByIdAndUpdate(req.params.researcherID, req.body, {new: true})
-            .select('-salt -saltedHash -__v')
-            .then(researcher => {
-                if (!researcher) {
-                    return res.status(404).json({
-                        success: false,
-                        message: 'Unable to update research ID: ' + req.params.researcherID
+        function (req, res) {
+            delete req.body.username;
+            delete req.body.password;
+            if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)) {
+                ResearcherDB.findByIdAndUpdate(req.params.researcherID, req.body, { new: true })
+                    .select('-salt -saltedHash -__v')
+                    .then(researcher => {
+                        if (!researcher) {
+                            return res.status(404).json({
+                                success: false,
+                                message: 'Unable to update research ID: ' + req.params.researcherID
+                            });
+                        }
+                        return res.status(200).json({
+                            success: true,
+                            researcher: researcher
+                        });
+                    })
+                    .catch(err => {
+                        return res.status(500).json({
+                            success: false,
+                            error: err.message
+                        });
                     });
-                }
-                return res.status(200).json({
-                    success: true,
-                    researcher: researcher
-                });
-            })
-            .catch(err => {
-                return res.status(500).json({
+            } else {
+                return res.status(401).json({
                     success: false,
-                    error: err.message
+                    error: 'Unauthorized'
                 });
-            });
-        } else {
-            return res.status(401).json({
-                success: false,
-                error: 'Unauthorized' 
-            });
-        }
-    })
-    .delete(checkAuth,function(req, res) {
-        if (req.userData.user_type === 'System'){
+            }
+        })
+    .delete(checkAuth, function (req, res) {
+        if (req.userData.user_type === 'System') {
             ResearcherDB.findByIdAndRemove(req.params.researcherID)
-            .then(researcher => {
-                if (!researcher) {
-                    return res.status(404).json({
-                        success: false,
-                        message: 'Unable to delete researcher ID: ' + req.params.researcherID
+                .then(researcher => {
+                    if (!researcher) {
+                        return res.status(404).json({
+                            success: false,
+                            message: 'Unable to delete researcher ID: ' + req.params.researcherID
+                        });
+                    }
+                    return res.status(200).json({
+                        success: true,
+                        message: 'Researcher ID: ' + researcher._id + ' deleted successfully'
                     });
-                } 
-                return res.status(200).json({
-                    success: true,
-                    message: 'Researcher ID: ' + researcher._id + ' deleted successfully'
+                })
+                .catch(err => {
+                    return res.status(500).json({
+                        success: false,
+                        error: err.message
+                    });
                 });
-            })
-            .catch(err => {
-                return res.status(500).json({
-                    success: false,
-                    error: err.message
-                });
-            });
         } else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized' 
+                error: 'Unauthorized'
             });
         }
     })
 
-router.post('/signup', checkAuth,function(req, res) {
+router.post('/signup', checkAuth, function (req, res) {
     // Add this user to User Database
     console.log(req.body)
     if (!req.body.username || !req.body.password) {
@@ -172,15 +173,15 @@ router.post('/signup', checkAuth,function(req, res) {
             error: 'Username or Password is incorrect'
         });
     }
-    const strongRegex= new RegExp(process.env.STRONG_REGEX);
-    if(!strongRegex.test(req.body.password)){
+    const strongRegex = new RegExp(process.env.STRONG_REGEX);
+    if (!strongRegex.test(req.body.password)) {
         console.log('fail regex test')
         return res.status(400).json({
             success: false,
             error: 'Username or Password is incorrect'
         });
     }
-    if (req.userData.user_type === 'System'){
+    if (req.userData.user_type === 'System') {
         newUser = helper.encryptUserPassword(req.body.password);
         ResearcherDB.create({
             username: req.body.username,
@@ -191,33 +192,33 @@ router.post('/signup', checkAuth,function(req, res) {
             email: req.body.email || '',
             description: req.body.description || ''
         })
-        .then(researcher => {
-            return res.status(201).json({
-                message: 'Research created successfully',
-                id: researcher._id,
-                username: researcher.username
+            .then(researcher => {
+                return res.status(201).json({
+                    message: 'Research created successfully',
+                    id: researcher._id,
+                    username: researcher.username
+                });
+            })
+            .catch(err => {
+                return res.status(500).json({
+                    error: err
+                });
             });
-        })
-        .catch(err => {
-            return res.status(500).json({
-                error: err
-            });
-        });
     } else {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized' 
+            error: 'Unauthorized'
         });
     }
 })
 
-router.post('/login',celebrate({body:AuthenticateValidation.login}), async function(req,res){
+router.post('/login', celebrate({ body: AuthenticateValidation.login }), async function (req, res) {
     let ip = (req.connection.socket ? req.connection.socket.remoteAddress : null);
-    console.log("IP ADDRESS: ", req.headers['x-forwarded-for'],"<")
-    console.log("IP ADDRESS: ", req.connection.remoteAddress ,"<")
-    console.log("IP ADDRESS: ",  req.socket.remoteAddress ,"<")
-    console.log("IP ADDRESS: ", ip ,"<")
-    
+    console.log("IP ADDRESS: ", req.headers['x-forwarded-for'], "<")
+    console.log("IP ADDRESS: ", req.connection.remoteAddress, "<")
+    console.log("IP ADDRESS: ", req.socket.remoteAddress, "<")
+    console.log("IP ADDRESS: ", ip, "<")
+
 
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
@@ -228,11 +229,11 @@ router.post('/login',celebrate({body:AuthenticateValidation.login}), async funct
 
     try {
         let user
-        if(!req.body.username.toString().includes('@')){
-             user = await ResearcherDB.findOne({username: req.body.username});
+        if (!req.body.username.toString().includes('@')) {
+            user = await ResearcherDB.findOne({ username: req.body.username });
 
-        }else{
-            user =await ResearcherDB.findOne({email:req.body.username})
+        } else {
+            user = await ResearcherDB.findOne({ email: req.body.username })
         }
         console.log(ResearcherDB.modelName)
         if (!user) {
@@ -249,25 +250,25 @@ router.post('/login',celebrate({body:AuthenticateValidation.login}), async funct
         } else {
 
             // Setup cookie and session for this user
-            let token 
-            if(user.username.includes('japan')){
+            let token
+            if (user.username.includes('japan')) {
                 token = jwt.sign(
-                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType:"japan" },
+                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType: "japan" },
                     process.env.JWT_KEY,
                     { expiresIn: "100h" }
                 );
-            }else if(user.username.includes('china')){
+            } else if (user.username.includes('china')) {
                 token = jwt.sign(
-                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType:"china"},
+                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType: "china" },
                     process.env.JWT_KEY,
                     { expiresIn: "100h" }
                 )
-                
+
             }
             return res.status(200).json({
                 success: true,
                 token: token,
-                expiresIn: 60*60*100,
+                expiresIn: 60 * 60 * 100,
                 user: user
             });
         }
@@ -278,36 +279,56 @@ router.post('/login',celebrate({body:AuthenticateValidation.login}), async funct
         });
     }
 })
-router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
-    edit_account.change_password(req,res,ResearcherDB);
+router.put('/edit/change_password', checkAuth, celebrate({ body: AuthenticateValidation.change_password }), function (req, res) {
+    edit_account.change_password(req, res, ResearcherDB);
 })
 
-function isDate (value) {
+function isDate(value) {
     return value instanceof Date;
 }
 
-router.get('/data/peddler',checkAuth,function(req,res){
-    researcher.excel(req,res,PeddlerDB,'peddler')
+router.get('/data/peddler', checkAuth, function (req, res) {
+    researcher.excel(req, res, PeddlerDB, 'peddler')
 })
-router.get('/data/experiential',checkAuth,function(req,res){
-    researcher.excel(req,res,ExperientialDB,'experiential')
+router.get('/data/experiential', checkAuth, function (req, res) {
+    researcher.excel(req, res, ExperientialDB, 'experiential')
 })
-router.get('/data/cognitive',checkAuth,function(req,res){
-    researcher.excel(req,res,CognitiveDB,'cognitive')
+router.get('/data/cognitive', checkAuth, function (req, res) {
+    researcher.excel(req, res, CognitiveDB, 'cognitive')
 })
-router.get('/data/cognitivefriday',checkAuth,function(req,res){
-    researcher.excel(req,res,CognitiveFridayDB,'cognitivefriday')
+router.get('/data/cognitivefriday', checkAuth, function (req, res) {
+    researcher.excel(req, res, CognitiveFridayDB, 'cognitivefriday')
 })
-router.get('/data/cognitive/:userID',checkAuth,function(req,res){
-    researcher.excel(req,res,CognitiveFridayDB,'cognitive',req.params.userID)
+router.get('/data/cognitive/:userID', checkAuth, function (req, res) {
+    researcher.excel(req, res, CognitiveFridayDB, 'cognitive', req.params.userID)
 })
-router.get('/data/cognitivefmri',function(req,res){
-    researcher.excel(req,res,CognitiveFRMIDB,'cognitivefmri')
+router.get('/data/cognitivefmri', function (req, res) {
+    researcher.excel(req, res, CognitiveFRMIDB, 'cognitivefmri')
 })
-router.get('/data/chinarural', checkAuth, isResearcher, function(req,res){
-    researcher.excel(req,res,CognitiveDB,'chinarural')
+router.get('/data/chinarural', checkAuth, isResearcher, function (req, res) {
+    researcher.excel(req, res, CognitiveDB, 'chinarural')
 })
-router.get('/data/japan', checkAuth, isResearcher,function(req,res){
-    researcher.excel(req,res,CognitiveDB,'japan')
+router.get('/data/japan', checkAuth, isResearcher, function (req, res) {
+    researcher.excel(req, res, CognitiveDB, 'japan')
+})
+
+router.get('/data/bson/:DB_ID', /* checkAuth, isResearcher*/function (req, res) {
+    let acceptableDBs= ['ExperientialCentivizer', 'CognitiveCentivizer', 'PedalExerciser','VirtualReality']
+    if(!acceptableDBs.includes(req.params.DB_ID)){
+        return res.status(404).json({  success: false,
+            message: 'Unable to fetch ' + req.params.DB_ID})
+    }
+    var args = ['--db', 'centivizer_newbrunswick', '--collection', 'pedalexercisers','--out','dev/https-test/back-end/bin/dump'],mongodump = spawn( 'mongodump' , args);
+    mongodump.stdout.on('data', function (data) {
+        console.log('stdout: ' + data);
+    });
+    mongodump.stderr.on('data', function (data) {
+        console.log('stderr: ' + data);
+    });
+    mongodump.on('exit', function (code) {
+        console.log('mongodump exited with code ' + code);
+    });
+    
+
 })
 module.exports = router;
