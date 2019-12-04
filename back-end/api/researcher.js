@@ -329,7 +329,8 @@ router.get('/data/bson/:DB_ID', /* checkAuth, isResearcher*/function (req, res) 
         console.log('mongodump exited with code ' + code);
     });
     return res.status(200).json({success:true,
-        message:"Access data here: " + process.env.domain + "back-end/bin/dump"
+        message:"Access data here: " + process.env.domain + "back-end/bin/centivizer_newbrunswick/",
+        link: process.env.domain + "back-end/bin/centivizer_newbrunswick/"
     })
     
 
