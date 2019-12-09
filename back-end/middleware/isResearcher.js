@@ -5,7 +5,6 @@ module.exports = (req, res, next) => {
     console.log(req.userData);
     if (req.userData) {
       if (req.userData.user_type === 'Researcher' || req.userData.user_type === 'System') {
-        console.log('includes', req.url.includes('japan'), req.url)
         if (req.url.includes('japan')) {
           if (req.userData.researchType == "japan") {
 
@@ -31,6 +30,15 @@ module.exports = (req, res, next) => {
 
           } else {
             throw new Error("You are not a newbrunswick researcher")
+
+
+          }
+        }else if (req.url.includes('psy100')) {
+          if (req.userData.researchType == "psy100") {
+            return next()
+
+          } else {
+            throw new Error("You are not a psy100 researcher")
 
 
           }
