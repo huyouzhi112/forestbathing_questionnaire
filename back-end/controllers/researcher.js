@@ -48,7 +48,11 @@ const createExcel =  function (req, res, DB, name,userid) {
         }else if(name =='japan'){
             input = DB.find({gameVersion:"Japan"}).select('-__v').lean().cursor();
 
-        }else if(name =='psy100'){
+        }else if(name =='forJapan'){
+            input = DB.find({gameVersion:"forJapan"}).select('-__v').lean().cursor();
+
+        }
+        else if(name =='psy100'){
             input = DB.find({gameVersion:"psy100"}).select('-__v').lean().cursor();
 
         }else{

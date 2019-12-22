@@ -320,6 +320,9 @@ router.get('/data/chinarural', checkAuth, isResearcher, function (req, res) {
 router.get('/data/japan', checkAuth, isResearcher, function (req, res) {
     researcher.excel(req, res, CognitiveDB, 'japan')
 })
+router.get('/data/japandemo', function (req, res) {
+    researcher.excel(req, res, CognitiveDB, 'forJapan')
+})
 router.get('/data/psy100', checkAuth, isResearcher, function (req, res) {
     researcher.excel(req, res, CognitiveDB, 'psy100')
 })
