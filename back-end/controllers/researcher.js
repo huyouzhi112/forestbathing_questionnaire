@@ -43,7 +43,8 @@ const createExcel =  function (req, res, DB, name,userid) {
             input = DB.find().sort({guest_id:1}).select('-__v').lean().cursor();
 
         }else if(name =='cognitivefmri'){
-            input = DB.find().sort({participantName:1}).select('-__v').lean().cursor();
+            input = DB.find().sort({participantName:1}).collation({locale: "en_US", numericOrdering: true})
+            .select('-__v').lean().cursor();
 
         }else if(name =='chinarural'){
             input = DB.find({gameVersion:"ChinaRural"}).select('-__v').lean().cursor();
