@@ -39,8 +39,9 @@ const createExcel =  function (req, res, DB, name,userid) {
     if(userid){
         input = DB.find({guest_id:userid}).select('-__v').lean().cursor();
     }else{
-        if(name == 'cognitivefriday'||name =='cognitivefmri'){
-            input = DB.find().sort({guest_id:1}).select('-__v').lean().cursor();
+        if(name == 'cognitivefriday')
+        if(name =='cognitivefmri'){
+            input = DB.find().sort({participantName:1}).select('-__v').lean().cursor();
 
         }else if(name =='chinarural'){
             input = DB.find({gameVersion:"ChinaRural"}).select('-__v').lean().cursor();

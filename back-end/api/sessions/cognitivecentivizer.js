@@ -203,7 +203,7 @@ router.post('/braintagger', async function (req, res) {
                     interactions: req.body.interactions || [],
                     triggers: req.body.triggers || [],
                     finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
-                    gameVersion: "FRMI",
+                    gameVersion: "FMRI",
                     runNumber:req.body.runNumber,
                     ip_address: getIpAddress.getIp(req)|| "No where"
                 })
