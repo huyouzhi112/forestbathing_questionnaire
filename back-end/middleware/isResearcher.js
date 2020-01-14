@@ -42,6 +42,15 @@ module.exports = (req, res, next) => {
 
 
           }
+        } else if (req.url.includes('fmri')) {
+          if (req.userData.researchType == "fmri") {
+            return next()
+
+          } else {
+            throw new Error("You are not a fmri researcher")
+
+
+          }
         } else{
           console.log('reach end')
           return next()

@@ -259,6 +259,13 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), async f
                     { expiresIn: "100h" }
                 )
 
+            }else if (user.username.includes('fmri')) {
+                token = jwt.sign(
+                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType: "fmri" },
+                    process.env.JWT_KEY,
+                    { expiresIn: "100h" }
+                )
+
             }else if (user.username.includes('newbrunswick')) {
                 token = jwt.sign(
                     { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType: "newbrunswick" },
@@ -311,7 +318,7 @@ router.get('/data/cognitivefriday', checkAuth, function (req, res) {
 router.get('/data/cognitive/:userID', checkAuth, function (req, res) {
     researcher.excel(req, res, CognitiveFridayDB, 'cognitive', req.params.userID)
 })
-router.get('/data/cognitivefmri', function (req, res) {
+router.get('/data/cognitivefmri', checkAuth, isResearcher, function (req, res) {
     researcher.excel(req, res, CognitiveFRMIDB, 'cognitivefmri')
 })
 router.get('/data/chinarural', checkAuth, isResearcher, function (req, res) {
