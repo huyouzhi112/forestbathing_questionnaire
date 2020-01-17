@@ -207,7 +207,7 @@ router.post('/braintagger', async function (req, res) {
                     runNumber:req.body.runNumber,
                     ip_address: getIpAddress.getIp(req)|| "No where"
                 })
-                return res.status(201).json({ success: true, message: "Successfully created sessionid:" + session._id })
+                return res.status(201).json({ success: true, message: "Successfully created sessionid:" + session._id,token:req.body.token })
 
             } else {
                 session = await SessionDB.create({
