@@ -180,7 +180,7 @@ router.post('/braintagger', async function (req, res) {
             
                         }
                         // For FMRI*/
-            
+
             if (req.body.triggers) {
                 let participant_name
                 if (req.body.participant) {
@@ -213,57 +213,59 @@ router.post('/braintagger', async function (req, res) {
 
                 return res.status(201).json({ success: true, message: "Successfully created sessionid:" + session._id, token: req.body.gameToken })
 
-            } else {
-                if (req.body.studyName) {
-                    let participant_name
-                    if (req.body.participant) {
-                        participant_name = req.body.participant
-                        participant_name = participant_name.split(' ').join('_').toLowerCase()
-                    }
-                    // console.log(getIpAddress.getIp(req))
-                    session = await CognitiveFRMIDB.create({
-                        guest_id: participant_name || "No_name",
-                        age: req.body.age || -1,
-                        studyName: req.body.studyName || "Default",
-                        sessionNumber: req.body.session || "-1",
-                        participantName: participant_name || "No_name",
-                        gameID: req.body.gameID || "Not specified",
-                        datetime: req.body.datetime || '',
-                        start_time: req.body.firstMole || -1,
-                        end_time: req.body.gameEnd || -1,
-                        // firstTrigger: req.body.initialTrigger || -1,
-                        // firstTriggerOfRun: req.body.firstTriggerOfRun || -1,
-                        firstMole: req.body.firstMole || -1,
-                        interactions: req.body.interactions || [],
-                        // triggers: req.body.triggers || [],
-                        finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
-                        gameVersion: "Bruce 3 Games",
-                        runNumber: req.body.runNumber,
-                        ip_address: getIpAddress.getIp(req) || "No where"
-                    })
-                } else {
-                    session = await SessionDB.create({
-                        guest_id: req.body.guest_id,
-                        // affiliation_id:null,
-                        // group_ids:[],
-                        age: req.body.age || '',
-                        datetime: req.body.datetime || '',
-                        gameID: req.body.gameID,
-                        interactions: req.body.interactions,
-                        gameVersion: req.body.gameVersion,
-                        birth_date: req.body.birth_date || '',
-                        gender: req.body.gender || '',
-                        education: req.body.education || '',
-                        country: req.body.country || '',
-                        activity: 'Cognitive Centivizer',
-                        currentDeviceID: req.body.currentID,
-                        // finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
-                        ip_address: getIpAddress.getIp(req) || "No where"
-
-                    })
+            } else if (req.body.studyName) {
+                let participant_name
+                if (req.body.participant) {
+                    participant_name = req.body.participant
+                    participant_name = participant_name.split(' ').join('_').toLowerCase()
                 }
+                // console.log(getIpAddress.getIp(req))
+                session = await CognitiveFRMIDB.create({
+                    guest_id: participant_name || "No_name",
+                    age: req.body.age || -1,
+                    studyName: req.body.studyName || "Default",
+                    sessionNumber: req.body.session || "-1",
+                    participantName: participant_name || "No_name",
+                    gameID: req.body.gameID || "Not specified",
+                    datetime: req.body.datetime || '',
+                    start_time: req.body.firstMole || -1,
+                    end_time: req.body.gameEnd || -1,
+                    // firstTrigger: req.body.initialTrigger || -1,
+                    // firstTriggerOfRun: req.body.firstTriggerOfRun || -1,
+                    firstMole: req.body.firstMole || -1,
+                    interactions: req.body.interactions || [],
+                    // triggers: req.body.triggers || [],
+                    finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
+                    gameVersion: "Bruce 3 Games",
+                    runNumber: req.body.runNumber,
+                    ip_address: getIpAddress.getIp(req) || "No where"
+                })
+                return res.status(201).json({ success: true, message: "Successfully created sessionid:" + session._id, token: req.body.gameToken })
 
             }
+            else {
+                session = await SessionDB.create({
+                    guest_id: req.body.guest_id,
+                    // affiliation_id:null,
+                    // group_ids:[],
+                    age: req.body.age || '',
+                    datetime: req.body.datetime || '',
+                    gameID: req.body.gameID,
+                    interactions: req.body.interactions,
+                    gameVersion: req.body.gameVersion,
+                    birth_date: req.body.birth_date || '',
+                    gender: req.body.gender || '',
+                    education: req.body.education || '',
+                    country: req.body.country || '',
+                    activity: 'Cognitive Centivizer',
+                    currentDeviceID: req.body.currentID,
+                    // finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
+                    ip_address: getIpAddress.getIp(req) || "No where"
+
+                })
+            }
+
+
 
 
             return res.status(201).json({
