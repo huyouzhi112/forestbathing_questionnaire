@@ -351,13 +351,13 @@ router.get('/data/psy100', checkAuth, isResearcher, function (req, res) {
     researcher.excel(req, res, CognitiveDB, 'psy100')
 })
 router.get('/data/agewell', checkAuth, isResearcher, function (req, res) {
-    researcher.excel(req, res, CognitiveDB, 'agewell')
+    researcher.excel(req, res, CognitiveFRMIDB, 'agewell')
 })
 router.get('/data/idadults', checkAuth, isResearcher, function (req, res) {
-    researcher.excel(req, res, CognitiveDB, 'idadults')
+    researcher.excel(req, res, CognitiveFRMIDB, 'idadults')
 })
 router.get('/data/validationuwo', checkAuth, isResearcher, function (req, res) {
-    researcher.excel(req, res, CognitiveDB, 'validationuwo')
+    researcher.excel(req, res, CognitiveFRMIDB, 'validationuwo')
 })
 
 router.get('/data/bson/newbrunswick/:DB_ID', checkAuth, isResearcher,function (req, res) {
