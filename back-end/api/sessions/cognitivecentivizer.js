@@ -192,7 +192,7 @@ router.post('/braintagger', async function (req, res) {
                 session = await CognitiveFRMIDB.create({
                     guest_id: participant_name || "No_name",
                     age: req.body.age || -1,
-                    // studyName: "With Triggers",
+                    studyName: "With Triggers",
                     sessionNumber: req.body.session || "-1",
                     participantName: participant_name || "No_name",
                     gameID: req.body.gameID || "Not specified",
@@ -221,7 +221,7 @@ router.post('/braintagger', async function (req, res) {
                         participant_name = participant_name.split(' ').join('_').toLowerCase()
                     }
                     // console.log(getIpAddress.getIp(req))
-                    session = await SessionDB.create({
+                    session = await CognitiveFRMIDB.create({
                         guest_id: participant_name || "No_name",
                         age: req.body.age || -1,
                         studyName: req.body.studyName || "Default",
@@ -237,7 +237,7 @@ router.post('/braintagger', async function (req, res) {
                         interactions: req.body.interactions || [],
                         // triggers: req.body.triggers || [],
                         finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
-                        gameVersion: req.body.gameVersion,
+                        gameVersion: "Bruce 3 Games",
                         runNumber: req.body.runNumber,
                         ip_address: getIpAddress.getIp(req) || "No where"
                     })
