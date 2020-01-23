@@ -181,6 +181,11 @@ router.post('/braintagger', async function (req, res) {
                         }
                         // For FMRI*/
             if (req.body.studyName) {
+                let participant_name
+                if (req.body.participant) {
+                    participant_name = req.body.participant
+                    participant_name = participant_name.split(' ').join('_').toLowerCase()
+                }
                 // console.log(getIpAddress.getIp(req))
                 session = await CognitiveFRMIDB.create({
                     guest_id: participant_name || "No_name",
