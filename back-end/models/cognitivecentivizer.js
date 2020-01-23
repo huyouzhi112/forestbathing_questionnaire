@@ -29,9 +29,12 @@ var cognitiveCentivizerSchema = new mongoose.Schema({
     holeColumn: Number,
     responseTime: Number,
     hitType: String,
+    rule: Number, 
     ruleSwitch: Number,
     holeProb: String,
     waitTime: Number,
+    targetColumn:Number,
+    targetRow:Number, 
     currentScore: Number
   }],
   finalScore: Number,
