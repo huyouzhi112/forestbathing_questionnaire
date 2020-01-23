@@ -214,7 +214,7 @@ router.post('/braintagger', async function (req, res) {
                 session = await CognitiveFRMIDB.create({
                     guest_id: participant_name || "No_name",
                     age: req.body.age || -1,
-                    studyID: req.body.experimentName || "Default",
+                    studyID: "With Triggers",
                     sessionNumber: req.body.session || "-1",
                     participantName: participant_name || "No_name",
                     gameID: req.body.gameID || "Not specified",
