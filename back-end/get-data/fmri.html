@@ -10,6 +10,12 @@
 <input type="password" placeholder="password" id='password'>
 <button id='login'>Login</button>
 <button id="but">Get Data</button>
+<select name="" id="typeOfGameData">
+    <option value="cognitivefmri">FMRI Data</option>
+    <option value="agewell">AGEWELL</option>
+    <option value="idadults">ID-Adults</option>
+    <option value="validationuwo">Validation-UWO</option>
+</select>
 <!-- <button id="logout">logout</button> -->
 
 
@@ -26,7 +32,7 @@
     console.log(token)
     const getData = async function () {
         let domain = 'https://braintagger.com/'
-        fetch(domain + 'api/researchers/data/cognitivefmri', {
+        fetch(domain + 'api/researchers/data/' + document.getElementById('typeOfGameData').value, {
             method: 'GET', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
