@@ -4,6 +4,7 @@ var validator = require('validator')
 var cognitiveCentivizerFMRISchema = new mongoose.Schema({
     guest_id: String, // datetime + name or something 
     age: Number,
+    studyID: String, 
     sessionNumber: String,
     participantName: String,
     firstTrigger:Number,

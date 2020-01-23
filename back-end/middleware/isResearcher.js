@@ -51,6 +51,33 @@ module.exports = (req, res, next) => {
 
 
           }
+        } else if (req.url.includes('agewell')) {
+          if (req.userData.researchType == "agewell") {
+            return next()
+
+          } else {
+            throw new Error("You are not a agewell researcher")
+
+
+          }
+        } else if (req.url.includes('idadults')) {
+          if (req.userData.researchType == "idadults") {
+            return next()
+
+          } else {
+            throw new Error("You are not a idadults researcher")
+
+
+          }
+        } else if (req.url.includes('validationuwo')) {
+          if (req.userData.researchType == "validationuwo") {
+            return next()
+
+          } else {
+            throw new Error("You are not a validationuwo researcher")
+
+
+          }
         } else{
           console.log('reach end')
           return next()

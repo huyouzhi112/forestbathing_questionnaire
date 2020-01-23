@@ -39,8 +39,26 @@ if (process.argv[2] == 'cognitive') {
     'interactions.holeColumn', 'interactions.currentScore',
     'interactions.time', 'interactions.trigger' /*,'interactions.triggers.time','interactions.triggers.trigger' */];
   arraykeys = ['interactions'];
-}  else if (process.argv[2] == 'chinarural'||
-process.argv[2]=='japan'||process.argv[2]=='psy100'||process.argv[2]=='forJapan') {
+} else if (process.argv[2] == 'agewell' || process.argv[2] == 'validationuwo'||process.argv[2] == 'idadults') {
+  name = 'cognitivefmri'
+  // userid=process.argv[3];
+  //, 'guest_id','datetime',
+  fields = ['_id', 'participantName', 'sessionNumber', 'gameID', 'runNumber', 'age',
+    'finalScore', 'gameVersion', 'ip_address',
+    'start_time', 'end_time',
+    'firstTrigger', 'firstTriggerOfRun', 'firstMole',
+    'interactions.timeUp',
+    // 'interactions.timeSinceFirstTriggerOfRun',
+    // 'interactions.timeSinceInitialTrigger',
+    'interactions.timeSinceRunStart',
+    // 'interactions.timeSinceTrigger',
+    'interactions.responseTime',
+    'interactions.hitType', 'interactions.targetHole', 'interactions.holeRow',
+    'interactions.holeColumn', 'interactions.currentScore',
+    'interactions.time', 
+    /*'interactions.trigger' ,'interactions.triggers.time','interactions.triggers.trigger' */];
+  arraykeys = ['interactions'];
+}  else if (process.argv[2]=='psy100') {
   name = process.argv[2]
   // userid=process.argv[3];
   //, 'guest_id','datetime',
@@ -52,8 +70,7 @@ process.argv[2]=='japan'||process.argv[2]=='psy100'||process.argv[2]=='forJapan'
   'interactions.targetRow','interactions.targetColumn','interactions.currentScore'];
 
   arraykeys = ['interactions'];
-} else if (process.argv[2] == 'chinarural'||
-process.argv[2]=='japan'||process.argv[2]=='psy100'||process.argv[2]=='forJapan') {
+} else if (process.argv[2] == 'chinarural'||process.argv[2]=='japan'||process.argv[2]=='psy100'||process.argv[2]=='forJapan') {
   name = process.argv[2]
   // userid=process.argv[3];
   //, 'guest_id','datetime',

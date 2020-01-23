@@ -273,13 +273,30 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), async f
                     { expiresIn: "100h" }
                 )
 
+            }else if (user.username.includes('agewell')) {
+                token = jwt.sign(
+                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType: "agewell" },
+                    process.env.JWT_KEY,
+                    { expiresIn: "100h" }
+                )
+            }else if (user.username.includes('idadults')) {
+                token = jwt.sign(
+                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType: "idadults" },
+                    process.env.JWT_KEY,
+                    { expiresIn: "100h" }
+                )
+            }else if (user.username.includes('validationuwo')) {
+                token = jwt.sign(
+                    { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType: "validationuwo" },
+                    process.env.JWT_KEY,
+                    { expiresIn: "100h" }
+                )
             }else if (user.username.includes('psy100')) {
                 token = jwt.sign(
                     { email: user.username, userId: user._id, user_type: ResearcherDB.modelName, researchType: "psy100" },
                     process.env.JWT_KEY,
                     { expiresIn: "100h" }
                 )
-
             }
             return res.status(200).json({
                 success: true,
@@ -333,6 +350,16 @@ router.get('/data/japandemo', function (req, res) {
 router.get('/data/psy100', checkAuth, isResearcher, function (req, res) {
     researcher.excel(req, res, CognitiveDB, 'psy100')
 })
+router.get('/data/agewell', checkAuth, isResearcher, function (req, res) {
+    researcher.excel(req, res, CognitiveDB, 'agewell')
+})
+router.get('/data/idadults', checkAuth, isResearcher, function (req, res) {
+    researcher.excel(req, res, CognitiveDB, 'idadults')
+})
+router.get('/data/validationuwo', checkAuth, isResearcher, function (req, res) {
+    researcher.excel(req, res, CognitiveDB, 'validationuwo')
+})
+
 router.get('/data/bson/newbrunswick/:DB_ID', checkAuth, isResearcher,function (req, res) {
     let acceptableDBs= ['experientialcentivizers', 'pedalexercisers','virtualrealities','users']
     if(!acceptableDBs.includes(req.params.DB_ID)){
