@@ -43,7 +43,19 @@ const createExcel =  function (req, res, DB, name,userid) {
             input = DB.find().sort({guest_id:1}).select('-__v').lean().cursor();
 
         }else if(name =='cognitivefmri'){
-            input = DB.find().sort({participantName:1}).collation({locale: "en_US", numericOrdering: true})
+            input = DB.find({studyName:"With Triggers"}).sort({participantName:1}).collation({locale: "en_US", numericOrdering: true})
+            .select('-__v').lean().cursor();
+
+        }else if(name =='agewell'){
+            input = DB.find({studyName:"AGEWELL"}).sort({participantName:1}).collation({locale: "en_US", numericOrdering: true})
+            .select('-__v').lean().cursor();
+
+        }else if(name =='idadults'){
+            input = DB.find({studyName:"ID-adults"}).sort({participantName:1}).collation({locale: "en_US", numericOrdering: true})
+            .select('-__v').lean().cursor();
+
+        }else if(name =='validationuwo'){
+            input = DB.find({studyName:"Validation-UWO"}).sort({participantName:1}).collation({locale: "en_US", numericOrdering: true})
             .select('-__v').lean().cursor();
 
         }else if(name =='chinarural'){
