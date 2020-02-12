@@ -33,9 +33,12 @@
     "jsonwebtoken": "^8.5.1",
     "mongoose": "^5.4.12",
     "morgan": "^1.9.1",
+    "ncp": "^2.0.0",
     "request": "^2.88.0",
     "through2": "^3.0.1",
     "validator": "^10.11.0"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "javascript-obfuscator": "^0.24.2"
+  }
 }
