@@ -58,6 +58,8 @@ db.once('open', function() {
     console.log('Connect to DB successfully');
 });
 
+require("./sql/database/connection")
+require("./sql/database/relations")()
 // Creat the server
 const app = express();
 const router = express.Router();

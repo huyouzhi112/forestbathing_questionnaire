@@ -3,6 +3,7 @@ const StaffDB= require('../models/user_models/staff')
 const ResidentDB=require('../models/user_models/resident')
 const UserDB =require('../models/user_models/user')
 const GroupDB =require('../models/group')
+const Interactions = require('../sql/src/models/interaction')
 function GetAllSessionsFromResidents(i, resident_ids, res,SessionDB, callback){
     if (i < resident_ids.length){
         
@@ -822,7 +823,7 @@ exports.getOneAffiliationAllSessions=function(req,res,SessionDB){
         return res.status(401).json({ error: 'Unauthorized' });
     }
 }
-exports.getOneSession=function(req,res,SessionDB){
+exports.getOneSession=async function(req,res,SessionDB){
     if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher'){
         SessionDB.findById(req.params.sessionID)
         .then(session => {
@@ -1122,6 +1123,17 @@ exports.getOneSession=function(req,res,SessionDB){
     } else if (req.userData.user_type === 'Unauthorized'){
         // Assume ONLY see their own session
         // We have to 
+        // for(let i in SessionDB){
+        //     console.log(SessionDB[i])
+        // }
+        // console.log(typeof SessionDB)
+        console.log(SessionDB.associations)
+        console.log(Interactions)
+        let filter = {where:{id:req.params.sessionID}}
+        let includes = [{model:Interactions,as:"interactions"}]
+        const session = await SessionDB.findByPk(req.params.sessionID,{include:includes})
+        return res.status(200).json({success:true,session:session})
+
         SessionDB.findById(req.params.sessionID)
         .then(session => {
             if (!session) {
@@ -1156,6 +1168,8 @@ exports.getOneSession=function(req,res,SessionDB){
     
         // })
     } else {
+        const session = SessionDB.findById(req.params.sessionID)
+        return res.status(200).json({success:true,session:session})
         return res.status(401).json({ error: 'Unauthorized' });
     }
 }

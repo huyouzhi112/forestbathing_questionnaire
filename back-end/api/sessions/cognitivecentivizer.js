@@ -14,6 +14,9 @@ const session = require('../../controllers/session')
 const logging = require('../../controllers/logging')
 
 const getIpAddress = require("../../controllers/getIPaddress")
+
+const CogSQL = require('../../sql/src/models/CognitiveCentivizer')
+const InteractionsSQL = require('../../sql/src/models/interaction')
 // Routing
 router.route('/')
     //get all sessions
@@ -219,6 +222,7 @@ router.post('/braintagger', async function (req, res) {
                     participant_name = req.body.participant
                     participant_name = participant_name.split(' ').join('_').toLowerCase()
                 }
+ // sqlsess.update({})
                 // console.log(getIpAddress.getIp(req))
                 session = await CognitiveFRMIDB.create({
                     guest_id: participant_name || "No_name",
@@ -244,6 +248,34 @@ router.post('/braintagger', async function (req, res) {
 
             }
             else {
+
+                console.log( getIpAddress.getIp(req))
+                const sqlsess=await CogSQL.create({
+                    guest_id: req.body.guest_id,
+                    // affiliation_id:null,
+                    // group_ids:[],
+                    age: req.body.age || '',
+                    datetime: req.body.datetime || '',
+                    gameID: req.body.gameID,
+                    // interactions: req.body.interactions,
+                    gameVersion: req.body.gameVersion,
+                    birth_date: req.body.birth_date || '',
+                    gender: req.body.gender || '',
+                    education: req.body.education || '',
+                    country: req.body.country || '',
+                    activity: 'Cognitive Centivizer',
+                    currentDeviceID: req.body.currentID,
+                    // finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
+                    ip_address: getIpAddress.getIp(req) || "No where"
+
+                })
+
+                const array = req.body.interactions
+                array.forEach((interaction)=>{
+                    interaction.game_id = sqlsess.id
+                })
+                const interactionsSQL = await InteractionsSQL.bulkCreate(req.body.interactions)
+               
                 session = await SessionDB.create({
                     guest_id: req.body.guest_id,
                     // affiliation_id:null,
@@ -306,7 +338,7 @@ router.get('/affiliation/:affiliationID', function (req, res) {
 
 // get a specific session
 router.get('/:sessionID', function (req, res) {
-    session.getOneSession(req, res, SessionDB);
+    session.getOneSession(req, res, CogSQL);
 })
 
 module.exports = router;

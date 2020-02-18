@@ -1,0 +1,11 @@
+const Sequelize = require("sequelize")
+const sequelize = new Sequelize("centivizer", 'root','Chamberoflife123!',{
+    host:'localhost',
+    dialect:'mysql',
+    operatorAliases:false
+})
+
+module.exports= sequelize;
+
+//may want to switch out for something better instead of global, just to not require multiple times
+// global.sequelize = sequelize
