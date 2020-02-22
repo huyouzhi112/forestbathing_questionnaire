@@ -3,7 +3,7 @@ const StaffDB= require('../models/user_models/staff')
 const ResidentDB=require('../models/user_models/resident')
 const UserDB =require('../models/user_models/user')
 const GroupDB =require('../models/group')
-const Interactions = require('../sql/src/models/interaction')
+const Interactions = require('../sql/src/models/session_models/Cognitive_Centivizer/interaction')
 function GetAllSessionsFromResidents(i, resident_ids, res,SessionDB, callback){
     if (i < resident_ids.length){
         

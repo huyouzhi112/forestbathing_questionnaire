@@ -50,16 +50,16 @@ const applications = require('./api/applications');
 const errLogging = require('./middleware/errLogging')
 const reqLogging = require('./middleware/requestLogging')
 const { errors } = require('celebrate');
-const AffiliationSQL = require('./sql/src/models/affiliation')
-const CognitiveCentivizerSQL = require('./sql/src/models/CognitiveCentivizer')
-const GroupSQL = require('./sql/src/models/group')
-const ResidentSQL = require('./sql/src/models/user_models/resident')
-const StaffSQL = require('./sql/src/models/user_models/staff')
-const AdminSQL = require('./sql/src/models/user_models/admin')
-const LinkedAccountSQL = require('./sql/src/models/user_models/linked_accounts')
-const ResearcherSQL = require('./sql/src/models/user_models/researcher')
-const SystemSQl = require('./sql/src/models/user_models/system')
-const InteractionSQL = require('./sql/src/models/interaction')
+const AffiliationSQL = require('./sql/src/models/long_term_care_models/affiliation')
+const CognitiveCentivizerSQL = require('./sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer')
+const GroupSQL = require('./sql/src/models/long_term_care_models/group')
+const ResidentSQL = require('./sql/src/models/long_term_care_models/resident')
+const StaffSQL = require('./sql/src/models/long_term_care_models/staff')
+const AdminSQL = require('./sql/src/models/long_term_care_models/admin')
+const LinkedAccountSQL = require('./sql/src/models/long_term_care_models/linked_accounts')
+const ResearcherSQL = require('./sql/src/models/long_term_care_models/researcher')
+const SystemSQl = require('./sql/src/models/long_term_care_models/system')
+const InteractionSQL = require('./sql/src/models/session_models/Cognitive_Centivizer/interaction')
 
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 

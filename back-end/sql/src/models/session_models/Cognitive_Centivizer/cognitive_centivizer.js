@@ -1,6 +1,6 @@
 const Sequelize = require('sequelize')
-const sequelize = require('../../database/connection')
-module.exports= sequelize.define("cognitive_centivizer",{
+const sequelize = require('../../../../database/connection')
+module.exports= sequelize.define("cognitiveCentivizer",{
   /// May want to add birthdate, age etc...
     id: {
         type: Sequelize.UUID,

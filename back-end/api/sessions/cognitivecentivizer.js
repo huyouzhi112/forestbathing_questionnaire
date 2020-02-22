@@ -15,9 +15,9 @@ const logging = require('../../controllers/logging')
 
 const getIpAddress = require("../../controllers/getIPaddress")
 
-const CogSQL = require('../../sql/src/models/CognitiveCentivizer')
-const InteractionsSQL = require('../../sql/src/models/interaction')
-const TriggersSQL = require('../../sql/src/models/CognitiveCentivizerTrigger')
+const CogSQL = require('../../sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer')
+const InteractionsSQL = require('../../sql/src/models/session_models/Cognitive_Centivizer/interaction')
+const TriggersSQL = require('../../sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer_trigger')
 // Routing
 router.route('/')
     //get all sessions
@@ -178,7 +178,7 @@ router.post('/braintagger', async function (req, res) {
                 })
 
                 const triggers = await TriggersSQL.bulkCreate(req.body.triggers)
-                await cognitiveCentivizerSession.setCognitive_centivizer_triggers(triggers)
+                await cognitiveCentivizerSession.setCognitiveCentivizerTriggers(triggers)
                 const interactionsSQL = await InteractionsSQL.bulkCreate(req.body.interactions)
                 await cognitiveCentivizerSession.setInteractions(interactionsSQL)
 

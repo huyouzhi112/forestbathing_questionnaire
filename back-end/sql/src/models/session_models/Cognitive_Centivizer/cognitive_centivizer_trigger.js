@@ -1,6 +1,6 @@
 const Sequelize = require('sequelize')
-const sequelize = require('../../database/connection')
-module.exports= sequelize.define("cognitive_centivizer_trigger",{
+const sequelize = require('../../../../database/connection')
+module.exports= sequelize.define("cognitiveCentivizerTrigger",{
     id: {
         type: Sequelize.UUID,
         defaultValue:Sequelize.UUIDV4,

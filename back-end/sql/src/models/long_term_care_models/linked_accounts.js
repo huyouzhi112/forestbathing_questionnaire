@@ -1,7 +1,7 @@
 const Sequelize = require('sequelize')
 const sequelize = require('../../../database/connection')
 
-module.exports= sequelize.define("linked_account",{
+module.exports= sequelize.define("linkedAccount",{
   id: {
     type: Sequelize.UUID,
     defaultValue:Sequelize.UUIDV4,
