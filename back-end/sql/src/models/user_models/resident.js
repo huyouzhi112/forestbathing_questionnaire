@@ -1,10 +1,11 @@
 const Sequelize = require('sequelize')
+const sequelize = require('../../../database/connection')
 
 module.exports= sequelize.define("resident",{
   id: {
-    type: Sequelize.INTEGER,
+    type: Sequelize.UUID,
+    defaultValue:Sequelize.UUIDV4,
     primaryKey: true,
-    autoIncrement: true
   },
   username: {
     type: Sequelize.STRING,
@@ -49,14 +50,16 @@ module.exports= sequelize.define("resident",{
   },
   country: Sequelize.STRING,
   education: Sequelize.STRING,
-  affiliation_id: {
-    type: Sequelize.INTEGER,
-    references: {
-      model: 'affiliations',
-      key: 'id'
-    },
-    allowNull:false
-  },
+  // affiliation_id: {
+  //   type: Sequelize.INTEGER,
+  //   references: {
+  //     model: 'affiliation',
+  //     key: 'id'
+  //   },
+  //   allowNull:false
+  // },
+  createdAt:Sequelize.DATE,
+  updatedAt:Sequelize.DATE,
   // session_ids {Object} for ALL sessions done by this user.
   // session_ids: {
   //   cognitive_centivizer: [{
@@ -99,6 +102,6 @@ module.exports= sequelize.define("resident",{
   //   }]
 },
 {
-    indexes:[{fields:['affiliation_id']}]
+    // indexes:[{fields:['affiliation_id']}]
 })
 

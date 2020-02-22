@@ -17,6 +17,7 @@ const getIpAddress = require("../../controllers/getIPaddress")
 
 const CogSQL = require('../../sql/src/models/CognitiveCentivizer')
 const InteractionsSQL = require('../../sql/src/models/interaction')
+const TriggersSQL = require('../../sql/src/models/CognitiveCentivizerTrigger')
 // Routing
 router.route('/')
     //get all sessions
@@ -148,50 +149,39 @@ router.post('/braintagger', async function (req, res) {
 
     } else if (req.userData.user_type === 'Unauthorized') {
         try {
-            // logging.logData(req,"Cognitive Centivizer")
             let session
-            // For the friday lab for MIE 244
-            /*             if (req.body.group) {
-                            let theTask
-                            if (req.body.gameID == 1) {
-                                theTask = '1-Back'
-                            } else if (req.body.gameID == 2) {
-                                theTask = '2-Back'
-                            } else {
-                                theTask = 'No Back?'
-                            }
-                            let userid = req.body.user_id
-                            userid = userid.split(' ').join('_').toLowerCase() + "-" + req.body.group.split(' ').join('_').toLowerCase()
-                            session = await CognitiveFridayDB.create({
-                                guest_id: userid,
-                                // affiliation_id:null,
-                                group: req.body.group || "Cool Group",
-                                age: req.body.age || '',
-                                datetime: req.body.datetime || '',
-                                gameID: req.body.gameID,
-                                interactions: req.body.interactions,
-                                gameVersion: "Friday Lab",
-                                // birth_date: req.body.birth_date || '',
-                                // gender: req.body.gender || '',
-                                // education: req.body.education || '',
-                                // country: req.body.country || '',
-                                // activity: 'Cognitive Centivizer',
-                                task: theTask,
-                                // finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0
-                            })
-                            return res.status(201).json("Visit this link to get your data: https://braintagger.com:80/back-end/friday-lab-files/friday.html?userid=" + userid)
-            
-                        }
-                        // For FMRI*/
-
             if (req.body.triggers) {
                 let participant_name
                 if (req.body.participant) {
                     participant_name = req.body.participant
                     participant_name = participant_name.split(' ').join('_').toLowerCase()
                 }
-                //    else {
-                // console.log(getIpAddress.getIp(req))
+                const cognitiveCentivizerSession=await CogSQL.create({
+                    guest_id: participant_name || "No_name",
+                    age: req.body.age || -1,
+                    studyName: "With Triggers",
+                    sessionNumber: req.body.session || -1,
+                    participantName: participant_name || "No_name",
+                    gameID: req.body.gameID || "Not specified",
+                    datetime: req.body.datetime || null,
+                    start_time: parseInt(req.body.firstMole)|| null,
+                    end_time: req.body.gameEnd || null,
+                    firstTrigger: parseInt(req.body.initialTrigger) || null,
+                    firstTriggerOfRun: req.body.firstTriggerOfRun || null,
+                    firstMole: parseInt(req.body.firstMole) || null,
+                    // interactions: req.body.interactions || [],
+                    // triggers: req.body.triggers || [],
+                    finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
+                    gameVersion: "FMRI",
+                    runNumber: req.body.runNumber,
+                    ip_address: getIpAddress.getIp(req) || "No where"
+                })
+
+                const triggers = await TriggersSQL.bulkCreate(req.body.triggers)
+                await cognitiveCentivizerSession.setCognitive_centivizer_triggers(triggers)
+                const interactionsSQL = await InteractionsSQL.bulkCreate(req.body.interactions)
+                await cognitiveCentivizerSession.setInteractions(interactionsSQL)
+
                 session = await CognitiveFRMIDB.create({
                     guest_id: participant_name || "No_name",
                     age: req.body.age || -1,
@@ -222,8 +212,27 @@ router.post('/braintagger', async function (req, res) {
                     participant_name = req.body.participant
                     participant_name = participant_name.split(' ').join('_').toLowerCase()
                 }
- // sqlsess.update({})
-                // console.log(getIpAddress.getIp(req))
+                console.log(new Date(req.body.firstMole))
+                const cognitiveCentivizerSession=await CogSQL.create({
+                    guest_id: participant_name || "No_name",
+                    age: req.body.age || -1,
+                    studyName: req.body.studyName || "Default",
+                    sessionNumber: req.body.session || "-1",
+                    participantName: participant_name || "No_name",
+                    gameID: req.body.gameID || "Not specified",
+                    datetime: req.body.datetime || null,
+                    start_time: parseInt(req.body.firstMole) || null,
+                    end_time: req.body.gameEnd || null,
+                    firstMole:  parseInt(req.body.firstMole)  || null,
+                    // interactions: req.body.interactions || [],
+                    finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
+                    gameVersion: "Bruce 3 Games",
+                    runNumber: req.body.runNumber,
+                    ip_address: getIpAddress.getIp(req) || "No where"
+                })
+                const interactionsSQL = await InteractionsSQL.bulkCreate(req.body.interactions)
+                await cognitiveCentivizerSession.setInteractions(interactionsSQL)
+
                 session = await CognitiveFRMIDB.create({
                     guest_id: participant_name || "No_name",
                     age: req.body.age || -1,
@@ -234,11 +243,8 @@ router.post('/braintagger', async function (req, res) {
                     datetime: req.body.datetime || '',
                     start_time: req.body.firstMole || -1,
                     end_time: req.body.gameEnd || -1,
-                    // firstTrigger: req.body.initialTrigger || -1,
-                    // firstTriggerOfRun: req.body.firstTriggerOfRun || -1,
                     firstMole: req.body.firstMole || -1,
                     interactions: req.body.interactions || [],
-                    // triggers: req.body.triggers || [],
                     finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
                     gameVersion: "Bruce 3 Games",
                     runNumber: req.body.runNumber,
@@ -248,58 +254,40 @@ router.post('/braintagger', async function (req, res) {
 
             }
             else {
-
-                console.log( getIpAddress.getIp(req))
-                const sqlsess=await CogSQL.create({
+                const cognitiveCentivizerSession=await CogSQL.create({
                     guest_id: req.body.guest_id,
-                    // affiliation_id:null,
-                    // group_ids:[],
-                    age: req.body.age || '',
+                    age: req.body.age || -1,
                     datetime: req.body.datetime || '',
                     gameID: req.body.gameID,
-                    // interactions: req.body.interactions,
                     gameVersion: req.body.gameVersion,
-                    birth_date: req.body.birth_date || '',
-                    gender: req.body.gender || '',
-                    education: req.body.education || '',
-                    country: req.body.country || '',
+                    // birth_date: req.body.birth_date || '',
+                    // gender: req.body.gender || '',
+                    // education: req.body.education || '',
+                    // country: req.body.country || '',
                     activity: 'Cognitive Centivizer',
                     currentDeviceID: req.body.currentID,
-                    // finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
                     ip_address: getIpAddress.getIp(req) || "No where"
-
-                })
-
-                const array = req.body.interactions
-                array.forEach((interaction)=>{
-                    interaction.game_id = sqlsess.id
                 })
                 const interactionsSQL = await InteractionsSQL.bulkCreate(req.body.interactions)
+                await cognitiveCentivizerSession.setInteractions(interactionsSQL)
                
                 session = await SessionDB.create({
                     guest_id: req.body.guest_id,
-                    // affiliation_id:null,
-                    // group_ids:[],
                     age: req.body.age || '',
                     datetime: req.body.datetime || '',
                     gameID: req.body.gameID,
                     interactions: req.body.interactions,
                     gameVersion: req.body.gameVersion,
-                    birth_date: req.body.birth_date || '',
-                    gender: req.body.gender || '',
-                    education: req.body.education || '',
-                    country: req.body.country || '',
+                    // birth_date: req.body.birth_date || '',
+                    // gender: req.body.gender || '',
+                    // education: req.body.education || '',
+                    // country: req.body.country || '',
                     activity: 'Cognitive Centivizer',
                     currentDeviceID: req.body.currentID,
-                    // finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
                     ip_address: getIpAddress.getIp(req) || "No where"
 
                 })
             }
-
-
-
-
             return res.status(201).json({
                 message: 'Session created successfully',
                 session_id: session._id

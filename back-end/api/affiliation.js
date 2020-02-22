@@ -5,6 +5,7 @@ const router = express.Router();
 const UserDB = require('../models/user_models/user');
 const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB = require('../models/affiliation');
+const AffiliationSQL = require('../sql/src/models/affiliation')
 const GroupDB = require('../models/group');
 const AdminDB = require('../models/user_models/admin');
 const StaffDB = require('../models/user_models/staff');
@@ -86,6 +87,7 @@ router.route('/')
                 });
             }
         } */
+   
         if (req.userData.user_type === 'Admin') {
             try {
                 const admin = await AdminDB.findById(req.userData.userID);

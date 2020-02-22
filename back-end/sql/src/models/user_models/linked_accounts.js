@@ -1,10 +1,11 @@
 const Sequelize = require('sequelize')
+const sequelize = require('../../../database/connection')
 
 module.exports= sequelize.define("linked_account",{
   id: {
-    type: Sequelize.INTEGER,
+    type: Sequelize.UUID,
+    defaultValue:Sequelize.UUIDV4,
     primaryKey: true,
-    autoIncrement: true
   },
   username: {
     type: Sequelize.STRING,
@@ -49,15 +50,17 @@ module.exports= sequelize.define("linked_account",{
   },
   country: Sequelize.STRING,
   education: Sequelize.STRING,
-  affiliation_id: {
-    type: Sequelize.INTEGER,
-    references: {
-      model: 'affiliations',
-      key: 'id'
-    }
-  },
+  // affiliation_id: {
+  //   type: Sequelize.INTEGER,
+  //   references: {
+  //     model: 'affiliation',
+  //     key: 'id'
+  //   }
+  // },
+  createdAt:Sequelize.DATE,
+  updatedAt:Sequelize.DATE,
 },{
-    indexes:[{fields:['affiliation_id']}]
+    // indexes:[{fields:['affiliation_id']}]
 })
 
 

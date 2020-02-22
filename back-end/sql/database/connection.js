@@ -4,7 +4,7 @@ const sequelize = new Sequelize("centivizer", 'root','Chamberoflife123!',{
     dialect:'mysql',
     operatorAliases:false
 })
-
+// sequelize.sync({force:true})
 module.exports= sequelize;
 
 //may want to switch out for something better instead of global, just to not require multiple times

@@ -3,19 +3,18 @@ const sequelize = require('../../database/connection')
 
 module.exports = sequelize.define("interaction", {
     id: {
-        type: Sequelize.INTEGER(11),
-        allowNull: false,
-        autoIncrement: true,
-        primaryKey: true
-    },
-    game_id:{
-        type:Sequelize.INTEGER,
-        reference: {
-            model: 'cognitive_centivizer',
-            key: 'id'
-          },
-        allowNull:false
-    },
+        type: Sequelize.UUID,
+        defaultValue:Sequelize.UUIDV4,
+        primaryKey: true,
+      },
+    // game_id:{
+    //     type:Sequelize.INTEGER,
+    //     reference: {
+    //         model: 'cognitive_centivizers',
+    //         key: 'id'
+    //       },
+    //     allowNull:false
+    // },
     // trigger_id:{
     //     type:Sequelize.INTEGER,
     //     reference:{
@@ -30,7 +29,7 @@ module.exports = sequelize.define("interaction", {
     miss:Sequelize.INTEGER,
     // fmri
     trigger_time:Sequelize.INTEGER,
-    timeUp:Sequelize.INTEGER,
+    timeUp:Sequelize.DATE,
     timeSinceFirstTriggerOfRun:Sequelize.INTEGER,
     timeSinceInitialTrigger:Sequelize.INTEGER,
     timeSinceTrigger:Sequelize.INTEGER,

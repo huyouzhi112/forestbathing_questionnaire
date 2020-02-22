@@ -11,6 +11,22 @@ const checkAuth = require('./middleware/check-auth');
 const isResearcher = require('./middleware/isResearcher')
 const path = require("path");
 
+const port = process.env.PORT || 8000;
+const dbPort = process.env.DB_PORT || 27017;
+
+// Current AWS URL
+const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
+// Connect to Database
+mongoose.connect(dbURL);
+const db = mongoose.connection;
+db.on('error', console.error.bind(console, 'connection error:'));
+db.once('open', function() {
+    // we're connected!
+    console.log('Connect to DB successfully');
+});
+
+require("./sql/database/connection")
+require("./sql/database/relations")()
 // Declare api constiables
 const cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
 const experientialCentivizer = require('./api/sessions/experientialcentivizer');
@@ -24,13 +40,9 @@ const admin = require('./api/admin')
 const groups = require('./api/groups');
 
 const user = require('./api/users');
-// const sessions = require('./back-end/api/sessions');
 const staffs = require('./api/staffs');
 const resident = require('./api/residents')
-// const scores = require('./back-end/api/scores');
-const residents = require('./api/residents');
 const researcher = require('./api/researcher')
-// const userType = require('./back-end/api/userTypes');
 const linked_accounts = require('./api/linkedAccount')
 const affiliations = require('./api/affiliation');
 
@@ -38,28 +50,23 @@ const applications = require('./api/applications');
 const errLogging = require('./middleware/errLogging')
 const reqLogging = require('./middleware/requestLogging')
 const { errors } = require('celebrate');
+const AffiliationSQL = require('./sql/src/models/affiliation')
+const CognitiveCentivizerSQL = require('./sql/src/models/CognitiveCentivizer')
+const GroupSQL = require('./sql/src/models/group')
+const ResidentSQL = require('./sql/src/models/user_models/resident')
+const StaffSQL = require('./sql/src/models/user_models/staff')
+const AdminSQL = require('./sql/src/models/user_models/admin')
+const LinkedAccountSQL = require('./sql/src/models/user_models/linked_accounts')
+const ResearcherSQL = require('./sql/src/models/user_models/researcher')
+const SystemSQl = require('./sql/src/models/user_models/system')
+const InteractionSQL = require('./sql/src/models/interaction')
 
-const port = process.env.PORT || 8000;
-const dbPort = process.env.DB_PORT || 27017;
-
-// Current AWS URL
-const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
 // const dbURL = 'mongodb://127.0.0.1:53771' + '/centivizer_newbrunswick';
 
-// Connect to Database
-mongoose.connect(dbURL);
-const db = mongoose.connection;
-db.on('error', console.error.bind(console, 'connection error:'));
-db.once('open', function() {
-    // we're connected!
-    console.log('Connect to DB successfully');
-});
 
-require("./sql/database/connection")
-require("./sql/database/relations")()
 // Creat the server
 const app = express();
 const router = express.Router();
@@ -179,6 +186,28 @@ app.use('/api/linked_accounts', linked_accounts);
 
 app.use('/api/groups', checkAuth, groups);
 app.use('/api/affiliations', checkAuth, affiliations);
+
+app.use('/api/bootstrap',router.post('/:param',async(req,res)=>{
+    const params = req.params.param
+    const sessions = await CognitiveCentivizerSQL.findAll()
+    const interactions = await sessions[params].getInteractions()
+    const triggers = await sessions[params].getCognitive_centivizer_triggers()
+    console.log(triggers)
+    return res.status(200).json(triggers)
+    // const affiliation = await AffiliationSQL.create({
+    //     affiliation_name: req.body.affiliation_name,
+    //     address: req.body.address || '',
+    //     num_of_units: req.body.num_of_units || 0,
+    //     num_of_ppl_dementia: req.body.num_of_ppl_dementia || 0,
+    //     original_admin_id:req.userData.userID,
+    //     admin_id: [req.userData.userID],
+    //     staff_ids: [], // req.body.staff_ids ||,
+    //     resident_ids: [], 
+    //     group_ids: [], // req.body.group_ids ||
+    //     linked_account_ids: [] // req.body.linked_account_ids||
+    // });
+    
+}))
 app.use(errors());
 
 // app.use('/api/scores', scores);
