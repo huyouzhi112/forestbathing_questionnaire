@@ -9,20 +9,43 @@ module.exports = () => {
     const Group = require("../src/models/long_term_care_models/group")
     const Affiliation = require("../src/models/long_term_care_models/affiliation")
     const Triggers= require('../src/models/session_models/Cognitive_Centivizer/cognitive_centivizer_trigger')
+    const PhysicalCentivizer = require('../src/models/session_models/Physical_Centivizer/physical_centivizer')
+    const PhysicalCentivizerVideo = require('../src/models/session_models/Physical_Centivizer/physical_centivizer_video_info')
+    const PhysicalCentivizerEvent = require('../src/models/session_models/Physical_Centivizer/physical_centivizer_event')
+    const VirtualReality = require("../src/models/session_models/Virtual_Reality_Centivizer/VirtualReality")
+    const VirtualRealityTimestamp = require("../src/models/session_models/Virtual_Reality_Centivizer/VirtualRealityTimestamp")
+    const ExperientialCentivizer = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer")
+    const ExperientialCentivizerNPC = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_npc")
+    const ExperientialCentivizerTimestamp = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_timestamp")
+    const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
     // const GroupRelation = require("../src/models/group_relations")
     // const LinkRelation = require('../src/models/linked_users_relations')
 
 
-    // Cognitive Centivizer Relations
-    // Missing user/resident to cognitive centivizer relation, using guest_id for now
-    Interaction.hasMany(Triggers)
-    Triggers.belongsTo(Interaction)
+    // Cog Cen
+    /* Missing user/resident to cognitive centivizer relation, using guest_id for now
+    // Cog Cen
+    // Interaction.hasMany(Triggers)
+    // Triggers.belongsTo(Interaction)*/
     CognitiveCentivizer.hasMany(Triggers)
     Triggers.belongsTo(CognitiveCentivizer)
     CognitiveCentivizer.hasMany(Interaction)
     Interaction.belongsTo(CognitiveCentivizer)
-
-
+    // Phy Cen
+    PhysicalCentivizer.hasMany(PhysicalCentivizerVideo)
+    PhysicalCentivizerVideo.belongsTo(PhysicalCentivizer)
+    PhysicalCentivizer.hasMany(PhysicalCentivizerEvent)
+    PhysicalCentivizerEvent.belongsTo(PhysicalCentivizer)
+    // Exp Cen
+    ExperientialCentivizer.hasMany(ExperientialCentivizerNPC)
+    ExperientialCentivizerNPC.belongsTo(ExperientialCentivizer)
+    ExperientialCentivizer.hasMany(ExperientialCentivizerTimestamp)
+    ExperientialCentivizerTimestamp.belongsTo(ExperientialCentivizer)
+    ExperientialCentivizer.hasMany(ExperientialCentivizerSpeedReport)
+    ExperientialCentivizerSpeedReport.belongsTo(ExperientialCentivizer)
+    // Virtual Reality
+    VirtualReality.hasMany(VirtualRealityTimestamp)
+    VirtualRealityTimestamp.belongsTo(VirtualReality)
     // Affiliation Relationships
     Affiliation.hasMany(Resident)
     Resident.belongsTo(Affiliation)

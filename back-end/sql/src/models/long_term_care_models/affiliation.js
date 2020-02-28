@@ -16,6 +16,8 @@ module.exports = sequelize.define("affiliation", {
         address: Sequelize.STRING,
         num_of_units: Sequelize.INTEGER,
         num_of_ppl_dementia: Sequelize.INTEGER,
+        staff_can_view_all_residents: Sequelize.BOOLEAN,
+        staff_can_edit_residents:Sequelize.BOOLEAN,
         createdAt: Sequelize.DATE,
         updatedAt: Sequelize.DATE,
     })
