@@ -32,27 +32,20 @@ module.exports= sequelize.define("researcher",{
     type: Sequelize.STRING,
     allowNull: false
   },
-  birth_date: {
-    type: Sequelize.STRING,
-    // allowNull: false
-  },
-  age:{
-    type: Sequelize.INTEGER,
-    validate:{
-      min:0,
-      max:150
-    }
-  },
-  gender: Sequelize.STRING,
   email: {
     type: Sequelize.STRING,
     unique: true
   },
-  country: Sequelize.STRING,
-  education: Sequelize.STRING,
   createdAt:Sequelize.DATE,
   updatedAt:Sequelize.DATE,
-
+  // affiliation_id: {
+  //   type: Sequelize.INTEGER,
+  //   references: {
+  //     model: 'affiliation',
+  //     key: 'id'
+  //   },
+  //   allowNull:false
+  // },
 },{
     // indexes:[{fields:['affiliation_id']}]
 })

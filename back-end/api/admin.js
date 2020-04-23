@@ -8,7 +8,8 @@ const checkAuth = require('../middleware/check-auth');
 // Connect to database
 const AdminDB = require('../models/user_models/admin')
 const AffiliationDB = require('../models/affiliation');
-
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -16,8 +17,9 @@ const edit_account = require('../controllers/edit_account')
 const {Joi,celebrate} =require('celebrate');
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
+
 // Routing
-router.get('/',checkAuth, async function(req, res) {
+/* router.get('/',checkAuth, async function(req, res) {
     if (req.userData.user_type !== 'System') {
         return res.status(401).json({
             success: false,
@@ -44,12 +46,13 @@ router.get('/',checkAuth, async function(req, res) {
         }
     }
 })
-
+ */
 router.route('/:adminID')
     .get(checkAuth, async function(req, res) {
-        if (req.userData.user_type === 'System' || (req.userData.user_type === 'Admin' && req.userData.userID === req.params.adminID)) {
+        if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
             try {
-                const admin = await AdminDB.findById(req.params.adminID).select('-__v -_id -salt -saltedHash');
+                const admin = await AdminSQL.findOne({where:{id:req.params.adminID},
+                    attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}})
             if (!admin) {
                 return res.status(404).json({
                     success: false,
@@ -66,10 +69,12 @@ router.route('/:adminID')
                     error: error.message
                 });
             }
-        }else if(req.userData.user_type === 'Admin'){
+        }/* else if(req.userData.user_type === 'Admin'){
             try {
-                const admin = await AdminDB.findById(req.params.adminID).select('-__v -_id -salt -saltedHash');
-            if (!admin) {
+                const admin = await AdminSQL.findOne({where:{id:req.params.adminID},
+                    attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}})
+                    
+                if (!admin) {
                 return res.status(404).json({
                     success: false,
                     error: 'Unable to fetch admin(s)'
@@ -94,16 +99,16 @@ router.route('/:adminID')
                 });
             }
 
-        } else {
+        }  */else {
             return res.status(401).json({
                 success: false,
                 error: 'Unauthorized'
             });
         }
     })
-    .put(checkAuth, celebrate({
+   /*  .put(checkAuth, celebrate({
         params: Joi.object().keys({ 
-            adminID :Joi.string().alphanum().length(24).required()
+            adminID :Joi.string().length(36).required()
         }),
         body:SignupEditValidation.accounts_PUT_schema
     }),
@@ -161,10 +166,10 @@ router.route('/:adminID')
                 // await admin.remove();
                 if (admin.affiliation_id){
                     const affiliation = await AffiliationDB.findOneAndUpdate({admin_id: req.params.adminID}, {$pull: {admin_id: req.params.adminID}}, {new: true});
-                    /* if(affiliation.original_admin.toString()==admin._id){
-                        affiliation.original_admin=null;
-                        await affiliation.save();
-                    } */
+                    //  if(affiliation.original_admin.toString()==admin._id){
+                    //     affiliation.original_admin=null;
+                    //     await affiliation.save();
+                    // } 
                     if (!affiliation) {
                         return res.status(500).json({
                             success: false,
@@ -194,11 +199,12 @@ router.route('/:adminID')
                 error: 'Unauthorized' 
             });
         }
-    })
+    }) */
 
 router.post('/signup', checkAuth,celebrate({body:SignupEditValidation.accounts_POST_schema}),
 async function(req, res) {
-    if(req.userData.user_type==='System'){
+    console.log(req.userData)
+    if(req.userData.user_type==='Systems'){
         // get from middle ware the usertype
         // Add this user to User Database
         if (!req.body.username || !req.body.password) {
@@ -217,7 +223,7 @@ async function(req, res) {
         }
         newUser = helper.encryptUserPassword(req.body.password);
         try {
-            const admin = await AdminDB.create({
+            const admin = await AdminSQL.create({
                 username: req.body.username,
                 salt: newUser.salt,
                 saltedHash: newUser.saltedHash,
@@ -236,10 +242,11 @@ async function(req, res) {
             return res.status(201).json({
                 success: true,
                 message: 'Admin created successfully',
-                id: admin._id,
+                id: admin.id,
                 username: admin.username
             });
         } catch (error) {
+            console.log(error)
             return res.status(500).json({
                 success: false,
                 error: error.message
@@ -252,7 +259,7 @@ async function(req, res) {
 })
 
 router.post('/login',celebrate({body:AuthenticateValidation.login}), function(req,res){
-        login.login(req,res,AdminDB)
+        login.login(req,res,AdminSQL)
     }
 )
 
@@ -263,7 +270,7 @@ router.post('/logout',checkAuth, function(req, res) {
     // Delete session
     return res.status(200).send('Success');
 })
-router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
-    edit_account.change_password(req,res,AdminDB);
-})
+// router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+//     edit_account.change_password(req,res,AdminDB);
+// })
 module.exports = router;

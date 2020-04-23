@@ -106,7 +106,7 @@ router.route('/:userID')
     })
     .put(checkAuth, celebrate({
         params: Joi.object().keys({ 
-            userID :Joi.string().alphanum().length(24).required()
+            userID :Joi.string().length(36).required()
         }),
         body:SignupEditValidation.accounts_PUT_schema
     }),async function(req, res) {

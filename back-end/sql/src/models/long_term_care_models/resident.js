@@ -33,13 +33,13 @@ module.exports= sequelize.define("resident",{
     allowNull: false
   },
   birth_date: {
-    type: Sequelize.STRING,
+    type: Sequelize.DATE,
     allowNull: false
   },
   age:{
     type: Sequelize.INTEGER,
     validate:{
-      min:0,
+      min:-1,
       max:150
     }
   },
@@ -60,46 +60,7 @@ module.exports= sequelize.define("resident",{
   // },
   createdAt:Sequelize.DATE,
   updatedAt:Sequelize.DATE,
-  // session_ids {Object} for ALL sessions done by this user.
-  // session_ids: {
-  //   cognitive_centivizer: [{
-  //     type: mongoose.Schema.Types.ObjectId,
-  //     ref: 'CognitiveCentivizer'
-  //   }],
-  //   personal_tv: [{
-  //     type: mongoose.Schema.Types.ObjectId,
-  //     ref: 'PersonalTV'
-  //   }],
-  //   experiential_centivizer: [{
-  //     type: mongoose.Schema.Types.ObjectId,
-  //     ref: 'ExperientialCentivizer'
-  //   }],
-  //   pedal_exerciser: [{
-  //     type: mongoose.Schema.Types.ObjectId,
-  //     ref: 'PedalExerciser'
-  //   }],
-  //   travel_video:[{
-  //     type: mongoose.Schema.Types.ObjectId,
-  //     ref: 'TravelVideo'
-  //   }],
-  // },
-  // status {String}  linked to user type described role of this user
-  // status: Sequelize.STRING,
-  // photo: [String],
-  // audio: [String],
-  // group_ids: [{
-  //     type: mongoose.Schema.Types.ObjectId,
-  //     ref: 'Group'
-  //   }],
-
-  // user_type {String} Used for setting up permission
-  // Need to think about it further!
-  // subscription_status: Boolean,
-  // linked_accounts {Array} The caregivers includes staff(s) and family member(s)
-  // linked_account_ids: [{
-  //     type: mongoose.Schema.Types.ObjectId,
-  //     ref: 'User'
-  //   }]
+ 
 },
 {
     // indexes:[{fields:['affiliation_id']}]

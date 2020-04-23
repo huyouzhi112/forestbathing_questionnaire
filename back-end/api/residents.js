@@ -8,8 +8,12 @@ const AffiliationDB = require('../models/affiliation');
 const GroupDB = require('../models/group');
 const StaffDB = require('../models/user_models/staff')
 const LinkedAccountDB = require('../models/user_models/linked_accounts')
-// const ScoresDB = require('../models/score');
-
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
+const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
+const GroupSQL = require('../sql/src/models/long_term_care_models/group')
+const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
+const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
@@ -21,7 +25,7 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 // Routing
 router.route('/')
     //Get all residents in database, non detailed
-    .get(checkAuth, async function (req, res) {
+/*     .get(checkAuth, async function (req, res) {
         // Check authorzation
         if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher') {
             try {
@@ -48,65 +52,56 @@ router.route('/')
                 error: 'Unauthorized'
             });
         }
-    })
+    }) */
 // Have to check for GET method
 router.route('/:residentID')
     .get(checkAuth, async function (req, res) {
         // Check authorization
-        if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher' || (req.userData.user_type === 'Resident' && req.userData.userID == req.params.residentID)) {
-            try {
-                const resident = await ResidentDB.findOne({ _id: req.params.residentID }).select('-__v -_id -salt -saltedHash');
-                if (!resident) {
-                    return res.status(404).json({
-                        success: false,
-                        error: 'Unable to fetch resident ID: ' + req.params.residentID
-                    });
-                }
-                return res.status(200).json({
-                    success: true,
-                    resident: resident
-                });
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else if (req.userData.user_type === 'Admin') {
+
+        const resident = await ResidentSQL.findByPk(req.params.residentID,
+            {attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}})
+        if (!resident) {
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch resident ID: ' + req.params.residentID
+            });
+        }
+        if (req.userData.user_type === 'Systems' || req.userData.user_type === 'Researchers' || (req.userData.user_type === 'Residents' && req.userData.userID == req.params.residentID)) {
+
+        } else if (req.userData.user_type === 'Admins') {
             try {
                 // Verify if admin and resident belong to same affiliation
-                const affiliation = await AffiliationDB.findOne({ admin_id: req.userData.userID });
-                if (!affiliation) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "Could not find affiliation that your admin account is apart of"
-                    });
-                }
-                if (!affiliation.resident_ids.toString().includes(req.params.residentID)) {
+                const you = await AdminSQL.findByPk(req.userData.userID)
+                if(you.affiliationId != resident.affiliationId){
                     return res.status(401).json({
                         success: false,
-                        error: "Unauthorized"
+                        error: 'Unauthorized',
+                        message: 'This account is not authorized as the admin of resident ID: ' + req.params.residentID
                     });
                 }
-                const resident = await ResidentDB.findOne({ _id: req.params.residentID }).select('-__v -_id -salt -saltedHash');
-                if (!resident) {
-                    return res.status(404).json({
-                        success: false,
-                        error: 'Unable to fetch resident ID: ' + req.params.residentID
-                    });
-                }
-                return res.status(200).json({
-                    success: true,
-                    resident: resident
-                });
             } catch (error) {
                 return res.status(500).json({
                     success: false,
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Staff') {
+        } else if (req.userData.user_type === 'Staffs') {
             try {
+                const you = await StaffSQL.findByPk(req.userData.userID)
+                if(you.affiliationId != resident.affiliationId){
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized',
+                        message: 'This account is not authorized as the admin of resident ID: ' + req.params.residentID
+                    });
+                }
+        /*         // Check if allow full access
+                let returnAll = true
+                const affiliation = await AffiliationSQL.findOne(you.affiliationId)
+                if(!affiliation.staff_can_view_all_residents){
+                    returnAll = false
+                }
+
                 const resident = await ResidentDB.findOne({ _id: req.params.residentID }).select('-__v -_id -salt -saltedHash');
                 if (!resident) {
                     return res.status(404).json({
@@ -138,14 +133,14 @@ router.route('/:residentID')
                         success: true,
                         resident: resident
                     });
-                }
+                } */
             } catch (error) {
                 return res.status(500).json({
                     success: false,
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'LinkedAccount') {
+        } else if (req.userData.user_type === 'LinkedAccounts') {
             try {
                 //Verify if resident is getting himself
                 const resident = await ResidentDB.findOne({ _id: req.params.residentID }).select('-__v -_id -salt -saltedHash');
@@ -181,10 +176,15 @@ router.route('/:residentID')
                 error: 'Unauthorized'
             });
         }
+        return res.status(200).json({
+            success: true,
+            resident: resident
+        });
+     
     })
     .put(checkAuth, celebrate({
         params: Joi.object().keys({
-            residentID: Joi.string().alphanum().length(24).required()
+            residentID: Joi.string().length(36).required()
         }),
         body: SignupEditValidation.residents_PUT_schema
     }), async function (req, res) {
@@ -391,9 +391,9 @@ router.route('/:residentID')
     })
 
 function hasDuplicates(array) {
-    var valuesSoFar = Object.create(null);
-    for (var i = 0; i < array.length; ++i) {
-        var value = array[i];
+    let valuesSoFar = Object.create(null);
+    for (let i = 0; i < array.length; ++i) {
+        let value = array[i];
         if (value in valuesSoFar) {
             return true;
         }
@@ -408,6 +408,12 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
             return res.status(400).json({
                 success: false,
                 error: 'Bad Request, group_ids have duplicates'
+            });
+        }
+        if (req.body.linked_account_ids && hasDuplicates(req.body.linked_account_ids)) {
+            return res.status(400).json({
+                success: false,
+                error: 'Bad Request, linked_account_ids have duplicates'
             });
         }
         console.log(req.body);
@@ -427,7 +433,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
             });
         }
         // Add this resident to User Database
-        if (req.userData.user_type === 'System') {
+        if (req.userData.user_type === 'Systems') {
             try {
                 if (!req.body.affiliation_id) {
                     return res.status(400).json({
@@ -435,7 +441,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                         error: "Missing affiliation id in request"
                     });
                 }
-                const affiliation = await AffiliationDB.findById(req.body.affiliation_id);
+                const affiliation = await AffiliationSQL.findByPk(req.body.affiliation_id);
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
@@ -443,10 +449,18 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     });
                 }
                 if (req.body.group_ids) {
+                const affiliation_groups =await  affiliation.getGroups()
+
                     // Verify if groups are under the affiliation 
                     let verified = true;
                     req.body.group_ids.forEach((group) => {
-                        if (!affiliation.group_ids.toString().includes(group)) {
+                        let included = false;
+                        affiliation_groups.forEach((g)=>{
+                            if(g.id==group){
+                                included = true;
+                            }
+                        })
+                        if(!included){
                             verified = false;
                         }
                     })
@@ -457,11 +471,20 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                         })
                     }
                 }
+
                 // Verify if linked_accounts are under the affiliation 
                 if (req.body.linked_account_ids) {
+                const affiliation_linked =await  affiliation.getLinkedAccounts()
+                   
                     let verified = true;
                     req.body.linked_account_ids.forEach((link) => {
-                        if (!affiliation.linked_account_ids.toString().includes(link)) {
+                        let included = false;
+                        affiliation_linked.forEach((l)=>{
+                            if(l.id==link){
+                                included = true;
+                            }
+                        })
+                        if(!included){
                             verified = false;
                         }
                     })
@@ -472,8 +495,8 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                         })
                     }
                 }
-                newUser = helper.encryptUserPassword(req.body.password);
-                const resident = await ResidentDB.create({
+                let newUser = helper.encryptUserPassword(req.body.password);
+                const resident = await ResidentSQL.create({
                     username: req.body.username,
                     salt: newUser.salt || '',
                     saltedHash: newUser.saltedHash || '',
@@ -487,45 +510,40 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     country: req.body.country || '',
                     session_ids: [],
                     status: req.body.status || '',
-                    // photo:[], //leave empty for now
-                    // audio:[], // leave empty for now
-                    group_ids: req.body.group_ids || [],
-                    affiliation_id: /* req.body.affiliation_id || */ null,
                     subscription_status: true,
-                    linked_account_ids: req.body.linked_account_ids || []
                 });
-
+                await affiliation.addResidents(resident)
                 // Update affiliation resident list
-                await AffiliationDB.findByIdAndUpdate(affiliation._id, { $push: { resident_ids: resident._id } })
+                // await affiliation.findByIdAndUpdate(affiliation._id, { $push: { resident_ids: resident._id } })
 
-                // affiliation.resident_ids.push(resident._id);
-                // await affiliation.save();
-                await ResidentDB.findByIdAndUpdate(resident._id, { affiliation_id: affiliation._id })
-                // resident.affiliation_id = affiliation._id;
+                // await ResidentDB.findByIdAndUpdate(resident._id, { affiliation_id: affiliation._id })
 
                 // If no groups
                 if (req.body.group_ids || req.body.linked_account_ids) {
                     // Update group's resident lists
                     if(req.body.group_ids){
-                        await GroupDB.update(
-                            { _id: { $in: req.body.group_ids } },
-                            { $push: { resident_ids: resident._id } },
-                            { multi: true }
-                        )
+                        await resident.addGroups(req.body.group_ids)
+                        // await GroupDB.update(
+                            // { _id: { $in: req.body.group_ids } },
+                            // { $push: { resident_ids: resident._id } },
+                            // { multi: true }
+                        // )
                     }
 
                     // Update group's resident lists
                     if(req.body.linked_account_ids){
-                        await LinkedAccountDB.update(
-                            { _id: { $in: req.body.linked_account_ids } },
-                            { $push: { linked_account_ids: resident._id } },
-                            { multi: true }
-                        )
+                        await resident.addLinkedAccounts(req.body.linked_account_ids)
+
+                        // await LinkedAccountDB.update(
+                            // { _id: { $in: req.body.linked_account_ids } },
+                            // { $push: { linked_account_ids: resident._id } },
+                            // { multi: true }
+                        // )
                     }
 
                     return res.status(201).json({
                         
-                            id: resident._id,
+                            id: resident.id,
                             success: true,
                             message: 'Resident created successfully',
                             username: resident.username
@@ -538,48 +556,45 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                 return res.status(201).json({
                     success: true,
                     message: 'Resident created successfully',
-                    id: resident._id,
+                    id: resident.id,
                     username: resident.username
                 });
-                // let groupAndErrors = {
-                //     groupSuccessfullyAddedTo:[],
-                //     groupErrorToAdd:[]
-                // };
-                // // await GroupDB.update({_id:req.body.group_ids},{$push:{resident_ids:resident._id}},{multi:true});
-                // await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
-                //     groupAndErrors.groupSuccessfullyAddedTo.forEach((_id) => {
-                //         resident.group_ids.push(_id);
-                //     });
-                //     await resident.save();
-                //     return res.status(500).json({
-                //         groupAndErrors: groupAndErrors,
-                //         resident: {
-                //             id: resident._id,
-                //             username: resident.username
-                //         }
-                //     });
-                // })
+
             } catch (error) {
                 return res.status(500).json({
                     success: false,
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Admin') {
+        } else if (req.userData.user_type === 'Admins') {
             try {
-                const affiliation = await AffiliationDB.findOne({ admin_id: req.userData.userID });
+                const admin = await AdminSQL.findByPk(req.userData.userID)
+                if(!admin){
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized'
+                    });
+                }
+                const affiliation = await admin.getAffiliation()
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
                         error: "Unable to fetch affiliationID associated with your account "
                     });
                 }
-
-                // Verify if groups are under the affiliation 
                 if (req.body.group_ids) {
+                    const affiliation_groups =await  affiliation.getGroups()
+
+                    // Verify if groups are under the affiliation 
                     let verified = true;
                     req.body.group_ids.forEach((group) => {
-                        if (!affiliation.group_ids.toString().includes(group)) {
+                        let included = false;
+                        affiliation_groups.forEach((g)=>{
+                            if(g.id==group){
+                                included = true;
+                            }
+                        })
+                        if(!included){
                             verified = false;
                         }
                     })
@@ -593,9 +608,17 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
 
                 // Verify if linked_accounts are under the affiliation 
                 if (req.body.linked_account_ids) {
+                    const affiliation_linked =await  affiliation.getLinkedAccounts()
+            
                     let verified = true;
                     req.body.linked_account_ids.forEach((link) => {
-                        if (!affiliation.linked_account_ids.toString().includes(link)) {
+                        let included = false;
+                        affiliation_linked.forEach((l)=>{
+                            if(l.id==link){
+                                included = true;
+                            }
+                        })
+                        if(!included){
                             verified = false;
                         }
                     })
@@ -606,10 +629,9 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                         })
                     }
                 }
-                newUser = helper.encryptUserPassword(req.body.password);
-                //Create resident under affiliation of admin
-
-                const resident = await ResidentDB.create({
+                
+                let newUser = helper.encryptUserPassword(req.body.password);
+                const resident = await ResidentSQL.create({
                     username: req.body.username,
                     salt: newUser.salt || '',
                     saltedHash: newUser.saltedHash || '',
@@ -623,47 +645,37 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     country: req.body.country || '',
                     session_ids: [],
                     status: req.body.status || '',
-                    // photo:[], //leave empty for now
-                    // audio:[], // leave empty for now
-                    group_ids: req.body.group_ids || [],
-                    affiliation_id: /* req.body.affiliation_id || */ null,
                     subscription_status: true,
-                    linked_account_ids: req.body.linked_account_ids || []
                 });
-
+                await affiliation.addResidents(resident)
                 // Update affiliation resident list
-                await AffiliationDB.findByIdAndUpdate(affiliation._id, { $push: { resident_ids: resident._id } })
-
-                // affiliation.resident_ids.push(resident._id);
-                // await affiliation.save();
-                await ResidentDB.findByIdAndUpdate(resident._id, { affiliation_id: affiliation._id })
-                // affiliation.resident_ids.push(resident._id);
-                // await affiliation.save();
-                // resident.affiliation_id = affiliation._id;
 
                 // If no groups
                 if (req.body.group_ids || req.body.linked_account_ids) {
                     // Update group's resident lists
                     if(req.body.group_ids){
-                        await GroupDB.update(
-                            { _id: { $in: req.body.group_ids } },
-                            { $push: { resident_ids: resident._id } },
-                            { multi: true }
-                        )
+                        await resident.addGroups(req.body.group_ids)
+                        // await GroupDB.update(
+                            // { _id: { $in: req.body.group_ids } },
+                            // { $push: { resident_ids: resident._id } },
+                            // { multi: true }
+                        // )
                     }
 
                     // Update group's resident lists
                     if(req.body.linked_account_ids){
-                        await LinkedAccountDB.update(
-                            { _id: { $in: req.body.linked_account_ids } },
-                            { $push: { linked_account_ids: resident._id } },
-                            { multi: true }
-                        )
+                        await resident.addLinkedAccounts(req.body.linked_account_ids)
+
+                        // await LinkedAccountDB.update(
+                            // { _id: { $in: req.body.linked_account_ids } },
+                            // { $push: { linked_account_ids: resident._id } },
+                            // { multi: true }
+                        // )
                     }
 
                     return res.status(201).json({
                         
-                            id: resident._id,
+                            id: resident.id,
                             success: true,
                             message: 'Resident created successfully',
                             username: resident.username
@@ -676,29 +688,9 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                 return res.status(201).json({
                     success: true,
                     message: 'Resident created successfully',
-                    id: resident._id,
+                    id: resident.id,
                     username: resident.username
                 });
-                // await resident.save();
-
-                // let groupAndErrors = {
-                //     groupSuccessfullyAddedTo:[],
-                //     groupErrorToAdd:[]
-                // };
-                // // await GroupDB.update({_id:req.body.group_ids},{$push:{resident_ids:resident._id}},{multi:true});
-                // await pushResToGroups(0, resident._id, req.body.group_ids, groupAndErrors, async function() {
-                //     groupAndErrors.groupSuccessfullyAddedTo.forEach((_id) => {
-                //         resident.group_ids.push(_id);
-                //     });
-                //     await resident.save();
-                //     return res.status(500).json({
-                //         groupAndErrors: groupAndErrors,
-                //         resident: {
-                //             id: resident._id,
-                //             username: resident.username
-                //         }
-                //     });
-                // })
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -711,12 +703,13 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                 error: 'Unauthorized'
             });
         }
+
     })
 
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
     login.login(req, res, ResidentDB)
 })
-router.put('/edit/change_password', checkAuth, celebrate({ body: AuthenticateValidation.change_password }), function (req, res) {
+/* router.put('/edit/change_password', checkAuth, celebrate({ body: AuthenticateValidation.change_password }), function (req, res) {
     edit_account.change_password(req, res, ResidentDB);
-})
+}) */
 module.exports = router;

@@ -8,6 +8,7 @@ const helper = require('../functions/helper');
 
 // Connect to database
 const SystemDB = require('../models/user_models/system');
+const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const login = require('../controllers/login')
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const {Joi, celebrate} =require('celebrate')
@@ -16,7 +17,7 @@ const {Joi, celebrate} =require('celebrate')
 /**
  * Get ALL System admin's username(s)
  */
-router.get('/',checkAuth, async function(req, res) {
+/* router.get('/',checkAuth, async function(req, res) {
     if (req.userData.user_type !== 'System') {
         return res.status(401).json({
             success: false,
@@ -42,9 +43,9 @@ router.get('/',checkAuth, async function(req, res) {
             });
         }
     }
-})
+}) */
 
-router.delete('/:systemID', checkAuth,async function(req, res) {
+/* router.delete('/:systemID', checkAuth,async function(req, res) {
     if (req.userData.user_type !== 'System') {
         return res.status(401).json({
             success: false,
@@ -70,11 +71,11 @@ router.delete('/:systemID', checkAuth,async function(req, res) {
             });
         }
     }
-})
+}) */
 
 router.post('/signup', async function(req,res){
     if(req.body.superPass!==process.env.SUPER_PASSWORD){
-        console.log("fail superpassword")
+        console.log("Fail superpassword")
         return res.status(401).send({
             success: false,
             error: 'Unauthorized'
@@ -90,7 +91,7 @@ router.post('/signup', async function(req,res){
 
     newUser = helper.encryptUserPassword(req.body.password);
     try {
-        const system = await SystemDB.create({
+        const system = await SystemSQL.create({
             username: req.body.username,
             salt: newUser.salt,
             saltedHash: newUser.saltedHash
@@ -98,7 +99,7 @@ router.post('/signup', async function(req,res){
         return res.status(201).json({
             success: true,
             message: 'System admin crreated successfully',
-            id: system._id,
+            id: system.id,
             username: system.username
         });
     } catch (error) {
@@ -112,7 +113,7 @@ router.post('/signup', async function(req,res){
 
 // Routing
 router.post('/login', async function(req, res) {
-    login.login(req,res,SystemDB);
+    login.login(req,res,SystemSQL);
 })
 
 router.post('/logout', function(req, res) {
@@ -122,7 +123,7 @@ router.post('/logout', function(req, res) {
     // Delete session
     return res.status(200).send('Success');
 })
-router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+/* router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
     edit_account.change_password(req,res,SystemDB);
-})
+}) */
 module.exports = router;

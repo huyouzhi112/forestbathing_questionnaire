@@ -32,24 +32,7 @@ module.exports= sequelize.define("system",{
     type: Sequelize.STRING,
     // allowNull: false
   },
-  birth_date: {
-    type: Sequelize.STRING,
-    // allowNull: false
-  },
-  age:{
-    type: Sequelize.INTEGER,
-    validate:{
-      min:0,
-      max:150
-    }
-  },
-  gender: Sequelize.STRING,
-  email: {
-    type: Sequelize.STRING,
-    unique: true
-  },
-  country: Sequelize.STRING,
-  education: Sequelize.STRING,
+ 
 
   createdAt:Sequelize.DATE,
   updatedAt:Sequelize.DATE,

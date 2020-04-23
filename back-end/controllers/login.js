@@ -9,6 +9,10 @@ const checkAuth = require('../middleware/check-auth');
 // const ResearcherDB = require('../models/user_models/researcher')
 // const AffiliationDB = require('../models/affiliation');
 const helper = require('../functions/helper')
+function capitalizeFirstLetter(string) {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  }
+  
 exports.login = async function(req, res, DB) {
     let ip = (req.connection.socket ? req.connection.socket.remoteAddress : null);
     console.log("IP ADDRESS: ", req.headers['x-forwarded-for'],"<")
@@ -27,12 +31,14 @@ exports.login = async function(req, res, DB) {
     try {
         let user
         if(!req.body.username.toString().includes('@')){
-             user = await DB.findOne({username: req.body.username});
+             user = await DB.findOne({where:{username: req.body.username}
+                ,attributes:{exclude:['createdAt', 'updatedAt']}});
 
         }else{
-            user =await DB.findOne({email:req.body.username})
+            user =await DB.findOne({where:{email:req.body.username}
+                ,attributes:{exclude:['createdAt', 'updatedAt']}});
+
         }
-        console.log(DB.modelName)
         if (!user) {
             return res.status(404).json({
                 success: false,
@@ -45,24 +51,28 @@ exports.login = async function(req, res, DB) {
                 error: 'Username/Email and password do not match'
             });
         } else {
+            console.log(user.constructor.name,user.constructor.tableName,capitalizeFirstLetter( user.constructor.tableName))
             // Setup cookie and session for this user
             const token = jwt.sign(
-                { email: user.username, userId: user._id, user_type: DB.modelName },
+                { email: user.username, userId: user.id, user_type:capitalizeFirstLetter( user.constructor.tableName) },
                 process.env.JWT_KEY,
                 { expiresIn: "100h" }
             );
-            
+            console.log(token)
+            user['salt' ] =''
+            user['saltedHash'] =''
             return res.status(200).json({
                 success: true,
                 token: token,
                 expiresIn: 60*60*100,
-                user: user
+                user:user
             });
         }
     } catch (error) {
+        console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message + process.env.JWT_KEY
+            error: error.message
         });
     }
 }

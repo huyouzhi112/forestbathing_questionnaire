@@ -11,6 +11,11 @@ const ExperientialDB = require('../models/experientialcentivizer');
 const CognitiveDB = require('../models/cognitivecentivizer');
 const RequestValidation = require('../request-schemas/groups/groups')
 const {celebrate} =require('celebrate');
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
+const GroupSQL = require('../sql/src/models/long_term_care_models/group')
+
+const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 router.route('/')
     // Get all groups
     .get(async function (req, res) {
@@ -56,60 +61,53 @@ router.route('/')
                 error: 'Missing staff_ids or resident_ids'
             });
         }
-/*         if (req.userData.user_type === 'System') {
-            try {    
-                const group = await GroupDB.create({
-                    group_name: req.body.group_name,
-                    description: req.body.description || '',
-                    staff_ids:req.body.staff_ids||[],
-                    resident_ids:req.body.resident_ids||[],
-                    affiliation_id: req.body.affiliation_id || null
-                });
-                const affiliation = await AffiliationDB.findByIdAndUpdate(group.affiliation_id, {$push:{group_ids:group._id}});
-                if (!affiliation) {
-                    return res.status(404).json({
-                        success: false,
-                        error: 'Unable to fetch affiliation ID: ' +  req.body.affiliation_id
-                    });
-                }
-                //Create Group
-                //Update staff's groups array
-                let allResAndErrors = [];
-                findAndPushAsyncLoop(0,0,req.body.staff_ids, req.body.resident_ids,group._id, allResAndErrors,function(){
-                    //Update affliation
-                    return res.status(201).json({
-                        success: true,
-                        message: 'Group created successfully',
-                        message: allResAndErrors,
-                        group: group
-                    });
-                });
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else  */if (req.userData.user_type === 'Admin') {
+        if (req.userData.user_type === 'Admins') {
             try {
                 // Get admin's affiliation
-                const affiliation = await AffiliationDB.findOne({ admin_id: req.userData.userID });
-                if (!affiliation) {
+                const admin = await AdminSQL.findByPk(req.userData.userID)
+                if(!admin){
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized'
                     });
                 }
+                const affiliation = await admin.getAffiliation()
+                if (!affiliation) {
+                    return res.status(404).json({
+                        success: false,
+                        error: "Unable to fetch affiliationID associated with your account "
+                    });
+                }
+
                 // Check if resident and staff are within affiliation 
                 let verified = true;
+                let affiliation_staff = await affiliation.getStaffs()
+                console.log(req.body.staff_ids)
                 req.body.staff_ids.forEach((id, index) => {
-                    if (!affiliation.staff_ids.toString().includes(id)) {
-                        verified = false;
+                    let included = false 
+                    affiliation_staff.forEach((s)=>{
+                        if(s.id == id){
+                            included = true
+                        }
+                    })
+                    if(!included){
+                        console.log('ab')
+                        
+                        verified = false
                     }
                 })
+                let affiliation_residents = await affiliation.getResidents()
                 req.body.resident_ids.forEach((id, index) => {
-                    if (!affiliation.resident_ids.toString().includes(id)) {
-                        verified = false;
+                    let included = false 
+                    affiliation_residents.forEach((r)=>{
+                        // TODO CHange all to camel case
+                        if(r.id == id){
+                            included = true
+                        }
+                    })
+                    if(!included){
+                        console.log('a',req.body.resident_ids)
+                        verified = false
                     }
                 })
                 if (!verified) {
@@ -117,42 +115,33 @@ router.route('/')
                 }
 
                 // Create group
-                const group = await GroupDB.create({
+                const group = await GroupSQL.create({
                     group_name: req.body.group_name,
                     description: req.body.description || '',
-                    staff_ids: req.body.staff_ids,
-                    resident_ids: req.body.resident_ids,
-                    affiliation_id: affiliation._id || null
+                    // staff_ids: req.body.staff_ids,
+                    // resident_ids: req.body.resident_ids,
+                    // affiliation_id: affiliation._id || null
                 });
+
                 // Update affiliation of the admin
-                await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{group_ids:group._id}})
-                // affiliation.group_ids.push(group._id);
-                // affiliation.save();
+                // await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{group_ids:group._id}})
+                await affiliation.addGroups(group)
 
                 // Update resident and staffs
-
-                // let allResAndErrors=[];
-                // findAndPushAsyncLoop(0,0,req.body.staff_ids, req.body.resident_ids,group._id, allResAndErrors,function(){
-                //     return res.status(200).json({
-                //         success: true,
-                //         message: 'Group created successfully',
-                //         message: allResAndErrors,
-                //         group: group
-                //     });
-                // })
-                console.log(req.body)
-                await ResidentDB.update(
-                    { _id: { $in: req.body.resident_ids } },
-                    { $push: { group_ids: group._id } },
-                    { multi: true }
-                )
-                await StaffDB.update(
-                    { _id: { $in: req.body.staff_ids } },
-                    { $push: { group_ids: group._id } },
-                    { multi: true }
-                )
-                // Update sessions 
-                await PeddlerDB.update(
+                await group.addStaffs(req.body.staff_ids)
+                await group.addResidents(req.body.resident_ids)
+                // await ResidentDB.update(
+                //     { _id: { $in: req.body.resident_ids } },
+                //     { $push: { group_ids: group._id } },
+                //     { multi: true }
+                // )
+                // await StaffDB.update(
+                //     { _id: { $in: req.body.staff_ids } },
+                //     { $push: { group_ids: group._id } },
+                //     { multi: true }
+                // )
+                // Update sessions  TODO: efficiency of searches
+                /*   await PeddlerDB.update(
                     { user_id: { $in: req.body.resident_ids } },
                     { $push: { group_ids: group._id } },
                     { multi: true }
@@ -166,7 +155,7 @@ router.route('/')
                     { user_id: { $in: req.body.resident_ids } },
                     { $push: { group_ids: group._id } },
                     { multi: true }
-                )
+                ) */
                 return res.status(201).json({
                     success: true,
                     message: "Group Created Successfully",

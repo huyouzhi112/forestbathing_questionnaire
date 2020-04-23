@@ -33,13 +33,13 @@ module.exports= sequelize.define("staff",{
     allowNull: false
   },
   birth_date: {
-    type: Sequelize.STRING,
+    type: Sequelize.DATE,
     allowNull: false
   },
   age:{
     type: Sequelize.INTEGER,
     validate:{
-      min:0,
+      min:-1,
       max:150
     }
   },

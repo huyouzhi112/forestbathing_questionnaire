@@ -2,11 +2,11 @@ const Sequelize = require('sequelize')
 const sequelize = require('../../../../database/connection')
 
 module.exports = sequelize.define("interaction", {
-    id: {
-        type: Sequelize.UUID,
-        defaultValue:Sequelize.UUIDV4,
-        primaryKey: true,
-      },
+    // id: {
+    //     type: Sequelize.UUID,
+    //     defaultValue:Sequelize.UUIDV4,
+    //     primaryKey: true,
+    //   },
     // game_id:{
     //     type:Sequelize.INTEGER,
     //     reference: {

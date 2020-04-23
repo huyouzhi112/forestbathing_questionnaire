@@ -46,7 +46,6 @@ const researcher = require('./api/researcher')
 const linked_accounts = require('./api/linkedAccount')
 const affiliations = require('./api/affiliation');
 
-const applications = require('./api/applications');
 const errLogging = require('./middleware/errLogging')
 const reqLogging = require('./middleware/requestLogging')
 const { errors } = require('celebrate');
@@ -168,7 +167,6 @@ router.get('/', function(req, res) {
 
 // Set up the route
 // app.use('/', router);
-app.use('/api/applications', applications);
 app.use('/api/cognitive-centivizer', reqLogging,checkAuth, cognitiveCentivizer);
 app.use('/api/physical-centivizer', reqLogging,checkAuth, physicalCentivizer);
 app.use('/api/experiential-centivizer', reqLogging,checkAuth, experientialCentivizer);
@@ -189,11 +187,18 @@ app.use('/api/affiliations', checkAuth, affiliations);
 
 app.use('/api/bootstrap',router.post('/:param',async(req,res)=>{
     const params = req.params.param
+    // const admin = await AdminSQL.findAll()
+    const residents = await ResidentSQL.findAll({include:GroupSQL})
+
+    console.log(residents)
+    return residents
     const sessions = await CognitiveCentivizerSQL.findAll()
     const interactions = await sessions[params].getInteractions()
-    const triggers = await sessions[params].getCognitive_centivizer_triggers()
+    const triggers = await sessions[params].getCognitiveCentivizerTriggers()
     console.log(triggers)
-    return res.status(200).json(triggers)
+    return res.json(triggers)
+    // return res.status(200).json({
+        // a:admin[0].affiliation_id,b:admin[0]})
     // const affiliation = await AffiliationSQL.create({
     //     affiliation_name: req.body.affiliation_name,
     //     address: req.body.address || '',

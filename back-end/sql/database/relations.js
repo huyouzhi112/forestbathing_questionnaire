@@ -3,6 +3,8 @@ module.exports = () => {
     const Interaction = require('../src/models/session_models/Cognitive_Centivizer/interaction')
     const Staff = require("../src/models/long_term_care_models/staff")
     const Resident = require("../src/models/long_term_care_models/resident")
+    const Admin = require("../src/models/long_term_care_models/admin")
+
     const Researcher = require("../src/models/long_term_care_models/researcher")
     const LinkedAccount = require("../src/models/long_term_care_models/linked_accounts")
     const System = require("../src/models/long_term_care_models/system")
@@ -47,6 +49,8 @@ module.exports = () => {
     VirtualReality.hasMany(VirtualRealityTimestamp)
     VirtualRealityTimestamp.belongsTo(VirtualReality)
     // Affiliation Relationships
+    Affiliation.hasMany(Admin)
+    Admin.belongsTo(Affiliation)
     Affiliation.hasMany(Resident)
     Resident.belongsTo(Affiliation)
     Affiliation.hasMany(Staff)

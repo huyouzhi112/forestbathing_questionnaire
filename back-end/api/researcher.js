@@ -100,7 +100,7 @@ router.route('/:researcherID')
     .put(checkAuth,
         celebrate({
             params: Joi.object().keys({
-                researcherID: Joi.string().alphanum().length(24).required()
+                researcherID: Joi.string().length(36).required()
             }),
             body: SignupEditValidation.researchers_PUT_schema
         }),
@@ -195,7 +195,7 @@ router.post('/signup', checkAuth, function (req, res) {
             .then(researcher => {
                 return res.status(201).json({
                     message: 'Research created successfully',
-                    id: researcher._id,
+                    id: researcher.id,
                     username: researcher.username
                 });
             })

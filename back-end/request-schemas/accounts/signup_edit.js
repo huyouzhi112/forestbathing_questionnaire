@@ -1,6 +1,6 @@
 const { Joi } = require('celebrate');
 // Fields 
-const username = Joi.string().alphanum().min(4).max(30).required();
+const username = Joi.string().min(4).max(30).required();
 const password = Joi.string().min(4).max(30);
 const first_name = Joi.string().min(1).max(30);
 const middle_name =Joi.string().min(1).max(30);
@@ -10,7 +10,7 @@ const age = Joi.number().min(0).max(150);
 const gender =  Joi.string().min(1).max(30);
 const email = Joi.string().email();
 const country = Joi.string().min(1).max(30);
-const session_id_cognitive_centivizer = Joi.array().items(Joi.string().alphanum().length(24));
+const session_id_cognitive_centivizer = Joi.array().items(Joi.string().length(36));
 const status = Joi.string().max(2000);
 const subscription_status = Joi.boolean();
 // Objects
@@ -59,7 +59,7 @@ exports.staffs_POST_schema = Joi.object().keys({
     gender:gender,
     email:email,
     country:country,
-    group_ids:Joi.array().items(Joi.string().alphanum().length(24)),
+    group_ids:Joi.array().items(Joi.string().length(36)),
     // session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     // status: status,
     subscription_status: subscription_status
@@ -92,8 +92,8 @@ exports.residents_POST_schema=Joi.object().keys({
     gender:gender,
     email:email,
     country:country ,
-    group_ids:Joi.array().items(Joi.string().alphanum().length(24)),
-    linked_account_ids:Joi.array().items(Joi.string().alphanum().length(24)),
+    group_ids:Joi.array().items(Joi.string().length(36)),
+    linked_account_ids:Joi.array().items(Joi.string().length(36)),
 
     status: status,
     subscription_status: subscription_status
