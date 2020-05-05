@@ -80,6 +80,17 @@ exports.users_POST_schema = Joi.object().keys({
     status: status,
     subscription_status: subscription_status
 });
+//Linked
+exports.linked_POST_schema=Joi.object().keys({ 
+    username: username,
+    password: password,
+    first_name: first_name.required(),
+    middle_name: middle_name,
+    last_name: last_name.required(),
+    birth_date:birth_date,
+    email:email,
+    linked_account_ids:Joi.array().items(Joi.string().length(36)),
+});
 // Resident
 exports.residents_POST_schema=Joi.object().keys({ 
     username: username,

@@ -2,6 +2,8 @@ const Sequelize = require("sequelize")
 const sequelize = new Sequelize("centivizer", 'root','Chamberoflife123!',{
     host:'localhost',
     dialect:'mysql',
+    logging: false,
+
     operatorAliases:false
 })
 // sequelize.sync({force:true})

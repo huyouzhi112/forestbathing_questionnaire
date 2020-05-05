@@ -14,7 +14,7 @@ const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliat
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
 const edit_account = require('../controllers/edit_account')
-const {Joi,celebrate} =require('celebrate');
+const { Joi, celebrate } = require('celebrate');
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
@@ -48,21 +48,23 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 })
  */
 router.route('/:adminID')
-    .get(checkAuth, async function(req, res) {
+    .get(checkAuth, async function (req, res) {
         if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
             try {
-                const admin = await AdminSQL.findOne({where:{id:req.params.adminID},
-                    attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}})
-            if (!admin) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch admin(s)'
+                const admin = await AdminSQL.findOne({
+                    where: { id: req.params.adminID },
+                    attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] }
+                })
+                if (!admin) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch admin(s)'
+                    });
+                }
+                return res.status(200).json({
+                    success: true,
+                    admin: admin
                 });
-            }
-            return res.status(200).json({
-                success: true,
-                admin: admin
-            });
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -106,164 +108,164 @@ router.route('/:adminID')
             });
         }
     })
-   /*  .put(checkAuth, celebrate({
-        params: Joi.object().keys({ 
-            adminID :Joi.string().length(36).required()
-        }),
-        body:SignupEditValidation.accounts_PUT_schema
-    }),
-    async function(req, res) {
-        // Prevent req.body to change senstive information
-        delete req.body.affiliation_id;
-        delete req.body.username;
-        delete req.body.password;
-        delete req.body.subscription_status;
-        delete req.body.email;
+/*  .put(checkAuth, celebrate({
+     params: Joi.object().keys({ 
+         adminID :Joi.string().length(36).required()
+     }),
+     body:SignupEditValidation.accounts_PUT_schema
+ }),
+ async function(req, res) {
+     // Prevent req.body to change senstive information
+     delete req.body.affiliation_id;
+     delete req.body.username;
+     delete req.body.password;
+     delete req.body.subscription_status;
+     delete req.body.email;
 
-        if (req.userData.user_type === 'System' || (req.userData.user_type === 'Admin' && req.userData.userID === req.params.adminID)) {
+     if (req.userData.user_type === 'System' || (req.userData.user_type === 'Admin' && req.userData.userID === req.params.adminID)) {
+         try {
+             const admin = await AdminDB.findByIdAndUpdate(req.params.adminID, req.body, {new: true}).select('-_id -salt -saltedHash');
+             if (!admin) {
+                 return res.status(404).json({
+                     success: false,
+                     error: 'Unable to find admin ID: ' + req.params.adminID
+                 });
+             }
+             return res.status(200).json({
+                 success: true,
+                 admin: admin
+             });
+         } catch (error) {
+             return res.status(500).json({
+                 success: false,
+                 error: error.message
+             });
+         }
+     } else {
+         return res.status(401).json({
+             success: false,
+             error: 'Unauthorized'
+         });
+     }
+ })
+ .delete(checkAuth, async function(req, res) {
+     if (req.userData.user_type === 'System') {
+         try {
+             const admin = await AdminDB.findById(req.params.adminID);
+             if (!admin) {
+                 return res.status(404).json({
+                     success: false,
+                     error: 'Unable to fetch the admin ID: ' + req.params.adminID
+                 });
+             }
+             if(admin.original_admin){
+                 return res.status(401).json({
+                     success:false,
+                     error:'Are you sure you want to delete the original admin of an affiliation?'
+                 })
+             }
+             await AdminDB.findByIdAndDelete(admin._id)
+             // await admin.remove();
+             if (admin.affiliation_id){
+                 const affiliation = await AffiliationDB.findOneAndUpdate({admin_id: req.params.adminID}, {$pull: {admin_id: req.params.adminID}}, {new: true});
+                 //  if(affiliation.original_admin.toString()==admin._id){
+                 //     affiliation.original_admin=null;
+                 //     await affiliation.save();
+                 // } 
+                 if (!affiliation) {
+                     return res.status(500).json({
+                         success: false,
+                         message: 'Admin ID: ' + req.params.adminID + ' deleted successfully',
+                         affiliation: 'Unable to delete admin ID: ' + req.params.adminID + ' from the affiliation'
+                     });
+                 }
+                 return res.status(200).json({
+                     success: true,
+                     message: 'Admin ID: ' + req.params.adminID + ' deleted successfully',
+                     affiliation: 'Admin ID: ' + req.params.adminID + ' deleted from the affiliation successfully'
+                 });
+             }
+             return res.status(200).json({
+                 success: true,
+                 message: 'Admin ID: ' + req.params.adminID + ' deleted successfully'
+             });
+         } catch (error) {
+             return res.status(500).json({
+                 success: false,
+                 error: error.message
+             });
+         }
+     } else {
+         return res.status(401).json({
+             success: false,
+             error: 'Unauthorized' 
+         });
+     }
+ }) */
+
+router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.accounts_POST_schema }),
+    async function (req, res) {
+        console.log(req.userData)
+        if (req.userData.user_type === 'Systems') {
+            // get from middle ware the usertype
+            // Add this user to User Database
+            if (!req.body.username || !req.body.password) {
+                return res.status(400).json({
+                    success: false,
+                    error: 'Username or Password is incorrect'
+                });
+            }
+            const strongRegex = new RegExp(process.env.STRONG_REGEX);
+            if (!strongRegex.test(req.body.password)) {
+                console.log('fail regex test')
+                return res.status(400).json({
+                    success: false,
+                    error: 'Username or Password is incorrect'
+                });
+            }
+            newUser = helper.encryptUserPassword(req.body.password);
             try {
-                const admin = await AdminDB.findByIdAndUpdate(req.params.adminID, req.body, {new: true}).select('-_id -salt -saltedHash');
-                if (!admin) {
-                    return res.status(404).json({
-                        success: false,
-                        error: 'Unable to find admin ID: ' + req.params.adminID
-                    });
-                }
-                return res.status(200).json({
+                const admin = await AdminSQL.create({
+                    username: req.body.username,
+                    salt: newUser.salt,
+                    saltedHash: newUser.saltedHash,
+                    first_name: req.body.first_name,
+                    middle_name: req.body.middle_name || '',
+                    last_name: req.body.last_name,
+                    birth_date: req.body.birth_date || '',
+                    age: req.body.age || -1,
+                    gender: req.body.gender || '',
+                    email: req.body.email || '',
+                    country: req.body.country || '',
+                    original_admin: true,
+                    affiliation_id: null,
+                    subscription_status: true
+                });
+                return res.status(201).json({
                     success: true,
-                    admin: admin
+                    message: 'Admin created successfully',
+                    id: admin.id,
+                    username: admin.username
                 });
             } catch (error) {
+                console.log(error)
                 return res.status(500).json({
                     success: false,
                     error: error.message
                 });
             }
         } else {
-            return res.status(401).json({
-                success: false,
-                error: 'Unauthorized'
-            });
+            return res.status(401).json({ success: false, error: "Unauthorized" })
         }
+
     })
-    .delete(checkAuth, async function(req, res) {
-        if (req.userData.user_type === 'System') {
-            try {
-                const admin = await AdminDB.findById(req.params.adminID);
-                if (!admin) {
-                    return res.status(404).json({
-                        success: false,
-                        error: 'Unable to fetch the admin ID: ' + req.params.adminID
-                    });
-                }
-                if(admin.original_admin){
-                    return res.status(401).json({
-                        success:false,
-                        error:'Are you sure you want to delete the original admin of an affiliation?'
-                    })
-                }
-                await AdminDB.findByIdAndDelete(admin._id)
-                // await admin.remove();
-                if (admin.affiliation_id){
-                    const affiliation = await AffiliationDB.findOneAndUpdate({admin_id: req.params.adminID}, {$pull: {admin_id: req.params.adminID}}, {new: true});
-                    //  if(affiliation.original_admin.toString()==admin._id){
-                    //     affiliation.original_admin=null;
-                    //     await affiliation.save();
-                    // } 
-                    if (!affiliation) {
-                        return res.status(500).json({
-                            success: false,
-                            message: 'Admin ID: ' + req.params.adminID + ' deleted successfully',
-                            affiliation: 'Unable to delete admin ID: ' + req.params.adminID + ' from the affiliation'
-                        });
-                    }
-                    return res.status(200).json({
-                        success: true,
-                        message: 'Admin ID: ' + req.params.adminID + ' deleted successfully',
-                        affiliation: 'Admin ID: ' + req.params.adminID + ' deleted from the affiliation successfully'
-                    });
-                }
-                return res.status(200).json({
-                    success: true,
-                    message: 'Admin ID: ' + req.params.adminID + ' deleted successfully'
-                });
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else {
-            return res.status(401).json({
-                success: false,
-                error: 'Unauthorized' 
-            });
-        }
-    }) */
 
-router.post('/signup', checkAuth,celebrate({body:SignupEditValidation.accounts_POST_schema}),
-async function(req, res) {
-    console.log(req.userData)
-    if(req.userData.user_type==='Systems'){
-        // get from middle ware the usertype
-        // Add this user to User Database
-        if (!req.body.username || !req.body.password) {
-            return res.status(400).json({
-                success: false,
-                error: 'Username or Password is incorrect'
-            });
-        }
-        const strongRegex= new RegExp(process.env.STRONG_REGEX);
-        if(!strongRegex.test(req.body.password)){
-            console.log('fail regex test')
-            return res.status(400).json({
-                success: false,
-                error: 'Username or Password is incorrect'
-            });
-        }
-        newUser = helper.encryptUserPassword(req.body.password);
-        try {
-            const admin = await AdminSQL.create({
-                username: req.body.username,
-                salt: newUser.salt,
-                saltedHash: newUser.saltedHash,
-                first_name: req.body.first_name,
-                middle_name: req.body.middle_name || '',
-                last_name: req.body.last_name,
-                birth_date: req.body.birth_date || '',
-                age: req.body.age || -1,
-                gender: req.body.gender || '',
-                email: req.body.email || '',
-                country: req.body.country || '',
-                original_admin:true,
-                affiliation_id: null,
-                subscription_status: true
-            });
-            return res.status(201).json({
-                success: true,
-                message: 'Admin created successfully',
-                id: admin.id,
-                username: admin.username
-            });
-        } catch (error) {
-            console.log(error)
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
-        }
-    }else{
-        return res.status(401).json({success:false,error:"Unauthorized"})
-    }
-        
-})
-
-router.post('/login',celebrate({body:AuthenticateValidation.login}), function(req,res){
-        login.login(req,res,AdminSQL)
-    }
+router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
+    login.login(req, res, AdminSQL)
+}
 )
 
-router.post('/logout',checkAuth, function(req, res) {
+router.post('/logout', checkAuth, function (req, res) {
     // Check session
     // if (res.cookie.username !==)
     // if (req.sessio)
