@@ -223,7 +223,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.account
                     error: 'Username or Password is incorrect'
                 });
             }
-            newUser = helper.encryptUserPassword(req.body.password);
+            const newUser = helper.encryptUserPassword(req.body.password);
             try {
                 const admin = await AdminSQL.create({
                     username: req.body.username,
@@ -232,14 +232,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.account
                     first_name: req.body.first_name,
                     middle_name: req.body.middle_name || '',
                     last_name: req.body.last_name,
-                    birth_date: req.body.birth_date || '',
-                    age: req.body.age || -1,
-                    gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    country: req.body.country || '',
-                    original_admin: true,
-                    affiliation_id: null,
-                    subscription_status: true
+                    isReseacher: false
                 });
                 return res.status(201).json({
                     success: true,

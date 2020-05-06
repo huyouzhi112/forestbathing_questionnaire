@@ -123,20 +123,18 @@ router.route('/')
                         permission_staff_create_staff:req.body.permission_staff_create_staff,
                         permission_staff_edit_staff:req.body.permission_staff_edit_staff,
                         permission_staff_delete_staff:req.body.permission_staff_delete_staff,
+                        isResearchProject:false,
                         // admin_id: [req.userData.userID],
                         // staff_ids: [], // req.body.staff_ids ||,
                         // resident_ids: [], 
                         // group_ids: [], // req.body.group_ids ||
                         // linked_account_ids: [] // req.body.linked_account_ids||
                     });
-                    affiliation.setAdmins(admin)
-                    // await AdminSQL.findByPk(admin._id), {affiliation_id:affiliation._id})
-                    // admin.affiliation_id = affiliation._id;
-                    // await admin.save();
+                    affiliation.setAdmin(admin)
                     return res.status(200).json({
                         success: true,
                         message: 'Affiliation successfully created',
-                        id: affiliation._id,
+                        id: affiliation.id,
                         affiliation_name: affiliation.affiliation_name
                     });
                 }

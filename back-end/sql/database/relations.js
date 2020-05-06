@@ -20,15 +20,50 @@ module.exports = () => {
     const ExperientialCentivizerNPC = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_npc")
     const ExperientialCentivizerTimestamp = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_timestamp")
     const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
-    // const GroupRelation = require("../src/models/group_relations")
-    // const LinkRelation = require('../src/models/linked_users_relations')
 
 
+
+    // Single player Relationships
+    // Cognitive centivizer
+    Resident.hasMany(CognitiveCentivizer)
+    CognitiveCentivizer.belongsTo(Resident)
+    /* 
+        User.hasMany(CognitiveCentivizer)
+        CognitiveCentivizer.belongsTo(User)
+    */
+
+    // Physical centivizer
+    Resident.hasMany(PhysicalCentivizer)
+    PhysicalCentivizer.belongsTo(Resident)
+    /* 
+        User.hasMany(PhysicalCentivizer)
+        PhysicalCentivizer.belongsTo(User)
+    */
+
+    // Experiential Centivizer
+    Resident.hasMany(ExperientialCentivizer)
+    ExperientialCentivizer.belongsTo(Resident)
+    /* 
+        User.hasMany(ExperientialCentivizer)
+        ExperientialCentivizer.belongsTo(User)
+    */
+
+    // Multiplayer 2racewithme, physicalcentivizer.residentId doesn't exist downside
+    // will need to eagar load to get physicalcentivizer.residentId
+    /* Racewithme.belongsToMany(Resident,{through:"RacewithmeResident"})
+    Resident.belongsToMany(Racewithme,{through:"RacewithmeResident"}) */
+    /* 
+        Racewithme.belongsToMany(User,{through:"RacewithmeUser"})
+        User.belongsToMany(Racewithme,{through:"RacewithmeUser"})
+    */
+
+/*     Researcher.belongsToMany(Affiliation,{through:"ResearcherAffiliation"})
+    Affiliation.belongsToMany(Researcher,{through:"ResearcherAffiliation"}) */
+    Affiliation.hasOne(Admin)
+    Admin.belongsTo(Affiliation)
+    // Affiliation.belongsToMany(Admin,{through:"AffiliationAdmin"})
+    // Admin.belongsToMany(Affiliation,{through:"AffiliationAdmin"})
     // Cog Cen
-    /* Missing user/resident to cognitive centivizer relation, using guest_id for now
-    // Cog Cen
-    // Interaction.hasMany(Triggers)
-    // Triggers.belongsTo(Interaction)*/
     CognitiveCentivizer.hasMany(Triggers)
     Triggers.belongsTo(CognitiveCentivizer)
     CognitiveCentivizer.hasMany(Interaction)
@@ -49,8 +84,7 @@ module.exports = () => {
     VirtualReality.hasMany(VirtualRealityTimestamp)
     VirtualRealityTimestamp.belongsTo(VirtualReality)
     // Affiliation Relationships
-    Affiliation.hasMany(Admin)
-    Admin.belongsTo(Affiliation)
+
     Affiliation.hasMany(Resident)
     Resident.belongsTo(Affiliation)
     Affiliation.hasMany(Staff)

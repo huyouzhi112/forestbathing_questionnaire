@@ -10,6 +10,7 @@ module.exports= sequelize.define("admin",{
     defaultValue:Sequelize.UUIDV4,
     primaryKey: true,
   },
+  isResearcher:Sequelize.BOOLEAN,
   username: {
     type: Sequelize.STRING,
     validate: {
@@ -39,7 +40,6 @@ module.exports= sequelize.define("admin",{
     type: Sequelize.STRING,
     unique: true
   },
- original_admin:Sequelize.BOOLEAN,
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,
    // affiliation_id: {

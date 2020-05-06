@@ -1,5 +1,6 @@
 const Sequelize = require("sequelize")
-const sequelize = new Sequelize("centivizer", 'root','Chamberoflife123!',{
+
+const sequelize = new Sequelize("centivizer", 'root',process.env.sqlPass,{
     host:'localhost',
     dialect:'mysql',
     logging: false,

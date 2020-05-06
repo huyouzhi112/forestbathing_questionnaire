@@ -3,7 +3,13 @@ const router = express.Router();
 const fs = require('fs');
 const jwt = require("jsonwebtoken");
 let spawn = require('child_process').spawn;
-
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
+const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
+const GroupSQL = require('../sql/src/models/long_term_care_models/group')
+const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
+const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
+const ResearcherSQL = require("../sql/src/models/long_term_care_models/researcher")
 const PeddlerDB = require('../models/pedalexerciser');
 const ExperientialDB = require('../models/experientialcentivizer');
 const CognitiveDB = require('../models/cognitivecentivizer')
@@ -25,7 +31,7 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 // Routing
 router.route('/')
     //Get all users in database, non detailed
-    .get(checkAuth, function (req, res) {
+/*     .get(checkAuth, function (req, res) {
         // Check authorzation
         if (req.userData.user_type === 'System') {
             ResearcherDB.find().select('-salt -saltedHash')
@@ -64,32 +70,31 @@ router.route('/')
         } else {
             return res.status(401).send({ error: 'Unauthorized' });
         }
-    })
+    }) */
 
 // Have to check for GET method
 router.route('/:researcherID')
-    .get(checkAuth, function (req, res) {
+    .get(checkAuth, async function (req, res) {
         // Check authorization
         if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)) {
-            ResearcherDB.findById(req.params.researcherID).select('-salt -saltedHash -__v')
-                .then(researcher => {
-                    if (!researcher) {
-                        return res.status(404).json({
-                            success: false,
-                            message: 'Unable to fetch researcher ID: ' + req.params.researcherID
-                        });
-                    }
-                    return res.status(200).json({
-                        success: true,
-                        researcher: researcher
-                    });
-                })
-                .catch(err => {
-                    return res.status(500).json({
+            try {
+                const researcher = await ResearcherSQL.findByPk(req.userData.userID)
+                if (!researcher) {
+                    return res.status(404).json({
                         success: false,
-                        error: err.message
+                        message: 'Unable to fetch researcher ID: ' + req.params.researcherID
                     });
+                }
+                return res.status(200).json({
+                    success: true,
+                    researcher: researcher
                 });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+            }
         } else {
             return res.status(401).json({
                 success: false,
@@ -104,30 +109,29 @@ router.route('/:researcherID')
             }),
             body: SignupEditValidation.researchers_PUT_schema
         }),
-        function (req, res) {
+        async function (req, res) {
             delete req.body.username;
             delete req.body.password;
             if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)) {
-                ResearcherDB.findByIdAndUpdate(req.params.researcherID, req.body, { new: true })
-                    .select('-salt -saltedHash -__v')
-                    .then(researcher => {
-                        if (!researcher) {
-                            return res.status(404).json({
-                                success: false,
-                                message: 'Unable to update research ID: ' + req.params.researcherID
-                            });
-                        }
-                        return res.status(200).json({
-                            success: true,
-                            researcher: researcher
-                        });
-                    })
-                    .catch(err => {
-                        return res.status(500).json({
+                try {
+                    const researcher = await ResearcherSQL.findByPk(req.userData.userID)
+                    if (!researcher) {
+                        return res.status(404).json({
                             success: false,
-                            error: err.message
+                            message: 'Unable to fetch researcher ID: ' + req.params.researcherID
                         });
+                    }
+                    await researcher.update(req.body)
+                    return res.status(200).json({
+                        success: true,
+                        message: resident.id + " was updated"
                     });
+                } catch (error) {
+                    return res.status(500).json({
+                        success: false,
+                        error: error.message
+                    });
+                }
             } else {
                 return res.status(401).json({
                     success: false,
@@ -135,27 +139,27 @@ router.route('/:researcherID')
                 });
             }
         })
-    .delete(checkAuth, function (req, res) {
+    .delete(checkAuth,async function (req, res) {
         if (req.userData.user_type === 'System') {
-            ResearcherDB.findByIdAndRemove(req.params.researcherID)
-                .then(researcher => {
-                    if (!researcher) {
-                        return res.status(404).json({
-                            success: false,
-                            message: 'Unable to delete researcher ID: ' + req.params.researcherID
-                        });
-                    }
-                    return res.status(200).json({
-                        success: true,
-                        message: 'Researcher ID: ' + researcher._id + ' deleted successfully'
-                    });
-                })
-                .catch(err => {
-                    return res.status(500).json({
+            try {
+                const researcher = await ResearcherSQL.findByPk(req.userData.userID)
+                if (!researcher) {
+                    return res.status(404).json({
                         success: false,
-                        error: err.message
+                        message: 'Unable to fetch researcher ID: ' + req.params.researcherID
                     });
+                }
+                await researcher.destroy()
+                return res.status(200).json({
+                    success: true,
+                    message: 'Researcher ID: ' + researcher.id + ' deleted successfully'
                 });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+            }
         } else {
             return res.status(401).json({
                 success: false,
@@ -164,9 +168,8 @@ router.route('/:researcherID')
         }
     })
 
-router.post('/signup', checkAuth, function (req, res) {
+router.post('/signup', checkAuth, async function (req, res) {
     // Add this user to User Database
-    console.log(req.body)
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
             success: false,
@@ -181,29 +184,43 @@ router.post('/signup', checkAuth, function (req, res) {
             error: 'Username or Password is incorrect'
         });
     }
+    if (!req.body.study_name) {
+        return res.status(400).json({
+            success: false,
+            error: 'No study name'
+        });
+    }
     if (req.userData.user_type === 'System') {
-        newUser = helper.encryptUserPassword(req.body.password);
-        ResearcherDB.create({
-            username: req.body.username,
-            salt: newUser.salt || '',
-            saltedHash: newUser.saltedHash || '',
-            first_name: req.body.first_name,
-            last_name: req.body.last_name,
-            email: req.body.email || '',
-            description: req.body.description || ''
-        })
-            .then(researcher => {
-                return res.status(201).json({
-                    message: 'Research created successfully',
-                    id: researcher.id,
-                    username: researcher.username
-                });
+
+        try {
+            const newUser = helper.encryptUserPassword(req.body.password);
+            const researcher = await ResearcherSQL.create({
+                username: req.body.username,
+                salt: newUser.salt || '',
+                saltedHash: newUser.saltedHash || '',
+                first_name: req.body.first_name,
+                last_name: req.body.last_name,
+                email: req.body.email || '',
             })
-            .catch(err => {
-                return res.status(500).json({
-                    error: err
-                });
+            const affiliation = await AffiliationSQL.create({
+                affiliation_name:req.body.study_name,
+                isResearchProject:true,
+                original_admin_id:researcher.id,
+            })
+            await affiliation.setResearchers(researcher)
+            return res.status(201).json({
+                success:true,
+                id:researcher.id,
+                studyID: affiliation.id
+            })
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                error: error.message
             });
+        }
+
+
     } else {
         return res.status(401).json({
             success: false,
