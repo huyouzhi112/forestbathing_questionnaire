@@ -246,7 +246,7 @@ router
         //   { multi: true }
         // );
         
-        await resident.destroy();
+        await user.destroy();
 
         return res.status(200).json({
           success: true,
