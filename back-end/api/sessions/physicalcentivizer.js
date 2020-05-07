@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 // Connect to database
-const SessionDB = require('../../models/pedalexerciser');
+const SessionDB = require('../../sql/src/models/session_models/Physical_Centivizer/physical_centivizer');
 const ResidentDB = require('../../models/user_models/resident');
 const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');
@@ -147,7 +147,10 @@ router.route('/')
             return res.status(401).json({ error: 'Unauthorized' });
         }
     })
-
+router.get('/researcher/',async function (req,res){
+    const sessions = await SessionDB.find({ip_address:"::ffff:142.166.42.222::ffff:142.166.42.222"})
+    return res.status(200).json({success:true,sessions:sessions})
+})
 // Get all sessions from a user
 router.get('/user/:userID', function(req,res){
     session.getOneUserAllSessions(req,res,SessionDB);

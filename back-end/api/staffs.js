@@ -19,6 +19,7 @@ const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const helper = require('../functions/helper'); ``
 const login = require('../controllers/login')
+const permissionChecker = require('../controllers/permissionChecker')
 
 // Routing
 
@@ -72,14 +73,8 @@ router.route('/:staffID')
         } else if (req.userData.user_type === 'Admins') {
             try {
                 // Verify if admin and staff belong to same affiliation
-                const you = await AdminSQL.findByPk(req.userData.userID)
-                if (you.affiliationId != staff.affiliationId) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized',
-                        message: 'This account is not authorized as the admin of staff ID: ' + req.params.staffID
-                    });
-                }
+                return await checkPersonIsUnderAdmin(req,res, staff.affiliationId, req.userData.userID)
+
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -89,6 +84,12 @@ router.route('/:staffID')
         } else if (req.userData.user_type === 'Staffs') {
             try {
                 const you = await StaffSQL.findByPk(req.userData.userID)
+                if (!staff) {
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch account ID: ' + req.userData.userID
+                    });
+                }
                 if (you.affiliationId != staff.affiliationId) {
                     return res.status(401).json({
                         success: false,

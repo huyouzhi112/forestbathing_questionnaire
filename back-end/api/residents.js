@@ -19,6 +19,7 @@ const login = require('../controllers/login')
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const { Joi, celebrate } = require('celebrate');
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
+const permissionChecker = require('../controllers/permissionChecker')
 
 
 
@@ -76,15 +77,7 @@ router.route('/:residentID')
 
         } else if (req.userData.user_type === 'Admins') {
             try {
-                // Verify if admin and resident belong to same affiliation
-                const you = await AdminSQL.findByPk(req.userData.userID)
-                if (you.affiliationId != resident.affiliationId) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized',
-                        message: 'This account is not authorized as the admin of resident ID: ' + req.params.residentID
-                    });
-                }
+                return await checkPersonIsUnderAdmin(req,res,resident.affiliationId,req.userData.userID)
             } catch (error) {
                 return res.status(500).json({
                     success: false,
@@ -131,20 +124,9 @@ router.route('/:residentID')
             }
         } else if (req.userData.user_type === 'LinkedAccounts') {
             try {
-                //Verify if resident is getting himself
-                const caregiver = await LinkedAccountSQL.findByPk(req.userData.userID)
-                let verified = false
-                const cl = await caregiver.getResidents()
-                cl.forEach((r) => {
-                    if (r.id == req.params.residentID) {
-                        verified = true
-                    }
-                })
-                if (!verified) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized'
-                    });
+                const error = await permissionChecker.checkResidentIsLinkedToCaregiver(req,res,req.params.residentID,req.userData.userID)
+                if(error){
+                    return error
                 }
             } catch (error) {
                 return res.status(500).json({
@@ -507,9 +489,6 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     gender: req.body.gender || '',
                     email: req.body.email || '',
                     country: req.body.country || '',
-                    session_ids: [],
-                    status: req.body.status || '',
-                    subscription_status: true,
                     canAccessData:true
                 });
                 await affiliation.addResidents(resident)

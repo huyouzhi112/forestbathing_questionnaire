@@ -337,27 +337,27 @@ router.get('/researcher/',async function (req,res){
 })
 // Get all sessions from a user
 router.get('/user/:userID', function (req, res) {
-    session.getOneUserAllSessions(req, res, SessionDB);
+    return session.getOneUserAllSessions(req, res, CogSQL);
 })
 
 // get all sessions from a resident
 router.get('/resident/:residentID', function (req, res) {
-    session.getOneResidentAllSessions(req, res, SessionDB);
+    return session.getOneResidentAllSessions(req, res, CogSQL);
 })
 
 // get all sessions from a group
 router.get('/group/:groupID', function (req, res) {
-    session.getOneGroupAllSessions(req, res, SessionDB);
+    return session.getOneGroupAllSessions(req, res, CogSQL);
 })
 
 // get all sessions from a affliation
 router.get('/affiliation/:affiliationID', function (req, res) {
-    session.getOneAffiliationAllSessions(req, res, SessionDB);
+    return session.getOneAffiliationAllSessions(req, res, CogSQL);
 })
 
 // get a specific session
 router.get('/:sessionID', function (req, res) {
-    session.getOneSession(req, res, CogSQL);
+    return session.getOneSession(req, res, CogSQL);
 })
 
 module.exports = router;
