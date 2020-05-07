@@ -3,6 +3,7 @@ module.exports = () => {
     const Interaction = require('../src/models/session_models/Cognitive_Centivizer/interaction')
     const Staff = require("../src/models/long_term_care_models/staff")
     const Resident = require("../src/models/long_term_care_models/resident")
+    const User = require("../src/models/long_term_care_models/user")
     const Admin = require("../src/models/long_term_care_models/admin")
 
     const Researcher = require("../src/models/long_term_care_models/researcher")
@@ -47,6 +48,57 @@ module.exports = () => {
         User.hasMany(ExperientialCentivizer)
         ExperientialCentivizer.belongsTo(User)
     */
+
+
+    // Single player Relationships - User
+    // Cognitive centivizer
+    User.hasMany(CognitiveCentivizer)
+    CognitiveCentivizer.belongsTo(Resident)
+    /* 
+        User.hasMany(CognitiveCentivizer)
+        CognitiveCentivizer.belongsTo(User)
+    */
+
+    // // Physical centivizer               - user does not have?
+    // User.hasMany(PhysicalCentivizer)
+    // PhysicalCentivizer.belongsTo(Resident)
+    // /* 
+    //     User.hasMany(PhysicalCentivizer)
+    //     PhysicalCentivizer.belongsTo(User)
+    // */
+
+    // Experiential Centivizer
+    User.hasMany(ExperientialCentivizer)
+    ExperientialCentivizer.belongsTo(Resident)
+
+                                                //personal tv, pedal exerciser, travel video?
+
+    //not sure about these                                            
+    User.belongsToMany(
+        LinkedAccount, 
+        {as: 'currentLinkedAccount',
+         through: 'UserCurrrentLinkedAccount'},
+    );
+
+    LinkedAccount.belongsToMany(
+        User, 
+        {as: 'principal',
+         through: 'UserCurrrentLinkedAccount'},
+    );
+
+    User.belongsToMany(
+        LinkedAccount, 
+        {as: 'linkedAccountRequest',
+         through: 'UserCurrrentLinkedAccount'},
+    );
+
+    LinkedAccount.belongsToMany(
+        User, 
+        {as: 'requestPrincipal',
+         through: 'UserCurrrentLinkedAccount'},
+    );
+
+
 
     // Multiplayer 2racewithme, physicalcentivizer.residentId doesn't exist downside
     // will need to eagar load to get physicalcentivizer.residentId
