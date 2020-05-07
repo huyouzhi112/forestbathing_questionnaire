@@ -9,7 +9,7 @@ const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
-const ResearcherSQL = require("../sql/src/models/long_term_care_models/researcher")
+// const ResearcherSQL = require("../sql/src/models/long_term_care_models/notusingresearcher")
 const PeddlerDB = require('../models/pedalexerciser');
 const ExperientialDB = require('../models/experientialcentivizer');
 const CognitiveDB = require('../models/cognitivecentivizer')
@@ -73,7 +73,7 @@ router.route('/')
     }) */
 
 // Have to check for GET method
-router.route('/:researcherID')
+/* router.route('/:researcherID')
     .get(checkAuth, async function (req, res) {
         // Check authorization
         if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)) {
@@ -167,7 +167,7 @@ router.route('/:researcherID')
             });
         }
     })
-
+ */
 router.post('/signup', checkAuth, async function (req, res) {
     // Add this user to User Database
     if (!req.body.username || !req.body.password) {
@@ -190,24 +190,44 @@ router.post('/signup', checkAuth, async function (req, res) {
             error: 'No study name'
         });
     }
-    if (req.userData.user_type === 'System') {
+    if (req.userData.user_type === 'Systems') {
 
         try {
+            const checkAffiliation = await AffiliationSQL.findOne({where:{affiliation_name:req.body.study_name}})
+            if(checkAffiliation){
+                return res.status(400).json({
+                    success:false,
+                    error:"A research project with this name already exists"
+                })
+            }
             const newUser = helper.encryptUserPassword(req.body.password);
-            const researcher = await ResearcherSQL.create({
+            const researcher = await AdminSQL.create({
                 username: req.body.username,
                 salt: newUser.salt || '',
                 saltedHash: newUser.saltedHash || '',
                 first_name: req.body.first_name,
                 last_name: req.body.last_name,
                 email: req.body.email || '',
+                isResearcher:true,
             })
             const affiliation = await AffiliationSQL.create({
                 affiliation_name:req.body.study_name,
                 isResearchProject:true,
-                original_admin_id:researcher.id,
+                permission_staff_create_group:false,
+                permission_staff_edit_group:false,
+                permission_staff_delete_group:false,
+                permission_staff_only_view_groups_and_residents_apart_of:false,
+                permission_staff_create_linked:false,
+                permission_staff_edit_linked:false,
+                permission_staff_delete_linked:false,
+                permission_staff_create_resident:false,
+                permission_staff_edit_resident:false,
+                permission_staff_delete_resident:false,
+                permission_staff_create_staff:false,
+                permission_staff_edit_staff:false,
+                permission_staff_delete_staff:false,
             })
-            await affiliation.setResearchers(researcher)
+            await affiliation.setAdmin(researcher)
             return res.status(201).json({
                 success:true,
                 id:researcher.id,
@@ -229,7 +249,11 @@ router.post('/signup', checkAuth, async function (req, res) {
     }
 })
 
-router.post('/login', celebrate({ body: AuthenticateValidation.login }), async function (req, res) {
+router.post('/login', celebrate({ body: AuthenticateValidation.login }), async function(req,res){
+    login.login(req, res, AdminSQL)
+
+})
+/* async function (req, res) {
 
 
     if (!req.body.username || !req.body.password) {
@@ -328,10 +352,10 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), async f
             error: error.message + process.env.JWT_KEY
         });
     }
-})
-router.put('/edit/change_password', checkAuth, celebrate({ body: AuthenticateValidation.change_password }), function (req, res) {
+}) */
+/* router.put('/edit/change_password', checkAuth, celebrate({ body: AuthenticateValidation.change_password }), function (req, res) {
     edit_account.change_password(req, res, ResearcherDB);
-})
+}) */
 
 function isDate(value) {
     return value instanceof Date;

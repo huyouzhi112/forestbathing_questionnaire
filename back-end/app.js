@@ -56,7 +56,7 @@ const ResidentSQL = require('./sql/src/models/long_term_care_models/resident')
 const StaffSQL = require('./sql/src/models/long_term_care_models/staff')
 const AdminSQL = require('./sql/src/models/long_term_care_models/admin')
 const LinkedAccountSQL = require('./sql/src/models/long_term_care_models/linked_accounts')
-const ResearcherSQL = require('./sql/src/models/long_term_care_models/researcher')
+// const ResearcherSQL = require('./sql/src/models/long_term_care_models/researcher')
 const SystemSQl = require('./sql/src/models/long_term_care_models/system')
 const InteractionSQL = require('./sql/src/models/session_models/Cognitive_Centivizer/interaction')
 

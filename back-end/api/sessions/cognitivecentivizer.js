@@ -12,9 +12,14 @@ const GroupDB = require('../../models/group');
 const session = require('../../controllers/session')
 // helper function
 const logging = require('../../controllers/logging')
-
+const helper = require('../../functions/helper')
 const getIpAddress = require("../../controllers/getIPaddress")
-
+const AdminSQL = require('../../sql/src/models/long_term_care_models/admin')
+const AffiliationSQL = require('../../sql/src/models/long_term_care_models/affiliation')
+const ResidentSQL = require('../../sql/src/models/long_term_care_models/resident')
+const GroupSQL = require('../../sql/src/models/long_term_care_models/group')
+const LinkedAccountSQL = require('../../sql/src/models/long_term_care_models/linked_accounts')
+const StaffSQL = require('../../sql/src/models/long_term_care_models/staff')
 const CogSQL = require('../../sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer')
 const InteractionsSQL = require('../../sql/src/models/session_models/Cognitive_Centivizer/interaction')
 const TriggersSQL = require('../../sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer_trigger')
@@ -110,9 +115,9 @@ router.route('/')
             return res.status(401).json({ error: 'Unauthorized' });
         }
     })
-router.post('/braintagger', async function (req, res) {
-    // console.log(req.body);
 
+// This route will be for only research studies
+router.post('/braintagger', async function (req, res) {
     if (req.userData.user_type === 'User') {
         try {
             const user = await UserDB.findById(req.userData.userID)
@@ -150,7 +155,7 @@ router.post('/braintagger', async function (req, res) {
     } else if (req.userData.user_type === 'Unauthorized') {
         try {
             let session
-            if (req.body.triggers) {
+        /*     if (req.body.triggers) {
                 let participant_name
                 if (req.body.participant) {
                     participant_name = req.body.participant
@@ -182,31 +187,13 @@ router.post('/braintagger', async function (req, res) {
                 const interactionsSQL = await InteractionsSQL.bulkCreate(req.body.interactions)
                 await cognitiveCentivizerSession.setInteractions(interactionsSQL)
 
-                session = await CognitiveFRMIDB.create({
-                    guest_id: participant_name || "No_name",
-                    age: req.body.age || -1,
-                    studyName: "With Triggers",
-                    sessionNumber: req.body.session || "-1",
-                    participantName: participant_name || "No_name",
-                    gameID: req.body.gameID || "Not specified",
-                    datetime: req.body.datetime || '',
-                    start_time: req.body.firstMole || -1,
-                    end_time: req.body.gameEnd || -1,
-                    firstTrigger: req.body.initialTrigger || -1,
-                    firstTriggerOfRun: req.body.firstTriggerOfRun || -1,
-                    firstMole: req.body.firstMole || -1,
-                    interactions: req.body.interactions || [],
-                    triggers: req.body.triggers || [],
-                    finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
-                    gameVersion: "FMRI",
-                    runNumber: req.body.runNumber,
-                    ip_address: getIpAddress.getIp(req) || "No where"
-                })
-                // }
+                
 
                 return res.status(201).json({ success: true, message: "Successfully created sessionid:" + session._id, token: req.body.gameToken })
 
-            } else if (req.body.studyName) {
+            } else  */
+            
+            if (req.body.studyName) {
                 let participant_name
                 if (req.body.participant) {
                     participant_name = req.body.participant
@@ -214,7 +201,7 @@ router.post('/braintagger', async function (req, res) {
                 }
                 console.log(new Date(req.body.firstMole))
                 const cognitiveCentivizerSession=await CogSQL.create({
-                    guest_id: participant_name || "No_name",
+                    guest_id: req.body.guest_id,//participent_name, || "No_name",
                     age: req.body.age || -1,
                     studyName: req.body.studyName || "Default",
                     sessionNumber: req.body.session || "-1",
@@ -233,27 +220,64 @@ router.post('/braintagger', async function (req, res) {
                 const interactionsSQL = await InteractionsSQL.bulkCreate(req.body.interactions)
                 await cognitiveCentivizerSession.setInteractions(interactionsSQL)
 
-                session = await CognitiveFRMIDB.create({
-                    guest_id: participant_name || "No_name",
-                    age: req.body.age || -1,
-                    studyName: req.body.studyName || "Default",
-                    sessionNumber: req.body.session || "-1",
-                    participantName: participant_name || "No_name",
-                    gameID: req.body.gameID || "Not specified",
-                    datetime: req.body.datetime || '',
-                    start_time: req.body.firstMole || -1,
-                    end_time: req.body.gameEnd || -1,
-                    firstMole: req.body.firstMole || -1,
-                    interactions: req.body.interactions || [],
-                    finalScore: req.body.interactions[req.body.interactions.length - 1].currentScore || 0,
-                    gameVersion: "Bruce 3 Games",
-                    runNumber: req.body.runNumber,
-                    ip_address: getIpAddress.getIp(req) || "No where"
+                // Find research study 
+                const affiliation = await AffiliationSQL.findOne({where:{affiliation_name:req.body.studyName}})
+                if(!affiliation){
+                    return res.status(404).json({ success: true, message: "Successfully created sessionid:" + cognitiveCentivizerSession.id, token: req.body.gameToken, error:"Unable to match to existing research project" })
+                }
+                const admin = await affiliation.getAdmin()
+                if(!admin){
+                    return res.status(404).json({ success: false, error:"Unable to fetch researcher of study" })
+                }
+                const residents = await affiliation.getResidents()
+                if(!residents){
+                    // TODO: check if its empty does it still throw this error
+                    return res.status(404).json({
+                        success: false,
+                        error: "Unable to fetch participants from study"
+                    });
+                }
+                let exists = false
+                let foundResident 
+                residents.forEach((r)=>{
+                    if(r.username == req.body.guest_id){
+                        exists = true
+                        foundResident = r
+                    }
                 })
-                return res.status(201).json({ success: true, message: "Successfully created sessionid:" + session._id, token: req.body.gameToken })
+                if(exists){
+                    await foundResident.addCognitiveCentivizers(cognitiveCentivizerSession)
+                    return res.status(201).json({ success: true, message: "Successfully created sessionid:" + cognitiveCentivizerSession.id, token: req.body.gameToken })
+                    
+                }else{
+                    // If password is given the resident can access the account otherwise cannot
+                    let canAccessData = false
+                    let newUser
+                    if(req.body.password){
+                        canAccessData = true
+                        newUser = helper.encryptUserPassword(req.body.password);
+
+                    }else{
+                        newUser = helper.encryptUserPassword("defaultPass1@");
+
+                    }
+                    const resident = await ResidentSQL.create({
+                        username: req.body.guest_id,
+                        salt: newUser.salt || '',
+                        saltedHash: newUser.saltedHash || '',
+                        first_name: req.body.guest_id,
+                        middle_name: req.body.middle_name || '',
+                        last_name: req.body.guest_id,
+                        birth_date: Date.now(),
+                        canAccessData:canAccessData
+                    });
+                    await affiliation.addResidents(resident)
+                    await resident.addCognitiveCentivizers(cognitiveCentivizerSession)
+                }
+                return res.status(201).json({ success: true, message: "Successfully created sessionid:" + cognitiveCentivizerSession.id, token: req.body.gameToken })
 
             }
-            else {
+           /*  else {
                 const cognitiveCentivizerSession=await CogSQL.create({
                     guest_id: req.body.guest_id,
                     age: req.body.age || -1,
@@ -287,15 +311,18 @@ router.post('/braintagger', async function (req, res) {
                     ip_address: getIpAddress.getIp(req) || "No where"
 
                 })
-            }
-            return res.status(201).json({
+            } */
+            return res.status(400).json({success:false,error:"Reached end"})
+            /*             return res.status(201).json({
                 message: 'Session created successfully',
                 session_id: session._id
-            });
+            }); */
         } catch (error) {
+            console.log(req.body.guest_id)
             logging.logError(error, "Cognitive")
             console.log(error)
             return res.status(500).json({
+                success:false,
                 error: error
             });
         }
@@ -303,6 +330,10 @@ router.post('/braintagger', async function (req, res) {
     } else {
         return res.status(401).json({ error: 'Unauthorized' });
     }
+})
+router.get('/researcher/',async function (req,res){
+    const sessions = await SessionDB.find({gameVersion:"Japan"})
+    return res.status(200).json({success:true,sessions:sessions})
 })
 // Get all sessions from a user
 router.get('/user/:userID', function (req, res) {

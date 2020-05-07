@@ -510,6 +510,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
+                    canAccessData:true
                 });
                 await affiliation.addResidents(resident)
                 // Update affiliation resident list
@@ -645,6 +646,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
+                    canAccessData:true
                 });
                 await affiliation.addResidents(resident)
                 // Update affiliation resident list
@@ -782,6 +784,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
+                    canAccessData:true
                 });
                 await affiliation.addResidents(resident)
                 // Update affiliation resident list

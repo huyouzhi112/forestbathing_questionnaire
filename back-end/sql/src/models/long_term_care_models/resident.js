@@ -10,11 +10,12 @@ module.exports= sequelize.define("resident",{
   username: {
     type: Sequelize.STRING,
     validate: {
-      len: [4, 30]
+      len: [1, 30]
     },
     unique: true,
     allowNull: false
   },
+  canAccessData:Sequelize.BOOLEAN,
   salt: {
     type: Sequelize.STRING,
     allowNull: false

@@ -232,7 +232,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.account
                     first_name: req.body.first_name,
                     middle_name: req.body.middle_name || '',
                     last_name: req.body.last_name,
-                    isReseacher: false
+                    isResearcher: false
                 });
                 return res.status(201).json({
                     success: true,

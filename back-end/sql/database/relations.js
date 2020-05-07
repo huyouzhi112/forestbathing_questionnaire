@@ -5,7 +5,7 @@ module.exports = () => {
     const Resident = require("../src/models/long_term_care_models/resident")
     const Admin = require("../src/models/long_term_care_models/admin")
 
-    const Researcher = require("../src/models/long_term_care_models/researcher")
+    // const Researcher = require("../src/models/long_term_care_models/notusingresearcher")
     const LinkedAccount = require("../src/models/long_term_care_models/linked_accounts")
     const System = require("../src/models/long_term_care_models/system")
     const Group = require("../src/models/long_term_care_models/group")

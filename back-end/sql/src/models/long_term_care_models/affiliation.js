@@ -10,7 +10,8 @@ module.exports = sequelize.define("affiliation", {
     },
     affiliation_name: {
         type: Sequelize.STRING,
-        allowNull: false
+        allowNull: false,
+        unique:true
     },
     isResearchProject: {
         type: Sequelize.BOOLEAN,

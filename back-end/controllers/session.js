@@ -3,6 +3,12 @@ const StaffDB= require('../models/user_models/staff')
 const ResidentDB=require('../models/user_models/resident')
 const UserDB =require('../models/user_models/user')
 const GroupDB =require('../models/group')
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
+const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
+const GroupSQL = require('../sql/src/models/long_term_care_models/group')
+const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
+const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const Interactions = require('../sql/src/models/session_models/Cognitive_Centivizer/interaction')
 function GetAllSessionsFromResidents(i, resident_ids, res,SessionDB, callback){
     if (i < resident_ids.length){
@@ -113,7 +119,7 @@ exports.getOneUserAllSessions=function(req,res,SessionDB){
     }
 }
 exports.getOneResidentAllSessions=function(req,res,SessionDB){
-    if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher' || (req.userData.user_type ==='Resident' && req.params.residentID === req.userData.userID)){
+    if (req.userData.user_type === 'Systems'  || (req.userData.user_type ==='Residents' && req.params.residentID === req.userData.userID)){
         SessionDB.find({user_id: req.params.residentID})
         .then(sessions => {
             if (!sessions) {
@@ -130,7 +136,7 @@ exports.getOneResidentAllSessions=function(req,res,SessionDB){
                 error: err.message
             });
         });
-    } else if (req.userData.user_type === 'Staff'){
+    } else if (req.userData.user_type === 'Staffs'){
         //Find staff's groups and check if staffWithinGroup and residentWithinGroup, if so, then staff can get all sessions
         //Staff has multiple groups so search within each group
         StaffDB.findById(req.userData.userID)
@@ -211,7 +217,7 @@ exports.getOneResidentAllSessions=function(req,res,SessionDB){
             //     })
             // })
 
-    } else if (req.userData.user_type === 'Admin'){
+    } else if (req.userData.user_type === 'Admins'){
         // Verify if resident is in the affiliation that admin is in control of
         AffiliationDB.findOne({admin_id: req.userData.userID})
         .then(affiliation => {
@@ -270,7 +276,7 @@ exports.getOneResidentAllSessions=function(req,res,SessionDB){
         //         }
         //     }
         // })
-    } else if (req.userData.user_type === 'LinkedAccount'){
+    } else if (req.userData.user_type === 'LinkedAccounts'){
         // Verify if person requesting is caregiver of resident
         ResidentDB.findById(req.params.residentID)
         .then(resident => {
@@ -336,6 +342,31 @@ exports.getOneResidentAllSessions=function(req,res,SessionDB){
     //     })
     } else {
         return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        const sessions = await SessionDB.findAll({
+            where:{guest_id:req.params.residentID},
+            attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
+            include:[{}]
+        
+        })
+        const affiliation = await AffiliationSQL.findByPk(req.params.affiliation_id);
+        if (!affiliation) {
+            return res.status(404).json({
+                success: false,
+                error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            affiliation: affiliation
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            error: error.message
+        });
     }
 }
 exports.getOneGroupAllSessions=function(req,res,SessionDB){
