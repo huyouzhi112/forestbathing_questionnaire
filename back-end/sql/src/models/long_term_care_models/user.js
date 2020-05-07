@@ -66,9 +66,9 @@ module.exports = sequelize.define('user', {
 
   //session_ids: {},        //will be taken care of in relations.js?
 
-  status: Sequelize.STRING,
+  // status: Sequelize.STRING,
 
-  subscription_status: Sequelize.BOOLEAN,
+  // subscription_status: Sequelize.BOOLEAN,
 
   //linked_account_ids: {},
 

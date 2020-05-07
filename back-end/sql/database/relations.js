@@ -59,13 +59,13 @@ module.exports = () => {
         CognitiveCentivizer.belongsTo(User)
     */
 
-    // // Physical centivizer               - user does not have?
-    // User.hasMany(PhysicalCentivizer)
-    // PhysicalCentivizer.belongsTo(Resident)
-    // /* 
-    //     User.hasMany(PhysicalCentivizer)
-    //     PhysicalCentivizer.belongsTo(User)
-    // */
+    // Physical centivizer               - renamed from pedalExerciser
+    User.hasMany(PhysicalCentivizer)
+    PhysicalCentivizer.belongsTo(Resident)
+    /* 
+        User.hasMany(PhysicalCentivizer)
+        PhysicalCentivizer.belongsTo(User)
+    */
 
     // Experiential Centivizer
     User.hasMany(ExperientialCentivizer)
@@ -73,30 +73,30 @@ module.exports = () => {
 
                                                 //personal tv, pedal exerciser, travel video?
 
-    //not sure about these                                            
-    User.belongsToMany(
-        LinkedAccount, 
-        {as: 'currentLinkedAccount',
-         through: 'UserCurrrentLinkedAccount'},
-    );
+    //not sure about these              //forget about for now                                
+    // User.belongsToMany(
+    //     LinkedAccount, 
+    //     {as: 'currentLinkedAccount',
+    //      through: 'UserCurrrentLinkedAccount'},
+    // );
 
-    LinkedAccount.belongsToMany(
-        User, 
-        {as: 'principal',
-         through: 'UserCurrrentLinkedAccount'},
-    );
+    // LinkedAccount.belongsToMany(
+    //     User, 
+    //     {as: 'principal',
+    //      through: 'UserCurrrentLinkedAccount'},
+    // );
 
-    User.belongsToMany(
-        LinkedAccount, 
-        {as: 'linkedAccountRequest',
-         through: 'UserCurrrentLinkedAccount'},
-    );
+    // User.belongsToMany(
+    //     LinkedAccount, 
+    //     {as: 'linkedAccountRequest',
+    //      through: 'UserCurrrentLinkedAccount'},
+    // );
 
-    LinkedAccount.belongsToMany(
-        User, 
-        {as: 'requestPrincipal',
-         through: 'UserCurrrentLinkedAccount'},
-    );
+    // LinkedAccount.belongsToMany(
+    //     User, 
+    //     {as: 'requestPrincipal',
+    //      through: 'UserCurrrentLinkedAccount'},
+    // );
 
 
 

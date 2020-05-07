@@ -118,7 +118,7 @@ exports.getOneUserAllSessions=function(req,res,SessionDB){
         return res.status(401).json({ error: 'Unauthorized' });
     }
 }
-exports.getOneResidentAllSessions=function(req,res,SessionDB){
+exports.getOneResidentAllSessions=async function(req,res,SessionDB){
     if (req.userData.user_type === 'Systems'  || (req.userData.user_type ==='Residents' && req.params.residentID === req.userData.userID)){
         SessionDB.find({user_id: req.params.residentID})
         .then(sessions => {
