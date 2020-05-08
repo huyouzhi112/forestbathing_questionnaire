@@ -77,7 +77,10 @@ router.route('/:residentID')
 
         } else if (req.userData.user_type === 'Admins') {
             try {
-                return await checkPersonIsUnderAdmin(req,res,resident.affiliationId,req.userData.userID)
+                const error = await permissionChecker.checkPersonIsUnderAdmin(req,res,resident.affiliationId,req.userData.userID)
+                if(!error){
+                    return error
+                }
             } catch (error) {
                 return res.status(500).json({
                     success: false,
