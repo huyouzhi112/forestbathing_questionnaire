@@ -45,6 +45,7 @@ const resident = require('./api/residents')
 const researcher = require('./api/researcher')
 const linked_accounts = require('./api/linkedAccount')
 const affiliations = require('./api/affiliation');
+const potentialFriendsList = require('./api/potentialFriendsList');
 
 const errLogging = require('./middleware/errLogging')
 const reqLogging = require('./middleware/requestLogging')
@@ -184,6 +185,7 @@ app.use('/api/linked_accounts', linked_accounts);
 
 app.use('/api/groups', checkAuth, groups);
 app.use('/api/affiliations', checkAuth, affiliations);
+app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 
 app.use('/api/bootstrap',router.post('/:param',async(req,res)=>{
     const params = req.params.param
