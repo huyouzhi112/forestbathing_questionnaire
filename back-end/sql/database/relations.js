@@ -53,7 +53,7 @@ module.exports = () => {
     // Single player Relationships - User
     // Cognitive centivizer
     User.hasMany(CognitiveCentivizer)
-    CognitiveCentivizer.belongsTo(Resident)
+    CognitiveCentivizer.belongsTo(User)
     /* 
         User.hasMany(CognitiveCentivizer)
         CognitiveCentivizer.belongsTo(User)
@@ -61,7 +61,7 @@ module.exports = () => {
 
     // Physical centivizer               - renamed from pedalExerciser
     User.hasMany(PhysicalCentivizer)
-    PhysicalCentivizer.belongsTo(Resident)
+    PhysicalCentivizer.belongsTo(User)
     /* 
         User.hasMany(PhysicalCentivizer)
         PhysicalCentivizer.belongsTo(User)
@@ -69,7 +69,7 @@ module.exports = () => {
 
     // Experiential Centivizer
     User.hasMany(ExperientialCentivizer)
-    ExperientialCentivizer.belongsTo(Resident)
+    ExperientialCentivizer.belongsTo(User)
 
                                                 //personal tv, pedal exerciser, travel video?
 
