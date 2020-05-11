@@ -105,25 +105,34 @@ router.route('/')
                     });
                 } else {
                     const affiliation = await AffiliationSQL.create({
+
                         affiliation_name: req.body.affiliation_name,
                         address: req.body.address || '',
                         num_of_units: req.body.num_of_units || 0,
                         num_of_ppl_dementia: req.body.num_of_ppl_dementia || 0,
-                        original_admin_id:req.userData.userID,
+
+                        // original_admin_id:req.userData.userID,
+
                         permission_staff_create_group:req.body.permission_staff_create_group,
                         permission_staff_edit_group:req.body.permission_staff_edit_group,
                         permission_staff_delete_group:req.body.permission_staff_delete_group,
+
                         permission_staff_only_view_groups_and_residents_apart_of:req.body.permission_staff_only_view_groups_and_residents_apart_of,
+                        
                         permission_staff_create_linked:req.body.permission_staff_create_linked,
                         permission_staff_edit_linked:req.body.permission_staff_edit_linked,
                         permission_staff_delete_linked:req.body.permission_staff_delete_linked,
+
                         permission_staff_create_resident:req.body.permission_staff_create_resident,
                         permission_staff_edit_resident:req.body.permission_staff_edit_resident,
                         permission_staff_delete_resident:req.body.permission_staff_delete_resident,
+                        
                         permission_staff_create_staff:req.body.permission_staff_create_staff,
                         permission_staff_edit_staff:req.body.permission_staff_edit_staff,
                         permission_staff_delete_staff:req.body.permission_staff_delete_staff,
+
                         isResearchProject:false,
+
                         // admin_id: [req.userData.userID],
                         // staff_ids: [], // req.body.staff_ids ||,
                         // resident_ids: [], 
