@@ -71,7 +71,9 @@ router.route('/:adminID')
                     error: error.message
                 });
             }
-        }/* else if(req.userData.user_type === 'Admin'){
+        }
+        /* 
+        else if(req.userData.user_type === 'Admin'){
             try {
                 const admin = await AdminSQL.findOne({where:{id:req.params.adminID},
                     attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}})
@@ -101,13 +103,65 @@ router.route('/:adminID')
                 });
             }
 
-        }  */else {
+        }  
+        */
+        else {
             return res.status(401).json({
                 success: false,
                 error: 'Unauthorized'
             });
         }
     })
+
+    .put(checkAuth, celebrate({
+            params: Joi.object().keys({ 
+                adminID :Joi.string().length(36).required()
+            }),
+            body:SignupEditValidation.accounts_PUT_schema
+        }),
+
+        async function(req, res) {
+            // Prevent req.body to change senstive information
+            delete req.body.affiliation_id;
+            delete req.body.username;
+            delete req.body.password;
+            delete req.body.salt;
+            delete req.body.saltedHash;
+            delete req.body.subscription_status;
+            delete req.body.ryan;
+    
+            if (req.userData.user_type === 'System' || (req.userData.user_type === 'Admin' && req.userData.userID === req.params.adminID)) {
+                try {
+                    const admin = await AdminSQL.findByPk(req.params.adminID);
+                    if (!admin) {
+                        return res.status(404).json({
+                            success: false,
+                            error: 'Unable to fetch admin ID: ' + req.params.adminID
+                        });
+                    }
+
+                    await admin.update(req.body);
+
+                    return res.status(200).json({
+                        success: true,
+                        admin: admin,
+                    });
+                } catch (error) {
+                    return res.status(500).json({
+                        success: false,
+                        error: error.message
+                    });
+                }
+            } else {
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                });
+            }
+        }
+    );
+
+    
 /*  .put(checkAuth, celebrate({
      params: Joi.object().keys({ 
          adminID :Joi.string().length(36).required()
@@ -254,9 +308,8 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.account
     })
 
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
-    login.login(req, res, AdminSQL)
-}
-)
+    login.login(req, res, AdminSQL);
+})
 
 router.post('/logout', checkAuth, function (req, res) {
     // Check session
