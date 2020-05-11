@@ -51,18 +51,9 @@ router.route("/:residentID")
         } else if(req.userData.user_type === 'Admins'){
             //check if right affiliation
             try {
-                const admin = await AdminSQL.findByPk(req.userData.userID)
-                if (!admin) {
-                    return res.status(404).json({
-                        success: false,
-                        error: 'Unable to fetch admin ID: ' + adminID
-                    });
-                }
-                if (admin.affiliationId != resident.affiliationId) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized'
-                    });
+                const error = await permissionChecker.checkPersonIsUnderAdmin(req,res,resident.affiliationId,req.userData.userID);
+                if(error){
+                    return error;
                 }
             } catch (error) {
                 return res.status(500).json({
