@@ -344,92 +344,124 @@ router.route('/')
         }
     })
 // Only System Admin and Admin
-router.get('/:affiliation_id/admins', async function(req,res) {
-    const admins = await AdminSQL.findAll({where:{affiliationId: req.params.affiliation_id}
-        ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
-    });
-    if (req.userData.user_type === 'Systems') {
+router.get('/:affiliation_id/admins', 
 
-    } else if (req.userData.user_type === 'Admins') {
-        try {
-            const you = await AdminSQL.findByPk(req.userData.userID)
-            if(you.affiliationId != req.params.affiliation_id){
-                return res.status(401).json({
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    async function(req,res) {
+        const admins = await AdminSQL.findAll({where:{affiliationId: req.params.affiliation_id}
+            ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
+        });
+        if (req.userData.user_type === 'Systems') {
+
+        } else if (req.userData.user_type === 'Admins') {
+            try {
+                const you = await AdminSQL.findByPk(req.userData.userID)
+                if(you.affiliationId != req.params.affiliation_id){
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized',
+                        message: 'This account is not authorized as the admin of affiliation ID: ' + req.params.affiliation_id
+                    });
+                }
+
+            } catch (error) {
+                return res.status(500).json({
                     success: false,
-                    error: 'Unauthorized',
-                    message: 'This account is not authorized as the admin of affiliation ID: ' + req.params.affiliation_id
+                    error: error.message
                 });
             }
+        } else {
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized'
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            admins: admins
+        });
+    }
+);
 
-        } catch (error) {
+// Only System Admin, Admin, and Staff (?)
+router.get('/:affiliation_id/staffs',
+
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    canViewGroupsStaffsResidentsInAffiliation, 
+
+    async function(req,res) {
+        try{
+            const staffs = await StaffSQL.findAll({where:{affiliationId: req.params.affiliation_id}
+                ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
+            ,include:[
+                {model:GroupSQL,through:{attributes:[]},attributes:['id']}
+            ]});
+            if (!staffs) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch staff(s) of affiliation ID: ' + req.params.affiliation_id
+                });
+            }
+            return res.status(200).json({
+                success: true,
+                staffs: staffs
+            });
+        }catch (error) {
             return res.status(500).json({
                 success: false,
                 error: error.message
             });
         }
-    } else {
-        return res.status(401).json({
-            success: false,
-            error: 'Unauthorized'
-        });
     }
-    return res.status(200).json({
-        success: true,
-        admins: admins
-    });
-})
+);
 
-// Only System Admin, Admin, and Staff (?)
-router.get('/:affiliation_id/staffs',canViewGroupsStaffsResidentsInAffiliation, async function(req,res) {
-    try{
-        const staffs = await StaffSQL.findAll({where:{affiliationId: req.params.affiliation_id}
-            ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
-        ,include:[
-            {model:GroupSQL,through:{attributes:[]},attributes:['id']}
-        ]});
-        if (!staffs) {
-            return res.status(404).json({
-                success: false,
-                error: 'Unable to fetch staff(s) of affiliation ID: ' + req.params.affiliation_id
-            });
-        }
-        return res.status(200).json({
-            success: true,
-            staffs: staffs
-        });
-    }catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
-    }
-})
 // TODO: Check if eagerloading of linked accounts and groups needs to be fixed
-router.get('/:affiliation_id/residents', canViewGroupsStaffsResidentsInAffiliation, async function(req,res) {
-    try{
-        const residents = await ResidentSQL.findAll({where:{affiliationId: req.params.affiliation_id}
-            ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
-        ,include:[
-            {model:GroupSQL,through:{attributes:[]},attributes:['id']},
-            {model:LinkedAccountSQL,attributes:['id']}
-        ]});
-        if (!residents) {
-            return res.status(404).json({
+router.get('/:affiliation_id/residents', 
+
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    canViewGroupsStaffsResidentsInAffiliation, 
+    
+    async function(req,res) {
+        try{
+            const residents = await ResidentSQL.findAll({where:{affiliationId: req.params.affiliation_id}
+                ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
+            ,include:[
+                {model:GroupSQL,through:{attributes:[]},attributes:['id']},
+                {model:LinkedAccountSQL,attributes:['id']}
+            ]});
+            if (!residents) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch resident(s) of affiliation ID: ' + req.params.affiliation_id
+                });
+            }
+            return res.status(200).json({
+                success: true,
+                residents: residents
+            });
+        }catch (error) {
+            return res.status(500).json({
                 success: false,
-                error: 'Unable to fetch resident(s) of affiliation ID: ' + req.params.affiliation_id
+                error: error.message
             });
         }
-        return res.status(200).json({
-            success: true,
-            residents: residents
-        });
-    }catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
     }
-})
+);
 
 router.get('/:affiliation_id/groups',canViewGroupsStaffsResidentsInAffiliation, async function(req,res) {
     try {
@@ -457,156 +489,168 @@ router.get('/:affiliation_id/groups',canViewGroupsStaffsResidentsInAffiliation, 
     }
 })
 
-router.get('/:affiliation_id/linked_accounts',canViewGroupsStaffsResidentsInAffiliation, async function(req,res) {
-    try{
-        const linkedAccounts = await LinkedAccountSQL.findAll({where:{affiliationId: req.params.affiliation_id}
-            ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
-        ,include:[
-            {model:ResidentSQL,through:{attributes:[]},attributes:['id']}
-        ]});
-        if (!linkedAccounts) {
-            return res.status(404).json({
-                success: false,
-                error: 'Unable to fetch linked accounts(s) of affiliation ID: ' + req.params.affiliation_id
-            });
-        }
-        return res.status(200).json({
-            success: true,
-            linked_accounts: linkedAccounts
-        });
-    }catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
-    }
-})
-router.post('/:affiliation_id/admins',async function(req,res){
-    if(req.userData.user_type==='Admin'){
-        try {
-            //Find affiliation that this admin is super admin of
-            const affiliation=await AffiliationDB.findOne({original_admin_id:req.userData.userID});
-            if (!affiliation) {
+router.get('/:affiliation_id/linked_accounts',
+
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    canViewGroupsStaffsResidentsInAffiliation, 
+    
+    async function(req,res) {
+        try{
+            const linkedAccounts = await LinkedAccountSQL.findAll({where:{affiliationId: req.params.affiliation_id}
+                ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
+            ,include:[
+                {model:ResidentSQL,through:{attributes:[]},attributes:['id']}
+            ]});
+            if (!linkedAccounts) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
+                    error: 'Unable to fetch linked accounts(s) of affiliation ID: ' + req.params.affiliation_id
                 });
             }
-            console.log(affiliation, req.params.affiliation_id)
-            // If that affiliation is the same as in queries
-            if(affiliation._id!=req.params.affiliation_id){
-                return res.status(401).json({
-                    success:false,
-                    error: 'You are not the admin of the affiliation in the parameters'
-                })
-            }
-            newUser = helper.encryptUserPassword(req.body.password);
-
-            const admin = await AdminDB.create({
-                username: req.body.username,
-                salt: newUser.salt,
-                saltedHash: newUser.saltedHash,
-                first_name: req.body.first_name,
-                middle_name: req.body.middle_name || '',
-                last_name: req.body.last_name,
-                birth_date: req.body.birth_date || '',
-                age: req.body.age || -1,
-                gender: req.body.gender || '',
-                email: req.body.email || '',
-                country: req.body.country || '',
-                original_admin:false,
-                affiliation_id: affiliation._id,
-                subscription_status: true
-            });
-            await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{admin_id:admin._id}})
-            // affiliation.admin_id.push(admin._id);
-            // await affiliation.save();
-            return res.status(201).json({
+            return res.status(200).json({
                 success: true,
-                message: 'Admin created successfully',
-                id: admin._id,
-                username: admin.username
+                linked_accounts: linkedAccounts
             });
-            
-        } catch (error) {
+        }catch (error) {
             return res.status(500).json({
                 success: false,
                 error: error.message
             });
         }
-    }else{
-        return res.status(401).send({
-            success: false,
-            error: 'Unauthorized'
-        });
     }
+);
 
-})
-router.delete('/:affiliation_id/admins/:adminID',async function(req,res){
-    if(req.userData.user_type==='Admin'){
-        try {
-            //Find affiliation that this admin is super admin of
-            const affiliation=await AffiliationDB.findOne({original_admin_id:req.userData.userID});
-            if (!affiliation) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
-                });
-            }
-            // If that affiliation is the same as in queries
-            if(affiliation._id!=req.params.affiliation_id){
-                return res.status(401).json({
-                    success:false,
-                    error: 'You are not the admin of the affiliation in the parameters'
-                })
-            }
-            // Check if admin is within that affiliation
-            if(!affiliation.admin_id.toString().includes(req.params.adminID)){
-                return res.status(400).json({
-                    success:false,
-                    error:'Not apart of your affiliation'
-                })
-            }
-            const admin = await AdminDB.findById(req.params.adminID);
-            if(admin.original_admin){
-                return res.status(400).json({
-                    success:false,
-                    error:'This admin is the original admin of an affiliation, cannot delete'
-                })
-            }
-            if(!admin){
-                return res.status(404).json({
-                    sucess:false,
-                    error:"This admin account does not exist"
-                })
-            }
-            // Remove
-            await AffiliationDB.findByIdAndUpdate(affiliation._id, {$pull:{admin_id:req.params.adminID}});
-            // affiliation.admin_id.forEach((id,ind)=>{
-            //     if(id.toString()==req.params.adminID){
-            //         affiliation.admin_id.splice(ind,1);
-            //     }
-            // })
-            // await affiliation.save();
-            await AdminDB.findByIdAndDelete(admin_id);
-            return res.status(201).json({
-                success: true,
-                message: 'Admin removed successfully',
-                affiliation: affiliation
-            });
+// router.post('/:affiliation_id/admins',async function(req,res){
+//     if(req.userData.user_type==='Admin'){
+//         try {
+//             //Find affiliation that this admin is super admin of
+//             const affiliation=await AffiliationDB.findOne({original_admin_id:req.userData.userID});
+//             if (!affiliation) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
+//                 });
+//             }
+//             console.log(affiliation, req.params.affiliation_id)
+//             // If that affiliation is the same as in queries
+//             if(affiliation._id!=req.params.affiliation_id){
+//                 return res.status(401).json({
+//                     success:false,
+//                     error: 'You are not the admin of the affiliation in the parameters'
+//                 })
+//             }
+//             newUser = helper.encryptUserPassword(req.body.password);
+
+//             const admin = await AdminDB.create({
+//                 username: req.body.username,
+//                 salt: newUser.salt,
+//                 saltedHash: newUser.saltedHash,
+//                 first_name: req.body.first_name,
+//                 middle_name: req.body.middle_name || '',
+//                 last_name: req.body.last_name,
+//                 birth_date: req.body.birth_date || '',
+//                 age: req.body.age || -1,
+//                 gender: req.body.gender || '',
+//                 email: req.body.email || '',
+//                 country: req.body.country || '',
+//                 original_admin:false,
+//                 affiliation_id: affiliation._id,
+//                 subscription_status: true
+//             });
+//             await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{admin_id:admin._id}})
+//             // affiliation.admin_id.push(admin._id);
+//             // await affiliation.save();
+//             return res.status(201).json({
+//                 success: true,
+//                 message: 'Admin created successfully',
+//                 id: admin._id,
+//                 username: admin.username
+//             });
             
-        } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
-        }
-    }else{
-        return res.status(401).send({
-            success: false,
-            error: 'Unauthorized'
-        });
-    }
-})
+//         } catch (error) {
+//             return res.status(500).json({
+//                 success: false,
+//                 error: error.message
+//             });
+//         }
+//     }else{
+//         return res.status(401).send({
+//             success: false,
+//             error: 'Unauthorized'
+//         });
+//     }
+
+// })
+// router.delete('/:affiliation_id/admins/:adminID',async function(req,res){
+//     if(req.userData.user_type==='Admin'){
+//         try {
+//             //Find affiliation that this admin is super admin of
+//             const affiliation=await AffiliationDB.findOne({original_admin_id:req.userData.userID});
+//             if (!affiliation) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
+//                 });
+//             }
+//             // If that affiliation is the same as in queries
+//             if(affiliation._id!=req.params.affiliation_id){
+//                 return res.status(401).json({
+//                     success:false,
+//                     error: 'You are not the admin of the affiliation in the parameters'
+//                 })
+//             }
+//             // Check if admin is within that affiliation
+//             if(!affiliation.admin_id.toString().includes(req.params.adminID)){
+//                 return res.status(400).json({
+//                     success:false,
+//                     error:'Not apart of your affiliation'
+//                 })
+//             }
+//             const admin = await AdminDB.findById(req.params.adminID);
+//             if(admin.original_admin){
+//                 return res.status(400).json({
+//                     success:false,
+//                     error:'This admin is the original admin of an affiliation, cannot delete'
+//                 })
+//             }
+//             if(!admin){
+//                 return res.status(404).json({
+//                     sucess:false,
+//                     error:"This admin account does not exist"
+//                 })
+//             }
+//             // Remove
+//             await AffiliationDB.findByIdAndUpdate(affiliation._id, {$pull:{admin_id:req.params.adminID}});
+//             // affiliation.admin_id.forEach((id,ind)=>{
+//             //     if(id.toString()==req.params.adminID){
+//             //         affiliation.admin_id.splice(ind,1);
+//             //     }
+//             // })
+//             // await affiliation.save();
+//             await AdminDB.findByIdAndDelete(admin_id);
+//             return res.status(201).json({
+//                 success: true,
+//                 message: 'Admin removed successfully',
+//                 affiliation: affiliation
+//             });
+            
+//         } catch (error) {
+//             return res.status(500).json({
+//                 success: false,
+//                 error: error.message
+//             });
+//         }
+//     }else{
+//         return res.status(401).send({
+//             success: false,
+//             error: 'Unauthorized'
+//         });
+//     }
+// })
 
 module.exports = router;

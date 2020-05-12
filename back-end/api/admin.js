@@ -48,30 +48,40 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 })
  */
 router.route('/:adminID')
-    .get(checkAuth, async function (req, res) {
-        if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
-            try {
-                const admin = await AdminSQL.findOne({
-                    where: { id: req.params.adminID },
-                    attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] }
-                })
-                if (!admin) {
-                    return res.status(404).json({
+
+    //get admin by ID
+    .get(checkAuth, 
+        
+        celebrate({
+            params: Joi.object().keys({ 
+                adminID :Joi.string().length(36).required()
+            }),
+        }),
+    
+        async function (req, res) {
+            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
+                try {
+                    const admin = await AdminSQL.findByPk(
+                        req.params.adminID,
+                        {attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    );
+                    if (!admin) {
+                        return res.status(404).json({
+                            success: false,
+                            error: 'Unable to fetch admin(s)'
+                        });
+                    }
+                    return res.status(200).json({
+                        success: true,
+                        admin: admin
+                    });
+                } catch (error) {
+                    return res.status(500).json({
                         success: false,
-                        error: 'Unable to fetch admin(s)'
+                        error: error.message
                     });
                 }
-                return res.status(200).json({
-                    success: true,
-                    admin: admin
-                });
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
             }
-        }
         /* 
         else if(req.userData.user_type === 'Admin'){
             try {
@@ -105,13 +115,14 @@ router.route('/:adminID')
 
         }  
         */
-        else {
-            return res.status(401).json({
-                success: false,
-                error: 'Unauthorized'
-            });
+            else {
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                });
+            }
         }
-    })
+    )
 
     .put(checkAuth, celebrate({
             params: Joi.object().keys({ 
@@ -274,7 +285,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.account
                 console.log('fail regex test')
                 return res.status(400).json({
                     success: false,
-                    error: 'Username or Password is incorrect'
+                    error: 'Password is too weak',
                 });
             }
             const newUser = helper.encryptUserPassword(req.body.password);
@@ -316,7 +327,11 @@ router.post('/logout', checkAuth, function (req, res) {
     // if (res.cookie.username !==)
     // if (req.sessio)
     // Delete session
-    return res.status(200).send('Success');
+    //return res.status(200).send('Success');
+    return res.status(500).json({
+        success: false,
+        error: "log out is unsupported",
+    });
 })
 // router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
 //     edit_account.change_password(req,res,AdminDB);
