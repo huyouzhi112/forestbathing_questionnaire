@@ -164,7 +164,13 @@ router.route('/')
 // Only System Admin and Admin
  router.route('/:affiliation_id')
     // Get the affiliation
-    .get(async function(req, res) {
+    .get(celebrate({
+            params: Joi.object().keys({ 
+                affiliation_id :Joi.string().length(36).required()
+            }),
+        }), 
+        
+        async function(req, res) {
         if (req.userData.user_type === 'Systems') {
             try {
                 const affiliation = await AffiliationSQL.findByPk(req.params.affiliation_id);
@@ -241,11 +247,13 @@ router.route('/')
     })
     // Edit the affiliation info
     .put(celebrate({
-        params: Joi.object().keys({ 
-            affiliation_id :Joi.string().length(36).required()
+            params: Joi.object().keys({ 
+                affiliation_id :Joi.string().length(36).required()
+            }),
+            body:RequestValidation.affiliations_POST_schema
         }),
-        body:RequestValidation.affiliations_POST_schema
-    }),async function(req,res){
+    
+        async function(req,res){
         delete original_admin_id
         if(req.userData.user_type==='Admins'){
             try {
@@ -291,7 +299,13 @@ router.route('/')
     
     })
     // Delete the affiliation
-    .delete(async function(req, res) {
+    .delete(celebrate({
+            params: Joi.object().keys({ 
+                affiliation_id :Joi.string().length(36).required()
+            }),
+        }), 
+    
+        async function(req, res) {
         if (req.userData.user_type === 'System') {
             try {
                 const affiliation = await AffiliationDB.findByIdAndDelete(req.params.affiliation_id);
