@@ -254,7 +254,7 @@ router.route('/')
         }),
     
         async function(req,res){
-        delete original_admin_id
+        // delete original_admin_id
         if(req.userData.user_type==='Admins'){
             try {
                 //Find affiliation that this admin is super admin of
@@ -271,7 +271,10 @@ router.route('/')
                         error: 'You are not the admin of the affiliation in the parameters'
                     })
                 }
+                
+                //update and return affiliation
                 const affiliation = AffiliationSQL.update(req.body,{where:{id:req.params.affiliation_id}})
+                
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
@@ -281,7 +284,7 @@ router.route('/')
                 return res.status(201).json({
                     success: true,
                     message: 'Affiliation updated successfully',
-                    id: affiliation.id,
+                    affiliation: affiliation,
                 });
                 
             } catch (error) {
