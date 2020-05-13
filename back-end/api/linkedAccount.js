@@ -30,7 +30,7 @@ const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
-router.get('/', checkAuth, async function (req, res) {
+/* router.get('/', checkAuth, async function (req, res) {
     if (req.userData.user_type === 'System') {
         try {
             const linked_acc = await LinkedAccountDB.find().select('-__v -_id -salt -saltedHash');
@@ -56,7 +56,7 @@ router.get('/', checkAuth, async function (req, res) {
         });
     }
 })
-
+ */
 router.route('/:linkedAccountID')
     .get(checkAuth, async function (req, res) {
         // Check authorization
@@ -155,7 +155,7 @@ router.route('/:linkedAccountID')
         delete req.body.username;
         delete req.body.password;
         delete req.body.createdAt;
-        delete req.body.updatedAt 
+        delete req.body.updatedAt
         const linkedAccount = await LinkedAccountSQL.findByPk(req.params.linkedAccountID)
         if (!linkedAccount) {
             return res.status(404).json({
@@ -165,7 +165,7 @@ router.route('/:linkedAccountID')
         }
 
 
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === 'Systems'||( req.userData.user_type=='LinkedAccounts'&&req.userData.userID == req.params.linkedAccountID)) {
             try {
             } catch (error) {
                 return res.status(500).json({
@@ -232,7 +232,7 @@ router.route('/:linkedAccountID')
                         error: 'Unauthorized'
                     });
                 }
-                if(!affiliation.permission_staff_edit_linked){
+                if (!affiliation.permission_staff_edit_linked) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized to edit'
@@ -273,7 +273,7 @@ router.route('/:linkedAccountID')
                 error: 'Unable to fetch linkedAccount ID: ' + req.params.linkedAccountID
             });
         }
-        
+
         //Remove linkedAccount from affiliation's list of linkedAccounts
         const affiliation = await linkedAccount.getAffiliation()
         if (!affiliation) {
@@ -301,7 +301,7 @@ router.route('/:linkedAccountID')
                         error: "Could not find your account"
                     });
                 }
-                if (admin.affiliationId!=affiliation.id) {
+                if (admin.affiliationId != affiliation.id) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized'
@@ -326,13 +326,13 @@ router.route('/:linkedAccountID')
                         error: "Could not find your account"
                     });
                 }
-                if (staff.affiliationId!=affiliation.id) {
+                if (staff.affiliationId != affiliation.id) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized'
                     });
                 }
-                if(!affiliation.permission_staff_delete_linked){
+                if (!affiliation.permission_staff_delete_linked) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized to delete'
@@ -352,14 +352,14 @@ router.route('/:linkedAccountID')
                 error: 'Unauthorized'
             });
         }
-        try{
+        try {
             await linkedAccount.destroy()
             // Update group's linkedAccount lists
             return res.status(200).json({
                 success: true,
                 message: linkedAccount.id + " was deleted and Affiliation's linkedAccount list updated successfuly"
             });
-        }catch (error) {
+        } catch (error) {
             return res.status(500).json({
                 success: false,
                 error: error.message
@@ -432,13 +432,13 @@ router.put('/remove/:linkedAccountID/:resUserID', checkAuth,
                     });
                 }
                 const affiliation = await you.getAffiliation()
-                if(!affiliation){
+                if (!affiliation) {
                     return res.status(404).json({
                         success: false,
                         error: 'Affiliation not found',
                     });
                 }
-                if(!affiliation.permission_staff_edit_linked){
+                if (!affiliation.permission_staff_edit_linked) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized',
@@ -754,13 +754,13 @@ router.post('/link-user-resident', checkAuth,
                     });
                 }
                 const affiliation = await you.getAffiliation()
-                if(!affiliation){
+                if (!affiliation) {
                     return res.status(404).json({
                         success: false,
                         error: 'Affiliation not found',
                     });
                 }
-                if(!affiliation.permission_staff_edit_linked){
+                if (!affiliation.permission_staff_edit_linked) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized',
@@ -779,7 +779,6 @@ router.post('/link-user-resident', checkAuth,
                 error: 'Unauthorized'
             });
         }
-
         const linked_residents = await linkedAccount.getResidents()
         let alreadyWithin = false
         linked_residents.forEach((r) => {
@@ -1118,7 +1117,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.linked_
         }
         // Add this resident to User Database
         if (req.userData.user_type === 'Systems') {
-            try {
+/*             try {
                 if (!req.body.affiliation_id) {
                     return res.status(400).json({
                         success: false,
@@ -1203,7 +1202,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.linked_
                     success: false,
                     error: error.message
                 });
-            }
+            } */
         } else if (req.userData.user_type === 'Admins') {
             try {
                 const admin = await AdminSQL.findByPk(req.userData.userID)
@@ -1292,7 +1291,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.linked_
                     error: error.message
                 });
             }
-        }  else if (req.userData.user_type === 'Staffs') {
+        } else if (req.userData.user_type === 'Staffs') {
             try {
                 const staff = await StaffSQL.findByPk(req.userData.userID)
                 if (!staff) {
@@ -1308,7 +1307,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.linked_
                         error: "Unable to fetch affiliationID: " + req.body.affiliation_id
                     });
                 }
-                if(!affiliation.permission_staff_create_linked){
+                if (!affiliation.permission_staff_create_linked) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized by affiliation to create caregiver account'
@@ -1387,7 +1386,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.linked_
                     error: error.message
                 });
             }
-        }else if (req.userData.user_type === 'Unauthorized') {
+        } else if (req.userData.user_type === 'Unauthorized') {
             return res.status(404).json({
                 success: false,
                 error: "Feature has yet to be implemented"
@@ -1401,8 +1400,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.linked_
 
     })
 // REDUNDANT: Just use /linked_accounts/:linkedAccountID
-router.get('/linked_to/:userID/:user_type', async function (req, res) {
-    console.log('co')
+/* router.get('/linked_to/:userID/:user_type', async function (req, res) {
     const userType = ['residents', 'linked_accounts']
     if (!userType.includes(req.params.user_type)) {
         return res.status(400).json({
@@ -1436,7 +1434,7 @@ router.get('/linked_to/:userID/:user_type', async function (req, res) {
             error: error.message
         });
     }
-})
+}) */
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), async function (req, res) {
     login.login(req, res, LinkedAccountSQL);
 })

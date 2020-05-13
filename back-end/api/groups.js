@@ -17,6 +17,21 @@ const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
+
+
+function hasDuplicates(array) {
+    let valuesSoFar = Object.create(null);
+    for (let i = 0; i < array.length; ++i) {
+        let value = array[i];
+        if (value in valuesSoFar) {
+            return true;
+        }
+        valuesSoFar[value] = true;
+    }
+    return false;
+}
+
+
 router.route('/')
     // Get all groups
     /*     .get(async function (req, res) {
@@ -50,6 +65,7 @@ router.route('/')
     .post(celebrate({
         body: RequestValidation.groups_POST_schema
     }), async function (req, res) {
+        console.log(req.body)
         if (!req.body.group_name) {
             return res.status(400).json({
                 success: false,
@@ -60,6 +76,12 @@ router.route('/')
             return res.status(400).json({
                 success: false,
                 error: 'Missing staff_ids or resident_ids'
+            });
+        }
+        if(hasDuplicates(req.body.staff_ids)||hasDuplicates(req.body.resident_ids)){
+            return res.status(400).json({
+                success: false,
+                error: 'Duplicate staff_ids or resident_ids'
             });
         }
         if (req.userData.user_type === 'Admins') {
@@ -92,8 +114,6 @@ router.route('/')
                         }
                     })
                     if (!included) {
-                        console.log('ab')
-
                         verified = false
                     }
                 })
@@ -101,13 +121,11 @@ router.route('/')
                 req.body.resident_ids.forEach((id, index) => {
                     let included = false
                     affiliation_residents.forEach((r) => {
-                        // TODO CHange all to camel case
                         if (r.id == id) {
                             included = true
                         }
                     })
                     if (!included) {
-                        console.log('a', req.body.resident_ids)
                         verified = false
                     }
                 })
@@ -270,6 +288,7 @@ router.route('/')
                     id: group.id
                 })
             } catch (error) {
+                console.log(error)
                 return res.status(500).json({
                     success: false,
                     error: error.message
@@ -378,12 +397,6 @@ router.route('/:groupID')
     .put(celebrate({
         body: RequestValidation.groups_PUT_groupID_schema
     }), async function (req, res) {
-        // Prevent req.body to change senstive information
-        delete req.body.affiliationId;
-        delete req.body.username;
-        delete req.body.password;
-        delete req.body.createdAt;
-        delete req.body.updatedAt
         const group = await GroupSQL.findByPk(req.params.groupID)
         if (!group) {
             return res.status(404).json({
@@ -856,10 +869,9 @@ router.delete('/:groupID/residents/:residentID', celebrate({ params: RequestVali
             }
             const affiliation = await staff.getAffiliation()
             if(!affiliation.permission_staff_edit_group){
-                console.log("cant")
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    error: 'Unauthorized to delete'
                 });
             }
             const group_residents = await group.getResidents()
@@ -934,7 +946,7 @@ router.put('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.gr
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch res ID: ' + req.params.staffID
+                    error: 'Unable to fetch staff ID: ' + req.params.staffID
                 });
             }
             if (admin.affiliationId != staff.affiliationId || admin.affiliationId != group.affiliationId) {
@@ -989,7 +1001,7 @@ router.put('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.gr
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch res ID: ' + req.params.staffID
+                    error: 'Unable to fetch staff ID: ' + req.params.staffID
                 });
             }
             if (you.affiliationId != staff.affiliationId || you.affiliationId != group.affiliationId) {
@@ -1259,6 +1271,12 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
             } else if (type == 'staffs') {
                 user = await StaffSQL.findByPk(req.params.userID)
             }
+            if(!user){
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch accountID ' + req.params.userID
+                });
+            }
             if (user.affiliationId != staff.affiliationId) {
                 return res.status(401).json({
                     success: false,
@@ -1287,8 +1305,10 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                 if (r.id == req.params.userID) {
                     verified = true
                 }
-            })
+                console.log(r.id)
 
+            })
+            console.log(verified, req.params.userID)
             if (!verified) {
                 return res.status(401).json({
                     success: false,
@@ -1297,6 +1317,12 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
             }
             if (type == 'residents') {
                 user = await ResidentSQL.findByPk(req.params.userID)
+                if(!user){
+                    return res.status(404).json({
+                        success: false,
+                        error: 'Unable to fetch accountID ' + req.params.userID
+                    });
+                }
             } else if (type == 'staffs') {
                 return res.status(401).json({
                     success: false,
@@ -1312,8 +1338,6 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
         }
     } else if (req.userData.user_type === 'Admins') {
         try {
-            console.log("hi")
-
             const admin = await AdminSQL.findByPk(req.userData.userID)
             if (!admin) {
                 return res.status(404).json({
@@ -1325,6 +1349,12 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                 user = await ResidentSQL.findByPk(req.params.userID)
             } else if (type == 'staffs') {
                 user = await StaffSQL.findByPk(req.params.userID)
+            }
+            if(!user){
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch accountID ' + req.params.userID
+                });
             }
             if (user.affiliationId != admin.affiliationId) {
                 return res.status(401).json({
@@ -1348,11 +1378,12 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
     }
     try {
         let groups_associated = await user.getGroups({
-            attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] }
+            attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash',] }
             , include: [
                 { model: ResidentSQL, through: { attributes: [] }, attributes: ['id'] },
                 { model: StaffSQL, through: { attributes: [] }, attributes: ['id'] }
-            ]
+            ],
+            // through:{model:'GroupResident',attributes:[]}// GroupResident??? can't get rid of
         });
         if (!groups_associated) {
             return res.status(404).json({
@@ -1400,7 +1431,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
 })
 
 router.get('/staff_in_charge/:staffID/residents', async function (req, res) {
-    if (req.userData.user_type === 'Staffs' || req.userData.userID == req.params.userID) {
+    if (req.userData.user_type === 'Staffs' && (req.userData.userID == req.params.staffID) ){
         try {
             const staff = await StaffSQL.findByPk(req.params.staffID)
             if(!staff){
