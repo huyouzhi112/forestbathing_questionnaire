@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 // Connect to database
-const SessionDB = require('../../models/cognitivecentivizer');
+const SessionDB = require('../../sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer');
 const CognitiveFridayDB = require('../../models/cognitivecentivizerfriday');
 const CognitiveFRMIDB = require('../../models/cognitivecentivizerfmri');
 
@@ -148,7 +148,7 @@ router.post('/braintagger', async function (req, res) {
                 message: "Sucessfully created and added session to resident account"
             })
         } catch (err) {
-            //console.log(err);
+            console.log(err);
             return res.status(err.status || 500).json({ err: err.message });
         }
 

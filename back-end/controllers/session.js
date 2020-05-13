@@ -66,8 +66,16 @@ exports.getAllSessions =async function (req, res, SessionDB) {
     }
 }
 exports.getOneUserAllSessions = async function (req, res, SessionDB) {
-    if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher' || (req.userData.user_type === 'User' && req.params.userID === req.userData.userID)) {
-        SessionDB.find({ user_id: req.params.userID })
+    if (req.userData.user_type === 'Systems' || req.userData.user_type === 'Researchers' || (req.userData.user_type === 'Users' && req.params.userID === req.userData.userID)) {
+        SessionDB.findAll(
+            {where: 
+               { userId: req.params.userID }
+            },
+            {include: [
+                { model: Interactions },
+                { model: Triggers }
+            ]}
+        )
             .then(sessions => {
                 if (!sessions) {
                     const err = new Error('Unable to fetch sessions(s) of user ID: ' + req.params.userID);
@@ -86,7 +94,7 @@ exports.getOneUserAllSessions = async function (req, res, SessionDB) {
                     error: err
                 });
             });
-    } else if (req.userData.user_type === 'LinkedAccount') {
+    } else if (req.userData.user_type === 'LinkedAccounts') {
         // Verify if person requesting is caregiver of user
         UserDB.findById(req.params.userID)
             .then(user => {
@@ -240,7 +248,7 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
     }
 
     try {
-        if(SessionDB.getTableName()=='cognitiveCentivizers'){
+        if(SessionDB.getTableName()=='cognitiveCentivizers'){ console.log('should be cognitive session');
             const sessions = await SessionDB.findAll({
                 where: { residentId: req.params.residentID },
                 attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -260,7 +268,7 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
                 success: true,
                 sessions: sessions
             });
-        }else if(SessionDB.getTableName() == 'physicalCentivizers'){
+        }else if(SessionDB.getTableName() == 'physicalCentivizers'){ console.log('should be physical session');
             const sessions = await SessionDB.findAll({
                 where: { residentId: req.params.residentID },
                 attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -382,7 +390,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
             resident_ids.push(r.id)
         })
         console.log(resident_ids)
-        if(SessionDB.getTableName()=='cognitiveCentivizers'){
+        if(SessionDB.getTableName()=='cognitiveCentivizers'){ console.log('should be cognitive sessions');
             const sessions = await SessionDB.findAll({
                 where: { residentId:resident_ids},
                 attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -401,7 +409,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
                 success: true,
                 sessions: sessions
             });
-        }else if(SessionDB.getTableName() == 'physicalCentivizers'){
+        }else if(SessionDB.getTableName() == 'physicalCentivizers'){ console.log('should be physical sessions');
             const sessions = await SessionDB.findAll({
                 where: { residentId:resident_ids},
                 attributes: { exclude: ['createdAt', 'updatedAt'] },
@@ -508,7 +516,7 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
             resident_ids.push(r.id)
         })
         console.log(resident_ids)
-        if(SessionDB.getTableName()=='cognitiveCentivizers'){
+        if(SessionDB.getTableName()=='cognitiveCentivizers'){ console.log('should be cognitive session');
             console.log(resident_ids)
             const sessions = await SessionDB.findAll({
                 where: { residentId: resident_ids },
@@ -528,7 +536,7 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
                 success: true,
                 sessions: sessions
             });
-        }else if(SessionDB.getTableName() == 'physicalCentivizers'){
+        }else if(SessionDB.getTableName() == 'physicalCentivizers'){ console.log('should be physical session');
             console.log(resident_ids)
             const sessions = await SessionDB.findAll({
                 where: { residentId: resident_ids },
