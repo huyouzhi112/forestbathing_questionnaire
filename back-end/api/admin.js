@@ -49,9 +49,10 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
  */
 router.route('/:adminID')
 
-    //get admin by ID
+    //get admin by ID: only for systems or admin themself
     .get(checkAuth, 
         
+        //check formatting of adminID
         celebrate({
             params: Joi.object().keys({ 
                 adminID :Joi.string().length(36).required()
@@ -141,7 +142,7 @@ router.route('/:adminID')
             delete req.body.subscription_status;
             delete req.body.ryan;
     
-            if (req.userData.user_type === 'System' || (req.userData.user_type === 'Admin' && req.userData.userID === req.params.adminID)) {
+            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
                 try {
                     const admin = await AdminSQL.findByPk(req.params.adminID);
                     if (!admin) {

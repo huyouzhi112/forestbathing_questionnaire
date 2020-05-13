@@ -97,7 +97,7 @@ router.route('/')
         if (req.userData.user_type === 'Admins') {
             try {
                 const admin = await AdminSQL.findByPk(req.userData.userID);
-                if (admin.affiliation_id) {
+                if (admin.affiliationId) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized',
@@ -225,7 +225,7 @@ router.route('/')
                 if (you.affiliationId!=req.params.affiliation_id) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized',
+                        error: 'Unauthorized, wrong / missing affiliation',
                     });
                 }
                 return res.status(200).json({
@@ -401,11 +401,13 @@ router.get('/:affiliation_id/staffs',
 
     async function(req,res) {
         try{
-            const staffs = await StaffSQL.findAll({where:{affiliationId: req.params.affiliation_id}
-                ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
-            ,include:[
-                {model:GroupSQL,through:{attributes:[]},attributes:['id']}
-            ]});
+            const staffs = await StaffSQL.findAll(
+                {where:{affiliationId: req.params.affiliation_id},
+                attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
+                include:[
+                    {model:GroupSQL,through:{attributes:[]},attributes:['id']}
+                ],
+            });
             if (!staffs) {
                 return res.status(404).json({
                     success: false,
@@ -438,12 +440,14 @@ router.get('/:affiliation_id/residents',
     
     async function(req,res) {
         try{
-            const residents = await ResidentSQL.findAll({where:{affiliationId: req.params.affiliation_id}
-                ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
-            ,include:[
-                {model:GroupSQL,through:{attributes:[]},attributes:['id']},
-                {model:LinkedAccountSQL,attributes:['id']}
-            ]});
+            const residents = await ResidentSQL.findAll(
+                {where:{affiliationId: req.params.affiliation_id},
+                attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
+                include:[
+                    {model:GroupSQL,through:{attributes:[]},attributes:['id']},
+                    {model:LinkedAccountSQL,attributes:['id']}
+                ],
+            });
             if (!residents) {
                 return res.status(404).json({
                     success: false,
@@ -463,31 +467,44 @@ router.get('/:affiliation_id/residents',
     }
 );
 
-router.get('/:affiliation_id/groups',canViewGroupsStaffsResidentsInAffiliation, async function(req,res) {
-    try {
-        const groups = await GroupSQL.findAll({where:{affiliationId: req.params.affiliation_id}
-            ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
-            ,include:[
-                {model:ResidentSQL,through:{attributes:[]},attributes:['id','first_name','last_name','birth_date']},
-                {model:StaffSQL,through:{attributes:[]},attributes:['id','first_name','last_name','birth_date']}
-            ]});
-        if (!groups) {
-            return res.status(404).json({
+router.get('/:affiliation_id/groups',
+
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    canViewGroupsStaffsResidentsInAffiliation, 
+
+    async function(req,res) {
+        try {
+            const groups = await GroupSQL.findAll({
+                where:{affiliationId: req.params.affiliation_id},
+                attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
+                include:[
+                    {model:ResidentSQL,through:{attributes:[]},attributes:['id','first_name','last_name','birth_date']},
+                    {model:StaffSQL,through:{attributes:[]},attributes:['id','first_name','last_name','birth_date']}
+                ],
+            });
+            if (!groups) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable to fetch group(s) of affiliation ID: ' + req.params.affiliation_id
+                });
+            }
+            return res.status(200).json({
+                success: true,
+                groups: groups
+            });
+        } catch (error) {
+            return res.status(500).json({
                 success: false,
-                error: 'Unable to fetch group(s) of affiliation ID: ' + req.params.affiliation_id
+                error: error.message
             });
         }
-        return res.status(200).json({
-            success: true,
-            groups: groups
-        });
-    } catch (error) {
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        });
     }
-})
+);
 
 router.get('/:affiliation_id/linked_accounts',
 
@@ -501,11 +518,13 @@ router.get('/:affiliation_id/linked_accounts',
     
     async function(req,res) {
         try{
-            const linkedAccounts = await LinkedAccountSQL.findAll({where:{affiliationId: req.params.affiliation_id}
-                ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
-            ,include:[
-                {model:ResidentSQL,through:{attributes:[]},attributes:['id']}
-            ]});
+            const linkedAccounts = await LinkedAccountSQL.findAll({
+                where:{affiliationId: req.params.affiliation_id},
+                attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
+                include:[
+                    {model:ResidentSQL,through:{attributes:[]},attributes:['id']}
+                ],
+            });
             if (!linkedAccounts) {
                 return res.status(404).json({
                     success: false,
