@@ -207,7 +207,7 @@ router.route('/')
                     DB = ResidentSQL
                 }else if(req.userData.user_type === 'Staffs'){
                     DB = StaffSQL
-                }else if(req.userData.user_type === 'LinkedAccount'){
+                }else if(req.userData.user_type === 'LinkedAccounts'){
                     DB = LinkedAccountSQL
                 }else{
                     return res.status(401).json({
