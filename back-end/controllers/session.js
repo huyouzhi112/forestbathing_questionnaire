@@ -163,20 +163,30 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
 
         try {
 
-            const staff = await StaffSQL.findByPk(req.userData.userID)
+            const staff = await StaffSQL.findByPk(req.userData.userID, 
+                {include:[
+                    {
+                        model: GroupSQL,
+                        include: ResidentSQL,
+                        through: {
+                            attributes: ['id'],
+                        },
+                    }
+                ]},
+            )
             if (!staff) {
                 return res.status(404).json({
                     success: false,
                     error: 'Unable fetch staffID: ' + req.userData.userID
                 });
             }
-            const affiliation = await staff.getAffiliation();
+            const affiliation = await staff.getAffiliation(); 
             if (!affiliation) {
                 return res.status(404).json({
                     success: false,
                     error: 'Unable to fetch affiliation staff is apart of'
                 });
-            }
+            } 
             if (affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
                 return res.status(401).json({
                     success: false,
@@ -189,15 +199,16 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
                     error: 'Unauthorized'
                 });
             }
-            const staffgroups = await staff.getGroups({ include: ResidentSQL })
-            if (!staffgroups) {
+            // const staffgroups = await staff.getGroups();
+            // const groupresidents = staffgroups.getresidents();
+            if (!staff.groups) {
                 return res.status(404).json({
                     success: false,
                     error: 'Unable to fetch groups staff is apart of'
                 });
             }
             let connected = false;
-            staffgroups.forEach(g => {
+            staff.groups.forEach(g => {
                 g.residents.forEach(r => {
                     if (r.id == req.params.residentID) {
                         connected = true;
@@ -341,7 +352,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
                     error: 'Unable fetch staffID: ' + req.userData.userID
                 });
             }
-            const staffgroups = await staff.getGroups()
+            const staffgroups = await staff.getGroups(); console.log(staffgroups);
             if (!staffgroups) {
                 return res.status(404).json({
                     success: false,
@@ -355,7 +366,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
                 }
             })
             if (!verified) {
-                const affiliation = await staff.getAffiliation()
+                const affiliation = await staff.getAffiliation(); console.log('affi: ' + affiliation);
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
