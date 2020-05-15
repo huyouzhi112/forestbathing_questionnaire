@@ -187,12 +187,6 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
                     error: 'Unable to fetch affiliation staff is apart of'
                 });
             } 
-            if (affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
-            }
             if (staff.affiliationId != resident.affiliationId) {
                 return res.status(401).json({
                     success: false,
@@ -216,10 +210,12 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
                 })
             })
             if (!connected) {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
+                if (affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized'
+                    });
+                }
             }
 
         } catch (error) {
@@ -373,7 +369,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
                         error: 'Unable fetch staff affiliation'
                     });
                 }
-                if (affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
+               if (affiliation.id != group.affiliationId || affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized'

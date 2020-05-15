@@ -203,13 +203,17 @@ router.route('/')
                 let DB
                 if(req.userData.user_type === 'Admins'){
                     DB = AdminSQL
-                }else if(req.userData.user_type === 'Residents'){
-                    DB = ResidentSQL
-                }else if(req.userData.user_type === 'Staffs'){
-                    DB = StaffSQL
-                }else if(req.userData.user_type === 'LinkedAccounts'){
-                    DB = LinkedAccountSQL
-                }else{
+                }
+                // else if(req.userData.user_type === 'Residents'){
+                //     DB = ResidentSQL
+                // }
+                // else if(req.userData.user_type === 'Staffs'){
+                //     DB = StaffSQL
+                // }
+                // else if(req.userData.user_type === 'LinkedAccounts'){
+                //     DB = LinkedAccountSQL
+                // }
+                else{
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized',
