@@ -4,6 +4,7 @@ const ResidentDB = require('../models/user_models/resident')
 const UserDB = require('../models/user_models/user')
 const GroupDB = require('../models/group')
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
+const UserSQL = require('../sql/src/models/long_term_care_models/user')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
@@ -66,7 +67,24 @@ exports.getAllSessions =async function (req, res, SessionDB) {
     }
 }
 exports.getOneUserAllSessions = async function (req, res, SessionDB) {
-    if (req.userData.user_type === 'Systems' || req.userData.user_type === 'Researchers' || (req.userData.user_type === 'Users' && req.params.userID === req.userData.userID)) {
+    let user;
+    try {
+        user = await UserSQL.findByPk(req.params.userID)
+       if (!user) {
+           return res.status(404).json({
+               success: false,
+               error: 'Unable fetch userID: ' + req.params.userID,
+           });
+       }
+   } catch (error) {
+       console.log(error)
+       return res.status(500).json({
+           success: false,
+           error: error.message
+       });
+   }
+   
+   if (req.userData.user_type === 'Systems' || req.userData.user_type === 'Researchers' || (req.userData.user_type === 'Users' && req.params.userID === req.userData.userID)) {
         SessionDB.findAll(
             {where: 
                { userId: req.params.userID }
