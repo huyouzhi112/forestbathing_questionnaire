@@ -214,9 +214,9 @@ app.use('/api/bootstrap',router.post('/:param',async(req,res)=>{
         const reqsWithAdmin = await RequestSQL.findAll({where:{adminId:admins[0].id}})
         // admin.requests = reqsWithAdmin doesn't work 
 
-        
+
         // Get admin and its requests (option 2)
-        const admin2 = await AdminSQL.findByPk(admins[0].id,{include:[{model:LinkedAccountSQL,through:{RequestSQL},as:"LinkedAccountWithRequests"}]})
+        const admin2 = await AdminSQL.findByPk(admins[0].id,{include:[{model:RequestSQL}]})
         
         return res.status(200).json({success:true,req:reqsWithAdmin,admin:admin2})
     }catch(e){
