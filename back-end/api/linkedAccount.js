@@ -30,6 +30,7 @@ const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
+const RequestSQL = require('../sql/src/models/request');
 const errors_list = require('../controllers/errors');
 /* router.get('/', checkAuth, async function (req, res) {
     if (req.userData.user_type === 'System') {
@@ -150,70 +151,37 @@ router.route('/:linkedAccountID')
                     
                     // Verify if linkedAccount belonds to admin's affiliation
                     const admin = await AdminSQL.findByPk(req.userData.userID);
-                    if (!admin) {
-                        return res.status(404).json({
-                            success: false,
-                            error: "Could not find your account"
-                        });
-                    }
-                    if (admin.affiliationId != affiliation.id) {
-                        return res.status(401).json({
-                            success: false,
-                            error: 'Unauthorized'
-                        });
-                    }
+                    if (!admin) {return errors_list.your_account_not_found(res);}
+
+                    if (admin.affiliationId != affiliation.id) {return errors_list.unauthorized(res);}
 
                 } catch (error) {
                     console.log(error);
-                    return res.status(500).json({
-                        success: false,
-                        error: error.message
-                    });
+                    return errors_list.general(res, error);
                 }
+
             } else if (req.userData.user_type === 'Staffs') {
                 // Remove linkedAccount
                 try {
                     //Remove linkedAccount from affiliation's list of linkedAccounts
                     const affiliation = await linkedAccount.getAffiliation()
-                    if (!affiliation) {
-                        return res.status(404).json({
-                            success: false,
-                            error: "linkedAccount not apart of an affiliation"
-                        });
-                    }
-                    // Verify if linkedAccount belonds to admin's affiliation
+                    if (!affiliation) {return errors_list.linkedAccount_not_part_of_affiliation(res);}
+
+                    // Verify if linkedAccount belongs to admin's affiliation
                     const staff = await StaffSQL.findByPk(req.userData.userID);
-                    if (!staff) {
-                        return res.status(404).json({
-                            success: false,
-                            error: "Could not find your account"
-                        });
-                    }
-                    if (staff.affiliationId != affiliation.id) {
-                        return res.status(401).json({
-                            success: false,
-                            error: 'Unauthorized'
-                        });
-                    }
-                    if (!affiliation.permission_staff_edit_linked) {
-                        return res.status(401).json({
-                            success: false,
-                            error: 'Unauthorized to edit'
-                        });
-                    }
+                    if (!staff) {return errors_list.your_account_not_found(res);}
+
+                    if (staff.affiliationId != affiliation.id) {return errors_list.unauthorized(res);}
+                    if (!affiliation.permission_staff_edit_linked) {return errors_list.staff_unauthorized_to_edit_linkedAccount(res);}
+
                 } catch (error) {
                     console.log(error);
-                    return res.status(500).json({
-                        success: false,
-                        error: error.message
-                    });
+                    return errors_list.general(res, error);
                 }
             } else {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
+                return errors_list.unauthorized(res);
             }
+
             try {
                 await linkedAccount.update(req.body)
                 return res.status(200).json({
@@ -221,10 +189,7 @@ router.route('/:linkedAccountID')
                     message: linkedAccount.id + " was updated"
                 });
             } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
+                return errors_list.general(res, error);
             }
         }
     )
@@ -232,91 +197,47 @@ router.route('/:linkedAccountID')
     // Delete LinkedAccount
     .delete(checkAuth, async function (req, res) {
         const linkedAccount = await LinkedAccountSQL.findByPk(req.params.linkedAccountID)
-        if (!linkedAccount) {
-            return res.status(404).json({
-                success: false,
-                error: 'Unable to fetch linkedAccount ID: ' + req.params.linkedAccountID
-            });
-        }
+        if (!linkedAccount) {return errors_list.linkedAccount_not_found(res, req.params.linkedAccountID);}
 
         //Remove linkedAccount from affiliation's list of linkedAccounts
         const affiliation = await linkedAccount.getAffiliation()
-        if (!affiliation) {
-            return res.status(404).json({
-                success: false,
-                error: "linkedAccount not apart of an affiliation"
-            });
-        }
+        if (!affiliation) {return errors_list.linkedAccount_not_part_of_affiliation(res);}
+
         if (req.userData.user_type === 'Systems') {
-            try {
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
+            
         } else if (req.userData.user_type === 'Admins') {
             // Remove linkedAccount
             try {
                 // Verify if linkedAccount belonds to admin's affiliation
                 const admin = await AdminSQL.findByPk(req.userData.userID);
-                if (!admin) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "Could not find your account"
-                    });
-                }
-                if (admin.affiliationId != affiliation.id) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized'
-                    });
-                }
+                if (!admin) {return errors_list.your_account_not_found(res);}
+
+                if (admin.affiliationId != affiliation.id) {return errors_list.unauthorized(res);}
 
             } catch (error) {
                 console.log(error);
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
+                return errors_list.general(res, error);
             }
+
         } else if (req.userData.user_type === 'Staffs') {
             // Remove linkedAccount
             try {
                 // Verify if linkedAccount belonds to admin's affiliation
                 const staff = await StaffSQL.findByPk(req.userData.userID);
-                if (!staff) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "Could not find your account"
-                    });
-                }
-                if (staff.affiliationId != affiliation.id) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized'
-                    });
-                }
-                if (!affiliation.permission_staff_delete_linked) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized to delete'
-                    });
-                }
+                if (!staff) {return errors_list.your_account_not_found(res);}
+
+                if (staff.affiliationId != affiliation.id) {return errors_list.unauthorized(res);}
+
+                if (!affiliation.permission_staff_delete_linked) {return errors_list.staff_unauthorized_to_delete_linkedAccount(res);}
 
             } catch (error) {
                 console.log(error);
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
+                return errors_list.general(res, error);
             }
         } else {
-            return res.status(401).json({
-                success: false,
-                error: 'Unauthorized'
-            });
+            return errors_list.unauthorized(res);
         }
+
         try {
             await linkedAccount.destroy()
             // Update group's linkedAccount lists
@@ -325,10 +246,7 @@ router.route('/:linkedAccountID')
                 message: linkedAccount.id + " was deleted and Affiliation's linkedAccount list updated successfuly"
             });
         } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
+            return errors_list.general(res, error);
         }
     })
 
@@ -337,25 +255,13 @@ router.put('/remove/:linkedAccountID/:resUserID', checkAuth,
     celebrate({ params: RequestValidation.linked_accounts_PUT_remove_linkedAccountID_resUserID_schema }),
     async function (req, res) {
         const linkedAccount = await LinkedAccountSQL.findByPk(req.params.linkedAccountID)
-        if (!linkedAccount) {
-            return res.status(404).json({
-                success: false,
-                error: 'Unable to fetch linkedAccount ID: ' + req.params.linkedAccountID
-            });
-        }
+        if (!linkedAccount) {return errors_list.linkedAccount_not_found(res, req.params.linkedAccountID);}
+
         const resident = await ResidentSQL.findByPk(req.params.resUserID)
-        if (!resident) {
-            return res.status(404).json({
-                success: false,
-                error: 'Unable to fetch resident ID: ' + req.params.resUserID
-            });
-        }
-        if (resident.affiliationId != linkedAccount.affiliationId) {
-            return res.status(500).json({
-                success: false,
-                error: 'These accounts are not apart of the same affiliation'
-            });
-        }
+        if (!resident) {return errors_list.resident_not_found(res, req.params.resUserID);}
+
+        if (resident.affiliationId != linkedAccount.affiliationId) {return errors_list.accounts_not_same_affiliation(res);}
+
         const resident_linked = await resident.getLinkedAccounts()
         let exists = false
         resident_linked.forEach((l) => {
@@ -1394,37 +1300,44 @@ router.post('/request-admin-link-to-resident/:residentID', checkAuth,
             
             //4. check that the resident is not already linked with the account-----------------------------------------------------------
             const linked_residents = await linkedAccount.getResidents()
+            let already_linked = false;
+
             linked_residents.forEach((r) => {
                 if (r.id == req.params.residentID) {
-                    return errors_list.resident_account_already_linked(res);
+                    already_linked = true;
                 }
             });
+            if(already_linked){return errors_list.resident_account_already_linked(res);}
         
             //5. check if a request has already been sent-------------------------------------------------------------------------------
-            
-            // if (resident.requests_to_link.toString().includes(req.userData.userID)) {
-            //     return res.status(500).json({
-            //         success: false,
-            //         error: "You have already sent a request to this user"
-            //     });
-            // }
-            // // user.requests_to_link.push(linkedAccount);
-            // // await user.save();
-            // await UserDB.findByIdAndUpdate(user._id, { $push: { requests_to_link: linkedAccount._id } })
-            // // await LinkedAccountDB.findByIdAndUpdate(linkedAccount._id,{$push:{linked_account_ids:resident._id}})
+            const admin_reqs = await RequestSQL.findAll({where:{adminId:admin.id}});
+            let already_sent = false;
+
+            admin_reqs.forEach(r => {
+                if(r.userId == req.params.residentID && r.linkedAccountID == req.userData.userID){
+                    already_sent = true;
+                }
+            })
+            if(already_sent){return errors_list.already_requested(res);}
 
             //6. send request!---------------------------------------------------------------------------------------------------------
-
-            // return res.status(200).json({
-            //     success: true,
-            //     message: 'Successfully sent request to userID: ' + req.body.user_id
-            // });
+            const newRequest = await RequestSQL.create({
+                userId: req.params.residentID,
+                adminId: admin.id,
+                linkedAccountId: req.userData.userID,
+                sender_type: "LinkedAccount",
+                receiver_type:"Admin",
+                status: "Pending",
+                user_type: "Resident"
+            })
+    
+            return res.status(200).json({
+                success: true,
+                message: 'Successfully sent request to userID: ' + admin.id
+            });
 
         } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
+           return errors_list.general(res, error);
         }
     })
 module.exports = router;

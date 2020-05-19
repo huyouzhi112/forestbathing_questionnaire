@@ -26,6 +26,13 @@ exports.staff_not_found = function(res, staffID){
     });
 }
 
+exports.your_account_not_found = function(res){
+    return res.status(404).json({
+        success: false,
+        error: "Could not find your account"
+    });
+}
+
 exports.affiliation_not_found = function(res, affiliationID){
     return res.status(404).json({
         success: false,
@@ -96,6 +103,20 @@ exports.staff_unauthorized_to_create_linkedAccount = function(res){
     });
 }
 
+exports.staff_unauthorized_to_edit_linkedAccount = function(res){
+    return res.status(401).json({
+        success: false,
+        error: 'Unauthorized by affiliation to edit caregiver account'
+    });
+}
+
+exports.staff_unauthorized_to_delete_linkedAccount = function(res){
+    return res.status(401).json({
+        success: false,
+        error: 'Unauthorized by affiliation to delete caregiver account'
+    });
+}
+
 exports.future_feature = function(res){
     return res.status(404).json({
         success: false,
@@ -122,5 +143,19 @@ exports.linkedAccount_not_part_of_affiliation = function(res){
     return res.status(404).json({
         success: false,
         error: "linkedAccount not apart of an affiliation"
+    });
+}
+
+exports.accounts_not_same_affiliation = function(res){
+    return res.status(500).json({
+        success: false,
+        error: 'These accounts are not apart of the same affiliation'
+    });
+}
+
+exports.already_requested = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'A request has already been sent'
     });
 }
