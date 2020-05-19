@@ -1,0 +1,126 @@
+exports.resident_not_found = function(res, residentID){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch resident ID: ' + residentID
+    });
+}
+
+exports.linkedAccount_not_found = function(res, linkedAccountID){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch linkedAccount ID: ' + linkedAccountID
+    });
+}
+
+exports.admin_not_found = function(res, adminID){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch admin ID: ' + adminID
+    });
+}
+
+exports.staff_not_found = function(res, staffID){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch staff ID: ' + staffID
+    });
+}
+
+exports.affiliation_not_found = function(res, affiliationID){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch affiliation ID: ' + affiliationID
+    });
+}
+
+exports.affiliation_admin_association_failure = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'cannot fetch associated admin / affiliation',
+    });
+}
+
+exports.affiliation_staff_association_failure = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'cannot fetch associated staff / affiliation',
+    });
+}
+
+exports.resident_account_already_linked = function(res){
+    return res.status(400).json({
+        success: false,
+        message: 'These two accounts are already linked'
+    });
+}
+
+exports.linkedAccount_ids_have_duplicates = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'Bad Request, linked_account_ids have duplicates'
+    });
+}
+
+exports.linkedAccount_ids_out_of_affiliation = function(res){
+    return res.status(401).json({
+        success: false,
+        error: "Not all linked_account_ids in request are apart of the affiliation your account is in charge of"
+    });
+}
+
+exports.unauthorized = function(res){
+    return res.status(401).json({
+        success: false,
+        error: 'Unauthorized'
+    });
+}
+
+exports.username_or_password_missing = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'Username or Password is missing from request'
+    });
+}
+
+exports.username_or_password_incorrect = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'Username or Password is incorrect'
+    });
+}
+
+exports.staff_unauthorized_to_create_linkedAccount = function(res){
+    return res.status(401).json({
+        success: false,
+        error: 'Unauthorized by affiliation to create caregiver account'
+    });
+}
+
+exports.future_feature = function(res){
+    return res.status(404).json({
+        success: false,
+        error: "Feature has yet to be implemented"
+    })
+}
+
+exports.not_admin_of_linkedAccount = function(res, linkedAccountID){
+    return res.status(401).json({
+        success: false,
+        error: 'Unauthorized',
+        message: 'This account is not authorized as the admin of linkedAccount ID: ' + linkedAccountID
+    });
+}
+
+exports.general = function(res, error){
+    return res.status(500).json({
+        success: false,
+        error: error.message
+    });
+}
+
+exports.linkedAccount_not_part_of_affiliation = function(res){
+    return res.status(404).json({
+        success: false,
+        error: "linkedAccount not apart of an affiliation"
+    });
+}
