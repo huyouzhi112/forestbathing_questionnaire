@@ -4,6 +4,7 @@ const ResidentDB = require('../models/user_models/resident')
 const UserDB = require('../models/user_models/user')
 const GroupDB = require('../models/group')
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
+const UserSQL = require('../sql/src/models/long_term_care_models/user')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
@@ -66,7 +67,24 @@ exports.getAllSessions =async function (req, res, SessionDB) {
     }
 }
 exports.getOneUserAllSessions = async function (req, res, SessionDB) {
-    if (req.userData.user_type === 'Systems' || req.userData.user_type === 'Researchers' || (req.userData.user_type === 'Users' && req.params.userID === req.userData.userID)) {
+    let user;
+    try {
+        user = await UserSQL.findByPk(req.params.userID)
+       if (!user) {
+           return res.status(404).json({
+               success: false,
+               error: 'Unable fetch userID: ' + req.params.userID,
+           });
+       }
+   } catch (error) {
+       console.log(error)
+       return res.status(500).json({
+           success: false,
+           error: error.message
+       });
+   }
+   
+   if (req.userData.user_type === 'Systems' || req.userData.user_type === 'Researchers' || (req.userData.user_type === 'Users' && req.params.userID === req.userData.userID)) {
         SessionDB.findAll(
             {where: 
                { userId: req.params.userID }
@@ -163,41 +181,46 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
 
         try {
 
-            const staff = await StaffSQL.findByPk(req.userData.userID)
+            const staff = await StaffSQL.findByPk(req.userData.userID, 
+                {include:[
+                    {
+                        model: GroupSQL,
+                        include: ResidentSQL,
+                        through: {
+                            attributes: ['id'],
+                        },
+                    }
+                ]},
+            )
             if (!staff) {
                 return res.status(404).json({
                     success: false,
                     error: 'Unable fetch staffID: ' + req.userData.userID
                 });
             }
-            const affiliation = await staff.getAffiliation();
+            const affiliation = await staff.getAffiliation(); 
             if (!affiliation) {
                 return res.status(404).json({
                     success: false,
                     error: 'Unable to fetch affiliation staff is apart of'
                 });
-            }
-            if (affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
-            }
+            } 
             if (staff.affiliationId != resident.affiliationId) {
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized'
                 });
             }
-            const staffgroups = await staff.getGroups({ include: ResidentSQL })
-            if (!staffgroups) {
+            // const staffgroups = await staff.getGroups();
+            // const groupresidents = staffgroups.getresidents();
+            if (!staff.groups) {
                 return res.status(404).json({
                     success: false,
                     error: 'Unable to fetch groups staff is apart of'
                 });
             }
             let connected = false;
-            staffgroups.forEach(g => {
+            staff.groups.forEach(g => {
                 g.residents.forEach(r => {
                     if (r.id == req.params.residentID) {
                         connected = true;
@@ -205,10 +228,12 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
                 })
             })
             if (!connected) {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
+                if (affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized'
+                    });
+                }
             }
 
         } catch (error) {
@@ -341,7 +366,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
                     error: 'Unable fetch staffID: ' + req.userData.userID
                 });
             }
-            const staffgroups = await staff.getGroups()
+            const staffgroups = await staff.getGroups(); console.log(staffgroups);
             if (!staffgroups) {
                 return res.status(404).json({
                     success: false,
@@ -355,14 +380,14 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
                 }
             })
             if (!verified) {
-                const affiliation = await staff.getAffiliation()
+                const affiliation = await staff.getAffiliation(); console.log('affi: ' + affiliation);
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
                         error: 'Unable fetch staff affiliation'
                     });
                 }
-                if (affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
+               if (affiliation.id != group.affiliationId || affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
                     return res.status(401).json({
                         success: false,
                         error: 'Unauthorized'
