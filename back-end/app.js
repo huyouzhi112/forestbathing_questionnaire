@@ -60,6 +60,7 @@ const LinkedAccountSQL = require('./sql/src/models/long_term_care_models/linked_
 // const ResearcherSQL = require('./sql/src/models/long_term_care_models/researcher')
 const SystemSQl = require('./sql/src/models/long_term_care_models/system')
 const InteractionSQL = require('./sql/src/models/session_models/Cognitive_Centivizer/interaction')
+const RequestSQL = require('./sql/src/models/request')
 
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
@@ -190,10 +191,39 @@ app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 app.use('/api/bootstrap',router.post('/:param',async(req,res)=>{
     const params = req.params.param
     // const admin = await AdminSQL.findAll()
-    const residents = await ResidentSQL.findAll({include:GroupSQL})
+    const admins = await AdminSQL.findAll()
+    const residents = await ResidentSQL.findAll()
+    const linkedaccounts = await LinkedAccountSQL.findAll()
+    const totalRequests = await RequestSQL.findAll()
+    let num = totalRequests.length 
 
-    console.log(residents)
-    return residents
+    try{
+        // Create a new request
+        const newRequest = await RequestSQL.create({
+            userId:residents[num].id,
+            adminId:admins[0].id,
+            linkedAccountId:linkedaccounts[num].id,
+            sender_type:"Admin",
+            receiver_type:"LinkedAccount",
+            status:"Pending",
+            user_type:"Resident"
+        })
+
+        // Get admin and its requests (option 1)
+        const admin = await AdminSQL.findByPk(admins[0].id)
+        const reqsWithAdmin = await RequestSQL.findAll({where:{adminId:admins[0].id}})
+        // admin.requests = reqsWithAdmin doesn't work 
+
+        
+        // Get admin and its requests (option 2)
+        const admin2 = await AdminSQL.findByPk(admins[0].id,{include:[{model:LinkedAccountSQL,through:{RequestSQL},as:"LinkedAccountWithRequests"}]})
+        
+        return res.status(200).json({success:true,req:reqsWithAdmin,admin:admin2})
+    }catch(e){
+        console.log(e)
+        return res.status(500).json(e)
+    }
+    return admins
     const sessions = await CognitiveCentivizerSQL.findAll()
     const interactions = await sessions[params].getInteractions()
     const triggers = await sessions[params].getCognitiveCentivizerTriggers()

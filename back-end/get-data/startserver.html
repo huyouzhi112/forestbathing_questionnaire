@@ -23,9 +23,10 @@
     const getData = async function () {
         let domain = 'http://localhost:8000/'
         let system = {
-            username:"ryan",
+            username:"admin2",
             password:"Pass1@",
-            superPass: "KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532"
+            superPass: "KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532",
+            study_name:"oaskdjfoa"
         }
         let res = await fetch(domain + 'api/systems/signup', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
@@ -57,9 +58,9 @@
         })
         let temp = await res.json()
         console.log(temp,"Bearer " + temp.token)
-        system.study_name = 'Japan'
-        system.first_name = "Mark"
-        system.last_name = "Chignel"
+        // system.study_name = 'Japan'
+        system.first_name = "Ryan"
+        system.last_name = "Chang"
         delete system.superPass
         res = await fetch(domain + 'api/researchers/signup', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.

@@ -22,8 +22,15 @@ module.exports = () => {
     const ExperientialCentivizerTimestamp = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_timestamp")
     const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
 
-
-
+    const Request = require('../src/models/request')
+    // Request.belongsTo(Admin,{foreignKey:'adminId'})
+    // Request.belongsTo(LinkedAccount,{foreignKey:''})
+    Admin.belongsToMany(LinkedAccount,{through:Request, as:"LinkedAccountWithRequests"})
+    LinkedAccount.belongsToMany(Admin,{through:Request, as:"AdminWithRequests"})
+    // LinkedAccount.hasMany(Admin,{through:Request})
+    // Admin.belongsToMany(LinkedAccount, {through:Request})
+    // Admin.hasMany(LinkedAccount,{as:'Requests', through:Request, foreignKey:'id'})
+    // LinkedAccount.hasMany(Admin,{through:Request,})
     // Single player Relationships
     // Cognitive centivizer
     Resident.hasMany(CognitiveCentivizer)
