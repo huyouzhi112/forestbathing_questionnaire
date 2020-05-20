@@ -160,5 +160,6 @@ module.exports = () => {
     Staff.belongsToMany(Group,{through:"GroupStaff"})
     LinkedAccount.belongsToMany(Resident,{through:"LinkedAccountResident"})
     Resident.belongsToMany(LinkedAccount,{through:"LinkedAccountResident"})
+    Resident.belongsTo(LinkedAccount, {as: "PrimaryLinkedAccount"})
     // How to ensure that affiliation cannot be deleted if there are existings residents
 }
