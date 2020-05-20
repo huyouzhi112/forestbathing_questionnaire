@@ -75,10 +75,24 @@ exports.linkedAccount_ids_have_duplicates = function(res){
     });
 }
 
+exports.group_ids_have_duplicates = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'Bad Request, group_ids have duplicates'
+    });
+}
+
 exports.linkedAccount_ids_out_of_affiliation = function(res){
     return res.status(401).json({
         success: false,
         error: "Not all linked_account_ids in request are apart of the affiliation your account is in charge of"
+    });
+}
+
+exports.group_ids_out_of_affiliation = function(res){
+    return res.status(401).json({
+        success: false,
+        error: "Not all group_ids in request are apart of the affiliation your account is in charge of"
     });
 }
 
@@ -110,6 +124,13 @@ exports.password_too_weak = function(res){
     });
 }
 
+exports.affiliation_id_missing = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'Affiliation ID is missing from request'
+    });
+}
+
 exports.staff_unauthorized_to_create_linkedAccount = function(res){
     return res.status(401).json({
         success: false,
@@ -128,6 +149,20 @@ exports.staff_unauthorized_to_delete_linkedAccount = function(res){
     return res.status(401).json({
         success: false,
         error: 'Unauthorized by affiliation to delete caregiver account'
+    });
+}
+
+exports.staff_unauthorized_to_edit_resident = function(res){
+    return res.status(401).json({
+        success: false,
+        error: 'Unauthorized by affiliation to edit resident account'
+    });
+}
+
+exports.staff_unauthorized_to_delete_resident = function(res){
+    return res.status(401).json({
+        success: false,
+        error: 'Unauthorized by affiliation to delete resident account'
     });
 }
 
@@ -171,12 +206,19 @@ exports.general = function(res, error){
 exports.linkedAccount_not_part_of_affiliation = function(res){
     return res.status(404).json({
         success: false,
-        error: "linkedAccount not apart of an affiliation"
+        error: "linkedAccount not part of an affiliation"
+    });
+}
+
+exports.resident_not_part_of_affiliation = function(res){
+    return res.status(404).json({
+        success: false,
+        error: "resident not part of an affiliation"
     });
 }
 
 exports.accounts_not_same_affiliation = function(res){
-    return res.status(500).json({
+    return res.status(401).json({
         success: false,
         error: 'These accounts are not apart of the same affiliation'
     });
