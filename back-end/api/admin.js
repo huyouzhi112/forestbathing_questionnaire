@@ -17,6 +17,7 @@ const edit_account = require('../controllers/edit_account')
 const { Joi, celebrate } = require('celebrate');
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
+const errors_list = require('../controllers/errors');
 
 // Routing
 /* router.get('/',checkAuth, async function(req, res) {
@@ -337,4 +338,71 @@ router.post('/logout', checkAuth, function (req, res) {
 // router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
 //     edit_account.change_password(req,res,AdminDB);
 // })
+
+router.post('/request-caregiver-link-to-resident/:residentID', checkAuth,
+    celebrate({ params: Joi.object().keys({ 
+            residentID :Joi.string().length(36).required()
+        }), 
+    }),
+
+    async function (req, res) {
+        try{
+            //1. check if resident exists, get resident---------------------------------------------------------------------------------
+            const resident = await ResidentSQL.findByPk(req.params.residentID);
+            if (!resident) {return errors_list.resident_not_found(res, req.params.residentID)};
+
+            //2. check that the admin exists, this request must come from a linked account---------------------------------------
+            if (req.userData.user_type !== 'Admins') {return errors_list.unauthorized(res);}
+
+            const admin = await AdminSQL.findByPk(req.userData.userID);
+            if (!admin) {return errors_list.admin_not_found(res, req.userData.userID);}
+
+            //3. get the caregiver in charge of the resident---------------------------------------------------------------------------------
+            // const affiliation = await AffiliationSQL.findByPk(resident.affiliationId);
+            // if(!affiliation) {return errors_list.affiliation_not_found(res, resident.affiliationId);}
+            let caregiver
+
+            //4. check that the resident is not already linked with the account-----------------------------------------------------------
+            const admin_affiliation = await admin.getAffiliation();
+            const affiliation_residents = await admin_affiliation.getResidents()
+            let already_linked = false;
+
+            affiliation_residents.forEach((r) => {
+                if (r.id == req.params.residentID) {
+                    already_linked = true;
+                }
+            });
+            if(already_linked){return errors_list.resident_account_already_linked(res);}
+        
+            //5. check if a request has already been sent-------------------------------------------------------------------------------
+            const linkedAccount_reqs = await RequestSQL.findAll({where:{linkedAccountId:caregiver.id}});
+            let already_sent = false;
+
+            linkedAccount_reqs.forEach(r => {
+                if(r.userId == req.params.residentID && r.adminId == req.userData.userID){
+                    already_sent = true;
+                }
+            })
+            if(already_sent){return errors_list.already_requested(res);}
+
+            //6. send request!---------------------------------------------------------------------------------------------------------
+            const newRequest = await RequestSQL.create({
+                userId: req.params.residentID,
+                adminId: req.userData.userID,
+                linkedAccountId: caregiver.id,
+                sender_type: "Admin",
+                receiver_type:"LinkedAccount",
+                status: "Pending",
+                user_type: "Resident"
+            })
+    
+            return res.status(200).json({
+                success: true,
+                message: 'Successfully sent request to userID: ' + caregiver.id
+            });
+
+        } catch (error) {
+           return errors_list.general(res, error);
+        }
+    })
 module.exports = router;
