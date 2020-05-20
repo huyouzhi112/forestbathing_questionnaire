@@ -33,6 +33,13 @@ exports.your_account_not_found = function(res){
     });
 }
 
+exports.primary_linked_account_not_found = function(res){
+    return res.status(404).json({
+        success: false,
+        error: "Could not find the primary caregiver"
+    });
+}
+
 exports.affiliation_not_found = function(res, affiliationID){
     return res.status(404).json({
         success: false,
@@ -129,6 +136,14 @@ exports.not_admin_of_linkedAccount = function(res, linkedAccountID){
         success: false,
         error: 'Unauthorized',
         message: 'This account is not authorized as the admin of linkedAccount ID: ' + linkedAccountID
+    });
+}
+
+exports.not_admin_of_resident = function(res, residentID){
+    return res.status(401).json({
+        success: false,
+        error: 'Unauthorized',
+        message: 'This account is not authorized as the admin of resident ID: ' + residentID
     });
 }
 

@@ -1274,20 +1274,30 @@ router.post('/request-admin-link-to-resident/:residentID', checkAuth,
         try{
             //1. check if resident exists, get resident---------------------------------------------------------------------------------
             const resident = await ResidentSQL.findByPk(req.params.residentID);
-            if (!resident) {return errors_list.resident_not_found(res, req.params.residentID)};
+            if (!resident) {
+                return errors_list.resident_not_found(res, req.params.residentID);
+            }
 
             //2. check that the linked account exists, this request must come from a linked account---------------------------------------
-            if (req.userData.user_type !== 'LinkedAccounts') {return errors_list.unauthorized(res);}
+            if (req.userData.user_type !== 'LinkedAccounts') {
+                return errors_list.unauthorized(res);
+            }
 
             const linkedAccount = await LinkedAccountSQL.findByPk(req.userData.userID);
-            if (!linkedAccount) {return errors_list.linkedAccount_not_found(res, req.userData.userID);}
+            if (!linkedAccount) {
+                return errors_list.linkedAccount_not_found(res, req.userData.userID);
+            }
 
             //3. get the admin in charge of the resident---------------------------------------------------------------------------------
             const affiliation = await AffiliationSQL.findByPk(resident.affiliationId);
-            if(!affiliation) {return errors_list.affiliation_not_found(res, resident.affiliationId);}
+            if(!affiliation) {
+                return errors_list.affiliation_not_found(res, resident.affiliationId);
+            }
 
             const admin = await affiliation.getAdmin(); 
-            if(!admin){return errors_list.affiliation_admin_association_failure(res);}
+            if(!admin){
+                return errors_list.affiliation_admin_association_failure(res);
+            }
             
             //4. check that the resident is not already linked with the account-----------------------------------------------------------
             const linked_residents = await linkedAccount.getResidents()
