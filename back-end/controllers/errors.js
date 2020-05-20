@@ -217,3 +217,17 @@ exports.unable_to_fetch_residents_of_affiliation = function(res, affiliation_id)
         error: 'Unable to fetch resident(s) of affiliation ID: ' + affiliation_id
     });
 }
+
+exports.unable_to_fetch_groups_of_affiliation = function(res, affiliation_id){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch group(s) of affiliation ID: ' + affiliation_id
+    });
+}
+
+exports.unable_to_fetch_linkedAccounts_of_affiliation = function(res, affiliation_id){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch linkedAccount(s) of affiliation ID: ' + affiliation_id
+    });
+}

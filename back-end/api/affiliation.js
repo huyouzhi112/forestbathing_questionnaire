@@ -458,20 +458,16 @@ router.get('/:affiliation_id/groups',
                 ],
             });
             if (!groups) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch group(s) of affiliation ID: ' + req.params.affiliation_id
-                });
+                return errors_list.unable_to_fetch_groups_of_affiliation(res, req.params.affiliation_id);
             }
+
             return res.status(200).json({
                 success: true,
                 groups: groups
             });
+
         } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
+            return errors_list.general(res, error);
         }
     }
 );
@@ -496,20 +492,15 @@ router.get('/:affiliation_id/linked_accounts',
                 ],
             });
             if (!linkedAccounts) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch linked accounts(s) of affiliation ID: ' + req.params.affiliation_id
-                });
+                return errors_list.unable_to_fetch_linkedAccounts_of_affiliation(res, req.params.affiliation_id);
             }
             return res.status(200).json({
                 success: true,
                 linked_accounts: linkedAccounts
             });
-        }catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
+
+        } catch (error) {
+           return errors_list.general(res, error);
         }
     }
 );
