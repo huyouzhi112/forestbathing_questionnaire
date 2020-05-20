@@ -103,6 +103,13 @@ exports.username_or_password_incorrect = function(res){
     });
 }
 
+exports.password_too_weak = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'Password is too weak'
+    });
+}
+
 exports.staff_unauthorized_to_create_linkedAccount = function(res){
     return res.status(401).json({
         success: false,
@@ -147,6 +154,13 @@ exports.not_admin_of_resident = function(res, residentID){
     });
 }
 
+exports.not_admin_of_affiliation = function(res, affiliationID){
+    return res.status(401).json({
+        success:false,
+        error: 'You are not the admin of the affiliation in the parameters: ' + affiliationID
+    });
+}
+
 exports.general = function(res, error){
     return res.status(500).json({
         success: false,
@@ -172,5 +186,34 @@ exports.already_requested = function(res){
     return res.status(400).json({
         success: false,
         error: 'A request has already been sent'
+    });
+}
+
+//affiliations--------------------------------------------------------------------------------------------------------
+exports.affiliation_name_missing = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'Affiliation name is missing'
+    });
+}
+
+exports.affiliation_already_assigned = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'This admin is already assigned affiliation'
+    });
+}
+
+exports.unable_to_fetch_staffs_of_affiliation = function(res, affiliation_id){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch staff(s) of affiliation ID: ' + affiliation_id
+    });
+}
+
+exports.unable_to_fetch_residents_of_affiliation = function(res, affiliation_id){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch resident(s) of affiliation ID: ' + affiliation_id
     });
 }

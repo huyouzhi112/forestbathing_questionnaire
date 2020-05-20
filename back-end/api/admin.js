@@ -71,65 +71,27 @@ router.route('/:adminID')
                         {attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
                     );
                     if (!admin) {
-                        return res.status(404).json({
-                            success: false,
-                            error: 'Unable to fetch admin(s)'
-                        });
+                        return errors_list.admin_not_found(res, req.params.adminID);
                     }
+                
                     return res.status(200).json({
                         success: true,
                         admin: admin
                     });
-                } catch (error) {
-                    return res.status(500).json({
-                        success: false,
-                        error: error.message
-                    });
-                }
-            }
-        /* 
-        else if(req.userData.user_type === 'Admin'){
-            try {
-                const admin = await AdminSQL.findOne({where:{id:req.params.adminID},
-                    attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}})
                     
-                if (!admin) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch admin(s)'
-                });
-            }
-            const you = await AdminDB.findById(req.userData.userID);
-            if(you.affiliation_id.toString()!=admin.affiliation_id.toString()){
-                console.log('does it work')
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
-            }
-            return res.status(200).json({
-                success: true,
-                admin: admin
-            });
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
+                } catch (error) {
+                    return errors_list.general(res, error);
+                }   
 
-        }  
-        */
-            else {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
+            } else {
+                return errors_list.unauthorized(res);
             }
         }
     )
 
-    .put(checkAuth, celebrate({
+    .put(checkAuth, 
+        
+        celebrate({
             params: Joi.object().keys({ 
                 adminID :Joi.string().length(36).required()
             }),
@@ -144,16 +106,12 @@ router.route('/:adminID')
             delete req.body.salt;
             delete req.body.saltedHash;
             delete req.body.subscription_status;
-            delete req.body.ryan;
-    
+            
             if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
                 try {
                     const admin = await AdminSQL.findByPk(req.params.adminID);
                     if (!admin) {
-                        return res.status(404).json({
-                            success: false,
-                            error: 'Unable to fetch admin ID: ' + req.params.adminID
-                        });
+                        return errors_list.admin_not_found(res, req.params.adminID);
                     }
 
                     await admin.update(req.body);
@@ -163,16 +121,11 @@ router.route('/:adminID')
                         admin: admin,
                     });
                 } catch (error) {
-                    return res.status(500).json({
-                        success: false,
-                        error: error.message
-                    });
+                    return errors_list.general(res, error);
                 }
+
             } else {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
+                return errors_list.unauthorized(res);
             }
         }
     );
@@ -273,26 +226,25 @@ router.route('/:adminID')
      }
  }) */
 
-router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.accounts_POST_schema }),
+router.post('/signup', checkAuth, 
+
+    celebrate({ body: SignupEditValidation.accounts_POST_schema }),
+
     async function (req, res) {
         console.log(req.userData)
         if (req.userData.user_type === 'Systems') {
             // get from middle ware the usertype
             // Add this user to User Database
             if (!req.body.username || !req.body.password) {
-                return res.status(400).json({
-                    success: false,
-                    error: 'Username or Password is incorrect'
-                });
+                return errors_list.username_or_password_missing(res);
             }
+
             const strongRegex = new RegExp(process.env.STRONG_REGEX);
             if (!strongRegex.test(req.body.password)) {
                 console.log('fail regex test')
-                return res.status(400).json({
-                    success: false,
-                    error: 'Password is too weak',
-                });
+                return errors_list.password_too_weak(res);
             }
+
             const newUser = helper.encryptUserPassword(req.body.password);
             try {
                 const admin = await AdminSQL.create({
@@ -312,20 +264,17 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.account
                 });
             } catch (error) {
                 console.log(error)
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
+                return errors_list.general(res, error);
             }
         } else {
-            return res.status(401).json({ success: false, error: "Unauthorized" })
+            return errors_list.unauthorized(res);
         }
 
-    })
+    });
 
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
     login.login(req, res, AdminSQL);
-})
+});
 
 router.post('/logout', checkAuth, function (req, res) {
     // Check session
@@ -337,7 +286,7 @@ router.post('/logout', checkAuth, function (req, res) {
         success: false,
         error: "log out is unsupported",
     });
-})
+});
 // router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
 //     edit_account.change_password(req,res,AdminDB);
 // })
