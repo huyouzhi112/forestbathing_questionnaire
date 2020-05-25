@@ -101,23 +101,23 @@ app.use(helmet());
 app.use(helmet.frameguard({ action: 'deny' }))
 
 // Allow loading resources only from white-listed domains
-app.use(helmet.contentSecurityPolicy({
-    directives: {
-      defaultSrc: ["'self'"],
+// app.use(helmet.contentSecurityPolicy({
+//     directives: {
+//       defaultSrc: ["'self'"],
 
-      styleSrc: [   "'self'", 
-                    'maxcdn.bootstrapcdn.com',
-                    'use.fontawesome.com',
-                    'stackpath.bootstrapcdn.com',
-                ],
+//       styleSrc: [   "'self'", 
+//                     'maxcdn.bootstrapcdn.com',
+//                     'use.fontawesome.com',
+//                     'stackpath.bootstrapcdn.com',
+//                 ],
 
-      scriptSrc: [  "'self'", 
-                    'ajax.googleapis.com', 
-                    'maxcdn.bootstrapcdn.com',
-                    'cdnjs.cloudflare.com',
-                ]
-    }
-  }))
+//       scriptSrc: [  "'self'", 
+//                     'ajax.googleapis.com', 
+//                     'maxcdn.bootstrapcdn.com',
+//                     'cdnjs.cloudflare.com',
+//                 ]
+//     }
+//   }))
 
 // Set up bodyParser
 app.use(bodyParser.json({limit:'10MB'}));
