@@ -1,3 +1,5 @@
+"use strict";
+
 exports.resident_not_found = function(res, residentID){
     return res.status(404).json({
         success: false,

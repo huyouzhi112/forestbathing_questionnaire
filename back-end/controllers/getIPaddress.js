@@ -1,3 +1,5 @@
+"use strict";
+
 exports.getIp =  function(req) {
     try{
         let ip_address = req.headers['x-forwarded-for'] || 

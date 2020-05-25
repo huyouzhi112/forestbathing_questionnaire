@@ -1,3 +1,5 @@
+"use strict";
+
 // Connect to database
 // const AdminDB = require('../models/user_models/admin');
 // const ResearcherDB = require('../models/user_models/researcher')
