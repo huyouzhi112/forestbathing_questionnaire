@@ -1,3 +1,5 @@
+"use strict";
+
 const LogDB = require('../models/log')
 const errorLogDB = require('../models/errLog')
 // const cleanLogStringDB = require('../models/cleanLogString')

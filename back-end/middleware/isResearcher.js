@@ -1,3 +1,5 @@
+"use strict";
+
 const jwt = require("jsonwebtoken");
 const researcherDB = require("../models/user_models/researcher")
 module.exports = (req, res, next) => {
