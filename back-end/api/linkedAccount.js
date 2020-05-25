@@ -1,3 +1,5 @@
+"use strict";
+
 /*
 GET /api/residents/:resident_id
 System, admin, linkedAccounts(this), residents(this), staff(linked to resident)
