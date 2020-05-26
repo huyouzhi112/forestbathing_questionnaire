@@ -116,6 +116,7 @@ app.use(helmet.frameguard({ action: 'deny' }))
 //                     'ajax.googleapis.com', 
 //                     'maxcdn.bootstrapcdn.com',
 //                     'cdnjs.cloudflare.com',
+//                     'https://braintagger.com/',
 //                 ]
 //     }
 //   }))
