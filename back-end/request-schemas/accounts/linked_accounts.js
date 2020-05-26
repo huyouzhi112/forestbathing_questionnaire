@@ -1,3 +1,5 @@
+"use strict";
+
 const { Joi } = require('celebrate');  
 
 exports.linked_accounts_POST_link_user_resident_schema = Joi.object().keys({ 

@@ -1,3 +1,5 @@
+"use strict";
+
 // //acceptable file types for multer
 // const MIME_TYPE_MAP = {
 //   "image/png": "png",

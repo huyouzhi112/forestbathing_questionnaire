@@ -1,3 +1,5 @@
+"use strict";
+
 const { Joi } = require('celebrate');
 
 exports.affiliations_POST_schema=Joi.object().keys({ 

@@ -1,3 +1,5 @@
+"use strict";
+
 const fs = require('fs');
 const { AsyncParser } = require('json2csv');
 const { Transform } = require('json2csv');

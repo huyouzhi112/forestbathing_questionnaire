@@ -1,3 +1,5 @@
+"use strict";
+
 module.exports = () => {
     const CognitiveCentivizer = require('../src/models/session_models/Cognitive_Centivizer/cognitive_centivizer')
     const Interaction = require('../src/models/session_models/Cognitive_Centivizer/interaction')

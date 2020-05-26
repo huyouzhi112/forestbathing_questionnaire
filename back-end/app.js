@@ -1,3 +1,5 @@
+"use strict";
+
 const express = require('express');
 const helmet = require('helmet');
 const bodyParser = require('body-parser');
@@ -88,9 +90,41 @@ app.set('trust proxy',true);
 //     }
 //     next();
 //   });
+
+// Remove powered-by header
+app.disable("x-powered-by");
+
+// Set up helmet
 app.use(helmet());
+
+// Prevent opening page in frame or iframe to protect from clickjacking
+app.use(helmet.frameguard({ action: 'deny' }))
+
+//NEED TO UNBLOCK ALL THE DATA SERVERS
+// Allow loading resources only from white-listed domains
+// app.use(helmet.contentSecurityPolicy({
+//     directives: {
+//       defaultSrc: ["'self'"],
+
+//       styleSrc: [   "'self'", 
+//                     'maxcdn.bootstrapcdn.com',
+//                     'use.fontawesome.com',
+//                     'stackpath.bootstrapcdn.com',
+//                 ],
+
+//       scriptSrc: [  "'self'", 
+//                     'ajax.googleapis.com', 
+//                     'maxcdn.bootstrapcdn.com',
+//                     'cdnjs.cloudflare.com',
+//                     'https://braintagger.com/',
+//                 ]
+//     }
+//   }))
+
+// Set up bodyParser
 app.use(bodyParser.json({limit:'10MB'}));
 app.use(bodyParser.urlencoded({ extended: true }));
+
 app.use("/back-end/experiential-files", checkAuth);
 app.use("/back-end/experiential-files", isResearcher);
 app.use("/back-end/experiential-files", express.static(path.join("back-end/experiential-files")));

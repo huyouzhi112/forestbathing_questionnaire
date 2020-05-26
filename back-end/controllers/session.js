@@ -1,3 +1,5 @@
+"use strict";
+
 const AffiliationDB = require('../models/affiliation')
 const StaffDB = require('../models/user_models/staff')
 const ResidentDB = require('../models/user_models/resident')

@@ -1,3 +1,5 @@
+"use strict";
+
 const LogDB = require('../models/log')
 // const getIpAddress = require('../controllers/getIPaddress')
 // const cleanLogStringDB = require('../models/cleanLogString')
