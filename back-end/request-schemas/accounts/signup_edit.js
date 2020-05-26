@@ -2,16 +2,16 @@
 
 const { Joi } = require('celebrate');
 // Fields 
-const username = Joi.string().min(4).max(30).required();
+const username = Joi.string().min(4).max(30).alphanum().required();
 const password = Joi.string().min(4).max(30);
-const first_name = Joi.string().min(1).max(30);
-const middle_name =Joi.string().min(1).max(30);
-const last_name = Joi.string().min(1).max(30);
+const first_name = Joi.string().min(1).max(30).alphanum();
+const middle_name =Joi.string().min(1).max(30).alphanum();
+const last_name = Joi.string().min(1).max(30).alphanum();
 const birth_date = Joi.string().isoDate();
 const age = Joi.number().min(0).max(150);
-const gender =  Joi.string().min(1).max(30);
+const gender =  Joi.string().min(1).max(30).alphanum();
 const email = Joi.string().email();
-const country = Joi.string().min(1).max(30);
+const country = Joi.string().min(1).max(30).alphanum();
 const session_id_cognitive_centivizer = Joi.array().items(Joi.string().length(36));
 const status = Joi.string().max(2000);
 const subscription_status = Joi.boolean();
@@ -134,7 +134,7 @@ exports.researchers_POST_schema = Joi.object().keys({
     middle_name: middle_name,
     last_name: last_name.required(),
     email:email,
-    description:Joi.string().max(2000)
+    description:Joi.string().max(2000),
     // subscription_status: subscription_status
 });
 exports.researchers_PUT_schema = Joi.object().keys({ 
@@ -144,6 +144,6 @@ exports.researchers_PUT_schema = Joi.object().keys({
     middle_name: middle_name,
     last_name: last_name,
     birth_date:birth_date,
-    description:Joi.string().max(2000)
+    description:Joi.string().max(2000),
     // subscription_status: subscription_status
 });

@@ -11,7 +11,7 @@ exports.groups_POST_schema = Joi.object().keys({
 })//.error(new Error("Unable to create new group"));  
 exports.groups_PUT_groupID_schema = Joi.object().keys({ 
 	group_name: Joi.string().required().max(50).min(3), // max(numberOfCharacters)
-	description: Joi.string()
+	description: Joi.string(),
 })
 exports.groups_PUT_DELETE_StaffID_Schema = Joi.object().keys({ 
 	groupID: Joi.string(), //mongodb id are 24 characters
