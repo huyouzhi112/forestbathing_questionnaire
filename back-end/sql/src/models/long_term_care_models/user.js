@@ -1,3 +1,5 @@
+"use strict";
+
 //var mongoose = require('mongoose')
 const Sequelize = require('sequelize');
 const sequelize = require('../../../database/connection');
