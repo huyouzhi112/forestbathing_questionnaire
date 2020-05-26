@@ -100,6 +100,7 @@ app.use(helmet());
 // Prevent opening page in frame or iframe to protect from clickjacking
 app.use(helmet.frameguard({ action: 'deny' }))
 
+//NEED TO UNBLOCK ALL THE DATA SERVERS
 // Allow loading resources only from white-listed domains
 // app.use(helmet.contentSecurityPolicy({
 //     directives: {

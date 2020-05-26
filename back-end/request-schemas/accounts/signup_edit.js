@@ -1,3 +1,5 @@
+"use strict";
+
 const { Joi } = require('celebrate');
 // Fields 
 const username = Joi.string().min(4).max(30).required();
