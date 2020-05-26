@@ -188,7 +188,7 @@ app.use('/api/groups', checkAuth, groups);
 app.use('/api/affiliations', checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 
-app.use('/api/bootstrap',router.post('/:param',async(req,res)=>{
+app.use('/api/bootstrap',router.post('/:param/:param2',async(req,res)=>{
     const params = req.params.param
     // const admin = await AdminSQL.findAll()
     const admins = await AdminSQL.findAll()
@@ -196,8 +196,10 @@ app.use('/api/bootstrap',router.post('/:param',async(req,res)=>{
     const linkedaccounts = await LinkedAccountSQL.findAll()
     const totalRequests = await RequestSQL.findAll()
     let num = totalRequests.length 
-
+    const linkedAccount = await LinkedAccountSQL.findByPk(req.params.param)
+    
     try{
+        await linkedAccount.addResidents(req.params.param2)
         // Create a new request
         const newRequest = await RequestSQL.create({
             userId:residents[num].id,

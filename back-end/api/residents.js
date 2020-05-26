@@ -457,7 +457,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                 }
 
                 // Verify if linked_accounts are under the affiliation 
-                if (req.body.linked_account_ids) {
+/*                 if (req.body.linked_account_ids) {
                     const affiliation_linked = await affiliation.getLinkedAccounts()
 
                     let verified = true;
@@ -478,7 +478,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                             error: "Not all linked_account_ids in request are apart of the affiliation your account is in charge of"
                         })
                     }
-                }
+                } */
                 let newUser = helper.encryptUserPassword(req.body.password);
                 const resident = await ResidentSQL.create({
                     username: req.body.username,
@@ -589,7 +589,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                 }
 
                 // Verify if linked_accounts are under the affiliation 
-                if (req.body.linked_account_ids) {
+/*                 if (req.body.linked_account_ids) {
                     const affiliation_linked = await affiliation.getLinkedAccounts()
 
                     let verified = true;
@@ -610,7 +610,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                             error: "Not all linked_account_ids in request are apart of the affiliation your account is in charge of"
                         })
                     }
-                }
+                } */
 
                 let newUser = helper.encryptUserPassword(req.body.password);
                 const resident = await ResidentSQL.create({
@@ -727,7 +727,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                 }
 
                 // Verify if linked_accounts are under the affiliation 
-                if (req.body.linked_account_ids) {
+/*                 if (req.body.linked_account_ids) {
                     const affiliation_linked = await affiliation.getLinkedAccounts()
 
                     let verified = true;
@@ -748,7 +748,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                             error: "Not all linked_account_ids in request are apart of the affiliation your account is in charge of"
                         })
                     }
-                }
+                } */
 
                 let newUser = helper.encryptUserPassword(req.body.password);
                 const resident = await ResidentSQL.create({

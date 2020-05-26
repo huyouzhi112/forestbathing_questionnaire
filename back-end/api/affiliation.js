@@ -18,6 +18,7 @@ const StaffDB = require('../models/user_models/staff');
 const LinkedAccountDB = require('../models/user_models/linked_accounts')
 const {Joi,celebrate} =require('celebrate');
 const RequestValidation = require('../request-schemas/affiliations/affiliation')
+const sequelize = require('../sql/database/connection')
 const helper  = require('../functions/helper')
 function deleteSaltAndHash(user){
     user.salt = '';
@@ -522,19 +523,47 @@ router.get('/:affiliation_id/linked_accounts',
     
     async function(req,res) {
         try{
-            const linkedAccounts = await LinkedAccountSQL.findAll({
-                where:{affiliationId: req.params.affiliation_id},
-                attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
-                include:[
-                    {model:ResidentSQL,through:{attributes:[]},attributes:['id']}
-                ],
-            });
-            if (!linkedAccounts) {
+            // const residents = await ResidentSQL.findAll({where:{affiliationId:req.params.affiliation_id}})
+            // if(!residents){
+            //     return res.status(404).json({success:false,error:"Unable to fetch residents of affiliation ID: " + req.params.affiliation_id})
+            // }
+            const affiliation = await AffiliationSQL.findByPk(req.params.affiliation_id)
+            if(!affiliation){
                 return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch linked accounts(s) of affiliation ID: ' + req.params.affiliation_id
-                });
+                    success:false,
+                    error:"Unable to fetch affiliationID: " + req.params.affiliation_id
+                })
             }
+            console.log(req.params.affiliation_id)
+            // const linkedAccounts = await sequelize.query(`SELECT  * FROM linkedaccounts AS C, linkedaccountresidents, residents AS R WHERE R.affiliationId = ${req.params.affiliation_id} AND C.id = linkedaccountresidents.linkedAccountId AND R.id = linkedaccountresidents.residentId;`)
+            const linkedAccounts = await sequelize.query(`SELECT  * FROM linkedaccounts AS C, linkedaccountresidents, residents AS R
+            WHERE R.affiliationId = '${req.params.affiliation_id}'
+            AND C.id = linkedaccountresidents.linkedAccountId
+            AND R.id = linkedaccountresidents.residentId;`)
+
+            
+            // const linkedAccounts = await LinkedAccountSQL.findAll(where:{})
+            // LinkedAccountSQL.findAll({
+            //     where:{},
+            //     include: [{
+            //         model: ResidentSQL,
+            //         where: { affiliationId: req.params.affiliation_id }
+            //     }]
+            // })
+            // const relations = await LinkedAccountSQL.findAll()
+            // const linkedAccounts = await LinkedAccountSQL.findAll({
+            //     where:{affiliationId: req.params.affiliation_id},
+            //     attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
+            //     include:[
+            //         {model:ResidentSQL,through:{attributes:[]},attributes:['id']}
+            //     ],
+            // });
+            // if (!linkedAccounts) {
+            //     return res.status(404).json({
+            //         success: false,
+            //         error: 'Unable to fetch linked accounts(s) of affiliation ID: ' + req.params.affiliation_id
+            //     });
+            // }
             return res.status(200).json({
                 success: true,
                 linked_accounts: linkedAccounts

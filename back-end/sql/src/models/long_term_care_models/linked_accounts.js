@@ -32,35 +32,16 @@ module.exports= sequelize.define("linkedAccount",{
     type: Sequelize.STRING,
     allowNull: false
   },
-  // birth_date: {
-  //   type: Sequelize.STRING,
-  //   allowNull: false
-  // },
-  // age:{
-  //   type: Sequelize.INTEGER,
-  //   validate:{
-  //     min:0,
-  //     max:150
-  //   }
-  // },
-  // gender: Sequelize.STRING,
   email: {
     type: Sequelize.STRING,
     unique: true
   },
-  // country: Sequelize.STRING,
-  // education: Sequelize.STRING,
-  // affiliation_id: {
-  //   type: Sequelize.INTEGER,
-  //   references: {
-  //     model: 'affiliation',
-  //     key: 'id'
-  //   }
-  // },
+  allowRelatedAffiliationAccessToYourProfile: {
+    type: Sequelize.BOOLEAN,
+    allowNull: false
+  },
   createdAt:Sequelize.DATE,
   updatedAt:Sequelize.DATE,
-},{
-    // indexes:[{fields:['affiliation_id']}]
 })
 
 

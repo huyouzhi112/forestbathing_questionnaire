@@ -54,7 +54,7 @@ exports.login = async function(req, res, DB) {
             console.log(user.constructor.name,user.constructor.tableName,capitalizeFirstLetter( user.constructor.tableName))
             // Setup cookie and session for this user
             const token = jwt.sign(
-                { email: user.username, userId: user.id, user_type:capitalizeFirstLetter( user.constructor.tableName) },
+                { email: user.email, userId: user.id, user_type:capitalizeFirstLetter( user.constructor.tableName) },
                 process.env.JWT_KEY,
                 { expiresIn: "100h" }
             );

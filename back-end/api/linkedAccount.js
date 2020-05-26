@@ -61,63 +61,127 @@ const errors_list = require('../controllers/errors');
  */
 router.route('/:linkedAccountID')
     .get(checkAuth, async function (req, res) {
-        try{
+        try {
             // Check authorization
+            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'LinkedAccounts' && req.userData.userID == req.params.linkedAccountID)) {
+                const linkedAccount = await LinkedAccountSQL.findByPk(req.params.linkedAccountID,
+                    {
+                        attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] },
+                        include: [
+                            { model: ResidentSQL, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date'] },
+                            { model: RequestSQL}
+                        ]
+                    });
+    
+                if (!linkedAccount) { return errors_list.linkedAccount_not_found(res, req.params.linkedAccountID); }
+                return res.status(200).json({
+                    success: true,
+                    linked_account: linkedAccount
+                });
+            }
+            
             const linkedAccount = await LinkedAccountSQL.findByPk(req.params.linkedAccountID,
                 {
                     attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] },
-                    include: [{ model: ResidentSQL, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date'] }]
+                    // include: [{ model: ResidentSQL, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date'] }]
                 });
-    
-            if (!linkedAccount) {return errors_list.linkedAccount_not_found(res, req.params.linkedAccountID);}
-            
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'LinkedAccounts' && req.userData.userID == req.params.linkedAccountID)) {
-    
-            } else if (req.userData.user_type === 'Admins') {
+
+            if (!linkedAccount) { return errors_list.linkedAccount_not_found(res, req.params.linkedAccountID); }
+            if (req.userData.user_type === 'Admins') {
+
+
+                // Permission to view
+                if(!linkedAccount.allowRelatedAffiliationAccessToYourProfile){
+                    return errors_list.unauthorized(res);
+                }
                 // Verify if admin and linkedAccount belong to same affiliation
-                const you = await AdminSQL.findByPk(req.userData.userID)
-                if (you.affiliationId != linkedAccount.affiliationId){return errors_list.not_admin_of_linkedAccount(res, req.params.linkedAccountID);}
-                
-            } else if (req.userData.user_type === 'Staffs') {
-                const you = await StaffSQL.findByPk(req.userData.userID)
-                if (you.affiliationId != linkedAccount.affiliationId){return errors_list.not_admin_of_linkedAccount(res, req.params.linkedAccountID);}
-            
-            } else if (req.userData.user_type === 'Residents') {
-                    //Verify if resident is getting one of his own linkedAccounts
-                    const resident = await ResidentSQL.findByPk(req.userData.userID);
-                    let verified = false;
-                    const rl = await resident.getLinkedAccounts();
-                    rl.forEach((r) => {
-                        if (r.id == req.params.linkedAccountID) {
-                            verified = true
-                        }
+                const linkedresident = await linkedAccount.getResidents()
+                if(!linkedresident){
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch residents linked to the caregiver account"
                     })
-                    if (!verified) {return errors_list.unauthorized(res);}
-     
+                } 
+                const you = await AdminSQL.findByPk(req.userData.userID)
+                if(!you){return errors_list.your_account_not_found(res)}
+                let verified = false
+                linkedresident.forEach((r)=>{
+                    if(r.affiliationId == you.affiliationId ){
+                        verified = true
+                    }
+                })
+                if(!verified){
+                    return res.status(401).json({
+                        success:false,
+                        error:"You are not authorized to fetch this user's account"
+                    })
+                }
+
+            } else if (req.userData.user_type === 'Staffs') {
+                // Permission to view
+                if(!linkedAccount.allowRelatedAffiliationAccessToYourProfile){
+                    return errors_list.unauthorized(res);
+                }
+                // Verify if admin and linkedAccount belong to same affiliation
+                const linkedresident = await LinkedAccountSQL.getResidents()
+                if(!linkedresident){
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch residents linked to the caregiver account"
+                    })
+                } 
+                const you = await StaffSQL.findByPk(req.userData.userID)
+                if(!you){return errors_list.your_account_not_found(res)}
+
+                let verified = false
+                linkedresident.forEach((r)=>{
+                    if(r.affiliationId == you.affiliationId ){
+                        verified = true
+                    }
+                })
+                if(!verified){
+                    return res.status(401).json({
+                        success:false,
+                        error:"You are not authorized to fetch this user's account"
+                    })
+                }
+            } else if (req.userData.user_type === 'Residents') {
+                //Verify if resident is getting one of his own linkedAccounts
+                const resident = await ResidentSQL.findByPk(req.userData.userID);
+                let verified = false;
+                const rl = await resident.getLinkedAccounts();
+                rl.forEach((r) => {
+                    if (r.id == req.params.linkedAccountID) {
+                        verified = true
+                    }
+                })
+                if (!verified) { return errors_list.unauthorized(res); }
+
             } else {
                 return errors_list.unauthorized(res);
             }
+
             return res.status(200).json({
                 success: true,
                 linked_account: linkedAccount
             });
-
         } catch (error) {
+            console.log(error)
             return errors_list.general(res, error);
         }
     })
 
-    .put(checkAuth, 
+    .put(checkAuth,
 
         celebrate({
             params: Joi.object().keys({
                 linkedAccountID: Joi.string().length(36).required()
             }),
             body: SignupEditValidation.accounts_PUT_schema
-        }), 
+        }),
 
         async function (req, res) {
-            try{
+            try {
                 // Prevent req.body to change senstive information
                 delete req.body.affiliationId;
                 delete req.body.username;
@@ -130,18 +194,18 @@ router.route('/:linkedAccountID')
                     return errors_list.linkedAccount_not_found(res, req.params.linkedAccountID);
                 }
 
-                if (req.userData.user_type === 'Systems'||( req.userData.user_type=='LinkedAccounts'&&req.userData.userID == req.params.linkedAccountID)) {
-                    
-                } else if (req.userData.user_type === 'Admins') {
+                if (req.userData.user_type === 'Systems' || (req.userData.user_type == 'LinkedAccounts' && req.userData.userID == req.params.linkedAccountID)) {
+
+                } /* else if (req.userData.user_type === 'Admins') {
                     console.log('multiple')
                     // Remove linkedAccount
-                   
+
                     //Remove linkedAccount from affiliation's list of linkedAccounts
                     const affiliation = await linkedAccount.getAffiliation()
                     if (!affiliation) {
                         return errors_list.linkedAccount_not_part_of_affiliation(res);
                     }
-                    
+
                     // Verify if linkedAccount belonds to admin's affiliation
                     const admin = await AdminSQL.findByPk(req.userData.userID);
                     if (!admin) {
@@ -175,7 +239,7 @@ router.route('/:linkedAccountID')
                         return errors_list.staff_unauthorized_to_edit_linkedAccount(res);
                     }
 
-                } else {
+                }  */else {
                     return errors_list.unauthorized(res);
                 }
 
@@ -184,34 +248,34 @@ router.route('/:linkedAccountID')
                     success: true,
                     message: linkedAccount.id + " was updated"
                 });
-                
+
             } catch (error) {
                 console.log(error);
                 return errors_list.general(res, error);
             }
-            
+
         }
     )
 
     // Delete LinkedAccount
     .delete(checkAuth, async function (req, res) {
         const linkedAccount = await LinkedAccountSQL.findByPk(req.params.linkedAccountID)
-        if (!linkedAccount) {return errors_list.linkedAccount_not_found(res, req.params.linkedAccountID);}
+        if (!linkedAccount) { return errors_list.linkedAccount_not_found(res, req.params.linkedAccountID); }
 
         //Remove linkedAccount from affiliation's list of linkedAccounts
-        const affiliation = await linkedAccount.getAffiliation()
-        if (!affiliation) {return errors_list.linkedAccount_not_part_of_affiliation(res);}
+        // const affiliation = await linkedAccount.getAffiliation()
+        // if (!affiliation) { return errors_list.linkedAccount_not_part_of_affiliation(res); }
 
         if (req.userData.user_type === 'Systems') {
-            
-        } else if (req.userData.user_type === 'Admins') {
+
+        }/*  else if (req.userData.user_type === 'Admins') {
             // Remove linkedAccount
             try {
                 // Verify if linkedAccount belonds to admin's affiliation
                 const admin = await AdminSQL.findByPk(req.userData.userID);
-                if (!admin) {return errors_list.your_account_not_found(res);}
+                if (!admin) { return errors_list.your_account_not_found(res); }
 
-                if (admin.affiliationId != affiliation.id) {return errors_list.unauthorized(res);}
+                if (admin.affiliationId != affiliation.id) { return errors_list.unauthorized(res); }
 
             } catch (error) {
                 console.log(error);
@@ -223,17 +287,17 @@ router.route('/:linkedAccountID')
             try {
                 // Verify if linkedAccount belonds to admin's affiliation
                 const staff = await StaffSQL.findByPk(req.userData.userID);
-                if (!staff) {return errors_list.your_account_not_found(res);}
+                if (!staff) { return errors_list.your_account_not_found(res); }
 
-                if (staff.affiliationId != affiliation.id) {return errors_list.unauthorized(res);}
+                if (staff.affiliationId != affiliation.id) { return errors_list.unauthorized(res); }
 
-                if (!affiliation.permission_staff_delete_linked) {return errors_list.staff_unauthorized_to_delete_linkedAccount(res);}
+                if (!affiliation.permission_staff_delete_linked) { return errors_list.staff_unauthorized_to_delete_linkedAccount(res); }
 
             } catch (error) {
                 console.log(error);
                 return errors_list.general(res, error);
             }
-        } else {
+        }  */else {
             return errors_list.unauthorized(res);
         }
 
@@ -248,18 +312,39 @@ router.route('/:linkedAccountID')
             return errors_list.general(res, error);
         }
     })
-
+router.get('/get-requests/:linkedAccountID/',async function(req,res){
+    try{
+        if(req.userData.user_type=='Systems'||req.userData.user_type=='LinkedAccount' && req.userData.userID == req.params.linkedAccountID){
+            const requests = await RequestSQL.findAll({
+                where:{linkedAccountId:req.params.linkedAccountID},
+                include:[
+                    {model:AdminSQL,attributes:['first_name','last_name'], include:[{model:AffiliationSQL}]},
+                    {model:ResidentSQL,attributes:['first_name','last_name']},
+                ]
+            })
+            return res.status(200).json({
+                success:true,
+                requests:requests
+            })
+        }else{
+            return errors_list.unauthorized(res);
+        }
+    }catch(error){
+        return errors_list.general(res, error);
+    }
+})
+    
 // Remove linking from two accounts
 router.put('/remove/:linkedAccountID/:resUserID', checkAuth,
     celebrate({ params: RequestValidation.linked_accounts_PUT_remove_linkedAccountID_resUserID_schema }),
     async function (req, res) {
         const linkedAccount = await LinkedAccountSQL.findByPk(req.params.linkedAccountID)
-        if (!linkedAccount) {return errors_list.linkedAccount_not_found(res, req.params.linkedAccountID);}
+        if (!linkedAccount) { return errors_list.linkedAccount_not_found(res, req.params.linkedAccountID); }
 
         const resident = await ResidentSQL.findByPk(req.params.resUserID)
-        if (!resident) {return errors_list.resident_not_found(res, req.params.resUserID);}
+        if (!resident) { return errors_list.resident_not_found(res, req.params.resUserID); }
 
-        if (resident.affiliationId != linkedAccount.affiliationId) {return errors_list.accounts_not_same_affiliation(res);}
+        if (resident.affiliationId != linkedAccount.affiliationId) { return errors_list.accounts_not_same_affiliation(res); }
 
         const resident_linked = await resident.getLinkedAccounts()
         let exists = false
@@ -980,93 +1065,93 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.linked_
 
         // Add this resident to User Database
         if (req.userData.user_type === 'Systems') {
-/*             try {
-                if (!req.body.affiliation_id) {
-                    return res.status(400).json({
-                        success: false,
-                        error: "Missing affiliation id in request"
-                    });
-                }
-                const affiliation = await AffiliationSQL.findByPk(req.body.affiliation_id);
-                if (!affiliation) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "Unable to fetch affiliationID: " + req.body.affiliation_id
-                    });
-                }
-
-                // Verify if linked_accounts are under the affiliation 
-                if (req.body.linked_account_ids) {
-                    const residents = await affiliation.getResidents()
-
-                    let verified = true;
-                    req.body.linked_account_ids.forEach((link) => {
-                        let included = false;
-                        residents.forEach((l) => {
-                            if (l.id == link) {
-                                included = true;
+            /*             try {
+                            if (!req.body.affiliation_id) {
+                                return res.status(400).json({
+                                    success: false,
+                                    error: "Missing affiliation id in request"
+                                });
                             }
-                        })
-                        if (!included) {
-                            verified = false;
-                        }
-                    })
-                    if (!verified) {
-                        return res.status(401).json({
-                            success: false,
-                            error: "Not all linked_account_ids in request are apart of the affiliation your account is in charge of"
-                        })
-                    }
-                }
-                let newUser = helper.encryptUserPassword(req.body.password);
-                const linkedAccount = await LinkedAccountSQL.create({
-                    username: req.body.username,
-                    salt: newUser.salt || '',
-                    saltedHash: newUser.saltedHash || '',
-                    first_name: req.body.first_name,
-                    middle_name: req.body.middle_name || '',
-                    last_name: req.body.last_name,
-                    // birth_date: new Date(req.body.birth_date),
-                    // age: req.body.age || -1,
-                    // gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    // country: req.body.country || '',
-                    // session_ids: [],
-                    // status: req.body.status || '',
-                    // subscription_status: true,
-                });
-                await affiliation.addLinkedAccounts(linkedAccount)
-                // Update affiliation resident list
-                // If no groups
-                if (req.body.linked_account_ids) {
-                    // Update group's resident lists
-                    if (req.body.linked_account_ids) {
-                        await linkedAccount.addResidents(req.body.linked_account_ids)
-                    }
-
-                    return res.status(201).json({
-
-                        id: linkedAccount.id,
-                        success: true,
-                        message: 'Caregiver created successfully',
-                        username: linkedAccount.username
-
-                    });
-
-                }
-                return res.status(201).json({
-                    success: true,
-                    message: 'Caregiver created successfully',
-                    id: linkedAccount.id,
-                    username: linkedAccount.username
-                });
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            } */
-        } else if (req.userData.user_type === 'Admins') {
+                            const affiliation = await AffiliationSQL.findByPk(req.body.affiliation_id);
+                            if (!affiliation) {
+                                return res.status(404).json({
+                                    success: false,
+                                    error: "Unable to fetch affiliationID: " + req.body.affiliation_id
+                                });
+                            }
+            
+                            // Verify if linked_accounts are under the affiliation 
+                            if (req.body.linked_account_ids) {
+                                const residents = await affiliation.getResidents()
+            
+                                let verified = true;
+                                req.body.linked_account_ids.forEach((link) => {
+                                    let included = false;
+                                    residents.forEach((l) => {
+                                        if (l.id == link) {
+                                            included = true;
+                                        }
+                                    })
+                                    if (!included) {
+                                        verified = false;
+                                    }
+                                })
+                                if (!verified) {
+                                    return res.status(401).json({
+                                        success: false,
+                                        error: "Not all linked_account_ids in request are apart of the affiliation your account is in charge of"
+                                    })
+                                }
+                            }
+                            let newUser = helper.encryptUserPassword(req.body.password);
+                            const linkedAccount = await LinkedAccountSQL.create({
+                                username: req.body.username,
+                                salt: newUser.salt || '',
+                                saltedHash: newUser.saltedHash || '',
+                                first_name: req.body.first_name,
+                                middle_name: req.body.middle_name || '',
+                                last_name: req.body.last_name,
+                                // birth_date: new Date(req.body.birth_date),
+                                // age: req.body.age || -1,
+                                // gender: req.body.gender || '',
+                                email: req.body.email || '',
+                                // country: req.body.country || '',
+                                // session_ids: [],
+                                // status: req.body.status || '',
+                                // subscription_status: true,
+                            });
+                            await affiliation.addLinkedAccounts(linkedAccount)
+                            // Update affiliation resident list
+                            // If no groups
+                            if (req.body.linked_account_ids) {
+                                // Update group's resident lists
+                                if (req.body.linked_account_ids) {
+                                    await linkedAccount.addResidents(req.body.linked_account_ids)
+                                }
+            
+                                return res.status(201).json({
+            
+                                    id: linkedAccount.id,
+                                    success: true,
+                                    message: 'Caregiver created successfully',
+                                    username: linkedAccount.username
+            
+                                });
+            
+                            }
+                            return res.status(201).json({
+                                success: true,
+                                message: 'Caregiver created successfully',
+                                id: linkedAccount.id,
+                                username: linkedAccount.username
+                            });
+                        } catch (error) {
+                            return res.status(500).json({
+                                success: false,
+                                error: error.message
+                            });
+                        } */
+        } /* else if (req.userData.user_type === 'Admins') {
             try {
                 const admin = await AdminSQL.findByPk(req.userData.userID)
                 if (!admin) {
@@ -1113,15 +1198,14 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.linked_
                     // session_ids: [],
                     // status: req.body.status || '',
                     // subscription_status: true,
+                    allowRelatedAffiliationAccessToYourProfile: req.body.allowRelatedAffiliationAccessToYourProfile || false,
                 });
-                await affiliation.addLinkedAccounts(linkedAccount)
+                // await affiliation.addLinkedAccounts(linkedAccount)
                 // Update affiliation resident list
                 // If no groups
                 if (req.body.linked_account_ids) {
                     // Update group's resident lists
-                    if (req.body.linked_account_ids) {
-                        await linkedAccount.addResidents(req.body.linked_account_ids)
-                    }
+                    await linkedAccount.addResidents(req.body.linked_account_ids)
                 }
                 return res.status(201).json({
                     success: true,
@@ -1189,15 +1273,15 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.linked_
                     // session_ids: [],
                     // status: req.body.status || '',
                     // subscription_status: true,
+                    allowRelatedAffiliationAccessToYourProfile: req.body.allowRelatedAffiliationAccessToYourProfile || false,
+
                 });
-                await affiliation.addLinkedAccounts(linkedAccount)
+                // await affiliation.addLinkedAccounts(linkedAccount)
                 // Update affiliation resident list
                 // If no groups
                 if (req.body.linked_account_ids) {
                     // Update group's resident lists
-                    if (req.body.linked_account_ids) {
-                        await linkedAccount.addResidents(req.body.linked_account_ids)
-                    }
+                    await linkedAccount.addResidents(req.body.linked_account_ids)
                 }
                 return res.status(201).json({
                     success: true,
@@ -1214,11 +1298,34 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.linked_
                 });
             }
 
-        } else if (req.userData.user_type === 'Unauthorized') {
-            return errors_list.future_feature(res);
-        } else {
+        }  */else /* if (req.userData.user_type === 'Unauthorized') */ {
+            let newUser = helper.encryptUserPassword(req.body.password);
+            const linkedAccount = await LinkedAccountSQL.create({
+                username: req.body.username,
+                salt: newUser.salt || '',
+                saltedHash: newUser.saltedHash || '',
+                first_name: req.body.first_name,
+                middle_name: req.body.middle_name || '',
+                last_name: req.body.last_name,
+                // birth_date: new Date(req.body.birth_date),
+                // age: req.body.age || -1,
+                // gender: req.body.gender || '',
+                email: req.body.email || '',
+                // country: req.body.country || '',
+                // session_ids: [],
+                // status: req.body.status || '',
+                // subscription_status: true,
+                allowRelatedAffiliationAccessToYourProfile: req.body.allowRelatedAffiliationAccessToYourProfile || true,
+            });
+            return res.status(201).json({
+                success: true,
+                message: 'Caregiver created successfully',
+                id: linkedAccount.id,
+                username: linkedAccount.username
+            });
+        }/*  else {
             return errors_list.unauthorized(res);
-        }
+        } */
 
     })
 // REDUNDANT: Just use /linked_accounts/:linkedAccountID
@@ -1265,13 +1372,14 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), async f
 // })
 
 router.post('/request-admin-link-to-resident/:residentID', checkAuth,
-    celebrate({ params: Joi.object().keys({ 
-            residentID :Joi.string().length(36).required()
-        }), 
+    celebrate({
+        params: Joi.object().keys({
+            residentID: Joi.string().length(36).required()
+        }),
     }),
 
     async function (req, res) {
-        try{
+        try {
             //1. check if resident exists, get resident---------------------------------------------------------------------------------
             const resident = await ResidentSQL.findByPk(req.params.residentID);
             if (!resident) {
@@ -1290,15 +1398,15 @@ router.post('/request-admin-link-to-resident/:residentID', checkAuth,
 
             //3. get the admin in charge of the resident---------------------------------------------------------------------------------
             const affiliation = await AffiliationSQL.findByPk(resident.affiliationId);
-            if(!affiliation) {
+            if (!affiliation) {
                 return errors_list.affiliation_not_found(res, resident.affiliationId);
             }
 
-            const admin = await affiliation.getAdmin(); 
-            if(!admin){
+            const admin = await affiliation.getAdmin();
+            if (!admin) {
                 return errors_list.affiliation_admin_association_failure(res);
             }
-            
+
             //4. check that the resident is not already linked with the account-----------------------------------------------------------
             const linked_residents = await linkedAccount.getResidents()
             let already_linked = false;
@@ -1308,18 +1416,18 @@ router.post('/request-admin-link-to-resident/:residentID', checkAuth,
                     already_linked = true;
                 }
             });
-            if(already_linked){return errors_list.resident_account_already_linked(res);}
-        
+            if (already_linked) { return errors_list.resident_account_already_linked(res); }
+
             //5. check if a request has already been sent-------------------------------------------------------------------------------
-            const admin_reqs = await RequestSQL.findAll({where:{adminId:admin.id}});
+            const admin_reqs = await RequestSQL.findAll({ where: { adminId: admin.id } });
             let already_sent = false;
 
             admin_reqs.forEach(r => {
-                if(r.userId == req.params.residentID && r.linkedAccountId == req.userData.userID){
+                if (r.userId == req.params.residentID && r.linkedAccountId == req.userData.userID) {
                     already_sent = true;
                 }
             })
-            if(already_sent){return errors_list.already_requested(res);}
+            if (already_sent) { return errors_list.already_requested(res); }
 
             //6. send request!---------------------------------------------------------------------------------------------------------
             const newRequest = await RequestSQL.create({
@@ -1327,18 +1435,18 @@ router.post('/request-admin-link-to-resident/:residentID', checkAuth,
                 adminId: admin.id,
                 linkedAccountId: req.userData.userID,
                 sender_type: "LinkedAccount",
-                receiver_type:"Admin",
+                receiver_type: "Admin",
                 status: "Pending",
                 user_type: "Resident"
             })
-    
+
             return res.status(200).json({
                 success: true,
                 message: 'Successfully sent request to userID: ' + admin.id
             });
 
         } catch (error) {
-           return errors_list.general(res, error);
+            return errors_list.general(res, error);
         }
     })
 module.exports = router;
