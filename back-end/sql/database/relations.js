@@ -7,12 +7,17 @@ module.exports = () => {
     const Resident = require("../src/models/long_term_care_models/resident")
     const User = require("../src/models/long_term_care_models/user")
     const Admin = require("../src/models/long_term_care_models/admin")
-
     // const Researcher = require("../src/models/long_term_care_models/notusingresearcher")
     const LinkedAccount = require("../src/models/long_term_care_models/linked_accounts")
     const System = require("../src/models/long_term_care_models/system")
+    const EP = require("../src/models/external_player")
+    const EPAU = require("../src/models/external_paying_autonomous_user")
+    const ENPAU = require("../src/models/external_non_paying_autonomous_user")
+    
+    const FamilyGroup = require("../src/models/family_group")
     const Group = require("../src/models/long_term_care_models/group")
     const Affiliation = require("../src/models/long_term_care_models/affiliation")
+
     const Triggers= require('../src/models/session_models/Cognitive_Centivizer/cognitive_centivizer_trigger')
     const PhysicalCentivizer = require('../src/models/session_models/Physical_Centivizer/physical_centivizer')
     const PhysicalCentivizerVideo = require('../src/models/session_models/Physical_Centivizer/physical_centivizer_video_info')
@@ -23,9 +28,12 @@ module.exports = () => {
     const ExperientialCentivizerNPC = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_npc")
     const ExperientialCentivizerTimestamp = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_timestamp")
     const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
-    const LinkedAccountResident = require('../src/models/LinkedAccountResident')
+    
+    // const LinkedAccountResident = require('../src/models/LinkedAccountResident')
+    
     const Request = require('../src/models/request')
-    const AffiliationRequest = require('../src/long_term_care_models/affiliation_request')
+    const AffiliationRequest = require('../src/models/long_term_care_models/affiliation_request')
+
     Admin.hasMany(Request)
     LinkedAccount.hasMany(Request)
     Request.belongsTo(Admin)
@@ -157,16 +165,44 @@ module.exports = () => {
     // LinkedAccount.belongsTo(Affiliation)
     Affiliation.hasMany(Group)
     Group.belongsTo(Affiliation)
+
     Group.belongsToMany(Resident,{through:"GroupResident"})
     Resident.belongsToMany(Group,{through:"GroupResident"})
+
     Group.belongsToMany(Staff,{through:"GroupStaff"})
     Staff.belongsToMany(Group,{through:"GroupStaff"})
-    LinkedAccount.belongsToMany(Resident,{through:LinkedAccountResident})
-    Resident.belongsToMany(LinkedAccount,{through:LinkedAccountResident})
-    Resident.belongsTo(LinkedAccount, {as: "PrimaryLinkedAccount"})
+
+    // LinkedAccount.belongsToMany(Resident,{through:LinkedAccountResident})
+    // Resident.belongsToMany(LinkedAccount,{through:LinkedAccountResident})
+
+    // Resident.belongsTo(LinkedAccount, {as: "PrimaryLinkedAccount"})
     // How to ensure that affiliation cannot be deleted if there are existings residents
 
     //an affiliation can receive many requests
     Affiliation.hasMany(AffiliationRequest)
     AffiliationRequest.belongsTo(Affiliation)
+
+    //family groups
+    FamilyGroup.belongsToMany(EP, {through: "FamilyGroupEP"});
+    EP.belongsToMany(FamilyGroup, {through: "FamilyGroupEP"});
+
+    FamilyGroup.belongsToMany(EPAU, {through: "FamilyGroupEPAU"});
+    EPAU.belongsToMany(FamilyGroup, {through: "FamilyGroupEPAU"});
+
+    FamilyGroup.belongsToMany(ENPAU, {through: "FamilyGroupENPAU"});
+    ENPAU.belongsToMany(FamilyGroup, {through: "FamilyGroupENPAU"});
+
+    FamilyGroup.belongsToMany(Resident, {through: "FamilyGroupResident"});
+    Resident.belongsToMany(FamilyGroup, {through: "FamilyGroupResident"});
+
+    EPAU.hasMany(FamilyGroup, {foreignKey: 'managerId'});
+    FamilyGroup.belongsTo(EPAU, {foreignKey: 'managerId'});
+
+    //external player
+    EPAU.hasMany(EP, {foreignKey: 'EPControllerId'});
+    EP.belongsTo(EPAU, {foreignKey: 'EPControllerId'});
+    
+    //resident
+    EPAU.hasMany(Resident, {foreignKey: 'ResidentControllerId'});
+    Resident.belongsTo(EPAU, {foreignKey: 'ResidentControllerId'});
 }
