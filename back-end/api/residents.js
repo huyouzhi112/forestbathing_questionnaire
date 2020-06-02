@@ -388,7 +388,8 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     gender: req.body.gender || '',
                     email: req.body.email || '',
                     country: req.body.country || '',
-                    canAccessData:true
+                    canAccessData:true,
+                    user_type:"Resident"
                 });
                 await affiliation.addResidents(resident);
                 // Update affiliation resident list
@@ -512,7 +513,8 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
-                    canAccessData:true
+                    canAccessData:true,
+                    user_type:"Resident"
                 });
                 await affiliation.addResidents(resident)
                 // Update affiliation resident list
@@ -650,7 +652,8 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
-                    canAccessData:true
+                    canAccessData:true,
+                    user_type:"Resident"
                 });
                 await affiliation.addResidents(resident)
                 // Update affiliation resident list

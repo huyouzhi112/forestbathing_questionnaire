@@ -63,7 +63,10 @@ module.exports= sequelize.define("resident",{
   // },
   createdAt:Sequelize.DATE,
   updatedAt:Sequelize.DATE,
- 
+  user_type: {
+    type: Sequelize.STRING,
+    allowNull:false
+  },
 },
 {
     // indexes:[{fields:['affiliation_id']}]
