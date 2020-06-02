@@ -25,6 +25,7 @@ module.exports = () => {
     const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
     const LinkedAccountResident = require('../src/models/LinkedAccountResident')
     const Request = require('../src/models/request')
+    const AffiliationRequest = require('../src/long_term_care_models/affiliation_request')
     Admin.hasMany(Request)
     LinkedAccount.hasMany(Request)
     Request.belongsTo(Admin)
@@ -164,4 +165,8 @@ module.exports = () => {
     Resident.belongsToMany(LinkedAccount,{through:LinkedAccountResident})
     Resident.belongsTo(LinkedAccount, {as: "PrimaryLinkedAccount"})
     // How to ensure that affiliation cannot be deleted if there are existings residents
+
+    //an affiliation can receive many requests
+    Affiliation.hasMany(AffiliationRequest)
+    AffiliationRequest.belongsTo(Affiliation)
 }
