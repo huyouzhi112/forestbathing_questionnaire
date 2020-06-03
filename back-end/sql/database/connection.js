@@ -5,11 +5,11 @@ const Sequelize = require("sequelize")
 const sequelize = new Sequelize("centivizer", 'root',process.env.sqlPass,{
     host:'localhost',
     dialect:'mysql',
-    // logging: false,
+    logging: false,
 
     operatorAliases:false
 })
-sequelize.sync({force:true})
+// sequelize.sync({force:true})
 module.exports= sequelize;
 
 //may want to switch out for something better instead of global, just to not require multiple times
