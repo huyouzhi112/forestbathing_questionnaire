@@ -91,7 +91,7 @@ router.post('/signup', async function(req,res){
         });
     }
 
-    newUser = helper.encryptUserPassword(req.body.password);
+    const newUser = helper.encryptUserPassword(req.body.password);
     try {
         const system = await SystemSQL.create({
             username: req.body.username,
