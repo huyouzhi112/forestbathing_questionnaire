@@ -14,6 +14,13 @@ module.exports = () => {
     const EPAU = require("../src/models/external_paying_autonomous_user")
     const ENPAU = require("../src/models/external_non_paying_autonomous_user")
 
+    //Units
+    const AffiliationUnit = require("../src/models/long_term_care_models/affiliation_unit")
+    const AffiliationUnitHistory = require("../src/models/long_term_care_models/affiliation_unit_history")
+
+    const ExternalUnit = require("../src/models/external_unit") 
+    const ExternalUnitHistory = require("../src/models/external_unit_history") 
+
     const FamilyGroup = require("../src/models/family_group")
     const Group = require("../src/models/long_term_care_models/group")
     const Affiliation = require("../src/models/long_term_care_models/affiliation")
@@ -266,4 +273,22 @@ module.exports = () => {
     //resident
     EPAU.hasMany(Resident, {foreignKey: 'ResidentControllerId', as: 'ResidentController'});
     Resident.belongsTo(EPAU, {foreignKey: 'ResidentControllerId'});
+  
+    //affiliation unit
+    Affiliation.hasMany(AffiliationUnit);
+    AffiliationUnit.belongsTo(Affiliation);
+
+    //affiliation unit history
+    AffiliationUnit.hasOne(AffiliationUnitHistory);
+
+    //external unit
+    EPAU.hasMany(ExternalUnit);
+    EP.hasOne(ExternalUnit);
+    ExternalUnit.belongsTo(EP);
+    ExternalUnit.belongsTo(EPAU);
+
+    //external unit history
+    ExternalUnit.hasOne(ExternalUnitHistory); 
+
+
 }

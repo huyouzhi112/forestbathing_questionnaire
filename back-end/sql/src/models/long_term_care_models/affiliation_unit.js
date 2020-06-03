@@ -1,8 +1,8 @@
 "use strict";
 
 const Sequelize = require('sequelize')
-const sequelize = require('../../database/connection')
-module.exports= sequelize.define("unit",{
+const sequelize = require('../../../database/connection')
+module.exports= sequelize.define("affiliationunit",{
     id: {
         type: Sequelize.UUID,
         defaultValue:Sequelize.UUIDV4,
