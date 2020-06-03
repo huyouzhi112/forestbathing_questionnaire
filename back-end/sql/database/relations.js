@@ -198,10 +198,10 @@ module.exports = () => {
     FamilyGroup.belongsTo(EPAU, {foreignKey: 'managerId'});
 
     //external player
-    EPAU.hasMany(EP, {foreignKey: 'EPControllerId'});
+    EPAU.hasMany(EP, {foreignKey: 'EPControllerId', as: 'EPController'});
     EP.belongsTo(EPAU, {foreignKey: 'EPControllerId'});
 
     //resident
-    EPAU.hasMany(Resident, {foreignKey: 'ResidentControllerId'});
+    EPAU.hasMany(Resident, {foreignKey: 'ResidentControllerId', as: 'ResidentController'});
     Resident.belongsTo(EPAU, {foreignKey: 'ResidentControllerId'});
 }
