@@ -1,16 +1,16 @@
 "use strict";
 
 const Sequelize = require('sequelize')
-const sequelize = require('../../database/connection')
+const sequelize = require('../../../database/connection')
 module.exports= sequelize.define("affiliationrequest",{
     // id: 
-    affiliationId: {
+    /*affiliationId: {
         type:  Sequelize.UUID,
         references: {
           model: 'residents',
           key: 'id',
       }
-  },
+  },*/
     residentId: {
           type:  Sequelize.UUID,
           references: {
@@ -18,6 +18,7 @@ module.exports= sequelize.define("affiliationrequest",{
             key: 'id',
         }
     },
+    
     status: Sequelize.STRING, //fulfilled/pending/rejected
     
 })

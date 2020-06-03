@@ -25,7 +25,7 @@ module.exports = () => {
     const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
     const LinkedAccountResident = require('../src/models/LinkedAccountResident')
     const Request = require('../src/models/request')
-    const AffiliationRequest = require('../src/long_term_care_models/affiliation_request')
+    const AffiliationRequest = require('../src/models/long_term_care_models/affiliation_request')
     Admin.hasMany(Request)
     LinkedAccount.hasMany(Request)
     Request.belongsTo(Admin)
