@@ -22,6 +22,7 @@ module.exports = () => {
     const ExternalUnitHistory = require("../src/models/external_unit_history") 
 
     const FamilyGroup = require("../src/models/family_group")
+    const FamilyGroupJunctions = require("../src/models/family_group_junctions")
     const Group = require("../src/models/long_term_care_models/group")
     const Affiliation = require("../src/models/long_term_care_models/affiliation")
 
@@ -207,19 +208,19 @@ module.exports = () => {
     AffiliationRequest.belongsTo(Affiliation)
 
     //family groups
-    FamilyGroup.belongsToMany(EP, {through: "FamilyGroupEP"});
-    EP.belongsToMany(FamilyGroup, {through: "FamilyGroupEP"});
+    FamilyGroup.belongsToMany(EP, {through: FamilyGroupJunctions.FamilyGroupEP});
+    EP.belongsToMany(FamilyGroup, {through: FamilyGroupJunctions.FamilyGroupEP});
 
-    FamilyGroup.belongsToMany(EPAU, {through: "FamilyGroupEPAU"});
-    EPAU.belongsToMany(FamilyGroup, {through: "FamilyGroupEPAU"});
+    FamilyGroup.belongsToMany(EPAU, {through: FamilyGroupJunctions.FamilyGroupEPAU});
+    EPAU.belongsToMany(FamilyGroup, {through: FamilyGroupJunctions.FamilyGroupEPAU});
 
-    FamilyGroup.belongsToMany(ENPAU, {through: "FamilyGroupENPAU"});
-    ENPAU.belongsToMany(FamilyGroup, {through: "FamilyGroupENPAU"});
+    FamilyGroup.belongsToMany(ENPAU, {through: FamilyGroupJunctions.FamilyGroupENPAU});
+    ENPAU.belongsToMany(FamilyGroup, {through: FamilyGroupJunctions.FamilyGroupENPAU});
 
-    FamilyGroup.belongsToMany(Resident, {through: "FamilyGroupResident"});
-    Resident.belongsToMany(FamilyGroup, {through: "FamilyGroupResident"});
+    FamilyGroup.belongsToMany(Resident, {through: FamilyGroupJunctions.FamilyGroupResident});
+    Resident.belongsToMany(FamilyGroup, {through: FamilyGroupJunctions.FamilyGroupResident});
 
-    EPAU.hasMany(FamilyGroup, {foreignKey: 'managerId'});   //for now all the managers are EPAU, can be changed later
+    EPAU.hasMany(FamilyGroup, {as: 'Manager', foreignKey: 'managerId'});   //for now all the managers are EPAU, can be changed later
     FamilyGroup.belongsTo(EPAU, {foreignKey: 'managerId'});
 
     //family group requests - polymorphic

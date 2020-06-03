@@ -4,8 +4,8 @@ const express = require('express');
 const router = express.Router();
 
 const checkAuth = require('../middleware/check-auth');
-const RequestValidation = require('../request-schemas/groups/groups');
-const { celebrate } = require('celebrate');
+const RequestValidation = require('../request-schemas/family_groups/family_groups');
+const { Joi, celebrate } = require('celebrate');
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin');
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation');
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident');
@@ -13,11 +13,14 @@ const GroupSQL = require('../sql/src/models/long_term_care_models/group');
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
 
-const EP = require('../sql/src/models/external_player');
-const EPAU = require('../sql/src/models/external_paying_autonomous_user');
-const ENPAU = require('../sql/src/models/external_non_paying_autonomous_user');
+const EPSQL = require('../sql/src/models/external_player');
+const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
+const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
 const FamilyGroupSQL = require('../sql/src/models/family_group');
 const FamilyGroupRequestSQL = require('../sql/src/models/family_group_request');
+const FamilyGroupJunctionSQLs = require('../sql/src/models/family_group_junctions');
+
+const errors_list = require('../controllers/errors');
 
 function hasDuplicates(array) {
     let valuesSoFar = Object.create(null);
@@ -31,481 +34,149 @@ function hasDuplicates(array) {
     return false;
 }
 
+//check that each id in the ids array is taken by at least one member of the second array
+function idNotContained(ids, container){
+    let verified;
+    ids.forEach( (id) => {
+        verified = false;
+        container.forEach( (item) => {
+            if(id === item.id){
+                verified = true;
+            }
+        })
+        if(!verified){
+            return id;
+        }
+    }); //should return undefined if all ids are contained
+}
+
 router.route('/')   // Get all family groups
     
-    .get(async function (req, res) {
+    .get(checkAuth, async function (req, res) {
         if (req.userData.user_type === 'System') {
             try {
                 const family_groups = await FamilyGroupSQL.find();
-                if (!family_groups) {
-                    return res.status(404).json({
-                        success: false,
-                        error: 'Unable to fetch group(s)'
-                    });
-                }
+                if (!family_groups) {return errors_list.family_groups_not_found(res);}
+
                 return res.status(200).json({
                     success: true,
-                    group: group
+                    familyGroups: family_groups,
                 });
+
             } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
+               return errors_list.general(res, error);
             }
+
         } else {
-            return res.status(401).json({
-                success: false,
-                error: 'Unauthorized'
-            });
+            return errors_list.unauthorized(res);
         }
     }) 
-    // Create a group in an affiliation
-    .post(celebrate({
-        body: RequestValidation.groups_POST_schema
-    }), async function (req, res) {
-        console.log(req.body)
-        if (!req.body.group_name) {
-            return res.status(400).json({
-                success: false,
-                error: 'Missing group_name'
-            });
-        }
-        if (!req.body.staff_ids || !req.body.resident_ids) {
-            return res.status(400).json({
-                success: false,
-                error: 'Missing staff_ids or resident_ids'
-            });
-        }
-        if(hasDuplicates(req.body.staff_ids)||hasDuplicates(req.body.resident_ids)){
-            return res.status(400).json({
-                success: false,
-                error: 'Duplicate staff_ids or resident_ids'
-            });
-        }
-        if (req.userData.user_type === 'Admins') {
-            try {
-                // Get admin's affiliation
-                const admin = await AdminSQL.findByPk(req.userData.userID)
-                if (!admin) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized'
+    
+    //not used // Create a group in an affiliation
+    
+router.route('/:family_group_name')
+
+    //Get family group
+    .get(checkAuth,
+
+        celebrate({
+            params: Joi.object().keys({
+                family_group_name: Joi.string().required().min(3).max(30),
+            }),
+        }),
+        
+        async function (req, res) {
+            console.log(req.userData);
+
+            try{
+                const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name,
+                    {
+                        attributes: { exclude: ['createdAt', 'updatedAt'] },
+                        include: [
+                            { model: EPAUSQL, as: 'Manager', attributes: ['id', 'first_name', 'last_name'] },
+                        ]
                     });
-                }
-                const affiliation = await admin.getAffiliation()
-                if (!affiliation) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "Unable to fetch affiliationID associated with your account "
+    
+                if (!family_group) {errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
+    
+                if (req.userData.user_type === 'Systems') {
+                    //centivizer admin have permission
+                } else if (req.userData.user_type === 'EPAU') {
+                    const epaus = await family_group.getEpaus();
+
+                    //check that the EPAU is in this group
+                    let verified = false;
+                    epaus.forEach((r) => {
+                        if (r.id == req.userData.userID) {
+                            verified = true;
+                        }
                     });
+                    if (!verified) {return errors_list.not_in_family_group(res);}
+                    
+                } else if (req.userData.user_type === 'ENPAU') {
+                    const enpaus = await family_group.getEnpaus();
+
+                    //check that the ENPAU is in this group
+                    let verified = false;
+                    enpaus.forEach((r) => {
+                        if (r.id == req.userData.userID) {
+                            verified = true;
+                        }
+                    });
+                    if (!verified) {return errors_list.not_in_family_group(res);}
+                    
+                } else {
+                    return errors_list.unauthorized(res);
                 }
 
-                // Check if resident and staff are within affiliation 
-                let verified = true;
-                let affiliation_staff = await affiliation.getStaffs()
-                console.log(req.body.staff_ids)
-                req.body.staff_ids.forEach((id, index) => {
-                    let included = false
-                    affiliation_staff.forEach((s) => {
-                        if (s.id == id) {
-                            included = true
-                        }
-                    })
-                    if (!included) {
-                        verified = false
-                    }
-                })
-                let affiliation_residents = await affiliation.getResidents()
-                req.body.resident_ids.forEach((id, index) => {
-                    let included = false
-                    affiliation_residents.forEach((r) => {
-                        if (r.id == id) {
-                            included = true
-                        }
-                    })
-                    if (!included) {
-                        verified = false
-                    }
-                })
-                if (!verified) {
-                    return res.status(401).json({ err: "You are not authenticated to create this group" });
-                }
-
-                // Create group
-                const group = await GroupSQL.create({
-                    group_name: req.body.group_name,
-                    description: req.body.description || '',
-                    // staff_ids: req.body.staff_ids,
-                    // resident_ids: req.body.resident_ids,
-                    // affiliation_id: affiliation._id || null
-                });
-
-                // Update affiliation of the admin
-                // await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{group_ids:group._id}})
-                await affiliation.addGroups(group)
-
-                // Update resident and staffs
-                await group.addStaffs(req.body.staff_ids)
-                await group.addResidents(req.body.resident_ids)
-                // await ResidentDB.update(
-                //     { _id: { $in: req.body.resident_ids } },
-                //     { $push: { group_ids: group._id } },
-                //     { multi: true }
-                // )
-                // await StaffDB.update(
-                //     { _id: { $in: req.body.staff_ids } },
-                //     { $push: { group_ids: group._id } },
-                //     { multi: true }
-                // )
-                // Update sessions  TODO: efficiency of searches
-                /*   await PeddlerDB.update(
-                    { user_id: { $in: req.body.resident_ids } },
-                    { $push: { group_ids: group._id } },
-                    { multi: true }
-                )
-                await ExperientialDB.update(
-                    { user_id: { $in: req.body.resident_ids } },
-                    { $push: { group_ids: group._id } },
-                    { multi: true }
-                )
-                await CognitiveDB.update(
-                    { user_id: { $in: req.body.resident_ids } },
-                    { $push: { group_ids: group._id } },
-                    { multi: true }
-                ) */
-                return res.status(201).json({
+                return res.status(200).json({
                     success: true,
-                    message: "Group Created Successfully",
-                    id: group.id
-                })
+                    familyGroup: family_group
+                });
+            
             } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
+                return errors_list.general(res, error);
             }
-        } else if (req.userData.user_type === 'Staffs') {
-            try {
-                // Get admin's affiliation
-                const staff = await StaffSQL.findByPk(req.userData.userID)
-                if (!staff) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized'
-                    });
-                }
-                const affiliation = await staff.getAffiliation()
-                if (!affiliation) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "Unable to fetch affiliationID associated with your account "
-                    });
-                }
-                if(!affiliation.permission_staff_create_group){
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized to create'
-                    });
-                }
-                // Check if resident and staff are within affiliation 
-                let verified = true;
-                let affiliation_staff = await affiliation.getStaffs()
-                req.body.staff_ids.forEach((id, index) => {
-                    let included = false
-                    affiliation_staff.forEach((s) => {
-                        if (s.id == id) {
-                            included = true
-                        }
-                    })
-                    if (!included) {
-                        verified = false
-                    }
-                })
-                let affiliation_residents = await affiliation.getResidents()
-                req.body.resident_ids.forEach((id, index) => {
-                    let included = false
-                    affiliation_residents.forEach((r) => {
-                        // TODO CHange all to camel case
-                        if (r.id == id) {
-                            included = true
-                        }
-                    })
-                    if (!included) {
-                        verified = false
-                    }
-                })
-                if (!verified) {
-                    return res.status(401).json({ err: "You are not authenticated to create this group" });
+        }    
+    )
+
+    //update family group description, name cannot be edited
+    .put(checkAuth,
+        
+        celebrate({
+            params: Joi.object().keys({
+                family_group_name: Joi.string().min(3).max(30).required(),
+            }),
+            body: RequestValidation.family_groups_PUT_name_schema,
+        }), 
+    
+        async function (req, res) {
+            try{
+                const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name)
+                if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
+
+                if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to edit
+                    
+                } else if (req.userData.user_type === 'EPAU') { //check that they are the manager
+                    if(family_group.managerId != req.userData.userID) return errors_list.unauthorized(res);
+                        
+                } else {    //unauthorized
+                    return errors_list.unauthorized(res);
                 }
 
-                // Create group
-                const group = await GroupSQL.create({
-                    group_name: req.body.group_name,
-                    description: req.body.description || '',
-                    // staff_ids: req.body.staff_ids,
-                    // resident_ids: req.body.resident_ids,
-                    // affiliation_id: affiliation._id || null
-                });
-
-                // Update affiliation of the admin
-                // await AffiliationDB.findByIdAndUpdate(affiliation._id,{$push:{group_ids:group._id}})
-                await affiliation.addGroups(group)
-
-                // Update resident and staffs
-                await group.addStaffs(req.body.staff_ids)
-                await group.addResidents(req.body.resident_ids)
-                // await ResidentDB.update(
-                //     { _id: { $in: req.body.resident_ids } },
-                //     { $push: { group_ids: group._id } },
-                //     { multi: true }
-                // )
-                // await StaffDB.update(
-                //     { _id: { $in: req.body.staff_ids } },
-                //     { $push: { group_ids: group._id } },
-                //     { multi: true }
-                // )
-                // Update sessions  TODO: efficiency of searches
-                /*   await PeddlerDB.update(
-                    { user_id: { $in: req.body.resident_ids } },
-                    { $push: { group_ids: group._id } },
-                    { multi: true }
-                )
-                await ExperientialDB.update(
-                    { user_id: { $in: req.body.resident_ids } },
-                    { $push: { group_ids: group._id } },
-                    { multi: true }
-                )
-                await CognitiveDB.update(
-                    { user_id: { $in: req.body.resident_ids } },
-                    { $push: { group_ids: group._id } },
-                    { multi: true }
-                ) */
-                return res.status(201).json({
+                await family_group.update(req.body);
+                return res.status(200).json({
                     success: true,
-                    message: "Group Created Successfully",
-                    id: group.id
-                })
-            } catch (error) {
-                console.log(error)
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
+                    message: req.params.family_group_name + " was updated",
                 });
+                
+            } catch (error) {
+                return errors_list.general(res, error);
             }
-        }else {
-            return res.status(401).json({
-                success: false,
-                error: 'Unauthorized'
-            });
         }
-    })
+    )
 
-router.route('/:groupID')
-    //Get group
-    .get(async function (req, res) {
-        console.log(req.userData)
-        const group = await GroupSQL.findByPk(req.params.groupID,
-            {
-                attributes: { exclude: ['createdAt', 'updatedAt'] },
-                include: [
-                    { model: ResidentSQL, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date', 'age'] },
-                    { model: StaffSQL, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date', 'age'] }
-                ]
-            })
-        if (!group) {
-            return res.status(404).json({
-                success: false,
-                error: 'Unable to fetch group ID: ' + req.params.groupID
-            });
-        }
-        if (req.userData.user_type === 'Systems') {
-            try {
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else if (req.userData.user_type === 'Admins') {
-            try {
-                const admin = await AdminSQL.findByPk(req.userData.userID);
-                if (admin.affiliationId != group.affiliationId) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized'
-                    });
-                }
-
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else if (req.userData.user_type === 'Staffs') {
-            try {
-                const staff = await StaffSQL.findByPk(req.userData.userID);
-                if (staff.affiliationId != group.affiliationId) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized'
-                    });
-                }
-
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else if (req.userData.user_type === 'Residents') {
-            try {
-                const residents = await group.getResidents()
-                let verified = false
-                residents.forEach((r) => {
-                    if (r.id == req.userData.userID) {
-                        verified = true
-                    }
-                })
-                if (!verified) {
-                    return res.status(200).json({
-                        message: 'Not within same group',
-                        group_name: group.group_name
-                    });
-                }
-
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else {
-            console.log('why me')
-            return res.status(401).json({
-                success: false,
-                error: 'Unauthorized'
-            });
-        }
-        return res.status(200).json({
-            success: true,
-            group: group
-        });
-    })
-    .put(celebrate({
-        body: RequestValidation.groups_PUT_groupID_schema
-    }), async function (req, res) {
-        const group = await GroupSQL.findByPk(req.params.groupID)
-        if (!group) {
-            return res.status(404).json({
-                success: false,
-                error: 'Unable to fetch group ID: ' + req.params.groupID
-            });
-        }
-
-
-        if (req.userData.user_type === 'Systems') {
-            try {
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else if (req.userData.user_type === 'Admins') {
-            console.log('multiple')
-            // Remove group
-            try {
-                //Remove group from affiliation's list of groups
-                const affiliation = await group.getAffiliation()
-                if (!affiliation) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "group not apart of an affiliation"
-                    });
-                }
-                // Verify if group belonds to admin's affiliation
-                const admin = await AdminSQL.findByPk(req.userData.userID);
-                if (!admin) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "Could not find your account"
-                    });
-                }
-                if (admin.affiliationId != affiliation.id) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized'
-                    });
-                }
-
-            } catch (error) {
-                console.log(error);
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else if (req.userData.user_type === 'Staffs') {
-            console.log('multiple')
-            // Remove group
-            try {
-                //Remove group from affiliation's list of groups
-                const affiliation = await group.getAffiliation()
-                if (!affiliation) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "group not apart of an affiliation"
-                    });
-                }
-                // Verify if group belonds to admin's affiliation
-                const staff = await StaffSQL.findByPk(req.userData.userID);
-                if (!staff) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "Could not find your account"
-                    });
-                }
-                if (staff.affiliationId != affiliation.id) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized'
-                    });
-                }
-                if(!affiliation.permission_staff_edit_group){
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized to edit'
-                    });
-                }
-            } catch (error) {
-                console.log(error);
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else {
-            return res.status(401).json({
-                success: false,
-                error: 'Unauthorized'
-            });
-        }
-        try {
-            await group.update(req.body)
-            return res.status(200).json({
-                success: true,
-                message: group.id + " was updated",
-                id:group.id
-            });
-        } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
-        }
-    })
+    //not used
     .delete(async function (req, res) {
         const group = await GroupSQL.findByPk(req.params.groupID)
         if (!group) {
@@ -607,271 +278,363 @@ router.route('/:groupID')
         }
     })
 
-router.put('/:groupID/residents/:residentID', celebrate({ params: RequestValidation.groups_PUT_DELETE_ResidentID_Schema }), async function (req, res) {
-    if (req.userData.user_type === 'Admins') {
-        try {
-            const admin = await AdminSQL.findByPk(req.userData.userID)
-            if (!admin) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
-                });
-            }
-            const group = await GroupSQL.findByPk(req.params.groupID)
-            if (!group) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
-                });
-            }
-            const resident = await ResidentSQL.findByPk(req.params.residentID)
-            if (!resident) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch res ID: ' + req.params.residentID
-                });
-            }
-            if (admin.affiliationId != resident.affiliationId || admin.affiliationId != group.affiliationId) {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
-            }
-            const group_residents = await group.getResidents()
-            let alreadyWithin = false
-            group_residents.forEach((r) => {
-                if (r.id == req.params.residentID) {
-                    alreadyWithin = true
-                }
-            })
-            if (alreadyWithin) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'This resident is already apart of this group'
-                });
-            }
-            // Update the resident and the group
-            await resident.addGroups(group)
+router.delete('/:family_group_name/remove-members', checkAuth,
 
-            return res.status(200).json({
-                success: true,
-                message: "Successfully updated group and resident"
-            });
-        } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
-        }
-    } else if (req.userData.user_type === 'Staffs') {
-        try {
-            const staff = await StaffSQL.findByPk(req.userData.userID)
-            if (!staff) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
-                });
-            }
-            const group = await GroupSQL.findByPk(req.params.groupID)
-            if (!group) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
-                });
-            }
-            const resident = await ResidentSQL.findByPk(req.params.residentID)
-            if (!resident) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch res ID: ' + req.params.residentID
-                });
-            }
-            if (staff.affiliationId != resident.affiliationId || staff.affiliationId != group.affiliationId) {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
-            }
-            const affiliation = await resident.getAffiliation()
-            if(!affiliation.permission_staff_edit_group){
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized to edit'
-                }); 
-            }
-            const group_residents = await group.getResidents()
-            let alreadyWithin = false
-            group_residents.forEach((r) => {
-                if (r.id == req.params.residentID) {
-                    alreadyWithin = true
-                }
-            })
-            if (alreadyWithin) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'This resident is already apart of this group'
-                });
-            }
-            // Update the resident and the group
-            await resident.addGroups(group)
+    celebrate({
+        params: Joi.object().keys({
+            family_group_name: Joi.string().required().min(3).max(30),
+        }),
+        body: RequestValidation.family_groups_DELETE_remove_members_schema,
+    }), 
 
-            // Update session's group ids
-            // await PeddlerDB.update(
-            //     { user_id: resident._id },
-            //     { $push: { group_ids: group._id } },
-            //     { multi: true }
-            // )
-            // await ExperientialDB.update(
-            //     { user_id: resident._id },
-            //     { $push: { group_ids: group._id } },
-            //     { multi: true }
-            // )
-            // await CognitiveDB.update(
-            //     { user_id: resident._id },
-            //     { $push: { group_ids: group._id } },
-            //     { multi: true }
-            // )
-            return res.status(200).json({
-                success: true,
-                message: "Successfully updated group and resident"
-            });
-        } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
-        }
-    }  else {
-        return res.status(401).json({
-            success: false,
-            error: 'Unauthorized'
-        });
-    }
-})
+    async function(req, res) {
+        try{
+            const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name)
+            if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
 
-router.put('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.groups_PUT_DELETE_StaffID_Schema }), async function (req, res) {
-    if (req.userData.user_type === 'Admins') {
-        try {
-            const admin = await AdminSQL.findByPk(req.userData.userID)
-            if (!admin) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
-                });
+            if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to remove people
+                
+            } else if (req.userData.user_type === 'EPAU') { //check that they are the manager
+                if(family_group.managerId != req.userData.userID) return errors_list.unauthorized(res);
+                    
+            } else {    //unauthorized
+                return errors_list.unauthorized(res);
             }
-            const group = await GroupSQL.findByPk(req.params.groupID)
-            if (!group) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
-                });
-            }
-            const staff = await StaffSQL.findByPk(req.params.staffID)
-            if (!staff) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch staff ID: ' + req.params.staffID
-                });
-            }
-            if (admin.affiliationId != staff.affiliationId || admin.affiliationId != group.affiliationId) {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
-            }
+
+            //go through each, check if the id indeed belongs to this group
+            let unknown_id;
             
-            const group_staffs = await group.getStaffs()
-            let alreadyWithin = false
-            group_staffs.forEach((r) => {
-                if (r.id == req.params.staffID) {
-                    alreadyWithin = true
-                }
-            })
-            if (alreadyWithin) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'This staff is already apart of this group'
-                });
-            }
-            // Update the staff and the group
-            await staff.addGroups(group)
+            //EP_ids list
+            family_group_eps = family_group.getEps();
+            unknown_id = idNotContained(req.body.EP_ids, family_group_eps);
+            if(unknown_id) return errors_list.EP_not_in_family_group(res, unknown_id);
+            
+            //EPAU_ids list
+            family_group_epaus = family_group.getEpaus();
+            unknown_id = idNotContained(req.body.EPAU_ids, family_group_epaus);
+            if(unknown_id) return errors_list.EPAU_not_in_family_group(res, unknown_id);
+            
+            //ENPAU_ids list
+            family_group_enpaus = family_group.getEnpaus();
+            unknown_id = idNotContained(req.body.ENPAU_ids, family_group_enpaus);
+            if(unknown_id) return errors_list.ENPAU_not_in_family_group(res, unknown_id);
+
+            //resident_ids list
+            family_group_residents = family_group.getResidents();
+            unknown_id = idNotContained(req.body.resident_ids, family_group_residents);
+            if(unknown_id) return errors_list.resident_not_in_family_group(res, unknown_id);
+            
+            //all verified, can remove above members
+
+            //remove EPs
+            // await FamilyGroupJunctionSQLs.FamilyGroupEP.destroy({
+            //     where: {
+
+            //     }
+            // })
+            // req.body.EP_ids.forEach( (id) => {
+            //     ep_to_remove = await EPSQL.findByPk(id);
+            //     if(!ep_to_remove) return errors_list.EP_not_found(res, id);
+            //     family_group.removeEp(ep_to_remove);
+            // });
+
+            // //remove EPAUs
+            // req.body.EPAU_ids.forEach( (id) => {
+            //     epau_to_remove = await EPAUSQL.findByPk(id);
+            //     if(!epau_to_remove) return errors_list.EPAU_not_found(res, id);
+            //     family_group.removeEpau(epau_to_remove);
+            // });
+
+            // //remove ENPAUs
+            // req.body.ENPAU_ids.forEach( (id) => {
+            //     enpau_to_remove = await ENPAUSQL.findByPk(id);
+            //     if(!enpau_to_remove) return errors_list.ENPAU_not_found(res, id);
+            //     family_group.removeEnpau(enpau_to_remove);
+            // });
+
+            // //remove residents
+            // req.body.resident_ids.forEach( (id) => {
+            //     resident_to_remove = await ResidentSQL.findByPk(id);
+            //     if(!resident_to_remove) return errors_list.resident_not_found(res, id);
+            //     family_group.removeResident(resident_to_remove);
+            // });
+
             return res.status(200).json({
                 success: true,
-                message: "Successfully updated group and resident"
+                message: "The members were removed from " + req.params.family_group_name,
             });
+            
         } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
+            return errors_list.general(res, error);
         }
-    } else if (req.userData.user_type === 'Staffs') {
-        try {
-            const you = await StaffSQL.findByPk(req.userData.userID)
-            if (!you) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
-                });
-            }
-            const group = await GroupSQL.findByPk(req.params.groupID)
-            if (!group) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
-                });
-            }
-            const staff = await StaffSQL.findByPk(req.params.staffID)
-            if (!staff) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch staff ID: ' + req.params.staffID
-                });
-            }
-            if (you.affiliationId != staff.affiliationId || you.affiliationId != group.affiliationId) {
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized'
-                });
-            }
-            const affiliation = await you.getAffiliation()
-            if(!affiliation.permission_staff_edit_group){
-                return res.status(401).json({
-                    success: false,
-                    error: 'Unauthorized to edit'
-                }); 
-            }
-            const group_staffs = await group.getStaffs()
-            let alreadyWithin = false
-            group_staffs.forEach((r) => {
-                if (r.id == req.params.staffID) {
-                    alreadyWithin = true
-                }
-            })
-            if (alreadyWithin) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'This staff is already apart of this group'
-                });
-            }
-            // Update the staff and the group
-            await staff.addGroups(group)
-            return res.status(200).json({
-                success: true,
-                message: "Successfully updated group and resident"
-            });
-        } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
-        }
-    } else {
-        return res.status(401).json({
-            success: false,
-            error: 'Unauthorized'
-        });
     }
-})
+)
+
+// router.put('/:groupID/residents/:residentID', celebrate({ params: RequestValidation.groups_PUT_DELETE_ResidentID_Schema }), async function (req, res) {
+//     if (req.userData.user_type === 'Admins') {
+//         try {
+//             const admin = await AdminSQL.findByPk(req.userData.userID)
+//             if (!admin) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch your account ID: ' + req.userData.userID
+//                 });
+//             }
+//             const group = await GroupSQL.findByPk(req.params.groupID)
+//             if (!group) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch group ID: ' + req.params.groupID
+//                 });
+//             }
+//             const resident = await ResidentSQL.findByPk(req.params.residentID)
+//             if (!resident) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch res ID: ' + req.params.residentID
+//                 });
+//             }
+//             if (admin.affiliationId != resident.affiliationId || admin.affiliationId != group.affiliationId) {
+//                 return res.status(401).json({
+//                     success: false,
+//                     error: 'Unauthorized'
+//                 });
+//             }
+//             const group_residents = await group.getResidents()
+//             let alreadyWithin = false
+//             group_residents.forEach((r) => {
+//                 if (r.id == req.params.residentID) {
+//                     alreadyWithin = true
+//                 }
+//             })
+//             if (alreadyWithin) {
+//                 return res.status(400).json({
+//                     success: false,
+//                     message: 'This resident is already apart of this group'
+//                 });
+//             }
+//             // Update the resident and the group
+//             await resident.addGroups(group)
+
+//             return res.status(200).json({
+//                 success: true,
+//                 message: "Successfully updated group and resident"
+//             });
+//         } catch (error) {
+//             return res.status(500).json({
+//                 success: false,
+//                 error: error.message
+//             });
+//         }
+//     } else if (req.userData.user_type === 'Staffs') {
+//         try {
+//             const staff = await StaffSQL.findByPk(req.userData.userID)
+//             if (!staff) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch your account ID: ' + req.userData.userID
+//                 });
+//             }
+//             const group = await GroupSQL.findByPk(req.params.groupID)
+//             if (!group) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch group ID: ' + req.params.groupID
+//                 });
+//             }
+//             const resident = await ResidentSQL.findByPk(req.params.residentID)
+//             if (!resident) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch res ID: ' + req.params.residentID
+//                 });
+//             }
+//             if (staff.affiliationId != resident.affiliationId || staff.affiliationId != group.affiliationId) {
+//                 return res.status(401).json({
+//                     success: false,
+//                     error: 'Unauthorized'
+//                 });
+//             }
+//             const affiliation = await resident.getAffiliation()
+//             if(!affiliation.permission_staff_edit_group){
+//                 return res.status(401).json({
+//                     success: false,
+//                     error: 'Unauthorized to edit'
+//                 }); 
+//             }
+//             const group_residents = await group.getResidents()
+//             let alreadyWithin = false
+//             group_residents.forEach((r) => {
+//                 if (r.id == req.params.residentID) {
+//                     alreadyWithin = true
+//                 }
+//             })
+//             if (alreadyWithin) {
+//                 return res.status(400).json({
+//                     success: false,
+//                     message: 'This resident is already apart of this group'
+//                 });
+//             }
+//             // Update the resident and the group
+//             await resident.addGroups(group)
+
+//             // Update session's group ids
+//             // await PeddlerDB.update(
+//             //     { user_id: resident._id },
+//             //     { $push: { group_ids: group._id } },
+//             //     { multi: true }
+//             // )
+//             // await ExperientialDB.update(
+//             //     { user_id: resident._id },
+//             //     { $push: { group_ids: group._id } },
+//             //     { multi: true }
+//             // )
+//             // await CognitiveDB.update(
+//             //     { user_id: resident._id },
+//             //     { $push: { group_ids: group._id } },
+//             //     { multi: true }
+//             // )
+//             return res.status(200).json({
+//                 success: true,
+//                 message: "Successfully updated group and resident"
+//             });
+//         } catch (error) {
+//             return res.status(500).json({
+//                 success: false,
+//                 error: error.message
+//             });
+//         }
+//     }  else {
+//         return res.status(401).json({
+//             success: false,
+//             error: 'Unauthorized'
+//         });
+//     }
+// })
+
+// router.put('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.groups_PUT_DELETE_StaffID_Schema }), async function (req, res) {
+//     if (req.userData.user_type === 'Admins') {
+//         try {
+//             const admin = await AdminSQL.findByPk(req.userData.userID)
+//             if (!admin) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch your account ID: ' + req.userData.userID
+//                 });
+//             }
+//             const group = await GroupSQL.findByPk(req.params.groupID)
+//             if (!group) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch group ID: ' + req.params.groupID
+//                 });
+//             }
+//             const staff = await StaffSQL.findByPk(req.params.staffID)
+//             if (!staff) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch staff ID: ' + req.params.staffID
+//                 });
+//             }
+//             if (admin.affiliationId != staff.affiliationId || admin.affiliationId != group.affiliationId) {
+//                 return res.status(401).json({
+//                     success: false,
+//                     error: 'Unauthorized'
+//                 });
+//             }
+            
+//             const group_staffs = await group.getStaffs()
+//             let alreadyWithin = false
+//             group_staffs.forEach((r) => {
+//                 if (r.id == req.params.staffID) {
+//                     alreadyWithin = true
+//                 }
+//             })
+//             if (alreadyWithin) {
+//                 return res.status(400).json({
+//                     success: false,
+//                     message: 'This staff is already apart of this group'
+//                 });
+//             }
+//             // Update the staff and the group
+//             await staff.addGroups(group)
+//             return res.status(200).json({
+//                 success: true,
+//                 message: "Successfully updated group and resident"
+//             });
+//         } catch (error) {
+//             return res.status(500).json({
+//                 success: false,
+//                 error: error.message
+//             });
+//         }
+//     } else if (req.userData.user_type === 'Staffs') {
+//         try {
+//             const you = await StaffSQL.findByPk(req.userData.userID)
+//             if (!you) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch your account ID: ' + req.userData.userID
+//                 });
+//             }
+//             const group = await GroupSQL.findByPk(req.params.groupID)
+//             if (!group) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch group ID: ' + req.params.groupID
+//                 });
+//             }
+//             const staff = await StaffSQL.findByPk(req.params.staffID)
+//             if (!staff) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     error: 'Unable to fetch staff ID: ' + req.params.staffID
+//                 });
+//             }
+//             if (you.affiliationId != staff.affiliationId || you.affiliationId != group.affiliationId) {
+//                 return res.status(401).json({
+//                     success: false,
+//                     error: 'Unauthorized'
+//                 });
+//             }
+//             const affiliation = await you.getAffiliation()
+//             if(!affiliation.permission_staff_edit_group){
+//                 return res.status(401).json({
+//                     success: false,
+//                     error: 'Unauthorized to edit'
+//                 }); 
+//             }
+//             const group_staffs = await group.getStaffs()
+//             let alreadyWithin = false
+//             group_staffs.forEach((r) => {
+//                 if (r.id == req.params.staffID) {
+//                     alreadyWithin = true
+//                 }
+//             })
+//             if (alreadyWithin) {
+//                 return res.status(400).json({
+//                     success: false,
+//                     message: 'This staff is already apart of this group'
+//                 });
+//             }
+//             // Update the staff and the group
+//             await staff.addGroups(group)
+//             return res.status(200).json({
+//                 success: true,
+//                 message: "Successfully updated group and resident"
+//             });
+//         } catch (error) {
+//             return res.status(500).json({
+//                 success: false,
+//                 error: error.message
+//             });
+//         }
+//     } else {
+//         return res.status(401).json({
+//             success: false,
+//             error: 'Unauthorized'
+//         });
+//     }
+// })
 
 module.exports = router;

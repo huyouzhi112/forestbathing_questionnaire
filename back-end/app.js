@@ -40,6 +40,7 @@ const physicalCentivizer = require('./api/sessions/physicalcentivizer');
 const system = require('./api/system')
 const admin = require('./api/admin')
 const groups = require('./api/groups');
+const familyGroups = require('./api/familyGroup')
 
 const user = require('./api/users');
 const staffs = require('./api/staffs');
@@ -219,6 +220,7 @@ app.use('/api/residents', resident);
 app.use('/api/linked_accounts', linked_accounts);
 
 app.use('/api/groups', checkAuth, groups);
+// app.use('/api/family-groups', checkAuth, familyGroups);
 app.use('/api/affiliations', checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 

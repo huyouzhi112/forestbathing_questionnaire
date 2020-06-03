@@ -49,6 +49,76 @@ exports.affiliation_not_found = function(res, affiliationID){
     });
 }
 
+exports.family_groups_not_found = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch family groups',
+    });
+}
+
+exports.family_group_with_name_not_found = function(res, name){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch family group with name ' + name,
+    });
+}
+
+exports.not_in_family_group = function(res){
+    return res.status(401).json({
+        success: false,
+        error: 'Not a member of this family group',
+    });
+}
+
+exports.EP_not_found = function(res, EPId){
+    return res.status(404).json({
+        success: false,
+        error: 'Database does not contain external player ' + EPId,
+    });
+}
+
+exports.EP_not_in_family_group = function(res, EPId){
+    return res.status(404).json({
+        success: false,
+        error: 'Family group does not contain external player ' + EPId,
+    });
+}
+
+exports.EPAU_not_in_family_group = function(res, EPAUId){
+    return res.status(404).json({
+        success: false,
+        error: 'Family group does not contain EPAU ' + EPAUId,
+    });
+}
+
+exports.EPAU_not_found = function(res, EPAUId){
+    return res.status(404).json({
+        success: false,
+        error: 'Database does not contain EPAU ' + EPAUId,
+    });
+}
+
+exports.ENPAU_not_in_family_group = function(res, ENPAUId){
+    return res.status(404).json({
+        success: false,
+        error: 'Family group does not contain ENPAU ' + ENPAUId,
+    });
+}
+
+exports.ENPAU_not_found = function(res, ENPAUId){
+    return res.status(404).json({
+        success: false,
+        error: 'Database does not contain ENPAU ' + ENPAUId,
+    });
+}
+
+exports.resident_not_in_family_group = function(res, residentId){
+    return res.status(404).json({
+        success: false,
+        error: 'Family group does not contain resident ' + residentId,
+    });
+}
+
 exports.affiliation_admin_association_failure = function(res){
     return res.status(404).json({
         success: false,

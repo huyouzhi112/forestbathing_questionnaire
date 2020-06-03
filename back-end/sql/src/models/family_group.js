@@ -8,6 +8,10 @@ module.exports = sequelize.define('familyGroup', {
   name: {
       type: Sequelize.STRING,
       allowNull: false,
+      validate:{
+        len:[3, 30],
+        isAlphanumeric: true,
+      },
       unique: true,
       primaryKey: true,
   },
