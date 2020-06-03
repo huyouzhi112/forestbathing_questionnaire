@@ -33,6 +33,8 @@ module.exports = () => {
 
     const Request = require('../src/models/request')
     const AffiliationRequest = require('../src/models/long_term_care_models/affiliation_request')
+    const FamilyGroupRequest = require("../src/models/family_group_request")
+
     Admin.hasMany(Request)
     LinkedAccount.hasMany(Request)
     Request.belongsTo(Admin)
@@ -194,8 +196,52 @@ module.exports = () => {
     FamilyGroup.belongsToMany(Resident, {through: "FamilyGroupResident"});
     Resident.belongsToMany(FamilyGroup, {through: "FamilyGroupResident"});
 
-    EPAU.hasMany(FamilyGroup, {foreignKey: 'managerId'});
+    EPAU.hasMany(FamilyGroup, {foreignKey: 'managerId'});   //for now all the managers are EPAU, can be changed later
     FamilyGroup.belongsTo(EPAU, {foreignKey: 'managerId'});
+
+    //family group requests - polymorphic
+    EPAU.hasMany(FamilyGroupRequest, {
+        foreignKey: 'outsiderId',
+        as: 'outsider',
+        constraints: false,
+        scope: {
+          outsiderType: 'EPAU'
+        }
+      });
+    FamilyGroupRequest.belongsTo(EPAU, { foreignKey: 'outsiderId', constraints: false });
+
+    EP.hasMany(FamilyGroupRequest, {
+        foreignKey: 'outsiderId',
+        as: 'outsider',
+        constraints: false,
+        scope: {
+          outsiderType: 'EP'
+        }
+      });
+    FamilyGroupRequest.belongsTo(EP, { foreignKey: 'outsiderId', constraints: false });
+
+    ENPAU.hasMany(FamilyGroupRequest, {
+        foreignKey: 'outsiderId',
+        as: 'outsider',
+        constraints: false,
+        scope: {
+          outsiderType: 'ENPAU'
+        }
+      });
+    FamilyGroupRequest.belongsTo(ENPAU, { foreignKey: 'outsiderId', constraints: false });
+
+    Resident.hasMany(FamilyGroupRequest, {
+        foreignKey: 'outsiderId',
+        as: 'outsider',
+        constraints: false,
+        scope: {
+          outsiderType: 'Resident'
+        }
+      });
+    FamilyGroupRequest.belongsTo(Resident, { foreignKey: 'outsiderId', constraints: false });
+
+    FamilyGroup.hasMany(FamilyGroupRequest);
+    FamilyGroupRequest.belongsTo(FamilyGroup);
 
     //external player
     EPAU.hasMany(EP, {foreignKey: 'EPControllerId', as: 'EPController'});
