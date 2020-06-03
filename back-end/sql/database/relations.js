@@ -30,6 +30,22 @@ module.exports = () => {
     const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
 
     // const LinkedAccountResident = require('../src/models/LinkedAccountResident')
+    const cognitiveStudy = require("../src/models/cognitive_centivizer_research/cognitiveStudy")
+    const cognitiveResearcherRole = require("../src/models/cognitive_centivizer_research/cognitiveResearcherRole")
+    const cognitiveParticipant = require("../src/models/cognitive_centivizer_research/participant")
+    const cognitiveResearcher = require("../src/models/cognitive_centivizer_research/researcher")
+    const tagmeQuick = require("../src/models/cognitive_centivizer_research/tagme-quick")
+    const tagmeWhere = require("../src/models/cognitive_centivizer_research/tagme-where")
+    const tagmeBigger = require("../src/models/cognitive_centivizer_research/tagme-bigger")
+    cognitiveStudy.belongsToMany(cognitiveResearcher,{through:cognitiveResearcherRole})
+    cognitiveResearcher.belongsToMany(cognitiveStudy,{through:cognitiveResearcherRole})
+    // cognitiveParticipant.hasMany(tagmeQuick)
+    // cognitiveParticipant.hasMany(tagmeBigger)
+    // cognitiveParticipant.hasMany(tagmeWhere)
+    // tagmeQuick.belongsTo(cognitiveParticipant,{as:'participant'})
+    // tagmeBigger.belongsTo(cognitiveParticipant,{as:'participant'})
+    // tagmeWhere.belongsTo(cognitiveParticipant,{as:'participant'})
+
 
     const Request = require('../src/models/request')
     const AffiliationRequest = require('../src/models/long_term_care_models/affiliation_request')

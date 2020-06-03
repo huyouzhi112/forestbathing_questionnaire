@@ -225,46 +225,49 @@ app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 app.use('/api/bootstrap',router.post('/:param/:param2',async(req,res)=>{
     const params = req.params.param
     // const admin = await AdminSQL.findAll()
-    const admins = await AdminSQL.findAll()
-    const residents = await ResidentSQL.findAll()
-    const linkedaccounts = await LinkedAccountSQL.findAll()
-    const totalRequests = await RequestSQL.findAll()
-    let num = totalRequests.length 
-    const linkedAccount = await LinkedAccountSQL.findByPk(req.params.param)
+    // const admins = await AdminSQL.findAll()
+    // const residents = await ResidentSQL.findAll()
+    // const linkedaccounts = await LinkedAccountSQL.findAll()
+    // const totalRequests = await RequestSQL.findAll()
+    // let num = totalRequests.length 
+    // const linkedAccount = await LinkedAccountSQL.findByPk(req.params.param)
     
     try{
-        await linkedAccount.addResidents(req.params.param2)
-        // Create a new request
-        const newRequest = await RequestSQL.create({
-            userId:residents[num].id,
-            adminId:admins[0].id,
-            linkedAccountId:linkedaccounts[num].id,
-            sender_type:"Admin",
-            receiver_type:"LinkedAccount",
-            status:"Pending",
-            user_type:"Resident"
-        })
+        
 
-        // Get admin and its requests (option 1)
-        const admin = await AdminSQL.findByPk(admins[0].id)
-        const reqsWithAdmin = await RequestSQL.findAll({where:{adminId:admins[0].id}})
+
+        // await linkedAccount.addResidents(req.params.param2)
+        // // Create a new request
+        // const newRequest = await RequestSQL.create({
+        //     userId:residents[num].id,
+        //     adminId:admins[0].id,
+        //     linkedAccountId:linkedaccounts[num].id,
+        //     sender_type:"Admin",
+        //     receiver_type:"LinkedAccount",
+        //     status:"Pending",
+        //     user_type:"Resident"
+        // })
+
+        // // Get admin and its requests (option 1)
+        // const admin = await AdminSQL.findByPk(admins[0].id)
+        // const reqsWithAdmin = await RequestSQL.findAll({where:{adminId:admins[0].id}})
         // admin.requests = reqsWithAdmin doesn't work 
 
 
         // Get admin and its requests (option 2)
-        const admin2 = await AdminSQL.findByPk(admins[0].id,{include:[{model:RequestSQL}]})
+        // const admin2 = await AdminSQL.findByPk(admins[0].id,{include:[{model:RequestSQL}]})
         
-        return res.status(200).json({success:true,req:reqsWithAdmin,admin:admin2})
+        // return res.status(200).json({success:true,req:reqsWithAdmin,admin:admin2})
     }catch(e){
         console.log(e)
         return res.status(500).json(e)
     }
-    return admins
-    const sessions = await CognitiveCentivizerSQL.findAll()
-    const interactions = await sessions[params].getInteractions()
-    const triggers = await sessions[params].getCognitiveCentivizerTriggers()
-    console.log(triggers)
-    return res.json(triggers)
+    // return admins
+    // const sessions = await CognitiveCentivizerSQL.findAll()
+    // const interactions = await sessions[params].getInteractions()
+    // const triggers = await sessions[params].getCognitiveCentivizerTriggers()
+    // console.log(triggers)
+    // return res.json(triggers)
     // return res.status(200).json({
         // a:admin[0].affiliation_id,b:admin[0]})
     // const affiliation = await AffiliationSQL.create({
