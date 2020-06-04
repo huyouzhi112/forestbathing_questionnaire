@@ -220,7 +220,7 @@ app.use('/api/residents', resident);
 app.use('/api/linked_accounts', linked_accounts);
 
 app.use('/api/groups', checkAuth, groups);
-// app.use('/api/family-groups', checkAuth, familyGroups);
+app.use('/api/family-groups', checkAuth, familyGroups);
 app.use('/api/affiliations', checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 

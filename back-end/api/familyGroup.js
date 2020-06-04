@@ -289,7 +289,7 @@ router.delete('/:family_group_name/remove-members', checkAuth,
 
     async function(req, res) {
         try{
-            const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name)
+            const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name);
             if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
 
             if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to remove people
@@ -327,30 +327,42 @@ router.delete('/:family_group_name/remove-members', checkAuth,
             //all verified, can remove above members
 
             //remove EPs
-            // await FamilyGroupJunctionSQLs.FamilyGroupEP.destroy({
-            //     where: {
-
-            //     }
-            // })
-            // req.body.EP_ids.forEach( (id) => {
-            //     ep_to_remove = await EPSQL.findByPk(id);
-            //     if(!ep_to_remove) return errors_list.EP_not_found(res, id);
-            //     family_group.removeEp(ep_to_remove);
-            // });
-
+            await FamilyGroupJunctionSQLs.FamilyGroupEP.destroy({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {EPId: req.body.EP_ids},
+                    ]
+                }
+            });
+            
             // //remove EPAUs
-            // req.body.EPAU_ids.forEach( (id) => {
-            //     epau_to_remove = await EPAUSQL.findByPk(id);
-            //     if(!epau_to_remove) return errors_list.EPAU_not_found(res, id);
-            //     family_group.removeEpau(epau_to_remove);
-            // });
+            await FamilyGroupJunctionSQLs.FamilyGroupEPAU.destroy({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {EPAUId: req.body.EPAU_ids},
+                    ]
+                }
+            })
 
-            // //remove ENPAUs
-            // req.body.ENPAU_ids.forEach( (id) => {
-            //     enpau_to_remove = await ENPAUSQL.findByPk(id);
-            //     if(!enpau_to_remove) return errors_list.ENPAU_not_found(res, id);
-            //     family_group.removeEnpau(enpau_to_remove);
-            // });
+            await FamilyGroupJunctionSQLs.FamilyGroupENPAU.destroy({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {ENPAUId: req.body.ENPAU_ids},
+                    ]
+                }
+            });
+
+            await FamilyGroupJunctionSQLs.FamilyGroupResident.destroy({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {residentId: req.body.resident_ids},
+                    ]
+                }
+            });
 
             // //remove residents
             // req.body.resident_ids.forEach( (id) => {
@@ -361,7 +373,7 @@ router.delete('/:family_group_name/remove-members', checkAuth,
 
             return res.status(200).json({
                 success: true,
-                message: "The members were removed from " + req.params.family_group_name,
+                message: "The listed members were removed from " + req.params.family_group_name,
             });
             
         } catch (error) {
