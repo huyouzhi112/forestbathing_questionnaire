@@ -24,7 +24,10 @@ const sequelize = require('../sql/database/connection')
 
 const helper  = require('../functions/helper')
 const errors_list = require('../controllers/errors');
+
+//Affiliation Units and Unit history
 const AffiliationUnitSQL = require('../sql/src/models/long_term_care_models/affiliation_unit');
+const AffiliationUnitHistorySQL = require('../sql/src/models/long_term_care_models/affiliation_unit_history');
 
 function deleteSaltAndHash(user){
     user.salt = '';
@@ -490,6 +493,14 @@ router.get('/:affiliation_id/units',
         const affilUnits = await AffiliationUnitSQL.findAll({where:{affiliationId: req.params.affiliation_id}
             ,attributes:{exclude:['createdAt', 'updatedAt']}
         });
+
+        //if there are units in the affiliation, get the history
+        //TODO: add where clause to find units with ids 1 or 2 or n
+       /* if (affilUnits){
+            const affilUnitHistory = await AffiliationUnitHistorySQL.findAll({where:{affiliationId: req.params.affiliation_id}
+                ,attributes:{exclude:['createdAt', 'updatedAt']}
+            });
+        } */
         if (req.userData.user_type === 'Systems') {
 
         } else if (req.userData.user_type === 'Admins') {
@@ -501,6 +512,25 @@ router.get('/:affiliation_id/units',
 
             } catch (error) {
                 return errors_list.general(res, error);
+            }
+        } 
+        else if (req.userData.user_type === 'Staffs') {
+            try {
+                const staff = await StaffSQL.findByPk(req.userData.userID)
+              
+                if (staff.affiliationId != req.params.affiliation_id) {
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized',
+                        message: 'This account is not authorized to see the units belonging to affiliation: ' + req.params.affiliation_id
+                    });
+                }
+
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
             }
         } else {
             return errors_list.unauthorized(res);
