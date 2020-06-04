@@ -21,6 +21,7 @@ const FamilyGroupRequestSQL = require('../sql/src/models/family_group_request');
 const FamilyGroupJunctionSQLs = require('../sql/src/models/family_group_junctions');
 
 const errors_list = require('../controllers/errors');
+const { Op } = require('sequelize');
 
 function hasDuplicates(array) {
     let valuesSoFar = Object.create(null);
@@ -102,7 +103,7 @@ router.route('/:family_group_name')
                 if (req.userData.user_type === 'Systems') {
                     //centivizer admin have permission
                 } else if (req.userData.user_type === 'EPAU') {
-                    const epaus = await family_group.getEpaus();
+                    const epaus = await family_group.getEPAUs();
 
                     //check that the EPAU is in this group
                     let verified = false;
@@ -114,7 +115,7 @@ router.route('/:family_group_name')
                     if (!verified) {return errors_list.not_in_family_group(res);}
                     
                 } else if (req.userData.user_type === 'ENPAU') {
-                    const enpaus = await family_group.getEnpaus();
+                    const enpaus = await family_group.getENPAUs();
 
                     //check that the ENPAU is in this group
                     let verified = false;
@@ -302,28 +303,57 @@ router.delete('/:family_group_name/remove-members', checkAuth,
             }
 
             //go through each, check if the id indeed belongs to this group
-            let unknown_id;
+            let unknown_id, verified;
             
             //EP_ids list
-            family_group_eps = family_group.getEps();
-            unknown_id = idNotContained(req.body.EP_ids, family_group_eps);
-            if(unknown_id) return errors_list.EP_not_in_family_group(res, unknown_id);
-            
+            let family_group_eps = await family_group.getEPs();
+            console.log(family_group_eps);
+            req.body.EP_ids.forEach( (id) => {
+                verified = false;
+                family_group_eps.forEach( (item) => {
+                    if(id === item.id){
+                        verified = true;
+                    }
+                })
+                if(!verified){return errors_list.EP_not_in_family_group(res, id);}
+            });
+
             //EPAU_ids list
-            family_group_epaus = family_group.getEpaus();
-            unknown_id = idNotContained(req.body.EPAU_ids, family_group_epaus);
-            if(unknown_id) return errors_list.EPAU_not_in_family_group(res, unknown_id);
-            
+            let family_group_epaus = await family_group.getEPAUs();
+            req.body.EPAU_ids.forEach( (id) => {
+                verified = false;
+                family_group_epaus.forEach( (item) => {
+                    if(id === item.id){
+                        verified = true;
+                    }
+                })
+                if(!verified){return errors_list.EPAU_not_in_family_group(res, id);}
+            });
+
             //ENPAU_ids list
-            family_group_enpaus = family_group.getEnpaus();
-            unknown_id = idNotContained(req.body.ENPAU_ids, family_group_enpaus);
-            if(unknown_id) return errors_list.ENPAU_not_in_family_group(res, unknown_id);
+            let family_group_enpaus = await family_group.getENPAUs();
+            req.body.ENPAU_ids.forEach( (id) => {
+                verified = false;
+                family_group_enpaus.forEach( (item) => {
+                    if(id === item.id){
+                        verified = true;
+                    }
+                })
+                if(!verified){return errors_list.ENPAU_not_in_family_group(res, id);}
+            });
 
             //resident_ids list
-            family_group_residents = family_group.getResidents();
-            unknown_id = idNotContained(req.body.resident_ids, family_group_residents);
-            if(unknown_id) return errors_list.resident_not_in_family_group(res, unknown_id);
-            
+            let family_group_residents = await family_group.getResidents();
+            req.body.resident_ids.forEach( (id) => {
+                verified = false;
+                family_group_residents.forEach( (item) => {
+                    if(id === item.id){
+                        verified = true;
+                    }
+                })
+                if(!verified){return errors_list.resident_not_in_family_group(res, id);}
+            });
+
             //all verified, can remove above members
 
             //remove EPs
@@ -377,6 +407,7 @@ router.delete('/:family_group_name/remove-members', checkAuth,
             });
             
         } catch (error) {
+            console.log(error);
             return errors_list.general(res, error);
         }
     }
