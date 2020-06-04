@@ -98,6 +98,34 @@ exports.EP_not_found = function(res, EPId){
     });
 }
 
+exports.one_or_more_EPs_not_found = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'Database does not contain one or more listed external players',
+    });
+}
+
+exports.one_or_more_residents_not_found = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'Database does not contain one or more listed residents',
+    });
+}
+
+exports.one_or_more_EPAUs_not_found = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'Database does not contain one or more listed EPAUs',
+    });
+}
+
+exports.one_or_more_ENPAUs_not_found = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'Database does not contain one or more listed ENPAUs',
+    });
+}
+
 exports.EP_not_in_family_group = function(res, EPId){
     return res.header(404).json({
         success: false,

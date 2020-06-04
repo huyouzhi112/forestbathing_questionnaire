@@ -357,17 +357,96 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
                 return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);
             }
 
-            if(req.userData.userID != family_group.managerId){  // check identity
-                return errors_list.unauthorized(res);
-            }
+            // if(req.userData.userID != family_group.managerId){  // check identity
+            //     return errors_list.unauthorized(res);
+            // }
 
-            //send requests to EPAUs overlooking the listed EPs
+            //create the request
+            let new_requests = [];
             
+            //send requests to EPAUs overlooking the listed EPs
+            let eps = await EPSQL.findAndCountAll({
+                where: {
+                    id: req.body.EP_ids,
+                }
+            });
+            if(eps.count !== req.body.EP_ids.length){return errors_list.one_or_more_EPs_not_found(res);}
+            
+            req.body.EP_ids.forEach( (id) => {
+                new_requests.push({
+                    outsiderType: 'EP',
+                    outsiderId: id,
+                    fromManager: true,
+                    fromOutsider: false,
+                    status: 'pending',
+                    familyGroupName: req.params.family_group_name,
+                });
+            });
+            console.log(new_requests);
             //send requests to EPAUs overlooking the listed residents
+            let residents = await ResidentSQL.findAndCountAll({
+                where: {
+                    id: req.body.resident_ids,
+                }
+            });
+            if(residents.count !== req.body.resident_ids.length){return errors_list.one_or_more_residents_not_found(res);}
 
+            req.body.resident_ids.forEach( (id) => {
+                new_requests.push({
+                    outsiderType: 'resident',
+                    outsiderId: id,
+                    fromManager: true,
+                    fromOutsider: false,
+                    status: 'pending',
+                    familyGroupName: req.params.family_group_name,
+                });
+            });
+            
             //send requests to listed EPAUs
+            let epaus = await EPAUSQL.findAndCountAll({
+                where: {
+                    id: req.body.EPAU_ids,
+                }
+            });
+            if(epaus.count !== req.body.EPAU_ids.length){return errors_list.one_or_more_EPAUs_not_found(res);}
 
+            req.body.EPAU_ids.forEach( (id) => {
+                new_requests.push({
+                    outsiderType: 'EPAU',
+                    outsiderId: id,
+                    fromManager: true,
+                    fromOutsider: false,
+                    status: 'pending',
+                    familyGroupName: req.params.family_group_name,
+                });
+            });
+            
             //send requests to listed ENPAUs
+            let enpaus = await ENPAUSQL.findAndCountAll({
+                where: {
+                    id: req.body.ENPAU_ids,
+                }
+            });
+            if(enpaus.count !== req.body.ENPAU_ids.length){return errors_list.one_or_more_ENPAUs_not_found(res);}
+
+            req.body.ENPAU_ids.forEach( (id) => {
+                new_requests.push({
+                    outsiderType: 'ENPAU',
+                    outsiderId: id,
+                    fromManager: true,
+                    fromOutsider: false,
+                    status: 'pending',
+                    familyGroupName: req.params.family_group_name,
+                });
+            });
+            
+            // Success! everyone was found
+            FamilyGroupRequestSQL.bulkCreate(new_requests);
+
+            return res.status(200).json({
+                success: true,
+                message: "The listed members were invited to join the family group",
+            });
 
         } catch (error) {
             return errors_list.general(res, error);
