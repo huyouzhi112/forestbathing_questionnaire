@@ -73,7 +73,64 @@ router.route('/')   // Get all family groups
         }
     }) 
     
-    //not used // Create a group in an affiliation
+router.post('/create', checkAuth, 
+
+    celebrate({
+        params: Joi.object().keys({
+            body: RequestValidation.family_groups_POST_schema,
+        }),
+    }),
+
+    async function(req, res){
+        console.log(req.body);
+        if(hasDuplicates(req.body.EP_ids) || hasDuplicates(req.body.resident_ids) || hasDuplicates(req.body.EPAU_ids)|| hasDuplicates(req.body.ENPAU_ids)){
+            return errors_list.duplicate_ids(res);
+        }
+
+        try{
+            let family_group_manager_id;
+            if(req.userData.user_type === 'Systems'){   //Centivizer admins have permission
+                if(!req.body.managerId){                //check that a manager ID was provided
+                    return errors_list.need_manager_id(res);
+                }
+                family_group_manager_id = managerId;
+
+            } else if (req.userData.user_type === 'EPAU') {
+                family_group_manager_id = req.userData.userID;
+            
+            } else {
+                return errors_list.unauthorized(res);
+            }
+
+            // Check the manager exists
+            const family_group_manager = await EPAUSQL.findByPk(family_group_manager_id);
+            if(!family_group_manager){
+                return errors_list.EPAU_not_found(res, family_group_manager_id);
+            }
+
+            // Create family group
+            const new_family_group = await FamilyGroupSQL.create({
+                name: req.body.group_name,
+                description: req.body.description || '',
+                managerId: family_group_manager_id,
+            });
+
+            // Send requests to listed members
+            
+
+            return res.status(201).json({
+                success: true,
+                message: "Family Group Created Successfully",
+                name: new_family_group.name,
+            })
+
+        } catch (error) {
+            return errors_list.general(res,error);
+        }
+
+        
+    }
+);
     
 router.route('/:family_group_name')
 
@@ -293,14 +350,14 @@ router.delete('/:family_group_name/remove-members', checkAuth,
             const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name);
             if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
 
-            if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to remove people
+            // if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to remove people
                 
-            } else if (req.userData.user_type === 'EPAU') { //check that they are the manager
-                if(family_group.managerId != req.userData.userID) return errors_list.unauthorized(res);
+            // } else if (req.userData.user_type === 'EPAU') { //check that they are the manager
+            //     if(family_group.managerId != req.userData.userID) return errors_list.unauthorized(res);
                     
-            } else {    //unauthorized
-                return errors_list.unauthorized(res);
-            }
+            // } else {    //unauthorized
+            //     return errors_list.unauthorized(res);
+            // }
 
             //go through each id in the delete list, check if the id indeed belongs to this group
             let unknown_id, verified, missed, missedId;

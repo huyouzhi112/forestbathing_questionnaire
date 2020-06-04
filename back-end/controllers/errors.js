@@ -63,6 +63,20 @@ exports.family_group_with_name_not_found = function(res, name){
     });
 }
 
+exports.duplicate_ids = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'duplicate ids'
+    });
+}
+
+exports.need_manager_id = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'Manager ID required',
+    });
+}
+
 exports.not_in_family_group = function(res){
     return res.status(401).json({
         success: false,
