@@ -36,11 +36,13 @@ module.exports= sequelize.define("EPAU",{
   },
   email: {
     type: Sequelize.STRING,
-    unique: true
+    // unique: true
   },
   user_type: {
     type: Sequelize.STRING,
-    allowNull:false
+    allowNull:false,
+    defaultValue: 'EPAU',
+
   },
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,

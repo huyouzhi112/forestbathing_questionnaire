@@ -16,7 +16,7 @@ class FamilyGroupRequest extends Model {
 
 module.exports= FamilyGroupRequest.init({
     outsiderType: Sequelize.STRING,
-    outsiderId: Sequelize.INTEGER,
+    outsiderId: Sequelize.STRING,
     fromManager: Sequelize.BOOLEAN,
     fromOutsider: Sequelize.BOOLEAN,
     status: Sequelize.STRING, //fulfilled/pending/rejected

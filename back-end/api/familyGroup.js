@@ -302,12 +302,12 @@ router.delete('/:family_group_name/remove-members', checkAuth,
                 return errors_list.unauthorized(res);
             }
 
-            //go through each, check if the id indeed belongs to this group
-            let unknown_id, verified;
+            //go through each id in the delete list, check if the id indeed belongs to this group
+            let unknown_id, verified, missed, missedId;
             
             //EP_ids list
             let family_group_eps = await family_group.getEPs();
-            console.log(family_group_eps);
+            missed = false;
             req.body.EP_ids.forEach( (id) => {
                 verified = false;
                 family_group_eps.forEach( (item) => {
@@ -315,23 +315,44 @@ router.delete('/:family_group_name/remove-members', checkAuth,
                         verified = true;
                     }
                 })
-                if(!verified){return errors_list.EP_not_in_family_group(res, id);}
+                if(!verified){
+                    missed = true;
+                    missedId = id;
+                    return;
+                }
             });
+            if(missed){return errors_list.EP_not_in_family_group(res, missedId);}
 
             //EPAU_ids list
+            //also need to check that the manager is not deleting themself
             let family_group_epaus = await family_group.getEPAUs();
+            missed = false;
+            let containsSelf = false;
             req.body.EPAU_ids.forEach( (id) => {
                 verified = false;
                 family_group_epaus.forEach( (item) => {
                     if(id === item.id){
                         verified = true;
                     }
-                })
-                if(!verified){return errors_list.EPAU_not_in_family_group(res, id);}
+                    if(id == family_group.managerId){   //cannot delete yourself
+                        containsSelf = true;
+                    }
+                });
+                if(!verified){
+                    missed = true;
+                    missedId = id;
+                    return;
+                }
+                if(containsSelf){
+                    return;
+                }
             });
+            if(missed){return errors_list.EPAU_not_in_family_group(res, missedId);}
+            if(containsSelf){return errors_list.cannot_remove_self(res);}
 
             //ENPAU_ids list
             let family_group_enpaus = await family_group.getENPAUs();
+            missed = false;
             req.body.ENPAU_ids.forEach( (id) => {
                 verified = false;
                 family_group_enpaus.forEach( (item) => {
@@ -339,11 +360,17 @@ router.delete('/:family_group_name/remove-members', checkAuth,
                         verified = true;
                     }
                 })
-                if(!verified){return errors_list.ENPAU_not_in_family_group(res, id);}
+                if(!verified){
+                    missed = true;
+                    missedId = id;
+                    return;
+                }
             });
+            if(missed){return errors_list.ENPAU_not_in_family_group(res, missedId);}
 
             //resident_ids list
             let family_group_residents = await family_group.getResidents();
+            missed = false;
             req.body.resident_ids.forEach( (id) => {
                 verified = false;
                 family_group_residents.forEach( (item) => {
@@ -351,8 +378,13 @@ router.delete('/:family_group_name/remove-members', checkAuth,
                         verified = true;
                     }
                 })
-                if(!verified){return errors_list.resident_not_in_family_group(res, id);}
+                if(!verified){
+                    missed = true;
+                    missedId = id;
+                    return;
+                }
             });
+            if(missed){return errors_list.resident_not_in_family_group(res, id);}
 
             //all verified, can remove above members
 

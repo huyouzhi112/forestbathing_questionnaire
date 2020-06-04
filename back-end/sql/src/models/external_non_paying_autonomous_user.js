@@ -36,11 +36,12 @@ module.exports= sequelize.define("ENPAU",{
   },
   email: {
     type: Sequelize.STRING,
-    unique: true
   },
   user_type: {
     type: Sequelize.STRING,
-    allowNull:false
+    allowNull:false,
+    defaultValue: 'ENPAU',
+
   },
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,

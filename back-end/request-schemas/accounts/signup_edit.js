@@ -147,3 +147,23 @@ exports.researchers_PUT_schema = Joi.object().keys({
     description:Joi.string().max(2000),
     // subscription_status: subscription_status
 });
+//ENPAU
+exports.enpau_POST_schema = Joi.object().keys({ 
+    username: username,
+    password: password,
+    first_name: first_name.required(),
+    middle_name: middle_name,
+    last_name: last_name.required(),
+    email:email,
+    streaming_code:Joi.string().length(36)
+    // subscription_status: subscription_status
+});
+exports.enpau_PUT_schema = Joi.object().keys({ 
+    // username: username,
+    // password: password,
+    first_name: first_name,
+    middle_name: middle_name,
+    last_name: last_name,
+    birth_date:birth_date,
+    // subscription_status: subscription_status
+});

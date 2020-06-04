@@ -1,0 +1,15 @@
+"use strict";
+
+const Sequelize = require('sequelize')
+const sequelize = require('../../../database/connection')
+// const uuid = require('uuid/v4');
+module.exports = sequelize.define("EP_EP_friend", {
+    description: {
+        type: Sequelize.STRING,
+    },
+    createdAt: Sequelize.DATE,
+    updatedAt: Sequelize.DATE,
+
+})
+
+

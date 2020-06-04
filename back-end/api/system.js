@@ -8,73 +8,62 @@ const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth');
 const helper = require('../functions/helper');
 
-// Connect to database
-const SystemDB = require('../models/user_models/system');
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
+const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
+const GroupSQL = require('../sql/src/models/long_term_care_models/group')
+const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
+const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const SystemSQL = require('../sql/src/models/long_term_care_models/system')
+const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
+const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
+const EPSQL = require('../sql/src/models/external_player')
+const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people')
 const login = require('../controllers/login')
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const {Joi, celebrate} =require('celebrate')
-// const checkAuth=require('../middleware/check-auth')
-// Routing
-/**
- * Get ALL System admin's username(s)
- */
-/* router.get('/',checkAuth, async function(req, res) {
-    if (req.userData.user_type !== 'System') {
-        return res.status(401).json({
-            success: false,
-            error: 'Unauthorized'
-        });
-    } else {
-        try {
-            const systems = await  SystemDB.find().select('-_id -__v -salt -saltedHash');
-            if (!systems) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch system(s)'
-                });
-            }
-            return res.status(200).json({
-                success: true,
-                system_admin: systems
-            });
-        } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
+const errors_list = require('../controllers/errors')
+async function getAllOfDB (req,res, DB){
+    try{
+        if(req.userData.user_type!="Systems"){
+            return errors_list.unauthorized(res)
         }
-    }
-}) */
-
-/* router.delete('/:systemID', checkAuth,async function(req, res) {
-    if (req.userData.user_type !== 'System') {
-        return res.status(401).json({
-            success: false,
-            error: 'Unauthorized'
-        });
-    } else {
-        try {
-            const system = await SystemDB.findByIdAndDelete(req.params.systemID);
-            if (!system) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to delete the system admin ID: ' + req.params.systemID
-                });
-            }
-            return res.status(200).json({
-                success: true,
-                message: 'Syetem admin ID: ' + req.params.systemID + ' deleted successfully'
-            });
-        } catch (error) {
-            return res.status(500).json({
-                success: false,
-                error: error.message
-            });
+        const all = await DB.findAll()
+        let responseBody ={
+            success:true
         }
+        responseBody[DB.getTableName()] = all
+        return res.status(200).json(responseBody)
+    }catch (error) {
+        console.log(req.userData)
+        console.log(error)
+        return errors_list.general(res, error);
     }
-}) */
-
+}
+router.get('/get-all-admins', checkAuth, async function(req,res){
+    getAllOfDB(req,res,AdminSQL)
+})
+router.get('/get-all-staffs',checkAuth,async function(req,res){
+    getAllOfDB(req,res,StaffSQL)
+})
+router.get('/get-all-residents',checkAuth,async function(req,res){
+    getAllOfDB(req,res,ResidentSQL)
+})
+router.get('/get-all-affiliations',checkAuth,async function(req,res){
+    getAllOfDB(req,res,AffiliationSQL)
+})
+router.get('/get-all-epaus',checkAuth,async function(req,res){
+    getAllOfDB(req,res,EPAUSQL)
+})
+router.get('/get-all-enpaus',checkAuth,async function(req,res){
+    getAllOfDB(req,res,ENPAUSQL)
+})
+router.get('/get-all-eps',checkAuth,async function(req,res){
+    getAllOfDB(req,res,EPSQL)
+})
+router.get('/get-all-centivizer-peoples',checkAuth,async function(req,res){
+    getAllOfDB(req,res,CentivizerPeopleSQL)
+})
 router.post('/signup', async function(req,res){
     if(req.body.superPass!==process.env.SUPER_PASSWORD){
         console.log("Fail superpassword")
@@ -119,13 +108,7 @@ router.post('/login', async function(req, res) {
 })
 
 router.post('/logout', function(req, res) {
-    // Check session
-    // if (res.cookie.username !==)
-    // if (req.sessio)
-    // Delete session
     return res.status(200).send('Success');
 })
-/* router.put('/edit/change_password',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
-    edit_account.change_password(req,res,SystemDB);
-}) */
+
 module.exports = router;

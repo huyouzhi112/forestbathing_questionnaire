@@ -52,7 +52,4 @@ module.exports = sequelize.define('EP', {
   gender: Sequelize.STRING,
   createdAt:Sequelize.DATE,
   updatedAt:Sequelize.DATE,
-}, 
-{
-  //indices?
 });
