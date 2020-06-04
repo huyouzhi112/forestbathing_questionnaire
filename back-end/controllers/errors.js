@@ -70,6 +70,13 @@ exports.not_in_family_group = function(res){
     });
 }
 
+exports.cannot_remove_self = function(res){
+    return res.status(401).json({
+        success: false,
+        error: 'You cannot remove yourself from the family group',
+    });
+}
+
 exports.EP_not_found = function(res, EPId){
     return res.status(404).json({
         success: false,
@@ -78,7 +85,7 @@ exports.EP_not_found = function(res, EPId){
 }
 
 exports.EP_not_in_family_group = function(res, EPId){
-    return res.status(404).json({
+    return res.header(404).json({
         success: false,
         error: 'Family group does not contain external player ' + EPId,
     });
