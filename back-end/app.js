@@ -49,6 +49,10 @@ const researcher = require('./api/researcher')
 const linked_accounts = require('./api/linkedAccount')
 const affiliations = require('./api/affiliation');
 const potentialFriendsList = require('./api/potentialFriendsList');
+const EPAUroutes = require('./api/EPAU')
+const ENPAUroutes = require('./api/ENPAU')
+const EProutes = require('./api/EP')
+const CentivizerPeopleRoutes = require('./api/centivizer_people')
 
 const errLogging = require('./middleware/errLogging')
 const reqLogging = require('./middleware/requestLogging')
@@ -64,7 +68,11 @@ const LinkedAccountSQL = require('./sql/src/models/long_term_care_models/linked_
 const SystemSQl = require('./sql/src/models/long_term_care_models/system')
 const InteractionSQL = require('./sql/src/models/session_models/Cognitive_Centivizer/interaction')
 const RequestSQL = require('./sql/src/models/request')
-
+const EPAUSQL =require('./sql/src/models/external_paying_autonomous_user')
+const ENPAUSQL =require('./sql/src/models/external_non_paying_autonomous_user')
+const EPSQL =require('./sql/src/models/external_player')
+const FamilyGroupSQL =require('./sql/src/models/family_group')
+const FamilyGroupRequestSQL =require('./sql/src/models/family_group_request')
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
@@ -212,6 +220,11 @@ app.use('/api/travel-video', checkAuth, travelVideo);
 app.use('/api/personal-tv', checkAuth, personalTv);
 
 app.use('/api/systems', system);
+app.use('/api/epaus', EPAUroutes);
+app.use('/api/enpaus', ENPAUroutes);
+app.use('/api/eps', EProutes);
+app.use('/api/centivizer-peoples', CentivizerPeopleRoutes);
+
 app.use('/api/admins', admin);
 app.use('/api/staffs', staffs);
 app.use('/api/researchers', reqLogging,researcher);
@@ -224,66 +237,58 @@ app.use('/api/family-groups', checkAuth, familyGroups);
 app.use('/api/affiliations', checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 
-app.use('/api/bootstrap',router.post('/:param/:param2',async(req,res)=>{
-    const params = req.params.param
-    // const admin = await AdminSQL.findAll()
-    // const admins = await AdminSQL.findAll()
-    // const residents = await ResidentSQL.findAll()
-    // const linkedaccounts = await LinkedAccountSQL.findAll()
-    // const totalRequests = await RequestSQL.findAll()
-    // let num = totalRequests.length 
-    // const linkedAccount = await LinkedAccountSQL.findByPk(req.params.param)
+app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
+    const param1 = req.params.param1
+    const param2 = req.params.param2
+
     
     try{
-        
-
-
-        // await linkedAccount.addResidents(req.params.param2)
-        // // Create a new request
-        // const newRequest = await RequestSQL.create({
-        //     userId:residents[num].id,
-        //     adminId:admins[0].id,
-        //     linkedAccountId:linkedaccounts[num].id,
-        //     sender_type:"Admin",
-        //     receiver_type:"LinkedAccount",
-        //     status:"Pending",
-        //     user_type:"Resident"
-        // })
-
-        // // Get admin and its requests (option 1)
-        // const admin = await AdminSQL.findByPk(admins[0].id)
-        // const reqsWithAdmin = await RequestSQL.findAll({where:{adminId:admins[0].id}})
-        // admin.requests = reqsWithAdmin doesn't work 
-
-
-        // Get admin and its requests (option 2)
-        // const admin2 = await AdminSQL.findByPk(admins[0].id,{include:[{model:RequestSQL}]})
-        
-        // return res.status(200).json({success:true,req:reqsWithAdmin,admin:admin2})
+/*         await ENPAUSQL.destroy({
+            where:{
+                id:"186468ea-daaf-4ea8-9727-32e76d3a8872"
+            }
+        })
+        return res.status(201).json({
+            success:true,
+            // request: fgRequest
+        }) */
+        const randomNumber = Math.random()
+        const epau = await EPAUSQL.create({
+            username:"epau"+ randomNumber,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"Ryan",
+            last_name:"Chang"
+        })
+        const enpau = await ENPAUSQL.create({
+            username:"epau"+ randomNumber + 1,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"ZZ",
+            last_name:"AA"
+        })
+        const familyGroup = await FamilyGroupSQL.create({
+            name:"familygroup" + randomNumber,
+            description:"What up"
+        })
+        const fgRequest = await FamilyGroupRequestSQL.create({
+            // outsiderType: "Sequelize.STRING,"
+            // outsiderId: Sequelize.INTEGER,
+            fromManager: true,
+            fromOutsider: false,
+            status: "pending", //fulfilled/pending/rejected
+        })
+        await enpau.addFamilyGroupRequests(fgRequest)
+        await fgRequest.setFamilyGroup(familyGroup)
+        return res.status(201).json({
+            success:true,
+            request: fgRequest
+        })
     }catch(e){
         console.log(e)
         return res.status(500).json(e)
     }
-    // return admins
-    // const sessions = await CognitiveCentivizerSQL.findAll()
-    // const interactions = await sessions[params].getInteractions()
-    // const triggers = await sessions[params].getCognitiveCentivizerTriggers()
-    // console.log(triggers)
-    // return res.json(triggers)
-    // return res.status(200).json({
-        // a:admin[0].affiliation_id,b:admin[0]})
-    // const affiliation = await AffiliationSQL.create({
-    //     affiliation_name: req.body.affiliation_name,
-    //     address: req.body.address || '',
-    //     num_of_units: req.body.num_of_units || 0,
-    //     num_of_ppl_dementia: req.body.num_of_ppl_dementia || 0,
-    //     original_admin_id:req.userData.userID,
-    //     admin_id: [req.userData.userID],
-    //     staff_ids: [], // req.body.staff_ids ||,
-    //     resident_ids: [], 
-    //     group_ids: [], // req.body.group_ids ||
-    //     linked_account_ids: [] // req.body.linked_account_ids||
-    // });
+
     
 }))
 app.use(errors());

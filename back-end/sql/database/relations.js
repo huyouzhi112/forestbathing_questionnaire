@@ -53,7 +53,11 @@ module.exports = () => {
     // tagmeQuick.belongsTo(cognitiveParticipant,{as:'participant'})
     // tagmeBigger.belongsTo(cognitiveParticipant,{as:'participant'})
     // tagmeWhere.belongsTo(cognitiveParticipant,{as:'participant'})
-
+    const streaming_code = require('../src/models/streaming_enpau_code')
+    EPAU.hasMany(streaming_code)
+    streaming_code.belongsTo(EPAU)
+    ENPAU.hasOne(streaming_code)
+    streaming_code.belongsTo(ENPAU)
 
     const Request = require('../src/models/request')
     const AffiliationRequest = require('../src/models/long_term_care_models/affiliation_request')
