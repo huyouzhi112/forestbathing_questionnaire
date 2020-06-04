@@ -334,7 +334,46 @@ router.route('/:family_group_name')
                 error: error.message
             });
         }
-    })
+    });
+
+router.post('/:family_group_name/request-from-manager', checkAuth,
+    
+    celebrate({
+        params: Joi.object().keys({
+            family_group_name: Joi.string().required().min(3).max(30),
+        }),
+        body: RequestValidation.family_groups_manager_request_schema,
+    }), 
+
+    async function (req, res){
+        try{
+            //check if there are duplicate ids listed
+            if(hasDuplicates(req.body.EP_ids) || hasDuplicates(req.body.resident_ids) || hasDuplicates(req.body.EPAU_ids)|| hasDuplicates(req.body.ENPAU_ids)){
+                return errors_list.duplicate_ids(res);
+            }
+
+            const family_group = FamilyGroupSQL.findByPk(req.params.family_group_name); //fetch family group
+            if(!family_group){
+                return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);
+            }
+
+            if(req.userData.userID != family_group.managerId){  // check identity
+                return errors_list.unauthorized(res);
+            }
+
+            //send requests to EPAUs overlooking the listed EPs
+            
+            //send requests to EPAUs overlooking the listed residents
+
+            //send requests to listed EPAUs
+
+            //send requests to listed ENPAUs
+
+        } catch (error) {
+            return errors_list.general(res, error);
+        }
+    }
+)
 
 router.delete('/:family_group_name/remove-members', checkAuth,
 
@@ -347,17 +386,23 @@ router.delete('/:family_group_name/remove-members', checkAuth,
 
     async function(req, res) {
         try{
-            const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name);
+
+            //check if there are duplicate ids listed
+            if(hasDuplicates(req.body.EP_ids) || hasDuplicates(req.body.resident_ids) || hasDuplicates(req.body.EPAU_ids)|| hasDuplicates(req.body.ENPAU_ids)){
+                return errors_list.duplicate_ids(res);
+            }
+
+            const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name);   // fetch family group
             if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
 
-            // if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to remove people
+            if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to remove people
                 
-            // } else if (req.userData.user_type === 'EPAU') { //check that they are the manager
-            //     if(family_group.managerId != req.userData.userID) return errors_list.unauthorized(res);
+            } else if (req.userData.user_type === 'EPAU') { //check that they are the manager
+                if(family_group.managerId != req.userData.userID) return errors_list.unauthorized(res);
                     
-            // } else {    //unauthorized
-            //     return errors_list.unauthorized(res);
-            // }
+            } else {    //unauthorized
+                return errors_list.unauthorized(res);
+            }
 
             //go through each id in the delete list, check if the id indeed belongs to this group
             let unknown_id, verified, missed, missedId;
