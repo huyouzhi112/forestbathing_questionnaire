@@ -21,8 +21,10 @@ const LinkedAccountDB = require('../models/user_models/linked_accounts')
 const {Joi,celebrate} =require('celebrate');
 const RequestValidation = require('../request-schemas/affiliations/affiliation')
 const sequelize = require('../sql/database/connection')
+
 const helper  = require('../functions/helper')
 const errors_list = require('../controllers/errors');
+const AffiliationUnitSQL = require('../sql/src/models/long_term_care_models/affiliation_unit');
 
 function deleteSaltAndHash(user){
     user.salt = '';
@@ -475,7 +477,44 @@ router.get('/:affiliation_id/groups',
     }
 );
 
-router.get('/:affiliation_id/linked_accounts',
+// Only System Admin and Admin
+router.get('/:affiliation_id/units', 
+
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    async function(req,res) {
+        const affilUnits = await AffiliationUnitSQL.findAll({where:{affiliationId: req.params.affiliation_id}
+            ,attributes:{exclude:['createdAt', 'updatedAt']}
+        });
+        if (req.userData.user_type === 'Systems') {
+
+        } else if (req.userData.user_type === 'Admins') {
+            try {
+                const you = await AdminSQL.findByPk(req.userData.userID)
+                if(you.affiliationId != req.params.affiliation_id){
+                    return errors_list.not_admin_of_affiliation(res, req.params.affiliation_id);
+                }
+
+            } catch (error) {
+                return errors_list.general(res, error);
+            }
+        } else {
+            return errors_list.unauthorized(res);
+        }
+
+        return res.status(200).json({
+            success: true,
+            affiliation_units: affilUnits
+        });
+    }
+);
+
+//Obselete Route b/c linked accounts doesn't exist anymore
+/*router.get('/:affiliation_id/linked_accounts',
 
     celebrate({
         params: Joi.object().keys({ 
@@ -537,7 +576,7 @@ router.get('/:affiliation_id/linked_accounts',
            return errors_list.general(res, error);
         }
     }
-);
+);*/
 
 
 module.exports = router;
