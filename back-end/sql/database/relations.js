@@ -296,5 +296,34 @@ module.exports = () => {
     //external unit history
     ExternalUnit.hasOne(ExternalUnitHistory); 
 
+    // friends list
+    const friend_ENPAU_ENPAU = require("../src/models/friends/friend_ENPAU_ENPAU")
+    const friend_EPAU_ENPAU = require("../src/models/friends/friend_EPAU_ENPAU")
+    const friend_EPAU_EP = require("../src/models/friends/friend_EPAU_EP")
+    const friend_EPAU_EPAU = require("../src/models/friends/friend_EPAU_EPAU")
+    const friend_EPAU_resident = require("../src/models/friends/friend_EPAU_resident")
+    const friend_EP_ENPAU = require("../src/models/friends/friend_EP_ENPAU")
+    const friend_EP_EP = require("../src/models/friends/friend_EP_EP")
+    const friend_resident_ENPAU = require("../src/models/friends/friend_resident_ENPAU")
+    const friend_resident_EP = require("../src/models/friends/friend_resident_EP")
+    const friend_resident_resident = require("../src/models/friends/friend_resident_resident")
+    
+    EPAU.belongsToMany(ENPAU,{through:friend_EPAU_ENPAU})
+    ENPAU.belongsToMany(EPAU,{through:friend_EPAU_ENPAU})
+
+    EPAU.belongsToMany(EP,{through:friend_EPAU_EP})
+    EP.belongsToMany(EPAU,{through:friend_EPAU_EP})
+
+    EP.belongsToMany(ENPAU,{through:friend_EP_ENPAU})
+    ENPAU.belongsToMany(EP,{through:friend_EP_ENPAU})
+
+    Resident.belongsToMany(ENPAU,{through:friend_resident_ENPAU})
+    ENPAU.belongsToMany(Resident,{through:friend_resident_ENPAU})
+    
+    Resident.belongsToMany(EP,{through:friend_resident_EP})
+    EP.belongsToMany(Resident,{through:friend_resident_EP})
+
+    EPAU.belongsToMany(Resident,{through:friend_EPAU_resident})
+    Resident.belongsToMany(EPAU,{through:friend_EPAU_resident})
 
 }

@@ -73,7 +73,64 @@ router.route('/')   // Get all family groups
         }
     }) 
     
-    //not used // Create a group in an affiliation
+router.post('/create', checkAuth, 
+
+    celebrate({
+        params: Joi.object().keys({
+            body: RequestValidation.family_groups_POST_schema,
+        }),
+    }),
+
+    async function(req, res){
+        console.log(req.body);
+        if(hasDuplicates(req.body.EP_ids) || hasDuplicates(req.body.resident_ids) || hasDuplicates(req.body.EPAU_ids)|| hasDuplicates(req.body.ENPAU_ids)){
+            return errors_list.duplicate_ids(res);
+        }
+
+        try{
+            let family_group_manager_id;
+            if(req.userData.user_type === 'Systems'){   //Centivizer admins have permission
+                if(!req.body.managerId){                //check that a manager ID was provided
+                    return errors_list.need_manager_id(res);
+                }
+                family_group_manager_id = managerId;
+
+            } else if (req.userData.user_type === 'EPAU') {
+                family_group_manager_id = req.userData.userID;
+            
+            } else {
+                return errors_list.unauthorized(res);
+            }
+
+            // Check the manager exists
+            const family_group_manager = await EPAUSQL.findByPk(family_group_manager_id);
+            if(!family_group_manager){
+                return errors_list.EPAU_not_found(res, family_group_manager_id);
+            }
+
+            // Create family group
+            const new_family_group = await FamilyGroupSQL.create({
+                name: req.body.group_name,
+                description: req.body.description || '',
+                managerId: family_group_manager_id,
+            });
+
+            // Send requests to listed members
+            
+
+            return res.status(201).json({
+                success: true,
+                message: "Family Group Created Successfully",
+                name: new_family_group.name,
+            })
+
+        } catch (error) {
+            return errors_list.general(res,error);
+        }
+
+        
+    }
+);
     
 router.route('/:family_group_name')
 
@@ -277,7 +334,189 @@ router.route('/:family_group_name')
                 error: error.message
             });
         }
-    })
+    });
+
+router.post('/:family_group_name/request-from-manager', checkAuth,
+    
+    celebrate({
+        params: Joi.object().keys({
+            family_group_name: Joi.string().required().min(3).max(30),
+        }),
+        body: RequestValidation.family_groups_manager_request_schema,
+    }), 
+
+    async function (req, res){
+        try{
+            //check if there are duplicate ids listed
+            if(hasDuplicates(req.body.EP_ids) || hasDuplicates(req.body.resident_ids) || hasDuplicates(req.body.EPAU_ids)|| hasDuplicates(req.body.ENPAU_ids)){
+                return errors_list.duplicate_ids(res);
+            }
+
+            const family_group = FamilyGroupSQL.findByPk(req.params.family_group_name); //fetch family group
+            if(!family_group){
+                return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);
+            }
+
+            // if(req.userData.userID != family_group.managerId){  // check identity
+            //     return errors_list.unauthorized(res);
+            // }
+
+            //create the request
+            let new_requests = [];
+            let result;
+            
+            //send requests to EPAUs overlooking the listed EPs
+            let eps = await EPSQL.findAndCountAll({
+                where: {
+                    id: req.body.EP_ids,
+                }
+            });
+            if(eps.count !== req.body.EP_ids.length){return errors_list.one_or_more_EPs_not_found(res);}
+            
+            //check that no one has been already invited to join the group
+            result = await FamilyGroupRequestSQL.findAll({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {outsiderId: req.body.EP_ids},
+                        {fromManager: true},
+                        {fromOutsider: false},
+                    ]
+                }
+            });
+
+            if(result.length > 0){return errors_list.EP_already_invited(res);}
+            
+            req.body.EP_ids.forEach( (id) => {
+                //create the new request object to be stored later
+                new_requests.push({
+                    outsiderType: 'EP',
+                    outsiderId: id,
+                    fromManager: true,
+                    fromOutsider: false,
+                    status: 'pending',
+                    familyGroupName: req.params.family_group_name,
+                });
+            });
+            
+            //send requests to EPAUs overlooking the listed residents
+
+            //make sure that all listed residents exist
+            let residents = await ResidentSQL.findAndCountAll({
+                where: {
+                    id: req.body.resident_ids,
+                }
+            });
+            if(residents.count !== req.body.resident_ids.length){return errors_list.one_or_more_residents_not_found(res);}
+
+            //check that no one has been already invited to join the group
+            result = await FamilyGroupRequestSQL.findAll({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {outsiderId: req.body.resident_ids},
+                        {fromManager: true},
+                        {fromOutsider: false},
+                    ]
+                }
+            });
+            if(result.length > 0){return errors_list.resident_already_invited(res);}
+            
+            //create the requests to be stored later
+            req.body.resident_ids.forEach( (id) => {
+                new_requests.push({
+                    outsiderType: 'Resident',
+                    outsiderId: id,
+                    fromManager: true,
+                    fromOutsider: false,
+                    status: 'pending',
+                    familyGroupName: req.params.family_group_name,
+                });
+            });
+            
+            //send requests to listed EPAUs
+
+            //check that all the listed EPAUs exist in database
+            let epaus = await EPAUSQL.findAndCountAll({
+                where: {
+                    id: req.body.EPAU_ids,
+                }
+            });
+            if(epaus.count !== req.body.EPAU_ids.length){return errors_list.one_or_more_EPAUs_not_found(res);}
+
+            //check that no one has been already invited to join the group
+            result = await FamilyGroupRequestSQL.findAll({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {outsiderId: req.body.EPAU_ids},
+                        {fromManager: true},
+                        {fromOutsider: false},
+                    ]
+                }
+            });
+            if(result.length > 0){return errors_list.EPAU_already_invited(res);}
+            
+            //create requests to be stored in database
+            req.body.EPAU_ids.forEach( (id) => {
+                new_requests.push({
+                    outsiderType: 'EPAU',
+                    outsiderId: id,
+                    fromManager: true,
+                    fromOutsider: false,
+                    status: 'pending',
+                    familyGroupName: req.params.family_group_name,
+                });
+            });
+            
+            //send requests to listed ENPAUs
+
+            //check that all listed ENPAUs exist in database
+            let enpaus = await ENPAUSQL.findAndCountAll({
+                where: {
+                    id: req.body.ENPAU_ids,
+                }
+            });
+            if(enpaus.count !== req.body.ENPAU_ids.length){return errors_list.one_or_more_ENPAUs_not_found(res);}
+
+            //check that no one has been already invited to join the group
+            result = await FamilyGroupRequestSQL.findAll({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {outsiderId: req.body.ENPAU_ids},
+                        {fromManager: true},
+                        {fromOutsider: false},
+                    ]
+                }
+            });
+            if(result.length > 0){return errors_list.ENPAU_already_invited(res);}
+            
+            //create requests to be stored in database
+            req.body.ENPAU_ids.forEach( (id) => {
+                new_requests.push({
+                    outsiderType: 'ENPAU',
+                    outsiderId: id,
+                    fromManager: true,
+                    fromOutsider: false,
+                    status: 'pending',
+                    familyGroupName: req.params.family_group_name,
+                });
+            });
+            
+            // Success! everyone was found
+            FamilyGroupRequestSQL.bulkCreate(new_requests);
+
+            return res.status(200).json({
+                success: true,
+                message: "The listed members were invited to join the family group",
+            });
+
+        } catch (error) {
+            return errors_list.general(res, error);
+        }
+    }
+)
 
 router.delete('/:family_group_name/remove-members', checkAuth,
 
@@ -290,7 +529,13 @@ router.delete('/:family_group_name/remove-members', checkAuth,
 
     async function(req, res) {
         try{
-            const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name);
+
+            //check if there are duplicate ids listed
+            if(hasDuplicates(req.body.EP_ids) || hasDuplicates(req.body.resident_ids) || hasDuplicates(req.body.EPAU_ids)|| hasDuplicates(req.body.ENPAU_ids)){
+                return errors_list.duplicate_ids(res);
+            }
+
+            const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name);   // fetch family group
             if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
 
             if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to remove people
