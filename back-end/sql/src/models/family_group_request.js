@@ -1,6 +1,6 @@
 "use strict";
 
-const {Sequelize, Model} = require('sequelize');
+const {Sequelize, Model, DataTypes} = require('sequelize');
 const sequelize = require('../../database/connection');
 
 const uppercaseFirst = str => `${str[0].toUpperCase()}${str.substr(1)}`;
@@ -15,10 +15,17 @@ class FamilyGroupRequest extends Model {
 }
 
 module.exports= FamilyGroupRequest.init({
-    outsiderType: Sequelize.STRING,
-    outsiderId: Sequelize.STRING,
-    fromManager: Sequelize.BOOLEAN,
-    fromOutsider: Sequelize.BOOLEAN,
-    status: Sequelize.STRING, //fulfilled/pending/rejected
+    id: {
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
+      primaryKey: true,
+    },
+    outsiderType: DataTypes.STRING,
+    outsiderId: {
+      type: DataTypes.UUID,
+    },
+    fromManager: DataTypes.BOOLEAN,
+    fromOutsider: DataTypes.BOOLEAN,
+    status: DataTypes.STRING, //fulfilled/pending/rejected
 }, {sequelize, modelName: 'familyGroupRequest'});
 

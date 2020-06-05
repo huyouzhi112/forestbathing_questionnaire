@@ -363,6 +363,7 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
 
             //create the request
             let new_requests = [];
+            let result;
             
             //send requests to EPAUs overlooking the listed EPs
             let eps = await EPSQL.findAndCountAll({
@@ -372,7 +373,22 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             });
             if(eps.count !== req.body.EP_ids.length){return errors_list.one_or_more_EPs_not_found(res);}
             
+            //check that no one has been already invited to join the group
+            result = await FamilyGroupRequestSQL.findAll({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {outsiderId: req.body.EP_ids},
+                        {fromManager: true},
+                        {fromOutsider: false},
+                    ]
+                }
+            });
+
+            if(result.length > 0){return errors_list.EP_already_invited(res);}
+            
             req.body.EP_ids.forEach( (id) => {
+                //create the new request object to be stored later
                 new_requests.push({
                     outsiderType: 'EP',
                     outsiderId: id,
@@ -382,8 +398,10 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
                     familyGroupName: req.params.family_group_name,
                 });
             });
-            console.log(new_requests);
+            
             //send requests to EPAUs overlooking the listed residents
+
+            //make sure that all listed residents exist
             let residents = await ResidentSQL.findAndCountAll({
                 where: {
                     id: req.body.resident_ids,
@@ -391,9 +409,23 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             });
             if(residents.count !== req.body.resident_ids.length){return errors_list.one_or_more_residents_not_found(res);}
 
+            //check that no one has been already invited to join the group
+            result = await FamilyGroupRequestSQL.findAll({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {outsiderId: req.body.resident_ids},
+                        {fromManager: true},
+                        {fromOutsider: false},
+                    ]
+                }
+            });
+            if(result.length > 0){return errors_list.resident_already_invited(res);}
+            
+            //create the requests to be stored later
             req.body.resident_ids.forEach( (id) => {
                 new_requests.push({
-                    outsiderType: 'resident',
+                    outsiderType: 'Resident',
                     outsiderId: id,
                     fromManager: true,
                     fromOutsider: false,
@@ -403,6 +435,8 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             });
             
             //send requests to listed EPAUs
+
+            //check that all the listed EPAUs exist in database
             let epaus = await EPAUSQL.findAndCountAll({
                 where: {
                     id: req.body.EPAU_ids,
@@ -410,6 +444,20 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             });
             if(epaus.count !== req.body.EPAU_ids.length){return errors_list.one_or_more_EPAUs_not_found(res);}
 
+            //check that no one has been already invited to join the group
+            result = await FamilyGroupRequestSQL.findAll({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {outsiderId: req.body.EPAU_ids},
+                        {fromManager: true},
+                        {fromOutsider: false},
+                    ]
+                }
+            });
+            if(result.length > 0){return errors_list.EPAU_already_invited(res);}
+            
+            //create requests to be stored in database
             req.body.EPAU_ids.forEach( (id) => {
                 new_requests.push({
                     outsiderType: 'EPAU',
@@ -422,6 +470,8 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             });
             
             //send requests to listed ENPAUs
+
+            //check that all listed ENPAUs exist in database
             let enpaus = await ENPAUSQL.findAndCountAll({
                 where: {
                     id: req.body.ENPAU_ids,
@@ -429,6 +479,20 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             });
             if(enpaus.count !== req.body.ENPAU_ids.length){return errors_list.one_or_more_ENPAUs_not_found(res);}
 
+            //check that no one has been already invited to join the group
+            result = await FamilyGroupRequestSQL.findAll({
+                where: {
+                    [Op.and]: [
+                        {familyGroupName: req.params.family_group_name},
+                        {outsiderId: req.body.ENPAU_ids},
+                        {fromManager: true},
+                        {fromOutsider: false},
+                    ]
+                }
+            });
+            if(result.length > 0){return errors_list.ENPAU_already_invited(res);}
+            
+            //create requests to be stored in database
             req.body.ENPAU_ids.forEach( (id) => {
                 new_requests.push({
                     outsiderType: 'ENPAU',
