@@ -243,6 +243,35 @@ app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
 
     
     try{
+        const randomNumber = Math.random()
+        const epau = await EPAUSQL.create({
+            username:"epau"+ randomNumber,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"Ryan",
+            last_name:"Chang"
+        })
+        const enpau = await ENPAUSQL.create({
+            username:"epau"+ randomNumber + 1,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"ZZ",
+            last_name:"AA"
+        })
+        const enpau2 = await ENPAUSQL.create({
+            username:"epau"+ randomNumber + 2,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"ZZ",
+            last_name:"AA"
+        })
+        await enpau.addEPAUs(epau)
+        await enpau.addENPAUs(enpau2)
+        const friends = await enpau.getAllFriends()
+        return res.status(201).json({
+            success:true,
+            friends: friends
+        })
 /*         await ENPAUSQL.destroy({
             where:{
                 id:"186468ea-daaf-4ea8-9727-32e76d3a8872"
@@ -252,7 +281,7 @@ app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
             success:true,
             // request: fgRequest
         }) */
-        const randomNumber = Math.random()
+/*         const randomNumber = Math.random()
         const epau = await EPAUSQL.create({
             username:"epau"+ randomNumber,
             salt:"Ajdaljf",
@@ -283,7 +312,7 @@ app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
         return res.status(201).json({
             success:true,
             request: fgRequest
-        })
+        }) */
     }catch(e){
         console.log(e)
         return res.status(500).json(e)
