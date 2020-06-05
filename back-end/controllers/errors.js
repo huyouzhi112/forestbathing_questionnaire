@@ -126,6 +126,13 @@ exports.one_or_more_ENPAUs_not_found = function(res){
     });
 }
 
+exports.one_or_more_not_found = function(res, type){
+    return res.status(404).json({
+        success: false,
+        error: 'Database does not contain one or more listed ' + type + 's',
+    });
+}
+
 exports.EP_not_in_family_group = function(res, EPId){
     return res.header(404).json({
         success: false,
