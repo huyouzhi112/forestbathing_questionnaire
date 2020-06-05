@@ -5,6 +5,7 @@ const router = express.Router();
 
 //Connect to Database
 const UserDB = require('../models/user_models/user');
+const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB = require('../models/affiliation');
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
@@ -483,7 +484,7 @@ router.get('/:affiliation_id/groups',
     }
 );
 
-// Only System Admin and Admin
+//get all the units and their history for a specific affiliation
 router.get('/:affiliation_id/units', 
 
     celebrate({
@@ -555,6 +556,86 @@ router.get('/:affiliation_id/units',
                 success: true,
                 affiliation_unit_ids: idList,
                 unit_history: affilUnitHistory
+            });
+        
+    }
+);
+
+//get all the epaus that are connected to affiliation's residents
+
+router.get('/:affiliation_id/epaus', 
+
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    async function(req,res) {
+    
+        //find all the residents belonging to an affiliation
+        const residentsEPAUConnection = await ResidentSQL.findAll({where:{affiliationId: req.params.affiliation_id}
+            ,attributes:{include:['id', 'ResidentControllerId']}
+        });
+
+        var epauIdList = [];
+
+        residentsEPAUConnection.forEach(element => {
+            epauIdList.push(element.ResidentControllerId)
+        });
+       
+        //if there are units in the affiliation, get the history for each one
+        var epauList = []
+        if (residentsEPAUConnection){
+            epauList = await EPAUSQL.findAll({
+                where:{
+                    id: {
+                        [Op.or]: epauIdList
+                      }
+                }
+                ,attributes:{
+                    include:['id', 'first_name', 'last_name','email']
+                }
+            });
+        } 
+        if (req.userData.user_type === 'Systems') {
+
+        } else if (req.userData.user_type === 'Admins') {
+            try {
+                const you = await AdminSQL.findByPk(req.userData.userID)
+                if(you.affiliationId != req.params.affiliation_id){
+                    return errors_list.not_admin_of_affiliation(res, req.params.affiliation_id);
+                }
+
+            } catch (error) {
+                return errors_list.general(res, error);
+            }
+        } 
+        else if (req.userData.user_type === 'Staffs') {
+            try {
+                const staff = await StaffSQL.findByPk(req.userData.userID)
+              
+                if (staff.affiliationId != req.params.affiliation_id) {
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized',
+                        message: 'This account is not authorized to see the epaus associated with affiliation: ' + req.params.affiliation_id
+                    });
+                }
+
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    error: error.message
+                });
+            }
+        } else {
+            return errors_list.unauthorized(res);
+        }
+            return res.status(200).json({
+                success: true,
+                epau_information: epauList,
+                resident_epau_connection: residentsEPAUConnection
             });
         
     }
