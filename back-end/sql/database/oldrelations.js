@@ -1,0 +1,324 @@
+const CognitiveCentivizer = require('../src/models/session_models/Cognitive_Centivizer/cognitive_centivizer')
+const Interaction = require('../src/models/session_models/Cognitive_Centivizer/interaction')
+const Staff = require("../src/models/long_term_care_models/staff")
+const Resident = require("../src/models/long_term_care_models/resident")
+const User = require("../src/models/long_term_care_models/user")
+const Admin = require("../src/models/long_term_care_models/admin")
+// const Researcher = require("../src/models/long_term_care_models/notusingresearcher")
+const LinkedAccount = require("../src/models/long_term_care_models/linked_accounts")
+const System = require("../src/models/long_term_care_models/system")
+const EP = require("../src/models/external_player")
+const EPAU = require("../src/models/external_paying_autonomous_user")
+const ENPAU = require("../src/models/external_non_paying_autonomous_user")
+
+//Units
+const AffiliationUnit = require("../src/models/long_term_care_models/affiliation_unit")
+const AffiliationUnitHistory = require("../src/models/long_term_care_models/affiliation_unit_history")
+
+const ExternalUnit = require("../src/models/external_unit") 
+const ExternalUnitHistory = require("../src/models/external_unit_history") 
+
+const FamilyGroup = require("../src/models/family_group")
+const FamilyGroupJunctions = require("../src/models/family_group_junctions")
+const Group = require("../src/models/long_term_care_models/group")
+const Affiliation = require("../src/models/long_term_care_models/affiliation")
+
+const Triggers= require('../src/models/session_models/Cognitive_Centivizer/cognitive_centivizer_trigger')
+const PhysicalCentivizer = require('../src/models/session_models/Physical_Centivizer/physical_centivizer')
+const PhysicalCentivizerVideo = require('../src/models/session_models/Physical_Centivizer/physical_centivizer_video_info')
+const PhysicalCentivizerEvent = require('../src/models/session_models/Physical_Centivizer/physical_centivizer_event')
+const VirtualReality = require("../src/models/session_models/Virtual_Reality_Centivizer/VirtualReality")
+const VirtualRealityTimestamp = require("../src/models/session_models/Virtual_Reality_Centivizer/VirtualRealityTimestamp")
+const ExperientialCentivizer = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer")
+const ExperientialCentivizerNPC = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_npc")
+const ExperientialCentivizerTimestamp = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_timestamp")
+const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
+
+// const LinkedAccountResident = require('../src/models/LinkedAccountResident')
+const cognitiveStudy = require("../src/models/cognitive_centivizer_research/cognitiveStudy")
+const cognitiveResearcherRole = require("../src/models/cognitive_centivizer_research/cognitiveResearcherRole")
+const cognitiveParticipant = require("../src/models/cognitive_centivizer_research/participant")
+const cognitiveResearcher = require("../src/models/cognitive_centivizer_research/researcher")
+const tagmeQuick = require("../src/models/cognitive_centivizer_research/tagme-quick")
+const tagmeWhere = require("../src/models/cognitive_centivizer_research/tagme-where")
+const tagmeBigger = require("../src/models/cognitive_centivizer_research/tagme-bigger")
+cognitiveStudy.belongsToMany(cognitiveResearcher,{through:cognitiveResearcherRole})
+cognitiveResearcher.belongsToMany(cognitiveStudy,{through:cognitiveResearcherRole})
+// cognitiveParticipant.hasMany(tagmeQuick)
+// cognitiveParticipant.hasMany(tagmeBigger)
+// cognitiveParticipant.hasMany(tagmeWhere)
+// tagmeQuick.belongsTo(cognitiveParticipant,{as:'participant'})
+// tagmeBigger.belongsTo(cognitiveParticipant,{as:'participant'})
+// tagmeWhere.belongsTo(cognitiveParticipant,{as:'participant'})
+const streaming_code = require('../src/models/streaming_enpau_code')
+EPAU.hasMany(streaming_code)
+streaming_code.belongsTo(EPAU)
+ENPAU.hasOne(streaming_code)
+streaming_code.belongsTo(ENPAU)
+
+const Request = require('../src/models/request')
+const AffiliationRequest = require('../src/models/long_term_care_models/affiliation_request')
+const FamilyGroupRequest = require("../src/models/family_group_request")
+
+Admin.hasMany(Request)
+LinkedAccount.hasMany(Request)
+Request.belongsTo(Admin)
+Request.belongsTo(LinkedAccount)
+// Admin.belongsToMany(LinkedAccount,{through:Request, as:"LinkedAccountWithRequests"})
+// LinkedAccount.belongsToMany(Admin,{through:Request, as:"AdminWithRequests"})
+// LinkedAccount.hasMany(Admin,{through:Request})
+// Admin.belongsToMany(LinkedAccount, {through:Request})
+// Admin.hasMany(LinkedAccount,{as:'Requests', through:Request, foreignKey:'id'})
+// LinkedAccount.hasMany(Admin,{through:Request,})
+// Single player Relationships
+// Cognitive centivizer
+Resident.hasMany(CognitiveCentivizer)
+CognitiveCentivizer.belongsTo(Resident)
+/*
+    User.hasMany(CognitiveCentivizer)
+    CognitiveCentivizer.belongsTo(User)
+*/
+
+// Physical centivizer
+Resident.hasMany(PhysicalCentivizer)
+PhysicalCentivizer.belongsTo(Resident)
+/*
+    User.hasMany(PhysicalCentivizer)
+    PhysicalCentivizer.belongsTo(User)
+*/
+
+// Experiential Centivizer
+Resident.hasMany(ExperientialCentivizer)
+ExperientialCentivizer.belongsTo(Resident)
+/*
+    User.hasMany(ExperientialCentivizer)
+    ExperientialCentivizer.belongsTo(User)
+*/
+
+
+// Single player Relationships - User
+// Cognitive centivizer
+User.hasMany(CognitiveCentivizer)
+CognitiveCentivizer.belongsTo(User)
+/*
+    User.hasMany(CognitiveCentivizer)
+    CognitiveCentivizer.belongsTo(User)
+*/
+
+// Physical centivizer               - renamed from pedalExerciser
+User.hasMany(PhysicalCentivizer)
+PhysicalCentivizer.belongsTo(User)
+/*
+    User.hasMany(PhysicalCentivizer)
+    PhysicalCentivizer.belongsTo(User)
+*/
+
+// Experiential Centivizer
+User.hasMany(ExperientialCentivizer)
+ExperientialCentivizer.belongsTo(User)
+
+                                            //personal tv, pedal exerciser, travel video?
+
+//not sure about these              //forget about for now
+// User.belongsToMany(
+//     LinkedAccount,
+//     {as: 'currentLinkedAccount',
+//      through: 'UserCurrrentLinkedAccount'},
+// );
+
+// LinkedAccount.belongsToMany(
+//     User,
+//     {as: 'principal',
+//      through: 'UserCurrrentLinkedAccount'},
+// );
+
+// User.belongsToMany(
+//     LinkedAccount,
+//     {as: 'linkedAccountRequest',
+//      through: 'UserCurrrentLinkedAccount'},
+// );
+
+// LinkedAccount.belongsToMany(
+//     User,
+//     {as: 'requestPrincipal',
+//      through: 'UserCurrrentLinkedAccount'},
+// );
+
+
+
+// Multiplayer 2racewithme, physicalcentivizer.residentId doesn't exist downside
+// will need to eagar load to get physicalcentivizer.residentId
+/* Racewithme.belongsToMany(Resident,{through:"RacewithmeResident"})
+Resident.belongsToMany(Racewithme,{through:"RacewithmeResident"}) */
+/*
+    Racewithme.belongsToMany(User,{through:"RacewithmeUser"})
+    User.belongsToMany(Racewithme,{through:"RacewithmeUser"})
+*/
+
+/*     Researcher.belongsToMany(Affiliation,{through:"ResearcherAffiliation"})
+Affiliation.belongsToMany(Researcher,{through:"ResearcherAffiliation"}) */
+Affiliation.hasOne(Admin)
+Admin.belongsTo(Affiliation)
+// Affiliation.belongsToMany(Admin,{through:"AffiliationAdmin"})
+// Admin.belongsToMany(Affiliation,{through:"AffiliationAdmin"})
+// Cog Cen
+CognitiveCentivizer.hasMany(Triggers)
+Triggers.belongsTo(CognitiveCentivizer)
+CognitiveCentivizer.hasMany(Interaction)
+Interaction.belongsTo(CognitiveCentivizer)
+// Phy Cen
+PhysicalCentivizer.hasMany(PhysicalCentivizerVideo)
+PhysicalCentivizerVideo.belongsTo(PhysicalCentivizer)
+PhysicalCentivizer.hasMany(PhysicalCentivizerEvent)
+PhysicalCentivizerEvent.belongsTo(PhysicalCentivizer)
+// Exp Cen
+ExperientialCentivizer.hasMany(ExperientialCentivizerNPC)
+ExperientialCentivizerNPC.belongsTo(ExperientialCentivizer)
+ExperientialCentivizer.hasMany(ExperientialCentivizerTimestamp)
+ExperientialCentivizerTimestamp.belongsTo(ExperientialCentivizer)
+ExperientialCentivizer.hasMany(ExperientialCentivizerSpeedReport)
+ExperientialCentivizerSpeedReport.belongsTo(ExperientialCentivizer)
+// Virtual Reality
+VirtualReality.hasMany(VirtualRealityTimestamp)
+VirtualRealityTimestamp.belongsTo(VirtualReality)
+// Affiliation Relationships
+
+Affiliation.hasMany(Resident)
+Resident.belongsTo(Affiliation)
+Affiliation.hasMany(Staff)
+Staff.belongsTo(Affiliation)
+// Affiliation.hasMany(LinkedAccount)
+// LinkedAccount.belongsTo(Affiliation)
+Affiliation.hasMany(Group)
+Group.belongsTo(Affiliation)
+
+Group.belongsToMany(Resident,{through:"GroupResident"})
+Resident.belongsToMany(Group,{through:"GroupResident"})
+
+Group.belongsToMany(Staff,{through:"GroupStaff"})
+Staff.belongsToMany(Group,{through:"GroupStaff"})
+
+// LinkedAccount.belongsToMany(Resident,{through:LinkedAccountResident})
+// Resident.belongsToMany(LinkedAccount,{through:LinkedAccountResident})
+
+// Resident.belongsTo(LinkedAccount, {as: "PrimaryLinkedAccount"})
+// How to ensure that affiliation cannot be deleted if there are existings residents
+
+//an affiliation can receive many requests
+Affiliation.hasMany(AffiliationRequest)
+AffiliationRequest.belongsTo(Affiliation)
+
+//family groups
+FamilyGroup.belongsToMany(EP, {through: FamilyGroupJunctions.FamilyGroupEP});
+EP.belongsToMany(FamilyGroup, {through: FamilyGroupJunctions.FamilyGroupEP});
+
+FamilyGroup.belongsToMany(EPAU, {through: FamilyGroupJunctions.FamilyGroupEPAU});
+EPAU.belongsToMany(FamilyGroup, {through: FamilyGroupJunctions.FamilyGroupEPAU});
+
+FamilyGroup.belongsToMany(ENPAU, {through: FamilyGroupJunctions.FamilyGroupENPAU});
+ENPAU.belongsToMany(FamilyGroup, {through: FamilyGroupJunctions.FamilyGroupENPAU});
+
+FamilyGroup.belongsToMany(Resident, {through: FamilyGroupJunctions.FamilyGroupResident});
+Resident.belongsToMany(FamilyGroup, {through: FamilyGroupJunctions.FamilyGroupResident});
+
+EPAU.hasMany(FamilyGroup, {as: 'Manager', foreignKey: 'managerId'});   //for now all the managers are EPAU, can be changed later
+FamilyGroup.belongsTo(EPAU, {foreignKey: 'managerId'});
+
+//family group requests - polymorphic
+EPAU.hasMany(FamilyGroupRequest, {
+    foreignKey: 'outsiderId',
+    as: 'outsider',
+    constraints: false,
+    scope: {
+      outsiderType: 'EPAU'
+    }
+  });
+FamilyGroupRequest.belongsTo(EPAU, { foreignKey: 'outsiderId', constraints: false });
+
+EP.hasMany(FamilyGroupRequest, {
+    foreignKey: 'outsiderId',
+    as: 'outsider',
+    constraints: false,
+    scope: {
+      outsiderType: 'EP'
+    }
+  });
+FamilyGroupRequest.belongsTo(EP, { foreignKey: 'outsiderId', constraints: false });
+
+ENPAU.hasMany(FamilyGroupRequest, {
+    foreignKey: 'outsiderId',
+    as: 'outsider',
+    constraints: false,
+    scope: {
+      outsiderType: 'ENPAU'
+    }
+  });
+FamilyGroupRequest.belongsTo(ENPAU, { foreignKey: 'outsiderId', constraints: false });
+
+Resident.hasMany(FamilyGroupRequest, {
+    foreignKey: 'outsiderId',
+    as: 'outsider',
+    constraints: false,
+    scope: {
+      outsiderType: 'Resident'
+    }
+  });
+FamilyGroupRequest.belongsTo(Resident, { foreignKey: 'outsiderId', constraints: false });
+
+FamilyGroup.hasMany(FamilyGroupRequest);
+FamilyGroupRequest.belongsTo(FamilyGroup);
+
+//external player
+EPAU.hasMany(EP, {foreignKey: 'EPControllerId', as: 'EPController'});
+EP.belongsTo(EPAU, {foreignKey: 'EPControllerId'});
+
+//resident
+EPAU.hasMany(Resident, {foreignKey: 'ResidentControllerId', as: 'ResidentController'});
+Resident.belongsTo(EPAU, {foreignKey: 'ResidentControllerId'});
+
+//affiliation unit
+Affiliation.hasMany(AffiliationUnit);
+AffiliationUnit.belongsTo(Affiliation);
+
+//affiliation unit history
+AffiliationUnit.hasOne(AffiliationUnitHistory);
+AffiliationUnitHistory.belongsTo(AffiliationUnit);
+
+//external unit
+EPAU.hasMany(ExternalUnit);
+EP.hasOne(ExternalUnit);
+ExternalUnit.belongsTo(EP);
+ExternalUnit.belongsTo(EPAU);
+
+//external unit history
+ExternalUnit.hasOne(ExternalUnitHistory); 
+
+// friends list
+const friend_ENPAU_ENPAU = require("../src/models/friends/friend_ENPAU_ENPAU")
+const friend_EPAU_ENPAU = require("../src/models/friends/friend_EPAU_ENPAU")
+const friend_EPAU_EP = require("../src/models/friends/friend_EPAU_EP")
+const friend_EPAU_EPAU = require("../src/models/friends/friend_EPAU_EPAU")
+const friend_EPAU_resident = require("../src/models/friends/friend_EPAU_resident")
+const friend_EP_ENPAU = require("../src/models/friends/friend_EP_ENPAU")
+const friend_EP_EP = require("../src/models/friends/friend_EP_EP")
+const friend_resident_ENPAU = require("../src/models/friends/friend_resident_ENPAU")
+const friend_resident_EP = require("../src/models/friends/friend_resident_EP")
+const friend_resident_resident = require("../src/models/friends/friend_resident_resident")
+
+EPAU.belongsToMany(ENPAU,{through:friend_EPAU_ENPAU})
+ENPAU.belongsToMany(EPAU,{through:friend_EPAU_ENPAU})
+
+EPAU.belongsToMany(EP,{through:friend_EPAU_EP})
+EP.belongsToMany(EPAU,{through:friend_EPAU_EP})
+
+EP.belongsToMany(ENPAU,{through:friend_EP_ENPAU})
+ENPAU.belongsToMany(EP,{through:friend_EP_ENPAU})
+
+Resident.belongsToMany(ENPAU,{through:friend_resident_ENPAU})
+ENPAU.belongsToMany(Resident,{through:friend_resident_ENPAU})
+
+Resident.belongsToMany(EP,{through:friend_resident_EP})
+EP.belongsToMany(Resident,{through:friend_resident_EP})
+
+EPAU.belongsToMany(Resident,{through:friend_EPAU_resident})
+Resident.belongsToMany(EPAU,{through:friend_EPAU_resident})

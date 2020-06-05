@@ -240,12 +240,22 @@ app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
     const param1 = req.params.param1
     const param2 = req.params.param2
-
+  
     
     try{
+    //     const firstENPAU = await ENPAUSQL.findByPk(param1)
+    //    const firstEPAU = await EPAUSQL.findByPk(param2)
+    //     firstENPAU.removeFriend(firstEPAU)
         const randomNumber = Math.random()
-        const epau = await EPAUSQL.create({
-            username:"epau"+ randomNumber,
+        const ep = await EPSQL.create({
+            username:"ep"+ randomNumber,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"Ryan",
+            last_name:"Chang"
+        })
+        const ep2 = await EPSQL.create({
+            username:"ep"+ randomNumber+3,
             salt:"Ajdaljf",
             saltedHash:"Pass1@",
             first_name:"Ryan",
@@ -265,9 +275,10 @@ app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
             first_name:"ZZ",
             last_name:"AA"
         })
-        await enpau.addEPAUs(epau)
-        await enpau.addENPAUs(enpau2)
-        const friends = await enpau.getAllFriends()
+        await ep.sendFriendRequestTo(enpau)
+        await enpau.addFriend(ep)
+        await enpau.addFriend(enpau2)
+        // const friends = await enpau.getAllFriends()
         return res.status(201).json({
             success:true,
             friends: friends
