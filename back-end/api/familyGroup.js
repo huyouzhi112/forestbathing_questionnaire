@@ -346,6 +346,21 @@ async function checkNotExists(ids, SQL){
     return false;
 }
 
+async function checkAlreadyInvitedByManager(family_group_name, ids){
+    let result = await FamilyGroupRequestSQL.findAll({
+        where: {
+            [Op.and]: [
+                {familyGroupName: family_group_name},
+                {outsiderId: ids},
+                {fromManager: true},
+                {fromOutsider: false},
+                {status: 'pending'},
+            ]
+        }
+    });
+    return result.length > 0;
+}
+
 router.post('/:family_group_name/request-from-manager', checkAuth,
     
     celebrate({
@@ -373,25 +388,16 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
 
             //create the request
             let new_requests = [];
-            let result, not_found;
+            let result, not_found, already_invited;
             
             //send requests to EPAUs overlooking the listed EPs
             not_found = await checkNotExists(req.body.EP_ids, EPSQL);
             if(not_found){return errors_list.one_or_more_not_found(res, 'EP');}
             
             //check that no one has been already invited to join the group
-            result = await FamilyGroupRequestSQL.findAll({
-                where: {
-                    [Op.and]: [
-                        {familyGroupName: req.params.family_group_name},
-                        {outsiderId: req.body.EP_ids},
-                        {fromManager: true},
-                        {fromOutsider: false},
-                    ]
-                }
-            });
-            if(result.length > 0){return errors_list.EP_already_invited(res);}
-            
+            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.EP_ids);
+            if(already_invited){return errors_list.already_invited(res, 'EP');}
+
             //create the new requests to be stored in database
             req.body.EP_ids.forEach( (id) => {
                 new_requests.push({
@@ -411,18 +417,9 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             if(not_found){return errors_list.one_or_more_not_found(res, 'resident');}
             
             //check that no one has been already invited to join the group
-            result = await FamilyGroupRequestSQL.findAll({
-                where: {
-                    [Op.and]: [
-                        {familyGroupName: req.params.family_group_name},
-                        {outsiderId: req.body.resident_ids},
-                        {fromManager: true},
-                        {fromOutsider: false},
-                    ]
-                }
-            });
-            if(result.length > 0){return errors_list.resident_already_invited(res);}
-            
+            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.resident_ids);
+            if(already_invited){return errors_list.already_invited(res, 'resident');}
+
             //create the requests to be stored later
             req.body.resident_ids.forEach( (id) => {
                 new_requests.push({
@@ -442,18 +439,9 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             if(not_found){return errors_list.one_or_more_not_found(res, 'EPAU');}
             
             //check that no one has been already invited to join the group
-            result = await FamilyGroupRequestSQL.findAll({
-                where: {
-                    [Op.and]: [
-                        {familyGroupName: req.params.family_group_name},
-                        {outsiderId: req.body.EPAU_ids},
-                        {fromManager: true},
-                        {fromOutsider: false},
-                    ]
-                }
-            }); 
-            if(result.length > 0){return errors_list.EPAU_already_invited(res);}
-            
+            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.EPAU_ids);
+            if(already_invited){return errors_list.already_invited(res, 'EPAU');}
+
             //create requests to be stored in database
             req.body.EPAU_ids.forEach( (id) => {
                 new_requests.push({
@@ -472,20 +460,10 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             not_found = await checkNotExists(req.body.ENPAU_ids, ENPAUSQL);
             if(not_found){return errors_list.one_or_more_not_found(res, 'ENPAU');}
             
-            
             //check that no one has been already invited to join the group
-            result = await FamilyGroupRequestSQL.findAll({
-                where: {
-                    [Op.and]: [
-                        {familyGroupName: req.params.family_group_name},
-                        {outsiderId: req.body.ENPAU_ids},
-                        {fromManager: true},
-                        {fromOutsider: false},
-                    ]
-                }
-            });
-            if(result.length > 0){return errors_list.ENPAU_already_invited(res);}
-            
+            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.ENPAU_ids);
+            if(already_invited){return errors_list.already_invited(res, 'ENPAU');}
+
             //create requests to be stored in database
             req.body.ENPAU_ids.forEach( (id) => {
                 new_requests.push({

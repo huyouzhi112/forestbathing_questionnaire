@@ -161,6 +161,13 @@ exports.EPAU_already_invited = function(res){
     });
 }
 
+exports.already_invited = function(res, type){
+    return res.header(400).json({
+        success: false,
+        error: 'Manager has already invited a listed ' + type,
+    });
+}
+
 exports.EPAU_not_found = function(res, EPAUId){
     return res.status(404).json({
         success: false,
