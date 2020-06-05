@@ -134,14 +134,14 @@ exports.one_or_more_not_found = function(res, type){
 }
 
 exports.EP_not_in_family_group = function(res, EPId){
-    return res.header(404).json({
+    return res.status(404).json({
         success: false,
         error: 'Family group does not contain external player ' + EPId,
     });
 }
 
 exports.EP_already_invited = function(res){
-    return res.header(400).json({
+    return res.status(400).json({
         success: false,
         error: 'A listed EP has already been invited by manager',
     });
@@ -155,16 +155,23 @@ exports.EPAU_not_in_family_group = function(res, EPAUId){
 }
 
 exports.EPAU_already_invited = function(res){
-    return res.header(400).json({
+    return res.status(400).json({
         success: false,
         error: 'A listed EPAU has already been invited by manager',
     });
 }
 
 exports.already_invited = function(res, type){
-    return res.header(400).json({
+    return res.status(400).json({
         success: false,
         error: 'Manager has already invited a listed ' + type,
+    });
+}
+
+exports.already_joined = function(res, type){
+    return res.status(400).json({
+        success: false,
+        error: 'A listed ' + type + ' is already in the family group',
     });
 }
 
@@ -183,7 +190,7 @@ exports.ENPAU_not_in_family_group = function(res, ENPAUId){
 }
 
 exports.ENPAU_already_invited = function(res){
-    return res.header(400).json({
+    return res.status(400).json({
         success: false,
         error: 'A listed ENPAU has already been invited by manager',
     });
@@ -204,7 +211,7 @@ exports.resident_not_in_family_group = function(res, residentId){
 }
 
 exports.resident_already_invited = function(res){
-    return res.header(400).json({
+    return res.status(400).json({
         success: false,
         error: 'A listed resident has already been invited by manager',
     });

@@ -35,22 +35,6 @@ function hasDuplicates(array) {
     return false;
 }
 
-//check that each id in the ids array is taken by at least one member of the second array
-function idNotContained(ids, container){
-    let verified;
-    ids.forEach( (id) => {
-        verified = false;
-        container.forEach( (item) => {
-            if(id === item.id){
-                verified = true;
-            }
-        })
-        if(!verified){
-            return id;
-        }
-    }); //should return undefined if all ids are contained
-}
-
 router.route('/')   // Get all family groups
     
     .get(checkAuth, async function (req, res) {
@@ -361,6 +345,19 @@ async function checkAlreadyInvitedByManager(family_group_name, ids){
     return result.length > 0;
 }
 
+//check that no id in the first array is contained by an item in the second array
+function noneContained(ids, container){
+    let found = false;
+    ids.forEach( (id) => {
+        container.forEach( (item) => {
+            if(id === item.id){
+                found = true;
+            }
+        })
+    });
+    return !found;
+}
+
 router.post('/:family_group_name/request-from-manager', checkAuth,
     
     celebrate({
@@ -377,7 +374,17 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
                 return errors_list.duplicate_ids(res);
             }
 
-            const family_group = FamilyGroupSQL.findByPk(req.params.family_group_name); //fetch family group
+            const family_group = await FamilyGroupSQL.findByPk(     //fetch family group
+                req.params.family_group_name,
+                {
+                    include: [
+                        {model: EPSQL},
+                        {model: EPAUSQL},
+                        {model: ENPAUSQL},
+                        {model: ResidentSQL},
+                    ]
+                }
+            ); 
             if(!family_group){
                 return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);
             }
@@ -394,9 +401,14 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             not_found = await checkNotExists(req.body.EP_ids, EPSQL);
             if(not_found){return errors_list.one_or_more_not_found(res, 'EP');}
             
-            //check that no one has been already invited to join the group
+            //check that no EP has been already invited to join the group
             already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.EP_ids);
             if(already_invited){return errors_list.already_invited(res, 'EP');}
+
+            //check that no EP is already in the group
+            if(!noneContained(req.body.EP_ids, family_group.EPs)){
+                return errors_list.already_joined(res, 'EP');
+            }
 
             //create the new requests to be stored in database
             req.body.EP_ids.forEach( (id) => {
@@ -416,9 +428,14 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             not_found = await checkNotExists(req.body.resident_ids, ResidentSQL);
             if(not_found){return errors_list.one_or_more_not_found(res, 'resident');}
             
-            //check that no one has been already invited to join the group
+            //check that no resident has been already invited to join the group
             already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.resident_ids);
             if(already_invited){return errors_list.already_invited(res, 'resident');}
+
+            //check that no resident is already in the group
+            if(!noneContained(req.body.resident_ids, family_group.residents)){
+                return errors_list.already_joined(res, 'resident');
+            }
 
             //create the requests to be stored later
             req.body.resident_ids.forEach( (id) => {
@@ -438,9 +455,14 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             not_found = await checkNotExists(req.body.EPAU_ids, EPAUSQL);
             if(not_found){return errors_list.one_or_more_not_found(res, 'EPAU');}
             
-            //check that no one has been already invited to join the group
+            //check that no EPAU has been already invited to join the group
             already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.EPAU_ids);
             if(already_invited){return errors_list.already_invited(res, 'EPAU');}
+
+            //check that no EPAU is already in the group
+            if(!noneContained(req.body.EPAU_ids, family_group.EPAUs)){
+                return errors_list.already_joined(res, 'EPAU');
+            }
 
             //create requests to be stored in database
             req.body.EPAU_ids.forEach( (id) => {
@@ -460,9 +482,14 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
             not_found = await checkNotExists(req.body.ENPAU_ids, ENPAUSQL);
             if(not_found){return errors_list.one_or_more_not_found(res, 'ENPAU');}
             
-            //check that no one has been already invited to join the group
+            //check that no ENPAU has been already invited to join the group
             already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.ENPAU_ids);
             if(already_invited){return errors_list.already_invited(res, 'ENPAU');}
+
+            //check that no ENPAU is already in the family group
+            if(!noneContained(req.body.ENPAU_ids, family_group.ENPAUs)){
+                return errors_list.already_joined(res, 'ENPAU');
+            }
 
             //create requests to be stored in database
             req.body.ENPAU_ids.forEach( (id) => {
