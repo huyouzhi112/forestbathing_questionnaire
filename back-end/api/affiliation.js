@@ -490,10 +490,28 @@ router.get('/:affiliation_id/units',
     }),
 
     async function(req,res) {
+        /*
+        //Test instances
+        
+        //create an instance of the affiliation from param
+        const affiliationInstance = await AffiliationSQL.findByPk(req.params.affiliation_id);
+        //create new affiliation unit
+        const newAUnit = await AffiliationUnitSQL.create();
+
+        await affiliationInstance.addAffiliationUnits(newAUnit);
+        */
         const affilUnits = await AffiliationUnitSQL.findAll({where:{affiliationId: req.params.affiliation_id}
             ,attributes:{exclude:['createdAt', 'updatedAt']}
         });
 
+        var idList = [];
+
+        affilUnits.forEach(element => {
+            idList.push(element.id)
+        });
+
+
+        
         //if there are units in the affiliation, get the history
         //TODO: add where clause to find units with ids 1 or 2 or n
        /* if (affilUnits){
@@ -538,7 +556,7 @@ router.get('/:affiliation_id/units',
 
         return res.status(200).json({
             success: true,
-            affiliation_units: affilUnits
+            affiliation_units: idList//affilUnits
         });
     }
 );
