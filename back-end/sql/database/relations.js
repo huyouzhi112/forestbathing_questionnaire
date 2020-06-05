@@ -279,21 +279,22 @@ module.exports = () => {
   EPAU.hasMany(Resident, { foreignKey: 'ResidentControllerId', as: 'ResidentController' });
   Resident.belongsTo(EPAU, { foreignKey: 'ResidentControllerId' });
 
-  //affiliation unit
-  Affiliation.hasMany(AffiliationUnit);
-  AffiliationUnit.belongsTo(Affiliation);
+//affiliation unit
+Affiliation.hasMany(AffiliationUnit);
+AffiliationUnit.belongsTo(Affiliation);
 
-  //affiliation unit history
-  AffiliationUnit.hasOne(AffiliationUnitHistory);
+//affiliation unit history
+AffiliationUnit.hasOne(AffiliationUnitHistory);
+AffiliationUnitHistory.belongsTo(AffiliationUnit);
 
-  //external unit
-  EPAU.hasMany(ExternalUnit);
-  EP.hasOne(ExternalUnit);
-  ExternalUnit.belongsTo(EP);
-  ExternalUnit.belongsTo(EPAU);
+//external unit
+EPAU.hasMany(ExternalUnit);
+EP.hasOne(ExternalUnit);
+ExternalUnit.belongsTo(EP);
+ExternalUnit.belongsTo(EPAU);
 
-  //external unit history
-  ExternalUnit.hasOne(ExternalUnitHistory);
+//external unit history
+ExternalUnit.hasOne(ExternalUnitHistory); 
 
   // friends list
   const friend_ENPAU_ENPAU = require("../src/models/friends/friend_ENPAU_ENPAU")
