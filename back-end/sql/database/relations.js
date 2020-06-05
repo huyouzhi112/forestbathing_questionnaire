@@ -285,6 +285,7 @@ module.exports = () => {
 
     //affiliation unit history
     AffiliationUnit.hasOne(AffiliationUnitHistory);
+    AffiliationUnitHistory.belongsTo(AffiliationUnit);
 
     //external unit
     EPAU.hasMany(ExternalUnit);

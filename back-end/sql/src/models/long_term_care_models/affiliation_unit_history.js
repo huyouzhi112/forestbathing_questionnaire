@@ -11,11 +11,10 @@ module.exports= sequelize.define("affiliationunithistory",{
         type: Sequelize.DATE,
         allowNull: false
       },
-      dateReturned: {
-        type: Sequelize.DATE,
-        allowNull: false
-      },
-   
+    dateReturned: {
+      type: Sequelize.DATE,
+      allowNull: true
+    },   
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
 })

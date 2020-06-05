@@ -29,6 +29,9 @@ const errors_list = require('../controllers/errors');
 const AffiliationUnitSQL = require('../sql/src/models/long_term_care_models/affiliation_unit');
 const AffiliationUnitHistorySQL = require('../sql/src/models/long_term_care_models/affiliation_unit_history');
 
+const Sequelize = require("sequelize")
+const Op = Sequelize.Op;
+
 function deleteSaltAndHash(user){
     user.salt = '';
     user.saltedHash = '';
@@ -490,16 +493,8 @@ router.get('/:affiliation_id/units',
     }),
 
     async function(req,res) {
-        /*
-        //Test instances
-        
-        //create an instance of the affiliation from param
-        const affiliationInstance = await AffiliationSQL.findByPk(req.params.affiliation_id);
-        //create new affiliation unit
-        const newAUnit = await AffiliationUnitSQL.create();
-
-        await affiliationInstance.addAffiliationUnits(newAUnit);
-        */
+    
+        //find all the units belonging to an affiliation
         const affilUnits = await AffiliationUnitSQL.findAll({where:{affiliationId: req.params.affiliation_id}
             ,attributes:{exclude:['createdAt', 'updatedAt']}
         });
@@ -510,15 +505,18 @@ router.get('/:affiliation_id/units',
             idList.push(element.id)
         });
 
-
-        
-        //if there are units in the affiliation, get the history
-        //TODO: add where clause to find units with ids 1 or 2 or n
-       /* if (affilUnits){
-            const affilUnitHistory = await AffiliationUnitHistorySQL.findAll({where:{affiliationId: req.params.affiliation_id}
+        //if there are units in the affiliation, get the history for each one
+        var affilUnitHistory = []
+        if (affilUnits){
+            affilUnitHistory = await AffiliationUnitHistorySQL.findAll({
+                where:{
+                    affiliationunitId: {
+                        [Op.or]: idList
+                      }
+                }
                 ,attributes:{exclude:['createdAt', 'updatedAt']}
             });
-        } */
+        } 
         if (req.userData.user_type === 'Systems') {
 
         } else if (req.userData.user_type === 'Admins') {
@@ -553,11 +551,12 @@ router.get('/:affiliation_id/units',
         } else {
             return errors_list.unauthorized(res);
         }
-
-        return res.status(200).json({
-            success: true,
-            affiliation_units: idList//affilUnits
-        });
+            return res.status(200).json({
+                success: true,
+                affiliation_unit_ids: idList,
+                unit_history: affilUnitHistory
+            });
+        
     }
 );
 
