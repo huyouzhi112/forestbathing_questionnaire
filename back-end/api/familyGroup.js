@@ -373,7 +373,7 @@ function noneContained(ids, container){
     return !found;
 }
 
-router.post('/:family_group_name/request-from-manager', checkAuth,
+router.post('/:family_group_name/request-from-manager', //checkAuth,
     
     celebrate({
         params: Joi.object().keys({
@@ -532,11 +532,11 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
     }
 )
 
-router.get('/:requestId/accept-request-from-manager', checkAuth,
+router.put('/:requestId/accept-request-from-manager', checkAuth,
 
     celebrate({
         params: Joi.object().keys({
-            request_id: Joi.string().guid(),
+            requestId: Joi.string().guid(),
         }),
     }),
 
@@ -544,8 +544,8 @@ router.get('/:requestId/accept-request-from-manager', checkAuth,
 
         try{
             //fetch the request 
-            const request = await FamilyGroupRequestSQL.findByPk(req.params.request_id);
-            if(!request){ return errors_list.request_not_found(res, req.params.request_id); }
+            const request = await FamilyGroupRequestSQL.findByPk(req.params.requestId);
+            if(!request){ return errors_list.request_not_found(res, req.params.requestId); }
 
             //fetch the family group
             const family_group = await FamilyGroupSQL.findByPk(request.familyGroupName);
@@ -554,10 +554,10 @@ router.get('/:requestId/accept-request-from-manager', checkAuth,
             //check that it is a request from the manager
             if( !(request.fromManager) ){ return errors_list.request_not_from_manager(res); }
 
-            if(request.outsider_type === 'EP'){
+            if(request.outsiderType === 'EP'){
                 //fetch the EP
-                const ep = await EPSQL.findByPk(request.outsider_id);
-                if(!ep) { return errors_list.EP_not_found(res, request.outsider_id); }
+                const ep = await EPSQL.findByPk(request.outsiderId);
+                if(!ep) { return errors_list.EP_not_found(res, request.outsiderId); }
 
                 //check the accepter is their controller
                 if(ep.EPControllerId !== req.userData.userID){  console.log('You are not controller');
@@ -567,10 +567,10 @@ router.get('/:requestId/accept-request-from-manager', checkAuth,
                 //add to family group
                 family_group.addEP(ep);
 
-            } else if(request.outsider_type === 'Resident'){
+            } else if(request.outsiderType === 'Resident'){
                 //fetch the resident
-                const resident = await ResidentSQL.findByPk(request.outsider_id);
-                if(!resident) { return errors_list.resident_not_found(res, request.outsider_id); }
+                const resident = await ResidentSQL.findByPk(request.outsiderId);
+                if(!resident) { return errors_list.resident_not_found(res, request.outsiderId); }
 
                 //check the accepter is their controller
                 if(resident.ResidentControllerId !== req.userData.userID){  console.log('You are not controller');
@@ -580,26 +580,26 @@ router.get('/:requestId/accept-request-from-manager', checkAuth,
                 //add to family group
                 family_group.addResident(resident);
 
-            } else if(request.outsider_type === 'EPAU'){
+            } else if(request.outsiderType === 'EPAU'){
                 //fetch the EPAU
-                const epau = await EPAUSQL.findByPk(request.outsider_id);
-                if(!epau) { return errors_list.EPAU_not_found(res, request.outsider_id); }
+                const epau = await EPAUSQL.findByPk(request.outsiderId);
+                if(!epau) { return errors_list.EPAU_not_found(res, request.outsiderId); }
 
                 //check the accepter is the person themself
-                if(request.outsider_id !== req.userData.userID){  console.log('You are not the person');
+                if(request.outsiderId !== req.userData.userID){  console.log('You are not the person');
                     return errors_list.unauthorized(res);
                 }
 
                 //add to family group
                 family_group.addEPAU(epau);
 
-            } else if(request.outsider_type === 'ENPAU'){
+            } else if(request.outsiderType === 'ENPAU'){
                 //fetch the ENPAU
-                const enpau = await ENPAUSQL.findByPk(request.outsider_id);
-                if(!enpau) { return errors_list.ENPAU_not_found(res, request.outsider_id); }
+                const enpau = await ENPAUSQL.findByPk(request.outsiderId);
+                if(!enpau) { return errors_list.ENPAU_not_found(res, request.outsiderId); }
 
                 //check the accepter is the person themself
-                if(request.outsider_id !== req.userData.userID){  console.log('You are not the person');
+                if(request.outsiderId !== req.userData.userID){  console.log('You are not the person');
                     return errors_list.unauthorized(res);
                 }
 
@@ -654,7 +654,7 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
             }
 
             //find person
-            let outsider, type;
+            let outsider;
             if(req.body.outsider_type === 'EP'){
                 outsider = await EPSQL.findByPk(req.body.outsider_id);
                 if(!outsider){ return errors_list.EP_not_found(res, req.body.outsider_id); }
@@ -668,9 +668,8 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
                 if(!noneContained( [req.body.outsider_id], family_group.EPs)){
                     return errors_list.already_joined(res, 'EP');
                 }
-                type = 'EP';
-
-            } else if(req.userData.user_type === 'Residents'){
+                
+            } else if(req.body.outsider_type === 'Resident'){
                 outsider = await ResidentSQL.findByPk(req.userData.userID);
                 if(!outsider){ return errors_list.resident_not_found(res, req.userData.userID); }
 
@@ -681,9 +680,8 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
                 if(!noneContained( [req.userData.userID], family_group.residents)){
                     return errors_list.already_joined(res, 'resident');
                 }
-                type = 'Resident';
-
-            } else if(req.userData.user_type === 'EPAU'){
+                
+            } else if(req.body.outsider_type === 'EPAU'){
                 outsider = await EPAUSQL.findByPk(req.userData.userID);
                 if(!outsider){
                     return errors_list.EPAU_not_found(res, req.userData.userID);
@@ -697,9 +695,8 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
                 if(!noneContained( [req.userData.userID], family_group.EPAUs)){
                     return errors_list.already_joined(res, 'EPAU');
                 }
-                type = 'EPAU';
-
-            } else if(req.userData.user_type === 'ENPAU'){
+                
+            } else if(req.body.outsider_type === 'ENPAU'){
                 outsider = await ENPAUSQL.findByPk(req.userData.userID);
                 if(!outsider){
                     return errors_list.ENPAU_not_found(res, req.userData.userID);
@@ -713,8 +710,7 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
                 if(!noneContained( [req.userData.userID], family_group.ENPAUs)){
                     return errors_list.already_joined(res, 'ENPAU');
                 }
-                type = 'ENPAU';
-
+                
             } else {
                 return errors_list.unauthorized(res);
             }
@@ -724,8 +720,8 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
 
             //create and store the new request
             let new_request = await FamilyGroupRequestSQL.create({
-                outsiderType: type,
-                outsiderId: req.userData.userID,
+                outsiderType: req.body.outsider_type,
+                outsiderId: req.body.outsider_id,
                 fromManager: false,
                 fromOutsider: true,
                 status: 'pending',
