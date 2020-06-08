@@ -532,6 +532,100 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
     }
 )
 
+router.get('/:requestId/accept-request-from-manager', checkAuth,
+
+    celebrate({
+        params: Joi.object().keys({
+            request_id: Joi.string().guid(),
+        }),
+    }),
+
+    async function(req, res){
+
+        try{
+            //fetch the request 
+            const request = await FamilyGroupRequestSQL.findByPk(req.params.request_id);
+            if(!request){ return errors_list.request_not_found(res, req.params.request_id); }
+
+            //fetch the family group
+            const family_group = await FamilyGroupSQL.findByPk(request.familyGroupName);
+            if(!family_group){ return errors_list.family_group_with_name_not_found(res, request.familyGroupName); }
+
+            //check that it is a request from the manager
+            if( !(request.fromManager) ){ return errors_list.request_not_from_manager(res); }
+
+            if(request.outsider_type === 'EP'){
+                //fetch the EP
+                const ep = await EPSQL.findByPk(request.outsider_id);
+                if(!ep) { return errors_list.EP_not_found(res, request.outsider_id); }
+
+                //check the accepter is their controller
+                if(ep.EPControllerId !== req.userData.userID){  console.log('You are not controller');
+                    return errors_list.unauthorized(res);
+                }
+
+                //add to family group
+                family_group.addEP(ep);
+
+            } else if(request.outsider_type === 'Resident'){
+                //fetch the resident
+                const resident = await ResidentSQL.findByPk(request.outsider_id);
+                if(!resident) { return errors_list.resident_not_found(res, request.outsider_id); }
+
+                //check the accepter is their controller
+                if(resident.ResidentControllerId !== req.userData.userID){  console.log('You are not controller');
+                    return errors_list.unauthorized(res);
+                }
+
+                //add to family group
+                family_group.addResident(resident);
+
+            } else if(request.outsider_type === 'EPAU'){
+                //fetch the EPAU
+                const epau = await EPAUSQL.findByPk(request.outsider_id);
+                if(!epau) { return errors_list.EPAU_not_found(res, request.outsider_id); }
+
+                //check the accepter is the person themself
+                if(request.outsider_id !== req.userData.userID){  console.log('You are not the person');
+                    return errors_list.unauthorized(res);
+                }
+
+                //add to family group
+                family_group.addEPAU(epau);
+
+            } else if(request.outsider_type === 'ENPAU'){
+                //fetch the ENPAU
+                const enpau = await ENPAUSQL.findByPk(request.outsider_id);
+                if(!enpau) { return errors_list.ENPAU_not_found(res, request.outsider_id); }
+
+                //check the accepter is the person themself
+                if(request.outsider_id !== req.userData.userID){  console.log('You are not the person');
+                    return errors_list.unauthorized(res);
+                }
+
+                //add to family group
+                family_group.addENPAU(enpau);
+
+            } else {
+                return errors_list.unknown_outsider_type(res);
+            }
+
+            //change request status and return success
+            await request.update({
+                status: 'accepted',
+            });
+
+            return res.status(200).json({
+                success: true,
+                message: "The requester is now a part of the family group",
+            });
+    
+        } catch (error){
+            return errors_list.general(res, error);
+        }
+    }
+);
+
 router.post('/:family_group_name/request-from-outsider', checkAuth,
 
     celebrate({
@@ -629,7 +723,7 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
             if(already_joined){ return errors_list.already_requested_to_join(res); }
 
             //create and store the new request
-            await FamilyGroupRequestSQL.create({
+            let new_request = await FamilyGroupRequestSQL.create({
                 outsiderType: type,
                 outsiderId: req.userData.userID,
                 fromManager: false,
@@ -641,6 +735,7 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
             return res.status(200).json({
                 success: true,
                 message: "The request has been sent to the family group",
+                request_id: new_request.id,
             });
 
         } catch(error){

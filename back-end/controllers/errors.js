@@ -133,6 +133,27 @@ exports.one_or_more_not_found = function(res, type){
     });
 }
 
+exports.request_not_found = function(res, requestId){
+    return res.status(404).json({
+        success: false,
+        error: 'Database does not contain request ' + requestId,
+    });
+}
+
+exports.request_not_from_manager = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'This is not a manager request',
+    });
+}
+
+exports.unknown_outsider_type = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'Requester is an unknown entity',
+    });
+}
+
 exports.EP_not_in_family_group = function(res, EPId){
     return res.status(404).json({
         success: false,
