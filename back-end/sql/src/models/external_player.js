@@ -155,47 +155,93 @@ class EP extends Model {
     }
 
   }
-  async respondToAFriendRequest(request, requestor, accepted) {
+  async respondToAFriendRequest(requestor, accepted) {
     try {
-      if (request.status != "Pending") {
-        throw Error("This request is not pending")
+      const friendRequestsFromFriend = await friendController.checkFriendRequestExists(requestor, this)
+      let request
+      if (friendRequestsFromFriend) {
+        // There will only be one Pending friend request between these two people
+        friendRequestsFromFriend.forEach((r) => {
+          if (r.status == 'Pending') {
+            request = r
+          }
+        })
       }
-            // Check if the request is directed towards you?
-            if (request.fromFirst) {
-              // requestor is 1, recevievr is 2
-              let propertyName
-              if (request.receiverType == "EP") {
-                propertyName = 'EP2'
-              } else if (request.receiverType == 'EPAU') {
-                propertyName = 'EPAU2'
-              } else if (request.receiverType == 'ENPAU') {
-                propertyName = 'ENPAU2'
-              } else if (request.receiverType == 'Resident') {
-                propertyName = 'resident2'
-              }
-              if (request[propertyName] != this.id) {
-                throw Error(`${this.id} is not the receiver of the request`)
-              }
-            } else {
-              // Check your supposed to be receiving it
-              if (request.receiverType == this.user_type) {
-                let propertyName
-                if (request.receiverType == "EP") {
-                  propertyName = 'EPId'
-                } else if (request.receiverType == 'EPAU') {
-                  propertyName = 'EPAUId'
-                } else if (request.receiverType == 'ENPAU') {
-                  propertyName = 'ENPAUId'
-                } else if (request.receiverType == 'Resident') {
-                  propertyName = 'residentId'
-                }
-                if (request[propertyName] != this.id) {
-                  throw Error(`${this.id} is not the receiver of the request`)
-                }
-              } else {
-                throw Error(`${this.id} is not the receiver of the request`)
-              }
-            }
+      if (!request) {
+        throw Error(`There's no friend request sent from  ${requestor.id} to ${this.id}`)
+      }
+      // Check if the request is directed towards you?
+      if (request.fromFirst) {
+        // requestor is 1, recevievr is 2
+        let propertyName
+        if (request.receiverType == "EP") {
+          propertyName = 'EP2'
+        } else if (request.receiverType == 'EPAU') {
+          propertyName = 'EPAU2'
+        } else if (request.receiverType == 'ENPAU') {
+          propertyName = 'ENPAU2'
+        } else if (request.receiverType == 'Resident') {
+          propertyName = 'resident2'
+        }
+        if (request[propertyName] != this.id) {
+          throw Error(`${this.id} is not the receiver of the request`)
+        }
+      } else {
+        // Check your supposed to be receiving it
+        if (request.receiverType == this.user_type) {
+          let propertyName
+          if (request.receiverType == "EP") {
+            propertyName = 'EPId'
+          } else if (request.receiverType == 'EPAU') {
+            propertyName = 'EPAUId'
+          } else if (request.receiverType == 'ENPAU') {
+            propertyName = 'ENPAUId'
+          } else if (request.receiverType == 'Resident') {
+            propertyName = 'residentId'
+          }
+          if (request[propertyName] != this.id) {
+            throw Error(`${this.id} is not the receiver of the request`)
+          }
+        } else {
+          throw Error(`${this.id} is not the receiver of the request`)
+        }
+      }
+      // Check if the request is directed towards you?
+      if (request.fromFirst) {
+        // requestor is 1, recevievr is 2
+        let propertyName
+        if (request.receiverType == "EP") {
+          propertyName = 'EP2'
+        } else if (request.receiverType == 'EPAU') {
+          propertyName = 'EPAU2'
+        } else if (request.receiverType == 'ENPAU') {
+          propertyName = 'ENPAU2'
+        } else if (request.receiverType == 'Resident') {
+          propertyName = 'resident2'
+        }
+        if (request[propertyName] != this.id) {
+          throw Error(`${this.id} is not the receiver of the request`)
+        }
+      } else {
+        // Check your supposed to be receiving it
+        if (request.receiverType == this.user_type) {
+          let propertyName
+          if (request.receiverType == "EP") {
+            propertyName = 'EPId'
+          } else if (request.receiverType == 'EPAU') {
+            propertyName = 'EPAUId'
+          } else if (request.receiverType == 'ENPAU') {
+            propertyName = 'ENPAUId'
+          } else if (request.receiverType == 'Resident') {
+            propertyName = 'residentId'
+          }
+          if (request[propertyName] != this.id) {
+            throw Error(`${this.id} is not the receiver of the request`)
+          }
+        } else {
+          throw Error(`${this.id} is not the receiver of the request`)
+        }
+      }
       if (accepted) {
         request.status = "Accepted"
         await request.save()

@@ -53,6 +53,7 @@ const EPAUroutes = require('./api/EPAU')
 const ENPAUroutes = require('./api/ENPAU')
 const EProutes = require('./api/EP')
 const CentivizerPeopleRoutes = require('./api/centivizer_people')
+const friendRoutes = require('./api/friend')
 
 const errLogging = require('./middleware/errLogging')
 const reqLogging = require('./middleware/requestLogging')
@@ -248,6 +249,7 @@ app.use('/api/epaus', EPAUroutes);
 app.use('/api/enpaus', ENPAUroutes);
 app.use('/api/eps', EProutes);
 app.use('/api/centivizer-peoples', CentivizerPeopleRoutes);
+app.use('/api/friends', friendRoutes);
 
 app.use('/api/admins', admin);
 app.use('/api/staffs', staffs);
@@ -267,49 +269,49 @@ app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
   
     
     try{
-        const ep1 = await EPSQL.findByPk("d0dfe029-3041-459e-85b1-9f6f5f58ae66")
-       const ep2 = await ENPAUSQL.findByPk("07106e4b-cd6a-4c16-b245-ca3f20666925")
-        // await ep1.sendFriendRequestTo(ep2)
-        //    const request = await EP_ENPAU_friend_request.findByPk("1")
-    //    await ep2.respondToAFriendRequest(request,ep1,true)
-    await ep2.removeFriend(ep1)
-        return res.status(200).send("success")
-        // const randomNumber = Math.random()
-        // const ep = await EPSQL.create({
-        //     username:"ep"+ randomNumber,
-        //     salt:"Ajdaljf",
-        //     saltedHash:"Pass1@",
-        //     first_name:"Ryan",
-        //     last_name:"Chang"
-        // })
-        // const ep2 = await EPSQL.create({
-        //     username:"ep"+ randomNumber+3,
-        //     salt:"Ajdaljf",
-        //     saltedHash:"Pass1@",
-        //     first_name:"Ryan",
-        //     last_name:"Chang"
-        // })
-        // const enpau = await ENPAUSQL.create({
-        //     username:"epau"+ randomNumber + 1,
-        //     salt:"Ajdaljf",
-        //     saltedHash:"Pass1@",
-        //     first_name:"ZZ",
-        //     last_name:"AA"
-        // })
-        // const enpau2 = await ENPAUSQL.create({
-        //     username:"epau"+ randomNumber + 2,
-        //     salt:"Ajdaljf",
-        //     saltedHash:"Pass1@",
-        //     first_name:"ZZ",
-        //     last_name:"AA"
-        // })
-        // await ep.sendFriendRequestTo(enpau)
-        // await ep.sendFriendRequestTo(ep2)
-        // await enpau2.sendFriendRequestTo(enpau)
-        // return res.status(201).json({
-        //     success:true,
-        //     // friends: friends
-        // })
+    //     const ep1 = await EPSQL.findByPk("d0dfe029-3041-459e-85b1-9f6f5f58ae66")
+    //    const ep2 = await ENPAUSQL.findByPk("07106e4b-cd6a-4c16-b245-ca3f20666925")
+    //     // await ep1.sendFriendRequestTo(ep2)
+    //     //    const request = await EP_ENPAU_friend_request.findByPk("1")
+    // //    await ep2.respondToAFriendRequest(request,ep1,true)
+    // await ep2.removeFriend(ep1)
+    //     return res.status(200).send("success")
+        const randomNumber = Math.random()
+        const ep = await EPSQL.create({
+            username:"ep"+ randomNumber,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"Ryan",
+            last_name:"Chang"
+        })
+        const ep2 = await EPSQL.create({
+            username:"ep"+ randomNumber+3,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"Ryan",
+            last_name:"Chang"
+        })
+        const enpau = await ENPAUSQL.create({
+            username:"epau"+ randomNumber + 1,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"ZZ",
+            last_name:"AA"
+        })
+        const enpau2 = await ENPAUSQL.create({
+            username:"epau"+ randomNumber + 2,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"ZZ",
+            last_name:"AA"
+        })
+        await ep.sendFriendRequestTo(enpau)
+        await ep.sendFriendRequestTo(ep2)
+        await enpau2.sendFriendRequestTo(enpau)
+        return res.status(201).json({
+            success:true,
+            // friends: friends
+        })
 /*         await ENPAUSQL.destroy({
             where:{
                 id:"186468ea-daaf-4ea8-9727-32e76d3a8872"

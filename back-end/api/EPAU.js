@@ -136,6 +136,7 @@ router.post('/signup',
                 first_name: req.body.first_name,
                 middle_name: req.body.middle_name || '',
                 last_name: req.body.last_name,
+                numberOfSubscriptions: 1,
                 user_type: "EPAU"
             });
             let codes = []
@@ -159,6 +160,26 @@ router.post('/signup',
 
 
     });
+
+router.post('/buy-subscription', checkAuth, async function (req,res){
+    try{
+        if(req.userData.user_type!='EPAUs'){
+            return errors_list.unauthorized(res)
+        }
+        const you = await EPAUSQL.findByPk(req.userData.userID)
+        you.numberOfSubscriptions ++
+        await you.save()
+        return res.status(200).json({
+            success:true,
+            EPAU: you
+        })
+        
+    }catch(error){
+        console.log(error)
+        return errors_list.general(res, error);
+
+    }
+})
 
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
     login.login(req, res, EPAUSQL);
