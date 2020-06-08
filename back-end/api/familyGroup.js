@@ -172,9 +172,6 @@ async function errorInHandlingPermission(outsiderType, outsiderId, userID, res){
     }
 }
 
-//send out a batch of family group invites as the manager 
-
-
 router.route('/')   // Get all family groups
     
     .get(checkAuth, async function (req, res) {
@@ -234,16 +231,12 @@ router.post('/create', checkAuth,
                 return errors_list.EPAU_not_found(res, family_group_manager_id);
             }
 
-            // Create family group
-            const new_family_group = await FamilyGroupSQL.create({
-                name: req.body.name,
-                description: req.body.description || '',
-                managerId: family_group_manager_id,
-            });
+            //check if there are duplicate ids listed
+            if(hasDuplicates(req.body.EP_ids) || hasDuplicates(req.body.resident_ids) || hasDuplicates(req.body.EPAU_ids)|| hasDuplicates(req.body.ENPAU_ids)){
+                return errors_list.duplicate_ids(res);
+            }
 
-            // Send requests to listed members
-
-            //first check that they all exist
+            //check that all the invited members exist
             let ep_not_exists = checkNotExists(req.body.EP_ids, EPSQL);
             if(ep_not_exists){ return errors_list.one_or_more_EPs_not_found(res); }
 
@@ -256,7 +249,14 @@ router.post('/create', checkAuth,
             let enpau_not_exists = checkNotExists(req.body.ENPAU_ids, ENPAUSQL);
             if(enpau_not_exists){ return errors_list.one_or_more_ENPAUs_not_found(res); }
 
-            //everyone exists, send them requests
+            //everyone exists, create group and send them requests
+            const new_family_group = await FamilyGroupSQL.create({
+                name: req.body.name,
+                description: req.body.description || '',
+                managerId: family_group_manager_id,
+            });
+
+            
             let new_requests = [];
 
             req.body.EP_ids.forEach( (id) => {  //EPs
@@ -308,7 +308,7 @@ router.post('/create', checkAuth,
 
             return res.status(201).json({
                 success: true,
-                message: "Family Group Created Successfully",
+                message: "Family Group Created Successfully, everyone listed was invited",
                 name: new_family_group.name,
             })
 

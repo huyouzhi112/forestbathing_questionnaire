@@ -9,6 +9,7 @@ exports.family_groups_POST_schema = Joi.object().keys({
     EPAU_ids: Joi.array().items(Joi.string().guid()).required(),
     ENPAU_ids: Joi.array().items(Joi.string().guid()).required(),
     resident_ids: Joi.array().items(Joi.string().guid()).required(),
+    managerId: Joi.string().guid(),
 }); 
 
 exports.family_groups_PUT_name_schema = Joi.object().keys({ 
