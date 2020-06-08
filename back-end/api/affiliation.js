@@ -572,32 +572,54 @@ router.get('/:affiliation_id/epaus',
     }),
 
     async function(req,res) {
-    
+        //temporary: create epaus
+      /*  const epau1 = await EPAUSQL.create({
+            username:"epau"+ 123,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"Diane",
+            last_name:"Lane"
+        })
+
+        const epau2 = await EPAUSQL.create({
+            username:"epau"+ 78,
+            salt:"Ajdaljf",
+            saltedHash:"Pass1@",
+            first_name:"Shota",
+            last_name:"Kazehaya"
+        }) */
         //find all the residents belonging to an affiliation
+      
         const residentsEPAUConnection = await ResidentSQL.findAll({where:{affiliationId: req.params.affiliation_id}
             ,attributes:{include:['id', 'ResidentControllerId']}
         });
 
-        var epauIdList = [];
-
-        residentsEPAUConnection.forEach(element => {
-            epauIdList.push(element.ResidentControllerId)
-        });
-       
-        //if there are units in the affiliation, get the history for each one
+    
+        //if there are residents at the affiliation
         var epauList = []
         if (residentsEPAUConnection){
-            epauList = await EPAUSQL.findAll({
-                where:{
-                    id: {
-                        [Op.or]: epauIdList
-                      }
+            //get the ids of the epaus for each resident
+            var epauIdList = [];
+            residentsEPAUConnection.forEach(element => {
+                if (element.ResidentControllerId != null) {
+                    epauIdList.push(element.ResidentControllerId)
                 }
-                ,attributes:{
-                    include:['id', 'first_name', 'last_name','email']
-                }
+                
             });
-        } 
+            if (epauIdList != []) {
+                epauList = await EPAUSQL.findAll({
+                    where:{
+                        id: {
+                            [Op.or]: epauIdList
+                          }
+                    }
+                    ,attributes:{
+                        include:['id', 'first_name', 'last_name','email']
+                    }
+                });
+            } 
+            }
+            
         if (req.userData.user_type === 'Systems') {
 
         } else if (req.userData.user_type === 'Admins') {
