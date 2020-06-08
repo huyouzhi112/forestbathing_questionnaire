@@ -12,6 +12,7 @@ const StaffDB = require('../models/user_models/staff')
 const LinkedAccountDB = require('../models/user_models/linked_accounts')
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
+const AffiliationRequestSQL = require('../sql/src/models/long_term_care_models/affiliation_request')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
@@ -297,7 +298,7 @@ function hasDuplicates(array) {
     return false;
 }
 
-//replace this route with new subscription
+//TODO: replace this route with new subscription
 router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residents_POST_schema }),
     async function (req, res) {
 
@@ -718,6 +719,31 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
     login.login(req, res, ResidentSQL)
 })
+
+router.post('/:resident_id/request-to-affiliation/:affiliation_id',celebrate({
+    params: Joi.object().keys({
+        residentID: Joi.string().length(36).required(),
+        affiliation_id: Joi.string().length(36).required()
+    }),
+    function (req, res) {
+        //Coding assumption: resident who is requesting to join an affiliation has affiliationId set to "NULL"
+        //get resident SQL object
+
+        //get affiliation SQL object
+
+        //check if the user type is epau
+            //when the user is an epau, check that their id matches resident's ResidentControllerId
+            //check if a request already exists for specified resident
+            //Create an affiliation request
+            //add affiliation request for the affiliation
+            //add affiliation request for resident
+        //otherwise, unauthorized
+
+
+        //AffiliationRequestSQL
+    }
+
+)
 /* router.put('/edit/change_password', checkAuth, celebrate({ body: AuthenticateValidation.change_password }), function (req, res) {
     edit_account.change_password(req, res, ResidentDB);
 }) */
