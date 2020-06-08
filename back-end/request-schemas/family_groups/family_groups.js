@@ -30,6 +30,11 @@ exports.family_groups_manager_request_schema = Joi.object().keys({
     resident_ids: Joi.array().items(Joi.string().guid()).required(),
 });
 
+exports.family_groups_outsider_request_schema = Joi.object().keys({ 
+    outsider_id: Joi.string().guid().required(),
+    outsider_type: Joi.string().required(),
+});
+
 // exports.groups_PUT_DELETE_StaffID_Schema = Joi.object().keys({ 
 // 	groupID: Joi.string(), //mongodb id are 24 characters
 // 	staffID: Joi.string()

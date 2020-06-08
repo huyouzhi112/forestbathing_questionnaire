@@ -345,6 +345,21 @@ async function checkAlreadyInvitedByManager(family_group_name, ids){
     return result.length > 0;
 }
 
+async function checkAlreadyRequestedToJoin(family_group_name, requesterID){
+    let result = await FamilyGroupRequestSQL.findAll({
+        where: {
+            [Op.and]: [
+                {familyGroupName: family_group_name},
+                {outsiderId: requesterID},
+                {fromManager: false},
+                {fromOutsider: true},
+                {status: 'pending'},
+            ]
+        }
+    });
+    return result.length > 0;
+}
+
 //check that no id in the first array is contained by an item in the second array
 function noneContained(ids, container){
     let found = false;
@@ -389,9 +404,9 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
                 return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);
             }
 
-            // if(req.userData.userID != family_group.managerId){  // check identity
-            //     return errors_list.unauthorized(res);
-            // }
+            if(req.userData.userID != family_group.managerId){  // check identity
+                return errors_list.unauthorized(res);
+            }
 
             //create the request
             let new_requests = [];
@@ -516,6 +531,123 @@ router.post('/:family_group_name/request-from-manager', checkAuth,
         }
     }
 )
+
+router.post('/:family_group_name/request-from-outsider', checkAuth,
+
+    celebrate({
+        params: Joi.object().keys({
+            family_group_name: Joi.string().required().min(3).max(30),
+        }),
+        body: RequestValidation.family_groups_outsider_request_schema,
+    }),
+
+    async function (req, res){
+        try{
+            //fetch family group
+            const family_group = await FamilyGroupSQL.findByPk(     //fetch family group
+                req.params.family_group_name,
+                {
+                    include: [
+                        {model: EPSQL},
+                        {model: EPAUSQL},
+                        {model: ENPAUSQL},
+                        {model: ResidentSQL},
+                    ]
+                }
+            ); 
+            if(!family_group){
+                return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);
+            }
+
+            //find person
+            let outsider, type;
+            if(req.body.outsider_type === 'EP'){
+                outsider = await EPSQL.findByPk(req.body.outsider_id);
+                if(!outsider){ return errors_list.EP_not_found(res, req.body.outsider_id); }
+
+                //check that the requester is their primary EPAU
+                if(req.userData.userID !== outsider.EPControllerId){   console.log('you are not controller\n' + req.userData.userID + '\n' + outsider.EPControllerId);
+                    return errors_list.unauthorized(res);
+                }
+
+                //also check if they are already in the group
+                if(!noneContained( [req.body.outsider_id], family_group.EPs)){
+                    return errors_list.already_joined(res, 'EP');
+                }
+                type = 'EP';
+
+            } else if(req.userData.user_type === 'Residents'){
+                outsider = await ResidentSQL.findByPk(req.userData.userID);
+                if(!outsider){ return errors_list.resident_not_found(res, req.userData.userID); }
+
+                if(req.userData.userID !== outsider.ResidentControllerId){   console.log('you are not controller');
+                    return errors_list.unauthorized(res);
+                }
+
+                if(!noneContained( [req.userData.userID], family_group.residents)){
+                    return errors_list.already_joined(res, 'resident');
+                }
+                type = 'Resident';
+
+            } else if(req.userData.user_type === 'EPAU'){
+                outsider = await EPAUSQL.findByPk(req.userData.userID);
+                if(!outsider){
+                    return errors_list.EPAU_not_found(res, req.userData.userID);
+                }
+
+                //check that the requester is the person themself
+                if(req.userData.userID !== req.body.outsider_id){   console.log('you are not them');
+                    return errors_list.unauthorized(res);
+                }
+
+                if(!noneContained( [req.userData.userID], family_group.EPAUs)){
+                    return errors_list.already_joined(res, 'EPAU');
+                }
+                type = 'EPAU';
+
+            } else if(req.userData.user_type === 'ENPAU'){
+                outsider = await ENPAUSQL.findByPk(req.userData.userID);
+                if(!outsider){
+                    return errors_list.ENPAU_not_found(res, req.userData.userID);
+                }
+
+                //check that the requester is the person themself
+                if(req.userData.userID !== req.body.outsider_id){   console.log('you are not them');
+                    return errors_list.unauthorized(res);
+                }
+                
+                if(!noneContained( [req.userData.userID], family_group.ENPAUs)){
+                    return errors_list.already_joined(res, 'ENPAU');
+                }
+                type = 'ENPAU';
+
+            } else {
+                return errors_list.unauthorized(res);
+            }
+        
+            let already_joined = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.userData.userID);
+            if(already_joined){ return errors_list.already_requested_to_join(res); }
+
+            //create and store the new request
+            await FamilyGroupRequestSQL.create({
+                outsiderType: type,
+                outsiderId: req.userData.userID,
+                fromManager: false,
+                fromOutsider: true,
+                status: 'pending',
+                familyGroupName: req.params.family_group_name,
+            });
+
+            return res.status(200).json({
+                success: true,
+                message: "The request has been sent to the family group",
+            });
+
+        } catch(error){
+            return errors_list.general(res, error);
+        }
+    }
+);
 
 router.delete('/:family_group_name/remove-members', checkAuth,
 
