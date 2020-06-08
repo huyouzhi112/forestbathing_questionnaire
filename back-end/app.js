@@ -73,6 +73,30 @@ const ENPAUSQL =require('./sql/src/models/external_non_paying_autonomous_user')
 const EPSQL =require('./sql/src/models/external_player')
 const FamilyGroupSQL =require('./sql/src/models/family_group')
 const FamilyGroupRequestSQL =require('./sql/src/models/family_group_request')
+
+
+const friend_ENPAU_ENPAU = require("./sql/src/models/friends/friend_ENPAU_ENPAU")
+const friend_EPAU_ENPAU = require("./sql/src/models/friends/friend_EPAU_ENPAU")
+const friend_EPAU_EP = require("./sql/src/models/friends/friend_EPAU_EP")
+const friend_EPAU_EPAU = require("./sql/src/models/friends/friend_EPAU_EPAU")
+const friend_EPAU_resident = require("./sql/src/models/friends/friend_EPAU_resident")
+const friend_EP_ENPAU = require("./sql/src/models/friends/friend_EP_ENPAU")
+const friend_EP_EP = require("./sql/src/models/friends/friend_EP_EP")
+const friend_resident_ENPAU = require("./sql/src/models/friends/friend_resident_ENPAU")
+const friend_resident_EP = require("./sql/src/models/friends/friend_resident_EP")
+const friend_resident_resident = require("./sql/src/models/friends/friend_resident_resident")
+
+
+const ENPAU_ENPAU_friend_request = require("./sql/src/models/friend_requests/ENPAU_ENPAU_friend_request")
+const EPAU_ENPAU_friend_request = require("./sql/src/models/friend_requests/EPAU_ENPAU_friend_request")
+const EPAU_EP_friend_request = require("./sql/src/models/friend_requests/EPAU_EP_friend_request")
+const EPAU_EPAU_friend_request = require("./sql/src/models/friend_requests/EPAU_EPAU_friend_request")
+const EPAU_resident_friend_request = require("./sql/src/models/friend_requests/EPAU_resident_friend_request")
+const EP_ENPAU_friend_request = require("./sql/src/models/friend_requests/EP_ENPAU_friend_request")
+const EP_EP_friend_request = require("./sql/src/models/friend_requests/EP_EP_friend_request")
+const resident_ENPAU_friend_request = require("./sql/src/models/friend_requests/resident_ENPAU_friend_request")
+const resident_EP_friend_request = require("./sql/src/models/friend_requests/resident_EP_friend_request")
+const resident_resident_friend_request = require("./sql/src/models/friend_requests/resident_resident_friend_request")
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
@@ -243,46 +267,49 @@ app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
   
     
     try{
-    //     const firstENPAU = await ENPAUSQL.findByPk(param1)
-    //    const firstEPAU = await EPAUSQL.findByPk(param2)
-    //     firstENPAU.removeFriend(firstEPAU)
-        const randomNumber = Math.random()
-        const ep = await EPSQL.create({
-            username:"ep"+ randomNumber,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"Ryan",
-            last_name:"Chang"
-        })
-        const ep2 = await EPSQL.create({
-            username:"ep"+ randomNumber+3,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"Ryan",
-            last_name:"Chang"
-        })
-        const enpau = await ENPAUSQL.create({
-            username:"epau"+ randomNumber + 1,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"ZZ",
-            last_name:"AA"
-        })
-        const enpau2 = await ENPAUSQL.create({
-            username:"epau"+ randomNumber + 2,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"ZZ",
-            last_name:"AA"
-        })
-        await ep.sendFriendRequestTo(enpau)
-        await enpau.addFriend(ep)
-        await enpau.addFriend(enpau2)
-        // const friends = await enpau.getAllFriends()
-        return res.status(201).json({
-            success:true,
-            friends: friends
-        })
+        const ep1 = await EPSQL.findByPk("d0dfe029-3041-459e-85b1-9f6f5f58ae66")
+       const ep2 = await ENPAUSQL.findByPk("07106e4b-cd6a-4c16-b245-ca3f20666925")
+        // await ep1.sendFriendRequestTo(ep2)
+        //    const request = await EP_ENPAU_friend_request.findByPk("1")
+    //    await ep2.respondToAFriendRequest(request,ep1,true)
+    await ep2.removeFriend(ep1)
+        return res.status(200).send("success")
+        // const randomNumber = Math.random()
+        // const ep = await EPSQL.create({
+        //     username:"ep"+ randomNumber,
+        //     salt:"Ajdaljf",
+        //     saltedHash:"Pass1@",
+        //     first_name:"Ryan",
+        //     last_name:"Chang"
+        // })
+        // const ep2 = await EPSQL.create({
+        //     username:"ep"+ randomNumber+3,
+        //     salt:"Ajdaljf",
+        //     saltedHash:"Pass1@",
+        //     first_name:"Ryan",
+        //     last_name:"Chang"
+        // })
+        // const enpau = await ENPAUSQL.create({
+        //     username:"epau"+ randomNumber + 1,
+        //     salt:"Ajdaljf",
+        //     saltedHash:"Pass1@",
+        //     first_name:"ZZ",
+        //     last_name:"AA"
+        // })
+        // const enpau2 = await ENPAUSQL.create({
+        //     username:"epau"+ randomNumber + 2,
+        //     salt:"Ajdaljf",
+        //     saltedHash:"Pass1@",
+        //     first_name:"ZZ",
+        //     last_name:"AA"
+        // })
+        // await ep.sendFriendRequestTo(enpau)
+        // await ep.sendFriendRequestTo(ep2)
+        // await enpau2.sendFriendRequestTo(enpau)
+        // return res.status(201).json({
+        //     success:true,
+        //     // friends: friends
+        // })
 /*         await ENPAUSQL.destroy({
             where:{
                 id:"186468ea-daaf-4ea8-9727-32e76d3a8872"
@@ -326,7 +353,7 @@ app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
         }) */
     }catch(e){
         console.log(e)
-        return res.status(500).json(e)
+        return res.status(500).json({err:e.message})
     }
 
     

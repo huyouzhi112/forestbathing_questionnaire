@@ -111,11 +111,14 @@ router.route('/:EPAUID')
     );
 
 
-router.post('/signup', 
+router.post('/new-subscription', 
 
     celebrate({ body: SignupEditValidation.accounts_POST_schema }),
-
+    checkAuth,
     async function (req, res) {
+        if(req.userData.user_type!="EPAUs"){
+            return errors_list.unauthorized()
+        }
         // Add this user to User Database
         if (!req.body.username || !req.body.password) {
             return errors_list.username_or_password_missing(res);
@@ -128,20 +131,28 @@ router.post('/signup',
 
         const newUser = helper.encryptUserPassword(req.body.password);
         try {
-            const epau = await EPAUSQL.create({
+            const epau = await EPAUSQL.findByPk(req.userData.userID)
+            if(!epau){
+                return res.status(400).json({
+                    success:false,
+                    error:"Your account doesn't exist"
+                })
+            }
+            const ep = await EPSQL.create({
                 username: req.body.username,
                 salt: newUser.salt,
                 saltedHash: newUser.saltedHash,
                 first_name: req.body.first_name,
                 middle_name: req.body.middle_name || '',
                 last_name: req.body.last_name,
-                user_type: "EPAU"
+                user_type: "EP"
             });
+            await ep.setEPController(epau)
             return res.status(201).json({
                 success: true,
-                message: 'EPAU created successfully',
-                id: epau.id,
-                username: epau.username
+                message: 'EP created successfully',
+                id: ep.id,
+                username: ep.username
             });
         } catch (error) {
             console.log(error)

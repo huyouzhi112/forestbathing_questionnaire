@@ -138,12 +138,21 @@ router.post('/signup', checkAuth,
                     error:"Streaming Code not found"
                 })
             }
+            // Check if that person who sent the streaming code still is using our product
+            const epau  = await EPAUSQL.findByPk(streaming_code.EPAUId)
+            if(!epau){
+                return res.status(400).json({
+                    success:false,
+                    error:"The person who owns the streaming code isn't using the Centivizer System anymore"
+                })
+            }
             if(streaming_code.status=='Used'){
                 return res.status(400).json({
                     success:false,
                     error:"Streaming Code has already been used"
                 })
             }
+            
             const enpau = await ENPAUSQL.create({
                 username: req.body.username,
                 salt: newUser.salt,
@@ -157,7 +166,7 @@ router.post('/signup', checkAuth,
             await streaming_code.update({status:"Used"})
             await enpau.setStreamingCode(streaming_code)
             // Automatically add as friend
-            
+            await epau.addFriend(enpau)
 
 
             return res.status(201).json({

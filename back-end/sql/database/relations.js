@@ -312,8 +312,8 @@ ExternalUnit.hasOne(ExternalUnitHistory);
   const friend_resident_EP = require("../src/models/friends/friend_resident_EP")
   const friend_resident_resident = require("../src/models/friends/friend_resident_resident")
 
-  // ENPAU.belongsToMany(ENPAU,{through:friend_ENPAU_ENPAU, as:"firstENPAU", foreignKey:'ENPAU1'})
-  // ENPAU.belongsToMany(ENPAU,{through:friend_ENPAU_ENPAU, as:"secondENPAU",foreignKey:'ENPAU2'})
+  ENPAU.belongsToMany(ENPAU,{through:friend_ENPAU_ENPAU, as:"firstENPAU", foreignKey:'ENPAU1'})
+  ENPAU.belongsToMany(ENPAU,{through:friend_ENPAU_ENPAU, as:"secondENPAU",foreignKey:'ENPAU2'})
 
   EPAU.belongsToMany(EPAU, { through: friend_EPAU_EPAU, as: "firstEPAU", foreignKey: 'EPAU1' })
   EPAU.belongsToMany(EPAU, { through: friend_EPAU_EPAU, as: "secondEPAU", foreignKey: 'EPAU2' })
