@@ -276,12 +276,12 @@ module.exports = () => {
   FamilyGroupRequest.belongsTo(FamilyGroup);
 
   //external player
-  EPAU.hasMany(EP, { foreignKey: 'EPControllerId', as: 'EPController' });
-  EP.belongsTo(EPAU, { foreignKey: 'EPControllerId' });
+  EPAU.hasMany(EP, { foreignKey: 'EPControllerId' });
+  EP.belongsTo(EPAU, {foreignKey: 'EPControllerId', as: 'EPController' });
 
   //resident
-  EPAU.hasMany(Resident, { foreignKey: 'ResidentControllerId', as: 'ResidentController' });
-  Resident.belongsTo(EPAU, { foreignKey: 'ResidentControllerId' });
+  EPAU.hasMany(Resident, { foreignKey: 'ResidentControllerId' });
+  Resident.belongsTo(EPAU, { foreignKey: 'ResidentControllerId', as: 'ResidentController' });
 
 //affiliation unit
 Affiliation.hasMany(AffiliationUnit);

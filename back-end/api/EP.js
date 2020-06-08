@@ -111,13 +111,13 @@ router.route('/:EPAUID')
     );
 
 
-router.post('/new-subscription', 
+router.post('/new-subscription',
 
     celebrate({ body: SignupEditValidation.accounts_POST_schema }),
     checkAuth,
     async function (req, res) {
-        if(req.userData.user_type!="EPAUs"){
-            return errors_list.unauthorized()
+        if (req.userData.user_type != "EPAUs") {
+            return errors_list.unauthorized(res)
         }
         // Add this user to User Database
         if (!req.body.username || !req.body.password) {
@@ -128,26 +128,37 @@ router.post('/new-subscription',
         if (!strongRegex.test(req.body.password)) {
             return errors_list.password_too_weak(res);
         }
-
-        const newUser = helper.encryptUserPassword(req.body.password);
+        
+        // const newUser = helper.encryptUserPassword(req.body.password);
         try {
+            // Check if the epau has enough subscriptions bought
             const epau = await EPAUSQL.findByPk(req.userData.userID)
-            if(!epau){
+            if (!epau) {
                 return res.status(400).json({
-                    success:false,
-                    error:"Your account doesn't exist"
+                    success: false,
+                    error: "Your account doesn't exist"
                 })
             }
+            const epauresidents = await epau.getResidents()
+            const epauEPs = await epau.getEPs()
+            if ((epauresidents.length + epauEPs.length) >= epau.numberOfSubscriptions) {
+                return res.status(401).json({
+                    success: false,
+                    error: "You dont have enough subscriptions to create another EP account"
+                })
+            }
+            // TODO: fix username
             const ep = await EPSQL.create({
-                username: req.body.username,
-                salt: newUser.salt,
-                saltedHash: newUser.saltedHash,
+                username: req.body.username, //|| req.body.first_name+ "_" + req.body.last_name + "_" + ,
+                // salt: newUser.salt,
+                // saltedHash: newUser.saltedHash,
                 first_name: req.body.first_name,
                 middle_name: req.body.middle_name || '',
                 last_name: req.body.last_name,
-                user_type: "EP"
+                age:req.body.age || -1,
+                user_type: "EP",
+                EPControllerId: epau.id
             });
-            await ep.setEPController(epau)
             return res.status(201).json({
                 success: true,
                 message: 'EP created successfully',
@@ -162,9 +173,9 @@ router.post('/new-subscription',
 
     });
 
-router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
-    login.login(req, res, EPAUSQL);
-});
+// router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
+//     login.login(req, res, EPAUSQL);
+// });
 
 router.post('/logout', checkAuth, function (req, res) {
     return res.status(500).json({
