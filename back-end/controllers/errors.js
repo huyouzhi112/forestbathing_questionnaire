@@ -147,6 +147,20 @@ exports.request_not_from_manager = function(res){
     });
 }
 
+exports.request_not_from_outsider = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'This is not an outsider request',
+    });
+}
+
+exports.request_not_open = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'This request has been closed',
+    });
+}
+
 exports.unknown_outsider_type = function(res){
     return res.status(404).json({
         success: false,
