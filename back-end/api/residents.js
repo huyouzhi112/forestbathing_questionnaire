@@ -720,27 +720,78 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), functio
     login.login(req, res, ResidentSQL)
 })
 
-router.post('/:resident_id/request-to-affiliation/:affiliation_id',celebrate({
+
+router.post('/:residentID/request-to-affiliation/:affiliationID',celebrate({
     params: Joi.object().keys({
         residentID: Joi.string().length(36).required(),
-        affiliation_id: Joi.string().length(36).required()
+        affiliationID: Joi.string().length(36).required()
+    })
     }),
-    function (req, res) {
-        //Coding assumption: resident who is requesting to join an affiliation has affiliationId set to "NULL"
-        //get resident SQL object
+    async function (req, res) {
+        try{
 
-        //get affiliation SQL object
+            //Coding assumption: resident who is requesting to join an affiliation has affiliationId set to "NULL"
+            //get resident SQL object
+            const resident = await ResidentSQL.findByPk(req.params.residentID);
+            if (!resident) {
+                return errors_list.resident_not_found(res, req.params.residentID);
+            }
+            
+            //get affiliation SQL object
+            const affiliation = await AffiliationSQL.findByPk(req.params.affiliationID);
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable fetch affiliation ID: ' + req.params.affiliationID
+                });
+            }
+            //check if the user type is epau
+            if(req.userData.user_type === 'EPAU') {
+                //check that epau id matches resident's ResidentControllerId
+                if (req.params.userID != resident.getResidentController()){
+                    return res.status(401).json(
+                        {
+                            success: false,
+                            error: 'Resident ' + req.params.residentID + ' is not under your paying account'
+                        }
+                    )
+                }
+                //check if a request already exists for specified resident
 
-        //check if the user type is epau
-            //when the user is an epau, check that their id matches resident's ResidentControllerId
-            //check if a request already exists for specified resident
+                var existingAffilReq = await AffiliationRequestSQL.findAll({where:{residentId: req.params.residentID}
+                    ,attributes:{exclude:['createdAt', 'updatedAt']}
+                });
+
+                if (existingAffilReq){
+                    return errors_list.affiliation_request_exists(res,residentID,existingAffilReq.affiliationId);
+                }
+                        
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized - user_type is '+req.userData.user_type
+                });
+            }
+
             //Create an affiliation request
+            const newAffilRequest = await AffiliationRequestSQL.create({
+                status:'Pending'
+            })
             //add affiliation request for the affiliation
+            await affiliation.addAffiliationrequests(newAffilRequest);
             //add affiliation request for resident
-        //otherwise, unauthorized
-
-
-        //AffiliationRequestSQL
+            await resident.AddAffiliationrequests(newAffilRequest);        
+            return res.status(201).json({
+                success: true,
+                message: 'Affiliation request created successfully',
+               affiliation_request_id: newAffilRequest.id
+            });
+                
+        }
+        catch (error){
+            return errors_list.general(res, error);
+        }
     }
 
 )

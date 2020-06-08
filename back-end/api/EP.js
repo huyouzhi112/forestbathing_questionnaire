@@ -44,7 +44,7 @@ router.route('/:EPAUID')
         }),
 
         async function (req, res) {
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'EPAUs' && req.userData.userID === req.params.EPAUID)) {
+            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'EPAU' && req.userData.userID === req.params.EPAUID)) {
                 try {
                     const epau = await EPAUSQL.findByPk(
                         req.params.EPAUID,

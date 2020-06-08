@@ -471,3 +471,10 @@ exports.unable_to_fetch_linkedAccounts_of_affiliation = function(res, affiliatio
         error: 'Unable to fetch linkedAccount(s) of affiliation ID: ' + affiliation_id
     });
 }
+//affiliation requests
+exports.affiliation_request_exists = function(res,resident_id,affiliation_id){
+    return res.status(400).json({
+        success: false,
+        error: 'An affiliation request already exists for resident '+ resident_id + ' at affiliation ' + affiliation_id
+    })
+}
