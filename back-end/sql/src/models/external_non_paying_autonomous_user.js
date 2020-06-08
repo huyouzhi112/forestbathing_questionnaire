@@ -154,19 +154,19 @@ module.exports = ENPAU.init({
     allowNull: false,
   },
 
-  birth_date: {
-    type: Sequelize.DATE,
-  },
+  // birth_date: {
+  //   type: Sequelize.DATE,
+  // },
 
-  age: {
-    type: Sequelize.INTEGER,
-    validate: {
-      min: -1,
-      max: 150,
-    },
-  },
+  // age: {
+  //   type: Sequelize.INTEGER,
+  //   validate: {
+  //     min: -1,
+  //     max: 150,
+  //   },
+  // },
 
-  gender: Sequelize.STRING,
+  // gender: Sequelize.STRING,
   createdAt: Sequelize.DATE,
   updatedAt: Sequelize.DATE,
 }, { sequelize, modelName: 'ENPAU' });

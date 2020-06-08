@@ -17,15 +17,15 @@ const port = process.env.PORT || 8000;
 const dbPort = process.env.DB_PORT || 27017;
 
 // Current AWS URL
-const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
-// Connect to Database
-mongoose.connect(dbURL);
-const db = mongoose.connection;
-db.on('error', console.error.bind(console, 'connection error:'));
-db.once('open', function() {
-    // we're connected!
-    console.log('Connect to DB successfully');
-});
+// const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
+// // Connect to Database
+// mongoose.connect(dbURL);
+// const db = mongoose.connection;
+// db.on('error', console.error.bind(console, 'connection error:'));
+// db.once('open', function() {
+//     // we're connected!
+//     console.log('Connect to DB successfully');
+// });
 
 require("./sql/database/connection")
 require("./sql/database/relations")()
