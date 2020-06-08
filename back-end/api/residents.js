@@ -721,7 +721,9 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), functio
 })
 
 
-router.post('/:residentID/request-to-affiliation/:affiliationID',celebrate({
+router.post('/:residentID/request-to-affiliation/:affiliationID',
+    checkAuth,
+    celebrate({
     params: Joi.object().keys({
         residentID: Joi.string().length(36).required(),
         affiliationID: Joi.string().length(36).required()
@@ -746,13 +748,13 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',celebrate({
                 });
             }
             //check if the user type is epau
-            if(req.userData.user_type === 'EPAU') {
+            if(req.userData.user_type === 'EPAUs') {
                 //check that epau id matches resident's ResidentControllerId
-                if (req.params.userID != resident.getResidentController()){
+                if (req.userData.userID != resident.ResidentControllerId){
                     return res.status(401).json(
                         {
                             success: false,
-                            error: 'Resident ' + req.params.residentID + ' is not under your paying account'
+                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
                         }
                     )
                 }
@@ -762,8 +764,8 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',celebrate({
                     ,attributes:{exclude:['createdAt', 'updatedAt']}
                 });
 
-                if (existingAffilReq){
-                    return errors_list.affiliation_request_exists(res,residentID,existingAffilReq.affiliationId);
+                if (existingAffilReq.resident != []){
+                    return errors_list.affiliation_request_exists(res,req.params.residentID,existingAffilReq[0].affiliationId);
                 }
                         
             }
@@ -781,11 +783,12 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',celebrate({
             //add affiliation request for the affiliation
             await affiliation.addAffiliationrequests(newAffilRequest);
             //add affiliation request for resident
-            await resident.AddAffiliationrequests(newAffilRequest);        
+            await resident.setAffiliationrequest(newAffilRequest);        
             return res.status(201).json({
                 success: true,
                 message: 'Affiliation request created successfully',
-               affiliation_request_id: newAffilRequest.id
+               affiliation_request_id: newAffilRequest.id,
+               existingRequestInfo: existingAffilReq[0].affiliationId
             });
                 
         }
