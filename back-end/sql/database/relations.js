@@ -211,6 +211,10 @@ module.exports = () => {
   Affiliation.hasMany(AffiliationRequest)
   AffiliationRequest.belongsTo(Affiliation)
 
+  //one resident can have max 1 request
+  Resident.hasOne(AffiliationRequest)
+  AffiliationRequest.belongsTo(Resident)
+
   //family groups
   FamilyGroup.belongsToMany(EP, { through: FamilyGroupJunctions.FamilyGroupEP });
   EP.belongsToMany(FamilyGroup, { through: FamilyGroupJunctions.FamilyGroupEP });

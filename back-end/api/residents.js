@@ -297,6 +297,7 @@ function hasDuplicates(array) {
     return false;
 }
 
+//replace this route with new subscription
 router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residents_POST_schema }),
     async function (req, res) {
 
@@ -712,7 +713,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residen
             });
         }
 
-    })
+    }) 
 
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
     login.login(req, res, ResidentSQL)
