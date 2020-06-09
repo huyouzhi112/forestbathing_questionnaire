@@ -34,7 +34,7 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
         let friend_type = req.params.friend_type
         let userID = req.params.userID
         let friendID = req.params.friendID
-
+        console.log(req.userData.user_type, user_type, req.userData.userID, userID)
         // Check both users exist
         let user
         if (user_type == 'EP') {
@@ -48,40 +48,44 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
         } else if (user_type == 'resident') {
             user = await ResidentSQL.findByPk(req.params.userID)
         } else {
-            return res.status(400).json({
-                success: false,
-                error: "Invalid user type"
-            })
+            throw Error("Invalid user type")
+            // return res.status(400).json({
+                // success: false,
+                // error: "Invalid user type"
+            // })
         }
         let friend
-        if (user_type == 'EP') {
+        if (friend_type == 'EP') {
             friend = await EPSQL.findByPk(req.params.friendID)
 
-        } else if (user_type == 'EPAU') {
+        } else if (friend_type == 'EPAU') {
             friend = await EPAUSQL.findByPk(req.params.friendID)
 
-        } else if (user_type == 'ENPAU') {
+        } else if (friend_type == 'ENPAU') {
             friend = await ENPAUSQL.findByPk(req.params.friendID)
 
-        } else if (user_type == 'resident') {
+        } else if (friend_type == 'resident') {
             friend = await ResidentSQL.findByPk(req.params.friendID)
 
         } else {
-            return res.status(400).json({
-                success: false,
-                error: "Invalid friend type"
-            })
+            throw Error("Invalid friend type")
+            // return res.status(400).json({
+            //     success: false,
+            //     error: "Invalid friend type"
+            // })
         }
         // If for resident or ep, check that you are in charge of that person
         // These requests are done by person in charge
         if (user_type == 'EP' && req.userData.user_type == 'EPAUs') {
             if (user.EPControllerId != req.userData.userID) {
-                return errors_list.unauthorized(res)
+                // return errors_list.unauthorized(res)
+                throw Error("Unauthorized")
             }
             await callbackFunction(user, friend)
         } else if (user_type == 'resident' && req.userData.user_type == 'EPAUs') {
             if (user.ResidentControllerId != req.userData.userID) {
-                return errors_list.unauthorized(res)
+                // return errors_list.unauthorized(res)
+                throw Error("Unauthorized")
             }
             await callbackFunction(user, friend)
         } /* else {
@@ -89,12 +93,14 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
         } */
 
         // These requests are done by yourself
-        else if (req.userData.user_type == user_type && req.userData.userID == userID) {
+        else if (req.userData.user_type == user_type+ 's' && req.userData.userID == userID ) {
             await callbackFunction(user, friend)
         } else {
-            return errors_list.unauthorized(res)
+            // return errors_list.unauthorized(res)
+            throw Error("Unauthorized")
         }
     }catch(error){
+        console.log(error)
         throw error
     }
 
@@ -156,6 +162,8 @@ router.put('/:user_type/:userID/:friend_type/:friendID/reject', checkAuth, async
             message: `Successfully rejected friend request from ${req.params.friendID} to ${req.params.userID}`
         })
     } catch (error) {
+        console.log(error)
+
         return errors_list.general(res, error);
     }
 })

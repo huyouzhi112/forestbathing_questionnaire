@@ -97,28 +97,17 @@ class EPAU extends Model {
   async sendFriendRequestTo(receiver) {
     try {
       // Cannot send a request if either person has sent a friend request that is still pending
-      const friendRequestsFromMe = await friendController.checkFriendRequestExists(this, receiver)
+      const friendRequests = await friendController.checkFriendRequestExists(this, receiver)
       let canSendFriendRequest = true
-      if (friendRequestsFromMe) {
-        friendRequestsFromMe.forEach((r) => {
+      if (friendRequests) {
+        friendRequests.forEach((r) => {
           if (r.status == 'Pending') {
             canSendFriendRequest = false
           }
         })
       }
       if (!canSendFriendRequest) {
-        throw Error("Already sent a friend request to that person")
-      }
-      const friendRequestsFromFriend = await friendController.checkFriendRequestExists(receiver, this)
-      if (friendRequestsFromFriend) {
-        friendRequestsFromFriend.forEach((r) => {
-          if (r.status == 'Pending') {
-            canSendFriendRequest = false
-          }
-        })
-      }
-      if (!canSendFriendRequest) {
-        throw Error("That person already sent a friend request to you")
+        throw Error("Friend request already exists between users")
       }
       const areFriends = await friendController.checkAlreadyFriends(this, receiver)
       if (areFriends) {
@@ -198,49 +187,14 @@ class EPAU extends Model {
           } else if (request.receiverType == 'Resident') {
             propertyName = 'residentId'
           }
-          if (request[propertyName] != this.id) {
+          if (request.requestorType != this.user_type || request[propertyName] != this.id) {
             throw Error(`${this.id} is not the receiver of the request`)
           }
         } else {
           throw Error(`${this.id} is not the receiver of the request`)
         }
       }
-      // Check if the request is directed towards you?
-      if (request.fromFirst) {
-        // requestor is 1, recevievr is 2
-        let propertyName
-        if (request.receiverType == "EP") {
-          propertyName = 'EP2'
-        } else if (request.receiverType == 'EPAU') {
-          propertyName = 'EPAU2'
-        } else if (request.receiverType == 'ENPAU') {
-          propertyName = 'ENPAU2'
-        } else if (request.receiverType == 'Resident') {
-          propertyName = 'resident2'
-        }
-        if (request[propertyName] != this.id) {
-          throw Error(`${this.id} is not the receiver of the request`)
-        }
-      } else {
-        // Check your supposed to be receiving it
-        if (request.receiverType == this.user_type) {
-          let propertyName
-          if (request.receiverType == "EP") {
-            propertyName = 'EPId'
-          } else if (request.receiverType == 'EPAU') {
-            propertyName = 'EPAUId'
-          } else if (request.receiverType == 'ENPAU') {
-            propertyName = 'ENPAUId'
-          } else if (request.receiverType == 'Resident') {
-            propertyName = 'residentId'
-          }
-          if (request[propertyName] != this.id) {
-            throw Error(`${this.id} is not the receiver of the request`)
-          }
-        } else {
-          throw Error(`${this.id} is not the receiver of the request`)
-        }
-      }
+
       if (accepted) {
         request.status = "Accepted"
         await request.save()
@@ -251,6 +205,64 @@ class EPAU extends Model {
       }
       // Make a new friend now
       await this.addFriend(requestor)
+    } catch (e) {
+      throw e
+    }
+  }
+  async revokeRequestSentTo(receiver){
+    try {
+      // Find the request between you
+      const friendRequestsFromFriend = await friendController.checkFriendRequestExists(requestor, this)
+      let request
+      if (friendRequestsFromFriend) {
+        // There will only be one Pending friend request between these two people
+        friendRequestsFromFriend.forEach((r) => {
+          if (r.status == 'Pending') {
+            request = r
+          }
+        })
+      }
+      if (!request) {
+        throw Error(`There's no friend request sent from  ${requestor.id} to ${this.id}`)
+      }
+      // Check if the request is sent from you?
+      if (request.fromFirst) {
+        // requestor is 1, recevievr is 2
+        let propertyName
+        if (request.requestorType == "EP") {
+          propertyName = 'EP1'
+        } else if (request.requestorType == 'EPAU') {
+          propertyName = 'EPAU1'
+        } else if (request.requestorType == 'ENPAU') {
+          propertyName = 'ENPAU1'
+        } else if (request.requestorType == 'Resident') {
+          propertyName = 'resident1'
+        }
+        if (request.requestorType != this.user_type || request[propertyName] != this.id) {
+          throw Error(`${this.id} is not the requestor of the request`)
+        }
+      } else {
+        // Check your supposed to be receiving it
+        if (request.requestorType == this.user_type) {
+          let propertyName
+          if (request.requestorType == "EP") {
+            propertyName = 'EPId'
+          } else if (request.requestorType == 'EPAU') {
+            propertyName = 'EPAUId'
+          } else if (request.requestorType == 'ENPAU') {
+            propertyName = 'ENPAUId'
+          } else if (request.requestorType == 'Resident') {
+            propertyName = 'residentId'
+          }
+          if (request[propertyName] != this.id) {
+            throw Error(`${this.id} is not the requestor of the request`)
+          }
+        } else {
+          throw Error(`${this.id} is not the requestor of the request`)
+        }
+      }
+      r.status = 'Revoked Request'
+      await r.save()
     } catch (e) {
       throw e
     }
