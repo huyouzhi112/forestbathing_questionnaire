@@ -210,6 +210,13 @@ exports.already_requested_to_join = function(res){
     });
 }
 
+exports.already_requested_to_join_with_type = function(res, type){
+    return res.status(400).json({
+        success: false,
+        error: 'A request to join this family group has already been sent by a ' + type,
+    });
+}
+
 exports.already_joined = function(res, type){
     return res.status(400).json({
         success: false,

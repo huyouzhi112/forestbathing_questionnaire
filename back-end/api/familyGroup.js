@@ -64,14 +64,14 @@ async function checkAlreadyInvitedByManager(family_group_name, ids, type){
     return result.length > 0;
 }
 
-//check if the requester has already requested to join this family group
-async function checkAlreadyRequestedToJoin(family_group_name, requesterID, type){
+//check if any of the listed entities (of a particular type) have already requested to join this family group
+async function checkAlreadyRequestedToJoin(family_group_name, requesterIDs, type){
     let result = await FamilyGroupRequestSQL.findAll({
         where: {
             [Op.and]: [
                 {familyGroupName: family_group_name},
                 {outsiderType: type},
-                {outsiderId: requesterID},
+                {outsiderId: requesterIDs},
                 {fromManager: false},
                 {fromOutsider: true},
                 {status: 'pending'},
@@ -458,13 +458,14 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
                 return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);
             }
 
-            if(req.userData.userID != family_group.managerId){  // check identity
+            if(req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId){  // check identity
+                console.log('You are not manager!');
                 return errors_list.unauthorized(res);
             }
 
             //create the request
             let new_requests = [];
-            let result, not_found, already_invited;
+            let result, not_found, already_invited, already_requested;
             
             //send requests to EPAUs overlooking the listed EPs
             not_found = await checkNotExists(req.body.EP_ids, EPSQL);
@@ -473,6 +474,10 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
             //check that no EP has been already invited to join the group
             already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.EP_ids, 'EP');
             if(already_invited){return errors_list.already_invited(res, 'EP');}
+
+            //check that no EP has already requested to join the group
+            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.EP_ids, 'EP');
+            if(already_invited){return errors_list.already_requested_to_join_with_type(res, 'EP');}
 
             //check that no EP is already in the group
             if(!noneContained(req.body.EP_ids, family_group.EPs)){
@@ -501,6 +506,10 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
             already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.resident_ids, 'Resident');
             if(already_invited){return errors_list.already_invited(res, 'resident');}
 
+            //check that no resident has already requested to join the group
+            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.resident_ids, 'Resident');
+            if(already_invited){return errors_list.already_requested_to_join_with_type(res, 'Resident');}
+
             //check that no resident is already in the group
             if(!noneContained(req.body.resident_ids, family_group.residents)){
                 return errors_list.already_joined(res, 'resident');
@@ -528,6 +537,10 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
             already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.EPAU_ids, 'EPAU');
             if(already_invited){return errors_list.already_invited(res, 'EPAU');}
 
+            //check that no EPAU has already requested to join the group
+            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.EPAU_ids, 'EPAU');
+            if(already_invited){return errors_list.already_requested_to_join_with_type(res, 'EPAU');}
+
             //check that no EPAU is already in the group
             if(!noneContained(req.body.EPAU_ids, family_group.EPAUs)){
                 return errors_list.already_joined(res, 'EPAU');
@@ -554,6 +567,10 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
             //check that no ENPAU has been already invited to join the group
             already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.ENPAU_ids, 'ENPAU');
             if(already_invited){return errors_list.already_invited(res, 'ENPAU');}
+
+            //check that no ENPAU has already requested to join the group
+            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.ENPAU_ids, 'ENPAU');
+            if(already_invited){return errors_list.already_requested_to_join_with_type(res, 'ENPAU');}
 
             //check that no ENPAU is already in the family group
             if(!noneContained(req.body.ENPAU_ids, family_group.ENPAUs)){
@@ -768,7 +785,7 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
             if(error){ return error; }
 
             //check if there is already an active request
-            let already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.outsider_id, req.body.outsiderType);
+            let already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, [req.body.outsider_id], req.body.outsiderType);
             if(already_requested){ return errors_list.already_requested_to_join(res); }
 
             //create and store the new request
