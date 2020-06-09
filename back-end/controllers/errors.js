@@ -507,3 +507,9 @@ exports.fail_to_revoke_affiliation_request= function(res){
         error: 'The affiliation request cannot be revoked because it is accepted or rejected'
     })
 }
+exports.affiliation_request_already_accepted= function(res,resident_id){
+    return res.status(400).json({
+        success: false,
+        error: 'Resident '+ resident_id + '\'s affiliation request has already been accepted'
+    })
+}

@@ -374,7 +374,7 @@ router.post('/new-subscription',
 
 )
 //TODO: replace this route with new subscription
-router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residents_POST_schema }),
+router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_schema }),checkAuth,
     async function (req, res) {
 
         //check for duplicates in body entries
@@ -797,13 +797,13 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), functio
 
 
 router.post('/:residentID/request-to-affiliation/:affiliationID',
-    checkAuth,
     celebrate({
     params: Joi.object().keys({
         residentID: Joi.string().length(36).required(),
         affiliationID: Joi.string().length(36).required()
     })
     }),
+    checkAuth,
     async function (req, res) {
         try{
 
@@ -874,13 +874,13 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
 )
 
 router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
-    checkAuth,
     celebrate({
     params: Joi.object().keys({
         residentID: Joi.string().length(36).required(),
         affiliationID: Joi.string().length(36).required()
     })
     }),
+    checkAuth,
     async function (req, res) {
         try{
 
@@ -958,7 +958,81 @@ router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
     }
 
 )
+
+router.post('/:residentID/accept-subscription',
+    celebrate({
+    params: Joi.object().keys({
+        residentID: Joi.string().length(36).required()
+    })
+    }),
+    checkAuth,
+    async function (req, res) {
+        try{
+             //find the resident
+
+             const resident = await ResidentSQL.findByPk(req.params.residentID);
+             if (!resident) {
+                 return errors_list.resident_not_found(res, req.params.residentID);
+             }
+            //find the resident's request
+            const resAffilRequest = await AffiliationRequestSQL.findAll(
+                {
+                    where:{
+                        residentId: req.params.residentID
+                    },
+                    attributes:{exclude:['createdAt', 'updatedAt']}
+                }
+            );
+            //if there is no request found for the specified resident 
+            if (!resAffilRequest[0]){
+                return errors_list.affiliation_request_does_not_exist(res,req.params.residentID,req.params.affiliationID);
+            }
+            
+           
+            var affiliation;
+            //check that the user is a staff and their affiliation matches the resident's request
+            if(req.userData.user_type === 'Staffs'){
+                 //find the staff's affiliation
+                 const you = await StaffSQL.findByPk(req.userData.userID)
+                
+                    if (you.affiliationId != resAffilRequest[0].affiliationId) {
+                        //console.log(resAffilRequest[0]);
+                        return errors_list.accounts_not_same_affiliation(res);
+                    }
+                    //if request is already accepted, no need to accept subscription
+                    if (resAffilRequest[0].status === 'Accepted'){
+                        return errors_list.affiliation_request_already_accepted(res,req.params.residentID);
+                    }
+
+                    affiliation = await you.getAffiliation()
+                
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                });
+            }
+            //change the affiliation request's status to approved
+            await AffiliationRequestSQL.update({status: 'Accepted'},{where:{id:resAffilRequest[0].id}})
+            //add the Resident to the affiliation               
+            await affiliation.addResidents(resident);
+
+            return res.status(200).json({
+                success: true,
+                message: resident.id + "'s request to affiliation "+ affiliation.id+" was accepted"
+            });
+
+        } catch(error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+        
+
+    }
+)
 /* router.put('/edit/change_password', checkAuth, celebrate({ body: AuthenticateValidation.change_password }), function (req, res) {
     edit_account.change_password(req, res, ResidentDB);
 }) */
+
 module.exports = router;
