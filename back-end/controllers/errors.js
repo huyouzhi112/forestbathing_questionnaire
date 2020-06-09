@@ -168,6 +168,13 @@ exports.unknown_outsider_type = function(res){
     });
 }
 
+exports.cannot_remove_type = function(res, type){
+    return res.status(400).json({
+        success: false,
+        error: 'You do not have permission to remove a listed ' + type + " from this family group",
+    });
+}
+
 exports.EP_not_in_family_group = function(res, EPId){
     return res.status(404).json({
         success: false,

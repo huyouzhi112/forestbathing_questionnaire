@@ -976,10 +976,69 @@ router.delete('/:family_group_name/remove-members', checkAuth,
             if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to remove people
                 
             } else if (req.userData.user_type === 'EPAUs') { //check that they are the manager
-                if(family_group.managerId != req.userData.userID){ console.log("You are not manager!");
-                    return errors_list.unauthorized(res);
-                }
+                if(family_group.managerId !== req.userData.userID){ 
+                    //check if the only people they are trying to remove are themself and the profiles under them
+
+                    //ENPAUs definitely not allowed
+                    if(req.body.ENPAU_ids.length !== 0){ return errors_list.cannot_remove_type(res, 'ENPAU'); }
+
+                    //ENPAUs: only themself if any
+                    if(req.body.EPAU_ids.length > 1 || (req.body.EPAU_ids.length === 1 && req.body.EPAU_ids[0] !== req.userData.userID)){
+                        return errors_list.cannot_remove_type(res, 'EPAU');
+                    }
+
+                    //check if they are in charge of all the profiles to remove
+                    let requester = await EPAUSQL.findByPk(req.userData.userId);
+                    console.log(requester);
+                    if(!requester){ return errors_list.EPAU_not_found(res, req.userData.userID);}
+
+                    //check through all the EPs
+                    const requester_eps = await requester.getEPs();
+                    let found, all_found = true;
+
+                    for(let i = 0; i < req.body.EP_ids.length; i++){
+                        found = false;
+                        for(let j = 0; j < requester_eps.length; j++){
+                            if(req.body.EP_ids[i] === requester_eps[j].id){
+                                found = true;
+                                break;
+                            }
+                        }
+                        if(!found){ return errors_list.cannot_remove_type(res, 'EP'); }
+                    }
                     
+                    //check through all the Residents
+                    const requester_residents = await requester.getResidents();
+                    all_found = true;
+
+                    for(let i = 0; i < req.body.resident_ids.length; i++){
+                        found = false;
+                        for(let j = 0; j < requester_residents.length; j++){
+                            if(req.body.resident_ids[i] === requester_residents[j].id){
+                                found = true;
+                                break;
+                            }
+                        }
+                        if(!found){ return errors_list.cannot_remove_type(res, 'resident'); }
+                    }
+
+                }
+                //if they are the manager, they can remove anyone they want
+                    
+            } else if (req.userData.user_type === 'ENPAUs'){
+                //check if the only person they are trying to remove is themself
+                if(req.body.EP_ids.length > 0){ return errors_list.cannot_remove_type(res, 'EP');}
+
+                if(req.body.resident_ids.length > 0){ return errors_list.cannot_remove_type(res, 'resident');}
+
+                if(req.body.EPAU_ids.length > 0){ return errors_list.cannot_remove_type(res, 'EPAU');}
+
+                if(req.body.ENPAU_ids.length > 1){ return errors_list.cannot_remove_type(res, 'ENPAU');}
+
+                if(req.body.ENPAU_ids.length === 1 && req.body.ENPAU_ids[0] !== req.userData.userID){ 
+                    return errors_list.cannot_remove_type(res, 'EP');
+                }
+
             } else {    //unauthorized
                 return errors_list.unauthorized(res);
             }
