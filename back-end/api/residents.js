@@ -16,6 +16,7 @@ const AffiliationRequestSQL = require('../sql/src/models/long_term_care_models/a
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
+const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -297,7 +298,81 @@ function hasDuplicates(array) {
     }
     return false;
 }
+router.post('/new-subscription',
+    celebrate({ body: SignupEditValidation.residents_POST_schema }),
+    checkAuth,
+    async function(req,res){
+        //check for duplicates in body entries
+        if (req.body.group_ids && hasDuplicates(req.body.group_ids)) {
+            return errors_list.group_ids_have_duplicates(res);
+        }
 
+        console.log(req.body);
+        //check that the user making a new resident profile is an EPAU
+        if (req.userData.user_type != "EPAUs") {
+            return errors_list.unauthorized(res)
+        }
+        //check username and password validity
+        if (!req.body.username || !req.body.password) {
+            return errors_list.username_or_password_missing(res);
+        }
+
+        const strongRegex = new RegExp(process.env.STRONG_REGEX);
+        if (!strongRegex.test(req.body.password)) {
+            console.log('fail regex test')
+            return errors_list.username_or_password_incorrect(res);
+        }
+
+        //add the new resident profile and update EPAU info accordingly
+        try{
+            // Check if the epau has enough subscriptions bought
+            const epau = await EPAUSQL.findByPk(req.userData.userID)
+            if (!epau) {
+                return res.status(400).json({
+                    success: false,
+                    error: "Your account doesn't exist"
+                })
+            }
+            const epauresidents = await epau.getResidents()
+            const epauEPs = await epau.getEPs()
+            if ((epauresidents.length + epauEPs.length) >= epau.numberOfSubscriptions) {
+                return res.status(401).json({
+                    success: false,
+                    error: "You dont have enough subscriptions to create another resident account"
+                })
+            }
+            //encrypt password and create new resident profile
+            let newUser = helper.encryptUserPassword(req.body.password);
+                const resident = await ResidentSQL.create({
+                    username: req.body.username,
+                    salt: newUser.salt || '',
+                    saltedHash: newUser.saltedHash || '',
+                    first_name: req.body.first_name,
+                    middle_name: req.body.middle_name || '',
+                    last_name: req.body.last_name,
+                    birth_date: new Date(req.body.birth_date),
+                    age: req.body.age || -1,
+                    gender: req.body.gender || '',
+                    email: req.body.email || '',
+                    country: req.body.country || '',
+                    canAccessData:true,
+                    user_type:"Resident"
+                });
+            epau.addResidents(resident) //add new resident with epau as ResidentControllerId
+
+            return res.status(201).json({
+                success: true,
+                message: 'Resident created successfully',
+                resident_info: resident
+            });
+        }
+        catch(error){
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+    }
+
+)
 //TODO: replace this route with new subscription
 router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.residents_POST_schema }),
     async function (req, res) {
