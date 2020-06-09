@@ -42,8 +42,8 @@ async function checkNotExists(ids, SQL){
         where: {
             id: ids,
         }
-    });
-    if(result.count !== ids.length){return true;}
+    }); 
+    if(result.count !== ids.length){return true;} 
     return false;
 }
 
@@ -209,12 +209,12 @@ router.post('/create', checkAuth,
 
             let family_group_manager_id;
             if(req.userData.user_type === 'Systems'){   //Centivizer admins have permission
-                if(!req.body.managerId){                //check that a manager (EPAU) ID was provided
+                if(!req.body.manager_id){                //check that a manager (EPAU) ID was provided
                     return errors_list.need_manager_id(res);
                 }
-                family_group_manager_id = req.body.managerId;
+                family_group_manager_id = req.body.manager_id;
 
-            } else if (req.userData.user_type === 'EPAU') { //EPAU creates family grounp under their account
+            } else if (req.userData.user_type === 'EPAUs') { //EPAU creates family grounp under their account
                 family_group_manager_id = req.userData.userID;
             
             } else {
@@ -233,16 +233,16 @@ router.post('/create', checkAuth,
             }
 
             //check that all the invited members exist
-            let ep_not_exists = checkNotExists(req.body.EP_ids, EPSQL);
+            let ep_not_exists = await checkNotExists(req.body.EP_ids, EPSQL);
             if(ep_not_exists){ return errors_list.one_or_more_EPs_not_found(res); }
 
-            let resident_not_exists = checkNotExists(req.body.resident_ids, ResidentSQL);
+            let resident_not_exists = await checkNotExists(req.body.resident_ids, ResidentSQL);
             if(resident_not_exists){ return errors_list.one_or_more_residents_not_found(res); }
 
-            let epau_not_exists = checkNotExists(req.body.EPAU_ids, EPAUSQL);
+            let epau_not_exists = await checkNotExists(req.body.EPAU_ids, EPAUSQL);
             if(epau_not_exists){ return errors_list.one_or_more_EPAUs_not_found(res); }
 
-            let enpau_not_exists = checkNotExists(req.body.ENPAU_ids, ENPAUSQL);
+            let enpau_not_exists = await checkNotExists(req.body.ENPAU_ids, ENPAUSQL);
             if(enpau_not_exists){ return errors_list.one_or_more_ENPAUs_not_found(res); }
 
             //everyone exists, create group and send them requests
@@ -347,7 +347,7 @@ router.route('/:family_group_name')
     
                 if (req.userData.user_type === 'Systems') {
                     //centivizer admin have permission
-                } else if (req.userData.user_type === 'EPAU') {
+                } else if (req.userData.user_type === 'EPAUs') {
                     const epaus = await family_group.getEPAUs();
 
                     //check that the EPAU is in this group
@@ -359,7 +359,7 @@ router.route('/:family_group_name')
                     });
                     if (!verified) {return errors_list.not_in_family_group(res);}
                     
-                } else if (req.userData.user_type === 'ENPAU') {
+                } else if (req.userData.user_type === 'ENPAUs') {
                     const enpaus = await family_group.getENPAUs();
 
                     //check that the ENPAU is in this group
@@ -403,8 +403,10 @@ router.route('/:family_group_name')
 
                 if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to edit
                     
-                } else if (req.userData.user_type === 'EPAU') { //check that they are the manager
-                    if(family_group.managerId !== req.userData.userID) return errors_list.unauthorized(res);
+                } else if (req.userData.user_type === 'EPAUs') { //check that they are the manager
+                    if(family_group.managerId !== req.userData.userID){ console.log('you are not manager!');
+                        return errors_list.unauthorized(res);
+                    } 
                         
                 } else {    //unauthorized
                     return errors_list.unauthorized(res);
@@ -956,8 +958,10 @@ router.delete('/:family_group_name/remove-members', checkAuth,
 
             if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to remove people
                 
-            } else if (req.userData.user_type === 'EPAU') { //check that they are the manager
-                if(family_group.managerId != req.userData.userID) return errors_list.unauthorized(res);
+            } else if (req.userData.user_type === 'EPAUs') { //check that they are the manager
+                if(family_group.managerId != req.userData.userID){ console.log("You are not manager!");
+                    return errors_list.unauthorized(res);
+                }
                     
             } else {    //unauthorized
                 return errors_list.unauthorized(res);
@@ -1045,7 +1049,7 @@ router.delete('/:family_group_name/remove-members', checkAuth,
                     return;
                 }
             });
-            if(missed){return errors_list.resident_not_in_family_group(res, id);}
+            if(missed){return errors_list.resident_not_in_family_group(res, missedId);}
 
             //all verified, can remove above members
 
