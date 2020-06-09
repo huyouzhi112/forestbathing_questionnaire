@@ -196,21 +196,17 @@ router.route('/')   // Get all family groups
     
 router.post('/create', checkAuth, 
 
-    celebrate({
-        params: Joi.object().keys({
-            body: RequestValidation.family_groups_POST_schema,
-        }),
-    }),
+    celebrate({ body: RequestValidation.family_groups_POST_schema, }),
 
     async function(req, res){
         console.log(req.body);
 
-        //check that none of the id arrays contain duplicates
-        if(hasDuplicates(req.body.EP_ids) || hasDuplicates(req.body.resident_ids) || hasDuplicates(req.body.EPAU_ids)|| hasDuplicates(req.body.ENPAU_ids)){
-            return errors_list.duplicate_ids(res);
-        }
-
         try{
+            //check that none of the id arrays contain duplicates
+            if(hasDuplicates(req.body.EP_ids) || hasDuplicates(req.body.resident_ids) || hasDuplicates(req.body.EPAU_ids)|| hasDuplicates(req.body.ENPAU_ids)){
+                return errors_list.duplicate_ids(res);
+            }
+
             let family_group_manager_id;
             if(req.userData.user_type === 'Systems'){   //Centivizer admins have permission
                 if(!req.body.managerId){                //check that a manager (EPAU) ID was provided
@@ -256,7 +252,12 @@ router.post('/create', checkAuth,
                 managerId: family_group_manager_id,
             });
 
-            
+            //first add the manager into the group
+            await FamilyGroupJunctionSQLs.FamilyGroupEPAU.create({
+                familyGroupName: req.body.name,
+                EPAUId: family_group_manager_id,
+            });
+
             let new_requests = [];
 
             req.body.EP_ids.forEach( (id) => {  //EPs
@@ -282,14 +283,16 @@ router.post('/create', checkAuth,
             });
 
             req.body.EPAU_ids.forEach( (id) => {  //EPAU
-                new_requests.push({
-                    outsiderType: 'EPAU',
-                    outsiderId: id,
-                    fromManager: true,
-                    fromOutsider: false,
-                    status: 'pending',
-                    familyGroupName: req.body.name,
-                });
+                if(id !== family_group_manager_id){     //cannot add the manager twice
+                    new_requests.push({
+                        outsiderType: 'EPAU',
+                        outsiderId: id,
+                        fromManager: true,
+                        fromOutsider: false,
+                        status: 'pending',
+                        familyGroupName: req.body.name,
+                    });
+                }
             });
 
             req.body.ENPAU_ids.forEach( (id) => {  //ENPAU
@@ -340,7 +343,7 @@ router.route('/:family_group_name')
                         attributes: { exclude: ['createdAt', 'updatedAt'] },
                     });
     
-                if (!family_group) {errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
+                if (!family_group) { return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
     
                 if (req.userData.user_type === 'Systems') {
                     //centivizer admin have permission

@@ -21,7 +21,6 @@ exports.family_groups_DELETE_remove_members_schema = Joi.object().keys({
     EPAU_ids: Joi.array().items(Joi.string().guid()).required(),
     ENPAU_ids: Joi.array().items(Joi.string().guid()).required(),
     resident_ids: Joi.array().items(Joi.string().guid()).required(),
-    manager_id: Joi.string().guid(),
 });
 
 exports.family_groups_manager_request_schema = Joi.object().keys({ 
