@@ -492,3 +492,18 @@ exports.affiliation_request_exists = function(res,resident_id,affiliation_id){
         error: 'An affiliation request already exists for resident '+ resident_id + ' at affiliation ' + affiliation_id
     })
 }
+
+exports.affiliation_request_does_not_exist = function(res,resident_id,affiliation_id){
+    return res.status(400).json({
+        success: false,
+        error: 'An affiliation request does not exist for resident '+ resident_id + ' at affiliation ' + affiliation_id
+    })
+}
+
+
+exports.fail_to_revoke_affiliation_request= function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'The affiliation request cannot be revoked because it is accepted or rejected'
+    })
+}

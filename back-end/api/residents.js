@@ -764,7 +764,7 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
                     ,attributes:{exclude:['createdAt', 'updatedAt']}
                 });
 
-                if (existingAffilReq.resident != []){
+                if (existingAffilReq[0]){
                     return errors_list.affiliation_request_exists(res,req.params.residentID,existingAffilReq[0].affiliationId);
                 }
                         
@@ -772,7 +772,7 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
             else{
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized - user_type is '+req.userData.user_type
+                    error: 'Unauthorized'
                 });
             }
 
@@ -787,8 +787,93 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
             return res.status(201).json({
                 success: true,
                 message: 'Affiliation request created successfully',
-               affiliation_request_id: newAffilRequest.id,
-               existingRequestInfo: existingAffilReq[0].affiliationId
+               affiliation_request_id: newAffilRequest.id
+            });
+                
+        }
+        catch (error){
+            return errors_list.general(res, error);
+        }
+    }
+
+)
+
+router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
+    checkAuth,
+    celebrate({
+    params: Joi.object().keys({
+        residentID: Joi.string().length(36).required(),
+        affiliationID: Joi.string().length(36).required()
+    })
+    }),
+    async function (req, res) {
+        try{
+
+            //Coding assumption: resident who is requesting to join an affiliation has affiliationId set to "NULL"
+            //get resident SQL object
+            const resident = await ResidentSQL.findByPk(req.params.residentID);
+            if (!resident) {
+                return errors_list.resident_not_found(res, req.params.residentID);
+            }
+            
+            //get affiliation SQL object
+            const affiliation = await AffiliationSQL.findByPk(req.params.affiliationID);
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    error: 'Unable fetch affiliation ID: ' + req.params.affiliationID
+                });
+            }
+            //check if the user type is epau
+            if(req.userData.user_type === 'EPAUs') {
+                //check that epau id matches resident's ResidentControllerId
+                if (req.userData.userID != resident.ResidentControllerId){
+                    return res.status(401).json(
+                        {
+                            success: false,
+                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+                        }
+                    )
+                }
+                //find the request for specified resident and affiliation that will be revoked
+
+                var existingAffilReq = await AffiliationRequestSQL.findAll({
+                    where:{
+                        residentId: req.params.residentID,
+                        affiliationId: req.params.affiliationID
+                    }
+                    ,attributes:{exclude:['createdAt', 'updatedAt']}
+                });
+
+                //if there is no request to be revoked
+                if (!existingAffilReq.resident){
+                    return errors_list.affiliation_request_does_not_exist(res,req.params.residentID,req.params.affiliationID);
+                }
+                
+                //request can only be revoked if the status is 'Pending'
+                if (!existingAffilReq[0].status === 'Pending'){
+                    return errors_list.fail_to_revoke_affiliation_request(res)
+                }
+                        
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized ' + req.userData.user_type
+                });
+            }
+
+            //Create an affiliation request
+            const newAffilRequest = await AffiliationRequestSQL.destroy({
+               where:{
+                residentId: req.params.residentID,
+                affiliationId: req.params.affiliationID
+               }
+            })
+               
+            return res.status(201).json({
+                success: true,
+                message: 'Affiliation request deleted successfully'
             });
                 
         }
