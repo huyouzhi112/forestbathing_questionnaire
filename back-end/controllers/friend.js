@@ -38,6 +38,7 @@ exports.checkAlreadyFriends = async function (user, friend) {
                     ENPAU2: friend.id
                 }
             })
+
             if (!friendship) {
                 friendship = await friend_ENPAU_ENPAU.findOne({
                     where: {
@@ -46,6 +47,8 @@ exports.checkAlreadyFriends = async function (user, friend) {
                     }
                 })
             }
+
+
         } else if (user.user_type == "ENPAU" && friend.user_type == "EP") {
             friendship = await friend_EP_ENPAU.findOne({
                 where: {
@@ -81,6 +84,7 @@ exports.checkAlreadyFriends = async function (user, friend) {
                     EP2: friend.id
                 }
             })
+
             if (!friendship) {
                 friendship = await friend_EP_EP.findOne({
                     where: {
@@ -89,6 +93,7 @@ exports.checkAlreadyFriends = async function (user, friend) {
                     }
                 })
             }
+
         } else if (user.user_type == "EP" && friend.user_type == "Resident") {
             friendship = await friend_resident_EP.findOne({
                 where: {
@@ -103,6 +108,7 @@ exports.checkAlreadyFriends = async function (user, friend) {
                     EPAU2: friend.id
                 }
             })
+
             if (!friendship) {
                 friendship = await friend_EPAU_EPAU.findOne({
                     where: {
@@ -111,6 +117,8 @@ exports.checkAlreadyFriends = async function (user, friend) {
                     }
                 })
             }
+
+
         } else if (user.user_type == "EPAU" && friend.user_type == "ENPAU") {
             friendship = await friend_EPAU_ENPAU.findOne({
                 where: {
@@ -160,6 +168,7 @@ exports.checkAlreadyFriends = async function (user, friend) {
                     resident2: friend.id
                 }
             })
+
             if (!friendship) {
                 friendship = await friend_resident_resident.findOne({
                     where: {
@@ -168,6 +177,8 @@ exports.checkAlreadyFriends = async function (user, friend) {
                     }
                 })
             }
+
+
         } else {
             throw Error("Invalid user types")
         }
@@ -200,14 +211,19 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
                     ENPAU2: acceptor.id
                 }
             })
+            friendRequests2 = await ENPAU_ENPAU_friend_request.findAll({
+                where: {
+                    ENPAU2: requestor.id,
+                    ENPAU1: acceptor.id
+                }
+            })
             if (!friendRequests) {
-                friendRequests = await ENPAU_ENPAU_friend_request.findAll({
-                    where: {
-                        ENPAU2: requestor.id,
-                        ENPAU1: acceptor.id
-                    }
-                })
+                friendRequests = []
             }
+            if (!friendRequests2) {
+                friendRequests2 = []
+            }
+            friendRequests = friendRequests.concat(friendRequests2)
         } else if (requestor.user_type == "ENPAU" && acceptor.user_type == "EP") {
             friendRequests = await EP_ENPAU_friend_request.findAll({
                 where: {
@@ -243,14 +259,20 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
                     EP2: acceptor.id
                 }
             })
+            friendRequests2 = await EP_EP_friend_request.findAll({
+                where: {
+                    EP2: requestor.id,
+                    EP1: acceptor.id
+                }
+            })
             if (!friendRequests) {
-                friendRequests = await EP_EP_friend_request.findAll({
-                    where: {
-                        EP2: requestor.id,
-                        EP1: acceptor.id
-                    }
-                })
+                friendRequests = []
             }
+            if (!friendRequests2) {
+                friendRequests2 = []
+            }
+            friendRequests = friendRequests.concat(friendRequests2)
+
         } else if (requestor.user_type == "EP" && acceptor.user_type == "Resident") {
             friendRequests = await resident_EP_friend_request.findAll({
                 where: {
@@ -265,14 +287,20 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
                     EPAU2: acceptor.id
                 }
             })
+            friendRequests2 = await EPAU_EPAU_friend_request.findAll({
+                where: {
+                    EPAU2: requestor.id,
+                    EPAU1: acceptor.id
+                }
+            })
             if (!friendRequests) {
-                friendRequests = await friend_EPAU_EPAU.findAll({
-                    where: {
-                        EPAU2: requestor.id,
-                        EPAU1: acceptor.id
-                    }
-                })
+                friendRequests = []
             }
+            if (!friendRequests2) {
+                friendRequests2 = []
+            }
+            friendRequests = friendRequests.concat(friendRequests2)
+
         } else if (requestor.user_type == "EPAU" && acceptor.user_type == "ENPAU") {
             friendRequests = await EPAU_ENPAU_friend_request.findAll({
                 where: {
@@ -322,20 +350,26 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
                     resident2: acceptor.id
                 }
             })
+            friendRequests2 = await resident_resident_friend_request.findAll({
+                where: {
+                    resident2: requestor.id,
+                    resident1: acceptor.id
+                }
+            })
             if (!friendRequests) {
-                friendRequests = await resident_resident_friend_request.findAll({
-                    where: {
-                        resident2: requestor.id,
-                        resident1: acceptor.id
-                    }
-                })
+                friendRequests = []
             }
+            if (!friendRequests2) {
+                friendRequests2 = []
+            }
+            friendRequests = friendRequests.concat(friendRequests2)
+
         } else {
             throw Error("Invalid user types")
         }
 
         if (!friendRequests) {
-            return null
+            return []
         }
         return friendRequests
     }

@@ -184,7 +184,7 @@ router.post('/signup', checkAuth,
     });
 
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
-    login.login(req, res, AdminSQL);
+    login.login(req, res, ENPAUSQL);
 });
 
 router.post('/logout', checkAuth, function (req, res) {
