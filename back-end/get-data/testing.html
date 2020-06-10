@@ -37,6 +37,8 @@ To
 <button id='acceptFR'>accept friend request</button>
 <button id='rejectFR'>reject friend request</button>
 <button id='deleteFriend'>delete friend</button>
+<button id='revokeFR'>revoke friend request</button>
+
 <br>
 <button id="createEPAUwithEP">create EPAU with EP</button>
 <!-- <button id="createEP">create EP</button> -->
@@ -48,7 +50,7 @@ To
     let token
     const createENPAU = async function(){
         let enpau = {
-            username:"epau" + Math.floor((Math.random() * 10000) + 1),
+            username:"enpau" + Math.floor((Math.random() * 10000) + 1),
             password:"Pass1@",
             first_name:"Ryan",
             last_name:"CHANG",
@@ -97,7 +99,7 @@ To
         res = await res.json()
         console.log(res)
         await login(epau.username,"epaus")
-
+        epau.username = "ep" + Math.floor((Math.random() * 10000) + 1),
         res = await fetch(domain + 'api/eps/new-subscription', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -293,6 +295,25 @@ To
     })
     document.getElementById("rejectFR").addEventListener('click',async ()=>{
         let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/reject`
+        let res = await fetch(domain + route, {
+            method: 'PUT', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+            // body:JSON.stringify(epau)
+        })
+        res = await res.json()
+        console.log(res)
+    })
+    document.getElementById("revokeFR").addEventListener('click',async ()=>{
+        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/revoke`
         let res = await fetch(domain + route, {
             method: 'PUT', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin

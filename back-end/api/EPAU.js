@@ -52,12 +52,19 @@ router.route('/:EPAUID')
                         { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
                     );
                     if (!epau) {
-                        return errors_list.admin_not_found(res, req.params.EPAUID);
+                        return res.status(404).json({
+                            success: false,
+                            error: "Unable to fetch account"
+                        })
                     }
-                    
+                    const friends = await epau.getAllFriends()
+                    const requests = await epau.getAllRequests()
+
                     return res.status(200).json({
                         success: true,
-                        epau: epau
+                        epau: epau,
+                        friends: friends,
+                        friendRequests: requests
                     });
 
                 } catch (error) {
@@ -74,33 +81,36 @@ router.route('/:EPAUID')
 
         celebrate({
             params: Joi.object().keys({
-                adminID: Joi.string().length(36).required()
+                EPAUID: Joi.string().length(36).required()
             }),
             body: SignupEditValidation.accounts_PUT_schema
         }),
 
         async function (req, res) {
-            // Prevent req.body to change senstive information
-            delete req.body.affiliation_id;
-            delete req.body.username;
-            delete req.body.password;
-            delete req.body.salt;
-            delete req.body.saltedHash;
-            delete req.body.subscription_status;
-
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
+            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'EPAUs' && req.userData.userID === req.params.EPAUID)) {
                 try {
-                    const admin = await AdminSQL.findByPk(req.params.adminID);
-                    if (!admin) {
-                        return errors_list.admin_not_found(res, req.params.adminID);
+                    const epau = await EPAUSQL.findByPk(
+                        req.params.EPAUID,
+                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    );
+                    if (!epau) {
+                        return res.status(404).json({
+                            success: false,
+                            error: "Unable to fetch account"
+                        })
                     }
-
-                    await admin.update(req.body);
+                    let newChanges = {
+                        first_name: req.body.first_name,
+                        middle_name: req.body.middle_name,
+                        last_name: req.body.last_name,
+                    }
+                    await epau.update(newChanges)
 
                     return res.status(200).json({
                         success: true,
-                        admin: admin,
+                        epau: epau,
                     });
+
                 } catch (error) {
                     return errors_list.general(res, error);
                 }
@@ -112,7 +122,7 @@ router.route('/:EPAUID')
     );
 
 
-router.post('/signup', 
+router.post('/signup',
 
     celebrate({ body: SignupEditValidation.accounts_POST_schema }),
 
@@ -140,9 +150,9 @@ router.post('/signup',
                 user_type: "EPAU"
             });
             let codes = []
-            for(let i = 0 ;i<5;i++){
+            for (let i = 0; i < 5; i++) {
                 codes[i] = {
-                    status:"Unused"
+                    status: "Unused"
                 }
             }
             const streaming_codes = await StreamingCodesSQL.bulkCreate(codes)
@@ -161,20 +171,20 @@ router.post('/signup',
 
     });
 
-router.post('/buy-subscription', checkAuth, async function (req,res){
-    try{
-        if(req.userData.user_type!='EPAUs'){
+router.post('/buy-subscription', checkAuth, async function (req, res) {
+    try {
+        if (req.userData.user_type != 'EPAUs') {
             return errors_list.unauthorized(res)
         }
         const you = await EPAUSQL.findByPk(req.userData.userID)
-        you.numberOfSubscriptions ++
+        you.numberOfSubscriptions++
         await you.save()
         return res.status(200).json({
-            success:true,
+            success: true,
             EPAU: you
         })
-        
-    }catch(error){
+
+    } catch (error) {
         console.log(error)
         return errors_list.general(res, error);
 

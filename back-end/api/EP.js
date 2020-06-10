@@ -31,7 +31,7 @@ const errors_list = require('../controllers/errors');
 // Routing
 
 
-router.route('/:EPAUID')
+router.route('/:EPID')
 
     //get admin by ID: only for systems or admin themself
     .get(checkAuth,
@@ -39,32 +39,40 @@ router.route('/:EPAUID')
         //check formatting of adminID
         celebrate({
             params: Joi.object().keys({
-                EPAUID: Joi.string().length(36).required()
+                EPID: Joi.string().length(36).required()
             }),
         }),
 
         async function (req, res) {
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'EPAU' && req.userData.userID === req.params.EPAUID)) {
-                try {
-                    const epau = await EPAUSQL.findByPk(
-                        req.params.EPAUID,
-                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-                    );
-                    if (!epau) {
-                        return errors_list.admin_not_found(res, req.params.EPAUID);
-                    }
-
-                    return res.status(200).json({
-                        success: true,
-                        epau: epau
-                    });
-
-                } catch (error) {
-                    return errors_list.general(res, error);
+            try {
+                const ep = await EPSQL.findByPk(
+                    req.params.EPID,
+                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                );
+                if (!ep) {
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch account"
+                    })
                 }
+                if (req.userData.user_type === 'Systems') {
 
-            } else {
-                return errors_list.unauthorized(res);
+                } else if (req.userData.user_type == 'EPAUs' && req.userData.userID == ep.EPControllerId) {
+
+                } else {
+                    return errors_list.unauthorized(res);
+                }
+                const friends = await ep.getAllFriends()
+                const requests = await ep.getAllRequests()
+                return res.status(200).json({
+                    success: true,
+                    ep: ep,
+                    friends: friends,
+                    friendRequests: requests
+                });
+            } catch (error) {
+                console.log(error)
+                return errors_list.general(res, error);
             }
         }
     )
@@ -73,39 +81,46 @@ router.route('/:EPAUID')
 
         celebrate({
             params: Joi.object().keys({
-                adminID: Joi.string().length(36).required()
+                EPID: Joi.string().length(36).required()
             }),
-            body: SignupEditValidation.accounts_PUT_schema
+            body: SignupEditValidation.residents_PUT_schema
         }),
 
         async function (req, res) {
-            // Prevent req.body to change senstive information
-            delete req.body.affiliation_id;
-            delete req.body.username;
-            delete req.body.password;
-            delete req.body.salt;
-            delete req.body.saltedHash;
-            delete req.body.subscription_status;
-
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
-                try {
-                    const admin = await AdminSQL.findByPk(req.params.adminID);
-                    if (!admin) {
-                        return errors_list.admin_not_found(res, req.params.adminID);
-                    }
-
-                    await admin.update(req.body);
-
-                    return res.status(200).json({
-                        success: true,
-                        admin: admin,
-                    });
-                } catch (error) {
-                    return errors_list.general(res, error);
+            try {
+                const ep = await EPSQL.findByPk(
+                    req.params.EPID,
+                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                );
+                if (!ep) {
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch account"
+                    })
                 }
+                if (req.userData.user_type === 'Systems') {
 
-            } else {
-                return errors_list.unauthorized(res);
+                } else if (req.userData.user_type == 'EPAUs' && req.userData.userID == ep.EPControllerId) {
+
+                } else {
+                    return errors_list.unauthorized(res);
+                }
+                let newChanges = {
+                    first_name: req.body.first_name,
+                    middle_name: req.body.middle_name,
+                    last_name: req.body.last_name,
+                    birth_date:req.body.birth_date,
+                    age:req.body.age,
+                }
+                await ep.update(newChanges)
+
+                return res.status(200).json({
+                    success: true,
+                    ep: ep,
+                });
+            } catch (error) {
+                console.log(error)
+                return errors_list.general(res, error);
             }
         }
     );
@@ -128,7 +143,7 @@ router.post('/new-subscription',
         if (!strongRegex.test(req.body.password)) {
             return errors_list.password_too_weak(res);
         }
-        
+
         // const newUser = helper.encryptUserPassword(req.body.password);
         try {
             // Check if the epau has enough subscriptions bought
@@ -155,7 +170,7 @@ router.post('/new-subscription',
                 first_name: req.body.first_name,
                 middle_name: req.body.middle_name || '',
                 last_name: req.body.last_name,
-                age:req.body.age || -1,
+                age: req.body.age || -1,
                 user_type: "EP",
                 EPControllerId: epau.id
             });

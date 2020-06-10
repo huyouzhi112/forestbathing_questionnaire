@@ -309,7 +309,7 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
                 }
             })
         } else if (requestor.user_type == "EPAU" && acceptor.user_type == "EP") {
-            friendRequests = await friend_EPAU_EP.findAll({
+            friendRequests = await EPAU_EP_friend_request.findAll({
                 where: {
                     EPAUId: requestor.id,
                     EPId: acceptor.id

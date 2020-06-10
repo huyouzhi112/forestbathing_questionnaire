@@ -17,21 +17,38 @@ const EP_EP_friend_request = require("../models/friend_requests/EP_EP_friend_req
 const resident_ENPAU_friend_request = require("../models/friend_requests/resident_ENPAU_friend_request")
 const resident_EP_friend_request = require("../models/friend_requests/resident_EP_friend_request")
 const resident_resident_friend_request = require("../models/friend_requests/resident_resident_friend_request")
+
+
+const EPAUSQL = require('../models/external_paying_autonomous_user')
+const EPSQL = require('../models/external_player')
+const ResidentSQL = require('../models/long_term_care_models/resident')
 //family group request uses polumorphic associations for outsider type
 class ENPAU extends Model {
 
   async getAllFriends() {
     const epaufriends = await this.getEPAUs()
     const epfriends = await this.getEPs()
-    // const enpaufriends =await sequelize.query(`SELECT * FROM enpaus,enpau_enpau_friends INNER JOIN enpau_enpau_friends ON ENPAU.id = enpau_enpau_friend.ENPAU1 OR ENPAU.id = enpau_enpau_friend.ENPAU2 AND (enpau_enpau_friend.ENPAU1='${this.id}' OR enpau_enpau_friends.ENPAU2 ='${this.id}')`)
-    //     SELECT 'ENPAU'.'id', ''ENPAU''.'username', 'ENPAU'.'salt', 'ENPAU'.'saltedHash', 'ENPAU'.'first_name', 'ENPAU'.'middle_name', 'ENPAU'.'last_name', 
-    // 'ENPAU'.'email', 'ENPAU'.'user_type', 'ENPAU'.'createdAt', 'ENPAU'.'updatedAt', 'ENPAU_ENPAU_friend'.'description' AS 'ENPAU_ENPAU_friend.description', 'ENPAU_ENPAU_friend'.'createdAt' 
-    // AS 'ENPAU_ENPAU_friend.createdAt', 'ENPAU_ENPAU_friend'.'updatedAt' AS 'ENPAU_ENPAU_friend.updatedAt', 'ENPAU_ENPAU_friend'.'EPAUId' AS 'ENPAU_ENPAU_friend.EPAUId', 'ENPAU_ENPAU_friend'.'ENPAUId' AS 'ENPAU_ENPAU_friend.ENPAUId' FROM 'ENPAUs' AS 'ENPAU' INNER JOIN 'ENPAU_ENPAU_friend' AS 'ENPAU_ENPAU_friend' 
-    // ON 'ENPAU'.'id' = 'ENPAU_ENPAU_friend'.'EPAUId' AND 'ENPAU_ENPAU_friend'.'ENPAU1' = '6056f66c-2a8e-4976-b74c-0abe9212ca4f'
-    const residentfriends = await this.getResidents()
-    return residentfriends.concat(epaufriends).concat(epfriends)//.concat(enpaufriends)
+    const enpaufriends = await sequelize.query(`SELECT * FROM enpaus AS E, enpau_enpau_friends as F WHERE F.ENPAU1 = '${this.id}' AND F.ENPAU2 = E.id UNION SELECT * FROM enpaus AS E, enpau_enpau_friends as F WHERE F.ENPAU2 = '${this.id}' AND F.ENPAU1 = E.id`)
+    let residentfriends = await this.getResidents()
+    residentfriends = residentfriends.concat(enpaufriends[0])
+    residentfriends = residentfriends.concat(epaufriends)
+    residentfriends = residentfriends.concat(epfriends)
+    return residentfriends
   }
-
+  async getAllRequests(){
+    const enpaurequests  =await ENPAU_ENPAU_friend_request.findAll({where:{
+      [Op.or]:[{ENPAU1:this.id},{ENPAU2:this.id}]
+    },
+    include: { all: true }
+  })
+    const epaurequests = await this.getEPAU_ENPAU_friend_requests({ include: { all: true }})
+    const eprequests = await this.getEP_ENPAU_friend_requests({ include: { all: true }})
+    let residentrequests = await this.getResident_ENPAU_friend_requests({ include: { all: true }})
+    residentrequests = residentrequests.concat(enpaurequests)
+    residentrequests = residentrequests.concat(epaurequests)
+    residentrequests = residentrequests.concat(eprequests)
+    return residentrequests
+  }
   async addFriend(friend) {
     try {
       const areFriends = await friendController.checkAlreadyFriends(this, friend)
@@ -169,11 +186,12 @@ class ENPAU extends Model {
         } else if (request.receiverType == 'Resident') {
           propertyName = 'resident2'
         }
-        if (request.requestorType != this.user_type || request[propertyName] != this.id) {
+        if (request[propertyName] != this.id) {
           throw Error(`${this.id} is not the receiver of the request`)
         }
       } else {
         // Check your supposed to be receiving it
+        console.log(request.receiverType , this.user_type)
         if (request.receiverType == this.user_type) {
           let propertyName
           if (request.receiverType == "EP") {
@@ -185,6 +203,7 @@ class ENPAU extends Model {
           } else if (request.receiverType == 'Resident') {
             propertyName = 'residentId'
           }
+          console.log( request[propertyName], this.id)
           if (request[propertyName] != this.id) {
             throw Error(`${this.id} is not the receiver of the request`)
           }
@@ -203,6 +222,64 @@ class ENPAU extends Model {
       }
       // Make a new friend now
       await this.addFriend(requestor)
+    } catch (e) {
+      throw e
+    }
+  }
+  async revokeRequestSentTo(receiver){
+    try {
+      // Find the request between you
+      const friendRequestsFromFriend = await friendController.checkFriendRequestExists(this, receiver)
+      let request
+      if (friendRequestsFromFriend) {
+        // There will only be one Pending friend request between these two people
+        friendRequestsFromFriend.forEach((r) => {
+          if (r.status == 'Pending') {
+            request = r
+          }
+        })
+      }
+      if (!request) {
+        throw Error(`There's no friend request sent from  ${this.id} to ${receiver.id}`)
+      }
+      // Check if the request is sent from you?
+      if (request.fromFirst) {
+        // requestor is 1, recevievr is 2
+        let propertyName
+        if (request.requestorType == "EP") {
+          propertyName = 'EP1'
+        } else if (request.requestorType == 'EPAU') {
+          propertyName = 'EPAU1'
+        } else if (request.requestorType == 'ENPAU') {
+          propertyName = 'ENPAU1'
+        } else if (request.requestorType == 'Resident') {
+          propertyName = 'resident1'
+        }
+        if (request.requestorType != this.user_type || request[propertyName] != this.id) {
+          throw Error(`${this.id} is not the requestor of the request`)
+        }
+      } else {
+        // Check your supposed to be receiving it
+        if (request.requestorType == this.user_type) {
+          let propertyName
+          if (request.requestorType == "EP") {
+            propertyName = 'EPId'
+          } else if (request.requestorType == 'EPAU') {
+            propertyName = 'EPAUId'
+          } else if (request.requestorType == 'ENPAU') {
+            propertyName = 'ENPAUId'
+          } else if (request.requestorType == 'Resident') {
+            propertyName = 'residentId'
+          }
+          if (request[propertyName] != this.id) {
+            throw Error(`${this.id} is not the requestor of the request`)
+          }
+        } else {
+          throw Error(`${this.id} is not the requestor of the request`)
+        }
+      }
+      request.status = 'Revoked Request'
+      await request.save()
     } catch (e) {
       throw e
     }

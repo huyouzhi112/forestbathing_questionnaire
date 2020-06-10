@@ -54,6 +54,9 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
                 // error: "Invalid user type"
             // })
         }
+        if(!user){
+            throw Error("Unable to fetch userID: " + userID)
+        }
         let friend
         if (friend_type == 'EP') {
             friend = await EPSQL.findByPk(req.params.friendID)
@@ -73,6 +76,9 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
             //     success: false,
             //     error: "Invalid friend type"
             // })
+        }
+        if(!friend){
+            throw Error("Unable to fetch friendID: " + friendID)
         }
         // If for resident or ep, check that you are in charge of that person
         // These requests are done by person in charge
@@ -160,6 +166,21 @@ router.put('/:user_type/:userID/:friend_type/:friendID/reject', checkAuth, async
         return res.status(201).json({
             success: true,
             message: `Successfully rejected friend request from ${req.params.friendID} to ${req.params.userID}`
+        })
+    } catch (error) {
+        console.log(error)
+
+        return errors_list.general(res, error);
+    }
+})
+router.put('/:user_type/:userID/:friend_type/:friendID/revoke', checkAuth, async function (req, res) {
+    try {
+        await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
+            await user.revokeRequestSentTo(friend)
+        })
+        return res.status(200).json({
+            success: true,
+            message: `Successfully revoked friend request from ${req.params.userID} to ${req.params.friendID}`
         })
     } catch (error) {
         console.log(error)

@@ -33,7 +33,7 @@ const errors_list = require('../controllers/errors');
 // Routing
 
 
-router.route('/:EPAUID')
+router.route('/:ENPAUID')
 
     //get admin by ID: only for systems or admin themself
     .get(checkAuth,
@@ -41,24 +41,29 @@ router.route('/:EPAUID')
         //check formatting of adminID
         celebrate({
             params: Joi.object().keys({
-                adminID: Joi.string().length(36).required()
+                ENPAUID: Joi.string().length(36).required()
             }),
         }),
 
         async function (req, res) {
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'EPAUs' && req.userData.userID === req.params.adminID)) {
+            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'ENPAUs' && req.userData.userID === req.params.ENPAUID)) {
                 try {
-                    const epau = await EPAUSQL.findByPk(
-                        req.params.adminID,
+                    const enpau = await ENPAUSQL.findByPk(
+                        req.params.ENPAUID,
                         { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
                     );
-                    if (!admin) {
-                        return errors_list.admin_not_found(res, req.params.adminID);
-                    }
-
+                    if (!enpau) {
+                        return res.status(404).json({
+                            success:false,
+                            error:"Unable to fetch account"
+                        })                    }
+                    const friends = await enpau.getAllFriends()
+                    const requests = await enpau.getAllRequests()
                     return res.status(200).json({
                         success: true,
-                        admin: admin
+                        enpau: enpau,
+                        friends:friends,
+                        friendRequests:requests
                     });
 
                 } catch (error) {
@@ -75,33 +80,37 @@ router.route('/:EPAUID')
 
         celebrate({
             params: Joi.object().keys({
-                adminID: Joi.string().length(36).required()
+                ENPAUID: Joi.string().length(36).required()
             }),
             body: SignupEditValidation.accounts_PUT_schema
         }),
 
         async function (req, res) {
-            // Prevent req.body to change senstive information
-            delete req.body.affiliation_id;
-            delete req.body.username;
-            delete req.body.password;
-            delete req.body.salt;
-            delete req.body.saltedHash;
-            delete req.body.subscription_status;
-
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
+            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'ENPAUs' && req.userData.userID === req.params.ENPAUID)) {
                 try {
-                    const admin = await AdminSQL.findByPk(req.params.adminID);
-                    if (!admin) {
-                        return errors_list.admin_not_found(res, req.params.adminID);
+                    const enpau = await ENPAUSQL.findByPk(
+                        req.params.ENPAUID,
+                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    );
+                    if (!enpau) {
+                        return res.status(404).json({
+                            success:false,
+                            error:"Unable to fetch account"
+                        })                    
                     }
-
-                    await admin.update(req.body);
-
+                    
+                    let newChanges = {
+                        first_name: req.body.first_name,
+                        middle_name: req.body.middle_name,
+                        last_name: req.body.last_name,
+                    }
+                    await enpau.update(newChanges)
+                    
                     return res.status(200).json({
                         success: true,
-                        admin: admin,
+                        enpau: enpau,
                     });
+
                 } catch (error) {
                     return errors_list.general(res, error);
                 }

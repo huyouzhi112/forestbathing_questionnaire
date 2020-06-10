@@ -17,20 +17,32 @@ const EP_EP_friend_request = require("../models/friend_requests/EP_EP_friend_req
 const resident_ENPAU_friend_request = require("../models/friend_requests/resident_ENPAU_friend_request")
 const resident_EP_friend_request = require("../models/friend_requests/resident_EP_friend_request")
 const resident_resident_friend_request = require("../models/friend_requests/resident_resident_friend_request")
+
+const ENPAUSQL = require('../models/external_non_paying_autonomous_user')
+const EPSQL = require('../models/external_player')
+const ResidentSQL = require('../models/long_term_care_models/resident')
 class EPAU extends Model {
 
   async getAllFriends() {
     const enpaufriends = await this.getENPAUs()
     const epfriends = await this.getEPs()
-    // const enpaufriends =await sequelize.query(`SELECT * FROM enpaus,enpau_enpau_friends INNER JOIN enpau_enpau_friends ON ENPAU.id = enpau_enpau_friend.ENPAU1 OR ENPAU.id = enpau_enpau_friend.ENPAU2 AND (enpau_enpau_friend.ENPAU1='${this.id}' OR enpau_enpau_friends.ENPAU2 ='${this.id}')`)
-    //     SELECT 'ENPAU'.'id', ''ENPAU''.'username', 'ENPAU'.'salt', 'ENPAU'.'saltedHash', 'ENPAU'.'first_name', 'ENPAU'.'middle_name', 'ENPAU'.'last_name', 
-    // 'ENPAU'.'email', 'ENPAU'.'user_type', 'ENPAU'.'createdAt', 'ENPAU'.'updatedAt', 'ENPAU_ENPAU_friend'.'description' AS 'ENPAU_ENPAU_friend.description', 'ENPAU_ENPAU_friend'.'createdAt' 
-    // AS 'ENPAU_ENPAU_friend.createdAt', 'ENPAU_ENPAU_friend'.'updatedAt' AS 'ENPAU_ENPAU_friend.updatedAt', 'ENPAU_ENPAU_friend'.'EPAUId' AS 'ENPAU_ENPAU_friend.EPAUId', 'ENPAU_ENPAU_friend'.'ENPAUId' AS 'ENPAU_ENPAU_friend.ENPAUId' FROM 'ENPAUs' AS 'ENPAU' INNER JOIN 'ENPAU_ENPAU_friend' AS 'ENPAU_ENPAU_friend' 
-    // ON 'ENPAU'.'id' = 'ENPAU_ENPAU_friend'.'EPAUId' AND 'ENPAU_ENPAU_friend'.'ENPAU1' = '6056f66c-2a8e-4976-b74c-0abe9212ca4f'
-    const residentfriends = await this.getResidents()
-    return residentfriends.concat(enpaufriends).concat(epfriends)//.concat(enpaufriends)
+    const epaufriends =await sequelize.query(`SELECT * FROM epaus AS E, epau_epau_friends as F WHERE F.EPAU1 = '${this.id}' AND F.EPAU2 = E.id UNION SELECT * FROM epaus AS E, epau_epau_friends as F WHERE F.EPAU2 = '${this.id}' AND F.EPAU1 = E.id`)
+    let residentfriends = await this.getResidents()
+    residentfriends = residentfriends.concat(enpaufriends)
+    residentfriends = residentfriends.concat(epaufriends[0])
+    residentfriends = residentfriends.concat(epfriends)
+    return residentfriends
   }
-
+  async getAllRequests(){
+    const enpaurequests = await this.getEPAU_ENPAU_friend_requests({include:[{model:ENPAUSQL}]})
+    const epaurequests  =await sequelize.query(`SELECT * FROM epaus AS E, epau_epau_friend_requests as F WHERE F.EPAU1 = '${this.id}' AND F.EPAU2 = E.id UNION SELECT * FROM epaus AS E, epau_epau_friend_requests as F WHERE F.EPAU2 = '${this.id}' AND F.EPAU1 = E.id`)
+    const eprequests = await this.getEPAU_EP_friend_requests({include:[{model:EPSQL}]})
+    let residentrequests = await this.getEPAU_resident_friend_requests({include:[{model:ResidentSQL}]})
+    residentrequests = residentrequests.concat(epaurequests[0])
+    residentrequests = residentrequests.concat(enpaurequests)
+    residentrequests = residentrequests.concat(eprequests)
+    return residentrequests
+  }
   async addFriend(friend) {
     try {
       const areFriends = await friendController.checkAlreadyFriends(this, friend)
@@ -187,7 +199,7 @@ class EPAU extends Model {
           } else if (request.receiverType == 'Resident') {
             propertyName = 'residentId'
           }
-          if (request.requestorType != this.user_type || request[propertyName] != this.id) {
+          if (request[propertyName] != this.id) {
             throw Error(`${this.id} is not the receiver of the request`)
           }
         } else {
@@ -212,7 +224,7 @@ class EPAU extends Model {
   async revokeRequestSentTo(receiver){
     try {
       // Find the request between you
-      const friendRequestsFromFriend = await friendController.checkFriendRequestExists(requestor, this)
+      const friendRequestsFromFriend = await friendController.checkFriendRequestExists(this, receiver)
       let request
       if (friendRequestsFromFriend) {
         // There will only be one Pending friend request between these two people
@@ -223,7 +235,7 @@ class EPAU extends Model {
         })
       }
       if (!request) {
-        throw Error(`There's no friend request sent from  ${requestor.id} to ${this.id}`)
+        throw Error(`There's no friend request sent from  ${this.id} to ${receiver.id}`)
       }
       // Check if the request is sent from you?
       if (request.fromFirst) {
@@ -261,8 +273,8 @@ class EPAU extends Model {
           throw Error(`${this.id} is not the requestor of the request`)
         }
       }
-      r.status = 'Revoked Request'
-      await r.save()
+      request.status = 'Revoked Request'
+      await request.save()
     } catch (e) {
       throw e
     }
