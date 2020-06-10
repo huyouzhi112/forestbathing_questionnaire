@@ -54,6 +54,7 @@ const ENPAUroutes = require('./api/ENPAU')
 const EProutes = require('./api/EP')
 const CentivizerPeopleRoutes = require('./api/centivizer_people')
 const friendRoutes = require('./api/friend')
+const unitRoutes = require('./api/unit')
 
 const errLogging = require('./middleware/errLogging')
 const reqLogging = require('./middleware/requestLogging')
@@ -250,6 +251,7 @@ app.use('/api/enpaus', ENPAUroutes);
 app.use('/api/eps', EProutes);
 app.use('/api/centivizer-peoples', CentivizerPeopleRoutes);
 app.use('/api/friends', friendRoutes);
+app.use('/api/units',unitRoutes);
 
 app.use('/api/admins', admin);
 app.use('/api/staffs', staffs);
