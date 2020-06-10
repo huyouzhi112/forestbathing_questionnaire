@@ -1290,4 +1290,43 @@ router.delete('/:family_group_name/remove-members', checkAuth,
     }
 )
 
+router.get('/all-family-group-requests/:userType/:userID', checkAuth,
+
+    celebrate({
+        params: Joi.object().keys({
+            userType: Joi.string().required(),
+            userID: Joi.string().guid(),
+        }),
+    }),
+
+    async function (req, res){
+
+        try{
+            //check if the user has control over the account / profile family group requests
+            if(req.userData.user_type !== 'Systems'){
+                let permission_error = await errorInHandlingPermission(req.params.userType, req.params.userID, req.userData.userID, res);
+                if(permission_error){ return permission_error; }
+            }
+            
+            //fetch all the active requests received by this user from family group managers
+            let requests = await FamilyGroupRequestSQL.findAll({
+                where: {
+                    [Op.and]: [
+                        {outsiderType: req.params.userType},
+                        {outsiderId: req.params.userID},
+                    ]
+                }
+            });
+
+            return res.status(200).json({
+                success: true,
+                family_group_requests: requests,
+            });
+
+        } catch(error){
+            return errors_list.general(res, error);
+        }
+        
+    }
+);
 module.exports = router;

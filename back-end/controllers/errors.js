@@ -168,6 +168,13 @@ exports.unknown_outsider_type = function(res){
     });
 }
 
+exports.unknown_user_type = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'Given user type is not applicable',
+    });
+}
+
 exports.cannot_remove_type = function(res, type){
     return res.status(400).json({
         success: false,
