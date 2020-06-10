@@ -988,7 +988,7 @@ router.delete('/:family_group_name/remove-members', checkAuth,
                     }
 
                     //check if they are in charge of all the profiles to remove
-                    let requester = await EPAUSQL.findByPk(req.userData.userId);
+                    let requester = await EPAUSQL.findByPk(req.userData.userID);
                     console.log(requester);
                     if(!requester){ return errors_list.EPAU_not_found(res, req.userData.userID);}
 
@@ -1036,7 +1036,7 @@ router.delete('/:family_group_name/remove-members', checkAuth,
                 if(req.body.ENPAU_ids.length > 1){ return errors_list.cannot_remove_type(res, 'ENPAU');}
 
                 if(req.body.ENPAU_ids.length === 1 && req.body.ENPAU_ids[0] !== req.userData.userID){ 
-                    return errors_list.cannot_remove_type(res, 'EP');
+                    return errors_list.cannot_remove_type(res, 'ENPAU');
                 }
 
             } else {    //unauthorized
