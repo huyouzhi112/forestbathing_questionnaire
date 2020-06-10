@@ -279,5 +279,6 @@ module.exports = Resident.init({
     type: Sequelize.STRING,
     allowNull: false
   },
+  profile_status: Sequelize.STRING, //
 }, { sequelize, modelName: 'resident' });
 

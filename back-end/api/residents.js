@@ -119,13 +119,17 @@ router.route('/:residentID')
                     return errors_list.general(res, error);
                 }
 
-            } else if (req.userData.user_type === 'LinkedAccounts') {
-                const error = await permissionChecker.checkResidentIsLinkedToCaregiver(req,res,req.params.residentID,req.userData.userID)
-                if(error){
-                    return error;
+            } else if(req.userData.user_type === 'EPAUs') {
+                //check that epau id matches resident's ResidentControllerId
+                if (req.userData.userID != resident.ResidentControllerId){
+                    return res.status(401).json(
+                        {
+                            success: false,
+                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+                        }
+                    )
                 }
-               
-            } else {
+            }  else {
                 return errors_list.unauthorized(res);
             }
 
@@ -156,7 +160,8 @@ router.route('/:residentID')
                 delete req.body.username;
                 delete req.body.password;
                 delete req.body.createdAt;
-                delete req.body.updatedAt 
+                delete req.body.updatedAt;
+                delete req.body.profile_status; 
 
                 //try to fetch resident
                 const resident = await ResidentSQL.findByPk(req.params.residentID)
@@ -164,6 +169,7 @@ router.route('/:residentID')
                     return errors_list.resident_not_found(res, req.params.residentID);
                 }
 
+                
                 //check authorization by role
                 if (req.userData.user_type === 'Systems') {
                     
@@ -209,9 +215,22 @@ router.route('/:residentID')
                         return errors_list.staff_unauthorized_to_edit_resident(res);
                     }
 
+                } 
+                else if(req.userData.user_type === 'EPAUs') {
+                    //check that epau id matches resident's ResidentControllerId
+                    if (req.userData.userID != resident.ResidentControllerId){
+                        return res.status(401).json(
+                            {
+                                success: false,
+                                error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+                            }
+                        )
+                    }
                 } else {
                     return errors_list.unauthorized(res);
-                }
+                } 
+
+               
 
                 //authorized: update resident
                 await resident.update(req.body);
@@ -239,6 +258,7 @@ router.route('/:residentID')
                 return errors_list.resident_not_part_of_affiliation(res);
             }
 
+            
             if (req.userData.user_type === 'Systems') {
                 
             } else if (req.userData.user_type === 'Admins') {
@@ -269,10 +289,22 @@ router.route('/:residentID')
                     return errors_list.staff_unauthorized_to_delete_resident(res);
                 }
                 
+            } 
+            else if(req.userData.user_type === 'EPAUs') {
+                //check that epau id matches resident's ResidentControllerId
+                if (req.userData.userID != resident.ResidentControllerId){
+                    return res.status(401).json(
+                        {
+                            success: false,
+                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+                        }
+                    )
+                }
             } else {
                 return errors_list.unauthorized(res);
-            }
-
+            } 
+            
+           
             //authorized: delete resident
             await resident.destroy();
             return res.status(200).json({
@@ -356,7 +388,8 @@ router.post('/new-subscription',
                     email: req.body.email || '',
                     country: req.body.country || '',
                     canAccessData:true,
-                    user_type:"Resident"
+                    user_type:"Resident",
+                    profile_status: "Subscribed"
                 });
             epau.addResidents(resident) //add new resident with epau as ResidentControllerId
 
@@ -373,7 +406,7 @@ router.post('/new-subscription',
     }
 
 )
-//TODO: replace this route with new subscription
+/*
 router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_schema }),checkAuth,
     async function (req, res) {
 
@@ -451,7 +484,7 @@ router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_sc
                     if (!verified) {
                         return errors_list.linkedAccount_ids_out_of_affiliation(res);
                     }
-                } */
+                } 
                 let newUser = helper.encryptUserPassword(req.body.password);
                 const resident = await ResidentSQL.create({
                     username: req.body.username,
@@ -572,7 +605,7 @@ router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_sc
                             error: "Not all linked_account_ids in request are apart of the affiliation your account is in charge of"
                         })
                     }
-                } */
+                } 
 
                 let newUser = helper.encryptUserPassword(req.body.password);
                 const resident = await ResidentSQL.create({
@@ -711,7 +744,7 @@ router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_sc
                             error: "Not all linked_account_ids in request are apart of the affiliation your account is in charge of"
                         })
                     }
-                } */
+                } 
 
                 let newUser = helper.encryptUserPassword(req.body.password);
                 const resident = await ResidentSQL.create({
@@ -789,7 +822,7 @@ router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_sc
             });
         }
 
-    }) 
+    }) */
 
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
     login.login(req, res, ResidentSQL)
@@ -1030,6 +1063,59 @@ router.post('/:residentID/accept-subscription',
         
 
     }
+)
+
+//unsubscribe a resident profile
+router.route('/:residentID/unsubscribe').put( celebrate({
+    params: Joi.object().keys({
+        residentID: Joi.string().length(36).required()
+    })
+    }),
+    checkAuth,
+    async function (req, res) {
+        try{
+            //find the resident
+            const resident = await ResidentSQL.findByPk(req.params.residentID);
+            if (!resident) {
+                return errors_list.resident_not_found(res, req.params.residentID);
+            }
+
+            //check the authority of user who could change the resident profile status
+            //check if the user type is epau
+            if (req.userData.user_type === 'Systems'){
+            
+            } else if(req.userData.user_type === 'EPAUs') {
+                //check that epau id matches resident's ResidentControllerId
+                if (req.userData.userID != resident.ResidentControllerId){
+                    return res.status(401).json(
+                        {
+                            success: false,
+                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+                        }
+                    )
+                }
+
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'unauthorized'
+                })
+            }
+
+            //change the resident's status to "unsubscribed"
+            await ResidentSQL.update({profile_status: 'Unsubscribed'},{where:{id:resident.id}})
+
+            return res.status(200).json({
+                success: true,
+                message: 'Resident ' + resident.id + " is now unsubscribed "
+            });
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    }
+
 )
 /* router.put('/edit/change_password', checkAuth, celebrate({ body: AuthenticateValidation.change_password }), function (req, res) {
     edit_account.change_password(req, res, ResidentDB);
