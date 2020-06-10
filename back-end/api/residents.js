@@ -391,7 +391,7 @@ router.post('/new-subscription',
                     user_type:"Resident",
                     profile_status: "Subscribed"
                 });
-            epau.addResidents(resident) //add new resident with epau as ResidentControllerId
+            await epau.addResidents(resident) //add new resident with epau as ResidentControllerId
 
             return res.status(201).json({
                 success: true,
@@ -1104,7 +1104,30 @@ router.route('/:residentID/unsubscribe').put( celebrate({
             }
 
             //change the resident's status to "unsubscribed"
-            await ResidentSQL.update({profile_status: 'Unsubscribed'},{where:{id:resident.id}})
+            await ResidentSQL.update(
+                {
+                    profile_status: 'Unsubscribed'
+                },
+                {
+                    where:{
+                        id:resident.id
+                    }
+                });
+
+            //decrement number of  subscriptions for epau
+            const epauToUpdate = await EPAUSQL.findByPk(req.userData.userID);
+            var newNumSubscriptions = epauToUpdate.numberOfSubscriptions - 1;
+            await EPAUSQL.update(
+                {
+                    numberOfSubscriptions: newNumSubscriptions
+                },
+                {
+                    where:{
+                        id: req.userData.userID
+                    }
+                }
+            );
+
 
             return res.status(200).json({
                 success: true,
