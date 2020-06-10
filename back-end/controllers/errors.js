@@ -210,6 +210,13 @@ exports.already_invited = function(res, type){
     });
 }
 
+exports.you_are_already_invited = function(res){
+    return res.status(400).json({
+        success: false,
+        error: 'You have a pending invite from the manager to join this group',
+    });
+}
+
 exports.already_requested_to_join = function(res){
     return res.status(400).json({
         success: false,

@@ -66,7 +66,7 @@ async function checkAlreadyInvitedByManager(family_group_name, ids, type){
 
 //check if any of the listed entities (of a particular type) have already requested to join this family group
 async function checkAlreadyRequestedToJoin(family_group_name, requesterIDs, type){
-    let result = await FamilyGroupRequestSQL.findAll({
+    let result = await FamilyGroupRequestSQL.findAndCountAll({
         where: {
             [Op.and]: [
                 {familyGroupName: family_group_name},
@@ -77,8 +77,8 @@ async function checkAlreadyRequestedToJoin(family_group_name, requesterIDs, type
                 {status: 'pending'},
             ]
         }
-    });
-    return result.length > 0;
+    }); console.log(result.count);
+    return result.count > 0;
 }
 
 //check that no id in the first array is contained by an item in the second array
@@ -96,7 +96,7 @@ function noneContained(ids, container){
 
 //check if the person is already in the given family group
 //FAMILY GROUP MUST HAVE EP, RESIDENT, EPAU, ENPAU ALL EAGER LOADED
-async function errorAlreadyInGroup(outsiderType, outsiderId, family_group){
+async function errorAlreadyInGroup(outsiderType, outsiderId, family_group, res){
     //check the outsider exists and add them to family group
     if(outsiderType === 'EP'){
         if(!noneContained( [outsiderId], family_group.EPs)){
@@ -114,7 +114,7 @@ async function errorAlreadyInGroup(outsiderType, outsiderId, family_group){
         }
 
     } else if(outsiderType === 'ENPAU'){
-        if(!noneContained( [outsiderID], family_group.ENPAUs)){
+        if(!noneContained( [outsiderId], family_group.ENPAUs)){
             return errors_list.already_joined(res, 'ENPAU');
         }
 
@@ -477,7 +477,7 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
 
             //check that no EP has already requested to join the group
             already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.EP_ids, 'EP');
-            if(already_invited){return errors_list.already_requested_to_join_with_type(res, 'EP');}
+            if(already_requested){return errors_list.already_requested_to_join_with_type(res, 'EP');}
 
             //check that no EP is already in the group
             if(!noneContained(req.body.EP_ids, family_group.EPs)){
@@ -508,7 +508,7 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
 
             //check that no resident has already requested to join the group
             already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.resident_ids, 'Resident');
-            if(already_invited){return errors_list.already_requested_to_join_with_type(res, 'Resident');}
+            if(already_requested){return errors_list.already_requested_to_join_with_type(res, 'Resident');}
 
             //check that no resident is already in the group
             if(!noneContained(req.body.resident_ids, family_group.residents)){
@@ -539,7 +539,7 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
 
             //check that no EPAU has already requested to join the group
             already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.EPAU_ids, 'EPAU');
-            if(already_invited){return errors_list.already_requested_to_join_with_type(res, 'EPAU');}
+            if(already_requested){return errors_list.already_requested_to_join_with_type(res, 'EPAU');}
 
             //check that no EPAU is already in the group
             if(!noneContained(req.body.EPAU_ids, family_group.EPAUs)){
@@ -570,7 +570,7 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
 
             //check that no ENPAU has already requested to join the group
             already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.ENPAU_ids, 'ENPAU');
-            if(already_invited){return errors_list.already_requested_to_join_with_type(res, 'ENPAU');}
+            if(already_requested){return errors_list.already_requested_to_join_with_type(res, 'ENPAU');}
 
             //check that no ENPAU is already in the family group
             if(!noneContained(req.body.ENPAU_ids, family_group.ENPAUs)){
@@ -620,7 +620,7 @@ router.put('/:requestId/accept-request-from-manager', checkAuth,
 
             //fetch the family group
             const family_group = await FamilyGroupSQL.findByPk(     //fetch family group
-                req.params.family_group_name,
+                request.familyGroupName,
                 {
                     include: [
                         {model: EPSQL},
@@ -643,7 +643,7 @@ router.put('/:requestId/accept-request-from-manager', checkAuth,
             if(error){ return error; }
 
             //check if the person is already in the group somehow
-            error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group);
+            error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group, res);
             if(error){ return error; }
             
             //add person to family group
@@ -686,6 +686,7 @@ router.put('/:requestId/accept-request-from-manager', checkAuth,
             });
     
         } catch (error){
+            console.log(error);
             return errors_list.general(res, error);
         }
     }
@@ -707,7 +708,7 @@ router.put('/:requestId/reject-request-from-manager', checkAuth,
 
             //fetch the family group
             const family_group = await FamilyGroupSQL.findByPk(     //fetch family group
-                req.params.family_group_name,
+                request.familyGroupName,
                 {
                     include: [
                         {model: EPSQL},
@@ -730,7 +731,7 @@ router.put('/:requestId/reject-request-from-manager', checkAuth,
             if(error){ return error; }
             
             //check if the person is already in the group somehow
-            error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group);
+            error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group, res);
             if(error){ return error; }
 
             //change request status and return success
@@ -743,6 +744,52 @@ router.put('/:requestId/reject-request-from-manager', checkAuth,
                 message: "The request has been declined",
             });
     
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    }
+);
+
+router.delete('/:requestId/cancel-request-from-manager', checkAuth,
+
+    celebrate({
+        params: Joi.object().keys({
+            requestId: Joi.string().guid(),
+        }),
+    }),
+
+    async function (req, res){
+        try{
+            //fetch the request 
+            const request = await FamilyGroupRequestSQL.findByPk(req.params.requestId);
+            if(!request){ return errors_list.request_not_found(res, req.params.requestId); }
+
+            //fetch the family group
+            const family_group = await FamilyGroupSQL.findByPk(request.familyGroupName);
+            if(!family_group){ return errors_list.family_group_with_name_not_found(res, request.familyGroupName); }
+
+            //check that it is a request from the manager
+            if( !(request.fromManager) ){ return errors_list.request_not_from_manager(res); }
+
+            //check that it is an open request
+            if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
+
+            //check that the user is the family group manager
+            if(req.userData.userID !== family_group.managerId){ console.log('you are not the manager');
+                return errors_list.unauthorized(res);
+            }
+
+            //cancel the request
+            await request.update({
+                status: 'cancelled',
+            });
+
+            return res.status(200).json({
+                success: true,
+                message: "The request has been cancelled",
+            });
+
         } catch (error){
             return errors_list.general(res, error);
         }
@@ -781,12 +828,16 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
             if(error){ return error; }
 
             //check this entity is not already in the family group
-            error = await errorAlreadyInGroup(req.body.outsider_type, req.body.outsider_id, family_group);
+            error = await errorAlreadyInGroup(req.body.outsider_type, req.body.outsider_id, family_group, res);
             if(error){ return error; }
 
             //check if there is already an active request
-            let already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, [req.body.outsider_id], req.body.outsiderType);
+            let already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, [req.body.outsider_id], req.body.outsider_type);
             if(already_requested){ return errors_list.already_requested_to_join(res); }
+
+            //check if the manager has already sent this outsider a request 
+            let received_request = await checkAlreadyInvitedByManager(req.params.family_group_name, [req.body.outsider_id], [req.body.outsider_type]);
+            if(received_request){ return errors_list.you_are_already_invited(res); }
 
             //create and store the new request
             let new_request = await FamilyGroupRequestSQL.create({
@@ -805,6 +856,7 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
             });
 
         } catch(error){
+            console.log(error);
             return errors_list.general(res, error);
         }
     }
@@ -827,7 +879,7 @@ router.put('/:requestId/accept-request-from-outsider', checkAuth,
 
             //fetch the family group
             const family_group = await FamilyGroupSQL.findByPk(     //fetch family group
-                req.params.family_group_name,
+                request.familyGroupName,
                 {
                     include: [
                         {model: EPSQL},
@@ -851,7 +903,8 @@ router.put('/:requestId/accept-request-from-outsider', checkAuth,
             }
 
             //check if person is already in the group somehow
-            let error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group);
+            let error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group, res);
+            if(error){ return error; }
 
             //check the outsider exists and add them to family group
             if(request.outsiderType === 'EP'){
@@ -881,6 +934,10 @@ router.put('/:requestId/accept-request-from-outsider', checkAuth,
             } else {
                 return errors_list.unknown_outsider_type(res);
             }
+
+            await request.update({
+                status: 'accepted',
+            });
 
             return res.status(200).json({
                 success: true,
@@ -934,7 +991,7 @@ router.put('/:requestId/reject-request-from-outsider', checkAuth,
             }
 
             //check that the outsider is not already in the family group
-            let error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group);
+            let error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group, res);
             if(error){ return error; }
 
             //reject the request
@@ -945,6 +1002,60 @@ router.put('/:requestId/reject-request-from-outsider', checkAuth,
             return res.status(200).json({
                 success: true,
                 message: "The request has been declined",
+            });
+
+        } catch (error){
+            return errors_list.general(res, error);
+        }
+    }
+);
+
+router.delete('/:requestId/cancel-request-from-outsider', checkAuth,
+
+    celebrate({
+        params: Joi.object().keys({
+            requestId: Joi.string().guid(),
+        }),
+    }),
+
+    async function (req, res){
+        try{
+            //fetch the request 
+            const request = await FamilyGroupRequestSQL.findByPk(req.params.requestId);
+            if(!request){ return errors_list.request_not_found(res, req.params.requestId); }
+
+            //fetch the family group
+            const family_group = await FamilyGroupSQL.findByPk(     //fetch family group
+                request.familyGroupName,
+                {
+                    include: [
+                        {model: EPSQL},
+                        {model: EPAUSQL},
+                        {model: ENPAUSQL},
+                        {model: ResidentSQL},
+                    ]
+                }
+            ); 
+            if(!family_group){ return errors_list.family_group_with_name_not_found(res, request.familyGroupName); }
+
+            //check that it is a request from the manager
+            if( !(request.fromOutsider) ){ return errors_list.request_not_from_outsider(res); }
+
+            //check that it is an open request
+            if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
+
+            //permission checking
+            let error = await errorInHandlingPermission(request.outsiderType, request.outsiderId, req.userData.userID, res);
+            if(error){ return error; }
+
+            //cancel the request
+            await request.update({
+                status: 'cancelled',
+            });
+
+            return res.status(200).json({
+                success: true,
+                message: "The request has been cancelled",
             });
 
         } catch (error){
