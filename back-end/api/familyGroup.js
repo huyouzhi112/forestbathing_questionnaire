@@ -1290,12 +1290,13 @@ router.delete('/:family_group_name/remove-members', checkAuth,
     }
 )
 
+//get family group requests linked to an individual
 router.get('/all-family-group-requests/:userType/:userID', checkAuth,
 
     celebrate({
         params: Joi.object().keys({
             userType: Joi.string().required(),
-            userID: Joi.string().guid(),
+            userID: Joi.string().guid().required(),
         }),
     }),
 
@@ -1327,6 +1328,39 @@ router.get('/all-family-group-requests/:userType/:userID', checkAuth,
             return errors_list.general(res, error);
         }
         
+    }
+);
+
+//get family group requests linked to a family group
+router.get('/manager-family-group-requests/:family_group_name', checkAuth,
+
+    celebrate({
+        params: Joi.object().keys({
+            family_group_name: Joi.string().min(3).max(30).required(),
+        }),
+    }),
+
+    async function (req, res){
+        try{
+            const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name, {
+                include: {model: FamilyGroupRequestSQL}
+            });
+            if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
+
+            //check if user is the manager
+            if(req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId){
+                console.log('You are not manager!');
+                return errors_list.unauthorized(res);
+            }
+
+            return res.status(200).json({
+                success: true,
+                family_group_requests: family_group.familyGroupRequests,
+            });
+
+        } catch(error){
+            return errors_list.general(res, error);
+        }
     }
 );
 module.exports = router;
