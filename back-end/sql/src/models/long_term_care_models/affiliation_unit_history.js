@@ -7,10 +7,7 @@ module.exports= sequelize.define("affiliationunithistory",{
     status: Sequelize.STRING, //unused, deployed to affiliation/ Repair/ Retired/ pickup
     rented: Sequelize.BOOLEAN,
     bought: Sequelize.BOOLEAN,
-    dateReceived: {
-        type: Sequelize.DATE,
-        allowNull: false
-      },
+    dateReceived: Sequelize.DATE,
     dateReturned: {
       type: Sequelize.DATE,
       allowNull: true

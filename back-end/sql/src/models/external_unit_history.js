@@ -7,13 +7,10 @@ module.exports= sequelize.define("externalunithistory",{
     status: Sequelize.STRING, //unused, deployed to affiliation/ deployed to EPAU/ Repair/ Retired/ pickup
     rented: Sequelize.BOOLEAN,
     bought: Sequelize.BOOLEAN,
-    dateReceived: {
-        type: Sequelize.DATE,
-        allowNull: false
-      },
+    dateReceived: Sequelize.DATE,
       dateReturned: {
         type: Sequelize.DATE,
-        allowNull: false
+        allowNull: true
       },
    
     createdAt:Sequelize.DATE,

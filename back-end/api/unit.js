@@ -36,85 +36,117 @@ router.route('/test').post(
     }
 )
 router.post('/subscribe/external/:EPAUID/ep/:EPID',
-celebrate({ 
-    params: Joi.object().keys({
-        EPID: Joi.string().length(36).required(),
-        EPAUID: Joi.string().length(36).required()
+    celebrate({ 
+        params: Joi.object().keys({
+            EPID: Joi.string().length(36).required(),
+            EPAUID: Joi.string().length(36).required()
+        }),
+        body: Joi.object().keys({
+            unitID: Joi.string().length(36).required(),
+            bought: Joi.boolean(),
+            rented: Joi.boolean()
+        })
+        
     }),
-    body: Joi.object().keys({
-        unitID: Joi.string().length(36).required(),
-        bought: Joi.boolean(),
-        rented: Joi.boolean()
-    })
-    
-}),
-checkAuth,
-async function (req, res) {
-    try{
-        //only centivizer admin is allowed to add a new external unit
-        if (req.userData.user_type === 'Systems'){
-        
-        }
-        else{
-            return res.status(401).json({
-                success:false,
-                error:'Unauthorized'
-            })
-        }
-
-        //check if ep exists
-        const ep = await EPSQL.findByPk(
-            req.params.EPID,
-            { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-        );
-        if (!ep) {
-            return res.status(404).json({
-                success:false,
-                error:"Unable to fetch account"
-            })
-        }
-        
-        //check if epau exists
-        const epau = await EPAUSQL.findByPk(
-            req.params.EPAUID,
-            { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-        );
-        if (!epau) {
-            return res.status(404).json({
-                success: false,
-                error: "Unable to fetch account"
-            })
-        }
-        //create a new external unit entity
-        const extUnit = await ExternalUnitSQL.create(
-            {
-                id: req.body.unitID,
-            }
-        );
-        epau.addExternalunits(extUnit);
-        ep.setExternalunit(extUnit);
-
-        //set up its corresponding external unit history entity
-        const extUnitHistory = await ExternalUnitHistorySQL.create({
-            rented: req.body.rented ,
-            bought: req.body.bought,
-            dateReceived: sequelize.DATE((Date.now().toString()).toISOString()),//TODO figure out how to get current date
-            status: 'Deployed to EPAU'
-
-        });
-
-        extUnit.setExternalunithistory(extUnitHistory); 
-
-        return res.status(201).json({
-            success: true,
-            message: 'External unit registed successfully',
-            id: extUnit.id
+    checkAuth,
+    async function (req, res) {
+        try{
+            //only centivizer admin is allowed to add a new external unit
+            if (req.userData.user_type === 'Systems'){
             
-        });
-    } catch (error){
-        console.log(error)
-        return errors_list.general(res, error);
+            }
+            else{
+                return res.status(401).json({
+                    success:false,
+                    error:'Unauthorized'
+                })
+            }
+
+            //check if ep exists
+            const ep = await EPSQL.findByPk(
+                req.params.EPID,
+                { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+            );
+            if (!ep) {
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch account"
+                })
+            }
+            
+            //check if epau exists
+            const epau = await EPAUSQL.findByPk(
+                req.params.EPAUID,
+                { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+            );
+            if (!epau) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch account"
+                })
+            }
+            //TODO determine if this case should be checked
+            // check if there is already an external unit assigned to the ep
+            /*const existingUnit = await ExternalUnitSQL.findAll(
+                {
+                    where:{
+                        EPId: req.params.EPID
+                    },
+                    attributes:{exclude:['createdAt', 'updatedAt']}
+                }
+
+            );
+
+            if (existingUnit[0]){
+                return errors_list.ep_already_has_unit(res,req.params.EPID,existingUnit[0].id);
+            }*/
+            //create a new external unit entity
+            const extUnit = await ExternalUnitSQL.create(
+                {
+                    id: req.body.unitID,
+                }
+            );
+            await epau.addExternalunits(extUnit);
+            await ep.setExternalunit(extUnit);
+
+            //set up its corresponding external unit history entity
+            var extUnitHistory = await ExternalUnitHistorySQL.create({
+                rented: req.body.rented ,
+                bought: req.body.bought,
+                dateReceived: req.body.dateReceived || null,
+                status: 'Unused'
+
+            });
+
+            //set dateReceived to the createdAt field value if no value was specified in request body
+            if (!req.body.dateReceived) {
+                var newDate = extUnitHistory.createdAt;
+                var extUnitHistoryId = extUnitHistory.id;
+                await ExternalUnitHistorySQL.update(
+                { 
+                    dateReceived: newDate
+                },
+                {
+                    where:{
+                        id: extUnitHistoryId
+                    }
+                }
+                );
+                //re-assign the external history object to the updated entity
+                extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
+            }
+            await extUnit.setExternalunithistory(extUnitHistory); 
+
+            return res.status(201).json({
+                success: true,
+                message: 'External unit registed successfully',
+                id: extUnit.id
+                
+            });
+        } catch (error){
+            console.log(error)
+            return errors_list.general(res, error);
+        }
     }
-}
 )
 module.exports = router;
