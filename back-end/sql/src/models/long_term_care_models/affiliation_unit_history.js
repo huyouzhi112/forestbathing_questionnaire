@@ -12,6 +12,7 @@ module.exports= sequelize.define("affiliationunithistory",{
       type: Sequelize.DATE,
       allowNull: true
     },   
+    affiliationOwner:Sequelize.UUID, //affiliation_unit will have foreign key which will be placed here
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
 })

@@ -27,14 +27,104 @@ const errors_list = require('../controllers/errors');
 
 //routes
 router.route('/')
+//gets all the units recorded in Centivizer database (external and affiliation)
+.get(
+    checkAuth,
+    async function (req, res) {
+        try{
+            //check the authority of the user
+            if (req.userData.user_type === 'Systems'){
 
-router.route('/test').post(
-    async function(req,res){
-        return res.status(201).json({
-            message: 'Hello World'
-        })
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                })
+            }
+
+            //get all affiliation unit histories
+            const affUnitHistories = await AffiliationUnitHistorySQL.findAll();
+            //get all external unit histories
+            const extUnitHistories = await ExternalUnitHistorySQL.findAll();
+
+            return res.status(200).json({
+                success: true,
+                affiliation_unit_history: affUnitHistories,
+                external_unit_history: extUnitHistories
+            })
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
     }
 )
+//gets all the affiliation unit histories
+router.get('/affiliation',
+    checkAuth,
+    async function (req, res) {
+        try{
+            //check the authority of the user
+            if (req.userData.user_type === 'Systems'){
+
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                })
+            }
+
+            //get all affiliation unit histories
+            const affUnitHistories = await AffiliationUnitHistorySQL.findAll();
+            
+
+            return res.status(200).json({
+                success: true,
+                affiliation_unit_history: affUnitHistories
+            })
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    }
+)
+
+//get all external units 
+router.get('/external',
+    checkAuth,
+    async function (req, res) {
+        try{
+            //check the authority of the user
+            if (req.userData.user_type === 'Systems'){
+
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                })
+            }
+
+            //get all external unit histories
+            const extUnitHistories = await ExternalUnitHistorySQL.findAll();
+
+            return res.status(200).json({
+                success: true,
+                external_unit_history: extUnitHistories
+            })
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    }
+
+)
+
+
+
+
+//register a new unit for an external player (ep)
 router.post('/subscribe/external/:EPAUID/ep/:EPID',
     celebrate({ 
         params: Joi.object().keys({
@@ -114,6 +204,8 @@ router.post('/subscribe/external/:EPAUID/ep/:EPID',
                 rented: req.body.rented ,
                 bought: req.body.bought,
                 dateReceived: req.body.dateReceived || null,
+                epauOwner: epau.id,
+                playedOnBy: ep.id,
                 status: 'Unused'
 
             });
