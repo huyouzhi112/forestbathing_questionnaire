@@ -119,8 +119,42 @@ router.route('/:ENPAUID')
                 return errors_list.unauthorized(res);
             }
         }
-    );
+    )
 
+    .delete(
+        
+        checkAuth, 
+        
+        async function (req, res) {
+        if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'ENPAUs' && req.userData.userID === req.params.ENPAUID)) {
+            try {
+                const enpau = await ENPAUSQL.findByPk(
+                    req.params.ENPAUID,
+                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                );
+                if (!enpau) {
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch account"
+                    })                    
+                }
+                
+                await enpau.destroy()
+                
+                return res.status(200).json({
+                    success: true,
+                    enpau: enpau,
+                    message:`${enpau.id} will be delete in ${2} days`
+                });
+
+            } catch (error) {
+                return errors_list.general(res, error);
+            }
+
+        } else {
+            return errors_list.unauthorized(res);
+        }
+    })
 
 router.post('/signup', checkAuth,
 

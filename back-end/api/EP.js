@@ -123,9 +123,49 @@ router.route('/:EPID')
                 return errors_list.general(res, error);
             }
         }
+    )
+
+    .delete(checkAuth,
+
+        celebrate({
+            params: Joi.object().keys({
+                EPID: Joi.string().length(36).required()
+            }),
+        }),
+
+        async function (req, res) {
+            try {
+                const ep = await EPSQL.findByPk(
+                    req.params.EPID,
+                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                );
+                if (!ep) {
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch account"
+                    })
+                }
+                if (req.userData.user_type === 'Systems') {
+
+                } else if (req.userData.user_type == 'EPAUs' && req.userData.userID == ep.EPControllerId) {
+
+                } else {
+                    return errors_list.unauthorized(res);
+                }
+
+                await ep.destroy()
+
+                return res.status(200).json({
+                    success: true,
+                    ep: ep,
+                    message:`${ep.id} will be delete in ${2} days`
+                });
+            } catch (error) {
+                console.log(error)
+                return errors_list.general(res, error);
+            }
+        }
     );
-
-
 router.post('/new-subscription',
 
     celebrate({ body: SignupEditValidation.accounts_POST_schema }),

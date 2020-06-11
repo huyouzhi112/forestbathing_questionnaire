@@ -119,9 +119,46 @@ router.route('/:EPAUID')
                 return errors_list.unauthorized(res);
             }
         }
-    );
+    )
 
+    .delete(checkAuth,
 
+        celebrate({
+            params: Joi.object().keys({
+                EPAUID: Joi.string().length(36).required()
+            }),
+        }),
+
+        async function (req, res) {
+            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'EPAUs' && req.userData.userID === req.params.EPAUID)) {
+                try {
+                    const epau = await EPAUSQL.findByPk(
+                        req.params.EPAUID,
+                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    );
+                    if (!epau) {
+                        return res.status(404).json({
+                            success: false,
+                            error: "Unable to fetch account"
+                        })
+                    }
+                    await epau.destroy()
+
+                    return res.status(200).json({
+                        success: true,
+                        epau: epau,
+                        message:`${epau.id} will be delete in ${2} days`
+                    });
+
+                } catch (error) {
+                    return errors_list.general(res, error);
+                }
+
+            } else {
+                return errors_list.unauthorized(res);
+            }
+        }
+    )
 router.post('/signup',
 
     celebrate({ body: SignupEditValidation.accounts_POST_schema }),

@@ -77,7 +77,7 @@ router.route('/:residentID')
             }
 
             //check authorization by role
-            if (req.userData.user_type === 'Systems' || req.userData.user_type === 'Researchers' || (req.userData.user_type === 'Residents' && req.userData.userID == req.params.residentID)) {
+            if (req.userData.user_type === 'Systems' ) {
 
             } else if (req.userData.user_type === 'Admins') {
                 const error = await permissionChecker.checkPersonIsUnderAdmin(req,res,resident.affiliationId,req.userData.userID);
@@ -256,11 +256,11 @@ router.route('/:residentID')
                 return errors_list.resident_not_found(res, req.params.residentID);
             }
 
-            //Remove resident from affiliation's list of residents
-            const affiliation = await resident.getAffiliation()
-            if (!affiliation) {
-                return errors_list.resident_not_part_of_affiliation(res);
-            }
+            // //Remove resident from affiliation's list of residents
+            // const affiliation = await resident.getAffiliation()
+            // if (!affiliation) {
+            //     return errors_list.resident_not_part_of_affiliation(res);
+            // }
 
             
             if (req.userData.user_type === 'Systems') {
@@ -313,7 +313,7 @@ router.route('/:residentID')
             await resident.destroy();
             return res.status(200).json({
                 success: true,
-                message: resident.id + " was deleted and Affiliation's resident list updated successfuly"
+                message:`${resident.id} will be delete in ${2} days`
             });
         
         } catch (error) {
