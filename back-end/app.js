@@ -99,6 +99,8 @@ const EP_EP_friend_request = require("./sql/src/models/friend_requests/EP_EP_fri
 const resident_ENPAU_friend_request = require("./sql/src/models/friend_requests/resident_ENPAU_friend_request")
 const resident_EP_friend_request = require("./sql/src/models/friend_requests/resident_EP_friend_request")
 const resident_resident_friend_request = require("./sql/src/models/friend_requests/resident_resident_friend_request")
+
+const notifications = require("./api/notification");
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
@@ -252,6 +254,7 @@ app.use('/api/eps', EProutes);
 app.use('/api/centivizer-peoples', CentivizerPeopleRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/units',unitRoutes);
+app.use('/api/notifications', notifications);
 
 app.use('/api/admins', admin);
 app.use('/api/staffs', staffs);

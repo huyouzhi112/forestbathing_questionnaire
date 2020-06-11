@@ -49,6 +49,20 @@ exports.affiliation_not_found = function(res, affiliationID){
     });
 }
 
+exports.notifications_not_found = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch notifications',
+    });
+}
+
+exports.notification_with_id_not_found = function(res, id){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch notification ' + id,
+    });
+}
+
 exports.family_groups_not_found = function(res){
     return res.status(404).json({
         success: false,
@@ -133,6 +147,20 @@ exports.one_or_more_not_found = function(res, type){
     });
 }
 
+exports.system_not_found = function(res, id){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch system admin ' + id,
+    });
+}
+
+exports.user_does_not_receive_notifications = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'This user does not receive notifications',
+    });
+}
+
 exports.request_not_found = function(res, requestId){
     return res.status(404).json({
         success: false,
@@ -164,7 +192,7 @@ exports.request_not_open = function(res){
 exports.unknown_outsider_type = function(res){
     return res.status(404).json({
         success: false,
-        error: 'Requester is an unknown entity',
+        error: 'Required account/profile has unknown type',
     });
 }
 

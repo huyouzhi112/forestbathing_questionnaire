@@ -62,6 +62,7 @@ module.exports = () => {
   const Request = require('../src/models/request')
   const AffiliationRequest = require('../src/models/long_term_care_models/affiliation_request')
   const FamilyGroupRequest = require("../src/models/family_group_request")
+  const Notification = require("../src/models/notification")
 
   Admin.hasMany(Request)
   LinkedAccount.hasMany(Request)
@@ -416,4 +417,50 @@ ExternalUnit.hasOne(ExternalUnitHistory);
 
   EP.hasMany(friend_request_resident_EP)
   friend_request_resident_EP.belongsTo(EP)
+
+
+  //notifications: polymorphic 
+  function notificationUser(UserModel, type){
+    UserModel.hasMany(Notification, {
+      foreignKey: 'userId',
+      as: 'user',
+      constraints: false,
+      scope: {
+        userType: type
+      }
+    });
+    Notification.belongsTo(UserModel, { foreignKey: 'userId', constraints: false });
+  }
+  notificationUser(EPAU, 'EPAU');
+  notificationUser(ENPAU, 'ENPAU');
+  notificationUser(Admin, 'Admin');
+  notificationUser(Staff, 'Staff');
+  notificationUser(System, 'System');
+
+  function notificationRequest(RequestModel, type){ //a request can be linked to multiple notifications, but one notif links to one req
+    RequestModel.hasMany(Notification, {
+      foreignKey: 'requestId',
+      as: 'request',
+      constraints: false,
+      scope: {
+        requestType: type
+      }
+    });
+    Notification.belongsTo(RequestModel, { foreignKey: 'requestId', constraints: false });
+  }
+  notificationRequest(FamilyGroupRequest, 'familyGroup');
+
+  notificationRequest(friend_request_ENPAU_ENPAU, 'friend');
+  notificationRequest(friend_request_EPAU_ENPAU, 'friend');
+  notificationRequest(friend_request_EPAU_EP, 'friend');
+  notificationRequest(friend_request_EPAU_EPAU, 'friend');
+  notificationRequest(friend_request_EPAU_resident, 'friend');
+  notificationRequest(friend_request_EP_ENPAU, 'friend');
+  notificationRequest(friend_request_EP_EP, 'friend');
+  notificationRequest(friend_request_resident_ENPAU, 'friend');
+  notificationRequest(friend_request_resident_EP, 'friend');
+  notificationRequest(friend_request_resident_resident, 'friend');
+
+  notificationRequest(AffiliationRequest, 'affiliation');
+
 }
