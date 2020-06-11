@@ -123,8 +123,35 @@ async function errorAlreadyInGroup(outsiderType, outsiderId, family_group, res){
     }
 }
 
+//check if the entity exists
+async function errorExistenceFamilyGroupRoles(outsiderType, outsiderId, res){
+    if(outsiderType === 'EP'){
+        //fetch the EP
+        const ep = await EPSQL.findByPk(outsiderId);
+        if(!ep) { return errors_list.EP_not_found(res, outsiderId); }
+
+    } else if(outsiderType === 'Resident'){
+        //fetch the resident
+        const resident = await ResidentSQL.findByPk(outsiderId);
+        if(!resident) { return errors_list.resident_not_found(res, outsiderId); }
+
+    } else if(outsiderType === 'EPAU'){
+        //fetch the EPAU
+        const epau = await EPAUSQL.findByPk(outsiderId);
+        if(!epau) { return errors_list.EPAU_not_found(res, outsiderId); }
+
+    } else if(outsiderType === 'ENPAU'){
+        //fetch the ENPAU
+        const enpau = await ENPAUSQL.findByPk(outsiderId);
+        if(!enpau) { return errors_list.ENPAU_not_found(res, outsiderId); }
+
+    } else {
+        return errors_list.unknown_outsider_type(res);
+    }
+}
+
 //checks if the entity instance exists in database and user has control over entity requests
-async function errorInHandlingPermission(outsiderType, outsiderId, userID, res){
+async function errorExistenceOrHandlingPermission(outsiderType, outsiderId, userID, res){
     if(outsiderType === 'EP'){
         //fetch the EP
         const ep = await EPSQL.findByPk(outsiderId);
@@ -639,12 +666,18 @@ router.put('/:requestId/accept-request-from-manager', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //permission checking
-            let error = await errorInHandlingPermission(request.outsiderType, request.outsiderId, req.userData.userID, res);
-            if(error){ return error; }
+            if(req.userData.user_type === 'Systems'){
+                let existence_error = await errorExistenceFamilyGroupRoles(request.outsiderType, request.outsiderId, res);
+                if(existence_error){ return existence_error; }
 
+            } else {
+                let permission_error = await errorExistenceOrHandlingPermission(request.outsiderType, request.outsiderId, req.userData.userID, res);
+                if(permission_error){ return permission_error; }
+            }
+            
             //check if the person is already in the group somehow
-            error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group, res);
-            if(error){ return error; }
+            let already_joined_error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group, res);
+            if(already_joined_error){ return already_joined_error; }
             
             //add person to family group
             if(request.outsiderType === 'EP'){
@@ -727,13 +760,19 @@ router.put('/:requestId/reject-request-from-manager', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //permission checking
-            let error = await errorInHandlingPermission(request.outsiderType, request.outsiderId, req.userData.userID, res);
-            if(error){ return error; }
+            if(req.userData.user_type === 'Systems'){
+                let existence_error = await errorExistenceFamilyGroupRoles(request.outsiderType, request.outsiderId, res);
+                if(existence_error){ return existence_error; }
+
+            } else {
+                let permission_error = await errorExistenceOrHandlingPermission(request.outsiderType, request.outsiderId, req.userData.userID, res);
+                if(permission_error){ return permission_error; }
+            }
             
             //check if the person is already in the group somehow
-            error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group, res);
-            if(error){ return error; }
-
+            let already_joined_error = await errorAlreadyInGroup(request.outsiderType, request.outsiderId, family_group, res);
+            if(already_joined_error){ return already_joined_error; }
+            
             //change request status and return success
             await request.update({
                 status: 'rejected',
@@ -776,7 +815,7 @@ router.delete('/:requestId/cancel-request-from-manager', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //check that the user is the family group manager
-            if(req.userData.userID !== family_group.managerId){ console.log('you are not the manager');
+            if(req.userData.user_type !== 'Systems' && (req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId)){ console.log('you are not the manager');
                 return errors_list.unauthorized(res);
             }
 
@@ -823,14 +862,20 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
                 return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);
             }
 
-            //check the user has control over requests of this entity
-            let error = await errorInHandlingPermission(req.body.outsider_type, req.body.outsider_id, req.userData.userID, res);
-            if(error){ return error; }
+            //permission checking
+            if(req.userData.user_type === 'Systems'){
+                let existence_error = await errorExistenceFamilyGroupRoles(req.body.outsider_type, req.body.outsider_id, res);
+                if(existence_error){ return existence_error; }
 
-            //check this entity is not already in the family group
-            error = await errorAlreadyInGroup(req.body.outsider_type, req.body.outsider_id, family_group, res);
-            if(error){ return error; }
-
+            } else {
+                let permission_error = await errorExistenceOrHandlingPermission(req.body.outsider_type, req.body.outsider_id, req.userData.userID, res);
+                if(permission_error){ return permission_error; }
+            }
+            
+            //check if the person is already in the group somehow
+            let already_joined_error = await errorAlreadyInGroup(req.body.outsider_type, req.body.outsider_id, family_group, res);
+            if(already_joined_error){ return already_joined_error; }
+            
             //check if there is already an active request
             let already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, [req.body.outsider_id], req.body.outsider_type);
             if(already_requested){ return errors_list.already_requested_to_join(res); }
@@ -898,7 +943,7 @@ router.put('/:requestId/accept-request-from-outsider', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //check that the user is the family group manager
-            if(req.userData.userID !== family_group.managerId){ console.log('you are not the manager');
+            if(req.userData.user_type !== 'Systems' && (req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId)){ console.log('you are not the manager');
                 return errors_list.unauthorized(res);
             }
 
@@ -986,7 +1031,7 @@ router.put('/:requestId/reject-request-from-outsider', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //check that the user is the family group manager
-            if(req.userData.userID !== family_group.managerId){ console.log('you are not the manager');
+            if(req.userData.user_type !== 'Systems' && (req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId)){ console.log('you are not the manager');
                 return errors_list.unauthorized(res);
             }
 
@@ -1045,9 +1090,15 @@ router.delete('/:requestId/cancel-request-from-outsider', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //permission checking
-            let error = await errorInHandlingPermission(request.outsiderType, request.outsiderId, req.userData.userID, res);
-            if(error){ return error; }
+            if(req.userData.user_type === 'Systems'){
+                let existence_error = await errorExistenceFamilyGroupRoles(request.outsiderType, request.outsiderId, res);
+                if(existence_error){ return existence_error; }
 
+            } else {
+                let permission_error = await errorExistenceOrHandlingPermission(request.outsiderType, request.outsiderId, req.userData.userID, res);
+                if(permission_error){ return permission_error; }
+            }
+            
             //cancel the request
             await request.update({
                 status: 'cancelled',
@@ -1303,9 +1354,13 @@ router.get('/all-family-group-requests/:userType/:userID', checkAuth,
     async function (req, res){
 
         try{
-            //check if the user has control over the account / profile family group requests
-            if(req.userData.user_type !== 'Systems'){
-                let permission_error = await errorInHandlingPermission(req.params.userType, req.params.userID, req.userData.userID, res);
+            //permission checking
+            if(req.userData.user_type === 'Systems'){
+                let existence_error = await errorExistenceFamilyGroupRoles(req.params.userType, req.params.userID, res);
+                if(existence_error){ return existence_error; }
+
+            } else {
+                let permission_error = await errorExistenceOrHandlingPermission(req.params.userType, req.params.userID, req.userData.userID, res);
                 if(permission_error){ return permission_error; }
             }
             
@@ -1348,7 +1403,7 @@ router.get('/manager-family-group-requests/:family_group_name', checkAuth,
             if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
 
             //check if user is the manager
-            if(req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId){
+            if(req.userData.user_type !== 'Systems' && (req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId)){
                 console.log('You are not manager!');
                 return errors_list.unauthorized(res);
             }
