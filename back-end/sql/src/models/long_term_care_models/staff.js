@@ -3,7 +3,7 @@
 const Sequelize = require('sequelize')
 const sequelize = require('../../../database/connection')
 
-module.exports= sequelize.define("staff",{
+const staff = sequelize.define("staff",{
   id: {
     type: Sequelize.UUID,
     defaultValue:Sequelize.UUIDV4,
@@ -70,4 +70,5 @@ module.exports= sequelize.define("staff",{
   // indexes:[{fields:['affiliation_id']}]
 })
 
-
+console.log(staff)
+module.exports = staff

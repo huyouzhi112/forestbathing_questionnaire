@@ -100,7 +100,7 @@ exports.residents_POST_schema=Joi.object().keys({
     first_name: first_name.required(),
     middle_name: middle_name,
     last_name: last_name.required(),
-    birth_date:birth_date,
+    birth_date:birth_date.required(),
     age: age,
     gender:gender,
     email:email,

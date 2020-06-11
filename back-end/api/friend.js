@@ -89,6 +89,7 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
             }
             await callbackFunction(user, friend)
         } else if (user_type == 'resident' && req.userData.user_type == 'EPAUs') {
+            console.log(user.ResidentControllerId, req.userData.userID)
             if (user.ResidentControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
                 throw Error("Unauthorized")

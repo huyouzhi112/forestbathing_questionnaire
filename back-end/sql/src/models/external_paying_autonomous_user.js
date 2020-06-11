@@ -1,45 +1,37 @@
 "use strict";
 
-const { Sequelize, Model } = require('sequelize');
+const { Sequelize, Model,Op } = require('sequelize');
 const sequelize = require('../../database/connection');
 const friendController = require('../../../controllers/friend')
 
 const uppercaseFirst = str => `${str[0].toUpperCase()}${str.substr(1)}`;
-const epau_epau_friends = require('../models/friends/friend_EPAU_EPAU')
-//family group request uses polumorphic associations for outsider type
-const ENPAU_ENPAU_friend_request = require("../models/friend_requests/ENPAU_ENPAU_friend_request")
-const EPAU_ENPAU_friend_request = require("../models/friend_requests/EPAU_ENPAU_friend_request")
-const EPAU_EP_friend_request = require("../models/friend_requests/EPAU_EP_friend_request")
-const EPAU_EPAU_friend_request = require("../models/friend_requests/EPAU_EPAU_friend_request")
-const EPAU_resident_friend_request = require("../models/friend_requests/EPAU_resident_friend_request")
-const EP_ENPAU_friend_request = require("../models/friend_requests/EP_ENPAU_friend_request")
-const EP_EP_friend_request = require("../models/friend_requests/EP_EP_friend_request")
-const resident_ENPAU_friend_request = require("../models/friend_requests/resident_ENPAU_friend_request")
-const resident_EP_friend_request = require("../models/friend_requests/resident_EP_friend_request")
-const resident_resident_friend_request = require("../models/friend_requests/resident_resident_friend_request")
 
-const ENPAUSQL = require('../models/external_non_paying_autonomous_user')
-const EPSQL = require('../models/external_player')
-const ResidentSQL = require('../models/long_term_care_models/resident')
 class EPAU extends Model {
 
   async getAllFriends() {
-    const enpaufriends = await this.getENPAUs()
-    const epfriends = await this.getEPs()
-    const epaufriends =await sequelize.query(`SELECT * FROM epaus AS E, epau_epau_friends as F WHERE F.EPAU1 = '${this.id}' AND F.EPAU2 = E.id UNION SELECT * FROM epaus AS E, epau_epau_friends as F WHERE F.EPAU2 = '${this.id}' AND F.EPAU1 = E.id`)
-    let residentfriends = await this.getResidents()
+    const enpaufriends = await this.getENPAU_friends()
+    const epfriends = await this.getEP_friends()
+    // const epaufriends =await sequelize.query(`SELECT * FROM epaus AS E, epau_epau_friends as F WHERE F.EPAU1 = '${this.id}' AND F.EPAU2 = E.id UNION SELECT * FROM epaus AS E, epau_epau_friends as F WHERE F.EPAU2 = '${this.id}' AND F.EPAU1 = E.id`)
+    let epau1friends =await this.getEPAU1_friends()
+    let epau2friends =await this.getEPAU2_friends()
+    let residentfriends = await this.getResident_friends()
     residentfriends = residentfriends.concat(enpaufriends)
-    residentfriends = residentfriends.concat(epaufriends[0])
+    residentfriends = residentfriends.concat(epau1friends)
+    residentfriends = residentfriends.concat(epau2friends)
     residentfriends = residentfriends.concat(epfriends)
     return residentfriends
   }
   async getAllRequests(){
-    const enpaurequests = await this.getEPAU_ENPAU_friend_requests({include:[{model:ENPAUSQL}]})
-    const epaurequests  =await sequelize.query(`SELECT * FROM epaus AS E, epau_epau_friend_requests as F WHERE F.EPAU1 = '${this.id}' AND F.EPAU2 = E.id UNION SELECT * FROM epaus AS E, epau_epau_friend_requests as F WHERE F.EPAU2 = '${this.id}' AND F.EPAU1 = E.id`)
-    const eprequests = await this.getEPAU_EP_friend_requests({include:[{model:EPSQL}]})
-    let residentrequests = await this.getEPAU_resident_friend_requests({include:[{model:ResidentSQL}]})
-    residentrequests = residentrequests.concat(epaurequests[0])
+    const epaurequests  =await sequelize.models.EPAU_EPAU_friend_request.findAll({where:{
+      [Op.or]:[{EPAU1:this.id},{EPAU2:this.id}]
+    },
+     include: ['EPAU1_FR','EPAU2_FR']
+    })
+    const enpaurequests = await this.getEPAU_ENPAU_friend_requests({ include: [sequelize.models.EPAU,sequelize.models.ENPAU]})
+    const eprequests = await this.getEPAU_EP_friend_requests({ include: [sequelize.models.EPAU,sequelize.models.EP]})
+    let residentrequests = await this.getEPAU_resident_friend_requests({ include: [sequelize.models.resident,sequelize.models.EPAU]})
     residentrequests = residentrequests.concat(enpaurequests)
+    residentrequests = residentrequests.concat(epaurequests)
     residentrequests = residentrequests.concat(eprequests)
     return residentrequests
   }
@@ -50,18 +42,26 @@ class EPAU extends Model {
         throw Error("Already Friends")
       }
       if (friend.user_type == 'EPAU') {
-        await epau_epau_friends.create({
+        await sequelize.models.EPAU_EPAU_friend.create({
           EPAU1: this.id,
           EPAU2: friend.id
         })
       } else if (friend.user_type == 'ENPAU') {
 
-        await this.addENPAUs(friend)
+        await this.addENPAU_friends(friend)
 
-      } else if (friend.user_type == 'resident') {
-        await this.addResidents(friend)
+      } else if (friend.user_type == 'Resident') {
+        // await this.addResidents(friend)
+        await sequelize.models.EPAU_resident_friend.create({
+          EPAUId: this.id,
+          residentId: friend.id
+        })
       } else if (friend.user_type == 'EP') {
-        await this.addEPs(friend)
+        // await this.addEPs(friend)
+        await sequelize.models.EPAU_EP_friend.create({
+          EPAUId: this.id,
+          EPId: friend.id
+        })
       } else {
         throw Error("Invalid friend type")
       }
@@ -77,13 +77,13 @@ class EPAU extends Model {
         throw Error("Not Friends")
       }
       if (friend.user_type == 'EPAU') {
-        await epau_epau_friends.destroy({
+        await sequelize.models.EPAU_EPAU_friend.destroy({
           where: {
             EPAU1: this.id,
             EPAU2: friend.id
           }
         })
-        await epau_epau_friends.destroy({
+        await sequelize.models.EPAU_EPAU_friend.destroy({
           where: {
             EPAU2: this.id,
             EPAU1: friend.id
@@ -92,12 +92,18 @@ class EPAU extends Model {
 
       } else if (friend.user_type == 'ENPAU') {
 
-        await this.removeENPAUs(friend)
+        await this.removeENPAU_friends(friend)
 
-      } else if (friend.user_type == 'resident') {
-        await this.removeResidents(friend)
+      } else if (friend.user_type == 'Resident') {
+        await sequelize.models.EPAU_resident_friend.destroy({where:{
+          EPAUId: this.id,
+          residentId: friend.id
+        }})
       } else if (friend.user_type == 'EP') {
-        await this.removeEPs(friend)
+        await sequelize.models.EPAU_EP_friend.destroy({where:{
+          EPAUId: this.id,
+          EPId: friend.id
+        }})
       } else {
         throw Error("Invalid friend type")
       }
@@ -134,19 +140,19 @@ class EPAU extends Model {
         request.EPAU1 = this.id
         request.EPAU2 = receiver.id
         request.fromFirst = true
-        await EPAU_EPAU_friend_request.create(request)
+        await sequelize.models.EPAU_EPAU_friend_request.create(request)
       } else if (receiver.user_type == 'ENPAU') {
         request.EPAUId = this.id
         request.ENPAUId = receiver.id
-        await EPAU_ENPAU_friend_request.create(request)
-      } else if (receiver.user_type == 'resident') {
+        await sequelize.models.EPAU_ENPAU_friend_request.create(request)
+      } else if (receiver.user_type == 'Resident') {
         request.EPAUId = this.id
         request.residentId = receiver.id
-        await EPAU_resident_friend_request.create(request)
+        await sequelize.models.EPAU_resident_friend_request.create(request)
       } else if (receiver.user_type == 'EP') {
         request.EPAUId = this.id
         request.EPId = receiver.id
-        await EPAU_EP_friend_request.create(request)
+        await sequelize.models.EPAU_EP_friend_request.create(request)
       } else {
         throw Error("Invalid friend type")
       }

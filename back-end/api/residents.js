@@ -67,7 +67,7 @@ router.route('/:residentID')
                 {
                     attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] },
                     include: [
-                        { model: LinkedAccountSQL, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name'] },
+                        // { model: LinkedAccountSQL, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name'] },
                         { model: GroupSQL, through: { attributes: [] }, attributes: ['id', 'group_name', 'description'] },
                     ]
                 }
@@ -132,13 +132,17 @@ router.route('/:residentID')
             }  else {
                 return errors_list.unauthorized(res);
             }
-
+            const friends = await resident.getAllFriends()
+            const requests = await resident.getAllRequests()
             return res.status(200).json({
                 success: true,
-                resident: resident
+                resident: resident,
+                friends:friends,
+                friendRequests:requests
             });
 
         } catch (error) {
+            console.log(error)
             return errors_list.general(res, error);
         }
         

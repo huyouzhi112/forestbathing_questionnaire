@@ -275,13 +275,7 @@ module.exports = () => {
   FamilyGroup.hasMany(FamilyGroupRequest);
   FamilyGroupRequest.belongsTo(FamilyGroup);
 
-  //external player
-  EPAU.hasMany(EP, { foreignKey: 'EPControllerId' });
-  EP.belongsTo(EPAU, {foreignKey: 'EPControllerId', as: 'EPController' });
 
-  //resident
-  EPAU.hasMany(Resident, { foreignKey: 'ResidentControllerId' });
-  Resident.belongsTo(EPAU, { foreignKey: 'ResidentControllerId', as: 'ResidentController' });
 
 //affiliation unit
 Affiliation.hasMany(AffiliationUnit);
@@ -299,48 +293,58 @@ ExternalUnit.belongsTo(EPAU);
 
 //external unit history
 ExternalUnit.hasOne(ExternalUnitHistory); 
+ 
 
+
+
+//external player
+  EPAU.hasMany(EP, { foreignKey: 'EPControllerId' });
+  EP.belongsTo(EPAU, {foreignKey: 'EPControllerId', as: 'EPController' });
+
+  //resident
+  EPAU.hasMany(Resident, { foreignKey: 'ResidentControllerId' });
+  Resident.belongsTo(EPAU, { foreignKey: 'ResidentControllerId', as: 'ResidentController' });
   // friends list
-  const friend_ENPAU_ENPAU = require("../src/models/friends/friend_ENPAU_ENPAU")
-  const friend_EPAU_ENPAU = require("../src/models/friends/friend_EPAU_ENPAU")
-  const friend_EPAU_EP = require("../src/models/friends/friend_EPAU_EP")
-  const friend_EPAU_EPAU = require("../src/models/friends/friend_EPAU_EPAU")
-  const friend_EPAU_resident = require("../src/models/friends/friend_EPAU_resident")
-  const friend_EP_ENPAU = require("../src/models/friends/friend_EP_ENPAU")
-  const friend_EP_EP = require("../src/models/friends/friend_EP_EP")
-  const friend_resident_ENPAU = require("../src/models/friends/friend_resident_ENPAU")
-  const friend_resident_EP = require("../src/models/friends/friend_resident_EP")
-  const friend_resident_resident = require("../src/models/friends/friend_resident_resident")
+  const friend_ENPAU_ENPAU = require("../src/models/friends/ENPAU_ENPAU_friend")
+  const friend_EPAU_ENPAU = require("../src/models/friends/EPAU_ENPAU_friend")
+  const friend_EPAU_EP = require("../src/models/friends/EPAU_EP_friend")
+  const friend_EPAU_EPAU = require("../src/models/friends/EPAU_EPAU_friend")
+  const friend_EPAU_resident = require("../src/models/friends/EPAU_resident_friend")
+  const friend_EP_ENPAU = require("../src/models/friends/EP_ENPAU_friend")
+  const friend_EP_EP = require("../src/models/friends/EP_EP_friend")
+  const friend_resident_ENPAU = require("../src/models/friends/resident_ENPAU_friend")
+  const friend_resident_EP = require("../src/models/friends/resident_EP_friend")
+  const friend_resident_resident = require("../src/models/friends/resident_resident_friend")
 
-  ENPAU.belongsToMany(ENPAU,{through:friend_ENPAU_ENPAU, as:"firstENPAU", foreignKey:'ENPAU1'})
-  ENPAU.belongsToMany(ENPAU,{through:friend_ENPAU_ENPAU, as:"secondENPAU",foreignKey:'ENPAU2'})
+  ENPAU.belongsToMany(ENPAU,{through:friend_ENPAU_ENPAU, as:"ENPAU2_friends", foreignKey:'ENPAU1'})
+  ENPAU.belongsToMany(ENPAU,{through:friend_ENPAU_ENPAU, as:"ENPAU1_friends",foreignKey:'ENPAU2'})
 
-  EPAU.belongsToMany(EPAU, { through: friend_EPAU_EPAU, as: "firstEPAU", foreignKey: 'EPAU1' })
-  EPAU.belongsToMany(EPAU, { through: friend_EPAU_EPAU, as: "secondEPAU", foreignKey: 'EPAU2' })
+  EPAU.belongsToMany(EPAU, { through: friend_EPAU_EPAU, as: "EPAU2_friends", foreignKey: 'EPAU1' })
+  EPAU.belongsToMany(EPAU, { through: friend_EPAU_EPAU, as: "EPAU1_friends", foreignKey: 'EPAU2' })
 
-  EP.belongsToMany(EP, { through: friend_EP_EP, as: "firstEP", foreignKey: 'EP1' })
-  EP.belongsToMany(EP, { through: friend_EP_EP, as: "secondEP", foreignKey: 'EP2' })
+  EP.belongsToMany(EP, { through: friend_EP_EP, as: "EP2_friends", foreignKey: 'EP1' })
+  EP.belongsToMany(EP, { through: friend_EP_EP, as: "EP1_friends", foreignKey: 'EP2' })
 
-  Resident.belongsToMany(Resident, { through: friend_resident_resident, as: "firstResident", foreignKey: 'resident1' })
-  Resident.belongsToMany(Resident, { through: friend_resident_resident, as: "secondResident", foreignKey: 'resident2' })
+  Resident.belongsToMany(Resident, { through: friend_resident_resident, as: "Resident2_friends", foreignKey: 'resident1' })
+  Resident.belongsToMany(Resident, { through: friend_resident_resident, as: "Resident1_friends", foreignKey: 'resident2' })
 
-  EPAU.belongsToMany(ENPAU, { through: friend_EPAU_ENPAU })
-  ENPAU.belongsToMany(EPAU, { through: friend_EPAU_ENPAU })
+  EPAU.belongsToMany(ENPAU, { through: friend_EPAU_ENPAU, as:"ENPAU_friends" })
+  ENPAU.belongsToMany(EPAU, { through: friend_EPAU_ENPAU, as:"EPAU_friends"})
 
-  EPAU.belongsToMany(EP, { through: friend_EPAU_EP })
-  EP.belongsToMany(EPAU, { through: friend_EPAU_EP })
+  EPAU.belongsToMany(EP, { through: friend_EPAU_EP, as:"EP_friends" })
+  EP.belongsToMany(EPAU, { through: friend_EPAU_EP, as:"EPAU_friends"})
 
-  EP.belongsToMany(ENPAU, { through: friend_EP_ENPAU })
-  ENPAU.belongsToMany(EP, { through: friend_EP_ENPAU })
+  EP.belongsToMany(ENPAU, { through: friend_EP_ENPAU, as:"ENPAU_friends" })
+  ENPAU.belongsToMany(EP, { through: friend_EP_ENPAU, as:"EP_friends" })
 
-  Resident.belongsToMany(ENPAU, { through: friend_resident_ENPAU })
-  ENPAU.belongsToMany(Resident, { through: friend_resident_ENPAU })
+  Resident.belongsToMany(ENPAU, { through: friend_resident_ENPAU, as:"ENPAU_friends" })
+  ENPAU.belongsToMany(Resident, { through: friend_resident_ENPAU, as:"Resident_friends" })
 
-  Resident.belongsToMany(EP, { through: friend_resident_EP })
-  EP.belongsToMany(Resident, { through: friend_resident_EP })
+  Resident.belongsToMany(EP, { through: friend_resident_EP, as:"EP_friends" })
+  EP.belongsToMany(Resident, { through: friend_resident_EP, as:"Resident_friends" })
 
-  EPAU.belongsToMany(Resident, { through: friend_EPAU_resident })
-  Resident.belongsToMany(EPAU, { through: friend_EPAU_resident })
+  EPAU.belongsToMany(Resident, { through: friend_EPAU_resident, as:"Resident_friends" })
+  Resident.belongsToMany(EPAU, { through: friend_EPAU_resident, as:"EPAU_friends" })
 
 
   //friend request 
@@ -357,24 +361,24 @@ ExternalUnit.hasOne(ExternalUnitHistory);
   // 
   ENPAU.hasMany(friend_request_ENPAU_ENPAU, { foreignKey: "ENPAU1" })
   ENPAU.hasMany(friend_request_ENPAU_ENPAU, { foreignKey: "ENPAU2" })
-  friend_request_ENPAU_ENPAU.belongsTo(ENPAU, { as: "firstENPAU", foreignKey: "ENPAU1" })
-  friend_request_ENPAU_ENPAU.belongsTo(ENPAU, { as: "secondENPAU", foreignKey: "ENPAU2" })
+  friend_request_ENPAU_ENPAU.belongsTo(ENPAU, { as: "ENPAU1_FR", foreignKey: "ENPAU1" })
+  friend_request_ENPAU_ENPAU.belongsTo(ENPAU, { as: "ENPAU2_FR", foreignKey: "ENPAU2" })
   //
 
   Resident.hasMany(friend_request_resident_resident, { foreignKey: "resident1" })
   Resident.hasMany(friend_request_resident_resident, { foreignKey: "resident2" })
-  friend_request_resident_resident.belongsTo(Resident, { as: "firstResident", foreignKey: "resident1" })
-  friend_request_resident_resident.belongsTo(Resident, { as: "secondResident", foreignKey: "resident2" })
+  friend_request_resident_resident.belongsTo(Resident, { as: "Resident1_FR", foreignKey: "resident1" })
+  friend_request_resident_resident.belongsTo(Resident, { as: "Resident2_FR", foreignKey: "resident2" })
   //
   EP.hasMany(friend_request_EP_EP, { foreignKey: "EP1" })
   EP.hasMany(friend_request_EP_EP, { foreignKey: "EP2" })
-  friend_request_EP_EP.belongsTo(EP, { as: 'firstEP', foreignKey: "EP1" })
-  friend_request_EP_EP.belongsTo(EP, { as: 'seoncdEP', foreignKey: "EP2" })
+  friend_request_EP_EP.belongsTo(EP, { as: 'EP1_FR', foreignKey: "EP1" })
+  friend_request_EP_EP.belongsTo(EP, { as: 'EP2_FR', foreignKey: "EP2" })
   //
   EPAU.hasMany(friend_request_EPAU_EPAU, { foreignKey: "EPAU1" })
   EPAU.hasMany(friend_request_EPAU_EPAU, { foreignKey: "EPAU2" })
-  friend_request_EPAU_EPAU.belongsTo(EPAU, { as: 'firstEPAU', foreignKey: "EPAU1" })
-  friend_request_EPAU_EPAU.belongsTo(EPAU, { as: 'secondEPAU', foreignKey: "EPAU2" })
+  friend_request_EPAU_EPAU.belongsTo(EPAU, { as: 'EPAU1_FR', foreignKey: "EPAU1" })
+  friend_request_EPAU_EPAU.belongsTo(EPAU, { as: 'EPAU2_FR', foreignKey: "EPAU2" })
   //
   EPAU.hasMany(friend_request_EPAU_ENPAU)
   friend_request_EPAU_ENPAU.belongsTo(EPAU)

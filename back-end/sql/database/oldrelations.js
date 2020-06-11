@@ -294,16 +294,16 @@ ExternalUnit.belongsTo(EPAU);
 ExternalUnit.hasOne(ExternalUnitHistory); 
 
 // friends list
-const friend_ENPAU_ENPAU = require("../src/models/friends/friend_ENPAU_ENPAU")
-const friend_EPAU_ENPAU = require("../src/models/friends/friend_EPAU_ENPAU")
-const friend_EPAU_EP = require("../src/models/friends/friend_EPAU_EP")
-const friend_EPAU_EPAU = require("../src/models/friends/friend_EPAU_EPAU")
-const friend_EPAU_resident = require("../src/models/friends/friend_EPAU_resident")
-const friend_EP_ENPAU = require("../src/models/friends/friend_EP_ENPAU")
-const friend_EP_EP = require("../src/models/friends/friend_EP_EP")
-const friend_resident_ENPAU = require("../src/models/friends/friend_resident_ENPAU")
-const friend_resident_EP = require("../src/models/friends/friend_resident_EP")
-const friend_resident_resident = require("../src/models/friends/friend_resident_resident")
+const friend_ENPAU_ENPAU = require("../src/models/friends/ENPAU_ENPAU_friend")
+const friend_EPAU_ENPAU = require("../src/models/friends/EPAU_ENPAU_friend")
+const friend_EPAU_EP = require("../src/models/friends/EPAU_EP_friend")
+const friend_EPAU_EPAU = require("../src/models/friends/EPAU_EPAU_friend")
+const friend_EPAU_resident = require("../src/models/friends/EPAU_resident_friend")
+const friend_EP_ENPAU = require("../src/models/friends/EP_ENPAU_friend")
+const friend_EP_EP = require("../src/models/friends/EP_EP_friend")
+const friend_resident_ENPAU = require("../src/models/friends/resident_ENPAU_friend")
+const friend_resident_EP = require("../src/models/friends/resident_EP_friend")
+const friend_resident_resident = require("../src/models/friends/resident_resident_friend")
 
 EPAU.belongsToMany(ENPAU,{through:friend_EPAU_ENPAU})
 ENPAU.belongsToMany(EPAU,{through:friend_EPAU_ENPAU})
