@@ -543,9 +543,16 @@ exports.affiliation_request_already_accepted= function(res,resident_id){
 }
 
 //unit errors
-exports.ep_already_has_unit= function(res,ep_id,unit_id){
+/*exports.ep_already_has_unit= function(res,ep_id,unit_id){
     return res.status(400).json({
         success: false,
         error: 'External player '+ ep_id + ' is already assigned to unit ' + unit_id
+    })
+}*/
+
+exports.cannot_find_unit = function(res,unit_id){
+    return res.status(400).json({
+        success: false,
+        error: 'Unit '+ unit_id + ' does not exist'
     })
 }

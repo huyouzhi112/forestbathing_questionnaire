@@ -44,9 +44,13 @@ router.route('/')
             }
 
             //get all affiliation unit histories
-            const affUnitHistories = await AffiliationUnitHistorySQL.findAll();
+            const affUnitHistories = await AffiliationUnitHistorySQL.findAll({
+                attributes:{exclude:['createdAt', 'updatedAt']}
+            });
             //get all external unit histories
-            const extUnitHistories = await ExternalUnitHistorySQL.findAll();
+            const extUnitHistories = await ExternalUnitHistorySQL.findAll({
+                attributes:{exclude:['createdAt', 'updatedAt']}
+            });
 
             return res.status(200).json({
                 success: true,
@@ -76,7 +80,9 @@ router.get('/affiliation',
             }
 
             //get all affiliation unit histories
-            const affUnitHistories = await AffiliationUnitHistorySQL.findAll();
+            const affUnitHistories = await AffiliationUnitHistorySQL.findAll({
+                attributes:{exclude:['createdAt', 'updatedAt']}
+            });
             
 
             return res.status(200).json({
@@ -107,7 +113,9 @@ router.get('/external',
             }
 
             //get all external unit histories
-            const extUnitHistories = await ExternalUnitHistorySQL.findAll();
+            const extUnitHistories = await ExternalUnitHistorySQL.findAll({
+                attributes:{exclude:['createdAt', 'updatedAt']}
+            });
 
             return res.status(200).json({
                 success: true,
@@ -121,6 +129,82 @@ router.get('/external',
 
 )
 
+//get a single unit's history
+router.route('/:unitID')
+.get(
+    celebrate({ 
+        params: Joi.object().keys({
+            unitID: Joi.string().length(36).required(),
+        })
+    }),
+    checkAuth,
+    async function (req, res) {
+        try{
+            //search for unitId in both affiliation and external unit relations
+            let unit;
+            let belongsToAffil = true;
+            unit = await AffiliationUnitSQL.findByPk(req.params.unitID);
+
+            if (!unit){
+                //check to see if unitID belongs to an external unit
+                belongsToAffil = false;
+                unit = await ExternalUnitSQL.findByPk(req.params.unitID);
+
+                // if the unitID does not match affiliation unit id or external unit id
+                if (!unit){
+                    return errors_list.cannot_find_unit(res,req.params.unitID);
+                }
+
+            }
+
+             //check the authority of the user
+             if (req.userData.user_type === 'Systems'){
+
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                })
+            }
+
+            let unitHistory;
+            //query the correct unity history relation based on boolean 'belongsToAffil'
+            if (belongsToAffil){
+                unitHistory = await AffiliationUnitHistorySQL.findAll(
+                    {
+                        where: {
+                            affiliationunitId: req.params.unitID
+                        },
+        
+                        attributes:{exclude:['createdAt', 'updatedAt']}
+                    }
+                );
+            }
+            else{
+                unitHistory = await ExternalUnitHistorySQL.findAll(
+                    {
+                        where: {
+                            externalunitId: req.params.unitID
+                        },
+                        attributes:{
+                            exclude:['createdAt', 'updatedAt']
+                        }
+                    
+                    });
+            }
+
+            return res.status(201).json({
+                success: true,
+                unit_history: unitHistory
+            })
+
+        } catch(error){
+            console.log(error);
+            return errors_list.general(res,error);
+        }
+    }
+)
 
 
 
