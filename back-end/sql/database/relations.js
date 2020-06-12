@@ -283,17 +283,20 @@ Affiliation.hasMany(AffiliationUnit);
 AffiliationUnit.belongsTo(Affiliation);
 
 //affiliation unit history
-AffiliationUnit.hasOne(AffiliationUnitHistory);
+AffiliationUnit.hasMany(AffiliationUnitHistory);
 AffiliationUnitHistory.belongsTo(AffiliationUnit);
 
 //external unit
 EPAU.hasMany(ExternalUnit);
+ENPAU.hasMany(ExternalUnit);
 EP.hasOne(ExternalUnit);
 ExternalUnit.belongsTo(EP);
 ExternalUnit.belongsTo(EPAU);
+ExternalUnit.belongsTo(ENPAU);
 
 //external unit history
-ExternalUnit.hasOne(ExternalUnitHistory); 
+ExternalUnit.hasMany(ExternalUnitHistory); 
+ExternalUnitHistory.belongsTo(ExternalUnit); 
  
 
 

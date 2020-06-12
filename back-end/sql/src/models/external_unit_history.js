@@ -13,6 +13,7 @@ module.exports= sequelize.define("externalunithistory",{
         allowNull: true
       },
     epauOwner: Sequelize.UUID, //external unit has epau foreign key; external unit created before its history 
+    maintainedBy: Sequelize.UUID, //can be epau or enpau foreign key
     playedOnBy: Sequelize.UUID, //external unit has ep foreign key; external unit created before its history 
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,

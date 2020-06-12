@@ -15,6 +15,7 @@ const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
 const EPSQL = require('../sql/src/models/external_player');
 const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people');
+const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
 
 const AffiliationUnitSQL = require('../sql/src/models/long_term_care_models/affiliation_unit');
 const AffiliationUnitHistorySQL = require('../sql/src/models/long_term_care_models/affiliation_unit_history');
@@ -217,6 +218,7 @@ router.post('/subscribe/external/:EPAUID/ep/:EPID',
         }),
         body: Joi.object().keys({
             unitID: Joi.string().length(36).required(),
+            unitMaintainer: Joi.string().length(36),
             bought: Joi.boolean(),
             rented: Joi.boolean()
         })
@@ -244,7 +246,7 @@ router.post('/subscribe/external/:EPAUID/ep/:EPID',
             if (!ep) {
                 return res.status(404).json({
                     success:false,
-                    error:"Unable to fetch account"
+                    error:"Unable to fetch EP account"
                 })
             }
             
@@ -256,8 +258,23 @@ router.post('/subscribe/external/:EPAUID/ep/:EPID',
             if (!epau) {
                 return res.status(404).json({
                     success: false,
-                    error: "Unable to fetch account"
+                    error: "Unable to fetch EPAU account"
                 })
+            }
+
+            //see if there exists an enpau that will maintain the unit
+            let enpau;
+            if(req.body.unitMaintainer){
+                enpau = await ENPAUSQL.findByPk(
+                    req.params.ENPAUID,
+                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                );
+                if (!enpau) {
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch ENPAU account"
+                    })                    
+                }
             }
             //TODO determine if this case should be checked
             // check if there is already an external unit assigned to the ep
@@ -281,18 +298,38 @@ router.post('/subscribe/external/:EPAUID/ep/:EPID',
                 }
             );
             await epau.addExternalunits(extUnit);
+            //await enpau.addExternalunits(extUnit); //TDO add enpau id check
             await ep.setExternalunit(extUnit);
 
             //set up its corresponding external unit history entity
-            var extUnitHistory = await ExternalUnitHistorySQL.create({
-                rented: req.body.rented ,
-                bought: req.body.bought,
-                dateReceived: req.body.dateReceived || null,
-                epauOwner: epau.id,
-                playedOnBy: ep.id,
-                status: 'Unused'
+            let extUnitHistory;
+            if(!req.body.unitMaintainer){
+                extUnitHistory = await ExternalUnitHistorySQL.create({
+                    rented: req.body.rented ,
+                    bought: req.body.bought,
+                    dateReceived: req.body.dateReceived || null,
+                    epauOwner: epau.id,
+                    maintainedBy: epau.id,
+                    playedOnBy: ep.id,
+                    status: 'Unused'
 
-            });
+                });
+            }
+            else{
+                //connect the enpau and external unit
+                await enpau.addExternalunits(extUnit);
+                //create external unit history entry
+                extUnitHistory = await ExternalUnitHistorySQL.create({
+                    rented: req.body.rented ,
+                    bought: req.body.bought,
+                    dateReceived: req.body.dateReceived || null,
+                    epauOwner: epau.id,
+                    maintainedBy: req.body.unitMaintainer,
+                    playedOnBy: ep.id,
+                    status: 'Unused'
+
+                });
+            }
 
             //set dateReceived to the createdAt field value if no value was specified in request body
             if (!req.body.dateReceived) {
@@ -311,11 +348,11 @@ router.post('/subscribe/external/:EPAUID/ep/:EPID',
                 //re-assign the external history object to the updated entity
                 extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
             }
-            await extUnit.setExternalunithistory(extUnitHistory); 
+            await extUnit.addExternalunithistories(extUnitHistory); 
 
             return res.status(201).json({
                 success: true,
-                message: 'External unit registed successfully',
+                message: 'External unit registered successfully',
                 id: extUnit.id
                 
             });
