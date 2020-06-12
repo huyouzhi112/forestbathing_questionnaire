@@ -25,6 +25,7 @@ const ExternalUnitHistorySQL = require('../sql/src/models/external_unit_history'
 const helper = require('../functions/helper');
 const { Joi, celebrate } = require('celebrate');
 const errors_list = require('../controllers/errors');
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit');
 
 //routes
 router.route('/')
@@ -210,156 +211,307 @@ router.route('/:unitID')
 
 
 //register a new unit for an external player (ep)
-router.post('/subscribe/external/:EPAUID/ep/:EPID',
-    celebrate({ 
-        params: Joi.object().keys({
-            EPID: Joi.string().length(36).required(),
-            EPAUID: Joi.string().length(36).required()
+router.route('/subscribe/external/:EPAUID/ep/:EPID')
+    .post(
+        celebrate({ 
+            params: Joi.object().keys({
+                EPID: Joi.string().length(36).required(),
+                EPAUID: Joi.string().length(36).required()
+            }),
+            body: SignupEditValidation.externalunit_subscribe_POST_schema /*Joi.object().keys({
+                unitID: Joi.string().length(36).required(),
+                unitMaintainer: Joi.string().length(36),
+                //bought: Joi.boolean(),
+                rented: Joi.boolean()
+            })*/
+            
         }),
-        body: Joi.object().keys({
-            unitID: Joi.string().length(36).required(),
-            unitMaintainer: Joi.string().length(36),
-            bought: Joi.boolean(),
-            rented: Joi.boolean()
-        })
-        
-    }),
-    checkAuth,
-    async function (req, res) {
-        try{
-            //only centivizer admin is allowed to add a new external unit
-            if (req.userData.user_type === 'Systems'){
-            
-            }
-            else{
-                return res.status(401).json({
-                    success:false,
-                    error:'Unauthorized'
-                })
-            }
+        checkAuth,
+        async function (req, res) {
+            try{
+                //only centivizer admin is allowed to add a new external unit
+                if (req.userData.user_type === 'Systems'){
+                
+                }
+                else{
+                    return res.status(401).json({
+                        success:false,
+                        error:'Unauthorized'
+                    })
+                }
 
-            //check if ep exists
-            const ep = await EPSQL.findByPk(
-                req.params.EPID,
-                { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-            );
-            if (!ep) {
-                return res.status(404).json({
-                    success:false,
-                    error:"Unable to fetch EP account"
-                })
-            }
-            
-            //check if epau exists
-            const epau = await EPAUSQL.findByPk(
-                req.params.EPAUID,
-                { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-            );
-            if (!epau) {
-                return res.status(404).json({
-                    success: false,
-                    error: "Unable to fetch EPAU account"
-                })
-            }
-
-            //see if there exists an enpau that will maintain the unit
-            let enpau;
-            if(req.body.unitMaintainer){
-                enpau = await ENPAUSQL.findByPk(
-                    req.params.ENPAUID,
+                //check if ep exists
+                const ep = await EPSQL.findByPk(
+                    req.params.EPID,
                     { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
                 );
-                if (!enpau) {
+                if (!ep) {
                     return res.status(404).json({
                         success:false,
-                        error:"Unable to fetch ENPAU account"
-                    })                    
+                        error:"Unable to fetch EP account"
+                    })
                 }
-            }
-            //TODO determine if this case should be checked
-            // check if there is already an external unit assigned to the ep
-            /*const existingUnit = await ExternalUnitSQL.findAll(
-                {
-                    where:{
-                        EPId: req.params.EPID
-                    },
-                    attributes:{exclude:['createdAt', 'updatedAt']}
+                
+                //check if epau exists
+                const epau = await EPAUSQL.findByPk(
+                    req.params.EPAUID,
+                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                );
+                if (!epau) {
+                    return res.status(404).json({
+                        success: false,
+                        error: "Unable to fetch EPAU account"
+                    })
                 }
 
-            );
-
-            if (existingUnit[0]){
-                return errors_list.ep_already_has_unit(res,req.params.EPID,existingUnit[0].id);
-            }*/
-            //create a new external unit entity
-            const extUnit = await ExternalUnitSQL.create(
-                {
-                    id: req.body.unitID,
-                }
-            );
-            await epau.addExternalunits(extUnit);
-            //await enpau.addExternalunits(extUnit); //TDO add enpau id check
-            await ep.setExternalunit(extUnit);
-
-            //set up its corresponding external unit history entity
-            let extUnitHistory;
-            if(!req.body.unitMaintainer){
-                extUnitHistory = await ExternalUnitHistorySQL.create({
-                    rented: req.body.rented ,
-                    bought: req.body.bought,
-                    dateReceived: req.body.dateReceived || null,
-                    epauOwner: epau.id,
-                    maintainedBy: epau.id,
-                    playedOnBy: ep.id,
-                    status: 'Unused'
-
-                });
-            }
-            else{
-                //connect the enpau and external unit
-                await enpau.addExternalunits(extUnit);
-                //create external unit history entry
-                extUnitHistory = await ExternalUnitHistorySQL.create({
-                    rented: req.body.rented ,
-                    bought: req.body.bought,
-                    dateReceived: req.body.dateReceived || null,
-                    epauOwner: epau.id,
-                    maintainedBy: req.body.unitMaintainer,
-                    playedOnBy: ep.id,
-                    status: 'Unused'
-
-                });
-            }
-
-            //set dateReceived to the createdAt field value if no value was specified in request body
-            if (!req.body.dateReceived) {
-                var newDate = extUnitHistory.createdAt;
-                var extUnitHistoryId = extUnitHistory.id;
-                await ExternalUnitHistorySQL.update(
-                { 
-                    dateReceived: newDate
-                },
-                {
-                    where:{
-                        id: extUnitHistoryId
+                //see if there exists an enpau that will maintain the unit
+                let enpau;
+                if(req.body.unitMaintainer){
+                    enpau = await ENPAUSQL.findByPk(
+                        req.body.unitMaintainer,
+                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    );
+                    if (!enpau) {
+                        return res.status(404).json({
+                            success:false,
+                            error:"Unable to fetch ENPAU account"
+                        })                    
                     }
                 }
-                );
-                //re-assign the external history object to the updated entity
-                extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
-            }
-            await extUnit.addExternalunithistories(extUnitHistory); 
+                //TODO determine if this case should be checked
+                // check if there is already an external unit assigned to the ep
+                /*const existingUnit = await ExternalUnitSQL.findAll(
+                    {
+                        where:{
+                            EPId: req.params.EPID
+                        },
+                        attributes:{exclude:['createdAt', 'updatedAt']}
+                    }
 
-            return res.status(201).json({
-                success: true,
-                message: 'External unit registered successfully',
-                id: extUnit.id
-                
-            });
-        } catch (error){
-            console.log(error)
-            return errors_list.general(res, error);
+                );
+
+                if (existingUnit[0]){
+                    return errors_list.ep_already_has_unit(res,req.params.EPID,existingUnit[0].id);
+                }*/
+                //create a new external unit entity
+                const extUnit = await ExternalUnitSQL.create(
+                    {
+                        id: req.body.unitID,
+                    }
+                );
+                await epau.addExternalunits(extUnit);
+                //await enpau.addExternalunits(extUnit); //TDO add enpau id check
+                await ep.setExternalunit(extUnit);
+
+                //set up its corresponding external unit history entity
+                let extUnitHistory;
+                if(!req.body.unitMaintainer){
+                    extUnitHistory = await ExternalUnitHistorySQL.create({
+                        rented: req.body.rented ,
+                    // bought: req.body.bought,
+                        dateReceived: req.body.dateReceived || null,
+                        epauOwner: epau.id,
+                        maintainedBy: epau.id,
+                        playedOnBy: ep.id,
+                        status: 'Unused'
+
+                    });
+                }
+                else{
+                    //connect the enpau and external unit
+                    await enpau.addExternalunits(extUnit);
+                    //create external unit history entry
+                    extUnitHistory = await ExternalUnitHistorySQL.create({
+                        rented: req.body.rented ,
+                        //bought: req.body.bought,
+                        dateReceived: req.body.dateReceived || null,
+                        epauOwner: epau.id,
+                        maintainedBy: req.body.unitMaintainer,
+                        playedOnBy: ep.id,
+                        status: 'Unused'
+
+                    });
+                }
+
+                //set dateReceived to the createdAt field value if no value was specified in request body
+                if (!req.body.dateReceived) {
+                    var newDate = extUnitHistory.createdAt;
+                    var extUnitHistoryId = extUnitHistory.id;
+                    await ExternalUnitHistorySQL.update(
+                    { 
+                        dateReceived: newDate
+                    },
+                    {
+                        where:{
+                            id: extUnitHistoryId
+                        }
+                    }
+                    );
+                    //re-assign the external history object to the updated entity
+                    extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
+                }
+                await extUnit.addExternalunithistories(extUnitHistory); 
+
+                return res.status(201).json({
+                    success: true,
+                    message: 'External unit registered successfully',
+                    id: extUnit.id
+                    
+                });
+            } catch (error){
+                console.log(error)
+                return errors_list.general(res, error);
+            }
         }
-    }
-)
+    )
+
+    .put(
+        celebrate({ 
+            params: Joi.object().keys({
+                EPID: Joi.string().length(36).required(),
+                EPAUID: Joi.string().length(36).required()
+            }),
+            body: SignupEditValidation.externalunit_subscribe_PUT_schema 
+            
+        }),
+        checkAuth,
+        async function (req, res) {
+            try{
+                //only centivizer admin is allowed to add a new external unit
+                if (req.userData.user_type === 'Systems'){
+                
+                }
+                else{
+                    return res.status(401).json({
+                        success:false,
+                        error:'Unauthorized'
+                    })
+                }
+
+                //check if new ep exists
+                const ep = await EPSQL.findByPk(
+                    req.params.EPID,
+                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                );
+                if (!ep) {
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch EP account"
+                    })
+                }
+                
+                //check if new epau exists
+                const epau = await EPAUSQL.findByPk(
+                    req.params.EPAUID,
+                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                );
+                if (!epau) {
+                    return res.status(404).json({
+                        success: false,
+                        error: "Unable to fetch EPAU account"
+                    })
+                }
+
+                //see if there exists a new enpau that will maintain the unit
+                let enpau;
+                if(req.body.unitMaintainer){
+                    enpau = await ENPAUSQL.findByPk(
+                        req.body.unitMaintainer,
+                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    );
+                    if (!enpau) {
+                        return res.status(404).json({
+                            success:false,
+                            error:"Unable to fetch ENPAU account"
+                        })                    
+                    }
+                }
+                //find the external unit to be updated with its new owners
+                let usedUnit = await ExternalUnitSQL.findByPk(req.body.unitID);
+
+                // if the unitID does not match external unit id
+                if (!usedUnit){
+                    return errors_list.cannot_find_unit(res,req.body.unitID);
+                }
+            
+                
+                ///======update the unit's associations======
+                //remove the unit from previous owners
+                let oldEPAU = await EPAUSQL.findByPk(usedUnit.EPAUId);
+                await oldEPAU.removeExternalunits(usedUnit);
+
+                //let oldEP = await EPSQL.findByPk(usedUnit.EPId);
+               // await oldEP.removeExternalunit(usedUnit);
+
+                if (usedUnit.ENPAUId){
+                    let oldENPAU = await ENPAUSQL.findByPk(usedUnit.ENPAUId);
+                    await oldENPAU.removeExternalunits(usedUnit);
+                }
+                
+                //add the new unit owners
+                await epau.addExternalunits(usedUnit);
+                await ep.setExternalunit(usedUnit);
+                
+                //create a new external unit history entry
+                let extUnitHistory;
+                if(!req.body.unitMaintainer){
+                    extUnitHistory = await ExternalUnitHistorySQL.create({
+                        rented: req.body.rented ,
+                    // bought: req.body.bought,
+                        dateReceived: req.body.dateReceived || null,
+                        epauOwner: epau.id,
+                        maintainedBy: epau.id,
+                        playedOnBy: ep.id,
+                        status: 'Unused'
+
+                    });
+                }
+                else{
+                    //connect the enpau and external unit
+                    await enpau.addExternalunits(usedUnit);
+                    //create external unit history entry
+                    extUnitHistory = await ExternalUnitHistorySQL.create({
+                        rented: req.body.rented ,
+                        //bought: req.body.bought,
+                        dateReceived: req.body.dateReceived || null,
+                        epauOwner: epau.id,
+                        maintainedBy: req.body.unitMaintainer,
+                        playedOnBy: ep.id,
+                        status: 'Unused'
+
+                    });
+                }
+
+                //set dateReceived to the createdAt field value if no value was specified in request body
+                if (!req.body.dateReceived) {
+                    var newDate = extUnitHistory.createdAt;
+                    var extUnitHistoryId = extUnitHistory.id;
+                    await ExternalUnitHistorySQL.update(
+                    { 
+                        dateReceived: newDate
+                    },
+                    {
+                        where:{
+                            id: extUnitHistoryId
+                        }
+                    }
+                    );
+                    //re-assign the external history object to the updated entity
+                    extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
+                }
+                await usedUnit.addExternalunithistories(extUnitHistory); 
+
+                return res.status(200).json({
+                    success: true,
+                    message: 'Used external unit registered successfully',
+                    id: usedUnit.id
+                    
+                });
+            } catch (error){
+                console.log(error)
+                return errors_list.general(res, error);
+            }
+        }
+
+    )
 module.exports = router;

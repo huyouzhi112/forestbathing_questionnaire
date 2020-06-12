@@ -8,6 +8,8 @@ const first_name = Joi.string().min(1).max(30).alphanum();
 const middle_name =Joi.string().min(1).max(30).alphanum();
 const last_name = Joi.string().min(1).max(30).alphanum();
 const birth_date = Joi.string().isoDate();
+const date_received = Joi.string().isoDate();
+const date_returned = Joi.string().isoDate();
 const age = Joi.number().min(0).max(150);
 const gender =  Joi.string().min(1).max(30).alphanum();
 const email = Joi.string().email();
@@ -166,4 +168,24 @@ exports.enpau_PUT_schema = Joi.object().keys({
     last_name: last_name,
     birth_date:birth_date,
     // subscription_status: subscription_status
+});
+
+//external unit POST schema
+exports.externalunit_subscribe_POST_schema = Joi.object().keys({
+    unitID: Joi.string().length(36).required(),
+    unitMaintainer: Joi.string().length(36),
+    dateReceived: date_received,
+    //bought: Joi.boolean(),
+    rented: Joi.boolean()
+});
+
+//external unit subscribe PUT schema 
+//use when the subscriber is registering an used unit
+exports.externalunit_subscribe_PUT_schema = Joi.object().keys({
+    unitID: Joi.string().length(36).required(),
+    unitMaintainer: Joi.string().length(36),
+    dateReceived: date_received,
+    //bought: Joi.boolean(),
+    rented: Joi.boolean(),
+
 });
