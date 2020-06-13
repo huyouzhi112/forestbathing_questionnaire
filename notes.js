@@ -15,7 +15,24 @@ EPAU1.getFriends()
 - EPAU1.getEPs()
 - EPAU1.getResidents()
 
-EPAU1.getFriendRequests()
+Me.getAllFriends()
+- search through 4 tables find{where:{userId:this.id}}
+Me.getAllRequests()
+- search through 4 tables find{where:{userId:this.id}}
+Me.addFriend(friend)
+- create row for 2 tables
+Me.removeFriend(friend)
+- remove row for 2 tables
+Me.sendFriendRequestTo(receiver)
+- create row for 2 tables
+Me.respondToAFriendRequest(requestor, accepted)
+- addFriend()
+- edit row for 2 tables
+Me.revokeRequestSentTo(receiver)
+- edit row for 2 tables
+
+
+
 
 EPAU1.addFriendRequest(EPAU, EP, ENPAU, resident)
 

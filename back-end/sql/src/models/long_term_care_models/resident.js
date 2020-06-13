@@ -7,7 +7,7 @@ const uppercaseFirst = str => `${str[0].toUpperCase()}${str.substr(1)}`;
 
 class Resident extends Model {
 
-  async getAllFriends() {
+/*   async getAllFriends() {
     const enpaufriends = await this.getENPAU_friends()
     const epfriends = await this.getEP_friends()
     let epaufriends = await this.getEPAU_friends()
@@ -276,7 +276,7 @@ class Resident extends Model {
     } catch (e) {
       throw e
     }
-  }
+  } */
   // getOutsider(options) {
   //   if (!this.outsiderType) return Promise.resolve(null);
   //   const mixinMethodName = `get${uppercaseFirst(this.outsiderType)}`;
@@ -345,7 +345,8 @@ const ResidentModel = Resident.init({
   updatedAt: Sequelize.DATE,
   user_type: {
     type: Sequelize.STRING,
-    allowNull: false
+    allowNull: false,
+    defaultValue:"resident"
   },
   profile_status: Sequelize.STRING, //
 }, { sequelize, modelName: 'resident' });

@@ -28,6 +28,7 @@ const { Joi, celebrate } = require('celebrate');
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
+const friendHelper = require('../controllers/friend')
 
 // Routing
 
@@ -57,17 +58,20 @@ router.route('/:EPAUID')
                             error: "Unable to fetch account"
                         })
                     }
-                    const friends = await epau.getAllFriends()
-                    const requests = await epau.getAllRequests()
-
+                    const friends = await friendHelper.getAllFriends(epau)
+                    // const requests = await enpau.getAllRequests()
+                    const friendRequestsSentByUser = await friendHelper.getAllRequestsSentByUser(epau)
+                    const friendRequestsSentToUser = await friendHelper.getAllRequestsSentToUser(epau)
                     return res.status(200).json({
                         success: true,
                         epau: epau,
                         friends: friends,
-                        friendRequests: requests
+                        friendRequestsSentByUser:friendRequestsSentByUser,
+                        friendRequestsSentToUser:friendRequestsSentToUser
                     });
 
                 } catch (error) {
+                    console.log(error)
                     return errors_list.general(res, error);
                 }
 

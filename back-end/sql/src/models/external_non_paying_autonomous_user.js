@@ -9,7 +9,7 @@ const uppercaseFirst = str => `${str[0].toUpperCase()}${str.substr(1)}`;
 
 //family group request uses polumorphic associations for outsider type
 class ENPAU extends Model {
-
+/* 
   async getAllFriends() {
 
     const epaufriends = await this.getEPAU_friends()
@@ -272,7 +272,7 @@ class ENPAU extends Model {
     } catch (e) {
       throw e
     }
-  }
+  } */
   // getOutsider(options) {
   //   if (!this.outsiderType) return Promise.resolve(null);
   //   const mixinMethodName = `get${uppercaseFirst(this.outsiderType)}`;

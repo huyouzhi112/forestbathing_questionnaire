@@ -7,7 +7,7 @@ const friendController = require('../../../controllers/friend')
 const uppercaseFirst = str => `${str[0].toUpperCase()}${str.substr(1)}`;
 
 class EPAU extends Model {
-
+/* 
   async getAllFriends() {
     const enpaufriends = await this.getENPAU_friends()
     const epfriends = await this.getEP_friends()
@@ -284,7 +284,7 @@ class EPAU extends Model {
     } catch (e) {
       throw e
     }
-  }
+  } */
   // getOutsider(options) {
   //   if (!this.outsiderType) return Promise.resolve(null);
   //   const mixinMethodName = `get${uppercaseFirst(this.outsiderType)}`;

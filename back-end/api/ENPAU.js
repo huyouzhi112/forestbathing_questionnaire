@@ -29,7 +29,7 @@ const { Joi, celebrate } = require('celebrate');
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
-
+const friendHelper = require('../controllers/friend')
 // Routing
 
 
@@ -56,14 +56,19 @@ router.route('/:ENPAUID')
                         return res.status(404).json({
                             success:false,
                             error:"Unable to fetch account"
-                        })                    }
-                    const friends = await enpau.getAllFriends()
-                    const requests = await enpau.getAllRequests()
+                        })                    
+                    }
+
+                    const friends = await friendHelper.getAllFriends(enpau)
+                    // const requests = await enpau.getAllRequests()
+                    const friendRequestsSentByUser = await friendHelper.getAllRequestsSentByUser(enpau)
+                    const friendRequestsSentToUser = await friendHelper.getAllRequestsSentToUser(enpau)
                     return res.status(200).json({
                         success: true,
                         enpau: enpau,
                         friends:friends,
-                        friendRequests:requests
+                        friendRequestsSentByUser:friendRequestsSentByUser,
+                        friendRequestsSentToUser:friendRequestsSentToUser
                     });
 
                 } catch (error) {
@@ -209,7 +214,7 @@ router.post('/signup', checkAuth,
             await streaming_code.update({status:"Used"})
             await enpau.setStreamingCode(streaming_code)
             // Automatically add as friend
-            await epau.addFriend(enpau)
+            await friendHelper.addFriend(enpau,epau)
 
 
             return res.status(201).json({

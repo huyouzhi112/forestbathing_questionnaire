@@ -8,13 +8,11 @@ const uppercaseFirst = str => `${str[0].toUpperCase()}${str.substr(1)}`;
  
 class EP extends Model {
 
-  async getAllFriends() {
+/*   async getAllFriends() {
     const enpaufriends = await this.getENPAU_friends()
     const epaufriends = await this.getEPAU_friends()
-    // const epaufriends = await this.getEPAU() doesnt work
     const ep1friends = await this.getEP1_friends()
     const ep2friends = await this.getEP2_friends()
-    // const epfriends = await sequelize.query(`SELECT * FROM eps AS E, ep_ep_friends as F WHERE F.EP1 = '${this.id}' AND F.EP2 = E.id UNION SELECT * FROM eps AS E, ep_ep_friends as F WHERE F.EP2 = '${this.id}' AND F.EP1 = E.id`)
     let residentfriends = await this.getResident_friends()
     residentfriends = residentfriends.concat(enpaufriends)
     residentfriends = residentfriends.concat(epaufriends)
@@ -284,7 +282,7 @@ class EP extends Model {
     } catch (e) {
       throw e
     }
-  }
+  } */
   // getOutsider(options) {
   //   if (!this.outsiderType) return Promise.resolve(null);
   //   const mixinMethodName = `get${uppercaseFirst(this.outsiderType)}`;

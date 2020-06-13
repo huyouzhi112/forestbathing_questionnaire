@@ -27,6 +27,7 @@ const { Joi, celebrate } = require('celebrate');
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
+const friendHelper = require('../controllers/friend')
 
 // Routing
 
@@ -62,13 +63,16 @@ router.route('/:EPID')
                 } else {
                     return errors_list.unauthorized(res);
                 }
-                const friends = await ep.getAllFriends()
-                const requests = await ep.getAllRequests()
+                const friends = await friendHelper.getAllFriends(ep)
+                // const requests = await enpau.getAllRequests()
+                const friendRequestsSentByUser = await friendHelper.getAllRequestsSentByUser(ep)
+                const friendRequestsSentToUser = await friendHelper.getAllRequestsSentToUser(ep)
                 return res.status(200).json({
                     success: true,
                     ep: ep,
                     friends: friends,
-                    friendRequests: requests
+                    friendRequestsSentByUser:friendRequestsSentByUser,
+                    friendRequestsSentToUser:friendRequestsSentToUser
                 });
             } catch (error) {
                 console.log(error)

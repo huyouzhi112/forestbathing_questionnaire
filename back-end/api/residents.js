@@ -25,6 +25,7 @@ const { Joi, celebrate } = require('celebrate');
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const permissionChecker = require('../controllers/permissionChecker')
 const errors_list = require('../controllers/errors');
+const friendHelper = require('../controllers/friend')
 
 // Routing
 router.route('/')
@@ -132,14 +133,18 @@ router.route('/:residentID')
             }  else {
                 return errors_list.unauthorized(res);
             }
-            const friends = await resident.getAllFriends()
-            const requests = await resident.getAllRequests()
+            const friends = await friendHelper.getAllFriends(resident)
+            // const requests = await enpau.getAllRequests()
+            const friendRequestsSentByUser = await friendHelper.getAllRequestsSentByUser(resident)
+            const friendRequestsSentToUser = await friendHelper.getAllRequestsSentToUser(resident)
             return res.status(200).json({
                 success: true,
                 resident: resident,
-                friends:friends,
-                friendRequests:requests
+                friends: friends,
+                friendRequestsSentByUser:friendRequestsSentByUser,
+                friendRequestsSentToUser:friendRequestsSentToUser
             });
+
 
         } catch (error) {
             console.log(error)
@@ -392,7 +397,7 @@ router.post('/new-subscription',
                     email: req.body.email || '',
                     country: req.body.country || '',
                     canAccessData:true,
-                    user_type:"Resident",
+                    user_type:"resident",
                     profile_status: "Subscribed"
                 });
             await epau.addResidents(resident) //add new resident with epau as ResidentControllerId

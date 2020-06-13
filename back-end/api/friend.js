@@ -6,7 +6,7 @@ const router = express.Router();
 const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth');
-
+const friendHelper = require('../controllers/friend')
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
@@ -117,7 +117,8 @@ router.route('/:user_type/:userID/:friend_type/:friendID')
     .post(checkAuth, async function (req, res) {
         try {
             await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
-                await user.sendFriendRequestTo(friend)
+                await friendHelper.sendFriendRequestTo(user,friend)
+                // await user.sendFriendRequestTo(friend)
             })
             return res.status(201).json({
                 success: true,
@@ -131,7 +132,8 @@ router.route('/:user_type/:userID/:friend_type/:friendID')
     .delete(checkAuth, async function (req, res) {
         try {
             await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
-                await user.removeFriend(friend)
+                // await user.removeFriend(friend)
+                await friendHelper.removeFriend(user, friend)
             })
             return res.status(201).json({
                 success: true,
@@ -148,7 +150,8 @@ router.route('/:user_type/:userID/:friend_type/:friendID')
 router.put('/:user_type/:userID/:friend_type/:friendID/accept', checkAuth, async function (req, res) {
     try {
         await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
-            await user.respondToAFriendRequest(friend, true)
+            // await user.respondToAFriendRequest(friend, true)
+            await friendHelper.respondToAFriendRequest(user,friend,true)
         })
         return res.status(201).json({
             success: true,
@@ -162,7 +165,9 @@ router.put('/:user_type/:userID/:friend_type/:friendID/accept', checkAuth, async
 router.put('/:user_type/:userID/:friend_type/:friendID/reject', checkAuth, async function (req, res) {
     try {
         await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
-            await user.respondToAFriendRequest(friend, false)
+            // await user.respondToAFriendRequest(friend, false)
+            await friendHelper.respondToAFriendRequest(user,friend,false)
+        
         })
         return res.status(201).json({
             success: true,
@@ -177,7 +182,8 @@ router.put('/:user_type/:userID/:friend_type/:friendID/reject', checkAuth, async
 router.put('/:user_type/:userID/:friend_type/:friendID/revoke', checkAuth, async function (req, res) {
     try {
         await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
-            await user.revokeRequestSentTo(friend)
+            // await user.revokeRequestSentTo(friend)
+            await friendHelper.revokeRequestSentTo(friend, user)
         })
         return res.status(200).json({
             success: true,

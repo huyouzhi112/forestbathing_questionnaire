@@ -1,24 +1,50 @@
-const friend_ENPAU_ENPAU = require("../sql/src/models/friends/ENPAU_ENPAU_friend")
-const friend_EPAU_ENPAU = require("../sql/src/models/friends/EPAU_ENPAU_friend")
-const friend_EPAU_EP = require("../sql/src/models/friends/EPAU_EP_friend")
-const friend_EPAU_EPAU = require("../sql/src/models/friends/EPAU_EPAU_friend")
-const friend_EPAU_resident = require("../sql/src/models/friends/EPAU_resident_friend")
-const friend_EP_ENPAU = require("../sql/src/models/friends/EP_ENPAU_friend")
-const friend_EP_EP = require("../sql/src/models/friends/EP_EP_friend")
-const friend_resident_ENPAU = require("../sql/src/models/friends/resident_ENPAU_friend")
-const friend_resident_EP = require("../sql/src/models/friends/resident_EP_friend")
-const friend_resident_resident = require("../sql/src/models/friends/resident_resident_friend")
+const sequelize = require("../sql/database/connection")
+// users
+const EPAU = require("../sql/src/models/external_paying_autonomous_user")
+const ENPAU = require("../sql/src/models/external_non_paying_autonomous_user")
+const EP = require("../sql/src/models/external_player")
+const Resident = require("../sql/src/models/long_term_care_models/resident")
 
+// friends list
+const ENPAU_ENPAU_friend = require("../sql/src/models/friends/ENPAU_ENPAU_friend")
+const ENPAU_EPAU_friend = require("../sql/src/models/friends/ENPAU_EPAU_friend")
+const ENPAU_EP_friend = require("../sql/src/models/friends/ENPAU_EP_friend")
+const ENPAU_resident_friend = require("../sql/src/models/friends/ENPAU_resident_friend")
 
+const EPAU_ENPAU_friend = require("../sql/src/models/friends/EPAU_ENPAU_friend")
+const EPAU_EP_friend = require("../sql/src/models/friends/EPAU_EP_friend")
+const EPAU_EPAU_friend = require("../sql/src/models/friends/EPAU_EPAU_friend")
+const EPAU_resident_friend = require("../sql/src/models/friends/EPAU_resident_friend")
+
+const EP_ENPAU_friend = require("../sql/src/models/friends/EP_ENPAU_friend")
+const EP_EPAU_friend = require("../sql/src/models/friends/EP_EPAU_friend")
+const EP_resident_friend = require("../sql/src/models/friends/EP_resident_friend")
+const EP_EP_friend = require("../sql/src/models/friends/EP_EP_friend")
+
+const resident_ENPAU_friend = require("../sql/src/models/friends/resident_ENPAU_friend")
+const resident_EP_friend = require("../sql/src/models/friends/resident_EP_friend")
+const resident_resident_friend = require("../sql/src/models/friends/resident_resident_friend")
+const resident_EPAU_friend = require("../sql/src/models/friends/resident_EPAU_friend")
+
+//friend request 
 const ENPAU_ENPAU_friend_request = require("../sql/src/models/friend_requests/ENPAU_ENPAU_friend_request")
+const ENPAU_EPAU_friend_request = require("../sql/src/models/friend_requests/ENPAU_EPAU_friend_request")
+const ENPAU_EP_friend_request = require("../sql/src/models/friend_requests/ENPAU_EP_friend_request")
+const ENPAU_resident_friend_request = require("../sql/src/models/friend_requests/ENPAU_resident_friend_request")
+
 const EPAU_ENPAU_friend_request = require("../sql/src/models/friend_requests/EPAU_ENPAU_friend_request")
 const EPAU_EP_friend_request = require("../sql/src/models/friend_requests/EPAU_EP_friend_request")
 const EPAU_EPAU_friend_request = require("../sql/src/models/friend_requests/EPAU_EPAU_friend_request")
 const EPAU_resident_friend_request = require("../sql/src/models/friend_requests/EPAU_resident_friend_request")
+
 const EP_ENPAU_friend_request = require("../sql/src/models/friend_requests/EP_ENPAU_friend_request")
 const EP_EP_friend_request = require("../sql/src/models/friend_requests/EP_EP_friend_request")
+const EP_EPAU_friend_request = require("../sql/src/models/friend_requests/EP_EPAU_friend_request")
+const EP_resident_friend_request = require("../sql/src/models/friend_requests/EP_resident_friend_request")
+
 const resident_ENPAU_friend_request = require("../sql/src/models/friend_requests/resident_ENPAU_friend_request")
 const resident_EP_friend_request = require("../sql/src/models/friend_requests/resident_EP_friend_request")
+const resident_EPAU_friend_request = require("../sql/src/models/friend_requests/resident_EPAU_friend_request")
 const resident_resident_friend_request = require("../sql/src/models/friend_requests/resident_resident_friend_request")
 
 exports.checkAlreadyFriends = async function (user, friend) {
@@ -375,6 +401,265 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
     }
     catch (e) {
         console.log(e)
+        throw e
+    }
+}
+
+function checkCorrectType(type) {
+    if (type === 'EPAU') {
+
+    } else if (type === 'ENPAU') {
+
+    } else if (type === 'EP') {
+
+    } else if (type === 'resident') {
+
+    } else {
+        throw Error("Invalid User Type")
+    }
+}
+addFriendFunction = async function (user, friend) {
+    try {
+
+        let userType = user.user_type
+        let friendType = friend.user_type
+        checkCorrectType(userType)
+        checkCorrectType(friendType)
+        // check if already are friends
+        const areFriends = await sequelize.models[`${userType}_${friendType}_friend`].findOne({
+            where: {
+                userId: user.id,
+                friendId: friend.id
+            }
+        })
+        if (areFriends) {
+            throw Error("Already Friends")
+        }
+        await sequelize.models[`${userType}_${friendType}_friend`].create({
+            userId: user.id,
+            friendId: friend.id
+        })
+        await sequelize.models[`${friendType}_${userType}_friend`].create({
+            userId: friend.id,
+            friendId: user.id
+        })
+
+    }
+    catch (e) {
+        throw e
+    }
+}
+exports.addFriend = addFriendFunction
+exports.removeFriend = async function (user, friend) {
+    try {
+
+        let userType = user.user_type
+        let friendType = friend.user_type
+        checkCorrectType(userType)
+        checkCorrectType(friendType)
+        // check if  are friends
+        const areFriends = await sequelize.models[`${userType}_${friendType}_friend`].findOne({
+            where: {
+                userId: user.id,
+                friendId: friend.id
+            }
+        })
+        if (!areFriends) {
+            throw Error("Not Friends")
+        }
+        await sequelize.models[`${userType}_${friendType}_friend`].destroy({
+            where: {
+                userId: user.id,
+                friendId: friend.id
+            }
+        })
+        await sequelize.models[`${friendType}_${userType}_friend`].destroy({
+            where: {
+                userId: friend.id,
+                friendId: user.id
+            }
+        })
+
+    }
+    catch (e) {
+        throw e
+    }
+}
+exports.sendFriendRequestTo = async function (requestor, receiver) {
+    try {
+        let requestorType = requestor.user_type
+        let receiverType = receiver.user_type
+        checkCorrectType(requestorType)
+        checkCorrectType(receiverType)
+        // Check if there is a request already sent to you
+        const request1 = await sequelize.models[`${requestorType}_${receiverType}_friend_request`].findOne({
+            where: {
+                requestorId: requestor.id,
+                receiverId: receiver.id,
+                status: "Pending"
+            }
+        })
+        // Check if you already sent a friend request
+        const request2 = await sequelize.models[`${receiverType}_${requestorType}_friend_request`].findOne({
+            where: {
+                requestorId: receiver.id,
+                receiverId: requestor.id,
+                status: "Pending"
+            }
+        })
+        if (request1 || request2) {
+            throw Error("Friend request already exists between users")
+        }
+        // check if already are friends
+        const areFriends = await sequelize.models[`${receiverType}_${requestorType}_friend`].findOne({
+            where: {
+                userId: receiver.id,
+                friendId: requestor.id
+            }
+        })
+        if (areFriends) {
+            throw Error("Already Friends")
+        }
+
+        const request = {
+            status: "Pending",
+            requestorId: requestor.id,
+            receiverId: receiver.id,
+            requestorType: requestorType,
+            receiverType: receiverType,
+        }
+        await sequelize.models[`${requestorType}_${receiverType}_friend_request`].create(request)
+
+    }
+    catch (e) {
+        throw e
+    }
+}
+exports.respondToAFriendRequest = async function (receiver, requestor, accepted) {
+    try {
+        let requestorType = requestor.user_type
+        let receiverType = receiver.user_type
+        checkCorrectType(requestorType)
+        checkCorrectType(receiverType)
+        const request = await sequelize.models[`${requestorType}_${receiverType}_friend_request`].findOne({
+            where: {
+                requestorId: requestor.id,
+                receiverId: receiver.id,
+                status: "Pending"
+            }
+        })
+        if (!request) {
+            throw Error(`There's no friend request sent from  ${requestor.id} to ${receiver.id}`)
+        }
+        if (accepted) {
+            request.status = "Accepted"
+            await request.save()
+        } else {
+            request.status = "Rejected"
+            await request.save()
+            return
+        }
+        // Make a new friend now
+        await addFriendFunction(requestor, receiver)
+    } catch (e) {
+        throw e
+    }
+}
+
+exports.revokeRequestSentTo = async function (receiver, requestor) {
+    try {
+        let requestorType = requestor.user_type
+        let receiverType = receiver.user_type
+        checkCorrectType(requestorType)
+        checkCorrectType(receiverType)
+        const request = await sequelize.models[`${requestorType}_${receiverType}_friend_request`].findOne({
+            where: {
+                requestorId: requestor.id,
+                receiverId: receiver.id,
+                status: "Pending"
+            }
+        })
+
+        if (!request) {
+            throw Error(`There's no friend request sent from  ${requestor.id} to ${receiver.id}`)
+        }
+        request.status = 'Revoked Request'
+        await request.save()
+    } catch (e) {
+        throw e
+    }
+}
+
+
+exports.getAllFriends = async function (user) {
+    try {
+        let userType = user.user_type
+        checkCorrectType(userType)
+        let allFriends = []
+        // const epaufriend = await user[`get${user.user_type}_EPAU_friends`]({ include: ['friend'] })
+        // const enpaufriend = await user[`get${user.user_type}_ENPAU_friends`]({ include: ['friend'] })
+        // const epfriend = await user[`get${user.user_type}_EP_friends`]({ include: ['friend'] })
+        // const residentfriend = await user[`get${user.user_type}_resident_friends`]({ include: ['friend'] })
+        const epaufriend = await sequelize.models[`${user.user_type}_EPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
+        const enpaufriend = await sequelize.models[`${user.user_type}_ENPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
+        const epfriend = await sequelize.models[`${user.user_type}_EP_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
+        const residentfriend = await sequelize.models[`${user.user_type}_resident_friend`].findAll({ where:{userId:user.id},  include: ['friend'] })
+        allFriends = allFriends.concat(epaufriend)
+        allFriends = allFriends.concat(enpaufriend)
+        allFriends = allFriends.concat(epfriend)
+        allFriends = allFriends.concat(residentfriend)
+
+
+        return allFriends
+    } catch (e) {
+        throw e
+    }
+
+}
+exports.getAllRequestsSentByUser = async function (user) {
+    try {
+        let userType = user.user_type
+        checkCorrectType(userType)
+        let allRequests = []
+        // requests sent by user
+        // const epaurequests = await user[`get${userType}_EPAU_friend_requests`]({ where:{requestorId:user.id},include: ['receiver'] })
+        // const enpaurequests = await user[`get${userType}_ENPAU_friend_requests`]({  where:{requestorId:user.id}, include: ['receiver'] })
+        // const eprequests = await user[`get${userType}_EP_friend_requests`]({ where:{requestorId:user.id},include: ['receiver'] })
+        // const residentrequests = await user[`get${userType}_resident_friend_requests`]({ where:{requestorId:user.id},include: ['receiver'] })
+        const epaurequests = await sequelize.models[`${userType}_EPAU_friend_request`].findAll({ where:{requestorId:user.id},include: ['receiver'] })
+        const enpaurequests = await sequelize.models[`${userType}_ENPAU_friend_request`].findAll({  where:{requestorId:user.id}, include: ['receiver'] })
+        const eprequests = await sequelize.models[`${userType}_EP_friend_request`].findAll({ where:{requestorId:user.id},include: ['receiver'] })
+        const residentrequests = await sequelize.models[`${userType}_resident_friend_request`].findAll({ where:{requestorId:user.id},include: ['receiver'] })
+
+        allRequests = allRequests.concat(epaurequests)
+        allRequests = allRequests.concat(enpaurequests)
+        allRequests = allRequests.concat(eprequests)
+        allRequests = allRequests.concat(residentrequests)
+
+        return allRequests
+    }
+    catch (e) {
+        throw e
+    }
+}
+exports.getAllRequestsSentToUser = async function (user) {
+    try {
+        let userType = user.user_type
+        checkCorrectType(userType)
+        let allRequests = []
+        // requests sent by user
+        const epaurequests = await sequelize.models[`EPAU_${user.user_type}_friend_request`].findAll({where:{receiverId:user.id}, include: ['requestor'] })
+        const enpaurequests = await sequelize.models[`ENPAU_${user.user_type}_friend_request`].findAll({ where:{receiverId:user.id},include: ['requestor'] })
+        const eprequests = await sequelize.models[`EP_${user.user_type}_friend_request`].findAll({ where:{receiverId:user.id},include: ['requestor'] })
+        const residentrequests = await sequelize.models[`resident_${user.user_type}_friend_request`].findAll({ where:{receiverId:user.id},include: ['requestor'] })
+        allRequests = allRequests.concat(epaurequests)
+        allRequests = allRequests.concat(enpaurequests)
+        allRequests = allRequests.concat(eprequests)
+        allRequests = allRequests.concat(residentrequests)
+
+        return allRequests
+    }
+    catch (e) {
         throw e
     }
 }
