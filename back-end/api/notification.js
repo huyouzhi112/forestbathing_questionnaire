@@ -30,7 +30,7 @@ const AuthenticateValidation = require("../request-schemas/accounts/authenticate
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const RequestValidation = require('../request-schemas/notifications/notifications');
 const errors_list = require('../controllers/errors');
-const {Sequelize, Op} = require('Sequelize')
+const {Sequelize, Op} = require('sequelize')
 
 //checks if the user exists, userType is in data(singular) form
 async function errorExistence(userType, userId, res){
