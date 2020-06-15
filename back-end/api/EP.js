@@ -216,6 +216,7 @@ router.post('/new-subscription',
                 last_name: req.body.last_name,
                 age: req.body.age || -1,
                 user_type: "EP",
+                profile_status: "Subscribed",
                 EPControllerId: epau.id
             });
             return res.status(201).json({

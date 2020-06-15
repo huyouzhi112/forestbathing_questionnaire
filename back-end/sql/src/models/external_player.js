@@ -335,6 +335,10 @@ module.exports = EP.init({
   },
 
   gender: Sequelize.STRING,
+  profile_status: {
+    type: Sequelize.STRING,
+    allowNull: false,
+  },
   createdAt: Sequelize.DATE,
   updatedAt: Sequelize.DATE,
 }, { sequelize, modelName: 'EP' });

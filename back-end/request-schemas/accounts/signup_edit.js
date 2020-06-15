@@ -195,6 +195,12 @@ exports.externalunit_subscribe_PUT_schema = Joi.object().keys({
 
 });
 
+exports.externalunit_PUT_schema = Joi.object().keys({
+    dateReceived: date_received,
+    dateReturned: date_returned,
+    status: unit_status 
+});
+
 //affiliation unit 
 //schema is used for both new and used affiliation unit subscriptions
 exports.affiliationunit_subscribe_schema = Joi.object().keys({

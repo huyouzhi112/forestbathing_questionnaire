@@ -17,6 +17,7 @@ const EPSQL = require('../sql/src/models/external_player');
 const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
 
+
 const AffiliationUnitSQL = require('../sql/src/models/long_term_care_models/affiliation_unit');
 const AffiliationUnitHistorySQL = require('../sql/src/models/long_term_care_models/affiliation_unit_history');
 const ExternalUnitSQL = require('../sql/src/models/external_unit');
@@ -673,4 +674,82 @@ router.route('/subscribe/affiliation/:affiliationID')
             }
         }
     )
+router.put('/:unitID/unsubscribe-ep/:EPID',
+    celebrate({ 
+        params: Joi.object().keys({
+            EPID: Joi.string().length(36).required(),
+            unitID: Joi.string().length(36).required()
+        }),
+        body: SignupEditValidation.externalunit_PUT_schema  
+    }),
+    checkAuth,
+    async function(req,res){
+        try{
+            //find external player and external unit first
+            const ep = await EPSQL.findByPk(req.params.EPID);
+
+            if (!ep){
+                return errors_list.EP_not_found(res,req.params.EPID);
+            }
+
+            const unit = await ExternalUnitSQL.findByPk(req.params.unitID);
+
+            // if the unitID does not match affiliation unit id or external unit id
+            if (!unit){
+                return errors_list.cannot_find_unit(res,req.params.unitID);
+            }
+            //check authorization 
+            if (req.userData.user_type === 'Systems'){
+                
+            } else if(req.userData.user_type === 'EPAUs') {
+                //check that epau id matches resident's ResidentControllerId
+                if (req.userData.userID != ep.EPControllerId){
+                    return res.status(401).json(
+                        {
+                            success: false,
+                            error: 'External Player ' + req.params.EPID + ' is not under your paying account'
+                        }
+                    )
+                }
+
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'unauthorized'
+                })
+            }
+
+            //update the external unit history entry
+            await ExternalUnitHistorySQL.update(
+            req.body,
+                {
+                    where:{
+                        externalunitId: unit.id,
+                        epauOwner: ep.EPControllerId,
+                        playedOnBy: ep.id
+
+                    }
+                }
+            );
+            //change external player's profile status to unsubscribed
+            await ep.update({profile_status: "Unsubscribed"})
+            //decrement the EPAU's number of subscriptions
+            console.log(req.userData.userID)
+            const epau = await EPAUSQL.findByPk(ep.EPControllerId);
+            var newNumOfSubscriptions = epau.numberOfSubscriptions - 1;
+
+            await epau.update({numberOfSubscriptions:newNumOfSubscriptions});
+
+            return res.status(200).json({
+                success: true,
+                message: "EP sucessfully unsubscribed"
+            });
+        } catch(error){
+            console.log(error);
+            return errors_list.general(res,error);
+        }
+    }
+
+)
 module.exports = router;
