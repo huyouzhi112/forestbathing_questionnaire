@@ -76,50 +76,50 @@ module.exports = () => {
   // LinkedAccount.hasMany(Admin,{through:Request,})
   // Single player Relationships
   // Cognitive centivizer
-  Resident.hasMany(CognitiveCentivizer)
-  CognitiveCentivizer.belongsTo(Resident)
-  /*
-      User.hasMany(CognitiveCentivizer)
-      CognitiveCentivizer.belongsTo(User)
-  */
+  // Resident.hasMany(CognitiveCentivizer)
+  // CognitiveCentivizer.belongsTo(Resident)
+  // /*
+  //     User.hasMany(CognitiveCentivizer)
+  //     CognitiveCentivizer.belongsTo(User)
+  // */
 
-  // Physical centivizer
-  Resident.hasMany(PhysicalCentivizer)
-  PhysicalCentivizer.belongsTo(Resident)
-  /*
-      User.hasMany(PhysicalCentivizer)
-      PhysicalCentivizer.belongsTo(User)
-  */
+  // // Physical centivizer
+  // Resident.hasMany(PhysicalCentivizer)
+  // PhysicalCentivizer.belongsTo(Resident)
+  // /*
+  //     User.hasMany(PhysicalCentivizer)
+  //     PhysicalCentivizer.belongsTo(User)
+  // */
 
-  // Experiential Centivizer
-  Resident.hasMany(ExperientialCentivizer)
-  ExperientialCentivizer.belongsTo(Resident)
-  /*
-      User.hasMany(ExperientialCentivizer)
-      ExperientialCentivizer.belongsTo(User)
-  */
+  // // Experiential Centivizer
+  // Resident.hasMany(ExperientialCentivizer)
+  // ExperientialCentivizer.belongsTo(Resident)
+  // /*
+  //     User.hasMany(ExperientialCentivizer)
+  //     ExperientialCentivizer.belongsTo(User)
+  // */
 
 
-  // Single player Relationships - User
-  // Cognitive centivizer
-  User.hasMany(CognitiveCentivizer)
-  CognitiveCentivizer.belongsTo(User)
-  /*
-      User.hasMany(CognitiveCentivizer)
-      CognitiveCentivizer.belongsTo(User)
-  */
+  // // Single player Relationships - User
+  // // Cognitive centivizer
+  // User.hasMany(CognitiveCentivizer)
+  // CognitiveCentivizer.belongsTo(User)
+  // /*
+  //     User.hasMany(CognitiveCentivizer)
+  //     CognitiveCentivizer.belongsTo(User)
+  // */
 
-  // Physical centivizer               - renamed from pedalExerciser
-  User.hasMany(PhysicalCentivizer)
-  PhysicalCentivizer.belongsTo(User)
-  /*
-      User.hasMany(PhysicalCentivizer)
-      PhysicalCentivizer.belongsTo(User)
-  */
+  // // Physical centivizer               - renamed from pedalExerciser
+  // User.hasMany(PhysicalCentivizer)
+  // PhysicalCentivizer.belongsTo(User)
+  // /*
+  //     User.hasMany(PhysicalCentivizer)
+  //     PhysicalCentivizer.belongsTo(User)
+  // */
 
-  // Experiential Centivizer
-  User.hasMany(ExperientialCentivizer)
-  ExperientialCentivizer.belongsTo(User)
+  // // Experiential Centivizer
+  // User.hasMany(ExperientialCentivizer)
+  // ExperientialCentivizer.belongsTo(User)
 
   //personal tv, pedal exerciser, travel video?
 
