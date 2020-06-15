@@ -2,14 +2,14 @@
 
 const Sequelize = require("sequelize")
 const paranoid = require('../../controllers/paranoid-delete-cascade')
-const sequelize = new Sequelize("centivizer", 'root',process.env.sqlPass,{
+const sequelize = new Sequelize("centivizer", process.env.databaseUser,process.env.sqlPass,{
     host:'localhost',
     dialect:'mysql',
-    // logging: false,
+    logging: false,
 
     operatorAliases:false
 })
-sequelize.sync({force:true})
+// sequelize.sync({force:true})
 
 
 
