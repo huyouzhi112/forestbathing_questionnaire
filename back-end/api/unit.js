@@ -278,21 +278,7 @@ router.route('/subscribe/external/:EPAUID/ep/:EPID')
                         })                    
                     }
                 }
-                //TODO determine if this case should be checked
-                // check if there is already an external unit assigned to the ep
-                /*const existingUnit = await ExternalUnitSQL.findAll(
-                    {
-                        where:{
-                            EPId: req.params.EPID
-                        },
-                        attributes:{exclude:['createdAt', 'updatedAt']}
-                    }
-
-                );
-
-                if (existingUnit[0]){
-                    return errors_list.ep_already_has_unit(res,req.params.EPID,existingUnit[0].id);
-                }*/
+                
                 //create a new external unit entity
                 const extUnit = await ExternalUnitSQL.create(
                     {
@@ -334,9 +320,10 @@ router.route('/subscribe/external/:EPAUID/ep/:EPID')
                 }
 
                 //set dateReceived to the createdAt field value if no value was specified in request body
+                var extUnitHistoryId = extUnitHistory.id;
                 if (!req.body.dateReceived) {
                     var newDate = extUnitHistory.createdAt;
-                    var extUnitHistoryId = extUnitHistory.id;
+                   
                     await ExternalUnitHistorySQL.update(
                     { 
                         dateReceived: newDate
@@ -351,11 +338,14 @@ router.route('/subscribe/external/:EPAUID/ep/:EPID')
                     extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
                 }
                 await extUnit.addExternalunithistories(extUnitHistory); 
+                //put the external unit history entry with the external unit foreign key
+                extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
 
                 return res.status(201).json({
                     success: true,
                     message: 'External unit registered successfully',
-                    id: extUnit.id
+                    id: extUnit.id,
+                    unit_history: extUnitHistory
                     
                 });
             } catch (error){
@@ -483,9 +473,10 @@ router.route('/subscribe/external/:EPAUID/ep/:EPID')
                 }
 
                 //set dateReceived to the createdAt field value if no value was specified in request body
+                var extUnitHistoryId = extUnitHistory.id;
                 if (!req.body.dateReceived) {
                     var newDate = extUnitHistory.createdAt;
-                    var extUnitHistoryId = extUnitHistory.id;
+                  
                     await ExternalUnitHistorySQL.update(
                     { 
                         dateReceived: newDate
@@ -500,11 +491,14 @@ router.route('/subscribe/external/:EPAUID/ep/:EPID')
                     extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
                 }
                 await usedUnit.addExternalunithistories(extUnitHistory); 
+                //put updated external unit history entry in the reponse
+                extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
 
                 return res.status(200).json({
                     success: true,
                     message: 'Used external unit registered successfully',
-                    id: usedUnit.id
+                    id: usedUnit.id,
+                    unit_history: extUnitHistory
                     
                 });
             } catch (error){
@@ -513,5 +507,170 @@ router.route('/subscribe/external/:EPAUID/ep/:EPID')
             }
         }
 
+    )
+
+router.route('/subscribe/affiliation/:affiliationID')
+    .post(
+        celebrate({ 
+            params: Joi.object().keys({
+                affiliationID: Joi.string().length(36).required(),
+            }),
+            body: SignupEditValidation.affiliationunit_subscribe_schema
+        }),
+        checkAuth,
+        async function (req, res) {
+            try{
+                //only centivizer admin is allowed to add a new external unit
+                if (req.userData.user_type === 'Systems'){
+                
+                }
+                else{
+                    return res.status(401).json({
+                        success:false,
+                        error:'Unauthorized'
+                    })
+                }
+
+                //find the affiliation that the unit will be assigned to
+                const affiliation = await AffiliationSQL.findByPk(req.params.affiliationID);
+
+                if(!affiliation){
+                    return errors_list.affiliation_not_found(res,req.params.affiliationID);
+                }
+
+                //create affiliation unit 
+                const affiliationUnit = await AffiliationUnitSQL.create({
+                    id: req.body.unitID, 
+                });
+
+                affiliation.addAffiliationunits(affiliationUnit);
+
+                //create new affiliation unit history entry
+                var affiliationUnitHistory = await AffiliationUnitHistorySQL.create({
+                    rented: req.body.rented ,
+                    status: req.body.status ||'Unused',
+                    dateReceived: req.body.dateReceived || null,
+                    affiliationOwner: affiliation.id                   
+                });
+                var affilUnitHistoryId =  affiliationUnitHistory.id;
+                //set dateReceived to the createdAt field value if no value was specified in request body
+                if (!req.body.dateReceived) {
+                    var newDate =  affiliationUnitHistory.createdAt;
+                    
+                    await AffiliationUnitHistorySQL.update(
+                    { 
+                        dateReceived: newDate
+                    },
+                    {
+                        where:{
+                            id: affilUnitHistoryId
+                        }
+                    });
+                    //re-assign the external history object to the updated entity
+                    affiliationUnitHistory = await AffiliationUnitHistorySQL.findByPk(affilUnitHistoryId, { attributes: { exclude: ['createdAt', 'updatedAt'] }} ) ;
+                }
+                await affiliationUnit.addAffiliationunithistories(affiliationUnitHistory); 
+                //want to return the unit history after the affiliation unit established its foreign key
+                affiliationUnitHistory = await AffiliationUnitHistorySQL.findByPk(affilUnitHistoryId, { attributes: { exclude: ['createdAt', 'updatedAt'] }} ) ;
+                
+                return res.status(201).json({
+                    success: true,
+                    message: 'Affiliation unit registered successfully',
+                    id: affiliationUnit.id,
+                    unit_history:affiliationUnitHistory
+                    
+                });
+            } catch(error){
+                console.log(error);
+                return errors_list.general(res,error);
+            }
+        }
+    )
+    .put(
+        celebrate({ 
+            params: Joi.object().keys({
+                affiliationID: Joi.string().length(36).required(),
+            }),
+            body: SignupEditValidation.affiliationunit_subscribe_schema
+            
+        }),
+        checkAuth,
+        async function (req, res) {
+            try{
+                //only centivizer admin is allowed to add a new external unit
+                if (req.userData.user_type === 'Systems'){
+                
+                }
+                else{
+                    return res.status(401).json({
+                        success:false,
+                        error:'Unauthorized'
+                    })
+                }
+
+                //check if new affiliation exists
+                const affiliation = await AffiliationSQL.findByPk(req.params.affiliationID);
+
+                if(!affiliation){
+                    return errors_list.affiliation_not_found(res,req.params.affiliationID);
+                }
+                
+                //find the affiliation unit to be updated with its new owner
+                const usedUnit = await AffiliationUnitSQL.findByPk(req.body.unitID);
+
+                // if the unitID does not match external unit id
+                if (!usedUnit){
+                    return errors_list.cannot_find_unit(res,req.body.unitID);
+                }
+            
+                
+                ///======update the unit's association======
+                //remove the unit from previous owner
+                let oldAffiliation= await AffiliationSQL.findByPk(usedUnit.affiliationId);
+                await oldAffiliation.removeAffiliationunits(usedUnit);
+
+                //add the new unit owners
+                await affiliation.addAffiliationunits(usedUnit);
+                
+                //create new affiliation unit history entry
+                var affiliationUnitHistory = await AffiliationUnitHistorySQL.create({
+                    rented: req.body.rented ,
+                    status: req.body.status ||'Unused',
+                    dateReceived: req.body.dateReceived || null,
+                    affiliationOwner: affiliation.id                   
+                });
+                var affilUnitHistoryId =  affiliationUnitHistory.id;
+                //set dateReceived to the createdAt field value if no value was specified in request body
+                if (!req.body.dateReceived) {
+                    var newDate =  affiliationUnitHistory.createdAt;
+                    
+                    await AffiliationUnitHistorySQL.update(
+                    { 
+                        dateReceived: newDate
+                    },
+                    {
+                        where:{
+                            id: affilUnitHistoryId
+                        }
+                    });
+                    //re-assign the external history object to the updated entity
+                    affiliationUnitHistory = await AffiliationUnitHistorySQL.findByPk(affilUnitHistoryId, { attributes: { exclude: ['createdAt', 'updatedAt'] }} ) ;
+                }
+                await usedUnit.addAffiliationunithistories(affiliationUnitHistory); 
+                //want to return the unit history after the affiliation unit established its foreign key
+                affiliationUnitHistory = await AffiliationUnitHistorySQL.findByPk(affilUnitHistoryId, { attributes: { exclude: ['createdAt', 'updatedAt'] }} ) ;
+                
+                return res.status(200).json({
+                    success: true,
+                    message: 'Used affiliation unit registered successfully',
+                    id: usedUnit.id,
+                    unit_history:affiliationUnitHistory
+                    
+                });
+            } catch (error){
+                console.log(error)
+                return errors_list.general(res, error);
+            }
+        }
     )
 module.exports = router;

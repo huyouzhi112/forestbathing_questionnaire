@@ -16,6 +16,7 @@ const email = Joi.string().email();
 const country = Joi.string().min(1).max(30).alphanum();
 const session_id_cognitive_centivizer = Joi.array().items(Joi.string().length(36));
 const status = Joi.string().max(2000);
+const unit_status = Joi.string().max(2000);
 const subscription_status = Joi.boolean();
 // Objects
 const account = Joi.object().keys({ 
@@ -170,13 +171,16 @@ exports.enpau_PUT_schema = Joi.object().keys({
     // subscription_status: subscription_status
 });
 
+//Unit Schemas
+//////////////////////////////////////////////////
 //external unit POST schema
 exports.externalunit_subscribe_POST_schema = Joi.object().keys({
     unitID: Joi.string().length(36).required(),
     unitMaintainer: Joi.string().length(36),
     dateReceived: date_received,
     //bought: Joi.boolean(),
-    rented: Joi.boolean()
+    rented: Joi.boolean(),
+    status: unit_status 
 });
 
 //external unit subscribe PUT schema 
@@ -187,5 +191,17 @@ exports.externalunit_subscribe_PUT_schema = Joi.object().keys({
     dateReceived: date_received,
     //bought: Joi.boolean(),
     rented: Joi.boolean(),
+    status: unit_status 
 
 });
+
+//affiliation unit 
+//schema is used for both new and used affiliation unit subscriptions
+exports.affiliationunit_subscribe_schema = Joi.object().keys({
+    unitID: Joi.string().length(36).required(),
+    dateReceived: date_received,
+    //bought: Joi.boolean(),
+    rented: Joi.boolean(),
+    status: unit_status
+});
+
