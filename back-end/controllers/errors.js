@@ -584,3 +584,9 @@ exports.cannot_find_unit = function(res,unit_id){
         error: 'Unit '+ unit_id + ' does not exist'
     })
 }
+exports.unit_account_not_same_affiliation = function(res,unit_id){
+    return res.status(400).json({
+        success: false,
+        error: 'The unit, '+ unit_id + ' , you have requested is not from the same affiliation'
+    })
+}

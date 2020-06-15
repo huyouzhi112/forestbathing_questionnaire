@@ -674,6 +674,8 @@ router.route('/subscribe/affiliation/:affiliationID')
             }
         }
     )
+
+//use this route when an external player is being unsubscribed
 router.put('/:unitID/unsubscribe-ep/:EPID',
     celebrate({ 
         params: Joi.object().keys({
@@ -744,6 +746,70 @@ router.put('/:unitID/unsubscribe-ep/:EPID',
             return res.status(200).json({
                 success: true,
                 message: "EP sucessfully unsubscribed"
+            });
+        } catch(error){
+            console.log(error);
+            return errors_list.general(res,error);
+        }
+    }
+
+)
+
+//This route will change the affiliation unit's status to 'Pickup' so centivizer staff will pick it up
+router.put('/:unitID/return-unit-from-ltc',
+    celebrate({ 
+        params: Joi.object().keys({
+            unitID: Joi.string().length(36).required()
+        })
+    }),
+    checkAuth,
+    async function(req,res){
+        try{
+            //find the affiliation unit history that needs to be changed
+            const unit = await AffiliationUnitSQL.findByPk(req.params.unitID);
+
+            if (!unit){
+                return errors_list.cannot_find_unit(res,req.params.unitID);
+            }
+            //check authorization
+            let you;
+            if (req.userData.user_type === 'Admins') {
+                you = await AdminSQL.findByPk(req.userData.userID)
+                if (you.affiliationId != unit.affiliationId) {
+                    return errors_list.unit_account_not_same_affiliation(res,unit.id);
+                }
+            } else if (req.userData.user_type === 'Staffs') {
+                
+                you = await StaffSQL.findByPk(req.userData.userID)
+                if (you.affiliationId != unit.affiliationId) {
+                    return errors_list.errors_list.unit_account_not_same_affiliation(res,unit.id);
+                }
+            } else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'unauthorized'
+                })
+            }
+            
+            //change the status of the affiliation unit to pickup
+            await AffiliationUnitHistorySQL.update(
+                {
+                    status: "Pickup"
+                },
+                    {
+                        where:{
+                            affiliationunitId: unit.id,
+                            affiliationOwner: you.affiliationId 
+    
+                        }
+                    }
+                );
+            
+
+            //TODO set up a notification that will notify Centivizer staff to pick up unit
+            return res.status(200).json({
+                success: true,
+                message: "Centivizer has been notified for unit pickup"
             });
         } catch(error){
             console.log(error);
