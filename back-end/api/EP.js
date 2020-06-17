@@ -56,13 +56,13 @@ router.route('/:EPID')
                         error:"Unable to fetch account"
                     })
                 }
-                if (req.userData.user_type === 'Systems') {
+                // if (req.userData.user_type === 'Systems') {
 
-                } else if (req.userData.user_type == 'EPAUs' && req.userData.userID == ep.EPControllerId) {
+                // } else if (req.userData.user_type == 'EPAUs' && req.userData.userID == ep.EPControllerId) {
 
-                } else {
-                    return errors_list.unauthorized(res);
-                }
+                // } else {
+                //     return errors_list.unauthorized(res);
+                // }
                 const friends = await friendHelper.getAllFriends(ep)
                 // const requests = await enpau.getAllRequests()
                 const friendRequestsSentByUser = await friendHelper.getAllRequestsSentByUser(ep)

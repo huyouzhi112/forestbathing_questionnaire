@@ -46,7 +46,7 @@ router.route('/:ENPAUID')
         }),
 
         async function (req, res) {
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'ENPAUs' && req.userData.userID === req.params.ENPAUID)) {
+            // if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'ENPAUs' && req.userData.userID === req.params.ENPAUID)) {
                 try {
                     const enpau = await ENPAUSQL.findByPk(
                         req.params.ENPAUID,
@@ -75,9 +75,9 @@ router.route('/:ENPAUID')
                     return errors_list.general(res, error);
                 }
 
-            } else {
-                return errors_list.unauthorized(res);
-            }
+            // } else {
+            //     return errors_list.unauthorized(res);
+            // }
         }
     )
 

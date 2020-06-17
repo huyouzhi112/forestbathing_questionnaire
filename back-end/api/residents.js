@@ -78,61 +78,61 @@ router.route('/:residentID')
             }
 
             //check authorization by role
-            if (req.userData.user_type === 'Systems' ) {
+            // if (req.userData.user_type === 'Systems' ) {
 
-            } else if (req.userData.user_type === 'Admins') {
-                const error = await permissionChecker.checkPersonIsUnderAdmin(req,res,resident.affiliationId,req.userData.userID);
-                if(error){
-                    return error;
-                }
+            // } else if (req.userData.user_type === 'Admins') {
+            //     const error = await permissionChecker.checkPersonIsUnderAdmin(req,res,resident.affiliationId,req.userData.userID);
+            //     if(error){
+            //         return error;
+            //     }
                 
-            } else if (req.userData.user_type === 'Staffs') {
-                try {
-                    const you = await StaffSQL.findByPk(req.userData.userID)
-                    if (you.affiliationId != resident.affiliationId) {
-                        return errors_list.accounts_not_same_affiliation(res);
-                    }
+            // } else if (req.userData.user_type === 'Staffs') {
+            //     try {
+            //         const you = await StaffSQL.findByPk(req.userData.userID)
+            //         if (you.affiliationId != resident.affiliationId) {
+            //             return errors_list.accounts_not_same_affiliation(res);
+            //         }
 
-                    const affiliation = await you.getAffiliation()
-                    if(affiliation.permission_staff_only_view_groups_and_residents_apart_of){
-                        const staffGroups = await you.getGroups()
-                        let withinSame = false
-                        staffGroups.forEach((s)=>{
-                            resident.groups.forEach(r=>{
-                                if(r.id == s.id){
-                                    withinSame = true
-                                }
-                            })
-                        })
-                        if(!withinSame){
-                            delete resident.sessions
-                            delete resident.groups// temporary
-                            delete resident.last_name// temporary
-                            return res.status(200).json({   //only show the staff public information of resident
-                                success: false,
-                                resident: resident
-                            });
+            //         const affiliation = await you.getAffiliation()
+            //         if(affiliation.permission_staff_only_view_groups_and_residents_apart_of){
+            //             const staffGroups = await you.getGroups()
+            //             let withinSame = false
+            //             staffGroups.forEach((s)=>{
+            //                 resident.groups.forEach(r=>{
+            //                     if(r.id == s.id){
+            //                         withinSame = true
+            //                     }
+            //                 })
+            //             })
+            //             if(!withinSame){
+            //                 delete resident.sessions
+            //                 delete resident.groups// temporary
+            //                 delete resident.last_name// temporary
+            //                 return res.status(200).json({   //only show the staff public information of resident
+            //                     success: false,
+            //                     resident: resident
+            //                 });
                         
-                        }
-                    }
+            //             }
+            //         }
 
-                } catch (error) {
-                    return errors_list.general(res, error);
-                }
+            //     } catch (error) {
+            //         return errors_list.general(res, error);
+            //     }
 
-            } else if(req.userData.user_type === 'EPAUs') {
-                //check that epau id matches resident's ResidentControllerId
-                if (req.userData.userID != resident.ResidentControllerId){
-                    return res.status(401).json(
-                        {
-                            success: false,
-                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
-                        }
-                    )
-                }
-            }  else {
-                return errors_list.unauthorized(res);
-            }
+            // } else if(req.userData.user_type === 'EPAUs') {
+            //     //check that epau id matches resident's ResidentControllerId
+            //     if (req.userData.userID != resident.ResidentControllerId){
+            //         return res.status(401).json(
+            //             {
+            //                 success: false,
+            //                 error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+            //             }
+            //         )
+            //     }
+            // }  else {
+            //     return errors_list.unauthorized(res);
+            // }
             const friends = await friendHelper.getAllFriends(resident)
             // const requests = await enpau.getAllRequests()
             const friendRequestsSentByUser = await friendHelper.getAllRequestsSentByUser(resident)
