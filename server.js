@@ -88,6 +88,8 @@ let options = {
 ,passphrase: 'chignell'
 }
 const server = https.createServer(options,app).listen(3001)
+server.on("error", onError);
+server.on("listening", onListening);
 // http.createServer(app).listen(80);
 
 // server.on("error", onError);
