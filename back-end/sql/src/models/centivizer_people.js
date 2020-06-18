@@ -46,6 +46,8 @@ module.exports= sequelize.define("centivizerPeople",{
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,
 
+},{
+  paranoid:true
 })
 
 

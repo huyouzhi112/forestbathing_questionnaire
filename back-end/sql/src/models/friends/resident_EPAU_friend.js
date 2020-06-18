@@ -30,6 +30,8 @@ module.exports = sequelize.define("resident_EPAU_friend", {
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
 
+},{
+    paranoid:true,
 })
 
 

@@ -341,6 +341,6 @@ module.exports = EPAU.init({
   createdAt: Sequelize.DATE,
   updatedAt: Sequelize.DATE,
 
-}, { sequelize, modelName: 'EPAU' });
+}, { sequelize,paranoid:true, modelName: 'EPAU' });
 
 

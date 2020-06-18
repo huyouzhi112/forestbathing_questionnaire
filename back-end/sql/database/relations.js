@@ -54,9 +54,9 @@ module.exports = () => {
   // tagmeBigger.belongsTo(cognitiveParticipant,{as:'participant'})
   // tagmeWhere.belongsTo(cognitiveParticipant,{as:'participant'})
   const streaming_code = require('../src/models/streaming_enpau_code')
-  EPAU.hasMany(streaming_code)
+  EPAU.hasMany(streaming_code,{onUpdate:"RESTRICT",onDelete:"CASCADE",hooks:true})
   streaming_code.belongsTo(EPAU)
-  ENPAU.hasOne(streaming_code)
+  ENPAU.hasOne(streaming_code,{onUpdate:"RESTRICT",onDelete:"CASCADE",hooks:true})
   streaming_code.belongsTo(ENPAU)
 
   const Request = require('../src/models/request')
@@ -302,11 +302,11 @@ ExternalUnitHistory.belongsTo(ExternalUnit);
 
 
 //external player
-  EPAU.hasMany(EP, { foreignKey: 'EPControllerId' });
+  EPAU.hasMany(EP, { foreignKey: 'EPControllerId' ,onUpdate:"RESTRICT",onDelete:"CASCADE",hooks:true});
   EP.belongsTo(EPAU, {foreignKey: 'EPControllerId', as: 'EPController' });
 
   //resident
-  EPAU.hasMany(Resident, { foreignKey: 'ResidentControllerId' });
+  EPAU.hasMany(Resident, { foreignKey: 'ResidentControllerId',onUpdate:"RESTRICT",onDelete:"CASCADE",hooks:true });
   Resident.belongsTo(EPAU, { foreignKey: 'ResidentControllerId', as: 'ResidentController' });
   // friends list
   const ENPAU_ENPAU_friend = require("../src/models/friends/ENPAU_ENPAU_friend")
@@ -329,8 +329,8 @@ ExternalUnitHistory.belongsTo(ExternalUnit);
   const resident_resident_friend = require("../src/models/friends/resident_resident_friend")
   const resident_EPAU_friend = require("../src/models/friends/resident_EPAU_friend")
   function setUpFriendRelations(userModel, friendModel, relationModel){
-    userModel.hasMany(relationModel, { foreignKey: "userId" })
-    friendModel.hasMany(relationModel, { foreignKey: "friendId" })
+    userModel.hasMany(relationModel, { foreignKey: "userId",onUpdate:"RESTRICT",onDelete:"CASCADE",hooks:true })
+    friendModel.hasMany(relationModel, { foreignKey: "friendId",onUpdate:"RESTRICT",onDelete:"CASCADE",hooks:true })
     relationModel.belongsTo(userModel, { as: "user", foreignKey: "userId" })
     relationModel.belongsTo(friendModel, { as: "friend", foreignKey: "friendId" })
   }
@@ -354,38 +354,6 @@ ExternalUnitHistory.belongsTo(ExternalUnit);
   setUpFriendRelations(Resident,EP,resident_EP_friend)
   setUpFriendRelations(Resident,Resident,resident_resident_friend)
   
-/*
-  ENPAU.belongsToMany(ENPAU,{through:ENPAU_ENPAU_friend, as:"ENPAU2_friends", foreignKey:'ENPAU1'})
-  ENPAU.belongsToMany(ENPAU,{through:ENPAU_ENPAU_friend, as:"ENPAU1_friends",foreignKey:'ENPAU2'})
-
-  EPAU.belongsToMany(EPAU, { through: EPAU_EPAU_friend, as: "EPAU2_friends", foreignKey: 'EPAU1' })
-  EPAU.belongsToMany(EPAU, { through: EPAU_EPAU_friend, as: "EPAU1_friends", foreignKey: 'EPAU2' })
-
-  EP.belongsToMany(EP, { through: EP_EP_friend, as: "EP2_friends", foreignKey: 'EP1' })
-  EP.belongsToMany(EP, { through: EP_EP_friend, as: "EP1_friends", foreignKey: 'EP2' })
-
-  Resident.belongsToMany(Resident, { through: resident_resident_friend, as: "Resident2_friends", foreignKey: 'resident1' })
-  Resident.belongsToMany(Resident, { through: resident_resident_friend, as: "Resident1_friends", foreignKey: 'resident2' })
-
-  EPAU.belongsToMany(ENPAU, { through: EPAU_ENPAU_friend, as:"ENPAU_friends" })
-  ENPAU.belongsToMany(EPAU, { through: EPAU_ENPAU_friend, as:"EPAU_friends"})
-
-  EPAU.belongsToMany(EP, { through: EPAU_EP_friend, as:"EP_friends" })
-  EP.belongsToMany(EPAU, { through: EPAU_EP_friend, as:"EPAU_friends"})
-
-  EP.belongsToMany(ENPAU, { through: EP_ENPAU_friend, as:"ENPAU_friends" })
-  ENPAU.belongsToMany(EP, { through: EP_ENPAU_friend, as:"EP_friends" })
-
-  Resident.belongsToMany(ENPAU, { through: resident_ENPAU_friend, as:"ENPAU_friends" })
-  ENPAU.belongsToMany(Resident, { through: resident_ENPAU_friend, as:"Resident_friends" })
-
-  Resident.belongsToMany(EP, { through: resident_EP_friend, as:"EP_friends" })
-  EP.belongsToMany(Resident, { through: resident_EP_friend, as:"Resident_friends" })
-
-  EPAU.belongsToMany(Resident, { through: EPAU_resident_friend, as:"Resident_friends" })
-  Resident.belongsToMany(EPAU, { through: EPAU_resident_friend, as:"EPAU_friends" })
- */
-
   //friend request 
   const ENPAU_ENPAU_friend_request = require("../src/models/friend_requests/ENPAU_ENPAU_friend_request")
   const ENPAU_EPAU_friend_request = require("../src/models/friend_requests/ENPAU_EPAU_friend_request")
@@ -408,8 +376,8 @@ ExternalUnitHistory.belongsTo(ExternalUnit);
   const resident_resident_friend_request = require("../src/models/friend_requests/resident_resident_friend_request")
   
   function setUpRequestRelations(requestorModel, receiverModel, relationModel){
-    requestorModel.hasMany(relationModel, { foreignKey: "requestorId" })
-    receiverModel.hasMany(relationModel, { foreignKey: "receiverId" })
+    requestorModel.hasMany(relationModel, { foreignKey: "requestorId",onUpdate:"RESTRICT",onDelete:"CASCADE",hooks:true })
+    receiverModel.hasMany(relationModel, { foreignKey: "receiverId",onUpdate:"RESTRICT",onDelete:"CASCADE",hooks:true })
     relationModel.belongsTo(requestorModel, { as: "requestor", foreignKey: "requestorId" })
     relationModel.belongsTo(receiverModel, { as: "receiver", foreignKey: "receiverId" })
   }
@@ -432,65 +400,6 @@ ExternalUnitHistory.belongsTo(ExternalUnit);
   setUpRequestRelations(Resident,ENPAU,resident_ENPAU_friend_request)
   setUpRequestRelations(Resident,EP,resident_EP_friend_request)
   setUpRequestRelations(Resident,Resident,resident_resident_friend_request)
-  /* // 
-  ENPAU.hasMany(ENPAU_ENPAU_friend_request, { foreignKey: "ENPAU1" })
-  ENPAU.hasMany(ENPAU_ENPAU_friend_request, { foreignKey: "ENPAU2" })
-  ENPAU_ENPAU_friend_request.belongsTo(ENPAU, { as: "ENPAU1_FR", foreignKey: "ENPAU1" })
-  ENPAU_ENPAU_friend_request.belongsTo(ENPAU, { as: "ENPAU2_FR", foreignKey: "ENPAU2" })
-  //
-
-  Resident.hasMany(resident_resident_friend_request, { foreignKey: "resident1" })
-  Resident.hasMany(resident_resident_friend_request, { foreignKey: "resident2" })
-  resident_resident_friend_request.belongsTo(Resident, { as: "Resident1_FR", foreignKey: "resident1" })
-  resident_resident_friend_request.belongsTo(Resident, { as: "Resident2_FR", foreignKey: "resident2" })
-  //
-  EP.hasMany(friend_request_EP_EP, { foreignKey: "EP1" })
-  EP.hasMany(friend_request_EP_EP, { foreignKey: "EP2" })
-  friend_request_EP_EP.belongsTo(EP, { as: 'EP1_FR', foreignKey: "EP1" })
-  friend_request_EP_EP.belongsTo(EP, { as: 'EP2_FR', foreignKey: "EP2" })
-  //
-  EPAU.hasMany(EPAU_EPAU_friend_request, { foreignKey: "EPAU1" })
-  EPAU.hasMany(EPAU_EPAU_friend_request, { foreignKey: "EPAU2" })
-  EPAU_EPAU_friend_request.belongsTo(EPAU, { as: 'EPAU1_FR', foreignKey: "EPAU1" })
-  EPAU_EPAU_friend_request.belongsTo(EPAU, { as: 'EPAU2_FR', foreignKey: "EPAU2" })
-  //
-  EPAU.hasMany(EPAU_ENPAU_friend_request)
-  EPAU_ENPAU_friend_request.belongsTo(EPAU)
-
-  ENPAU.hasMany(EPAU_ENPAU_friend_request)
-  EPAU_ENPAU_friend_request.belongsTo(ENPAU)
-  //
-  EPAU.hasMany(EPAU_EP_friend_request)
-  EPAU_EP_friend_request.belongsTo(EPAU)
-
-  EP.hasMany(EPAU_EP_friend_request)
-  EPAU_EP_friend_request.belongsTo(EP)
-  //
-  EPAU.hasMany(EPAU_resident_friend_request)
-  EPAU_resident_friend_request.belongsTo(EPAU)
-
-  Resident.hasMany(EPAU_resident_friend_request)
-  EPAU_resident_friend_request.belongsTo(Resident)
-  //
-  EP.hasMany(friend_request_EP_ENPAU)
-  friend_request_EP_ENPAU.belongsTo(EP)
-
-  ENPAU.hasMany(friend_request_EP_ENPAU)
-  friend_request_EP_ENPAU.belongsTo(ENPAU)
-
-  //
-  Resident.hasMany(resident_ENPAU_friend_request)
-  resident_ENPAU_friend_request.belongsTo(Resident)
-
-  ENPAU.hasMany(resident_ENPAU_friend_request)
-  resident_ENPAU_friend_request.belongsTo(ENPAU)
-  //
-  Resident.hasMany(resident_EP_friend_request)
-  resident_EP_friend_request.belongsTo(Resident)
-
-  EP.hasMany(resident_EP_friend_request)
-  resident_EP_friend_request.belongsTo(EP)
- */
 
   //notifications: polymorphic 
   function notificationUser(UserModel, type){

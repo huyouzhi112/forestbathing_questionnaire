@@ -341,5 +341,5 @@ module.exports = EP.init({
   },
   createdAt: Sequelize.DATE,
   updatedAt: Sequelize.DATE,
-}, { sequelize, modelName: 'EP' });
+}, { sequelize,paranoid:true, modelName: 'EP' });
 

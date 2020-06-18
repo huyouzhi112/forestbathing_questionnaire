@@ -1,22 +1,22 @@
-const {isArray} = require('lodash/isArray')
+const isArray = require('lodash/isArray')
 // import isArray from 'lodash/isArray';
 // import map from 'lodash/map';
-const {map} = require('lodash/map')
+const map = require('lodash/map')
+const uppercaseFirst = str => `${str[0].toUpperCase()}${str.substr(1)}`;
+
 const paranoidDeleteCascade = (models) =>
-console.log(models)
   async (instance, options, next) => {
     // Only operate on paranoid models
-    console.log(instance, options, next)
-    if (!instance.$modelOptions.paranoid) {
-      return next();
+    if (!instance._modelOptions.paranoid) {
+      return;
     }
-
-    const modelName = instance.$modelOptions.name.singular;
+    const modelName = instance._modelOptions.name.singular;
 
     await Promise.all(
       // Go over all associations of the instance model, and delete if needed
       map(models[modelName].associations, async (association) => {
         try {
+          console.log('a',association.as,association.options.onDelete)
           // Only delete if cascade is set up correctly
           if (association.options.onDelete !== 'CASCADE') {
             return true;
@@ -35,10 +35,11 @@ console.log(models)
               model: relationModel,
             }];
           }
-
+          let name = uppercaseFirst(association.as)
+          console.log('c',association.as)
           // Load id(s) of association
-          const instances = await instance[`get${association.as}`](getOptions);
-
+          const instances = await instance[`get${name}`](getOptions);
+          console.log('b',association.as,instances)
           if (isArray(instances)) {
             // Association has no results so nothing to delete
             if (instances.length === 0) {
@@ -48,7 +49,6 @@ console.log(models)
             // Delete all individually as bulk delete doesn't cascase in sequelize
             return await Promise.all(instances.map(i => i.destroy()));
           }
-
           // Association is not set, so nothing to delete
           if (!instances) {
             return true;
@@ -64,7 +64,7 @@ console.log(models)
       })
     );
 
-    return next();
+    return;
   };
 
 module.exports = paranoidDeleteCascade;

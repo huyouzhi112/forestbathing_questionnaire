@@ -13,8 +13,6 @@ const sequelize = new Sequelize("centivizer", process.env.databaseUser,process.e
 
 
 
-// Patch the paranoid delete functionality of Sequelize
-sequelize.addHook('afterDestroy', paranoid([]));
 module.exports= sequelize;
 
 //may want to switch out for something better instead of global, just to not require multiple times

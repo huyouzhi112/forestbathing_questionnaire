@@ -29,6 +29,7 @@ const dbPort = process.env.DB_PORT || 27017;
 
 require("./sql/database/connection")
 require("./sql/database/relations")()
+require("./sql/database/setupParanoid")()
 // Declare api constiables
 const cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
 const experientialCentivizer = require('./api/sessions/experientialcentivizer');

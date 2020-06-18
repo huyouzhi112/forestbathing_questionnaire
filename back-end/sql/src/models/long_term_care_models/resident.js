@@ -349,6 +349,5 @@ const ResidentModel = Resident.init({
     defaultValue:"resident"
   },
   profile_status: Sequelize.STRING, //
-}, { sequelize, modelName: 'resident' });
-console.log(ResidentModel)
+}, { sequelize, paranoid:true,modelName: 'resident' });
 module.exports = ResidentModel

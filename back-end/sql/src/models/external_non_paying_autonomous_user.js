@@ -335,5 +335,5 @@ module.exports = ENPAU.init({
   // gender: Sequelize.STRING,
   createdAt: Sequelize.DATE,
   updatedAt: Sequelize.DATE,
-}, { sequelize, modelName: 'ENPAU' });
+}, { sequelize,paranoid:true, modelName: 'ENPAU' });
 
