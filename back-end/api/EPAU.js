@@ -62,12 +62,16 @@ router.route('/:EPAUID')
                     // const requests = await enpau.getAllRequests()
                     const friendRequestsSentByUser = await friendHelper.getAllRequestsSentByUser(epau)
                     const friendRequestsSentToUser = await friendHelper.getAllRequestsSentToUser(epau)
+                    const residentProfiles = await epau.getResidents();
+                    const epProfiles = await epau.getEPs();
                     return res.status(200).json({
                         success: true,
                         epau: epau,
                         friends: friends,
                         friendRequestsSentByUser:friendRequestsSentByUser,
-                        friendRequestsSentToUser:friendRequestsSentToUser
+                        friendRequestsSentToUser:friendRequestsSentToUser,
+                        residentProfiles: residentProfiles,
+                        epProfiles: epProfiles,
                     });
 
                 } catch (error) {
