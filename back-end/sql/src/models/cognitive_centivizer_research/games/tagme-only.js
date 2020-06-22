@@ -1,16 +1,16 @@
 "use strict";
 
 const Sequelize = require('sequelize')
-const sequelize = require('../../../database/connection')
+const sequelize = require('../../../../database/connection')
 
-module.exports= sequelize.define("tagme-quick",{
+module.exports= sequelize.define("tagme-only",{
   participantId: {
     type: Sequelize.UUID,
     references: {
         model: 'cognitiveParticipants',
         key: 'id'
     },
-    primaryKey:true
+    // primaryKey:true
 },
 
 studyId: {
@@ -55,9 +55,17 @@ targetColumn:Sequelize.INTEGER,
 hitType:Sequelize.STRING,
 currentScore:Sequelize.INTEGER,
 
-// game specific
+// game settings
+game_setting_num_holes:Sequelize.INTEGER,
+game_setting_duration:Sequelize.DOUBLE,
+game_setting_scoring:Sequelize.STRING,
+game_setting_mole_duration_in_seconds:Sequelize.DOUBLE,
+game_setting_mole_interval_in_Seconds:Sequelize.DOUBLE,
+game_setting_correct_gain:Sequelize.STRING,
+game_setting_incorrect_loss:Sequelize.STRING,
+// game specific settings
 game_setting_speed:Sequelize.DOUBLE,
-
+game_setting_probability:Sequelize.DOUBLE,
 
 createdAt:Sequelize.DATE,
 updatedAt:Sequelize.DATE,
