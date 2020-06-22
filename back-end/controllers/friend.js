@@ -405,7 +405,7 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
     }
 }
 
-function checkCorrectType(type) {
+function checkCorrectType(type) { console.log(type);
     if (type === 'EPAU') {
 
     } else if (type === 'ENPAU') {
@@ -415,7 +415,7 @@ function checkCorrectType(type) {
     } else if (type === 'resident') {
 
     } else {
-        throw Error("Invalid User Type")
+        throw Error("Invalid User Type");
     }
 }
 addFriendFunction = async function (user, friend) {
@@ -594,16 +594,17 @@ exports.revokeRequestSentTo = async function (receiver, requestor) {
 exports.getAllFriends = async function (user) {
     try {
         let userType = user.user_type
+        console.log('get friends user type ' + userType); if(userType === 'Resident'){ userType = 'resident';}
         checkCorrectType(userType)
         let allFriends = []
         // const epaufriend = await user[`get${user.user_type}_EPAU_friends`]({ include: ['friend'] })
         // const enpaufriend = await user[`get${user.user_type}_ENPAU_friends`]({ include: ['friend'] })
         // const epfriend = await user[`get${user.user_type}_EP_friends`]({ include: ['friend'] })
         // const residentfriend = await user[`get${user.user_type}_resident_friends`]({ include: ['friend'] })
-        const epaufriend = await sequelize.models[`${user.user_type}_EPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
-        const enpaufriend = await sequelize.models[`${user.user_type}_ENPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
-        const epfriend = await sequelize.models[`${user.user_type}_EP_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
-        const residentfriend = await sequelize.models[`${user.user_type}_resident_friend`].findAll({ where:{userId:user.id},  include: ['friend'] })
+        const epaufriend = await sequelize.models[`${userType}_EPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
+        const enpaufriend = await sequelize.models[`${userType}_ENPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
+        const epfriend = await sequelize.models[`${userType}_EP_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
+        const residentfriend = await sequelize.models[`${userType}_resident_friend`].findAll({ where:{userId:user.id},  include: ['friend'] })
         allFriends = allFriends.concat(epaufriend)
         allFriends = allFriends.concat(enpaufriend)
         allFriends = allFriends.concat(epfriend)
@@ -619,6 +620,7 @@ exports.getAllFriends = async function (user) {
 exports.getAllRequestsSentByUser = async function (user) {
     try {
         let userType = user.user_type
+        if(userType === 'Resident'){ userType = 'resident';}
         checkCorrectType(userType)
         let allRequests = []
         // requests sent by user
@@ -645,13 +647,14 @@ exports.getAllRequestsSentByUser = async function (user) {
 exports.getAllRequestsSentToUser = async function (user) {
     try {
         let userType = user.user_type
+        if(userType === 'Resident'){ userType = 'resident';}
         checkCorrectType(userType)
         let allRequests = []
         // requests sent by user
-        const epaurequests = await sequelize.models[`EPAU_${user.user_type}_friend_request`].findAll({where:{receiverId:user.id}, include: ['requestor'] })
-        const enpaurequests = await sequelize.models[`ENPAU_${user.user_type}_friend_request`].findAll({ where:{receiverId:user.id},include: ['requestor'] })
-        const eprequests = await sequelize.models[`EP_${user.user_type}_friend_request`].findAll({ where:{receiverId:user.id},include: ['requestor'] })
-        const residentrequests = await sequelize.models[`resident_${user.user_type}_friend_request`].findAll({ where:{receiverId:user.id},include: ['requestor'] })
+        const epaurequests = await sequelize.models[`EPAU_${userType}_friend_request`].findAll({where:{receiverId:user.id}, include: ['requestor'] })
+        const enpaurequests = await sequelize.models[`ENPAU_${userType}_friend_request`].findAll({ where:{receiverId:user.id},include: ['requestor'] })
+        const eprequests = await sequelize.models[`EP_${userType}_friend_request`].findAll({ where:{receiverId:user.id},include: ['requestor'] })
+        const residentrequests = await sequelize.models[`resident_${userType}_friend_request`].findAll({ where:{receiverId:user.id},include: ['requestor'] })
         allRequests = allRequests.concat(epaurequests)
         allRequests = allRequests.concat(enpaurequests)
         allRequests = allRequests.concat(eprequests)
