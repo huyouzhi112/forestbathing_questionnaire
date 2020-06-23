@@ -43,6 +43,13 @@ module.exports= sequelize.define("centivizerPeople",{
     defaultValue: 'EP',
 
   },
+  profilePicture: {
+    type: Sequelize.UUID,
+    references: {
+        model: 'photos',
+        key: 'id'
+    }
+},
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,
 

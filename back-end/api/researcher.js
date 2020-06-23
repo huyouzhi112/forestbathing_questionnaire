@@ -30,6 +30,15 @@ const checkAuth = require('../middleware/check-auth');
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
+const StudySQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveStudy')
+const ParticipantSQL = require('../sql/src/models/cognitive_centivizer_research/participant')
+const againSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-again')
+const quickSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-quick')
+const whereSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-where')
+const sameSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-same')
+const biggerSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-bigger')
+const onlySQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-only')
+const switchSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-switch')
 // Routing
 router.route('/')
     //Get all users in database, non detailed
@@ -255,6 +264,8 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), async f
     login.login(req, res, AdminSQL)
 
 })
+
+
 /* async function (req, res) {
 
 

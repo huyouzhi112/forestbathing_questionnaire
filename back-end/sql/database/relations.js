@@ -26,16 +26,16 @@ module.exports = () => {
   const Group = require("../src/models/long_term_care_models/group")
   const Affiliation = require("../src/models/long_term_care_models/affiliation")
 
-  // const Triggers = require('../src/models/session_models/Cognitive_Centivizer/cognitive_centivizer_trigger')
-  // const PhysicalCentivizer = require('../src/models/session_models/Physical_Centivizer/physical_centivizer')
-  // const PhysicalCentivizerVideo = require('../src/models/session_models/Physical_Centivizer/physical_centivizer_video_info')
-  // const PhysicalCentivizerEvent = require('../src/models/session_models/Physical_Centivizer/physical_centivizer_event')
-  // const VirtualReality = require("../src/models/session_models/Virtual_Reality_Centivizer/VirtualReality")
-  // const VirtualRealityTimestamp = require("../src/models/session_models/Virtual_Reality_Centivizer/VirtualRealityTimestamp")
-  // const ExperientialCentivizer = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer")
-  // const ExperientialCentivizerNPC = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_npc")
-  // const ExperientialCentivizerTimestamp = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_timestamp")
-  // const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
+  const Triggers = require('../src/models/session_models/Cognitive_Centivizer/cognitive_centivizer_trigger')
+  const PhysicalCentivizer = require('../src/models/session_models/Physical_Centivizer/physical_centivizer')
+  const PhysicalCentivizerVideo = require('../src/models/session_models/Physical_Centivizer/physical_centivizer_video_info')
+  const PhysicalCentivizerEvent = require('../src/models/session_models/Physical_Centivizer/physical_centivizer_event')
+  const VirtualReality = require("../src/models/session_models/Virtual_Reality_Centivizer/VirtualReality")
+  const VirtualRealityTimestamp = require("../src/models/session_models/Virtual_Reality_Centivizer/VirtualRealityTimestamp")
+  const ExperientialCentivizer = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer")
+  const ExperientialCentivizerNPC = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_npc")
+  const ExperientialCentivizerTimestamp = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_timestamp")
+  const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
 
   // const LinkedAccountResident = require('../src/models/LinkedAccountResident')
   // const cognitiveStudy = require("../src/models/cognitive_centivizer_research/cognitiveStudy")
@@ -53,6 +53,10 @@ module.exports = () => {
   // tagmeQuick.belongsTo(cognitiveParticipant,{as:'participant'})
   // tagmeBigger.belongsTo(cognitiveParticipant,{as:'participant'})
   // tagmeWhere.belongsTo(cognitiveParticipant,{as:'participant'})
+
+
+
+
   const streaming_code = require('../src/models/streaming_enpau_code')
   EPAU.hasMany(streaming_code,{onUpdate:"RESTRICT",onDelete:"CASCADE",hooks:true})
   streaming_code.belongsTo(EPAU)
@@ -163,8 +167,6 @@ module.exports = () => {
       Affiliation.belongsToMany(Researcher,{through:"ResearcherAffiliation"}) */
   Affiliation.hasOne(Admin)
   Admin.belongsTo(Affiliation)
-  // Affiliation.belongsToMany(Admin,{through:"AffiliationAdmin"})
-  // Admin.belongsToMany(Affiliation,{through:"AffiliationAdmin"})
   // Cog Cen
   // CognitiveCentivizer.hasMany(Triggers)
   // Triggers.belongsTo(CognitiveCentivizer)

@@ -25,6 +25,7 @@ const StaffSQL = require('../../sql/src/models/long_term_care_models/staff')
 const CogSQL = require('../../sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer')
 const InteractionsSQL = require('../../sql/src/models/session_models/Cognitive_Centivizer/interaction')
 const TriggersSQL = require('../../sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer_trigger')
+
 // Routing
 router.route('/')
     //get all sessions
@@ -337,6 +338,16 @@ router.get('/researcher/',async function (req,res){
     const sessions = await SessionDB.find({gameVersion:"Japan"})
     return res.status(200).json({success:true,sessions:sessions})
 })
+
+function capFirst(string) {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+}
+
+function getRandomInt(min, max) {
+  	return Math.floor(Math.random() * (max - min)) + min;
+}
+
+
 // Get all sessions from a user
 router.get('/user/:userID', function (req, res) {
     return session.getOneUserAllSessions(req, res, CogSQL);

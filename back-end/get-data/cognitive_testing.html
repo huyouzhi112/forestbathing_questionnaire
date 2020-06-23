@@ -1,0 +1,291 @@
+<!-- 99.79.49:8081/friday.html?userid=ryan31404214 -->
+<html>
+
+<head>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/downloadjs/1.4.8/download.js"></script>
+</head>
+<h1>Cognitive Centivizer Data </h1>
+<br>
+<input type="text" placeholder="username" id='username'>
+<input type="text" placeholder="password" id='password'>
+<button id='login'>Login</button>
+LOGIN TYPE
+<select name="" id="logintype">
+    <option value="epaus">EPAU</option>
+    <option value="enpaus">ENPAU</option>
+</select>
+<br>
+<input type="text" placeholder="Study name" id='study_name'>
+<button id='studyBut'>Create Study</button>
+
+<input type="text" placeholder="participant_num" id='participant_num'>
+<input type="text" placeholder="session_num" id='session_num'>
+<input type="text" placeholder="block_num" id='block_num'>
+<input type="text" placeholder="order_num" id='order_num'>
+<button id='sendOrderBut'>Send an order</button>
+
+<button id='sendManyOrderBut'>Send a lot of orders</button>
+<script>
+    "use strict";
+    let domain = 'http://localhost:8000/'
+    // let domain = 'https://braintagger.com:3001/'
+    let token
+
+    const login = async function (username, path) {
+        let response = await fetch(domain + `api/${path}/login`, {
+            method: 'POST', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                // 'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client,
+            body: JSON.stringify({
+                username: username,
+                password: "Pass1@"
+            })
+        })
+        const theresponse = await response.json()
+        console.log(theresponse);
+        if (theresponse.success) {
+            token = "Bearer " + theresponse.token
+            alert("You have logged in.")
+
+        } else {
+
+            alert("Try again")
+        }
+
+    }
+
+    function getRandomInt(min, max) {
+         min = Math.ceil(min);
+         max = Math.floor(max);
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+
+    const sendOrder = async function (participantId, studyId, participantNumber, sessionNumber, blockNumber, orderNumber) {
+        let gameData = {
+            participantId: participantId,
+            studyId: studyId,
+            participantNumber: participantNumber,
+            sessionNumber: sessionNumber,
+            blockNumber: blockNumber,
+            orderNumber: orderNumber,
+            game_setting_num_holes: getRandomInt(4, 8),
+            game_setting_duration: getRandomInt(0, 3),
+            game_setting_scoring: "Variable",
+            game_setting_mole_duration_in_seconds: getRandomInt(0, 3),
+            game_setting_mole_interval_in_Seconds: getRandomInt(0, 2),
+            game_setting_correct_gain: "1 < 1/time < 5",
+            game_setting_incorrect_loss: "-1",
+            start_time: Date.now() - 1000 * 60 * getRandomInt(1, 5),
+            end_time: Date.now() + 1000 * 60 * getRandomInt(1, 5)
+        }
+
+
+
+        let gameType = ['quick', 'only', 'again', 'switch', 'where', 'same', 'bigger']
+        let gameTypePicker = getRandomInt(0, 6)
+        if (gameType[gameTypePicker] == 'quick') {
+            gameData.game_setting_speed = Math.random()
+        } else if (gameType[gameTypePicker] == 'only') {
+            gameData.game_setting_speed = Math.random()
+            gameData.game_setting_probability = Math.random()
+        } else if (gameType[gameTypePicker] == 'again') {
+            gameData.game_setting_speed = Math.random()
+            gameData.game_setting_switch_pattern = "Sequelize.STRING"
+            gameData.game_setting_number_matches = getRandomInt(1, 46)
+        } else if (gameType[gameTypePicker] == 'switch') {
+            gameData.game_setting_speed = Math.random()
+            gameData.game_setting_switch_pattern = "Sequelize.STRING"
+        } else if (gameType[gameTypePicker] == 'where') {
+            gameData.game_setting_speed = Math.random()
+            gameData.game_setting_probability = Math.random()
+        } else if (gameType[gameTypePicker] == 'same') {
+            gameData.game_setting_speed = Math.random()
+            gameData.game_setting_probability = Math.random()
+            gameData.game_setting_n_back = getRandomInt(1, 3)
+            gameData.game_setting_number_matches = getRandomInt(1, 46)
+        } else if (gameType[gameTypePicker] == 'bigger') {
+            gameData.game_setting_speed = Math.random()
+            gameData.game_setting_probability = Math.random()
+        }else{
+            throw Error("Bad selection")
+        }
+
+
+        let allTrials = []
+        let currScore = 0
+        let elapsedTime = 0
+        for (let z = 0; z < getRandomInt(20, 100); z++) {
+            let trial = Object.assign({},gameData)
+            let addTime = 1000 + 100 * getRandomInt(0, 5)
+            elapsedTime = elapsedTime + addTime
+            trial.elapsedTime = elapsedTime
+            trial.timestamp = gameData.start_time + elapsedTime
+            trial.responseTime = addTime
+            trial.holeRow = getRandomInt(1, 3)
+            trial.holeColumn = getRandomInt(1, 3)
+            trial.targetRow = getRandomInt(1, 3)
+            trial.targetColumn = getRandomInt(1, 3)
+            trial.trialNumber = z
+
+            let hitTypes = ["Correct", "No Response", "Incorrect"]
+            let hitTypeSelect = getRandomInt(0, 2)
+            trial.hitType = hitTypes[hitTypeSelect]
+            if (trial.hitType == "Correct") {
+                currScore = currScore + 100
+            } else {
+                currScore = currScore - 100
+
+            }
+            trial.currentScore = currScore
+            allTrials.push(trial)
+        }
+        try {
+            let res = await fetch(domain + 'api/cognitive-research/sendOrder', {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    // 'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+                body: JSON.stringify(
+                    {
+                        allTrials: allTrials,
+                        gameType:gameType[gameTypePicker]
+                    }
+                )
+            })
+            res = await res.json()
+            console.log(res)
+        } catch (e) {
+
+        }
+    }
+
+    const sendManyOrders = async function () {
+        try {
+            let numRecurrParticipants = 5
+            let numStudies = 5
+            // Create x number of studies
+            let studies = await createStudies(numStudies)
+            // Create y number of reccuring participants with z number studies they are each in
+            let participants = []
+            let participantIds = await createPartipants(numRecurrParticipants)
+            for (let i = 0; i < numRecurrParticipants; i++) {
+                let newParticipant = {
+                    id: participantIds[i],
+                    // numStudiesIn: getRandomInt(2, 5)
+                }
+            }
+            // How Participant number is used is up to the researcher
+            let lastParticipant = getRandomInt(0, 1000);
+            for (let studyIndex = 0; studyIndex < numStudies; studyIndex++) {
+                for (let sessionNumber = 0; sessionNumber < getRandomInt(0, 5); sessionNumber++) {
+                    for (let blockNumber = 0; blockNumber < getRandomInt(0, 6); blockNumber++) {
+                        for (let orderNumber = 0; orderNumber < getRandomInt(0, 7); orderNumber++) {
+                            let addParticipant = Math.random()
+                            let participantId = null
+                            let participantNum = null
+                            if (addParticipant > 0.8) {
+                                // only a 20% chance to include partipant id
+                                participantId = participantIds[getRandomInt(0, numRecurrParticipants)]
+                            }
+                            if(addParticipant >0.7){
+                                // only a 30% chance to reuse last participant number
+                                participantNum = lastParticipant
+                            }else{
+                                participantNum = getRandomInt(0, 1000);
+                            }
+                            lastParticipant = participantNum
+                            console.log(participantId, studies[studyIndex], sessionNumber, blockNumber, orderNumber, participantNum)
+                            sendOrder(participantId, studies[studyIndex], participantNum, sessionNumber, blockNumber, orderNumber)
+                        }
+                    }
+                }
+            }
+        } catch (e) {
+            console.log(e)
+        }
+
+
+    }
+    async function createStudies(numStudies) {
+        try {
+            let res = await fetch(domain + 'api/cognitive-research/createStudies', {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    // 'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+                body: JSON.stringify(
+                    {
+                        numStudies: numStudies,
+                    }
+                )
+            })
+            res = await res.json()
+            console.log(res)
+            return res.study_ids
+        } catch (err) {
+            throw err;
+        }
+    }
+    async function createPartipants(numParticipants) {
+        try {
+            let res = await fetch(domain + 'api/cognitive-research/createParticipants', {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    // 'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+                body: JSON.stringify(
+                    {
+                        numParticipants: numParticipants,
+                    }
+                )
+            })
+            res = await res.json()
+            console.log(res)
+            return res.participant_ids
+        } catch (err) {
+            throw err;
+        }
+    }
+    document.querySelector("#login").addEventListener('click', () => {
+        login(document.getElementById('username').value, document.getElementById('logintype').value);
+    });
+    document.getElementById("sendOrderBut").addEventListener('click', () => {
+        sendOrder();
+    })
+
+    document.getElementById("sendManyOrderBut").addEventListener('click', () => {
+        sendManyOrders();
+    })
+</script>
+
+</html>
