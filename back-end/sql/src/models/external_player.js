@@ -335,10 +335,32 @@ module.exports = EP.init({
   },
 
   gender: Sequelize.STRING,
+
   profile_status: {
     type: Sequelize.STRING,
     allowNull: false,
   },
+
+  street_address:{
+    type: Sequelize.STRING,
+  },
+
+  city: {
+    type: Sequelize.STRING,
+  },
+
+  province: {
+    type: Sequelize.STRING,
+  },
+
+  country: {
+    type: Sequelize.STRING,
+  },
+
+  postal_code: {
+    type: Sequelize.STRING,
+  },
+
   createdAt: Sequelize.DATE,
   updatedAt: Sequelize.DATE,
 }, { sequelize,paranoid:true, modelName: 'EP' });

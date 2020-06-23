@@ -90,7 +90,7 @@ router.route('/:EPID')
             body: SignupEditValidation.residents_PUT_schema
         }),
 
-        async function (req, res) {
+        async function (req, res) { console.log('Im in');
             try {
                 const ep = await EPSQL.findByPk(
                     req.params.EPID,
@@ -115,6 +115,11 @@ router.route('/:EPID')
                     last_name: req.body.last_name,
                     birth_date:req.body.birth_date,
                     age:req.body.age,
+                    street_address: req.body.street_address,
+                    city: req.body.city,
+                    province: req.body.province,
+                    country: req.body.country,
+                    postal_code: req.body.postal_code,
                 }
                 await ep.update(newChanges)
 
