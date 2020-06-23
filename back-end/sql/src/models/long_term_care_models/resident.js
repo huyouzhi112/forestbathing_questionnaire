@@ -349,5 +349,12 @@ const ResidentModel = Resident.init({
     defaultValue:"resident"
   },
   profile_status: Sequelize.STRING, //
+  profilePicture: {
+    type: Sequelize.UUID,
+    references: {
+        model: 'photos',
+        key: 'id'
+    }
+},
 }, { sequelize, paranoid:true,modelName: 'resident' });
 module.exports = ResidentModel
