@@ -1,0 +1,36 @@
+const multer = require("multer");
+
+const MIME_TYPE_MAP = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "video/mp4": "mp4"
+};
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const isValid = MIME_TYPE_MAP[file.mimetype];
+    let error = new Error("Invalid mime type");
+    if (isValid) {
+      error = null;
+    }
+    if(MIME_TYPE_MAP[file.mimetype]==='mp4'){
+      cb(error, "videos");
+
+    }else{
+      cb(error, "images");
+
+    }
+  },
+  filename: (req, file, cb) => {
+
+    const name = file.originalname
+      .toLowerCase()
+      .split(" ")
+      .join("-").replace("."+MIME_TYPE_MAP[file.mimetype],"")
+    const ext = MIME_TYPE_MAP[file.mimetype];
+    cb(null, name + "-" + Date.now() + "." + ext);
+  }
+});
+
+module.exports = multer({ storage: storage }).single("fileUpload");

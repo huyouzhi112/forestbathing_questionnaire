@@ -57,6 +57,8 @@ const CentivizerPeopleRoutes = require('./api/centivizer_people')
 const friendRoutes = require('./api/friend')
 const unitRoutes = require('./api/unit')
 const cognitveResearcherRoutes = require('./api/cognitive-research')
+const mediaRoutes = require('./api/media')
+
 const errLogging = require('./middleware/errLogging')
 const reqLogging = require('./middleware/requestLogging')
 const { errors } = require('celebrate');
@@ -199,6 +201,18 @@ app.use("/back-end/bin/centivizer_newbrunswick", checkAuth);
 app.use("/back-end/bin/centivizer_newbrunswick", isResearcher);
 app.use("/back-end/bin/centivizer_newbrunswick", express.static(path.join("back-end/bin/centivizer_newbrunswick")));
 
+//files
+/* const canAccessFiles = require("./middleware/fileAccess")
+app.use("/images", checkAuth);
+app.use("/images", canAccessFiles.checkImageAccess);
+app.use("/images", express.static(path.join("images")));
+app.use("/videos", checkAuth);
+app.use("/videos", canAccessFiles.checkVideoAccess);
+app.use("/videos", express.static(path.join("videos"))); */
+
+
+
+
 // Log on server
 app.use(logger('tiny'));
 
@@ -277,6 +291,7 @@ app.use('/api/family-groups', checkAuth, familyGroups);
 app.use('/api/affiliations', checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 app.use('/api/cognitive-research', cognitveResearcherRoutes);
+app.use('/api/media',mediaRoutes)
 
 app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
     const param1 = req.params.param1

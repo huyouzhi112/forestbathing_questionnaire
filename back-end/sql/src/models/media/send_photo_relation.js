@@ -3,17 +3,17 @@
 const Sequelize = require('sequelize')
 const sequelize = require('../../../database/connection')
 module.exports= sequelize.define("send_photo_relation",{
-    senderId: {
+    receiverId: {
         type: Sequelize.UUID,
         allowNull:false,
         primaryKey:true
     },
-    senderType:{
+    receiverType:{
         type:Sequelize.STRING,
         allowNull:false,
         primaryKey:true
     },
-    photoId : {
+    mediaId : {
         type: Sequelize.UUID,
         references: {
             model: 'photos',

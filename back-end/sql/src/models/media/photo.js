@@ -27,8 +27,9 @@ module.exports= sequelize.define("photo",{
     },
     mediaLat: Sequelize.DOUBLE,
     mediaLon: Sequelize.DOUBLE,
-    description: Sequelize.STRING,
+    description: Sequelize.TEXT,
     dateTaken: Sequelize.DATE,
+    title: Sequelize.STRING,
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
 })

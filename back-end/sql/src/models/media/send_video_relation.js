@@ -3,16 +3,7 @@
 const Sequelize = require('sequelize')
 const sequelize = require('../../../database/connection')
 module.exports= sequelize.define("send_video_relation",{
-    senderId: {
-        type: Sequelize.UUID,
-        allowNull:false,
-        primaryKey:true
-    },
-    senderType:{
-        type:Sequelize.STRING,
-        allowNull:false,
-        primaryKey:true
-    },
+
     receiverId: {
         type: Sequelize.UUID,
         allowNull:false,
@@ -23,7 +14,7 @@ module.exports= sequelize.define("send_video_relation",{
         allowNull:false,
         primaryKey:true
     },
-    videoId : {
+    mediaId : {
         type: Sequelize.UUID,
         references: {
             model: 'videos',
