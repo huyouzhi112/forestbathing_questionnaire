@@ -168,7 +168,7 @@ router.post('/new', checkAuth,      //centivizer system creating a new notif
     }
 );
 
-router.get('/get-all-unread-from/:userType/:userId', checkAuth,    //get all notifications for a user
+router.get('/get-all-unread-for/:userType/:userId', checkAuth,    //get all notifications for a user
 
     celebrate({
         params: Joi.object().keys({
@@ -180,7 +180,7 @@ router.get('/get-all-unread-from/:userType/:userId', checkAuth,    //get all not
     async function(req, res){
         try{
             //check if applicable type
-            if(req.params.userType === "EP" || req.params.userType === "Resident"){ return errors_list.user_does_not_receive_notifications(res);}
+            if(req.params.userType === "EP" || req.params.userType === "resident"){ return errors_list.user_does_not_receive_notifications(res);}
 
             //check the requested account/profile exists
             let existence_error = await errorExistence(req.params.userType, req.params.userId, res);
