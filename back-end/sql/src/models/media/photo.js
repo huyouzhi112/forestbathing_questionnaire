@@ -32,5 +32,4 @@ module.exports= sequelize.define("photo",{
     title: Sequelize.STRING,
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
-})
-console.log('hello')
+},{paranoid:true})

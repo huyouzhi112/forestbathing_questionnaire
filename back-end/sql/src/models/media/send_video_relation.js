@@ -7,7 +7,8 @@ module.exports= sequelize.define("send_video_relation",{
     receiverId: {
         type: Sequelize.UUID,
         allowNull:false,
-        primaryKey:true
+        primaryKey:true,
+        onDelete:"CASCADE"
     },
     receiverType:{
         type:Sequelize.STRING,
@@ -20,8 +21,9 @@ module.exports= sequelize.define("send_video_relation",{
             model: 'videos',
             key: 'id'
         },
-        primaryKey:true
+        primaryKey:true,
+        onDelete:"CASCADE"
     },
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
-})
+},{paranoid:true})

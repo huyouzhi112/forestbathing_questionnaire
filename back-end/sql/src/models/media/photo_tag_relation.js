@@ -8,15 +8,18 @@ module.exports= sequelize.define("photo_tag_relation",{
         references: {
             model: 'tags',
             key: 'id'
-        }
+        },
+        onDelete:"CASCADE"
     },
     photoId : {
         type: Sequelize.UUID,
         references: {
             model: 'photos',
             key: 'id'
-        }
+        },
+        onDelete:"CASCADE"
+
     },
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
-})
+},{paranoid:true})

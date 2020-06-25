@@ -19,6 +19,7 @@ const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user'
 const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people')
 const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
+const FamilyGroupSQL = require('../sql/src/models/family_group')
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -37,9 +38,9 @@ let fs = require("fs"),
 async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
     try {
         let user_type = req.params.user_type
-        let friend_type = req.params.friend_type
+        let receiver_type = req.params.receiver_type
         let userID = req.params.userID
-        let friendID = req.params.friendID
+        let receiverID = req.params.receiverID
         console.log(req.userData.user_type, user_type, req.userData.userID, userID)
         // Check both users exist
         let user
@@ -63,28 +64,31 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
         if (!user) {
             throw Error("Unable to fetch userID: " + userID)
         }
-        let friend
-        if (friend_type == 'EP') {
-            friend = await EPSQL.findByPk(req.params.friendID)
+        let receiver
+        if (receiver_type == 'EP') {
+            receiver = await EPSQL.findByPk(req.params.receiverID)
 
-        } else if (friend_type == 'EPAU') {
-            friend = await EPAUSQL.findByPk(req.params.friendID)
+        } else if (receiver_type == 'EPAU') {
+            receiver = await EPAUSQL.findByPk(req.params.receiverID)
 
-        } else if (friend_type == 'ENPAU') {
-            friend = await ENPAUSQL.findByPk(req.params.friendID)
+        } else if (receiver_type == 'ENPAU') {
+            receiver = await ENPAUSQL.findByPk(req.params.receiverID)
 
-        } else if (friend_type == 'resident') {
-            friend = await ResidentSQL.findByPk(req.params.friendID)
+        } else if (receiver_type == 'resident') {
+            receiver = await ResidentSQL.findByPk(req.params.receiverID)
+
+        } else if (receiver_type == 'family_group') {
+            receiver = await FamilyGroupSQL.findByPk(req.params.receiverID)
 
         } else {
-            throw Error("Invalid friend type")
+            throw Error("Invalid receiver type")
             // return res.status(400).json({
             //     success: false,
             //     error: "Invalid friend type"
             // })
         }
-        if (!friend) {
-            throw Error("Unable to fetch friendID: " + friendID)
+        if (!receiver) {
+            throw Error("Unable to fetch receiverID: " + receiverID)
         }
         // If for resident or ep, check that you are in charge of that person
         // These requests are done by person in charge
@@ -93,21 +97,21 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
                 // return errors_list.unauthorized(res)
                 throw Error("Unauthorized")
             }
-            await callbackFunction(user, friend)
+            await callbackFunction(user, receiver)
         } else if (user_type == 'resident' && req.userData.user_type == 'EPAUs') {
             console.log(user.ResidentControllerId, req.userData.userID)
             if (user.ResidentControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
                 throw Error("Unauthorized")
             }
-            await callbackFunction(user, friend)
+            await callbackFunction(user, receiver)
         } /* else {
             return errors_list.unauthorized(res)
         } */
 
         // These requests are done by yourself
         else if (req.userData.user_type == user_type + 's' && req.userData.userID == userID) {
-            await callbackFunction(user, friend)
+            await callbackFunction(user, receiver)
         } else {
             // return errors_list.unauthorized(res)
             throw Error("Unauthorized")
@@ -180,6 +184,55 @@ async function permissionsForSending(req, res, callbackFunction) {
 
 
 }
+router.route('/:user_type/:userID/:receiver_type/:receiverID/:media_type/:mediaId/')
+    .post(checkAuth, async function (req, res) {
+        try {
+            if(req.params.media_type==='video'){
+
+            }else if(reqparams.media_type ==='photo'){
+                
+            }else{
+                return res.status(400).json({
+                    success:false,
+                    error:"Invalid media_type"
+                })
+            }
+            await permissionsForAddingAndDeleting(req, res, async (user,receiver) => {
+                let relation
+                if(req.params.receiver_type==='family_group'){
+                    if(req.params.media_type==='video'){
+                        relation = await media.sendVideoToFamilyGroup(user,receiver,req.params.mediaId)
+
+                    }else if(reqparams.media_type ==='photo'){
+                        relation = await media.sendPhotoToFamilyGroup(user,receiver,req.params.mediaId)
+
+                    }
+                }else{
+                    if(req.params.media_type==='video'){
+                        relation = await media.sendVideoToFriend(user,receiver,req.params.mediaId)
+
+                    }else if(reqparams.media_type ==='photo'){
+                       relation = await media.sendPhotoToFriend(user,receiver,req.params.mediaId)
+
+                    }
+                }
+                return res.status(200).json({
+                    success:true,
+                    message:`Successfully sent ${media_type} to ${req.params.receiver_type}ID: ${req.params.receiverID}`,
+                    relation:relation
+                }) 
+
+            })
+            return res.status(201).json({
+                success: true,
+                message: `Successfully uploaded photo onto account for ${req.params.userID}`,
+                relation: relation
+            })
+        } catch (error) {
+            return errors_list.general(res, error);
+        }
+
+    })
 router.route('/:user_type/:userID/send-photo')
     .post(checkAuth, extractFile, async function (req, res) {
         try {

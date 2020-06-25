@@ -1,4 +1,5 @@
 "use strict"
+const sequelize = require('../sql/database/connection')
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
@@ -34,7 +35,7 @@ exports.uploadPhoto = async function (user, mediaDetails, filename) {
             title: mediaDetails.title,
 
         })
-
+        // Tag media, if the tag doesn't exist, create the tag first 
         return photo
     } catch (e) {
         throw e
@@ -61,6 +62,165 @@ exports.uploadVideo = async function (user, mediaDetails, filename) {
     }
 
 }
+exports.attachTagToPhoto = async function (mediaId, tag_name, user){
+    try{
+        const newRelationship = await attachTagToMedia(tag_name, mediaId, user, photoSQL, photo_tag_relationSQL)
+        return newRelationship
+    }catch(e){
+        throw e
+    }
+}
+exports.attachTagToVideo = async function (mediaId, tag_name, user){
+    try{
+        const newRelationship = await attachTagToMedia(tag_name, mediaId, user, vidoeSQL,  video_tag_relationSQL)
+        return newRelationship
+    }catch(e){
+        throw e
+    }
+}
+exports.attachTagToMedia = async function (tag_name, mediaId, user, mediaSQL, media_tag_relation) {
+    try{
+        const media = await mediaSQL.findByPk(mediaId)
+        if(!media){
+            throw Error("Unable to fetch mediaId: " + mediaId)
+        }
+        // check if tag exists, if not create one
+        let tag = await tagSQL.findOne({
+            where:{
+                tag_name:tag_name
+            }
+        })
+        if(!tag){
+            tag = await tagSQL.create({
+                tag_name:tag_name
+            })
+        }
+        // if(media.userId!=user.id){
+        //     throw Error("Unauthorized")
+        // }
+        let existingTag = await media_tag_relation.findOne({
+            tagId:tag.id,
+            mediaId:media.id
+        })
+        if(existingTag){
+            throw Error("This media has already been tagged with tagID: " + tag.id)
+        }
+        const relation = await media_tag_relation.create({
+            tagId:tag.id,
+            mediaId:media.id
+        })
+        return relation
+    }catch(e){
+        throw e
+    }
+
+}
+// exports.deletePhoto = async function (user,)
+exports.sendPhotoToFriend = async function  (user, friend, photoId){
+    try{
+        const newPhotoRelation = await sendMediaToFriend(user,friend, photoId,photoSQL,send_photo_relationSQL)
+        return newPhotoRelation
+    }catch(e){
+        throw e
+    }
+}
+exports.sendVideoToFriend = async function  (user, friend, videoId){
+    try{
+        const newVideoRelation = await sendMediaToFriend(user,friend, videoId,videoSQL,send_video_relationSQL)
+        return newVideoRelation
+    }catch(e){
+        throw e
+    }
+}
+async function sendMediaToFriend  (user, friend, mediaId, MediaSQL,send_media_relation_param) {
+
+    try {
+        const media = await MediaSQL.findByPk(mediaId)
+        if(!media){
+            throw Error("Unable to fetch mediaId:", mediaId)
+        }
+        if(media.userId!=user.id){
+            throw Error("This Media doesn't belong to userID: " + user.id)
+        }
+        let userType = user.user_type
+        let friendType = friend.user_type
+        checkCorrectType(userType)
+        checkCorrectType(friendType)
+        // check if are friends
+        const areFriends = await sequelize.models[`${userType}_${friendType}_friend`].findOne({
+            where: {
+                userId: user.id,
+                friendId: friend.id
+            }
+        })
+        if (!areFriends) {
+            throw Error("Not Friends")
+        }
+
+        const relation = await send_media_relation_param.create({
+            receiverId:friend.id,
+            receiverType:friendType,
+            mediaId:media.id
+        })
+        return relation
+    } catch (e) {
+        throw e
+    }
+} 
+exports.sendPhotoToFamilyGroup = async function (user, familyGroup, photoId) {
+    try{
+        const newPhotoRelation = await sendMediaToFamilyGroup(user,familyGroup, photoId,photoSQL,send_photo_relationSQL)
+        return newPhotoRelation
+    }catch(e){
+        throw e
+    }
+} 
+exports.sendVideoToFamilyGroup = async function (user, familyGroup, videoId) {
+    try{
+        const newVideoRelation = await sendVideoToFamilyGroup(user,familyGroup, videoId,videoSQL,send_video_relationSQL)
+        return newVideoRelation
+    }catch(e){
+        throw e
+    }
+} 
+async function sendMediaToFamilyGroup (user, familyGroup,  mediaId, MediaSQL,send_media_relation_param) {
+    try {
+        const media = await MediaSQL.findByPk(mediaId)
+        if(!media){
+            throw Error("Unable to fetch mediaId:", mediaId)
+        }
+        if(media.userId!=user.id){
+            throw Error("This Media doesn't belong to userID: " + user.id)
+        }
+
+        let userType = user.user_type
+        checkCorrectType(userType)
+        // check if are friends
+        const familyGroupMembersOfType = await familyGroup[`get${userType}s`]
+        if(!familyGroupMembersOfType){
+            throw Error("No family members are of this user type: " + userType)
+        }
+        let partOfFamilyGroup = false
+        familyGroupMembersOfType.forEach(fm=>{
+            if(fm.id==user.id){
+                partOfFamilyGroup = true
+            }
+        })
+        if (!partOfFamilyGroup) {
+            throw Error("Not part of this family group")
+        }
+
+        const relation = await send_media_relation_param.create({
+            receiverId:familyGroup.id,
+            receiverType:"Family Group",
+            mediaId:media.id
+        })
+        return relation
+    } catch (e) {
+        throw e
+    }
+
+} 
 exports.getAllPhotosMetaDataUploadedByUser = async function (user) {
     try {
         const meta = await photoSQL.findAll({
@@ -101,7 +261,7 @@ exports.getPhoto = async function (photoId, userId, user_type) {
 exports.streamVideo = async function(videoId, userId, user_type){
     try {
         const videoMeta = await checkVideoAccess(videoId,userId,user_type)
-        
+
         return img
     } catch (e) {
         throw e
@@ -113,7 +273,7 @@ async function checkVideoAccess(photoId, userId, user_type) {
         if(!user){
             throw Error("Unable to fetch userID: " + userId)
         }
-        const video = await checkIfCanAcccess(req.originalUrl, videoSQL, send_video_relationSQL, user)
+        const video = await checkIfCanFetchMedia(req.originalUrl, videoSQL, send_video_relationSQL, user)
         return video
     } catch (e) {
         throw e
@@ -125,7 +285,7 @@ async function checkImageAccess(photoId, userId, user_type) {
         if(!user){
             throw Error("Unable to fetch userID: " + userId)
         }
-        const photo = await checkIfCanAcccess(photoId, photoSQL, send_photo_relationSQL, user)
+        const photo = await checkIfCanFetchMedia(photoId, photoSQL, send_photo_relationSQL, user)
         return photo
     } catch (e) {
         throw e
@@ -170,7 +330,7 @@ async function fetchUser(userId, userType) {
 
 }
 
-async function checkIfCanAcccess(queriedMediaId, mediaSQL, send_media_relation, requestor) {
+async function checkIfCanFetchMedia(queriedMediaId, mediaSQL, send_media_relation_param, requestor) {
     const media = await mediaSQL.findOne({
         where: {
             id: queriedMediaId
@@ -182,7 +342,7 @@ async function checkIfCanAcccess(queriedMediaId, mediaSQL, send_media_relation, 
     if(media.userId ==  requestor.id){
         return media
     }
-    const isSentToRequestor = await send_media_relation.findOne({
+    const isSentToRequestor = await send_media_relation_param.findOne({
         receiverType: requestor.user_type,
         receiverId: requestor.id,
         mediaId: queriedMediaId

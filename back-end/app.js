@@ -112,6 +112,9 @@ const video_tag_relationSQL = require("./sql/src/models/media/video_tag_relation
 const send_video_relationSQL = require("./sql/src/models/media/send_video_relation")
 const send_photo_relationSQL = require("./sql/src/models/media/send_photo_relation")
 const notifications = require("./api/notification");
+
+const researcherCognitive = require('./sql/src/models/cognitive_centivizer_research/researcher')
+const researcherRoleCognitive = require('./sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
