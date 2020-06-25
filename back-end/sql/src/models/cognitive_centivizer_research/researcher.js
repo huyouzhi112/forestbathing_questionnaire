@@ -36,7 +36,6 @@ module.exports= sequelize.define("cognitiveResearcher",{
   },
   email: {
     type: Sequelize.STRING,
-    unique: true
   },
   createdAt:Sequelize.DATE,
   updatedAt:Sequelize.DATE,

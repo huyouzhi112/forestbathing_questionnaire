@@ -20,7 +20,7 @@ module.exports = sequelize.define("cognitiveResearcherRole", {
     cognitiveStudyId: {
         type: Sequelize.UUID,
         references: {
-            model: 'cognitiveStudy',
+            model: 'cognitivestudies',
             key: 'id'
         }
     },

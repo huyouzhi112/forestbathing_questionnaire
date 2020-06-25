@@ -2,6 +2,8 @@
 
 const express = require('express');
 const router = express.Router();
+const ResearcherSQL = require('../sql/src/models/cognitive_centivizer_research/researcher')
+const ResearcherRoleSQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
 const StudySQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveStudy')
 const ParticipantSQL = require('../sql/src/models/cognitive_centivizer_research/participant')
 const againSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-again')
@@ -11,12 +13,15 @@ const sameSQL = require('../sql/src/models/cognitive_centivizer_research/games/t
 const biggerSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-bigger')
 const onlySQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-only')
 const switchSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-switch')
+function getRandomInt(min, max) {
+    min = Math.ceil(min);
+    max = Math.floor(max);
+return Math.floor(Math.random() * (max - min + 1)) + min;
+}
 
 router.post('/createStudies', async function(req,res){
     try{
-        console.log('hi')
         let studies = []
-        console.log('a',req.body.numStudies)
 
         for(let i = 0;i<req.body.numStudies;i++){
             studies.push({
@@ -24,16 +29,65 @@ router.post('/createStudies', async function(req,res){
                 start_time:Date.now()
             })
         }
-        console.log('a')
-
         const createdStudies = await StudySQL.bulkCreate(studies)
         let study_ids = []
         createdStudies.forEach((p)=>{
             study_ids.push(p.id)
         })
+        let researcherTypes = ['Head Researcher','Doctor Researcher','Researcher Assistant']
+        let reseachers= []
+        let researcherRoles = []
+        for(let i =0;i<5*study_ids.length;i++){
+            let researcher = {
+                first_name:generateName(),
+                last_name:generateName(),
+                username:generateName() + Math.random(),
+                salt:"Pasdlsaf1@",
+                saltedHash:"fkjao21j0",
+                email: generateName() + Math.random()+"@gmail.com",
+            }
+            reseachers.push(researcher)
+        }
+        const newresearchers = await ResearcherSQL.bulkCreate(reseachers)
+        newresearchers.forEach((r)=>{
+            let moreThanOne = false
+            if(Math.random()>.8){
+                // 20% more than 1
+                moreThanOne = true;
+            }
+            if(moreThanOne){
+                for (let i =0;i <getRandomInt(0,5);i++){
+                    let role = {
+                        researcherId: r.id,
+                        cognitiveStudyId: study_ids[getRandomInt(0,study_ids.length )],
+                        role:researcherTypes[getRandomInt(0, researcherTypes.length )]
+                    }
+                    let alreadyExists = false
+                    researcherRoles.forEach((existingRole)=>{
+                        if(existingRole.researcherId == role.researcherId && existingRole.cognitiveStudyId == role.cognitiveStudyId){
+                            alreadyExists = true
+                        }
+                    })
+                    if(!alreadyExists){
+                        researcherRoles.push(role)
+                    }
+                }
+            }else{
+                let role = {
+                    researcherId: r.id,
+                    cognitiveStudyId: study_ids[getRandomInt(0,study_ids.length )],
+                    role:researcherTypes[getRandomInt(0, researcherTypes.length )]
+                }
+                researcherRoles.push(role)
+            }
+
+        })
+        const roles = await ResearcherRoleSQL.bulkCreate(researcherRoles)
         return res.status(200).json({
             success:true,
-            study_ids:study_ids
+            study_ids:study_ids,
+            newresearchers:newresearchers,
+            roles:roles
         })
     }catch(e){
         return res.status(500).json({
