@@ -168,7 +168,7 @@ router.post('/new', checkAuth,      //centivizer system creating a new notif
     }
 );
 
-router.get('/get-all-unread-for/:userType/:userId', checkAuth,    //get all notifications for a user
+router.get('/get-all-unread-for/:userType/:userId', checkAuth,    //get all UNREAD notifications for a user
 
     celebrate({
         params: Joi.object().keys({
@@ -212,7 +212,52 @@ router.get('/get-all-unread-for/:userType/:userId', checkAuth,    //get all noti
         }
     }
 )
-    
+
+router.get('/get-all-for/:userType/:userId', checkAuth,    //get all notifications for a user
+
+    celebrate({
+        params: Joi.object().keys({
+            userType: Joi.string().required(),
+            userId: Joi.string().guid().required(),
+        }),
+    }),
+
+    async function(req, res){
+        try{
+            //check if applicable type
+            if(req.params.userType === "EP" || req.params.userType === "resident"){ return errors_list.user_does_not_receive_notifications(res);}
+
+            //check the requested account/profile exists
+            let existence_error = await errorExistence(req.params.userType, req.params.userId, res);
+            if(existence_error){ return existence_error;}
+
+            //check the person has permission to access these requests
+            if(req.userData.user_type !== 'Systems'){   //currently allow system admins to access everyone's data, even other system admins
+                let permission_error = await errorInHandlingPermission(req.params.userType, req.params.userId, req.userData.userID, res);
+                if(permission_error){ return permission_error;}
+            }
+            
+            let notifs = await NotificationSQL.findAll({
+                where: {
+                    [Op.and]: [
+                        {userType: req.params.userType},
+                        {userId: req.params.userId},
+                        // {hasBeenRead: false},
+                    ]
+                }
+            });
+
+            return res.status(200).json({
+                success: true,
+                notifications: notifs,
+            });
+
+        } catch(error){
+            return errors_list.general(res, error);
+        }
+    }
+)
+
 router.put('/mark-as-read/:notifId', checkAuth,
 
     celebrate({
