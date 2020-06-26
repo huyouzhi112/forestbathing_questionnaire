@@ -25,6 +25,14 @@ module.exports= sequelize.define("video",{
         allowNull:false,
         defaultValue:"Video"
     },
+    mimetype:{
+        type: Sequelize.STRING,
+        allowNull:false,
+    },
+    privacy:{
+        type: Sequelize.STRING,
+        allowNull: false
+    },
     mediaLat: Sequelize.DOUBLE,
     mediaLon: Sequelize.DOUBLE,
     description: Sequelize.TEXT,

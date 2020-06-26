@@ -11,7 +11,7 @@ module.exports= sequelize.define("video_tag_relation",{
         },
         onDelete:"CASCADE"
     },
-    videoId : {
+    mediaId : {
         type: Sequelize.UUID,
         references: {
             model: 'videos',

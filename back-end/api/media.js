@@ -29,13 +29,13 @@ const AuthenticateValidation = require("../request-schemas/accounts/authenticate
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
 const extractFile = require("../middleware/file");
-const media = require("../controllers/media")
+const mediaHelper = require("../controllers/media")
 
 let fs = require("fs"),
     http = require("http"),
     url = require("url"),
     path = require("path");
-async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
+async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType(req, res, callbackFunction) {
     try {
         let user_type = req.params.user_type
         let receiver_type = req.params.receiver_type
@@ -123,7 +123,7 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
 
 
 }
-async function permissionsForSending(req, res, callbackFunction) {
+async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbackFunction) {
     try {
         let user_type = req.params.user_type
         let userID = req.params.userID
@@ -184,12 +184,12 @@ async function permissionsForSending(req, res, callbackFunction) {
 
 
 }
-router.route('/:user_type/:userID/:receiver_type/:receiverID/:media_type/:mediaId/')
+router.route('/send-media/:user_type/:userID/:receiver_type/:receiverID/:media_type/:mediaId/')
     .post(checkAuth, async function (req, res) {
         try {
             if(req.params.media_type==='video'){
 
-            }else if(reqparams.media_type ==='photo'){
+            }else if(req.params.media_type ==='photo'){
                 
             }else{
                 return res.status(400).json({
@@ -197,114 +197,141 @@ router.route('/:user_type/:userID/:receiver_type/:receiverID/:media_type/:mediaI
                     error:"Invalid media_type"
                 })
             }
-            await permissionsForAddingAndDeleting(req, res, async (user,receiver) => {
+            await getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType(req, res, async (user,receiver) => {
                 let relation
                 if(req.params.receiver_type==='family_group'){
                     if(req.params.media_type==='video'){
-                        relation = await media.sendVideoToFamilyGroup(user,receiver,req.params.mediaId)
+                        relation = await mediaHelper.sendVideoToFamilyGroup(user,receiver,req.params.mediaId)
 
-                    }else if(reqparams.media_type ==='photo'){
-                        relation = await media.sendPhotoToFamilyGroup(user,receiver,req.params.mediaId)
+                    }else if(req.params.media_type ==='photo'){
+                        relation = await mediaHelper.sendPhotoToFamilyGroup(user,receiver,req.params.mediaId)
 
                     }
                 }else{
                     if(req.params.media_type==='video'){
-                        relation = await media.sendVideoToFriend(user,receiver,req.params.mediaId)
+                        relation = await mediaHelper.sendVideoToFriend(user,receiver,req.params.mediaId)
 
-                    }else if(reqparams.media_type ==='photo'){
-                       relation = await media.sendPhotoToFriend(user,receiver,req.params.mediaId)
+                    }else if(req.params.media_type ==='photo'){
+                       relation = await mediaHelper.sendPhotoToFriend(user,receiver,req.params.mediaId)
 
                     }
                 }
                 return res.status(200).json({
                     success:true,
-                    message:`Successfully sent ${media_type} to ${req.params.receiver_type}ID: ${req.params.receiverID}`,
+                    message:`Successfully sent ${req.params.media_type} to ${req.params.receiver_type}ID: ${req.params.receiverID}`,
                     relation:relation
                 }) 
 
             })
-            return res.status(201).json({
-                success: true,
-                message: `Successfully uploaded photo onto account for ${req.params.userID}`,
-                relation: relation
-            })
+
         } catch (error) {
             return errors_list.general(res, error);
         }
 
     })
-router.route('/:user_type/:userID/send-photo')
-    .post(checkAuth, extractFile, async function (req, res) {
+router.route('/tag-media/:user_type/:userID/:tag_name/:media_type/:mediaId/')
+    .post(checkAuth, async function (req, res) {
         try {
-            await permissionsForSending(req, res, async (user) => {
-                await media.uploadPhoto(user, req.body, req.file.filename)
+            if(req.params.media_type==='video'){
+
+            }else if(req.params.media_type ==='photo'){
+                
+            }else{
+                return res.status(400).json({
+                    success:false,
+                    error:"Invalid media_type"
+                })
+            }
+            let tag_name = req.params.tag_name.toLowerCase().trim()
+            await getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, async (user) => {
+                let relation
+                    if(req.params.media_type==='video'){
+                        relation = await mediaHelper.attachTagToVideo(req.params.mediaId,tag_name,user)
+
+                    }else if(req.params.media_type ==='photo'){
+                        relation = await mediaHelper.attachTagToPhoto(req.params.mediaId,tag_name,user)
+
+                    }
+                return res.status(200).json({
+                    success:true,
+                    message:`Successfully added tag: ${tag_name} to ${req.params.media_type}ID: ${req.params.mediaId}`,
+                    relation:relation
+                }) 
+
             })
-            return res.status(201).json({
-                success: true,
-                message: `Successfully uploaded photo onto account for ${req.params.userID}`
-            })
+
         } catch (error) {
             return errors_list.general(res, error);
         }
 
     })
-    .delete(checkAuth, async function (req, res) {
+router.route('/upload-media/:user_type/:userID')
+    .post(checkAuth,async function (req, res,next) {
         try {
-            await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
-                // await user.removeFriend(friend)
-                await friendHelper.removeFriend(user, friend)
+            await getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, async (user) => {
+                req.user = user
+                next()
             })
-            return res.status(201).json({
-                success: true,
-                message: `Successfully remove friendship between ${req.params.userID} and ${req.params.friendID}`
-            })
+
         } catch (error) {
             return errors_list.general(res, error);
         }
 
+    }, extractFile, async function (req,res){
+        try{
+            let media
+            console.log(req.file)
+            if(req.file.mimetype =='video/mp4'){
+                media =  await mediaHelper.uploadVideo(req.user, req.body, req.file)
+
+            }else{
+                media = await mediaHelper.uploadPhoto(req.user, req.body, req.file)
+            }
+            return res.status(201).json({
+                success: true,
+                message: `Successfully uploaded ${req.file.mimetype} file onto account for ${req.params.userID}`,
+                id:media.id
+            })
+        }catch (error) {
+            return errors_list.general(res, error);
+        }
     })
-router.route('/:user_type/:userID/send-video')
-    .post(checkAuth, extractFile, async function (req, res) {
+
+
+router.route('/update-profile-picture/:user_type/:userID/:mediaId/')
+    .put(checkAuth, async function (req, res) {
         try {
-            await permissionsForSending(req, res, async (user) => {
-                await media.uploadVideo(user, req.body, req.file.filename)
-            })
-            return res.status(201).json({
-                success: true,
-                message: `Successfully uploaded video onto account for ${req.params.userID}`
-            })
-        } catch (error) {
-            return errors_list.general(res, error);
-        }
+            await getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, async (user) => {
+                await mediaHelper.updateProfilePicture(user, req.params.mediaId)
+                return res.status(200).json({
+                    success:true,
+                    message:`Successfully updated profile picture to ${user.profilePicture}`,
+                    profilePictureID:user.profilePicture
+                }) 
 
-    })
-    .delete(checkAuth, async function (req, res) {
-        try {
-            await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
-                // await user.removeFriend(friend)
-                await friendHelper.removeFriend(user, friend)
             })
-            return res.status(201).json({
-                success: true,
-                message: `Successfully remove friendship between ${req.params.userID} and ${req.params.friendID}`
-            })
+
         } catch (error) {
             return errors_list.general(res, error);
         }
 
     })
 
-router.get('/photos/:photoID', checkAuth, async function (req, res) {
+router.route('/photos/:photoID')
+    .get(checkAuth, async function (req, res) {
     try {
-        const image = await media.getPhoto(req.params.photoID, req.userData.userID, req.userData.user_type)
+        const image = await mediaHelper.getPhoto(req.params.photoID, req.userData.userID, req.userData.user_type)
         res.set({ 'Content-Type': 'image/jpg' }); // change mimetypes
         return res.status(201).send(image) //sendFile???
     } catch (error) {
         console.log(error)
         return errors_list.general(res, error);
     }
-})
-router.get('/videos/:videoID', checkAuth, function (req, res) {
+    })
+    //.put
+    // .delete()
+router.route('/videos/:videoID')
+    .get(checkAuth, function (req, res) {
     var file = path.resolve(__dirname, "win_20200624_10_11_20_pro-1593009834131.mp4");
     console.log(file)
     fs.stat(file, function (err, stats) {
@@ -340,55 +367,8 @@ router.get('/videos/:videoID', checkAuth, function (req, res) {
                 res.end(err);
             });
     })
-})
-    // user_type is the receiver
-    // friend_type is the sender
-    router.put('/:user_type/:userID/:friend_type/:friendID/accept', checkAuth, async function (req, res) {
-        try {
-            await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
-                // await user.respondToAFriendRequest(friend, true)
-                await friendHelper.respondToAFriendRequest(user, friend, true)
-            })
-            return res.status(201).json({
-                success: true,
-                message: `Successfully accepted friend request from ${req.params.friendID} to ${req.params.userID}`
-            })
-        } catch (error) {
-            console.log(error)
-            return errors_list.general(res, error);
-        }
     })
-    router.put('/:user_type/:userID/:friend_type/:friendID/reject', checkAuth, async function (req, res) {
-        try {
-            await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
-                // await user.respondToAFriendRequest(friend, false)
-                await friendHelper.respondToAFriendRequest(user, friend, false)
+    // .delete()
 
-            })
-            return res.status(201).json({
-                success: true,
-                message: `Successfully rejected friend request from ${req.params.friendID} to ${req.params.userID}`
-            })
-        } catch (error) {
-            console.log(error)
 
-            return errors_list.general(res, error);
-        }
-    })
-    router.put('/:user_type/:userID/:friend_type/:friendID/revoke', checkAuth, async function (req, res) {
-        try {
-            await permissionsForAddingAndDeleting(req, res, async (user, friend) => {
-                // await user.revokeRequestSentTo(friend)
-                await friendHelper.revokeRequestSentTo(friend, user)
-            })
-            return res.status(200).json({
-                success: true,
-                message: `Successfully revoked friend request from ${req.params.userID} to ${req.params.friendID}`
-            })
-        } catch (error) {
-            console.log(error)
-
-            return errors_list.general(res, error);
-        }
-    })
     module.exports = router;

@@ -11,7 +11,7 @@ module.exports= sequelize.define("photo_tag_relation",{
         },
         onDelete:"CASCADE"
     },
-    photoId : {
+    mediaId : {
         type: Sequelize.UUID,
         references: {
             model: 'photos',

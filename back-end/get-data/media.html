@@ -21,6 +21,7 @@ From
     <option value="ENPAU">ENPAU</option>
     <option value="EPAU">EPAU</option>
     <option value="resident">resident</option>
+    <option value="family_group">familygroup</option>
 </select>
 <input type="text" placeholder="from" id='fromid'>
 <br>
@@ -30,38 +31,46 @@ To
     <option value="ENPAU">ENPAU</option>
     <option value="EPAU">EPAU</option>
     <option value="resident">resident</option>
+    <option value="family_group">familygroup</option>
 </select>
 <input type="text" placeholder="to" id='toid'>
 <br>
-<!-- <form method="post" enctype="multipart/form-data"  id='photoForm'>
-
-    <input type="file" name="image">
-    <input type="submit" value="Submit">
-</form> -->
+Media Description
+<br>
 <input type="text" id="title" value="Title for me">
 <input type="text" id="description" value="Description for me">
+<br>
 <input type="file" name="image" id='fileinput'>
 <button id="sendPhoto">Submit Photo</button>
-<button id="sendPhotoToPerson">Send Photo to friend</button>
+<br>
 <input type="file" name="image" id='videoinput'>
 <button id="sendVideo">Submit Video</button>
 
 <br>
 <br>
-<input type="text" placeholder="photo id" id='fetchPhoto'>
+<input type="text" placeholder="media id" id='fetchPhoto'>
 <button id="getPhoto">Get photo</button>
+<input type="text" placeholder="tag" id='tagInput'>
+<button id='tagPhoto'>Tag Photo</button>
+<button id='tagVideo'>Tag Video</button>
+<button id="sendPhotoToPerson">Send Photo to friend or fg</button>
+<button id="sendVideoToPerson">Send Video to friend or fg</button>
+<button id="profileChange">Update photo as profile picture</button>
+
 <br>
-<button id="createEPAUwithEP">create EPAU with EP</button>
-<button id="createEPAUwithRes">create EPAU with Res</button>
-<!-- <button id="createEP">create EP</button> -->
-<button id="createENPAU">create ENPAU</button>
-<input type="text" placeholder="streaming_code ID" id='streamingid'>
+
 
 <img src="" id="gotImage" alt="">
 <br>
 <br>
 <video src="http://localhost:8000/api/media/videos/0b42933b-8142-4aa8-bbbe-5c98b0fdb611" controls></video>
 <br>
+
+<button id="createEPAUwithEP">create EPAU with EP</button>
+<button id="createEPAUwithRes">create EPAU with Res</button>
+<!-- <button id="createEP">create EP</button> -->
+<button id="createENPAU">create ENPAU</button>
+<input type="text" placeholder="streaming_code ID" id='streamingid'>
 <br>
 
 <button id='sendFR'>send friend request</button>
@@ -243,9 +252,102 @@ To
     document.getElementById("createENPAU").addEventListener('click', () => {
         createENPAU();
     })
-    /*     document.getElementById("photoForm").addEventListener('submit',()=>{
-            document.getElementById("photoForm").action = `http://localhost:8000/api/media/${document.getElementById('fromselect').value}/${document.getElementById('fromid').value}/send-photo`
-        }) */
+    document.getElementById("sendFR").addEventListener('click',async()=>{
+        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}`
+        let res = await fetch(domain + route, {
+            method: 'POST', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+            // body:JSON.stringify(epau)
+        })
+        res = await res.json()
+        console.log(res)
+    })
+    document.getElementById("acceptFR").addEventListener('click',async()=>{
+        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/accept`
+        let res = await fetch(domain + route, {
+            method: 'PUT', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+            // body:JSON.stringify(epau)
+        })
+        res = await res.json()
+        console.log(res)
+    })
+    document.getElementById("rejectFR").addEventListener('click',async ()=>{
+        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/reject`
+        let res = await fetch(domain + route, {
+            method: 'PUT', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+            // body:JSON.stringify(epau)
+        })
+        res = await res.json()
+        console.log(res)
+    })
+    document.getElementById("revokeFR").addEventListener('click',async ()=>{
+        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/revoke`
+        let res = await fetch(domain + route, {
+            method: 'PUT', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+            // body:JSON.stringify(epau)
+        })
+        res = await res.json()
+        console.log(res)
+    })
+    document.getElementById("deleteFriend").addEventListener('click',async()=>{
+        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/`
+        let res = await fetch(domain + route, {
+            method: 'DELETE', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+            // body:JSON.stringify(epau)
+        })
+        res = await res.json()
+        console.log(res)
+    })
+  
     document.getElementById("sendPhoto").addEventListener('click', async () => {
         try {
             console.log('hi')
@@ -254,7 +356,7 @@ To
             fData.append("fileUpload", document.getElementById('fileinput').files[0])
             fData.append("title", document.getElementById('title').value)
             fData.append("description", document.getElementById('description').value)
-            let route = `api/media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/send-photo`
+            let route = `api/media/upload-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/`
             let res = await fetch(domain + route, {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
@@ -288,7 +390,7 @@ To
             fData.append("fileUpload", document.getElementById('videoinput').files[0])
             fData.append("title", document.getElementById('title').value)
             fData.append("description", document.getElementById('description').value)
-            let route = `api/media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/send-video`
+            let route = `api/media/upload-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/`
             let res = await fetch(domain + route, {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
@@ -316,7 +418,150 @@ To
 
     })
 
+    document.getElementById("sendPhotoToPerson").addEventListener('click', async () => {
+        try {
+            let route = `api/media/send-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/photo/${document.getElementById('fetchPhoto').value}`
+            let res = await fetch(domain + route, {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+                /* {
+                    image:document.getElementById('fileinput').files[0],
+                    title:"Ryan",
+                    description:"hello"
+                } */
+            })
+            res = await res.json()
+            console.log(res)
+        } catch (e) {
+            console.log(e)
+        }
 
+    })
+    document.getElementById("sendVideoToPerson").addEventListener('click', async () => {
+        try {
+            let route = `api/media/send-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/video/${document.getElementById('fetchPhoto').value}`
+            let res = await fetch(domain + route, {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+                /* {
+                    image:document.getElementById('fileinput').files[0],
+                    title:"Ryan",
+                    description:"hello"
+                } */
+            })
+            res = await res.json()
+            console.log(res)
+        } catch (e) {
+            console.log(e)
+        }
+
+    })
+    document.getElementById("tagPhoto").addEventListener('click', async () => {
+        try {
+            let route = `api/media/tag-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("tagInput").value}/photo/${document.getElementById('fetchPhoto').value}`
+            let res = await fetch(domain + route, {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+                /* {
+                    image:document.getElementById('fileinput').files[0],
+                    title:"Ryan",
+                    description:"hello"
+                } */
+            })
+            res = await res.json()
+            console.log(res)
+        } catch (e) {
+            console.log(e)
+        }
+
+    })
+
+    document.getElementById("tagVideo").addEventListener('click', async () => {
+        try {
+            let route = `api/media/tag-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("tagInput").value}/video/${document.getElementById('fetchPhoto').value}`
+            let res = await fetch(domain + route, {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+                /* {
+                    image:document.getElementById('fileinput').files[0],
+                    title:"Ryan",
+                    description:"hello"
+                } */
+            })
+            res = await res.json()
+            console.log(res)
+        } catch (e) {
+            console.log(e)
+        }
+
+    })
+
+    document.getElementById("profileChange").addEventListener('click', async () => {
+        try {
+            let route = `api/media/update-profile-picture/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById('fetchPhoto').value}`
+            let res = await fetch(domain + route, {
+                method: 'PUT', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+                /* {
+                    image:document.getElementById('fileinput').files[0],
+                    title:"Ryan",
+                    description:"hello"
+                } */
+            })
+            res = await res.json()
+            console.log(res)
+        } catch (e) {
+            console.log(e)
+        }
+
+    })
+
+  
     document.getElementById("getPhoto").addEventListener('click', () => {
         fetch(domain + 'api/media/photos/' + document.getElementById('fetchPhoto').value, {
             method: 'GET', // *GET, POST, PUT, DELETE, etc.

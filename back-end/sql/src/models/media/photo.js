@@ -25,6 +25,15 @@ module.exports= sequelize.define("photo",{
         allowNull:false,
         defaultValue:"Photo"
     },
+    mimeType:{
+        type: Sequelize.STRING,
+        allowNull:false,
+    },
+    // private, shared with friends
+    privacy:{
+        type: Sequelize.STRING,
+        allowNull: false
+    },
     mediaLat: Sequelize.DOUBLE,
     mediaLon: Sequelize.DOUBLE,
     description: Sequelize.TEXT,
