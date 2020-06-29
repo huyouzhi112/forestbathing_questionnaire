@@ -94,9 +94,9 @@ async function checkPermissionForChangingMedia(requestorId, requestor_type, medi
     const requestor = await fetchUser(requestorId, requestor_type)
     if (mediaOwner.id === requestor.id) {
 
-    } else if (mediaOwner.user_type === "EP" && mediaOwner.EPControllerId == requestor.id) {
+    } else if (mediaOwner.user_type === global.EP && mediaOwner.EPControllerId == requestor.id) {
 
-    } else if (mediaOwner.user_type === "resident" && mediaOwner.ResidentControllerId == requestor.id) {
+    } else if (mediaOwner.user_type === global.resident && mediaOwner.ResidentControllerId == requestor.id) {
 
     } else {
         throw Error("Unauthorized")
@@ -341,14 +341,14 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
                 }
             })
             return meta
-        } else if (mediaOwner.user_type === "EP" && mediaOwner.EPControllerId == requestor.id) {
+        } else if (mediaOwner.user_type === global.EP && mediaOwner.EPControllerId == requestor.id) {
             const meta = await mediaSQL.findAll({
                 where: {
                     id: mediaOwner.id
                 }
             })
             return meta
-        } else if (mediaOwner.user_type === "resident" && mediaOwner.ResidentControllerId == requestor.id) {
+        } else if (mediaOwner.user_type === global.resident && mediaOwner.ResidentControllerId == requestor.id) {
             const meta = await mediaSQL.findAll({
                 where: {
                     id: mediaOwner.id
@@ -599,9 +599,9 @@ async function checkIfCanFetchMedia(queriedMediaId, mediaSQL, send_media_relatio
     if (!user) {
         throw Error("Owner of media doesn't exist. Critical error.")
     }
-    if (user.user_type == "EP" && user.EPControllerId == requestor.id) {
+    if (user.user_type == global.EP && user.EPControllerId == requestor.id) {
         return media
-    } else if (user.user_type == "resident" && user.ResidentControllerId == requestor.id) {
+    } else if (user.user_type == global.resident && user.ResidentControllerId == requestor.id) {
         return media
     }
     const isSentToRequestor = await send_media_relation_param.findOne({

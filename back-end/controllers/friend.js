@@ -48,18 +48,19 @@ const resident_EPAU_friend_request = require("../sql/src/models/friend_requests/
 const resident_resident_friend_request = require("../sql/src/models/friend_requests/resident_resident_friend_request")
 
 const NotificationSQL = require('../sql/src/models/notification');
+const global = require('../controllers/globals');
 
 exports.checkAlreadyFriends = async function (user, friend) {
     try {
         let friendship
-        if (user.user_type == "ENPAU" && friend.user_type == "EPAU") {
+        if (user.user_type == global.ENPAU && friend.user_type == global.EPAU) {
             friendship = await friend_EPAU_ENPAU.findOne({
                 where: {
                     ENPAUId: user.id,
                     EPAUId: friend.id
                 }
             })
-        } else if (user.user_type == "ENPAU" && friend.user_type == "ENPAU") {
+        } else if (user.user_type == global.ENPAU && friend.user_type == global.ENPAU) {
             friendship = await friend_ENPAU_ENPAU.findOne({
                 where: {
                     ENPAU1: user.id,
@@ -77,35 +78,35 @@ exports.checkAlreadyFriends = async function (user, friend) {
             }
 
 
-        } else if (user.user_type == "ENPAU" && friend.user_type == "EP") {
+        } else if (user.user_type == global.ENPAU && friend.user_type == global.EP) {
             friendship = await friend_EP_ENPAU.findOne({
                 where: {
                     ENPAUId: user.id,
                     EPId: friend.id
                 }
             })
-        } else if (user.user_type == "ENPAU" && friend.user_type == "Resident") {
+        } else if (user.user_type == global.ENPAU && friend.user_type == global.resident) {
             friendship = await friend_resident_ENPAU.findOne({
                 where: {
                     ENPAUId: user.id,
                     residentId: friend.id
                 }
             })
-        } else if (user.user_type == "EP" && friend.user_type == "EPAU") {
+        } else if (user.user_type == global.EP && friend.user_type == global.EPAU) {
             friendship = await friend_EPAU_EP.findOne({
                 where: {
                     EPId: user.id,
                     EPAUId: friend.id
                 }
             })
-        } else if (user.user_type == "EP" && friend.user_type == "ENPAU") {
+        } else if (user.user_type == global.EP && friend.user_type == global.ENPAU) {
             friendship = await friend_EP_ENPAU.findOne({
                 where: {
                     EPId: user.id,
                     ENPAUId: friend.id
                 }
             })
-        } else if (user.user_type == "EP" && friend.user_type == "EP") {
+        } else if (user.user_type == global.EP && friend.user_type == global.EP) {
             friendship = await friend_EP_EP.findOne({
                 where: {
                     EP1: user.id,
@@ -122,14 +123,14 @@ exports.checkAlreadyFriends = async function (user, friend) {
                 })
             }
 
-        } else if (user.user_type == "EP" && friend.user_type == "Resident") {
+        } else if (user.user_type == global.EP && friend.user_type == global.resident) {
             friendship = await friend_resident_EP.findOne({
                 where: {
                     EPId: user.id,
                     residentId: friend.id
                 }
             })
-        } else if (user.user_type == "EPAU" && friend.user_type == "EPAU") {
+        } else if (user.user_type == global.EPAU && friend.user_type == global.EPAU) {
             friendship = await friend_EPAU_EPAU.findOne({
                 where: {
                     EPAU1: user.id,
@@ -147,49 +148,49 @@ exports.checkAlreadyFriends = async function (user, friend) {
             }
 
 
-        } else if (user.user_type == "EPAU" && friend.user_type == "ENPAU") {
+        } else if (user.user_type == global.EPAU && friend.user_type == global.ENPAU) {
             friendship = await friend_EPAU_ENPAU.findOne({
                 where: {
                     EPAUId: user.id,
                     ENPAUId: friend.id
                 }
             })
-        } else if (user.user_type == "EPAU" && friend.user_type == "EP") {
+        } else if (user.user_type == global.EPAU && friend.user_type == global.EP) {
             friendship = await friend_EPAU_EP.findOne({
                 where: {
                     EPAUId: user.id,
                     EPId: friend.id
                 }
             })
-        } else if (user.user_type == "EPAU" && friend.user_type == "Resident") {
+        } else if (user.user_type == global.EPAU && friend.user_type == global.resident) {
             friendship = await friend_EPAU_resident.findOne({
                 where: {
                     EPAUId: user.id,
                     residentId: friend.id
                 }
             })
-        } else if (user.user_type == "Resident" && friend.user_type == "EPAU") {
+        } else if (user.user_type == global.resident && friend.user_type == global.EPAU) {
             friendship = await friend_EPAU_resident.findOne({
                 where: {
                     residentId: user.id,
                     EPAUId: friend.id
                 }
             })
-        } else if (user.user_type == "Resident" && friend.user_type == "ENPAU") {
+        } else if (user.user_type == global.resident && friend.user_type == global.ENPAU) {
             friendship = await friend_resident_ENPAU.findOne({
                 where: {
                     residentId: user.id,
                     ENPAUId: friend.id
                 }
             })
-        } else if (user.user_type == "Resident" && friend.user_type == "EP") {
+        } else if (user.user_type == global.resident && friend.user_type == global.EP) {
             friendship = await friend_resident_EP.findOne({
                 where: {
                     residentId: user.id,
                     EPId: friend.id
                 }
             })
-        } else if (user.user_type == "Resident" && friend.user_type == "Resident") {
+        } else if (user.user_type == global.resident && friend.user_type == global.resident) {
             friendship = await friend_resident_resident.findOne({
                 where: {
                     resident1: user.id,
@@ -225,14 +226,14 @@ exports.checkAlreadyFriends = async function (user, friend) {
 exports.checkFriendRequestExists = async function (requestor, acceptor) {
     try {
         let friendRequests
-        if (requestor.user_type == "ENPAU" && acceptor.user_type == "EPAU") {
+        if (requestor.user_type == global.ENPAU && acceptor.user_type == global.EPAU) {
             friendRequests = await EPAU_ENPAU_friend_request.findAll({
                 where: {
                     ENPAUId: requestor.id,
                     EPAUId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "ENPAU" && acceptor.user_type == "ENPAU") {
+        } else if (requestor.user_type == global.ENPAU && acceptor.user_type == global.ENPAU) {
             friendRequests = await ENPAU_ENPAU_friend_request.findAll({
                 where: {
                     ENPAU1: requestor.id,
@@ -252,35 +253,35 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
                 friendRequests2 = []
             }
             friendRequests = friendRequests.concat(friendRequests2)
-        } else if (requestor.user_type == "ENPAU" && acceptor.user_type == "EP") {
+        } else if (requestor.user_type == global.ENPAU && acceptor.user_type == global.EP) {
             friendRequests = await EP_ENPAU_friend_request.findAll({
                 where: {
                     ENPAUId: requestor.id,
                     EPId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "ENPAU" && acceptor.user_type == "Resident") {
+        } else if (requestor.user_type == global.ENPAU && acceptor.user_type == global.resident) {
             friendRequests = await resident_ENPAU_friend_request.findAll({
                 where: {
                     ENPAUId: requestor.id,
                     residentId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "EP" && acceptor.user_type == "EPAU") {
+        } else if (requestor.user_type == global.EP && acceptor.user_type == global.EPAU) {
             friendRequests = await EPAU_EP_friend_request.findAll({
                 where: {
                     EPId: requestor.id,
                     EPAUId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "EP" && acceptor.user_type == "ENPAU") {
+        } else if (requestor.user_type == global.EP && acceptor.user_type == global.ENPAU) {
             friendRequests = await EP_ENPAU_friend_request.findAll({
                 where: {
                     EPId: requestor.id,
                     ENPAUId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "EP" && acceptor.user_type == "EP") {
+        } else if (requestor.user_type == global.EP && acceptor.user_type == global.EP) {
             friendRequests = await EP_EP_friend_request.findAll({
                 where: {
                     EP1: requestor.id,
@@ -301,14 +302,14 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
             }
             friendRequests = friendRequests.concat(friendRequests2)
 
-        } else if (requestor.user_type == "EP" && acceptor.user_type == "Resident") {
+        } else if (requestor.user_type == global.EP && acceptor.user_type == global.resident) {
             friendRequests = await resident_EP_friend_request.findAll({
                 where: {
                     EPId: requestor.id,
                     residentId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "EPAU" && acceptor.user_type == "EPAU") {
+        } else if (requestor.user_type == global.EPAU && acceptor.user_type == global.EPAU) {
             friendRequests = await EPAU_EPAU_friend_request.findAll({
                 where: {
                     EPAU1: requestor.id,
@@ -329,49 +330,49 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
             }
             friendRequests = friendRequests.concat(friendRequests2)
 
-        } else if (requestor.user_type == "EPAU" && acceptor.user_type == "ENPAU") {
+        } else if (requestor.user_type == global.EPAU && acceptor.user_type == global.ENPAU) {
             friendRequests = await EPAU_ENPAU_friend_request.findAll({
                 where: {
                     EPAUId: requestor.id,
                     ENPAUId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "EPAU" && acceptor.user_type == "EP") {
+        } else if (requestor.user_type == global.EPAU && acceptor.user_type == global.EP) {
             friendRequests = await EPAU_EP_friend_request.findAll({
                 where: {
                     EPAUId: requestor.id,
                     EPId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "EPAU" && acceptor.user_type == "Resident") {
+        } else if (requestor.user_type == global.EPAU && acceptor.user_type == global.resident) {
             friendRequests = await EPAU_resident_friend_request.findAll({
                 where: {
                     EPAUId: requestor.id,
                     residentId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "Resident" && acceptor.user_type == "EPAU") {
+        } else if (requestor.user_type == global.resident && acceptor.user_type == global.EPAU) {
             friendRequests = await EPAU_resident_friend_request.findAll({
                 where: {
                     residentId: requestor.id,
                     EPAUId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "Resident" && acceptor.user_type == "ENPAU") {
+        } else if (requestor.user_type == global.resident && acceptor.user_type == global.ENPAU) {
             friendRequests = await resident_ENPAU_friend_request.findAll({
                 where: {
                     residentId: requestor.id,
                     ENPAUId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "Resident" && acceptor.user_type == "EP") {
+        } else if (requestor.user_type == global.resident && acceptor.user_type == global.EP) {
             friendRequests = await resident_EP_friend_request.findAll({
                 where: {
                     residentId: requestor.id,
                     EPId: acceptor.id
                 }
             })
-        } else if (requestor.user_type == "Resident" && acceptor.user_type == "Resident") {
+        } else if (requestor.user_type == global.resident && acceptor.user_type == global.resident) {
             friendRequests = await resident_resident_friend_request.findAll({
                 where: {
                     resident1: requestor.id,
@@ -408,13 +409,13 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
 }
 
 function checkCorrectType(type) { console.log(type);
-    if (type === 'EPAU') {
+    if (type === global.EPAU) {
 
-    } else if (type === 'ENPAU') {
+    } else if (type === global.ENPAU) {
 
-    } else if (type === 'EP') {
+    } else if (type === global.EP) {
 
-    } else if (type === 'resident') {
+    } else if (type === global.resident) {
 
     } else {
         throw Error("Invalid User Type");
@@ -627,7 +628,7 @@ exports.revokeRequestSentTo = async function (receiver, requestor) {
 exports.getAllFriends = async function (user) {
     try {
         let userType = user.user_type
-        console.log('get friends user type ' + userType); if(userType === 'Resident'){ userType = 'resident';}
+        console.log('get friends user type ' + userType); if(userType === global.resident){ userType = global.resident;}
         checkCorrectType(userType)
         let allFriends = []
         // const epaufriend = await user[`get${user.user_type}_EPAU_friends`]({ include: ['friend'] })
@@ -653,7 +654,7 @@ exports.getAllFriends = async function (user) {
 exports.getAllRequestsSentByUser = async function (user) {
     try {
         let userType = user.user_type
-        if(userType === 'Resident'){ userType = 'resident';}
+        if(userType === global.resident){ userType = global.resident;}
         checkCorrectType(userType)
         let allRequests = []
         // requests sent by user
@@ -680,7 +681,7 @@ exports.getAllRequestsSentByUser = async function (user) {
 exports.getAllRequestsSentToUser = async function (user) {
     try {
         let userType = user.user_type
-        if(userType === 'Resident'){ userType = 'resident';}
+        if(userType === global.resident){ userType = global.resident;}
         checkCorrectType(userType)
         let allRequests = []
         // requests sent by user

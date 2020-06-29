@@ -17,6 +17,7 @@ const Triggers = require('../sql/src/models/session_models/Cognitive_Centivizer/
 const PhysicalCentivizerEvent = require('../sql/src/models/session_models/Physical_Centivizer/physical_centivizer_event')
 const PhysicalCentivizerVideos = require('../sql/src/models/session_models/Physical_Centivizer/physical_centivizer_video_info')
 const permissionChecker = require('../controllers/permissionChecker')
+const global = require('../controllers/globals');
 
 function GetAllSessionsFromResidents(i, resident_ids, res, SessionDB, callback) {
     if (i < resident_ids.length) {
@@ -39,7 +40,7 @@ function GetAllSessionsFromResidents(i, resident_ids, res, SessionDB, callback) 
 }
 
 exports.getAllSessions =async function (req, res, SessionDB) {
-    if ( req.userData.user_type === 'Systems') {
+    if ( req.userData.user_type === global.system) {
         try {
             const sessions = await SessionDB.findAll({include: [
                 { model: Interactions },
@@ -86,7 +87,7 @@ exports.getOneUserAllSessions = async function (req, res, SessionDB) {
        });
    }
    
-   if (req.userData.user_type === 'Systems' || req.userData.user_type === 'Researchers' || (req.userData.user_type === 'Users' && req.params.userID === req.userData.userID)) {
+   if (req.userData.user_type === global.system || req.userData.user_type === 'Researchers' || (req.userData.user_type === 'Users' && req.params.userID === req.userData.userID)) {
         SessionDB.findAll(
             {where: 
                { userId: req.params.userID }
@@ -177,9 +178,9 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
             error: error.message
         });
     }
-    if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Residents' && req.params.residentID === req.userData.userID)) {
+    if (req.userData.user_type === global.system || (req.userData.user_type === global.resident && req.params.residentID === req.userData.userID)) {
 
-    } else if (req.userData.user_type === 'Staffs') {
+    } else if (req.userData.user_type === global.staff) {
 
         try {
 
@@ -246,7 +247,7 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
             });
         }
 
-    } else if (req.userData.user_type === 'Admins') {
+    } else if (req.userData.user_type === global.admin) {
         try {
             const error =  await permissionChecker.checkPersonIsUnderAdmin(req, res, resident.affiliationId, req.userData.userID)
             if(error){
@@ -344,9 +345,9 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
             error: error.message
         });
     }
-    if (req.userData.user_type === 'Systems') {
+    if (req.userData.user_type === global.system) {
 
-    } else if (req.userData.user_type === 'Admins') {
+    } else if (req.userData.user_type === global.admin) {
         try {
             const error = await permissionChecker.checkPersonIsUnderAdmin(req, res, group.affiliationId, req.userData.userID)
             if(error){
@@ -359,7 +360,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
                 error: error.message
             });
         }
-    } else if (req.userData.user_type === 'Staffs') {
+    } else if (req.userData.user_type === global.staff) {
         try {
             const staff = await StaffSQL.findByPk(req.userData.userID)
             if (!staff) {
@@ -485,8 +486,8 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
             error: error.message
         });
     }
-    if (req.userData.user_type === 'Systems') {
-    } else if (req.userData.user_type === 'Admins') {
+    if (req.userData.user_type === global.system) {
+    } else if (req.userData.user_type === global.admin) {
         //Verify if the admin is the admin of the affiliationID being requested for
         try {
             const error =  await permissionChecker.checkPersonIsUnderAdmin(req, res, req.params.affiliationID, req.userData.userID)
@@ -500,7 +501,7 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
                 error: error.message
             });
         }
-    } else if (req.userData.user_type === 'Staffs') {
+    } else if (req.userData.user_type === global.staff) {
         try {
             const staff = await StaffSQL.findByPk(req.userData.userID)
             if (!staff) {
@@ -595,7 +596,7 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
     }
 }
 exports.getOneSession = async function (req, res, SessionDB) {
-    if (req.userData.user_type === 'System' || req.userData.user_type === 'Researcher') {
+    if (req.userData.user_type === global.system || req.userData.user_type === 'Researcher') {
         SessionDB.findById(req.params.sessionID)
             .then(session => {
                 if (!session) {
@@ -621,7 +622,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
         //     }
         //     return res.status(200).send(session);
         // })
-    } else if (req.userData.user_type === 'User' || req.userData.user_type === 'Resident') {
+    } else if (req.userData.user_type === 'User' || req.userData.user_type === global.resident) {
         SessionDB.findById(req.params.sessionID)
             .then(session => {
                 if (!session) {
@@ -659,7 +660,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
         //         return res.status(401).send('Unauthorized');
         //     }
         // })
-    } else if (req.userData.user_type === 'Admin') {
+    } else if (req.userData.user_type === global.admin) {
         // Get affiliation of admin
         let session = {};
         SessionDB.findById(req.params.sessionID)
@@ -721,7 +722,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
         //         }
         //     })
         // })
-    } else if (req.userData.user_type === 'Staff') {
+    } else if (req.userData.user_type === global.admin) {
         let session = {};
         // if staff in same group as resident, then can send session
         StaffDB.findById(req.userData.userID)
