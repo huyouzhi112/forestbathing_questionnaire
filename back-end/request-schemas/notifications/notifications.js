@@ -10,6 +10,9 @@ exports.notifications_POST_schema = Joi.object().keys({
     requestType: Joi.string(),          //request, if any, that the notif is linked to
     requestId: Joi.string().guid(),
 
+    senderType: Joi.string(),
+    senderId: Joi.string().guid(),
+
     // hasBeenRead: Joi.boolean(),      //default to false
 
     message: Joi.string(),              //notif message 

@@ -33,6 +33,9 @@ module.exports= Notification.init({
     requestType: DataTypes.STRING,          //request, if any, that the notif is linked to
     requestId: DataTypes.UUID,
 
+    senderType: DataTypes.STRING,           //friend request notifs: who the request is from
+    senderId: DataTypes.UUID,
+
     hasBeenRead: DataTypes.BOOLEAN, 
 
     message: DataTypes.STRING,              //notif message 

@@ -145,6 +145,9 @@ router.post('/new', checkAuth,      //centivizer system creating a new notif
                     requestType: req.body.requestType || '',          
                     requestId: req.body.requestId || '',
 
+                    senderType: req.body.senderType || '',
+                    senderId: req.body.senderId || '',
+
                     hasBeenRead: false, 
 
                     message: req.body.message || '',              
