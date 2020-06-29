@@ -53,7 +53,7 @@ exports.login = async function(req, res, DB) {
         } else {
             console.log(user.constructor.name,user.constructor.tableName,capitalizeFirstLetter( user.constructor.tableName))
             // Setup cookie and session for this user
-            let user_type = user.constructor.tableName;
+            let user_type = user.constructor.tableName.toLowerCase();
             if(user_type=="eps"){
                 user_type = global.EP
             }else if(user_type=="epaus"){
@@ -71,10 +71,11 @@ exports.login = async function(req, res, DB) {
             }else if(user_type=="centiver_peoples"){
                 user_type = global.centivizer_people
             }else{
-                // throw Error("Invalid user type for login")
+                console.log(user_type)
+                throw Error("Invalid user type for login")
             }
             const token = jwt.sign(
-                { email: user.email, userId: user.id, user_type:capitalizeFirstLetter(user_type) },
+                { email: user.email, userId: user.id, user_type:user_type },
                 process.env.JWT_KEY,
                 { expiresIn: "100h" }
             );

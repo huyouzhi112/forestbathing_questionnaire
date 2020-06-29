@@ -17,6 +17,7 @@ const tagSQL = require("../sql/src/models/media/tag")
 const video_tag_relationSQL = require("../sql/src/models/media/video_tag_relation")
 const send_video_relationSQL = require("../sql/src/models/media/send_video_relation")
 const send_photo_relationSQL = require("../sql/src/models/media/send_photo_relation")
+const global = require("../controllers/globals")
 
 const fs = require('fs');
 const util = require('util');
@@ -35,7 +36,7 @@ exports.uploadPhoto = async function (user, mediaDetails, file) {
             dateTaken: mediaDetails.dateTaken,
             title: mediaDetails.title,
             mimetype: file.mimetype,
-            privacy: mediaDetails.privacy || "Private"
+            privacy: mediaDetails.privacy || "private"
 
         })
         // Tag media, if the tag doesn't exist, create the tag first 
@@ -198,13 +199,13 @@ exports.sendVideoToFriend = async function (user, friend, videoId, message) {
 }
 // Only these types may have friends
 function checkCorrectType(type) {
-    if (type === 'EPAU') {
+    if (type === `${global.EPAU}`) {
 
-    } else if (type === 'ENPAU') {
+    } else if (type === `${global.ENPAU}`) {
 
-    } else if (type === 'EP') {
+    } else if (type === `${global.EP}`) {
 
-    } else if (type === 'resident') {
+    } else if (type === `${global.resident}`) {
 
     } else {
         throw Error("Invalid User Type");
@@ -543,30 +544,27 @@ async function checkImageAccess(photoId, userId, user_type) {
 async function fetchUser(userId, userType) {
     try {
         let user
-        if(userType[userType.length - 1]==='s'){
-            userType = userType.substring(0, userType.length - 1)
 
-        }
         console.log(userType)
-        if (userType === 'EP') {
+        if (userType === `${global.EP}`) {
             user = await EPSQL.findByPk(userId);
 
-        } else if (userType === 'EPAU') {
+        } else if (userType === `${global.EPAU}`) {
             user = await EPAUSQL.findByPk(userId);
 
-        } else if (userType === 'ENPAU') {
+        } else if (userType === `${global.ENPAU}`) {
             user = await ENPAUSQL.findByPk(userId);
 
-        } else if (userType === 'resident') {
+        } else if (userType === `${global.resident}`) {
             user = await ResidentSQL.findByPk(userId);
 
-        } else if (userType === 'admin') {
+        } else if (userType === `${global.admin}`) {
             user = await AdminSQL.findByPk(userId);
 
-        } else if (userType === 'staff') {
+        } else if (userType === `${global.staff}`) {
             user = await StaffSQL.findByPk(userId);
 
-        } else if (userType === 'system') {
+        } else if (userType === `${global.system}`) {
             user = await SystemSQL.findByPk(userId);
 
         } else {

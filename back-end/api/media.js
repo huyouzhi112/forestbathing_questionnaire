@@ -30,7 +30,7 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
 const extractFile = require("../middleware/file");
 const mediaHelper = require("../controllers/media")
-
+const global = require("../controllers/globals")
 let fs = require("fs"),
     http = require("http"),
     url = require("url"),
@@ -43,15 +43,15 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
         let receiverID = req.params.receiverID
         // Check both users exist
         let user
-        if (user_type == 'EP') {
+        if (user_type == global.EP) {
             user = await EPSQL.findByPk(req.params.userID)
-        } else if (user_type == 'EPAU') {
+        } else if (user_type == global.EPAU) {
             user = await EPAUSQL.findByPk(req.params.userID)
 
-        } else if (user_type == 'ENPAU') {
+        } else if (user_type == global.ENPAU) {
             user = await ENPAUSQL.findByPk(req.params.userID)
 
-        } else if (user_type == 'resident') {
+        } else if (user_type == global.resident) {
             user = await ResidentSQL.findByPk(req.params.userID)
         } else {
             throw Error("Invalid user type")
@@ -64,16 +64,16 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
             throw Error("Unable to fetch userID: " + userID)
         }
         let receiver
-        if (receiver_type == 'EP') {
+        if (receiver_type == global.EP) {
             receiver = await EPSQL.findByPk(req.params.receiverID)
 
-        } else if (receiver_type == 'EPAU') {
+        } else if (receiver_type == global.EPAU) {
             receiver = await EPAUSQL.findByPk(req.params.receiverID)
 
-        } else if (receiver_type == 'ENPAU') {
+        } else if (receiver_type == global.ENPAU) {
             receiver = await ENPAUSQL.findByPk(req.params.receiverID)
 
-        } else if (receiver_type == 'resident') {
+        } else if (receiver_type == global.resident) {
             receiver = await ResidentSQL.findByPk(req.params.receiverID)
 
         } else if (receiver_type == 'family_group') {
@@ -91,13 +91,13 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
         }
         // If for resident or ep, check that you are in charge of that person
         // These requests are done by person in charge
-        if (user_type == 'EP' && req.userData.user_type == 'EPAUs') {
+        if (user_type == global.EP && req.userData.user_type == global.EPAU) {
             if (user.EPControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
                 throw Error("Unauthorized")
             }
             await callbackFunction(user, receiver)
-        } else if (user_type == 'resident' && req.userData.user_type == 'EPAUs') {
+        } else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
             console.log(user.ResidentControllerId, req.userData.userID)
             if (user.ResidentControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
@@ -109,7 +109,7 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
         } */
 
         // These requests are done by yourself
-        else if (req.userData.user_type == user_type + 's' && req.userData.userID == userID) {
+        else if (req.userData.user_type == user_type && req.userData.userID == userID) {
             await callbackFunction(user, receiver)
         } else {
             // return errors_list.unauthorized(res)
@@ -128,15 +128,15 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbac
         let userID = req.params.userID
         // Check both users exist
         let user
-        if (user_type == 'EP') {
+        if (user_type == global.EP) {
             user = await EPSQL.findByPk(req.params.userID)
-        } else if (user_type == 'EPAU') {
+        } else if (user_type == global.EPAU) {
             user = await EPAUSQL.findByPk(req.params.userID)
 
-        } else if (user_type == 'ENPAU') {
+        } else if (user_type == global.ENPAU) {
             user = await ENPAUSQL.findByPk(req.params.userID)
 
-        } else if (user_type == 'resident') {
+        } else if (user_type == global.resident) {
             user = await ResidentSQL.findByPk(req.params.userID)
         } else {
             throw Error("Invalid user type")
@@ -151,13 +151,13 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbac
 
         // If for resident or ep, check that you are in charge of that person
         // These requests are done by person in charge
-        if (user_type == 'EP' && req.userData.user_type == 'EPAUs') {
+        if (user_type == global.EP && req.userData.user_type == global.EPAU) {
             if (user.EPControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
                 throw Error("Unauthorized")
             }
             await callbackFunction(user)
-        } else if (user_type == 'resident' && req.userData.user_type == 'EPAUs') {
+        } else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
             console.log(user.ResidentControllerId, req.userData.userID)
             if (user.ResidentControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
@@ -169,7 +169,7 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbac
         } */
 
         // These requests are done by yourself
-        else if (req.userData.user_type == user_type + 's' && req.userData.userID == userID) {
+        else if (req.userData.user_type == user_type && req.userData.userID == userID) {
             await callbackFunction(user)
         } else {
             console.log(req.userData.user_type)
@@ -272,7 +272,7 @@ router.route('/upload-media/:user_type/:userID')
             req.body.newPrivacyPolicy === "public") {
 
         } else {
-            console.log(req.body)
+            console.log(req)
             return res.status(400).json({
                 success: false,
                 error: "Invalid new privacy policy."

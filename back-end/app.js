@@ -263,7 +263,7 @@ router.use(function(req, res, next) {
 router.get('/', function(req, res) {
     return res.status(200).send('Welcome to Centivizer API!');
 });
-
+const global = require('./controllers/globals')
 // Set up the route
 // app.use('/', router);
 app.use('/api/cognitive-centivizer', reqLogging,checkAuth, cognitiveCentivizer);
@@ -273,21 +273,19 @@ app.use('/api/experiential-centivizer-vr', reqLogging,checkAuth, virtualReality)
 app.use('/api/travel-video', checkAuth, travelVideo);
 app.use('/api/personal-tv', checkAuth, personalTv);
 
-app.use('/api/systems', system);
-app.use('/api/epaus', EPAUroutes);
-app.use('/api/enpaus', ENPAUroutes);
-app.use('/api/eps', EProutes);
-app.use('/api/centivizer-peoples', CentivizerPeopleRoutes);
+app.use(`/api/${global.system}`, system);
+app.use(`/api/${global.EPAU}`, EPAUroutes);
+app.use(`/api/${global.ENPAU}`, ENPAUroutes);
+app.use(`/api/${global.EP}`, EProutes);
+app.use(`/api/${global.centivizer_people}`, CentivizerPeopleRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/units',unitRoutes);
 app.use('/api/notifications', notifications);
 
-app.use('/api/admins', admin);
-app.use('/api/staffs', staffs);
+app.use(`/api/${global.admin}`, admin);
+app.use(`/api/${global.staff}`, staffs);
 app.use('/api/researchers', reqLogging,researcher);
-app.use('/api/users', user);
-app.use('/api/residents', resident);
-app.use('/api/linked_accounts', linked_accounts);
+app.use(`/api/${global.resident}`, resident);
 
 app.use('/api/groups', checkAuth, groups);
 app.use('/api/family-groups', checkAuth, familyGroups);
