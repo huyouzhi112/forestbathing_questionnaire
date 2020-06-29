@@ -41,7 +41,6 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
         let receiver_type = req.params.receiver_type
         let userID = req.params.userID
         let receiverID = req.params.receiverID
-        console.log(req.userData.user_type, user_type, req.userData.userID, userID)
         // Check both users exist
         let user
         if (user_type == 'EP') {
@@ -187,40 +186,40 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbac
 router.route('/send-media/:user_type/:userID/:receiver_type/:receiverID/:media_type/:mediaId/')
     .post(checkAuth, async function (req, res) {
         try {
-            if(req.params.media_type==='video'){
+            if (req.params.media_type === 'video') {
 
-            }else if(req.params.media_type ==='photo'){
-                
-            }else{
+            } else if (req.params.media_type === 'photo') {
+
+            } else {
                 return res.status(400).json({
-                    success:false,
-                    error:"Invalid media_type"
+                    success: false,
+                    error: "Invalid media_type"
                 })
             }
-            await getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType(req, res, async (user,receiver) => {
+            await getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType(req, res, async (user, receiver) => {
                 let relation
-                if(req.params.receiver_type==='family_group'){
-                    if(req.params.media_type==='video'){
-                        relation = await mediaHelper.sendVideoToFamilyGroup(user,receiver,req.params.mediaId)
+                if (req.params.receiver_type === 'family_group') {
+                    if (req.params.media_type === 'video') {
+                        relation = await mediaHelper.sendVideoToFamilyGroup(user, receiver, req.params.mediaId,req.body.message)
 
-                    }else if(req.params.media_type ==='photo'){
-                        relation = await mediaHelper.sendPhotoToFamilyGroup(user,receiver,req.params.mediaId)
+                    } else if (req.params.media_type === 'photo') {
+                        relation = await mediaHelper.sendPhotoToFamilyGroup(user, receiver, req.params.mediaId,req.body.message)
 
                     }
-                }else{
-                    if(req.params.media_type==='video'){
-                        relation = await mediaHelper.sendVideoToFriend(user,receiver,req.params.mediaId)
+                } else {
+                    if (req.params.media_type === 'video') {
+                        relation = await mediaHelper.sendVideoToFriend(user, receiver, req.params.mediaId,req.body.message)
 
-                    }else if(req.params.media_type ==='photo'){
-                       relation = await mediaHelper.sendPhotoToFriend(user,receiver,req.params.mediaId)
+                    } else if (req.params.media_type === 'photo') {
+                        relation = await mediaHelper.sendPhotoToFriend(user, receiver, req.params.mediaId,req.body.message)
 
                     }
                 }
                 return res.status(200).json({
-                    success:true,
-                    message:`Successfully sent ${req.params.media_type} to ${req.params.receiver_type}ID: ${req.params.receiverID}`,
-                    relation:relation
-                }) 
+                    success: true,
+                    message: `Successfully sent ${req.params.media_type} to ${req.params.receiver_type}ID: ${req.params.receiverID}`,
+                    relation: relation
+                })
 
             })
 
@@ -229,36 +228,34 @@ router.route('/send-media/:user_type/:userID/:receiver_type/:receiverID/:media_t
         }
 
     })
-router.route('/tag-media/:user_type/:userID/:tag_name/:media_type/:mediaId/')
+
+router.route('/tag-media/:tag_name/:media_type/:mediaId/')
     .post(checkAuth, async function (req, res) {
         try {
-            if(req.params.media_type==='video'){
+            if (req.params.media_type === 'video') {
 
-            }else if(req.params.media_type ==='photo'){
-                
-            }else{
+            } else if (req.params.media_type === 'photo') {
+
+            } else {
                 return res.status(400).json({
-                    success:false,
-                    error:"Invalid media_type"
+                    success: false,
+                    error: "Invalid media_type"
                 })
             }
             let tag_name = req.params.tag_name.toLowerCase().trim()
-            await getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, async (user) => {
                 let relation
-                    if(req.params.media_type==='video'){
-                        relation = await mediaHelper.attachTagToVideo(req.params.mediaId,tag_name,user)
+                if (req.params.media_type === 'video') {
+                    relation = await mediaHelper.attachTagToVideo(req.params.mediaId, tag_name, req.userData.userID,req.userData.user_type)
 
-                    }else if(req.params.media_type ==='photo'){
-                        relation = await mediaHelper.attachTagToPhoto(req.params.mediaId,tag_name,user)
+                } else if (req.params.media_type === 'photo') {
+                    relation = await mediaHelper.attachTagToPhoto(req.params.mediaId, tag_name, req.userData.userID,req.userData.user_type)
 
-                    }
+                }
                 return res.status(200).json({
-                    success:true,
-                    message:`Successfully added tag: ${tag_name} to ${req.params.media_type}ID: ${req.params.mediaId}`,
-                    relation:relation
-                }) 
-
-            })
+                    success: true,
+                    message: `Successfully added tag: ${tag_name} to ${req.params.media_type}ID: ${req.params.mediaId}`,
+                    relation: relation
+                })
 
         } catch (error) {
             return errors_list.general(res, error);
@@ -266,8 +263,21 @@ router.route('/tag-media/:user_type/:userID/:tag_name/:media_type/:mediaId/')
 
     })
 router.route('/upload-media/:user_type/:userID')
-    .post(checkAuth,async function (req, res,next) {
+    .post(checkAuth, async function (req, res, next) {
         try {
+            if (req.body.newPrivacyPolicy === "private" ||
+            req.body.newPrivacyPolicy === "shown to friends" ||
+            req.body.newPrivacyPolicy === "shown to family" ||
+            req.body.newPrivacyPolicy === "shown to friends and family" ||
+            req.body.newPrivacyPolicy === "public") {
+
+        } else {
+            console.log(req.body)
+            return res.status(400).json({
+                success: false,
+                error: "Invalid new privacy policy."
+            })
+        }
             await getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, async (user) => {
                 req.user = user
                 next()
@@ -277,22 +287,22 @@ router.route('/upload-media/:user_type/:userID')
             return errors_list.general(res, error);
         }
 
-    }, extractFile, async function (req,res){
-        try{
+    }, extractFile, async function (req, res) {
+        try {
             let media
             console.log(req.file)
-            if(req.file.mimetype =='video/mp4'){
-                media =  await mediaHelper.uploadVideo(req.user, req.body, req.file)
+            if (req.file.mimetype == 'video/mp4') {
+                media = await mediaHelper.uploadVideo(req.user, req.body, req.file)
 
-            }else{
+            } else {
                 media = await mediaHelper.uploadPhoto(req.user, req.body, req.file)
             }
             return res.status(201).json({
                 success: true,
                 message: `Successfully uploaded ${req.file.mimetype} file onto account for ${req.params.userID}`,
-                id:media.id
+                id: media.id
             })
-        }catch (error) {
+        } catch (error) {
             return errors_list.general(res, error);
         }
     })
@@ -304,10 +314,10 @@ router.route('/update-profile-picture/:user_type/:userID/:mediaId/')
             await getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, async (user) => {
                 await mediaHelper.updateProfilePicture(user, req.params.mediaId)
                 return res.status(200).json({
-                    success:true,
-                    message:`Successfully updated profile picture to ${user.profilePicture}`,
-                    profilePictureID:user.profilePicture
-                }) 
+                    success: true,
+                    message: `Successfully updated profile picture to ${user.profilePicture}`,
+                    profilePictureID: user.profilePicture
+                })
 
             })
 
@@ -317,58 +327,135 @@ router.route('/update-profile-picture/:user_type/:userID/:mediaId/')
 
     })
 
-router.route('/photos/:photoID')
-    .get(checkAuth, async function (req, res) {
+router.put('/update-media-privacy/:media_type/:mediaId', checkAuth, async function (req, res) {
     try {
-        const image = await mediaHelper.getPhoto(req.params.photoID, req.userData.userID, req.userData.user_type)
-        res.set({ 'Content-Type': 'image/jpg' }); // change mimetypes
-        return res.status(201).send(image) //sendFile???
+        // check privacy policies
+        if (!req.body.newPrivacyPolicy) {
+            return res.status(400).json({
+                success: false,
+                error: "Missing new privacy policy."
+            })
+        }
+        if (req.body.newPrivacyPolicy === "private" ||
+            req.body.newPrivacyPolicy === "shown to friends" ||
+            req.body.newPrivacyPolicy === "shown to family" ||
+            req.body.newPrivacyPolicy === "shown to friends and family" ||
+            req.body.newPrivacyPolicy === "public") {
+
+        } else {
+            return res.status(400).json({
+                success: false,
+                error: "Invalid new privacy policy."
+            })
+        }
+        let media
+        if (req.params.media_type === 'video') {
+            media = await mediaHelper.changePrivacyForVideo(req.userData.userID,req.userData.user_type,req.params.mediaId,req.body.newPrivacyPolicy)
+
+        } else if (req.params.media_type === 'photo') {
+            media = await mediaHelper.changePrivacyForPhoto(req.userData.userID,req.userData.user_type,req.params.mediaId,req.body.newPrivacyPolicy)
+        } else{
+            throw Error("Invalid Media Type")
+        }
+        return res.status(200).json({
+            success: true,
+            message: `Successfully added tag: ${tag_name} to ${req.params.media_type}ID: ${req.params.mediaId}`,
+            media: media
+        })
+
     } catch (error) {
         console.log(error)
         return errors_list.general(res, error);
     }
+})
+
+//TODO add permissions to access based on privacy
+// Since not just EPAU Controller or themself can access this route, don't use getUserFromParamsIfYouAreUserOrIfYouControlUser
+// Friends, family group members may also be able to access this photo
+router.route('/photos/:photoID')
+    .get(checkAuth, async function (req, res) {
+        try {
+            const image = await mediaHelper.getPhoto(req.params.photoID, req.userData.userID, req.userData.user_type)
+            res.set({ 'Content-Type': image.mimetype}); // change mimetypes
+            return res.status(201).send(image) //sendFile???
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
     })
-    //.put
-    // .delete()
+
+// .delete()
+
+// Since not just EPAU Controller or themself can access this route, don't use getUserFromParamsIfYouAreUserOrIfYouControlUser
+// Friends, family group members may also be able to access this photo
 router.route('/videos/:videoID')
     .get(checkAuth, function (req, res) {
-    var file = path.resolve(__dirname, "win_20200624_10_11_20_pro-1593009834131.mp4");
-    console.log(file)
-    fs.stat(file, function (err, stats) {
-        if (err) {
-            if (err.code === 'ENOENT') {
-                // 404 Error if file not found
-                return res.sendStatus(404);
-            }
-            res.end(err);
-        }
-        var range = req.headers.range;
-        if (!range) {
-            // 416 Wrong range
-            return res.sendStatus(416);
-        }
-        var positions = range.replace(/bytes=/, "").split("-");
-        var start = parseInt(positions[0], 10);
-        var total = stats.size;
-        var end = positions[1] ? parseInt(positions[1], 10) : total - 1;
-        var chunksize = (end - start) + 1;
-
-        res.writeHead(206, {
-            "Content-Range": "bytes " + start + "-" + end + "/" + total,
-            "Accept-Ranges": "bytes",
-            "Content-Length": chunksize,
-            "Content-Type": "video/mp4"
-        });
-
-        var stream = fs.createReadStream(file, { start: start, end: end })
-            .on("open", function () {
-                stream.pipe(res);
-            }).on("error", function (err) {
+        var file = path.resolve(__dirname, "win_20200624_10_11_20_pro-1593009834131.mp4");
+        console.log(file)
+        fs.stat(file, function (err, stats) {
+            if (err) {
+                if (err.code === 'ENOENT') {
+                    // 404 Error if file not found
+                    return res.sendStatus(404);
+                }
                 res.end(err);
+            }
+            var range = req.headers.range;
+            if (!range) {
+                // 416 Wrong range
+                return res.sendStatus(416);
+            }
+            var positions = range.replace(/bytes=/, "").split("-");
+            var start = parseInt(positions[0], 10);
+            var total = stats.size;
+            var end = positions[1] ? parseInt(positions[1], 10) : total - 1;
+            var chunksize = (end - start) + 1;
+
+            res.writeHead(206, {
+                "Content-Range": "bytes " + start + "-" + end + "/" + total,
+                "Accept-Ranges": "bytes",
+                "Content-Length": chunksize,
+                "Content-Type": "video/mp4"
             });
-    })
-    })
-    // .delete()
 
+            var stream = fs.createReadStream(file, { start: start, end: end })
+                .on("open", function () {
+                    stream.pipe(res);
+                }).on("error", function (err) {
+                    res.end(err);
+                });
+        })
+    })
+// .delete()
 
-    module.exports = router;
+router.get('/get-all-media-uploaded-by/:user_type/:userID/', checkAuth, async function(req,res){
+    try{
+        const photos = await mediaHelper.getAllPhotosMetaDataUploadedByUserBasedOnRequestorPermission(req.params.userID, req.params.user_type, req.userData.userID, req.userData.user_type)
+        const videos = await mediaHelper.getAllVideosMetaDataUploadedByUserBasedOnRequestorPermission(req.params.userID, req.params.user_type, req.userData.userID, req.userData.user_type)
+        return res.status(200).json({
+            success:true,
+            photos:photos,
+            videos:videos
+        })
+
+    }catch (error) {
+        console.log(error)
+        return errors_list.general(res, error);
+    }
+})
+router.get('/get-all-media-sent-to/:user_type/:userID/', checkAuth, async function(req,res){
+    try{
+        await getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, async (user) => {
+            const media = await mediaHelper.getAllMediaSentToUser(user)
+            return res.status(200).json({
+                success:true,
+                photos:media.photos,
+                videos:media.videos
+            })
+        })
+    }catch (error) {
+        console.log(error)
+        return errors_list.general(res, error);
+    }
+})
+module.exports = router;

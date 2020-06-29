@@ -1,5 +1,6 @@
 "use strict"
 const sequelize = require('../sql/database/connection')
+const { Op } = require('sequelize');
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
@@ -33,7 +34,7 @@ exports.uploadPhoto = async function (user, mediaDetails, file) {
             description: mediaDetails.description,
             dateTaken: mediaDetails.dateTaken,
             title: mediaDetails.title,
-            mimetype:file.mimetype,
+            mimetype: file.mimetype,
             privacy: mediaDetails.privacy || "Private"
 
         })
@@ -55,8 +56,8 @@ exports.uploadVideo = async function (user, mediaDetails, file) {
             description: mediaDetails.description,
             dateTaken: mediaDetails.dateTaken,
             title: mediaDetails.title,
-            mimetype:file.mimetype,
-            privacy: mediaDetails.privacy|| "Private"
+            mimetype: file.mimetype,
+            privacy: mediaDetails.privacy || "Private"
         })
 
         return video
@@ -65,16 +66,57 @@ exports.uploadVideo = async function (user, mediaDetails, file) {
     }
 
 }
-exports.attachTagToPhoto = async function (mediaId, tag_name, user) {
+exports.changePrivacyForPhoto = async function (requestorId, requestor_type, mediaId, newPrivacyPolicy) {
     try {
-        const newRelationship = await attachTagToMedia(tag_name, mediaId, user, photoSQL, photo_tag_relationSQL)
-        return newRelationship
+        const photo = await changePrivacyForMedia(requestorId, requestor_type, mediaId, newPrivacyPolicy, photoSQL)
+        return photo
     } catch (e) {
         throw e
     }
 }
-exports.updateProfilePicture = async function (user, mediaId){
-    try{
+exports.changePrivacyForVideo = async function (requestorId, requestor_type, mediaId, newPrivacyPolicy) {
+    try {
+        const video = await changePrivacyForMedia(requestorId, requestor_type, mediaId, newPrivacyPolicy, videoSQL)
+        return video
+    } catch (e) {
+        throw e
+    }
+}
+
+async function checkPermissionForChangingMedia(requestorId, requestor_type, mediaId, MediaSQL) {
+    const media = await MediaSQL.findByPk(mediaId)
+    if (!media) {
+        throw Error("Unable to fetch mediaId: " + mediaId)
+    }
+    const mediaOwner = await fetchUser(media.userId, media.user_type)
+
+    const requestor = await fetchUser(requestorId, requestor_type)
+    if (mediaOwner.id === requestor.id) {
+
+    } else if (mediaOwner.user_type === "EP" && mediaOwner.EPControllerId == requestor.id) {
+
+    } else if (mediaOwner.user_type === "resident" && mediaOwner.ResidentControllerId == requestor.id) {
+
+    } else {
+        throw Error("Unauthorized")
+    }
+    return media
+}
+async function changePrivacyForMedia(requestorId, requestor_type, mediaId, newPrivacyPolicy, MediaSQL) {
+    try {
+        const media = await checkPermissionForChangingMedia(requestorId, requestor_type, mediaId, MediaSQL)
+
+        media.privacy = newPrivacyPolicy
+        await media.save()
+        return media
+
+    } catch (e) {
+        throw e
+    }
+}
+
+exports.updateProfilePicture = async function (user, mediaId) {
+    try {
         const photo = await photoSQL.findByPk(mediaId)
         if (!photo) {
             throw Error("Unable to fetch photoId: " + mediaId)
@@ -82,27 +124,29 @@ exports.updateProfilePicture = async function (user, mediaId){
         user.profilePicture = photo.id
         await user.save()
         return user
-    }catch(e){
+    } catch (e) {
         throw e
     }
 }
-exports.attachTagToVideo = async function (mediaId, tag_name, user) {
+exports.attachTagToPhoto = async function (mediaId, tag_name, requestorId, requestor_type) {
     try {
-        const newRelationship = await attachTagToMedia(tag_name, mediaId, user, videoSQL, video_tag_relationSQL)
+        const newRelationship = await attachTagToMedia(tag_name, mediaId, requestorId, requestor_type, photoSQL, photo_tag_relationSQL)
         return newRelationship
     } catch (e) {
         throw e
     }
 }
-async function attachTagToMedia(tag_name, mediaId, user, mediaSQL, media_tag_relation) {
+exports.attachTagToVideo = async function (mediaId, tag_name, requestorId, requestor_type) {
     try {
-        const media = await mediaSQL.findByPk(mediaId)
-        if (!media) {
-            throw Error("Unable to fetch mediaId: " + mediaId)
-        }
-        if (media.userId != user.id) {
-            throw Error("Unauthorized")
-        }
+        const newRelationship = await attachTagToMedia(tag_name, mediaId, requestorId, requestor_type, videoSQL, video_tag_relationSQL)
+        return newRelationship
+    } catch (e) {
+        throw e
+    }
+}
+async function attachTagToMedia(tag_name, mediaId, requestorId, requestor_type, mediaSQL, media_tag_relation) {
+    try {
+        const media = await checkPermissionForChangingMedia(requestorId, requestor_type, mediaId, mediaSQL)
         // check if tag exists, if not create one
         let tag = await tagSQL.findOne({
             where: {
@@ -114,7 +158,7 @@ async function attachTagToMedia(tag_name, mediaId, user, mediaSQL, media_tag_rel
                 tag_name: tag_name
             })
         }
-
+        // Check if has already been tagged with given tagname
         let existingTag = await media_tag_relation.findOne({
             where: {
                 tagId: tag.id,
@@ -136,23 +180,24 @@ async function attachTagToMedia(tag_name, mediaId, user, mediaSQL, media_tag_rel
 
 }
 // exports.deletePhoto = async function (user,)
-exports.sendPhotoToFriend = async function (user, friend, photoId) {
+exports.sendPhotoToFriend = async function (user, friend, photoId, message) {
     try {
-        const newPhotoRelation = await sendMediaToFriend(user, friend, photoId, photoSQL, send_photo_relationSQL)
+        const newPhotoRelation = await sendMediaToFriend(user, friend, photoId, message, photoSQL, send_photo_relationSQL)
         return newPhotoRelation
     } catch (e) {
         throw e
     }
 }
-exports.sendVideoToFriend = async function (user, friend, videoId) {
+exports.sendVideoToFriend = async function (user, friend, videoId, message) {
     try {
-        const newVideoRelation = await sendMediaToFriend(user, friend, videoId, videoSQL, send_video_relationSQL)
+        const newVideoRelation = await sendMediaToFriend(user, friend, videoId, message, videoSQL, send_video_relationSQL)
         return newVideoRelation
     } catch (e) {
         throw e
     }
 }
-function checkCorrectType(type) { console.log(type);
+// Only these types may have friends
+function checkCorrectType(type) {
     if (type === 'EPAU') {
 
     } else if (type === 'ENPAU') {
@@ -165,7 +210,7 @@ function checkCorrectType(type) { console.log(type);
         throw Error("Invalid User Type");
     }
 }
-async function sendMediaToFriend(user, friend, mediaId, MediaSQL, send_media_relation_param) {
+async function sendMediaToFriend(user, friend, mediaId, message, MediaSQL, send_media_relation_param) {
 
     try {
         const media = await MediaSQL.findByPk(mediaId)
@@ -190,41 +235,44 @@ async function sendMediaToFriend(user, friend, mediaId, MediaSQL, send_media_rel
         if (!areFriends) {
             throw Error("Not Friends")
         }
-        const alreadyExistingRelation = await send_media_relation_param.findOne({where:{
-            receiverId: friend.id,
-            receiverType: friendType,
-            mediaId: media.id
-        }})
-        if(alreadyExistingRelation){
+        const alreadyExistingRelation = await send_media_relation_param.findOne({
+            where: {
+                receiverId: friend.id,
+                receiverType: friendType,
+                mediaId: media.id
+            }
+        })
+        if (alreadyExistingRelation) {
             throw Error(`MediaID: ${media.id} has already been sent from users ${user.id} to ${friend.id}`)
         }
         const relation = await send_media_relation_param.create({
             receiverId: friend.id,
             receiverType: friendType,
-            mediaId: media.id
+            mediaId: media.id,
+            message: message
         })
         return relation
     } catch (e) {
         throw e
     }
 }
-exports.sendPhotoToFamilyGroup = async function (user, familyGroup, photoId) {
+exports.sendPhotoToFamilyGroup = async function (user, familyGroup, photoId, message) {
     try {
-        const newPhotoRelation = await sendMediaToFamilyGroup(user, familyGroup, photoId, photoSQL, send_photo_relationSQL)
+        const newPhotoRelation = await sendMediaToFamilyGroup(user, familyGroup, photoId, message, photoSQL, send_photo_relationSQL)
         return newPhotoRelation
     } catch (e) {
         throw e
     }
 }
-exports.sendVideoToFamilyGroup = async function (user, familyGroup, videoId) {
+exports.sendVideoToFamilyGroup = async function (user, familyGroup, videoId, message) {
     try {
-        const newVideoRelation = await sendVideoToFamilyGroup(user, familyGroup, videoId, videoSQL, send_video_relationSQL)
+        const newVideoRelation = await sendVideoToFamilyGroup(user, familyGroup, videoId, message, videoSQL, send_video_relationSQL)
         return newVideoRelation
     } catch (e) {
         throw e
     }
 }
-async function sendMediaToFamilyGroup(user, familyGroup, mediaId, MediaSQL, send_media_relation_param) {
+async function sendMediaToFamilyGroup(user, familyGroup, mediaId, message, MediaSQL, send_media_relation_param) {
     try {
         const media = await MediaSQL.findByPk(mediaId)
         if (!media) {
@@ -254,7 +302,8 @@ async function sendMediaToFamilyGroup(user, familyGroup, mediaId, MediaSQL, send
         const relation = await send_media_relation_param.create({
             receiverId: familyGroup.id,
             receiverType: "Family Group",
-            mediaId: media.id
+            mediaId: media.id,
+            message: message
         })
         return relation
     } catch (e) {
@@ -262,30 +311,188 @@ async function sendMediaToFamilyGroup(user, familyGroup, mediaId, MediaSQL, send
     }
 
 }
-exports.getAllPhotosMetaDataUploadedByUser = async function (user) {
-    try {
-        const meta = await photoSQL.findAll({
-            where: {
-                id: user.id
-            }
-        })
+exports.getAllPhotosMetaDataUploadedByUserBasedOnRequestorPermission = async function (userId, user_type, requestorId, requestor_type) {
+    try{
+        const meta = getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userId,user_type,requestorId,requestor_type,photoSQL)
         return meta
+    }catch(e){
+        throw e
+    }
+}
+
+exports.getAllVideosMetaDataUploadedByUserBasedOnRequestorPermission = async function (userId, user_type, requestorId, requestor_type) {
+    try{
+        const meta = getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userId,user_type,requestorId,requestor_type,videoSQL)
+        return meta
+    }catch(e){
+        throw e
+    }
+}
+async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userId, user_type, requestorId, requestor_type,mediaSQL){
+    try {
+        const requestor = await fetchUser(requestorId, requestor_type)
+        const mediaOwner = await fetchUser(userId, user_type)
+
+        if (mediaOwner.id === requestor.id) {
+            const meta = await mediaSQL.findAll({
+                where: {
+                    id: mediaOwner.id
+                }
+            })
+            return meta
+        } else if (mediaOwner.user_type === "EP" && mediaOwner.EPControllerId == requestor.id) {
+            const meta = await mediaSQL.findAll({
+                where: {
+                    id: mediaOwner.id
+                }
+            })
+            return meta
+        } else if (mediaOwner.user_type === "resident" && mediaOwner.ResidentControllerId == requestor.id) {
+            const meta = await mediaSQL.findAll({
+                where: {
+                    id: mediaOwner.id
+                }
+            })
+            return meta
+        } else {
+            let arePartOfFamily = false
+            const familyGroupsOfUser = await mediaOwner.getFamilyGroups()
+            if(!familyGroupsOfUser){
+                console.log("Is this an error no family groups?")
+            }
+            const familyGroupsOfRequestor = await requestor.getFamilyGroups()
+            if(!familyGroupsOfRequestor){
+                console.log("Is this an error no family groups?")
+            }
+            familyGroupsOfUser.forEach((fu)=>{
+                familyGroupsOfRequestor.forEach(fr=>{
+                    if(fu.id==fr.id){
+                        arePartOfFamily = true
+                    }
+                })
+            })
+            // let promises = []
+            // familyGroupsOfUser.forEach(f=>{
+            //     promises.push(f[`get${userType}s`])
+            // })
+            // const arrayOfArrayOfFamilyMembers = await Promise.all(promises)
+            // arrayOfArrayOfFamilyMembers.forEach(array=>{
+            //     array.forEach(familyMember=>{
+            //         if(familyMember.id == )
+            //     })
+            // })
+            let areFriends = false
+            // Check if in the same family group 
+            // Check if they are friends
+            let userType = mediaOwner.user_type
+            let friendType = requestor.user_type
+            checkCorrectType(userType)
+            checkCorrectType(friendType)
+            // check if are friends
+            const friendRelated = await sequelize.models[`${userType}_${friendType}_friend`].findOne({
+                where: {
+                    userId: mediaOwner.id,
+                    friendId: requestor.id
+                }
+            })
+            if (friendRelated) {
+                areFriends = true
+            }
+
+
+
+
+
+            if(areFriends && arePartOfFamily){
+                const meta = await mediaSQL.findAll({
+                    where: {
+                        [Op.or]:[{
+                            privacy:"shown to friends"
+                        },
+                        {
+                            privacy:"shown to family"
+                        },
+                        {
+                            privacy:"shown to friends and family"
+                        }],
+                        id: mediaOwner.id,
+
+                    }
+                })
+                return meta
+            }else if(areFriends){
+                const meta = await mediaSQL.findAll({
+                    where: {
+                        [Op.or]:[{
+                            privacy:"shown to friends"
+                        },
+                        {
+                            privacy:"shown to friends and family"
+                        }],
+                        id: mediaOwner.id,
+                    }
+                })
+                return meta
+            }else if(arePartOfFamily){
+                const meta = await mediaSQL.findAll({
+                    where: {
+                        [Op.or]:[{
+                            privacy:"shown to family"
+                        },
+                        {
+                            privacy:"shown to friends and family"
+                        }],
+                        id: mediaOwner.id,
+                    }
+                })
+                return meta
+            }else{
+                const meta = await mediaSQL.findAll({
+                    where: {
+                        privacy:"public",
+                        id: mediaOwner.id,
+                    }
+                })
+                return meta
+            }
+        }
+
+
+
     } catch (e) {
         throw e
     }
 }
-exports.getAllVideosMetaDataUploadedByUser = async function (user) {
-    try {
-        const meta = await videoSQL.findAll({
-            where: {
-                id: user.id
-            }
-        })
-        return meta
-    } catch (e) {
-        throw e
+
+exports.getAllMediaSentToUser= async function(user){
+    const photosSent = await send_photo_relationSQL.findAll({where:{receiverId:user.id}})
+    const photosArray = []
+    photosSent.forEach((p)=>{
+        photosArray.push(p.id)
+    })
+    const photoMeta = await photoSQL.findAll({
+        where:{
+            id:photosArray
+        }
+    })
+
+    const videosSent = await send_video_relationSQL.findAll({where:{receiverId:user.id}})
+    const videosArray = []
+    videosSent.forEach((p)=>{
+        videosArray.push(p.id)
+    })
+    const videoMeta = await videoSQL.findAll({
+        where:{
+            id:videosArray
+        }
+    })
+
+    return {
+        photos: photoMeta,
+        videos: videoMeta
     }
 }
+// These functions are special because need more checks for permissions
 exports.getPhoto = async function (photoId, userId, user_type) {
     try {
         const photoMeta = await checkImageAccess(photoId, userId, user_type)
@@ -332,10 +539,14 @@ async function checkImageAccess(photoId, userId, user_type) {
         throw e
     }
 };
+// EPAUs -> EPAU
 async function fetchUser(userId, userType) {
     try {
         let user
-        userType = userType.substring(0, userType.length - 1)
+        if(userType[userType.length - 1]==='s'){
+            userType = userType.substring(0, userType.length - 1)
+
+        }
         console.log(userType)
         if (userType === 'EP') {
             user = await EPSQL.findByPk(userId);
@@ -349,16 +560,17 @@ async function fetchUser(userId, userType) {
         } else if (userType === 'resident') {
             user = await ResidentSQL.findByPk(userId);
 
-        } else if (userType === 'Admin') {
+        } else if (userType === 'admin') {
             user = await AdminSQL.findByPk(userId);
 
-        } else if (userType === 'Staff') {
+        } else if (userType === 'staff') {
             user = await StaffSQL.findByPk(userId);
 
-        } else if (userType === 'System') {
+        } else if (userType === 'system') {
             user = await SystemSQL.findByPk(userId);
 
         } else {
+            console.log(userType)
             throw Error("Invalid user type")
         }
         if (!user) {
@@ -385,13 +597,13 @@ async function checkIfCanFetchMedia(queriedMediaId, mediaSQL, send_media_relatio
         return media
     }
     // Check if requestor is the epau controller
-    const user = await fetchUser(media.userId,media.userType)
-    if(!user){
+    const user = await fetchUser(media.userId, media.userType)
+    if (!user) {
         throw Error("Owner of media doesn't exist. Critical error.")
     }
-    if(user.user_type =="EP" && user.EPControllerId == requestor.id){
+    if (user.user_type == "EP" && user.EPControllerId == requestor.id) {
         return media
-    }else if(user.user_type =="resident" && user.ResidentControllerId == requestor.id){
+    } else if (user.user_type == "resident" && user.ResidentControllerId == requestor.id) {
         return media
     }
     const isSentToRequestor = await send_media_relation_param.findOne({

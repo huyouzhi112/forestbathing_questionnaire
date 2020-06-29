@@ -14,6 +14,7 @@ module.exports= sequelize.define("send_photo_relation",{
         allowNull:false,
         primaryKey:true
     },
+    message:Sequelize.STRING,
     mediaId : {
         type: Sequelize.UUID,
         references: {

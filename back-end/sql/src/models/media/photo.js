@@ -25,11 +25,11 @@ module.exports= sequelize.define("photo",{
         allowNull:false,
         defaultValue:"Photo"
     },
-    mimeType:{
+    mimetype:{
         type: Sequelize.STRING,
         allowNull:false,
     },
-    // private, shared with friends
+    // private, shown to friends, shown to family groups, shown to friends and family, shown to public
     privacy:{
         type: Sequelize.STRING,
         allowNull: false
