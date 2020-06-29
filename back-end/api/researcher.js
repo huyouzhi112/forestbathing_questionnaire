@@ -39,12 +39,15 @@ const sameSQL = require('../sql/src/models/cognitive_centivizer_research/games/t
 const biggerSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-bigger')
 const onlySQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-only')
 const switchSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-switch')
+
+const global = require('../controllers/globals');
+
 // Routing
 router.route('/')
     //Get all users in database, non detailed
 /*     .get(checkAuth, function (req, res) {
         // Check authorzation
-        if (req.userData.user_type === 'System') {
+        if (req.userData.user_type === global.system) {
             ResearcherDB.find().select('-salt -saltedHash')
                 .then(researchers => {
                     if (!researchers) {
@@ -87,7 +90,7 @@ router.route('/')
 /* router.route('/:researcherID')
     .get(checkAuth, async function (req, res) {
         // Check authorization
-        if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)) {
+        if (req.userData.user_type === global.system || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)) {
             try {
                 const researcher = await ResearcherSQL.findByPk(req.userData.userID)
                 if (!researcher) {
@@ -123,7 +126,7 @@ router.route('/')
         async function (req, res) {
             delete req.body.username;
             delete req.body.password;
-            if (req.userData.user_type === 'System' || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)) {
+            if (req.userData.user_type === global.system || (req.userData.user_type === 'Researcher' && req.userData.userID == req.params.researcherID)) {
                 try {
                     const researcher = await ResearcherSQL.findByPk(req.userData.userID)
                     if (!researcher) {
@@ -151,7 +154,7 @@ router.route('/')
             }
         })
     .delete(checkAuth,async function (req, res) {
-        if (req.userData.user_type === 'System') {
+        if (req.userData.user_type === global.system) {
             try {
                 const researcher = await ResearcherSQL.findByPk(req.userData.userID)
                 if (!researcher) {
@@ -201,7 +204,7 @@ router.post('/signup', checkAuth, async function (req, res) {
             error: 'No study name'
         });
     }
-    if (req.userData.user_type === 'Systems') {
+    if (req.userData.user_type === global.system) {
 
         try {
             const checkAffiliation = await AffiliationSQL.findOne({where:{affiliation_name:req.body.study_name}})

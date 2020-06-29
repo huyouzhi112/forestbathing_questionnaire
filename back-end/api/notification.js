@@ -31,35 +31,36 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const RequestValidation = require('../request-schemas/notifications/notifications');
 const errors_list = require('../controllers/errors');
 const {Sequelize, Op} = require('sequelize')
+const global = require('../controllers/globals');
 
 //checks if the user exists, userType is in data(singular) form
 async function errorExistence(userType, userId, res){
     try{
-        if(userType === 'EP'){
+        if(userType === global.EP){
             let ep = await EPSQL.findByPk(userId);
             if(!ep){ return errors_list.EP_not_found(res, userId);}
 
-        } else if(userType === 'EPAU'){
+        } else if(userType === global.EPAU){
             let epau = await EPAUSQL.findByPk(userId);
             if(!epau){ return errors_list.EPAU_not_found(res, userId);}
     
-        } else if(userType === 'ENPAU'){
+        } else if(userType === global.ENPAU){
             let enpau = await ENPAUSQL.findByPk(userId);
             if(!enpau){ return errors_list.ENPAU_not_found(res, userId);}
     
-        } else if(userType === 'resident'){
+        } else if(userType === global.resident){
             let resident = await ResidentSQL.findByPk(userId);
             if(!resident){ return errors_list.resident_not_found(res, userId);}
     
-        } else if(userType === 'Admin'){
+        } else if(userType === global.admin){
             let admin = await AdminSQL.findByPk(userId);
             if(!admin){ return errors_list.admin_not_found(res, userId);}
     
-        } else if(userType === 'Staff'){
+        } else if(userType === global.staff){
             let staff = await StaffSQL.findByPk(userId);
             if(!staff){ return errors_list.staff_not_found(res, userId);}
     
-        } else if(userType === 'System'){
+        } else if(userType === global.system){
             let system = await SystemSQL.findByPk(userId);
             if(!system){ return errors_list.system_not_found(res, userId);}
     
@@ -74,7 +75,7 @@ async function errorExistence(userType, userId, res){
 
 //checks if the entity instance exists in database and user has control over entity requests
 async function errorInHandlingPermission(outsiderType, outsiderId, userID, res){
-    if(outsiderType === 'EP'){
+    if(outsiderType === global.EP){
         //fetch the EP
         const ep = await EPSQL.findByPk(outsiderId);
         if(!ep) { return errors_list.EP_not_found(res, outsiderId); }
@@ -86,7 +87,7 @@ async function errorInHandlingPermission(outsiderType, outsiderId, userID, res){
 
         //return no error
 
-    } else if(outsiderType === 'Resident'){
+    } else if(outsiderType === global.resident){
         //fetch the resident
         const resident = await ResidentSQL.findByPk(outsiderId);
         if(!resident) { return errors_list.resident_not_found(res, outsiderId); }
@@ -96,7 +97,7 @@ async function errorInHandlingPermission(outsiderType, outsiderId, userID, res){
             return errors_list.unauthorized(res);
         }
 
-    } else if(outsiderType === 'EPAU' || outsiderType === 'ENPAU' || outsiderType === 'Admin' || outsiderType === 'Staff' || outsiderType === 'System'){
+    } else if(outsiderType === global.EPAU || outsiderType === global.ENPAU || outsiderType === global.admin || outsiderType === global.staff || outsiderType === global.system){
         //check the accepter is the person themself
         if(outsiderId !== userID){  console.log('You are not the person');
             return errors_list.unauthorized(res);
@@ -110,7 +111,7 @@ async function errorInHandlingPermission(outsiderType, outsiderId, userID, res){
 router.route('/')   // Get all notifications in the system
     
     .get(checkAuth, async function (req, res) {
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
             try {
                 const notifs = await NotificationSQL.findAll();
                 if (!notifs) {return errors_list.notifications_not_found(res);}
@@ -136,7 +137,7 @@ router.post('/new', checkAuth,      //centivizer system creating a new notif
 
     async function (req, res){
         try{ 
-            if(req.userData.user_type === 'Systems'){
+            if(req.userData.user_type === global.system){
                 let new_notif = await NotificationSQL.create({
                     userType: req.body.userType,             
                     userId: req.body.userId,
@@ -174,14 +175,14 @@ router.post('/new', checkAuth,      //centivizer system creating a new notif
 async function get_notifs_with_options(req, res, options){
     try{
         //check if applicable type
-        if(req.params.userType === "EP" || req.params.userType === "resident"){ return errors_list.user_does_not_receive_notifications(res);}
+        if(req.params.userType === global.EP || req.params.userType === global.resident){ return errors_list.user_does_not_receive_notifications(res);}
 
         //check the requested account/profile exists
         let existence_error = await errorExistence(req.params.userType, req.params.userId, res);
         if(existence_error){ return existence_error;}
 
         //check the person has permission to access these requests
-        if(req.userData.user_type !== 'Systems'){   //currently allow system admins to access everyone's data, even other system admins
+        if(req.userData.user_type !== global.system){   //currently allow system admins to access everyone's data, even other system admins
             let permission_error = await errorInHandlingPermission(req.params.userType, req.params.userId, req.userData.userID, res);
             if(permission_error){ return permission_error;}
         }
@@ -257,14 +258,14 @@ router.get('/get-unread-friend-for/:userType/:userId', checkAuth,    //get all n
     async function(req, res){
         try{
             //check if applicable type
-            if(req.params.userType === "EP" || req.params.userType === "resident"){ return errors_list.user_does_not_receive_notifications(res);}
+            if(req.params.userType === global.EP || req.params.userType === global.resident){ return errors_list.user_does_not_receive_notifications(res);}
     
             //check the requested account/profile exists
             let existence_error = await errorExistence(req.params.userType, req.params.userId, res);
             if(existence_error){ return existence_error;}
     
             //check the person has permission to access these requests
-            if(req.userData.user_type !== 'Systems'){   //currently allow system admins to access everyone's data, even other system admins
+            if(req.userData.user_type !== global.system){   //currently allow system admins to access everyone's data, even other system admins
                 let permission_error = await errorInHandlingPermission(req.params.userType, req.params.userId, req.userData.userID, res);
                 if(permission_error){ return permission_error;}
             }
@@ -310,7 +311,7 @@ router.put('/mark-as-read/:notifId', checkAuth,
         if(existence_error){ return existence_error;}
 
         //check if the sender has permission
-        if(req.userData.user_type !== 'Systems'){   //currently systems users are allowed to access everything, even each other's data
+        if(req.userData.user_type !== global.system){   //currently systems users are allowed to access everything, even each other's data
             let permission_error = await errorInHandlingPermission(notif.userType, notif.userId, req.userData.userID, res);
             if(permission_error){ return permission_error;}
         }
