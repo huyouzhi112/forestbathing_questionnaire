@@ -3,7 +3,7 @@
 const express = require('express');
 const router = express.Router();
 const checkAuth = require('../middleware/check-auth');
-
+const global = require('../controllers/globals.js');
 // Connect to database
 const ResidentDB = require('../models/user_models/resident');
 const AffiliationDB = require('../models/affiliation');
@@ -78,15 +78,15 @@ router.route('/:residentID')
             }
 
             //check authorization by role
-            // if (req.userData.user_type === 'Systems' ) {
+            // if (req.userData.user_type === global.system ) {
 
-            // } else if (req.userData.user_type === 'Admins') {
+            // } else if (req.userData.user_type === global.admin) {
             //     const error = await permissionChecker.checkPersonIsUnderAdmin(req,res,resident.affiliationId,req.userData.userID);
             //     if(error){
             //         return error;
             //     }
                 
-            // } else if (req.userData.user_type === 'Staffs') {
+            // } else if (req.userData.user_type === global.staff) {
             //     try {
             //         const you = await StaffSQL.findByPk(req.userData.userID)
             //         if (you.affiliationId != resident.affiliationId) {
@@ -120,7 +120,7 @@ router.route('/:residentID')
             //         return errors_list.general(res, error);
             //     }
 
-            // } else if(req.userData.user_type === 'EPAUs') {
+            // } else if(req.userData.user_type === global.EPAU) {
             //     //check that epau id matches resident's ResidentControllerId
             //     if (req.userData.userID != resident.ResidentControllerId){
             //         return res.status(401).json(
@@ -180,9 +180,9 @@ router.route('/:residentID')
 
                 
                 //check authorization by role
-                if (req.userData.user_type === 'Systems') {
+                if (req.userData.user_type === global.system) {
                     
-                } else if (req.userData.user_type === 'Admins') {
+                } else if (req.userData.user_type === global.admin) {
                     
                     console.log('multiple')
 
@@ -202,7 +202,7 @@ router.route('/:residentID')
                             return errors_list.not_admin_of_resident(res, req.params.residentID);
                         }
 
-                } else if (req.userData.user_type === 'Staffs') {
+                } else if (req.userData.user_type === global.staff) {
                     
                     //try to fetch affiliation of resident
                     const affiliation = await resident.getAffiliation()
@@ -225,7 +225,7 @@ router.route('/:residentID')
                     }
 
                 } 
-                else if(req.userData.user_type === 'EPAUs') {
+                else if(req.userData.user_type === global.EPAU) {
                     //check that epau id matches resident's ResidentControllerId
                     if (req.userData.userID != resident.ResidentControllerId){
                         return res.status(401).json(
@@ -268,9 +268,9 @@ router.route('/:residentID')
             // }
 
             
-            if (req.userData.user_type === 'Systems') {
+            if (req.userData.user_type === global.system) {
                 
-            } else if (req.userData.user_type === 'Admins') {
+            } else if (req.userData.user_type === global.admin) {
                 console.log('multiple')
                 // Verify if resident belongs to admin's affiliation
                 const admin = await AdminSQL.findByPk(req.userData.userID);
@@ -282,7 +282,7 @@ router.route('/:residentID')
                     return errors_list.accounts_not_same_affiliation(res);
                 }
 
-            } else if (req.userData.user_type === 'Staffs') {
+            } else if (req.userData.user_type === global.staff) {
                 
                 // Verify if resident belonds to same affiliation
                 const staff = await StaffSQL.findByPk(req.userData.userID);
@@ -299,7 +299,7 @@ router.route('/:residentID')
                 }
                 
             } 
-            else if(req.userData.user_type === 'EPAUs') {
+            else if(req.userData.user_type === global.EPAU) {
                 //check that epau id matches resident's ResidentControllerId
                 if (req.userData.userID != resident.ResidentControllerId){
                     return res.status(401).json(
@@ -350,7 +350,7 @@ router.post('/new-subscription',
 
         console.log(req.body);
         //check that the user making a new resident profile is an EPAU
-        if (req.userData.user_type != "EPAUs") {
+        if (req.userData.user_type != global.EPAU) {
             return errors_list.unauthorized(res)
         }
         //check username and password validity
@@ -397,7 +397,7 @@ router.post('/new-subscription',
                     email: req.body.email || '',
                     country: req.body.country || '',
                     canAccessData:true,
-                    user_type:"resident",
+                    user_type:global.resident,
                     profile_status: "Subscribed"
                 });
             await epau.addResidents(resident) //add new resident with epau as ResidentControllerId
@@ -442,7 +442,7 @@ router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_sc
         }
 
         // Add this resident to User Database
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
             try {
                 if (!req.body.affiliation_id) {
                     return errors_list.affiliation_id_missing(res);
@@ -508,7 +508,7 @@ router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_sc
                     email: req.body.email || '',
                     country: req.body.country || '',
                     canAccessData:true,
-                    user_type:"Resident"
+                    user_type:global.resident
                 });
                 await affiliation.addResidents(resident);
                 // Update affiliation resident list
@@ -552,7 +552,7 @@ router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_sc
             } catch (error) {
                 return errors_list.general(res, error);
             }
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             try {
                 const admin = await AdminSQL.findByPk(req.userData.userID)
                 if (!admin) {
@@ -633,7 +633,7 @@ router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_sc
                     status: req.body.status || '',
                     subscription_status: true,
                     canAccessData:true,
-                    user_type:"Resident"
+                    user_type:global.resident
                 });
                 await affiliation.addResidents(resident)
                 // Update affiliation resident list
@@ -685,7 +685,7 @@ router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_sc
                     error: error.message
                 });
             }
-        }  else if (req.userData.user_type === 'Staffs') {
+        }  else if (req.userData.user_type === global.staff) {
             try {
                 const staff = await StaffSQL.findByPk(req.userData.userID)
                 if (!staff) {
@@ -772,7 +772,7 @@ router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_sc
                     status: req.body.status || '',
                     subscription_status: true,
                     canAccessData:true,
-                    user_type:"Resident"
+                    user_type:global.resident
                 });
                 await affiliation.addResidents(resident)
                 // Update affiliation resident list
@@ -865,7 +865,7 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
                 });
             }
             //check if the user type is epau
-            if(req.userData.user_type === 'EPAUs') {
+            if(req.userData.user_type === global.EPAU) {
                 //check that epau id matches resident's ResidentControllerId
                 if (req.userData.userID != resident.ResidentControllerId){
                     return res.status(401).json(
@@ -942,7 +942,7 @@ router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
                 });
             }
             //check if the user type is epau
-            if(req.userData.user_type === 'EPAUs') {
+            if(req.userData.user_type === global.EPAU) {
                 //check that epau id matches resident's ResidentControllerId
                 if (req.userData.userID != resident.ResidentControllerId){
                     return res.status(401).json(
@@ -1033,7 +1033,7 @@ router.post('/:residentID/accept-subscription',
            
             var affiliation;
             //check that the user is a staff and their affiliation matches the resident's request
-            if(req.userData.user_type === 'Staffs'){
+            if(req.userData.user_type === global.staff){
                  //find the staff's affiliation
                  const you = await StaffSQL.findByPk(req.userData.userID)
                 
@@ -1091,9 +1091,9 @@ router.route('/:residentID/unsubscribe').put( celebrate({
 
             //check the authority of user who could change the resident profile status
             //check if the user type is epau
-            if (req.userData.user_type === 'Systems'){
+            if (req.userData.user_type === global.system){
             
-            } else if(req.userData.user_type === 'EPAUs') {
+            } else if(req.userData.user_type === global.EPAU) {
                 //check that epau id matches resident's ResidentControllerId
                 if (req.userData.userID != resident.ResidentControllerId){
                     return res.status(401).json(

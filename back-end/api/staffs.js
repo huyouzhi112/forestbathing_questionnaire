@@ -4,7 +4,7 @@ const express = require('express');
 const router = express.Router();
 
 const checkAuth = require('../middleware/check-auth');
-
+const global = require('../controllers/globals.js');
 // Connect to database
 const GroupDB = require('../models/group');
 const StaffDB = require('../models/user_models/staff');
@@ -70,9 +70,9 @@ router.route('/:staffID')
                 error: 'Unable to fetch staff ID: ' + req.params.staffID
             });
         }
-        if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Staffs' && req.userData.userID == req.params.staffID)) {
+        if (req.userData.user_type === global.system || (req.userData.user_type === global.staff && req.userData.userID == req.params.staffID)) {
 
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             try {
                 // Verify if admin and staff belong to same affiliation
                 const error = await permissionChecker.checkPersonIsUnderAdmin(req,res, staff.affiliationId, req.userData.userID)
@@ -89,7 +89,7 @@ router.route('/:staffID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Staffs') {
+        } else if (req.userData.user_type === global.staff) {
             try {
                 const you = await StaffSQL.findByPk(req.userData.userID)
                 if (!staff) {
@@ -145,7 +145,7 @@ router.route('/:staffID')
         }
 
 
-        if (req.userData.user_type === 'Systems' || (req.userData.user_type == "Staffs" && req.userData.userID == req.params.staffID)) {
+        if (req.userData.user_type === global.system || (req.userData.user_type == global.staff && req.userData.userID == req.params.staffID)) {
             try {
             } catch (error) {
                 return res.status(500).json({
@@ -153,7 +153,7 @@ router.route('/:staffID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             console.log('multiple')
             // Remove staff
             try {
@@ -187,7 +187,7 @@ router.route('/:staffID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Staffs') {
+        } else if (req.userData.user_type === global.staff) {
             // Remove staff
             try {
                 //Remove staff from affiliation's list of staffs
@@ -262,7 +262,7 @@ router.route('/:staffID')
                 error: "staff not apart of an affiliation"
             });
         }
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
             try {
             } catch (error) {
                 return res.status(500).json({
@@ -270,7 +270,7 @@ router.route('/:staffID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             // Remove staff
             try {
                 // Verify if staff belonds to admin's affiliation
@@ -295,7 +295,7 @@ router.route('/:staffID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Staffs') {
+        } else if (req.userData.user_type === global.staff) {
             // Remove staff
             try {
                 // Verify if staff belonds to admin's affiliation
@@ -383,7 +383,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
             });
         }
         // Add this staff to User Database
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
             try {
                 if (!req.body.affiliation_id) {
                     return res.status(400).json({
@@ -438,7 +438,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
-                    user_type:"Staff"
+                    user_type:global.staff
 
                 });
                 await affiliation.addStaffs(staff)
@@ -472,7 +472,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             try {
                 const admin = await AdminSQL.findByPk(req.userData.userID)
                 if (!admin) {
@@ -530,7 +530,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
-                    user_type:"Staff"
+                    user_type:global.staff
 
                 });
                 await affiliation.addStaffs(staff)
@@ -563,7 +563,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Staffs') {
+        } else if (req.userData.user_type === global.staff) {
             try {
                 const you = await StaffSQL.findByPk(req.userData.userID)
                 if (!you) {
@@ -627,7 +627,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
-                    user_type:"Staff"
+                    user_type:global.staff
                 });
                 await affiliation.addStaffs(staff)
                 // Update affiliation Staff list
