@@ -27,6 +27,7 @@ const { Joi, celebrate } = require('celebrate');
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
+const global = require('../controllers/globals');
 
 async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
     try {
@@ -37,15 +38,15 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
         console.log(req.userData.user_type, user_type, req.userData.userID, userID)
         // Check both users exist
         let user
-        if (user_type == 'EP') {
+        if (user_type == global.EP) {
             user = await EPSQL.findByPk(req.params.userID)
-        } else if (user_type == 'EPAU') {
+        } else if (user_type == global.EPAU) {
             user = await EPAUSQL.findByPk(req.params.userID)
 
-        } else if (user_type == 'ENPAU') {
+        } else if (user_type == global.ENPAU) {
             user = await ENPAUSQL.findByPk(req.params.userID)
 
-        } else if (user_type == 'resident') {
+        } else if (user_type == global.resident) {
             user = await ResidentSQL.findByPk(req.params.userID)
         } else {
             throw Error("Invalid user type")
@@ -58,16 +59,16 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
             throw Error("Unable to fetch userID: " + userID)
         }
         let friend
-        if (friend_type == 'EP') {
+        if (friend_type == global.EP) {
             friend = await EPSQL.findByPk(req.params.friendID)
 
-        } else if (friend_type == 'EPAU') {
+        } else if (friend_type == global.EPAU) {
             friend = await EPAUSQL.findByPk(req.params.friendID)
 
-        } else if (friend_type == 'ENPAU') {
+        } else if (friend_type == global.ENPAU) {
             friend = await ENPAUSQL.findByPk(req.params.friendID)
 
-        } else if (friend_type == 'resident') {
+        } else if (friend_type == global.resident) {
             friend = await ResidentSQL.findByPk(req.params.friendID)
 
         } else {
@@ -82,13 +83,13 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
         }
         // If for resident or ep, check that you are in charge of that person
         // These requests are done by person in charge
-        if (user_type == 'EP' && req.userData.user_type == 'EPAUs') {
+        if (user_type == global.EP && req.userData.user_type == global.EPAU) {
             if (user.EPControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
                 throw Error("Unauthorized")
             }
             await callbackFunction(user, friend)
-        } else if (user_type == 'resident' && req.userData.user_type == 'EPAUs') {
+        } else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
             console.log(user.ResidentControllerId, req.userData.userID)
             if (user.ResidentControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)

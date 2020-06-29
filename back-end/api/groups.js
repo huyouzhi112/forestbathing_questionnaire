@@ -19,7 +19,7 @@ const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
-
+const global = require('../controllers/globals');
 
 function hasDuplicates(array) {
     let valuesSoFar = Object.create(null);
@@ -86,7 +86,7 @@ router.route('/')
                 error: 'Duplicate staff_ids or resident_ids'
             });
         }
-        if (req.userData.user_type === 'Admins') {
+        if (req.userData.user_type === global.admin) {
             try {
                 // Get admin's affiliation
                 const admin = await AdminSQL.findByPk(req.userData.userID)
@@ -188,7 +188,7 @@ router.route('/')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Staffs') {
+        } else if (req.userData.user_type === global.staff) {
             try {
                 // Get admin's affiliation
                 const staff = await StaffSQL.findByPk(req.userData.userID)
@@ -322,7 +322,7 @@ router.route('/:groupID')
                 error: 'Unable to fetch group ID: ' + req.params.groupID
             });
         }
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
             try {
             } catch (error) {
                 return res.status(500).json({
@@ -330,7 +330,7 @@ router.route('/:groupID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             try {
                 const admin = await AdminSQL.findByPk(req.userData.userID);
                 if (admin.affiliationId != group.affiliationId) {
@@ -346,7 +346,7 @@ router.route('/:groupID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Staffs') {
+        } else if (req.userData.user_type === global.staff) {
             try {
                 const staff = await StaffSQL.findByPk(req.userData.userID);
                 if (staff.affiliationId != group.affiliationId) {
@@ -362,7 +362,7 @@ router.route('/:groupID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Residents') {
+        } else if (req.userData.user_type === global.resident) {
             try {
                 const residents = await group.getResidents()
                 let verified = false
@@ -408,7 +408,7 @@ router.route('/:groupID')
         }
 
 
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
             try {
             } catch (error) {
                 return res.status(500).json({
@@ -416,7 +416,7 @@ router.route('/:groupID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             console.log('multiple')
             // Remove group
             try {
@@ -450,7 +450,7 @@ router.route('/:groupID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Staffs') {
+        } else if (req.userData.user_type === global.staff) {
             console.log('multiple')
             // Remove group
             try {
@@ -526,7 +526,7 @@ router.route('/:groupID')
                 error: "group not apart of an affiliation"
             });
         }
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
             try {
             } catch (error) {
                 return res.status(500).json({
@@ -534,7 +534,7 @@ router.route('/:groupID')
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             // Remove group
             try {
                 // Verify if group belonds to admin's affiliation
@@ -559,7 +559,7 @@ router.route('/:groupID')
                     error: error.message
                 });
             }
-        }  else if (req.userData.user_type === 'Staffs') {
+        }  else if (req.userData.user_type === global.staff) {
             // Remove group
             try {
                 // Verify if group belonds to admin's affiliation
@@ -611,7 +611,7 @@ router.route('/:groupID')
     })
 
 router.put('/:groupID/residents/:residentID', celebrate({ params: RequestValidation.groups_PUT_DELETE_ResidentID_Schema }), async function (req, res) {
-    if (req.userData.user_type === 'Admins') {
+    if (req.userData.user_type === global.admin) {
         try {
             const admin = await AdminSQL.findByPk(req.userData.userID)
             if (!admin) {
@@ -682,7 +682,7 @@ router.put('/:groupID/residents/:residentID', celebrate({ params: RequestValidat
                 error: error.message
             });
         }
-    } else if (req.userData.user_type === 'Staffs') {
+    } else if (req.userData.user_type === global.staff) {
         try {
             const staff = await StaffSQL.findByPk(req.userData.userID)
             if (!staff) {
@@ -769,7 +769,7 @@ router.put('/:groupID/residents/:residentID', celebrate({ params: RequestValidat
 })
 
 router.delete('/:groupID/residents/:residentID', celebrate({ params: RequestValidation.groups_PUT_DELETE_ResidentID_Schema }), async function (req, res) {
-    if (req.userData.user_type === 'Admins') {
+    if (req.userData.user_type === global.admin) {
         try {
             const admin = await AdminSQL.findByPk(req.userData.userID)
             if (!admin) {
@@ -840,7 +840,7 @@ router.delete('/:groupID/residents/:residentID', celebrate({ params: RequestVali
                 error: error.message
             });
         }
-    } else if (req.userData.user_type === 'Staffs') {
+    } else if (req.userData.user_type === global.staff) {
         try {
             const staff = await StaffSQL.findByPk(req.userData.userID)
             if (!staff) {
@@ -928,7 +928,7 @@ router.delete('/:groupID/residents/:residentID', celebrate({ params: RequestVali
 })
 
 router.put('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.groups_PUT_DELETE_StaffID_Schema }), async function (req, res) {
-    if (req.userData.user_type === 'Admins') {
+    if (req.userData.user_type === global.admin) {
         try {
             const admin = await AdminSQL.findByPk(req.userData.userID)
             if (!admin) {
@@ -983,7 +983,7 @@ router.put('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.gr
                 error: error.message
             });
         }
-    } else if (req.userData.user_type === 'Staffs') {
+    } else if (req.userData.user_type === global.staff) {
         try {
             const you = await StaffSQL.findByPk(req.userData.userID)
             if (!you) {
@@ -1053,7 +1053,7 @@ router.put('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.gr
 })
 
 router.delete('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.groups_PUT_DELETE_StaffID_Schema }), async function (req, res) {
-    if (req.userData.user_type === 'Admins') {
+    if (req.userData.user_type === global.admin) {
         try {
             const admin = await AdminSQL.findByPk(req.userData.userID)
             if (!admin) {
@@ -1124,7 +1124,7 @@ router.delete('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation
                 error: error.message
             });
         }
-    } else if (req.userData.user_type === 'Staffs') {
+    } else if (req.userData.user_type === global.staff) {
         try {
             const you = await StaffSQL.findByPk(req.userData.userID)
             if (!you) {
@@ -1212,7 +1212,7 @@ router.delete('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation
 })
 // REDUNDANT (leave): Just call GET /usertype/:groupID
 router.get('/associated_groups/:userID/:user_type', async function (req, res) {
-    const userType = ['residents', 'staffs'/* ,'linked_accounts' */]
+    const userType = [global.resident, global.staff/* ,'linked_accounts' */]
     if (!userType.includes(req.params.user_type)) {
         return res.status(400).json({
             success: false,
@@ -1223,9 +1223,9 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
     const type = req.params.user_type
 
     // If they are themself, then just give
-    if (req.userData.user_type === 'Systems' || req.userData.userID == req.params.userID) {
+    if (req.userData.user_type === global.system || req.userData.userID == req.params.userID) {
         try {
-            if (type == 'residents') {
+            if (type == global.resident) {
                 // Verify if the Admin's affiliation is same as requested affiliation
                 user = await ResidentSQL.findByPk(req.params.userID)
                 if (!user) {
@@ -1236,7 +1236,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                 }
 
 
-            } else if (type == 'staffs') {
+            } else if (type == global.staff) {
                 // Verify if the Admin's affiliation is same as requested affiliation
                 user = await StaffSQL.findByPk(req.params.userID)
                 if (!user) {
@@ -1259,7 +1259,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                 error: error.message
             });
         }
-    } else if (req.userData.user_type === 'Staffs') {
+    } else if (req.userData.user_type === global.staff) {
         try {
             const staff = await StaffSQL.findByPk(req.userData.userID)
             if (!staff) {
@@ -1268,9 +1268,9 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                     error: 'Unable to fetch your account'
                 });
             }
-            if (type == 'residents') {
+            if (type == global.resident) {
                 user = await ResidentSQL.findByPk(req.params.userID)
-            } else if (type == 'staffs') {
+            } else if (type == global.staff) {
                 user = await StaffSQL.findByPk(req.params.userID)
             }
             if(!user){
@@ -1317,7 +1317,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                     error: 'Unauthorized'
                 });
             }
-            if (type == 'residents') {
+            if (type == global.resident) {
                 user = await ResidentSQL.findByPk(req.params.userID)
                 if(!user){
                     return res.status(404).json({
@@ -1325,7 +1325,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                         error: 'Unable to fetch accountID ' + req.params.userID
                     });
                 }
-            } else if (type == 'staffs') {
+            } else if (type == global.staff) {
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized'
@@ -1338,7 +1338,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                 error: error.message
             });
         }
-    } else if (req.userData.user_type === 'Admins') {
+    } else if (req.userData.user_type === global.admin) {
         try {
             const admin = await AdminSQL.findByPk(req.userData.userID)
             if (!admin) {
@@ -1347,9 +1347,9 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                     error: 'Unable to fetch your account'
                 });
             }
-            if (type == 'residents') {
+            if (type == global.resident) {
                 user = await ResidentSQL.findByPk(req.params.userID)
-            } else if (type == 'staffs') {
+            } else if (type == global.staff) {
                 user = await StaffSQL.findByPk(req.params.userID)
             }
             if(!user){
@@ -1407,10 +1407,10 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
     // const type = req.params.user_type
     // try{
     //     let groups_associated
-    //     if(type=='residents'){
+    //     if(type==global.resident){
     //         groups_associated = await GroupDB.find({resident_ids:req.params.userID})
 
-    //     }else if(type=='staffs'){
+    //     }else if(type==global.staff){
     //         groups_associated = await GroupDB.find({staff_ids:req.params.userID})
 
     //     }else{
@@ -1433,7 +1433,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
 })
 
 router.get('/staff_in_charge/:staffID/residents', async function (req, res) {
-    if (req.userData.user_type === 'Staffs' && (req.userData.userID == req.params.staffID) ){
+    if (req.userData.user_type === global.staff && (req.userData.userID == req.params.staffID) ){
         try {
             const staff = await StaffSQL.findByPk(req.params.staffID)
             if(!staff){
