@@ -25,6 +25,7 @@ const sequelize = require('../sql/database/connection')
 
 const helper  = require('../functions/helper')
 const errors_list = require('../controllers/errors');
+const global = require('../controllers/globals');
 
 //Affiliation Units and Unit history
 const AffiliationUnitSQL = require('../sql/src/models/long_term_care_models/affiliation_unit');
@@ -44,7 +45,7 @@ function deleteSaltAndHash(user){
 router.route('/')
     // Get ALL Affiliations
    /*  .get(async function(req, res) {
-        if (req.userData.user_type !== 'System') {
+        if (req.userData.user_type !== global.system) {
             return res.status(401).send({
                 success: false,
                 error: 'Unauthorized'
@@ -79,7 +80,7 @@ router.route('/')
             return errors_list.affiliation_name_missing(res);
         }
 
-/*         if (req.userData.user_type === 'System') {
+/*         if (req.userData.user_type === global.system) {
             try {
                 const affiliation = await AffiliationDB.create({
                     affiliation_name: req.body.affiliation_name,
@@ -107,7 +108,7 @@ router.route('/')
             }
         } */
    
-        if (req.userData.user_type === 'Admins') {
+        if (req.userData.user_type === global.admin) {
             try {
                 const admin = await AdminSQL.findByPk(req.userData.userID);
                 if (admin.affiliationId) {
@@ -176,7 +177,7 @@ router.route('/')
         }), 
         
         async function(req, res) {
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
             try {
                 const affiliation = await AffiliationSQL.findByPk(req.params.affiliation_id);
                 if (!affiliation) {
@@ -206,13 +207,13 @@ router.route('/')
                 }
                 let you 
                 let DB
-                if(req.userData.user_type === 'Admins'){
+                if(req.userData.user_type === global.admin){
                     DB = AdminSQL
                 }
-                // else if(req.userData.user_type === 'Residents'){
+                // else if(req.userData.user_type === global.resident){
                 //     DB = ResidentSQL
                 // }
-                // else if(req.userData.user_type === 'Staffs'){
+                // else if(req.userData.user_type === global.staff){
                 //     DB = StaffSQL
                 // }
                 // else if(req.userData.user_type === 'LinkedAccounts'){
@@ -265,7 +266,7 @@ router.route('/')
     
         async function(req,res){
         // delete original_admin_id
-        if(req.userData.user_type==='Admins'){
+        if(req.userData.user_type===global.admin){
             try {
                 //Find affiliation that this admin is super admin of
                 const admin = await AdminSQL.findByPk(req.userData.userID)
@@ -307,7 +308,7 @@ router.route('/')
         }), 
     
         async function(req, res) {
-        if (req.userData.user_type === 'System') {
+        if (req.userData.user_type === global.system) {
             try {
                 const affiliation = await AffiliationDB.findByIdAndDelete(req.params.affiliation_id);
                 if (!affiliation) {
@@ -355,9 +356,9 @@ router.get('/:affiliation_id/admins',
         const admins = await AdminSQL.findAll({where:{affiliationId: req.params.affiliation_id}
             ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
         });
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
 
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             try {
                 const you = await AdminSQL.findByPk(req.userData.userID)
                 if(you.affiliationId != req.params.affiliation_id){
@@ -518,9 +519,9 @@ router.get('/:affiliation_id/units',
                 ,attributes:{exclude:['createdAt', 'updatedAt']}
             });
         } 
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
 
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             try {
                 const you = await AdminSQL.findByPk(req.userData.userID)
                 if(you.affiliationId != req.params.affiliation_id){
@@ -531,7 +532,7 @@ router.get('/:affiliation_id/units',
                 return errors_list.general(res, error);
             }
         } 
-        else if (req.userData.user_type === 'Staffs') {
+        else if (req.userData.user_type === global.staff) {
             try {
                 const staff = await StaffSQL.findByPk(req.userData.userID)
               
@@ -620,9 +621,9 @@ router.get('/:affiliation_id/epaus',
             } 
             }
             
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
 
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             try {
                 const you = await AdminSQL.findByPk(req.userData.userID)
                 if(you.affiliationId != req.params.affiliation_id){
@@ -633,7 +634,7 @@ router.get('/:affiliation_id/epaus',
                 return errors_list.general(res, error);
             }
         } 
-        else if (req.userData.user_type === 'Staffs') {
+        else if (req.userData.user_type === global.staff) {
             try {
                 const staff = await StaffSQL.findByPk(req.userData.userID)
               

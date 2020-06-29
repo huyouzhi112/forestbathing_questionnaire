@@ -29,6 +29,7 @@ const AuthenticateValidation = require("../request-schemas/accounts/authenticate
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
 const friendHelper = require('../controllers/friend')
+const global = require('../controllers/globals');
 
 // Routing
 
@@ -46,7 +47,7 @@ router.route('/:EPAUID')
         }),
 
         async function (req, res) {
-            // if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'EPAUs' && req.userData.userID === req.params.EPAUID)) {
+            // if (req.userData.user_type === global.system || (req.userData.user_type === global.EPAU && req.userData.userID === req.params.EPAUID)) {
                 try {
                     const epau = await EPAUSQL.findByPk(
                         req.params.EPAUID,
@@ -95,7 +96,7 @@ router.route('/:EPAUID')
         }),
 
         async function (req, res) {
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'EPAUs' && req.userData.userID === req.params.EPAUID)) {
+            if (req.userData.user_type === global.system || (req.userData.user_type === global.EPAU && req.userData.userID === req.params.EPAUID)) {
                 try {
                     const epau = await EPAUSQL.findByPk(
                         req.params.EPAUID,
@@ -138,7 +139,7 @@ router.route('/:EPAUID')
         }),
 
         async function (req, res) {
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'EPAUs' && req.userData.userID === req.params.EPAUID)) {
+            if (req.userData.user_type === global.system || (req.userData.user_type === global.EPAU && req.userData.userID === req.params.EPAUID)) {
                 try {
                     const epau = await EPAUSQL.findByPk(
                         req.params.EPAUID,
@@ -192,7 +193,7 @@ router.post('/signup',
                 middle_name: req.body.middle_name || '',
                 last_name: req.body.last_name,
                 numberOfSubscriptions: 1,
-                user_type: "EPAU"
+                user_type: global.EPAU
             });
             let codes = []
             for (let i = 0; i < 5; i++) {
@@ -218,7 +219,7 @@ router.post('/signup',
 
 router.post('/buy-subscription', checkAuth, async function (req, res) {
     try {
-        if (req.userData.user_type != 'EPAUs') {
+        if (req.userData.user_type != global.EPAU) {
             return errors_list.unauthorized(res)
         }
         const you = await EPAUSQL.findByPk(req.userData.userID)

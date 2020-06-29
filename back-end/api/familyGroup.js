@@ -22,6 +22,7 @@ const FamilyGroupJunctionSQLs = require('../sql/src/models/family_group_junction
 
 const errors_list = require('../controllers/errors');
 const { Op } = require('sequelize');
+const global = require('../controllers/globals');
 
 //checks if there are any duplicate values within array
 function hasDuplicates(array) {
@@ -98,24 +99,24 @@ function noneContained(ids, container){
 //FAMILY GROUP MUST HAVE EP, RESIDENT, EPAU, ENPAU ALL EAGER LOADED
 async function errorAlreadyInGroup(outsiderType, outsiderId, family_group, res){
     //check the outsider exists and add them to family group
-    if(outsiderType === 'EP'){
+    if(outsiderType === global.EP){
         if(!noneContained( [outsiderId], family_group.EPs)){
-            return errors_list.already_joined(res, 'EP');
+            return errors_list.already_joined(res, global.EP);
         }
 
-    } else if(outsiderType === 'Resident'){
+    } else if(outsiderType === global.resident){
         if(!noneContained( [outsiderId], family_group.residents)){
-            return errors_list.already_joined(res, 'resident');
+            return errors_list.already_joined(res, global.resident);
         }
 
-    } else if(outsiderType === 'EPAU'){
+    } else if(outsiderType === global.EPAU){
         if(!noneContained( [outsiderId], family_group.EPAUs)){
-            return errors_list.already_joined(res, 'EPAU');
+            return errors_list.already_joined(res, global.EPAU);
         }
 
-    } else if(outsiderType === 'ENPAU'){
+    } else if(outsiderType === global.ENPAU){
         if(!noneContained( [outsiderId], family_group.ENPAUs)){
-            return errors_list.already_joined(res, 'ENPAU');
+            return errors_list.already_joined(res, global.ENPAU);
         }
 
     } else {
@@ -125,22 +126,22 @@ async function errorAlreadyInGroup(outsiderType, outsiderId, family_group, res){
 
 //check if the entity exists
 async function errorExistenceFamilyGroupRoles(outsiderType, outsiderId, res){
-    if(outsiderType === 'EP'){
+    if(outsiderType === global.EP){
         //fetch the EP
         const ep = await EPSQL.findByPk(outsiderId);
         if(!ep) { return errors_list.EP_not_found(res, outsiderId); }
 
-    } else if(outsiderType === 'Resident'){
+    } else if(outsiderType === global.resident){
         //fetch the resident
         const resident = await ResidentSQL.findByPk(outsiderId);
         if(!resident) { return errors_list.resident_not_found(res, outsiderId); }
 
-    } else if(outsiderType === 'EPAU'){
+    } else if(outsiderType === global.EPAU){
         //fetch the EPAU
         const epau = await EPAUSQL.findByPk(outsiderId);
         if(!epau) { return errors_list.EPAU_not_found(res, outsiderId); }
 
-    } else if(outsiderType === 'ENPAU'){
+    } else if(outsiderType === global.ENPAU){
         //fetch the ENPAU
         const enpau = await ENPAUSQL.findByPk(outsiderId);
         if(!enpau) { return errors_list.ENPAU_not_found(res, outsiderId); }
@@ -152,7 +153,7 @@ async function errorExistenceFamilyGroupRoles(outsiderType, outsiderId, res){
 
 //checks if the entity instance exists in database and user has control over entity requests
 async function errorExistenceOrHandlingPermission(outsiderType, outsiderId, userID, res){
-    if(outsiderType === 'EP'){
+    if(outsiderType === global.EP){
         //fetch the EP
         const ep = await EPSQL.findByPk(outsiderId);
         if(!ep) { return errors_list.EP_not_found(res, outsiderId); }
@@ -164,7 +165,7 @@ async function errorExistenceOrHandlingPermission(outsiderType, outsiderId, user
 
         //return no error
 
-    } else if(outsiderType === 'Resident'){
+    } else if(outsiderType === global.resident){
         //fetch the resident
         const resident = await ResidentSQL.findByPk(outsiderId);
         if(!resident) { return errors_list.resident_not_found(res, outsiderId); }
@@ -174,7 +175,7 @@ async function errorExistenceOrHandlingPermission(outsiderType, outsiderId, user
             return errors_list.unauthorized(res);
         }
 
-    } else if(outsiderType === 'EPAU'){
+    } else if(outsiderType === global.EPAU){
         //fetch the EPAU
         const epau = await EPAUSQL.findByPk(outsiderId);
         if(!epau) { return errors_list.EPAU_not_found(res, outsiderId); }
@@ -184,7 +185,7 @@ async function errorExistenceOrHandlingPermission(outsiderType, outsiderId, user
             return errors_list.unauthorized(res);
         }
 
-    } else if(outsiderType === 'ENPAU'){
+    } else if(outsiderType === global.ENPAU){
         //fetch the ENPAU
         const enpau = await ENPAUSQL.findByPk(outsiderId);
         if(!enpau) { return errors_list.ENPAU_not_found(res, outsiderId); }
@@ -202,7 +203,7 @@ async function errorExistenceOrHandlingPermission(outsiderType, outsiderId, user
 router.route('/')   // Get all family groups
     
     .get(checkAuth, async function (req, res) {
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
             try {
                 const family_groups = await FamilyGroupSQL.findAll();
                 if (!family_groups) {return errors_list.family_groups_not_found(res);}
@@ -235,13 +236,13 @@ router.post('/create', checkAuth,
             }
 
             let family_group_manager_id;
-            if(req.userData.user_type === 'Systems'){   //Centivizer admins have permission
+            if(req.userData.user_type === global.system){   //Centivizer admins have permission
                 if(!req.body.manager_id){                //check that a manager (EPAU) ID was provided
                     return errors_list.need_manager_id(res);
                 }
                 family_group_manager_id = req.body.manager_id;
 
-            } else if (req.userData.user_type === 'EPAUs') { //EPAU creates family grounp under their account
+            } else if (req.userData.user_type === global.EPAU) { //EPAU creates family grounp under their account
                 family_group_manager_id = req.userData.userID;
             
             } else {
@@ -289,7 +290,7 @@ router.post('/create', checkAuth,
 
             req.body.EP_ids.forEach( (id) => {  //EPs
                 new_requests.push({
-                    outsiderType: 'EP',
+                    outsiderType: global.EP,
                     outsiderId: id,
                     fromManager: true,
                     fromOutsider: false,
@@ -300,7 +301,7 @@ router.post('/create', checkAuth,
 
             req.body.resident_ids.forEach( (id) => {  //residents
                 new_requests.push({
-                    outsiderType: 'Resident',
+                    outsiderType: global.resident,
                     outsiderId: id,
                     fromManager: true,
                     fromOutsider: false,
@@ -312,7 +313,7 @@ router.post('/create', checkAuth,
             req.body.EPAU_ids.forEach( (id) => {  //EPAU
                 if(id !== family_group_manager_id){     //cannot add the manager twice
                     new_requests.push({
-                        outsiderType: 'EPAU',
+                        outsiderType: global.EPAU,
                         outsiderId: id,
                         fromManager: true,
                         fromOutsider: false,
@@ -324,7 +325,7 @@ router.post('/create', checkAuth,
 
             req.body.ENPAU_ids.forEach( (id) => {  //ENPAU
                 new_requests.push({
-                    outsiderType: 'ENPAU',
+                    outsiderType: global.ENPAU,
                     outsiderId: id,
                     fromManager: true,
                     fromOutsider: false,
@@ -372,9 +373,9 @@ router.route('/:family_group_name')
     
                 if (!family_group) { return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
     
-                if (req.userData.user_type === 'Systems') {
+                if (req.userData.user_type === global.system) {
                     //centivizer admin have permission
-                } else if (req.userData.user_type === 'EPAUs') {
+                } else if (req.userData.user_type === global.EPAU) {
                     const epaus = await family_group.getEPAUs();
 
                     //check that the EPAU is in this group
@@ -386,7 +387,7 @@ router.route('/:family_group_name')
                     });
                     if (!verified) {return errors_list.not_in_family_group(res);}
                     
-                } else if (req.userData.user_type === 'ENPAUs') {
+                } else if (req.userData.user_type === global.ENPAU) {
                     const enpaus = await family_group.getENPAUs();
 
                     //check that the ENPAU is in this group
@@ -428,9 +429,9 @@ router.route('/:family_group_name')
                 const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name);
                 if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
 
-                if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to edit
+                if (req.userData.user_type === global.system) {     //Centivizer admin have permission to edit
                     
-                } else if (req.userData.user_type === 'EPAUs') { //check that they are the manager
+                } else if (req.userData.user_type === global.EPAU) { //check that they are the manager
                     if(family_group.managerId !== req.userData.userID){ console.log('you are not manager!');
                         return errors_list.unauthorized(res);
                     } 
@@ -485,7 +486,7 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
                 return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);
             }
 
-            if(req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId){  // check identity
+            if(req.userData.user_type !== global.EPAU || req.userData.userID !== family_group.managerId){  // check identity
                 console.log('You are not manager!');
                 return errors_list.unauthorized(res);
             }
@@ -496,25 +497,25 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
             
             //send requests to EPAUs overlooking the listed EPs
             not_found = await checkNotExists(req.body.EP_ids, EPSQL);
-            if(not_found){return errors_list.one_or_more_not_found(res, 'EP');}
+            if(not_found){return errors_list.one_or_more_not_found(res, global.EP);}
             
             //check that no EP has been already invited to join the group
-            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.EP_ids, 'EP');
-            if(already_invited){return errors_list.already_invited(res, 'EP');}
+            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.EP_ids, global.EP);
+            if(already_invited){return errors_list.already_invited(res, global.EP);}
 
             //check that no EP has already requested to join the group
-            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.EP_ids, 'EP');
-            if(already_requested){return errors_list.already_requested_to_join_with_type(res, 'EP');}
+            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.EP_ids, global.EP);
+            if(already_requested){return errors_list.already_requested_to_join_with_type(res, global.EP);}
 
             //check that no EP is already in the group
             if(!noneContained(req.body.EP_ids, family_group.EPs)){
-                return errors_list.already_joined(res, 'EP');
+                return errors_list.already_joined(res, global.EP);
             }
 
             //create the new requests to be stored in database
             req.body.EP_ids.forEach( (id) => {
                 new_requests.push({
-                    outsiderType: 'EP',
+                    outsiderType: global.EP,
                     outsiderId: id,
                     fromManager: true,
                     fromOutsider: false,
@@ -527,25 +528,25 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
 
             //make sure that all listed residents exist
             not_found = await checkNotExists(req.body.resident_ids, ResidentSQL);
-            if(not_found){return errors_list.one_or_more_not_found(res, 'resident');}
+            if(not_found){return errors_list.one_or_more_not_found(res, global.resident);}
             
             //check that no resident has been already invited to join the group
-            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.resident_ids, 'Resident');
-            if(already_invited){return errors_list.already_invited(res, 'resident');}
+            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.resident_ids, global.resident);
+            if(already_invited){return errors_list.already_invited(res, global.resident);}
 
             //check that no resident has already requested to join the group
-            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.resident_ids, 'Resident');
-            if(already_requested){return errors_list.already_requested_to_join_with_type(res, 'Resident');}
+            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.resident_ids, global.resident);
+            if(already_requested){return errors_list.already_requested_to_join_with_type(res, global.resident);}
 
             //check that no resident is already in the group
             if(!noneContained(req.body.resident_ids, family_group.residents)){
-                return errors_list.already_joined(res, 'resident');
+                return errors_list.already_joined(res, global.resident);
             }
 
             //create the requests to be stored later
             req.body.resident_ids.forEach( (id) => {
                 new_requests.push({
-                    outsiderType: 'Resident',
+                    outsiderType: global.resident,
                     outsiderId: id,
                     fromManager: true,
                     fromOutsider: false,
@@ -558,25 +559,25 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
 
             //check that all the listed EPAUs exist in database
             not_found = await checkNotExists(req.body.EPAU_ids, EPAUSQL);
-            if(not_found){return errors_list.one_or_more_not_found(res, 'EPAU');}
+            if(not_found){return errors_list.one_or_more_not_found(res, global.EPAU);}
             
             //check that no EPAU has been already invited to join the group
-            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.EPAU_ids, 'EPAU');
-            if(already_invited){return errors_list.already_invited(res, 'EPAU');}
+            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.EPAU_ids, global.EPAU);
+            if(already_invited){return errors_list.already_invited(res, global.EPAU);}
 
             //check that no EPAU has already requested to join the group
-            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.EPAU_ids, 'EPAU');
-            if(already_requested){return errors_list.already_requested_to_join_with_type(res, 'EPAU');}
+            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.EPAU_ids, global.EPAU);
+            if(already_requested){return errors_list.already_requested_to_join_with_type(res, global.EPAU);}
 
             //check that no EPAU is already in the group
             if(!noneContained(req.body.EPAU_ids, family_group.EPAUs)){
-                return errors_list.already_joined(res, 'EPAU');
+                return errors_list.already_joined(res, global.EPAU);
             }
 
             //create requests to be stored in database
             req.body.EPAU_ids.forEach( (id) => {
                 new_requests.push({
-                    outsiderType: 'EPAU',
+                    outsiderType: global.EPAU,
                     outsiderId: id,
                     fromManager: true,
                     fromOutsider: false,
@@ -589,25 +590,25 @@ router.post('/:family_group_name/request-from-manager', //checkAuth,
 
             //check that all listed ENPAUs exist in database
             not_found = await checkNotExists(req.body.ENPAU_ids, ENPAUSQL);
-            if(not_found){return errors_list.one_or_more_not_found(res, 'ENPAU');}
+            if(not_found){return errors_list.one_or_more_not_found(res, global.ENPAU);}
             
             //check that no ENPAU has been already invited to join the group
-            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.ENPAU_ids, 'ENPAU');
-            if(already_invited){return errors_list.already_invited(res, 'ENPAU');}
+            already_invited = await checkAlreadyInvitedByManager(req.params.family_group_name, req.body.ENPAU_ids, global.ENPAU);
+            if(already_invited){return errors_list.already_invited(res, global.ENPAU);}
 
             //check that no ENPAU has already requested to join the group
-            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.ENPAU_ids, 'ENPAU');
-            if(already_requested){return errors_list.already_requested_to_join_with_type(res, 'ENPAU');}
+            already_requested = await checkAlreadyRequestedToJoin(req.params.family_group_name, req.body.ENPAU_ids, global.ENPAU);
+            if(already_requested){return errors_list.already_requested_to_join_with_type(res, global.ENPAU);}
 
             //check that no ENPAU is already in the family group
             if(!noneContained(req.body.ENPAU_ids, family_group.ENPAUs)){
-                return errors_list.already_joined(res, 'ENPAU');
+                return errors_list.already_joined(res, global.ENPAU);
             }
 
             //create requests to be stored in database
             req.body.ENPAU_ids.forEach( (id) => {
                 new_requests.push({
-                    outsiderType: 'ENPAU',
+                    outsiderType: global.ENPAU,
                     outsiderId: id,
                     fromManager: true,
                     fromOutsider: false,
@@ -666,7 +667,7 @@ router.put('/:requestId/accept-request-from-manager', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //permission checking
-            if(req.userData.user_type === 'Systems'){
+            if(req.userData.user_type === global.system){
                 let existence_error = await errorExistenceFamilyGroupRoles(request.outsiderType, request.outsiderId, res);
                 if(existence_error){ return existence_error; }
 
@@ -680,25 +681,25 @@ router.put('/:requestId/accept-request-from-manager', checkAuth,
             if(already_joined_error){ return already_joined_error; }
             
             //add person to family group
-            if(request.outsiderType === 'EP'){
+            if(request.outsiderType === global.EP){
                 await FamilyGroupJunctionSQLs.FamilyGroupEP.create({
                     familyGroupName: request.familyGroupName,
                     EPId: request.outsiderId,
                 })
 
-            } else if(request.outsiderType === 'Resident'){
+            } else if(request.outsiderType === global.resident){
                 await FamilyGroupJunctionSQLs.FamilyGroupResident.create({
                     familyGroupName: request.familyGroupName,
                     residentId: request.outsiderId,
                 });
 
-            } else if(request.outsiderType === 'EPAU'){
+            } else if(request.outsiderType === global.EPAU){
                 await FamilyGroupJunctionSQLs.FamilyGroupEPAU.create({
                     familyGroupName: request.familyGroupName,
                     EPAUId: request.outsiderId,
                 });
 
-            } else if(request.outsiderType === 'ENPAU'){
+            } else if(request.outsiderType === global.ENPAU){
                 await FamilyGroupJunctionSQLs.FamilyGroupENPAU.create({
                     familyGroupName: request.familyGroupName,
                     ENPAUId: request.outsiderId,
@@ -760,7 +761,7 @@ router.put('/:requestId/reject-request-from-manager', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //permission checking
-            if(req.userData.user_type === 'Systems'){
+            if(req.userData.user_type === global.system){
                 let existence_error = await errorExistenceFamilyGroupRoles(request.outsiderType, request.outsiderId, res);
                 if(existence_error){ return existence_error; }
 
@@ -815,7 +816,7 @@ router.delete('/:requestId/cancel-request-from-manager', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //check that the user is the family group manager
-            if(req.userData.user_type !== 'Systems' && (req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId)){ console.log('you are not the manager');
+            if(req.userData.user_type !== global.system && (req.userData.user_type !== global.EPAU || req.userData.userID !== family_group.managerId)){ console.log('you are not the manager');
                 return errors_list.unauthorized(res);
             }
 
@@ -863,7 +864,7 @@ router.post('/:family_group_name/request-from-outsider', checkAuth,
             }
 
             //permission checking
-            if(req.userData.user_type === 'Systems'){
+            if(req.userData.user_type === global.system){
                 let existence_error = await errorExistenceFamilyGroupRoles(req.body.outsider_type, req.body.outsider_id, res);
                 if(existence_error){ return existence_error; }
 
@@ -943,7 +944,7 @@ router.put('/:requestId/accept-request-from-outsider', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //check that the user is the family group manager
-            if(req.userData.user_type !== 'Systems' && (req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId)){ console.log('you are not the manager');
+            if(req.userData.user_type !== global.system && (req.userData.user_type !== global.EPAU || req.userData.userID !== family_group.managerId)){ console.log('you are not the manager');
                 return errors_list.unauthorized(res);
             }
 
@@ -952,25 +953,25 @@ router.put('/:requestId/accept-request-from-outsider', checkAuth,
             if(error){ return error; }
 
             //check the outsider exists and add them to family group
-            if(request.outsiderType === 'EP'){
+            if(request.outsiderType === global.EP){
                 const ep = await EPSQL.findByPk(request.outsiderId);
                 if(!ep){ return errors_list.EP_not_found(res, request.EPId); }
 
                 await family_group.addEP(ep);
 
-            } else if(request.outsiderType === 'Resident'){
+            } else if(request.outsiderType === global.resident){
                 const resident = await ResidentSQL.findByPk(request.outsiderId);
                 if(!resident){ return errors_list.resident_not_found(res, request.outsiderId); }
 
                 await family_group.addResident(resident);
 
-            } else if(request.outsiderType === 'EPAU'){
+            } else if(request.outsiderType === global.EPAU){
                 const epau = await EPAUSQL.findByPk(request.outsiderId);
                 if(!epau){ return errors_list.EPAU_not_found(res, request.outsiderId); }
 
                 await family_group.addEPAU(epau);
 
-            } else if(request.outsiderType === 'ENPAU'){
+            } else if(request.outsiderType === global.ENPAU){
                 const enpau = await ENPAUSQL.findByPk(request.outsiderId);
                 if(!enpau){ return errors_list.ENPAU_not_found(res, request.outsiderId); }
 
@@ -1031,7 +1032,7 @@ router.put('/:requestId/reject-request-from-outsider', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //check that the user is the family group manager
-            if(req.userData.user_type !== 'Systems' && (req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId)){ console.log('you are not the manager');
+            if(req.userData.user_type !== global.system && (req.userData.user_type !== global.EPAU || req.userData.userID !== family_group.managerId)){ console.log('you are not the manager');
                 return errors_list.unauthorized(res);
             }
 
@@ -1090,7 +1091,7 @@ router.delete('/:requestId/cancel-request-from-outsider', checkAuth,
             if(request.status !== 'pending'){ return errors_list.request_not_open(res);}
 
             //permission checking
-            if(req.userData.user_type === 'Systems'){
+            if(req.userData.user_type === global.system){
                 let existence_error = await errorExistenceFamilyGroupRoles(request.outsiderType, request.outsiderId, res);
                 if(existence_error){ return existence_error; }
 
@@ -1135,18 +1136,18 @@ router.delete('/:family_group_name/remove-members', checkAuth,
             const family_group = await FamilyGroupSQL.findByPk(req.params.family_group_name);   // fetch family group
             if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
 
-            if (req.userData.user_type === 'Systems') {     //Centivizer admin have permission to remove people
+            if (req.userData.user_type === global.system) {     //Centivizer admin have permission to remove people
                 
-            } else if (req.userData.user_type === 'EPAUs') { //check that they are the manager
+            } else if (req.userData.user_type === global.EPAU) { //check that they are the manager
                 if(family_group.managerId !== req.userData.userID){ 
                     //check if the only people they are trying to remove are themself and the profiles under them
 
                     //ENPAUs definitely not allowed
-                    if(req.body.ENPAU_ids.length !== 0){ return errors_list.cannot_remove_type(res, 'ENPAU'); }
+                    if(req.body.ENPAU_ids.length !== 0){ return errors_list.cannot_remove_type(res, global.ENPAU); }
 
                     //ENPAUs: only themself if any
                     if(req.body.EPAU_ids.length > 1 || (req.body.EPAU_ids.length === 1 && req.body.EPAU_ids[0] !== req.userData.userID)){
-                        return errors_list.cannot_remove_type(res, 'EPAU');
+                        return errors_list.cannot_remove_type(res, global.EPAU);
                     }
 
                     //check if they are in charge of all the profiles to remove
@@ -1166,7 +1167,7 @@ router.delete('/:family_group_name/remove-members', checkAuth,
                                 break;
                             }
                         }
-                        if(!found){ return errors_list.cannot_remove_type(res, 'EP'); }
+                        if(!found){ return errors_list.cannot_remove_type(res, global.EP); }
                     }
                     
                     //check through all the Residents
@@ -1181,24 +1182,24 @@ router.delete('/:family_group_name/remove-members', checkAuth,
                                 break;
                             }
                         }
-                        if(!found){ return errors_list.cannot_remove_type(res, 'resident'); }
+                        if(!found){ return errors_list.cannot_remove_type(res, global.resident); }
                     }
 
                 }
                 //if they are the manager, they can remove anyone they want
                     
-            } else if (req.userData.user_type === 'ENPAUs'){
+            } else if (req.userData.user_type === global.ENPAU){
                 //check if the only person they are trying to remove is themself
-                if(req.body.EP_ids.length > 0){ return errors_list.cannot_remove_type(res, 'EP');}
+                if(req.body.EP_ids.length > 0){ return errors_list.cannot_remove_type(res, global.EP);}
 
-                if(req.body.resident_ids.length > 0){ return errors_list.cannot_remove_type(res, 'resident');}
+                if(req.body.resident_ids.length > 0){ return errors_list.cannot_remove_type(res, global.resident);}
 
-                if(req.body.EPAU_ids.length > 0){ return errors_list.cannot_remove_type(res, 'EPAU');}
+                if(req.body.EPAU_ids.length > 0){ return errors_list.cannot_remove_type(res, global.EPAU);}
 
-                if(req.body.ENPAU_ids.length > 1){ return errors_list.cannot_remove_type(res, 'ENPAU');}
+                if(req.body.ENPAU_ids.length > 1){ return errors_list.cannot_remove_type(res, global.ENPAU);}
 
                 if(req.body.ENPAU_ids.length === 1 && req.body.ENPAU_ids[0] !== req.userData.userID){ 
-                    return errors_list.cannot_remove_type(res, 'ENPAU');
+                    return errors_list.cannot_remove_type(res, global.ENPAU);
                 }
 
             } else {    //unauthorized
@@ -1355,7 +1356,7 @@ router.get('/all-family-group-requests/:userType/:userID', checkAuth,
 
         try{
             //permission checking
-            if(req.userData.user_type === 'Systems'){
+            if(req.userData.user_type === global.system){
                 let existence_error = await errorExistenceFamilyGroupRoles(req.params.userType, req.params.userID, res);
                 if(existence_error){ return existence_error; }
 
@@ -1403,7 +1404,7 @@ router.get('/manager-family-group-requests/:family_group_name', checkAuth,
             if (!family_group) {return errors_list.family_group_with_name_not_found(res, req.params.family_group_name);}
 
             //check if user is the manager
-            if(req.userData.user_type !== 'Systems' && (req.userData.user_type !== 'EPAUs' || req.userData.userID !== family_group.managerId)){
+            if(req.userData.user_type !== global.system && (req.userData.user_type !== global.EPAU || req.userData.userID !== family_group.managerId)){
                 console.log('You are not manager!');
                 return errors_list.unauthorized(res);
             }

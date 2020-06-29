@@ -28,6 +28,7 @@ const AuthenticateValidation = require("../request-schemas/accounts/authenticate
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
 const friendHelper = require('../controllers/friend')
+const global = require('../controllers/globals');
 
 // Routing
 
@@ -56,9 +57,9 @@ router.route('/:EPID')
                         error:"Unable to fetch account"
                     })
                 }
-                // if (req.userData.user_type === 'Systems') {
+                // if (req.userData.user_type === global.system) {
 
-                // } else if (req.userData.user_type == 'EPAUs' && req.userData.userID == ep.EPControllerId) {
+                // } else if (req.userData.user_type == global.EPAU && req.userData.userID == ep.EPControllerId) {
 
                 // } else {
                 //     return errors_list.unauthorized(res);
@@ -102,9 +103,9 @@ router.route('/:EPID')
                         error:"Unable to fetch account"
                     })
                 }
-                if (req.userData.user_type === 'Systems') {
+                if (req.userData.user_type === global.system) {
 
-                } else if (req.userData.user_type == 'EPAUs' && req.userData.userID == ep.EPControllerId) {
+                } else if (req.userData.user_type == global.EPAU && req.userData.userID == ep.EPControllerId) {
 
                 } else {
                     return errors_list.unauthorized(res);
@@ -154,9 +155,9 @@ router.route('/:EPID')
                         error:"Unable to fetch account"
                     })
                 }
-                if (req.userData.user_type === 'Systems') {
+                if (req.userData.user_type === global.system) {
 
-                } else if (req.userData.user_type == 'EPAUs' && req.userData.userID == ep.EPControllerId) {
+                } else if (req.userData.user_type == global.EPAU && req.userData.userID == ep.EPControllerId) {
 
                 } else {
                     return errors_list.unauthorized(res);
@@ -180,7 +181,7 @@ router.post('/new-subscription',
     celebrate({ body: SignupEditValidation.accounts_POST_schema }),
     checkAuth,
     async function (req, res) {
-        if (req.userData.user_type != "EPAUs") {
+        if (req.userData.user_type != global.EPAU) {
             return errors_list.unauthorized(res)
         }
         // Add this user to User Database
@@ -220,7 +221,7 @@ router.post('/new-subscription',
                 middle_name: req.body.middle_name || '',
                 last_name: req.body.last_name,
                 age: req.body.age || -1,
-                user_type: "EP",
+                user_type: global.EP,
                 profile_status: "Subscribed",
                 EPControllerId: epau.id
             });

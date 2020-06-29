@@ -30,6 +30,8 @@ const AuthenticateValidation = require("../request-schemas/accounts/authenticate
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
 const friendHelper = require('../controllers/friend')
+const global = require('../controllers/globals');
+
 // Routing
 
 
@@ -46,7 +48,7 @@ router.route('/:ENPAUID')
         }),
 
         async function (req, res) {
-            // if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'ENPAUs' && req.userData.userID === req.params.ENPAUID)) {
+            // if (req.userData.user_type === global.system || (req.userData.user_type === global.ENPAU && req.userData.userID === req.params.ENPAUID)) {
                 try {
                     const enpau = await ENPAUSQL.findByPk(
                         req.params.ENPAUID,
@@ -91,7 +93,7 @@ router.route('/:ENPAUID')
         }),
 
         async function (req, res) {
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'ENPAUs' && req.userData.userID === req.params.ENPAUID)) {
+            if (req.userData.user_type === global.system || (req.userData.user_type === global.ENPAU && req.userData.userID === req.params.ENPAUID)) {
                 try {
                     const enpau = await ENPAUSQL.findByPk(
                         req.params.ENPAUID,
@@ -131,7 +133,7 @@ router.route('/:ENPAUID')
         checkAuth, 
         
         async function (req, res) {
-        if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'ENPAUs' && req.userData.userID === req.params.ENPAUID)) {
+        if (req.userData.user_type === global.system || (req.userData.user_type === global.ENPAU && req.userData.userID === req.params.ENPAUID)) {
             try {
                 const enpau = await ENPAUSQL.findByPk(
                     req.params.ENPAUID,
@@ -208,7 +210,7 @@ router.post('/signup', checkAuth,
                 first_name: req.body.first_name,
                 middle_name: req.body.middle_name || '',
                 last_name: req.body.last_name,
-                user_type: "ENPAU"
+                user_type: global.ENPAU
             });
             // Update streaming code
             await streaming_code.update({status:"Used"})
