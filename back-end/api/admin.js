@@ -67,7 +67,7 @@ router.route('/:adminID')
         }),
     
         async function (req, res) {
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === global.admin && req.userData.userID === req.params.adminID)) {
+            if (req.userData.user_type === global.system || (req.userData.user_type === global.admin && req.userData.userID === req.params.adminID)) {
                 try {
                     const admin = await AdminSQL.findByPk(
                         req.params.adminID,
@@ -110,7 +110,7 @@ router.route('/:adminID')
             delete req.body.saltedHash;
             delete req.body.subscription_status;
             
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === global.admin && req.userData.userID === req.params.adminID)) {
+            if (req.userData.user_type === global.system || (req.userData.user_type === global.admin && req.userData.userID === req.params.adminID)) {
                 try {
                     const admin = await AdminSQL.findByPk(req.params.adminID);
                     if (!admin) {
@@ -235,7 +235,7 @@ router.post('/signup', checkAuth,
 
     async function (req, res) {
         console.log(req.userData)
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
             // get from middle ware the usertype
             // Add this user to User Database
             if (!req.body.username || !req.body.password) {
@@ -257,7 +257,7 @@ router.post('/signup', checkAuth,
                     first_name: req.body.first_name,
                     middle_name: req.body.middle_name || '',
                     last_name: req.body.last_name,
-                    user_type:"Admin"
+                    user_type: global.admin,
                 });
                 return res.status(201).json({
                     success: true,
@@ -356,10 +356,10 @@ router.post('/request-caregiver-link-to-resident/:residentID/:caregiverID', chec
                 userId: req.params.residentID,
                 adminId: req.userData.userID,
                 linkedAccountId: req.params.caregiverID,
-                sender_type: "Admin",
+                sender_type: global.admin,
                 receiver_type:"LinkedAccount",
                 status: "Pending",
-                user_type: "Resident"
+                user_type: global.resident,
             })
     
             return res.status(200).json({
