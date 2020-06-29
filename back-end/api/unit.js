@@ -27,6 +27,7 @@ const helper = require('../functions/helper');
 const { Joi, celebrate } = require('celebrate');
 const errors_list = require('../controllers/errors');
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit');
+const global = require('../controllers/globals');
 
 //routes
 router.route('/')
@@ -36,7 +37,7 @@ router.route('/')
     async function (req, res) {
         try{
             //check the authority of the user
-            if (req.userData.user_type === 'Systems'){
+            if (req.userData.user_type === global.system){
 
             }
             else{
@@ -72,7 +73,7 @@ router.get('/affiliation',
     async function (req, res) {
         try{
             //check the authority of the user
-            if (req.userData.user_type === 'Systems'){
+            if (req.userData.user_type === global.system){
 
             }
             else{
@@ -105,7 +106,7 @@ router.get('/external',
     async function (req, res) {
         try{
             //check the authority of the user
-            if (req.userData.user_type === 'Systems'){
+            if (req.userData.user_type === global.system){
 
             }
             else{
@@ -161,7 +162,7 @@ router.route('/:unitID')
             }
 
              //check the authority of the user
-             if (req.userData.user_type === 'Systems'){
+             if (req.userData.user_type === global.system){
 
             }
             else{
@@ -231,7 +232,7 @@ router.route('/subscribe/external/:EPAUID/ep/:EPID')
         async function (req, res) {
             try{
                 //only centivizer admin is allowed to add a new external unit
-                if (req.userData.user_type === 'Systems'){
+                if (req.userData.user_type === global.system){
                 
                 }
                 else{
@@ -369,7 +370,7 @@ router.route('/subscribe/external/:EPAUID/ep/:EPID')
         async function (req, res) {
             try{
                 //only centivizer admin is allowed to add a new external unit
-                if (req.userData.user_type === 'Systems'){
+                if (req.userData.user_type === global.system){
                 
                 }
                 else{
@@ -522,7 +523,7 @@ router.route('/subscribe/affiliation/:affiliationID')
         async function (req, res) {
             try{
                 //only centivizer admin is allowed to add a new external unit
-                if (req.userData.user_type === 'Systems'){
+                if (req.userData.user_type === global.system){
                 
                 }
                 else{
@@ -599,7 +600,7 @@ router.route('/subscribe/affiliation/:affiliationID')
         async function (req, res) {
             try{
                 //only centivizer admin is allowed to add a new external unit
-                if (req.userData.user_type === 'Systems'){
+                if (req.userData.user_type === global.system){
                 
                 }
                 else{
@@ -699,9 +700,9 @@ router.put('/:unitID/unsubscribe-ep/:EPID',
                 return errors_list.cannot_find_unit(res,req.params.unitID);
             }
             //check authorization 
-            if (req.userData.user_type === 'Systems'){
+            if (req.userData.user_type === global.system){
                 
-            } else if(req.userData.user_type === 'EPAUs') {
+            } else if(req.userData.user_type === global.EPAU) {
                 //check that epau id matches resident's ResidentControllerId
                 if (req.userData.userID != ep.EPControllerId){
                     return res.status(401).json(

@@ -23,9 +23,11 @@ const login = require('../controllers/login')
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const {Joi, celebrate} =require('celebrate')
 const errors_list = require('../controllers/errors')
+const global = require('../controllers/globals');
+
 async function getAllOfDB (req,res, DB){
     try{
-        if(req.userData.user_type!="Systems"){
+        if(req.userData.user_type!=global.system){
             return errors_list.unauthorized(res)
         }
         const all = await DB.findAll()
