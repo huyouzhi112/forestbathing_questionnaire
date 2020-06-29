@@ -19,7 +19,6 @@ const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user'
 const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people')
 const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
-const NotificationSQL = require('../sql/src/models/notification');
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -155,18 +154,6 @@ router.put('/:user_type/:userID/:friend_type/:friendID/accept', checkAuth, async
             await friendHelper.respondToAFriendRequest(user,friend,true)
         })
 
-        //send a notification to the requestee
-        await NotificationSQL.create({
-            userType: req.params.friend_type,
-            userId: req.params.friendID,
-
-            hasLinkedRequest: true,    
-            requestType: 'friend',          
-            
-            senderType: req.params.user_type,           //friend request notifs: who the request is from
-            senderId: req.params.userID,
-        })
-
         return res.status(201).json({
             success: true,
             message: `Successfully accepted friend request from ${req.params.friendID} to ${req.params.userID}`
@@ -183,6 +170,9 @@ router.put('/:user_type/:userID/:friend_type/:friendID/reject', checkAuth, async
             await friendHelper.respondToAFriendRequest(user,friend,false)
         
         })
+
+        //deletes corresponding notification
+
         return res.status(201).json({
             success: true,
             message: `Successfully rejected friend request from ${req.params.friendID} to ${req.params.userID}`

@@ -47,6 +47,8 @@ const resident_EP_friend_request = require("../sql/src/models/friend_requests/re
 const resident_EPAU_friend_request = require("../sql/src/models/friend_requests/resident_EPAU_friend_request")
 const resident_resident_friend_request = require("../sql/src/models/friend_requests/resident_resident_friend_request")
 
+const NotificationSQL = require('../sql/src/models/notification');
+
 exports.checkAlreadyFriends = async function (user, friend) {
     try {
         let friendship
@@ -528,7 +530,21 @@ exports.sendFriendRequestTo = async function (requestor, receiver) {
             requestorType: requestorType,
             receiverType: receiverType,
         }
-        await sequelize.models[`${requestorType}_${receiverType}_friend_request`].create(request)
+        await sequelize.models[`${requestorType}_${receiverType}_friend_request`].create(request);
+
+        //create a notification to go with the request
+        await NotificationSQL.create({
+            userType: receiverType,
+            userId: receiver.id,
+
+            hasLinkedRequest: true,    
+            requestType: 'friend',          
+            
+            senderType: requestorType,           //friend request notifs: who the request is from
+            senderId: requestor.id,
+
+            hadBeenRead: 0,
+        })
 
     }
     catch (e) {
@@ -551,6 +567,23 @@ exports.respondToAFriendRequest = async function (receiver, requestor, accepted)
         if (!request) {
             throw Error(`There's no friend request sent from  ${requestor.id} to ${receiver.id}`)
         }
+        //delete corresponding notification------------------------------------------------------------
+        const notif = NotificationSQL.findOne({
+            where: {
+                userType: receiverType,
+                userId: receiver.id,
+                hasLinkedRequest: true,
+                senderType: requestorType,
+                senderId: requestor.id,
+                hasBeenRead: false,
+            }
+        });
+        if(!notif){
+            throw Error('The notification corresponding to this request was not found.');
+        }
+        await notif.destroy();
+        //---------------------------------------------------------------------------------------------
+
         if (accepted) {
             request.status = "Accepted"
             await request.save()

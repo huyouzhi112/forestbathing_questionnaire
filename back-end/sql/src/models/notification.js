@@ -36,7 +36,10 @@ module.exports= Notification.init({
     senderType: DataTypes.STRING,           //friend request notifs: who the request is from
     senderId: DataTypes.UUID,
 
-    hasBeenRead: DataTypes.BOOLEAN, 
+    hasBeenRead: {
+      type: DataTypes.BOOLEAN, 
+      defaultValue: 0,
+    },
 
     message: DataTypes.STRING,              //notif message 
 
