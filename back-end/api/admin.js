@@ -23,6 +23,7 @@ const { Joi, celebrate } = require('celebrate');
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
+const global = require('../controllers/globals');
 
 // Routing
 /* router.get('/',checkAuth, async function(req, res) {
@@ -66,7 +67,7 @@ router.route('/:adminID')
         }),
     
         async function (req, res) {
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
+            if (req.userData.user_type === 'Systems' || (req.userData.user_type === global.admin && req.userData.userID === req.params.adminID)) {
                 try {
                     const admin = await AdminSQL.findByPk(
                         req.params.adminID,
@@ -109,7 +110,7 @@ router.route('/:adminID')
             delete req.body.saltedHash;
             delete req.body.subscription_status;
             
-            if (req.userData.user_type === 'Systems' || (req.userData.user_type === 'Admins' && req.userData.userID === req.params.adminID)) {
+            if (req.userData.user_type === 'Systems' || (req.userData.user_type === global.admin && req.userData.userID === req.params.adminID)) {
                 try {
                     const admin = await AdminSQL.findByPk(req.params.adminID);
                     if (!admin) {
@@ -309,7 +310,7 @@ router.post('/request-caregiver-link-to-resident/:residentID/:caregiverID', chec
             }
 
             //2. check that the admin exists and is in charge of resident, this request must come from an admin---------------------------------------
-            if (req.userData.user_type !== 'Admins') {
+            if (req.userData.user_type !== global.admin) {
                 return errors_list.unauthorized(res);
             }
 
