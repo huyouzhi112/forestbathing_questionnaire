@@ -3,7 +3,7 @@
 const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth');
-
+const global = require("../controllers/globals")
 // Connect to database
 // const AdminDB = require('../models/user_models/admin');
 // const ResearcherDB = require('../models/user_models/researcher')
@@ -53,8 +53,28 @@ exports.login = async function(req, res, DB) {
         } else {
             console.log(user.constructor.name,user.constructor.tableName,capitalizeFirstLetter( user.constructor.tableName))
             // Setup cookie and session for this user
+            let user_type = user.constructor.tableName
+            if(user_type=="eps"){
+                user_type = global.EP
+            }else if(user_type=="epaus"){
+                user_type = global.EPAU
+            }else if(user_type=="enpaus"){
+                user_type = global.ENPAU
+            }else if(user_type=="residents"){
+                user_type = global.resident
+            }else if(user_type=="admins"){
+                user_type = global.admin
+            }else if(user_type=="staffs"){
+                user_type = global.staff
+            }else if(user_type=="systems"){
+                user_type = global.system
+            }else if(user_type=="centiver_peoples"){
+                user_type = global.centivizer_people
+            }else{
+                throw Error("Invalid user type for login")
+            }
             const token = jwt.sign(
-                { email: user.email, userId: user.id, user_type:capitalizeFirstLetter( user.constructor.tableName) },
+                { email: user.email, userId: user.id, user_type:capitalizeFirstLetter(user_type) },
                 process.env.JWT_KEY,
                 { expiresIn: "100h" }
             );
