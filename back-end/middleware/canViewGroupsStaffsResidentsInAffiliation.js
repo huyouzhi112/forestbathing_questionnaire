@@ -6,11 +6,12 @@ const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
+const global = require('../controllers/globals')
 module.exports = async (req, res, next) => {
     try {
-        if (req.userData.user_type === 'Systems') {
+        if (req.userData.user_type === global.system) {
 
-        } else if (req.userData.user_type === 'Admins') {
+        } else if (req.userData.user_type === global.admin) {
             try {
                 const you = await AdminSQL.findByPk(req.userData.userID)
                 if(you.affiliationId != req.params.affiliation_id){
@@ -27,7 +28,7 @@ module.exports = async (req, res, next) => {
                     error: error.message
                 });
             }
-        } else if (req.userData.user_type === 'Staffs') {
+        } else if (req.userData.user_type === global.staff) {
             try {
                 const you = await StaffSQL.findByPk(req.userData.userID)
                 if(you.affiliationId != req.params.affiliation_id){
