@@ -7,7 +7,7 @@ module.exports= sequelize.define("tagme-switch",{
   participantId: {
     type: Sequelize.UUID,
     references: {
-        model: 'cognitiveParticipants',
+        model: 'cognitiveparticipants',
         key: 'id'
     },
     // primaryKey:true

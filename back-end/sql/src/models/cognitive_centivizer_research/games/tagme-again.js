@@ -7,7 +7,7 @@ module.exports= sequelize.define("tagme-again",{
   participantId: {
     type: Sequelize.UUID,
     references: {
-        model: 'cognitiveParticipants',
+        model: 'cognitiveparticipants',
         key: 'id'
     },
     // primaryKey:true
