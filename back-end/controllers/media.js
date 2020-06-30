@@ -199,13 +199,13 @@ exports.sendVideoToFriend = async function (user, friend, videoId, message) {
 }
 // Only these types may have friends
 function checkCorrectType(type) {
-    if (type === `${global.EPAU}`) {
+    if (type === global.EPAU) {
 
-    } else if (type === `${global.ENPAU}`) {
+    } else if (type === global.ENPAU) {
 
-    } else if (type === `${global.EP}`) {
+    } else if (type === global.EP) {
 
-    } else if (type === `${global.resident}`) {
+    } else if (type === global.resident) {
 
     } else {
         throw Error("Invalid User Type");
@@ -546,25 +546,25 @@ async function fetchUser(userId, userType) {
         let user
 
         console.log(userType)
-        if (userType === `${global.EP}`) {
+        if (userType === global.EP) {
             user = await EPSQL.findByPk(userId);
 
-        } else if (userType === `${global.EPAU}`) {
+        } else if (userType === global.EPAU) {
             user = await EPAUSQL.findByPk(userId);
 
-        } else if (userType === `${global.ENPAU}`) {
+        } else if (userType === global.ENPAU) {
             user = await ENPAUSQL.findByPk(userId);
 
-        } else if (userType === `${global.resident}`) {
+        } else if (userType === global.resident) {
             user = await ResidentSQL.findByPk(userId);
 
-        } else if (userType === `${global.admin}`) {
+        } else if (userType === global.admin) {
             user = await AdminSQL.findByPk(userId);
 
-        } else if (userType === `${global.staff}`) {
+        } else if (userType === global.staff) {
             user = await StaffSQL.findByPk(userId);
 
-        } else if (userType === `${global.system}`) {
+        } else if (userType === global.system) {
             user = await SystemSQL.findByPk(userId);
 
         } else {
