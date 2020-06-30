@@ -113,6 +113,7 @@ const send_video_relationSQL = require("./sql/src/models/media/send_video_relati
 const send_photo_relationSQL = require("./sql/src/models/media/send_photo_relation")
 const notifications = require("./api/notification");
 
+const participants = require('./sql/src/models/cognitive_centivizer_research/participant')
 const researcherCognitive = require('./sql/src/models/cognitive_centivizer_research/researcher')
 const researcherRoleCognitive = require('./sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
