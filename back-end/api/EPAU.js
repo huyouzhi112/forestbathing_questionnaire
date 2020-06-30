@@ -2,6 +2,7 @@
 
 const express = require('express');
 const router = express.Router();
+const {Sequelize, Op} = require('sequelize');
 
 const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
@@ -20,6 +21,7 @@ const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user'
 const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people')
 const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
+const NotificationSQL = require('../sql/src/models/notification');
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -65,15 +67,62 @@ router.route('/:EPAUID')
                     const friendRequestsSentToUser = await friendHelper.getAllRequestsSentToUser(epau)
                     const residentProfiles = await epau.getResidents();
                     const epProfiles = await epau.getEPs();
-                    return res.status(200).json({
-                        success: true,
-                        epau: epau,
-                        friends: friends,
-                        friendRequestsSentByUser:friendRequestsSentByUser,
-                        friendRequestsSentToUser:friendRequestsSentToUser,
-                        residentProfiles: residentProfiles,
-                        epProfiles: epProfiles,
+
+                    const own_notifs = await NotificationSQL.findAll({
+                        where: {
+                            [Op.and]: [
+                                {userType: global.EPAU},
+                                {userId: req.params.EPAUID},
+                                // {hasBeenRead: false},
+                            ]
+                        }
                     });
+                    
+                    const profile_notifs = [];
+                    for(let i = 0; i < residentProfiles.length; i++){
+                        profile_notifs.push(
+                            NotificationSQL.findAll({
+                                where: {
+                                    [Op.and]: [
+                                        {userType: global.resident},
+                                        {userId: residentProfiles[i].id},
+                                        // {hasBeenRead: false},
+                                    ]
+                                }
+                            })
+                        );
+                    }
+
+                    for(let i = 0; i < epProfiles.length; i++){
+                        profile_notifs.push(
+                            NotificationSQL.findAll({
+                                where: {
+                                    [Op.and]: [
+                                        {userType: global.EP},
+                                        {userId: epProfiles[i].id},
+                                        // {hasBeenRead: false},
+                                    ]
+                                }
+                            })
+                        );
+                    }
+                    
+                    Promise.all(profile_notifs).then( (values) => {
+                        console.log(values);
+
+                        return res.status(200).json({
+                            success: true,
+                            epau: epau,
+                            friends: friends,
+                            friendRequestsSentByUser:friendRequestsSentByUser,
+                            friendRequestsSentToUser:friendRequestsSentToUser,
+                            residentProfiles: residentProfiles,
+                            epProfiles: epProfiles,
+                            ownNotifications: own_notifs,
+                            profileNotifications: values,
+                        });
+                    });
+                    
 
                 } catch (error) {
                     console.log(error)
