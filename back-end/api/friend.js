@@ -101,7 +101,7 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
         } */
 
         // These requests are done by yourself
-        else if (req.userData.user_type == user_type+ 's' && req.userData.userID == userID ) {
+        else if (req.userData.user_type == user_type && req.userData.userID == userID ) {
             await callbackFunction(user, friend)
         } else {
             // return errors_list.unauthorized(res)
