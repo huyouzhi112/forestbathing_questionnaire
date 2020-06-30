@@ -116,6 +116,15 @@ const notifications = require("./api/notification");
 const participants = require('./sql/src/models/cognitive_centivizer_research/participant')
 const researcherCognitive = require('./sql/src/models/cognitive_centivizer_research/researcher')
 const researcherRoleCognitive = require('./sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
+
+const again = require('./sql/src/models/cognitive_centivizer_research/games/tagme-again')
+const bigger = require('./sql/src/models/cognitive_centivizer_research/games/tagme-bigger')
+const only = require('./sql/src/models/cognitive_centivizer_research/games/tagme-only')
+const same = require('./sql/src/models/cognitive_centivizer_research/games/tagme-same')
+const where = require('./sql/src/models/cognitive_centivizer_research/games/tagme-where')
+const tswitch = require('./sql/src/models/cognitive_centivizer_research/games/tagme-switch')
+const quick = require('./sql/src/models/cognitive_centivizer_research/games/tagme-quick')
+
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
