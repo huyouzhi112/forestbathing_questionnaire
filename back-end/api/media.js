@@ -299,7 +299,7 @@ router.route('/upload-media/:user_type/:userID')
             return res.status(201).json({
                 success: true,
                 message: `Successfully uploaded ${req.file.mimetype} file onto account for ${req.params.userID}`,
-                id: media.id
+                mediaId: media.id
             })
         } catch (error) {
             return errors_list.general(res, error);
