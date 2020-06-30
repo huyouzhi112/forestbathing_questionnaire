@@ -258,6 +258,7 @@ router.route('/tag-media/:tag_name/:media_type/:mediaId/')
             })
 
         } catch (error) {
+            console.log(error)
             return errors_list.general(res, error);
         }
 

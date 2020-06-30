@@ -12,7 +12,7 @@ module.exports= sequelize.define("video",{
         type: Sequelize.UUID,
         allowNull:false,
     },
-    userType:{
+    user_type:{
         type:Sequelize.STRING,
         allowNull:false
     },

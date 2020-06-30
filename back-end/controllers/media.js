@@ -28,7 +28,7 @@ exports.uploadPhoto = async function (user, mediaDetails, file) {
     try {
         const photo = await photoSQL.create({
             userId: user.id,
-            userType: user.user_type,
+            user_type: user.user_type,
             source: "/images/" + file.filename,
             mediaLat: mediaDetails.mediaLat,
             mediaLon: mediaDetails.mediaLon,
@@ -36,7 +36,7 @@ exports.uploadPhoto = async function (user, mediaDetails, file) {
             dateTaken: mediaDetails.dateTaken,
             title: mediaDetails.title,
             mimetype: file.mimetype,
-            privacy: mediaDetails.privacy || global.privacy_policy_private
+            privacy: mediaDetails.newPrivacyPolicy || global.privacy_policy_private
 
         })
         // Tag media, if the tag doesn't exist, create the tag first 
@@ -50,7 +50,7 @@ exports.uploadVideo = async function (user, mediaDetails, file) {
     try {
         const video = await videoSQL.create({
             userId: user.id,
-            userType: user.user_type,
+            user_type: user.user_type,
             source: "/videos/" + file.filename,
             mediaLat: mediaDetails.mediaLat,
             mediaLon: mediaDetails.mediaLon,
@@ -58,7 +58,7 @@ exports.uploadVideo = async function (user, mediaDetails, file) {
             dateTaken: mediaDetails.dateTaken,
             title: mediaDetails.title,
             mimetype: file.mimetype,
-            privacy: mediaDetails.privacy || global.privacy_policy_private
+            privacy: mediaDetails.newPrivacyPolicy || global.privacy_policy_private
         })
 
         return video
@@ -121,6 +121,9 @@ exports.updateProfilePicture = async function (user, mediaId) {
         const photo = await photoSQL.findByPk(mediaId)
         if (!photo) {
             throw Error("Unable to fetch photoId: " + mediaId)
+        }
+        if(photo.userId != user.id){
+            throw Error("This photo isn't uploaded by userID:" + user.id)
         }
         user.profilePicture = photo.id
         await user.save()
@@ -496,7 +499,11 @@ exports.getAllMediaSentToUser= async function(user){
 // These functions are special because need more checks for permissions
 exports.getPhoto = async function (photoId, userId, user_type) {
     try {
-        const photoMeta = await checkImageAccess(photoId, userId, user_type)
+        // const photoMeta = await checkImageAccess(photoId, userId, user_type)
+        const photoMeta = await photoSQL.findByPk(photoId)
+        if(!photoMeta){
+            throw Error("Unable to fetch photo meta")
+        }
         const img = await readfile("." + photoMeta.source)
         if (!img) {
             throw Error("Unable to fetch photo")
@@ -595,7 +602,7 @@ async function checkIfCanFetchMedia(queriedMediaId, mediaSQL, send_media_relatio
         return media
     }
     // Check if requestor is the epau controller
-    const user = await fetchUser(media.userId, media.userType)
+    const user = await fetchUser(media.userId, media.user_type)
     if (!user) {
         throw Error("Owner of media doesn't exist. Critical error.")
     }
