@@ -36,7 +36,7 @@ exports.uploadPhoto = async function (user, mediaDetails, file) {
             dateTaken: mediaDetails.dateTaken,
             title: mediaDetails.title,
             mimetype: file.mimetype,
-            privacy: mediaDetails.privacy || "private"
+            privacy: mediaDetails.privacy || global.privacy_policy_private
 
         })
         // Tag media, if the tag doesn't exist, create the tag first 
@@ -58,7 +58,7 @@ exports.uploadVideo = async function (user, mediaDetails, file) {
             dateTaken: mediaDetails.dateTaken,
             title: mediaDetails.title,
             mimetype: file.mimetype,
-            privacy: mediaDetails.privacy || "Private"
+            privacy: mediaDetails.privacy || global.privacy_policy_private
         })
 
         return video
@@ -408,13 +408,13 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
                 const meta = await mediaSQL.findAll({
                     where: {
                         [Op.or]:[{
-                            privacy:"shown to friends"
+                            privacy:global.privacy_policy_family
                         },
                         {
-                            privacy:"shown to family"
+                            privacy:global.privacy_policy_friends
                         },
                         {
-                            privacy:"shown to friends and family"
+                            privacy:global.privacy_policy_friends_and_family
                         }],
                         id: mediaOwner.id,
 
@@ -425,10 +425,10 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
                 const meta = await mediaSQL.findAll({
                     where: {
                         [Op.or]:[{
-                            privacy:"shown to friends"
+                            privacy:global.privacy_policy_friends
                         },
                         {
-                            privacy:"shown to friends and family"
+                            privacy:global.privacy_policy_friends_and_family
                         }],
                         id: mediaOwner.id,
                     }
@@ -438,10 +438,10 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
                 const meta = await mediaSQL.findAll({
                     where: {
                         [Op.or]:[{
-                            privacy:"shown to family"
+                            privacy:global.privacy_policy_family
                         },
                         {
-                            privacy:"shown to friends and family"
+                            privacy:global.privacy_policy_friends_and_family
                         }],
                         id: mediaOwner.id,
                     }
@@ -450,7 +450,7 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
             }else{
                 const meta = await mediaSQL.findAll({
                     where: {
-                        privacy:"public",
+                        privacy:global.privacy_policy_public,
                         id: mediaOwner.id,
                     }
                 })

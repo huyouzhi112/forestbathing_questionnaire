@@ -277,14 +277,14 @@ router.route('/upload-media/:user_type/:userID')
 
     }, extractFile, async function (req, res) {
         try {
-            if (req.body.newPrivacyPolicy === "private" ||
-                req.body.newPrivacyPolicy === "shown to friends" ||
-                req.body.newPrivacyPolicy === "shown to family" ||
-                req.body.newPrivacyPolicy === "shown to friends and family" ||
-                req.body.newPrivacyPolicy === "public") {
+            if (req.body.newPrivacyPolicy === global.privacy_policy_private ||
+                req.body.newPrivacyPolicy === global.privacy_policy_friends ||
+                req.body.newPrivacyPolicy === global.privacy_policy_family ||
+                req.body.newPrivacyPolicy === global.privacy_policy_friends_and_family ||
+                req.body.newPrivacyPolicy === global.privacy_policy_public) {
 
             } else {
-                req.body.newPrivacyPolicy = "private"
+                req.body.newPrivacyPolicy = global.privacy_policy_private
             }
             
             let media
