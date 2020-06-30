@@ -4,23 +4,23 @@ const Sequelize = require('sequelize')
 const sequelize = require('../../../../database/connection')
 
 module.exports= sequelize.define("tagme-quick",{
-  participantId: {
-    type: Sequelize.UUID,
-    references: {
-        model: 'cognitiveparticipants',
-        key: 'id'
+    participantId: {
+        type: Sequelize.UUID,
+        references: {
+            model: 'cognitiveParticipants',
+            key: 'id'
+        },
+        // primaryKey:true
     },
-    // primaryKey:true
-},
-
-studyId: {
-    type: Sequelize.UUID,
-    references: {
-        model: 'cognitivestudies',
-        key: 'id'
+    
+    studyId: {
+        type: Sequelize.UUID,
+        references: {
+            model: 'cognitiveStudies',
+            key: 'id'
+        },
+        primaryKey: true
     },
-    primaryKey: true
-},
 sessionNumber: {
     type:Sequelize.INTEGER,
     primaryKey:true,
