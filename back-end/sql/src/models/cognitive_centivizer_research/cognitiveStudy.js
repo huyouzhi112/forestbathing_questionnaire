@@ -13,8 +13,18 @@ module.exports= sequelize.define("cognitiveStudy",{
         type: Sequelize.DATE,
         allowNull: false
     },
+    Location_IRB:Sequelize.STRING,
+    Ethics_Protocol_Number:Sequelize.STRING,
     end_time:Sequelize.DATE,
     description: Sequelize.TEXT,
+    headResearcherId: {
+        type: Sequelize.UUID,
+        references: {
+            model: 'cognitiveResearchers',
+            key: 'id'
+        },
+        allowNull:false,
+    },
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
 })

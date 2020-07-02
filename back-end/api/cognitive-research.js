@@ -18,26 +18,18 @@ function getRandomInt(min, max) {
     max = Math.floor(max);
 return Math.floor(Math.random() * (max - min + 1)) + min;
 }
-
+function trueOrFalse(){
+    if(Math.random()>0.5){
+        return true
+    }
+    return false
+}
 router.post('/createStudies', async function(req,res){
     try{
-        let studies = []
-
-        for(let i = 0;i<req.body.numStudies;i++){
-            studies.push({
-                study_name:"study"+i+generateName(),
-                start_time:Date.now()
-            })
-        }
-        const createdStudies = await StudySQL.bulkCreate(studies)
-        let study_ids = []
-        createdStudies.forEach((p)=>{
-            study_ids.push(p.id)
-        })
-        let researcherTypes = ['Head Researcher','Doctor Researcher','Researcher Assistant']
+        let researcherTypes = ['Intern','Doctor Researcher','Researcher Assistant']
         let reseachers= []
         let researcherRoles = []
-        for(let i =0;i<5*study_ids.length;i++){
+        for(let i =0;i<5*req.body.numStudies;i++){
             let researcher = {
                 first_name:generateName(),
                 last_name:generateName(),
@@ -49,6 +41,37 @@ router.post('/createStudies', async function(req,res){
             reseachers.push(researcher)
         }
         const newresearchers = await ResearcherSQL.bulkCreate(reseachers)
+
+
+        let studies = []
+
+        for(let i = 0;i<req.body.numStudies;i++){
+            studies.push({
+                study_name:"study"+i+generateName(),
+                start_time:Date.now(),
+                Location_IRB:generateName(),
+                Ethics_Protocol_Number:getRandomInt(0,134010),
+                description: generateName(),
+                headResearcherId: newresearchers[i].id
+            })
+        }
+        console.log(studies)
+        const createdStudies = await StudySQL.bulkCreate(studies)
+        let study_ids = []
+        createdStudies.forEach((p)=>{
+            study_ids.push(p.id)
+            let newRole = {
+                researcherId: p.headResearcherId,
+                cognitiveStudyId: p.id,
+                role:"Head Researcher",
+                permission_view:true,
+                permission_download:true,
+                permission_edit:true,
+                permission_head_researcher:true
+            }
+            researcherRoles.push(newRole)
+        })
+
         newresearchers.forEach((r)=>{
             let moreThanOne = false
             if(Math.random()>.8){
@@ -60,7 +83,11 @@ router.post('/createStudies', async function(req,res){
                     let role = {
                         researcherId: r.id,
                         cognitiveStudyId: study_ids[getRandomInt(0,study_ids.length )],
-                        role:researcherTypes[getRandomInt(0, researcherTypes.length )]
+                        role:researcherTypes[getRandomInt(0, researcherTypes.length )],
+                        permission_view:trueOrFalse(),
+                        permission_download:trueOrFalse(),
+                        permission_edit:trueOrFalse(),
+                        permission_head_researcher:false
                     }
                     let alreadyExists = false
                     researcherRoles.forEach((existingRole)=>{
@@ -76,9 +103,21 @@ router.post('/createStudies', async function(req,res){
                 let role = {
                     researcherId: r.id,
                     cognitiveStudyId: study_ids[getRandomInt(0,study_ids.length )],
-                    role:researcherTypes[getRandomInt(0, researcherTypes.length )]
+                    role:researcherTypes[getRandomInt(0, researcherTypes.length )],
+                    permission_view:trueOrFalse(),
+                    permission_download:trueOrFalse(),
+                    permission_edit:trueOrFalse(),
+                    permission_head_researcher:false
                 }
-                researcherRoles.push(role)
+                let alreadyExists = false
+                researcherRoles.forEach((existingRole)=>{
+                    if(existingRole.researcherId == role.researcherId && existingRole.cognitiveStudyId == role.cognitiveStudyId){
+                        alreadyExists = true
+                    }
+                })
+                if(!alreadyExists){
+                    researcherRoles.push(role)
+                }
             }
 
         })
@@ -90,6 +129,7 @@ router.post('/createStudies', async function(req,res){
             roles:roles
         })
     }catch(e){
+        console.log(e)
         return res.status(500).json({
             success:false,
             error:e.message
