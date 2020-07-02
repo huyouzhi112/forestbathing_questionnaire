@@ -425,7 +425,7 @@ router.route('/videos/:videoID')
                 "Content-Range": "bytes " + start + "-" + end + "/" + total,
                 "Accept-Ranges": "bytes",
                 "Content-Length": chunksize,
-                "Content-Type": "video/mp4"
+                "Content-Type": video.mimetype
             });
 
             var stream = fs.createReadStream(file, { start: start, end: end })
