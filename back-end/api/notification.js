@@ -175,7 +175,7 @@ router.post('/new', checkAuth,      //centivizer system creating a new notif
 async function get_notifs_with_options(req, res, options){
     try{
         //check if applicable type
-        if(req.params.userType === global.EP || req.params.userType === global.resident){ return errors_list.user_does_not_receive_notifications(res);}
+        // if(req.params.userType === global.EP || req.params.userType === global.resident){ return errors_list.user_does_not_receive_notifications(res);}
 
         //check the requested account/profile exists
         let existence_error = await errorExistence(req.params.userType, req.params.userId, res);
@@ -258,7 +258,7 @@ router.get('/get-unread-friend-for/:userType/:userId', checkAuth,    //get all n
     async function(req, res){
         try{
             //check if applicable type
-            if(req.params.userType === global.EP || req.params.userType === global.resident){ return errors_list.user_does_not_receive_notifications(res);}
+            // if(req.params.userType === global.EP || req.params.userType === global.resident){ return errors_list.user_does_not_receive_notifications(res);}
     
             //check the requested account/profile exists
             let existence_error = await errorExistence(req.params.userType, req.params.userId, res);
