@@ -15,6 +15,7 @@ const storage = multer.diskStorage({
     if (isValid) {
       error = null;
     }
+    console.log(file)
     if(MIME_TYPE_MAP[file.mimetype]==='mp4' ||MIME_TYPE_MAP[file.mimetype]==='mov'  ){
       cb(error, "videos");
 
