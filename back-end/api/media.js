@@ -31,6 +31,8 @@ const errors_list = require('../controllers/errors');
 const extractFile = require("../middleware/file");
 const mediaHelper = require("../controllers/media")
 const global = require("../controllers/globals")
+const videoSQL = require("../sql/src/models/media/video")
+const photoSQL = require("../sql/src/models/media/photo")
 let fs = require("fs"),
     http = require("http"),
     url = require("url"),
@@ -290,7 +292,7 @@ router.route('/upload-media/:user_type/:userID')
             
             let media
             console.log(req.file)
-            if (req.file.mimetype == 'video/mp4') {
+            if (req.file.mimetype == 'video/mp4'||req.file.mimetype == 'video/quicktime') {
                 media = await mediaHelper.uploadVideo(req.user, req.body, req.file)
 
             } else {
@@ -302,6 +304,7 @@ router.route('/upload-media/:user_type/:userID')
                 mediaId: media.id
             })
         } catch (error) {
+            console.log(error)
             return errors_list.general(res, error);
         }
     })
@@ -388,9 +391,17 @@ router.route('/photos/:photoID')
 // Since not just EPAU Controller or themself can access this route, don't use getUserFromParamsIfYouAreUserOrIfYouControlUser
 // Friends, family group members may also be able to access this photo
 router.route('/videos/:videoID')
-    .get(checkAuth, function (req, res) {
-        var file = path.resolve(__dirname, "win_20200624_10_11_20_pro-1593009834131.mp4");
-        console.log(file)
+    .get(checkAuth, async function (req, res) {
+        try{
+            const video = await videoSQL.findByPk(req.params.videoID)
+            if(!video){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch videoID: " + req.params.videoID
+                })
+            }
+            var file = path.join(process.cwd(), video.source);
+        console.log(file,process.cwd(), video.source)
         fs.stat(file, function (err, stats) {
             if (err) {
                 if (err.code === 'ENOENT') {
@@ -424,6 +435,11 @@ router.route('/videos/:videoID')
                     res.end(err);
                 });
         })
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+        
     })
 // .delete()
 

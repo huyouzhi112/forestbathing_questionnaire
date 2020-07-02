@@ -58,6 +58,8 @@ Media Description
 <br>
 <input type="text" placeholder="media id" id='fetchPhoto'>
 <button id="getPhoto">Get photo</button>
+<button id="getVideo">Get video</button>
+
 <input type="text" placeholder="tag" id='tagInput'>
 <button id='tagPhoto'>Tag Photo</button>
 <button id='tagVideo'>Tag Video</button>
@@ -71,7 +73,7 @@ Media Description
 <img src="" id="gotImage" alt="">
 <br>
 <br>
-<video src="http://localhost:8000/api/media/videos/0b42933b-8142-4aa8-bbbe-5c98b0fdb611" controls></video>
+<video src="" id='gotVideo' controls></video>
 <br>
 
 <button id="createEPAUwithEP">create EPAU with EP</button>
@@ -257,7 +259,9 @@ Media Description
 
     }
 
-
+    document.getElementById('getVideo').addEventListener('click',()=>{
+        document.getElementById('gotVideo').setAttribute('src',`http://localhost:8000/api/media/videos/${document.getElementById('fetchPhoto').value}`)
+    })
 
     document.querySelector("#login").addEventListener('click', () => {
         login(document.getElementById('username').value, document.getElementById('logintype').value);
