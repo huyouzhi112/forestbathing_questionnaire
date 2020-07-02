@@ -340,21 +340,23 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
         if (mediaOwner.id === requestor.id) {
             const meta = await mediaSQL.findAll({
                 where: {
-                    id: mediaOwner.id
+                    userId: mediaOwner.id
                 }
             })
+            console.log(mediaSQL, mediaOwner,meta)
+
             return meta
         } else if (mediaOwner.user_type === global.EP && mediaOwner.EPControllerId == requestor.id) {
             const meta = await mediaSQL.findAll({
                 where: {
-                    id: mediaOwner.id
+                    userId: mediaOwner.id
                 }
             })
             return meta
         } else if (mediaOwner.user_type === global.resident && mediaOwner.ResidentControllerId == requestor.id) {
             const meta = await mediaSQL.findAll({
                 where: {
-                    id: mediaOwner.id
+                    userId: mediaOwner.id
                 }
             })
             return meta
@@ -419,7 +421,7 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
                         {
                             privacy:global.privacy_policy_friends_and_family
                         }],
-                        id: mediaOwner.id,
+                        userId: mediaOwner.id,
 
                     }
                 })
@@ -433,7 +435,7 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
                         {
                             privacy:global.privacy_policy_friends_and_family
                         }],
-                        id: mediaOwner.id,
+                        userId: mediaOwner.id,
                     }
                 })
                 return meta
@@ -446,7 +448,7 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
                         {
                             privacy:global.privacy_policy_friends_and_family
                         }],
-                        id: mediaOwner.id,
+                        userId: mediaOwner.id,
                     }
                 })
                 return meta
@@ -454,7 +456,7 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
                 const meta = await mediaSQL.findAll({
                     where: {
                         privacy:global.privacy_policy_public,
-                        id: mediaOwner.id,
+                        userId: mediaOwner.id,
                     }
                 })
                 return meta
