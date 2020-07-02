@@ -297,5 +297,93 @@ router.post('/logout', checkAuth, function (req, res) {
     });
 });
 
+router.get('/find-by-query/:queryString', async function(req, res){
+    let tokens = req.params.queryString.split('_');
+    for(let i = 0; i < tokens.length; i++) tokens[i] = tokens[i].toLowerCase();
+
+    let results = [];
+
+    //object format: {id, user_type, first_name, middle_name, last_name, #hits}
+    for(let ti = 0; ti < tokens.length; ti++){ //for each token, check if it matches anyone's first name, middle name, or lastname
+        try {
+            let temp_results = await EPAUSQL.findAll({
+                where: {
+                    [Op.or]: {
+                        first_name: tokens[ti],
+                        last_name: tokens[ti],
+                        last_name: tokens[ti],
+                    }
+                }
+            }); 
+
+            let found;
+            for(let i = 0; i < temp_results.length; i++){
+                found = false; console.log(temp_results[i].id);
+                for(let j = 0; j < results.length; j++){ 
+                    if(temp_results[i].id === results[j].id){ 
+                        results[j].hits += 1; 
+                        found = true;
+                    }
+                };
+                if(!found){
+                    results.push({
+                        id: temp_results[i].id,
+                        user_type: temp_results[i].user_type,
+                        first_name: temp_results[i].first_name,
+                        middle_name: temp_results[i].middle_name,
+                        last_name: temp_results[i].last_name,
+                        hits: 1,
+                    })
+                }
+            };
+
+            //now find the ones that do not exactly match
+            temp_results = await EPAUSQL.findAll({
+                where: {
+                    [Op.or]: {
+                        first_name: {
+                            [Op.like]: '%' + tokens[ti] + '%',
+                        },
+                        middle_name: {
+                            [Op.like]: '%' + tokens[ti] + '%',
+                        },
+                        last_name: {
+                            [Op.like]: '%' + tokens[ti] + '%',
+                        },
+                    }
+                }
+            }); 
+
+            found = false;
+            for(let i = 0; i < temp_results.length; i++){
+                found = false; console.log(temp_results[i].id);
+                for(let j = 0; j < results.length; j++){
+                    if(temp_results[i].id === results[j].id){
+                        results[j].hits += 1;
+                        found = true;
+                    }
+                };
+                if(!found){
+                    results.push({
+                        id: temp_results[i].id,
+                        user_type: temp_results[i].user_type,
+                        first_name: temp_results[i].first_name,
+                        middle_name: temp_results[i].middle_name,
+                        last_name: temp_results[i].last_name,
+                        hits: 1,
+                    })
+                }
+            };
+            
+            return res.status(200).json({
+                success: true,
+                results: results,
+            })
+            
+        } catch (error) {
+            return errors_list.general(res, error);
+        }
+    }
+});
 
 module.exports = router;
