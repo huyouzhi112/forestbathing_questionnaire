@@ -4,7 +4,8 @@ const MIME_TYPE_MAP = {
   "image/png": "png",
   "image/jpeg": "jpeg",
   "image/jpg": "jpg",
-  "video/mp4": "mp4"
+  "video/mp4": "mp4",
+  "video/quicktime" : "mov"
 };
 
 const storage = multer.diskStorage({
@@ -14,7 +15,7 @@ const storage = multer.diskStorage({
     if (isValid) {
       error = null;
     }
-    if(MIME_TYPE_MAP[file.mimetype]==='mp4'){
+    if(MIME_TYPE_MAP[file.mimetype]==='mp4' ||MIME_TYPE_MAP[file.mimetype]==='mov'  ){
       cb(error, "videos");
 
     }else{
