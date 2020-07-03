@@ -112,6 +112,7 @@ const video_tag_relationSQL = require("./sql/src/models/media/video_tag_relation
 const send_video_relationSQL = require("./sql/src/models/media/send_video_relation")
 const send_photo_relationSQL = require("./sql/src/models/media/send_photo_relation")
 const notifications = require("./api/notification");
+const search = require('./api/search');
 
 const participants = require('./sql/src/models/cognitive_centivizer_research/participant')
 const researcherCognitive = require('./sql/src/models/cognitive_centivizer_research/researcher')
@@ -291,6 +292,7 @@ app.use(`/api/${global.centivizer_people}`, CentivizerPeopleRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/units',unitRoutes);
 app.use('/api/notifications', notifications);
+app.use('/api/search', search);
 
 app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
