@@ -91,9 +91,13 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
         if (!receiver) {
             throw Error("Unable to fetch receiverID: " + receiverID)
         }
+        // These requests are done by yourself
+        if (req.userData.user_type == user_type && req.userData.userID == userID) {
+            await callbackFunction(user, receiver)
+        }
         // If for resident or ep, check that you are in charge of that person
         // These requests are done by person in charge
-        if (user_type == global.EP && req.userData.user_type == global.EPAU) {
+        else if (user_type == global.EP && req.userData.user_type == global.EPAU) {
             if (user.EPControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
                 throw Error("Unauthorized")
@@ -106,14 +110,8 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
                 throw Error("Unauthorized")
             }
             await callbackFunction(user, receiver)
-        } /* else {
-            return errors_list.unauthorized(res)
-        } */
-
-        // These requests are done by yourself
-        else if (req.userData.user_type == user_type && req.userData.userID == userID) {
-            await callbackFunction(user, receiver)
-        } else {
+        }
+        else {
             // return errors_list.unauthorized(res)
             throw Error("Unauthorized")
         }
@@ -151,9 +149,13 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbac
             throw Error("Unable to fetch userID: " + userID)
         }
 
+        // These requests are done by yourself
+        if (req.userData.user_type == user_type && req.userData.userID == userID) {
+            await callbackFunction(user)
+        }
         // If for resident or ep, check that you are in charge of that person
         // These requests are done by person in charge
-        if (user_type == global.EP && req.userData.user_type == global.EPAU) {
+        else if (user_type == global.EP && req.userData.user_type == global.EPAU) {
             if (user.EPControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
                 throw Error("Unauthorized")
@@ -166,14 +168,8 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbac
                 throw Error("Unauthorized")
             }
             await callbackFunction(user)
-        } /* else {
-            return errors_list.unauthorized(res)
-        } */
-
-        // These requests are done by yourself
-        else if (req.userData.user_type == user_type && req.userData.userID == userID) {
-            await callbackFunction(user)
-        } else {
+        }
+        else {
             console.log(req.userData.user_type)
             // return errors_list.unauthorized(res)
             throw Error("Unauthorized")
@@ -289,10 +285,10 @@ router.route('/upload-media/:user_type/:userID')
             } else {
                 req.body.newPrivacyPolicy = global.privacy_policy_private
             }
-            
+
             let media
             console.log(req.file)
-            if (req.file.mimetype == 'video/mp4'||req.file.mimetype == 'video/quicktime') {
+            if (req.file.mimetype == 'video/mp4' || req.file.mimetype == 'video/quicktime') {
                 media = await mediaHelper.uploadVideo(req.user, req.body, req.file)
 
             } else {
@@ -391,55 +387,55 @@ router.route('/photos/:photoID')
 // Since not just EPAU Controller or themself can access this route, don't use getUserFromParamsIfYouAreUserOrIfYouControlUser
 // Friends, family group members may also be able to access this photo
 router.route('/videos/:videoID')
-    .get(checkAuth, async function (req, res) {
-        try{
+    .get(async function (req, res) {
+        try {
             const video = await videoSQL.findByPk(req.params.videoID)
-            if(!video){
+            if (!video) {
                 return res.status(404).json({
-                    success:false,
-                    error:"Unable to fetch videoID: " + req.params.videoID
+                    success: false,
+                    error: "Unable to fetch videoID: " + req.params.videoID
                 })
             }
             var file = path.join(process.cwd(), video.source);
-        console.log(file,process.cwd(), video.source)
-        fs.stat(file, function (err, stats) {
-            if (err) {
-                if (err.code === 'ENOENT') {
-                    // 404 Error if file not found
-                    return res.sendStatus(404);
-                }
-                res.end(err);
-            }
-            var range = req.headers.range;
-            if (!range) {
-                // 416 Wrong range
-                return res.sendStatus(416);
-            }
-            var positions = range.replace(/bytes=/, "").split("-");
-            var start = parseInt(positions[0], 10);
-            var total = stats.size;
-            var end = positions[1] ? parseInt(positions[1], 10) : total - 1;
-            var chunksize = (end - start) + 1;
-
-            res.writeHead(206, {
-                "Content-Range": "bytes " + start + "-" + end + "/" + total,
-                "Accept-Ranges": "bytes",
-                "Content-Length": chunksize,
-                "Content-Type": video.mimetype
-            });
-
-            var stream = fs.createReadStream(file, { start: start, end: end })
-                .on("open", function () {
-                    stream.pipe(res);
-                }).on("error", function (err) {
+            console.log(file, process.cwd(), video.source)
+            fs.stat(file, function (err, stats) {
+                if (err) {
+                    if (err.code === 'ENOENT') {
+                        // 404 Error if file not found
+                        return res.sendStatus(404);
+                    }
                     res.end(err);
+                }
+                var range = req.headers.range;
+                if (!range) {
+                    // 416 Wrong range
+                    return res.sendStatus(416);
+                }
+                var positions = range.replace(/bytes=/, "").split("-");
+                var start = parseInt(positions[0], 10);
+                var total = stats.size;
+                var end = positions[1] ? parseInt(positions[1], 10) : total - 1;
+                var chunksize = (end - start) + 1;
+
+                res.writeHead(206, {
+                    "Content-Range": "bytes " + start + "-" + end + "/" + total,
+                    "Accept-Ranges": "bytes",
+                    "Content-Length": chunksize,
+                    "Content-Type": video.mimetype
                 });
-        })
+
+                var stream = fs.createReadStream(file, { start: start, end: end })
+                    .on("open", function () {
+                        stream.pipe(res);
+                    }).on("error", function (err) {
+                        res.end(err);
+                    });
+            })
         } catch (error) {
             console.log(error)
             return errors_list.general(res, error);
         }
-        
+
     })
 // .delete()
 

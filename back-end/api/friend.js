@@ -81,9 +81,13 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
         if(!friend){
             throw Error("Unable to fetch friendID: " + friendID)
         }
+        // These requests are done by yourself
+        if (req.userData.user_type == user_type && req.userData.userID == userID ) {
+            await callbackFunction(user, friend)
+        } 
         // If for resident or ep, check that you are in charge of that person
         // These requests are done by person in charge
-        if (user_type == global.EP && req.userData.user_type == global.EPAU) {
+        else if (user_type == global.EP && req.userData.user_type == global.EPAU) {
             if (user.EPControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
                 throw Error("Unauthorized")
@@ -96,14 +100,8 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
                 throw Error("Unauthorized")
             }
             await callbackFunction(user, friend)
-        } /* else {
-            return errors_list.unauthorized(res)
-        } */
-
-        // These requests are done by yourself
-        else if (req.userData.user_type == user_type && req.userData.userID == userID ) {
-            await callbackFunction(user, friend)
-        } else {
+        } 
+        else {
             // return errors_list.unauthorized(res)
             throw Error("Unauthorized")
         }

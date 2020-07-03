@@ -51,7 +51,6 @@ exports.login = async function(req, res, DB) {
                 error: 'Username/Email and password do not match'
             });
         } else {
-            console.log(user.constructor.name,user.constructor.tableName,capitalizeFirstLetter( user.constructor.tableName))
             // Setup cookie and session for this user
             let user_type = user.constructor.tableName.toLowerCase();
             if(user_type=="eps"){

@@ -7,6 +7,16 @@
 </head>
 <h1>Cognitive Centivizer Data </h1>
 <br>
+PROFILE Login
+<input type="text" placeholder="userid" id='profileuserid'>
+<button id='profilelogin'>Login</button>
+LOGIN TYPE
+<select name="" id="profilelogintype">
+    <option value="EP">EP</option>
+    <option value="resident">Resident</option>
+</select>
+<br><br>
+Account Login
 <input type="text" placeholder="username" id='username'>
 <input type="text" placeholder="password" id='password'>
 <button id='login'>Login</button>
@@ -36,6 +46,14 @@ To
 </select>
 <input type="text" placeholder="to" id='toid'>
 <br>
+
+<button id='sendFR'>send friend request</button>
+<button id='acceptFR'>accept friend request</button>
+<button id='rejectFR'>reject friend request</button>
+<button id='deleteFriend'>delete friend</button>
+<button id='revokeFR'>revoke friend request</button>
+
+<br>
 Media Description
 <br>
 <input type="text" id="title" value="Title for me">
@@ -49,10 +67,10 @@ Media Description
 </select>
 <br>
 <input type="file" name="image" id='fileinput'>
-<button id="sendPhoto">Submit Photo</button>
+<button id="uploadPhoto">Submit Photo</button>
 <br>
 <input type="file" name="image" id='videoinput'>
-<button id="sendVideo">Submit Video</button>
+<button id="uploadVideo">Submit Video</button>
 
 <br>
 <br>
@@ -82,12 +100,6 @@ Media Description
 <button id="createENPAU">create ENPAU</button>
 <input type="text" placeholder="streaming_code ID" id='streamingid'>
 <br>
-
-<button id='sendFR'>send friend request</button>
-<button id='acceptFR'>accept friend request</button>
-<button id='rejectFR'>reject friend request</button>
-<button id='deleteFriend'>delete friend</button>
-<button id='revokeFR'>revoke friend request</button>
 
 <br>
 <button id='getMedia'>Get Media</button>
@@ -262,7 +274,32 @@ Media Description
     document.getElementById('getVideo').addEventListener('click',()=>{
         document.getElementById('gotVideo').setAttribute('src',`http://localhost:8000/api/media/videos/${document.getElementById('fetchPhoto').value}`)
     })
+    document.getElementById("profilelogin").addEventListener('click', async () => {
+        let response = await fetch(domain + `api/profile/login/${document.getElementById('profilelogintype').value}/${document.getElementById('profileuserid').value}/`, {
+            method: 'POST', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                // 'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client,
 
+        })
+        const theresponse = await response.json()
+        console.log(theresponse);
+        if (theresponse.success) {
+            token = "Bearer " + theresponse.token
+            alert("You have logged in.")
+
+        } else {
+
+            alert("Try again")
+        }
+    });
     document.querySelector("#login").addEventListener('click', () => {
         login(document.getElementById('username').value, document.getElementById('logintype').value);
     });
@@ -371,9 +408,8 @@ Media Description
         console.log(res)
     })
   
-    document.getElementById("sendPhoto").addEventListener('click', async () => {
+    document.getElementById("uploadPhoto").addEventListener('click', async () => {
         try {
-            console.log('hi')
             const fData = new FormData()
             console.log(document.getElementById('fileinput').files[0])
             fData.append("fileUpload", document.getElementById('fileinput').files[0])
@@ -408,7 +444,7 @@ Media Description
 
     })
 
-    document.getElementById("sendVideo").addEventListener('click', async () => {
+    document.getElementById("uploadVideo").addEventListener('click', async () => {
         try {
             const fData = new FormData()
             fData.append("fileUpload", document.getElementById('videoinput').files[0])

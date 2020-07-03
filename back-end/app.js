@@ -58,7 +58,7 @@ const friendRoutes = require('./api/friend')
 const unitRoutes = require('./api/unit')
 const cognitveResearcherRoutes = require('./api/cognitive-research')
 const mediaRoutes = require('./api/media')
-
+const temporaryProfileLogin = require('./api/profile')
 const errLogging = require('./middleware/errLogging')
 const reqLogging = require('./middleware/requestLogging')
 const { errors } = require('celebrate');
@@ -305,6 +305,7 @@ app.use('/api/affiliations', checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 app.use('/api/cognitive-research', cognitveResearcherRoutes);
 app.use('/api/media',mediaRoutes)
+app.use('/api/profile',temporaryProfileLogin)
 
 app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
     const param1 = req.params.param1
