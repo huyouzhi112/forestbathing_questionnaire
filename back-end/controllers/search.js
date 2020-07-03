@@ -87,6 +87,7 @@ async function search_by_name_type(token_string, SQL){
                         first_name: temp_results[i].first_name,
                         middle_name: temp_results[i].middle_name,
                         last_name: temp_results[i].last_name,
+                        profile_picture: temp_results[i].profile_picture,
                         hits: 1,
                     })
                 }

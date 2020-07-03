@@ -292,7 +292,7 @@ app.use(`/api/${global.centivizer_people}`, CentivizerPeopleRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/units',unitRoutes);
 app.use('/api/notifications', notifications);
-app.use('/api/search', search);
+app.use('/api/search', checkAuth, search);
 
 app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);

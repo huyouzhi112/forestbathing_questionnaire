@@ -9,7 +9,7 @@ const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth');
 const search = require('../controllers/search');
 
-router.get('/find-by-name/:queryString', async function(req, res){
+router.get('/search-by-name/:queryString', async function(req, res){
     let results = await search.search_by_name(req.params.queryString);
     return res.status(200).json({
         success: true,
