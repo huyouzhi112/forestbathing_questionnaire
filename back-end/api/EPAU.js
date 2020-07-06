@@ -25,6 +25,8 @@ const NotificationSQL = require('../sql/src/models/notification');
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
+//NEW: Logout
+const logout = require('../controllers/logout')
 const edit_account = require('../controllers/edit_account')
 const { Joi, celebrate } = require('celebrate');
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
@@ -290,11 +292,15 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), functio
     login.login(req, res, EPAUSQL);
 });
 
-router.post('/logout', checkAuth, function (req, res) {
-    return res.status(500).json({
-        success: false,
-        error: "log out is unsupported",
-    });
+router.post('/logout',
+     function (req, res) {
+    logout.logout(req, res, EPAUSQL);
 });
+// router.post('/logout', checkAuth, function (req, res) {
+//     return res.status(500).json({
+//         success: false,
+//         error: "log out is unsupported",
+//     });
+// });
 
 module.exports = router;
