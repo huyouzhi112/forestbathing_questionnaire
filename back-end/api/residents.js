@@ -66,7 +66,7 @@ router.route('/:residentID')
             //first try to get resident from database
             const resident = await ResidentSQL.findByPk(req.params.residentID,
                 {
-                    attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] },
+                    attributes: { exclude: ['updatedAt', 'salt', 'saltedHash'] },
                     include: [
                         // { model: LinkedAccountSQL, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name'] },
                         { model: GroupSQL, through: { attributes: [] }, attributes: ['id', 'group_name', 'description'] },

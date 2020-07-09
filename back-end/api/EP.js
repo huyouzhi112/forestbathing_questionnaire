@@ -49,7 +49,7 @@ router.route('/:EPID')
             try {
                 const ep = await EPSQL.findByPk(
                     req.params.EPID,
-                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    { attributes: { exclude: ['updatedAt', 'salt', 'saltedHash'] } }
                 );
                 if (!ep) {
                     return res.status(404).json({
