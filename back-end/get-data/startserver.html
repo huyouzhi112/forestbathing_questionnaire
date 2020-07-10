@@ -22,13 +22,13 @@
     // }
     console.log(token)
     const getData = async function () {
-        let domain = 'http://localhost:8000/'
+        let domain = 'http://35.182.216.89:3001/'
         let system = {
             username:"admin2",
             password:"Pass1@",
             superPass: "KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532",
         }
-        let res = await fetch(domain + 'api/systems/signup', {
+        let res = await fetch(domain + 'api/system/signup', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -42,7 +42,7 @@
             referrer: 'no-referrer', // no-referrer, *client
             body:JSON.stringify(system)
         })
-        res = await fetch(domain + 'api/systems/login', {
+        res = await fetch(domain + 'api/system/login', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -62,7 +62,7 @@
         system.first_name = "Ryan"
         system.last_name = "Chang"
         delete system.superPass
-        res = await fetch(domain + 'api/admins/signup', {
+        res = await fetch(domain + 'api/admin/signup', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -78,7 +78,7 @@
         })
         res = await res.json()
         console.log(res)
-        res = await fetch(domain + 'api/admins/login', {
+        res = await fetch(domain + 'api/admin/login', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached

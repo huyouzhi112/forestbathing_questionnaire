@@ -20,6 +20,10 @@ module.exports= sequelize.define("video",{
         type: Sequelize.STRING,
         allowNull:false
     },
+    thumbnail: {
+        type: Sequelize.STRING,
+        allowNull: false,
+    },
     mediaType:{
         type: Sequelize.STRING,
         allowNull:false,

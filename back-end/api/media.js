@@ -104,7 +104,7 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
             }
             await callbackFunction(user, receiver)
         } else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
-            console.log(user.ResidentControllerId, req.userData.userID)
+            // console.log(user.ResidentControllerId, req.userData.userID)
             if (user.ResidentControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
                 throw Error("Unauthorized")
@@ -287,7 +287,7 @@ router.route('/upload-media/:user_type/:userID')
             }
 
             let media
-            console.log(req.file)
+            // console.log(req.file)
             if (req.file.mimetype == 'video/mp4' || req.file.mimetype == 'video/quicktime') {
                 media = await mediaHelper.uploadVideo(req.user, req.body, req.file)
 

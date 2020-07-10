@@ -22,8 +22,10 @@ const global = require("../controllers/globals")
 const fs = require('fs');
 const util = require('util');
 const readfile = util.promisify(fs.readFile);
+const ffmpeg = require('fluent-ffmpeg')    
+const path = require("path");
 
-
+// ffmpeg.setFfmpegPath("C:/ffmpeg/bin/ffmpeg.exe")
 exports.uploadPhoto = async function (user, mediaDetails, file) {
     try {
         const photo = await photoSQL.create({
@@ -33,7 +35,7 @@ exports.uploadPhoto = async function (user, mediaDetails, file) {
             mediaLat: mediaDetails.mediaLat,
             mediaLon: mediaDetails.mediaLon,
             description: mediaDetails.description,
-            dateTaken: mediaDetails.dateTaken,
+            dateTaken: new Date(mediaDetails.dateTaken),
             title: mediaDetails.title,
             mimetype: file.mimetype,
             privacy: mediaDetails.newPrivacyPolicy || global.privacy_policy_private
@@ -46,12 +48,33 @@ exports.uploadPhoto = async function (user, mediaDetails, file) {
     }
 
 }
+
+const MIME_TYPE_MAP = {
+    "image/png": "png",
+    "image/jpeg": "jpeg",
+    "image/jpg": "jpg",
+    "video/mp4": "mp4",
+    "video/quicktime" : "mov"
+  };
 exports.uploadVideo = async function (user, mediaDetails, file) {
     try {
+        let newFilename = file.filename.replace("."+MIME_TYPE_MAP[file.mimetype],"")
+
+        let proc = new ffmpeg(path.join(process.cwd(),"/videos/" + file.filename))
+        .takeScreenshots({
+            count: 1,
+            timemarks: ['0'], // number of seconds
+            filename:  newFilename+ ".png",
+            size: '320x240'
+        }, path.join(process.cwd(),"/thumbnails"), function (err) {
+            console.log('screenshots were saved')
+        });
+
         const video = await videoSQL.create({
             userId: user.id,
             user_type: user.user_type,
             source: "/videos/" + file.filename,
+            thumbnail:"/thumbnails/" + newFilename+ ".png",
             mediaLat: mediaDetails.mediaLat,
             mediaLon: mediaDetails.mediaLon,
             description: mediaDetails.description,
@@ -122,7 +145,7 @@ exports.updateProfilePicture = async function (user, mediaId) {
         if (!photo) {
             throw Error("Unable to fetch photoId: " + mediaId)
         }
-        if(photo.userId != user.id){
+        if (photo.userId != user.id) {
             throw Error("This photo isn't uploaded by userID:" + user.id)
         }
         user.profilePicture = photo.id
@@ -316,23 +339,23 @@ async function sendMediaToFamilyGroup(user, familyGroup, mediaId, message, Media
 
 }
 exports.getAllPhotosMetaDataUploadedByUserBasedOnRequestorPermission = async function (userId, user_type, requestorId, requestor_type) {
-    try{
-        const meta = getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userId,user_type,requestorId,requestor_type,photoSQL)
+    try {
+        const meta = getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userId, user_type, requestorId, requestor_type, photoSQL)
         return meta
-    }catch(e){
+    } catch (e) {
         throw e
     }
 }
 
 exports.getAllVideosMetaDataUploadedByUserBasedOnRequestorPermission = async function (userId, user_type, requestorId, requestor_type) {
-    try{
-        const meta = getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userId,user_type,requestorId,requestor_type,videoSQL)
+    try {
+        const meta = getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userId, user_type, requestorId, requestor_type, videoSQL)
         return meta
-    }catch(e){
+    } catch (e) {
         throw e
     }
 }
-async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userId, user_type, requestorId, requestor_type,mediaSQL){
+async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userId, user_type, requestorId, requestor_type, mediaSQL) {
     try {
         const requestor = await fetchUser(requestorId, requestor_type)
         const mediaOwner = await fetchUser(userId, user_type)
@@ -343,7 +366,6 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
                     userId: mediaOwner.id
                 }
             })
-            console.log(mediaSQL, mediaOwner,meta)
 
             return meta
         } else if (mediaOwner.user_type === global.EP && mediaOwner.EPControllerId == requestor.id) {
@@ -363,16 +385,16 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
         } else {
             let arePartOfFamily = false
             const familyGroupsOfUser = await mediaOwner.getFamilyGroups()
-            if(!familyGroupsOfUser){
+            if (!familyGroupsOfUser) {
                 console.log("Is this an error no family groups?")
             }
             const familyGroupsOfRequestor = await requestor.getFamilyGroups()
-            if(!familyGroupsOfRequestor){
+            if (!familyGroupsOfRequestor) {
                 console.log("Is this an error no family groups?")
             }
-            familyGroupsOfUser.forEach((fu)=>{
-                familyGroupsOfRequestor.forEach(fr=>{
-                    if(fu.id==fr.id){
+            familyGroupsOfUser.forEach((fu) => {
+                familyGroupsOfRequestor.forEach(fr => {
+                    if (fu.id == fr.id) {
                         arePartOfFamily = true
                     }
                 })
@@ -409,53 +431,53 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
 
 
 
-            if(areFriends && arePartOfFamily){
+            if (areFriends && arePartOfFamily) {
                 const meta = await mediaSQL.findAll({
                     where: {
-                        [Op.or]:[{
-                            privacy:global.privacy_policy_family
+                        [Op.or]: [{
+                            privacy: global.privacy_policy_family
                         },
                         {
-                            privacy:global.privacy_policy_friends
+                            privacy: global.privacy_policy_friends
                         },
                         {
-                            privacy:global.privacy_policy_friends_and_family
+                            privacy: global.privacy_policy_friends_and_family
                         }],
                         userId: mediaOwner.id,
 
                     }
                 })
                 return meta
-            }else if(areFriends){
+            } else if (areFriends) {
                 const meta = await mediaSQL.findAll({
                     where: {
-                        [Op.or]:[{
-                            privacy:global.privacy_policy_friends
+                        [Op.or]: [{
+                            privacy: global.privacy_policy_friends
                         },
                         {
-                            privacy:global.privacy_policy_friends_and_family
+                            privacy: global.privacy_policy_friends_and_family
                         }],
                         userId: mediaOwner.id,
                     }
                 })
                 return meta
-            }else if(arePartOfFamily){
+            } else if (arePartOfFamily) {
                 const meta = await mediaSQL.findAll({
                     where: {
-                        [Op.or]:[{
-                            privacy:global.privacy_policy_family
+                        [Op.or]: [{
+                            privacy: global.privacy_policy_family
                         },
                         {
-                            privacy:global.privacy_policy_friends_and_family
+                            privacy: global.privacy_policy_friends_and_family
                         }],
                         userId: mediaOwner.id,
                     }
                 })
                 return meta
-            }else{
+            } else {
                 const meta = await mediaSQL.findAll({
                     where: {
-                        privacy:global.privacy_policy_public,
+                        privacy: global.privacy_policy_public,
                         userId: mediaOwner.id,
                     }
                 })
@@ -470,26 +492,29 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
     }
 }
 
-exports.getAllMediaSentToUser= async function(user){
-    const photosSent = await send_photo_relationSQL.findAll({where:{receiverId:user.id}})
+exports.getAllMediaSentToUser = async function (user) {
+    const photosSent = await send_photo_relationSQL.findAll({ where: { receiverId: user.id } })
     const photosArray = []
-    photosSent.forEach((p)=>{
-        photosArray.push(p.id)
+    photosSent.forEach((p) => {
+        photosArray.push(p.mediaId)
     })
     const photoMeta = await photoSQL.findAll({
-        where:{
-            id:photosArray
+        where: {
+            id: photosArray
         }
     })
+    // console.log(photosSent,photosArray)
 
-    const videosSent = await send_video_relationSQL.findAll({where:{receiverId:user.id}})
+    const videosSent = await send_video_relationSQL.findAll({ where: { receiverId: user.id } })
     const videosArray = []
-    videosSent.forEach((p)=>{
-        videosArray.push(p.id)
+    videosSent.forEach((p) => {
+        // console.log(p)
+        videosArray.push(p.mediaId)
     })
+    // console.log(videosArray)
     const videoMeta = await videoSQL.findAll({
-        where:{
-            id:videosArray
+        where: {
+            id: videosArray
         }
     })
 
@@ -503,7 +528,7 @@ exports.getPhoto = async function (photoId, userId, user_type) {
     try {
         // const photoMeta = await checkImageAccess(photoId, userId, user_type)
         const photoMeta = await photoSQL.findByPk(photoId)
-        if(!photoMeta){
+        if (!photoMeta) {
             throw Error("Unable to fetch photo meta")
         }
         const img = await readfile("." + photoMeta.source)
