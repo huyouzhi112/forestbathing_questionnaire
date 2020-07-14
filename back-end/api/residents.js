@@ -261,11 +261,11 @@ router.route('/:residentID')
                 return errors_list.resident_not_found(res, req.params.residentID);
             }
 
-            // //Remove resident from affiliation's list of residents
-            // const affiliation = await resident.getAffiliation()
-            // if (!affiliation) {
-            //     return errors_list.resident_not_part_of_affiliation(res);
-            // }
+            //Remove resident from affiliation's list of residents
+            const affiliation = await resident.getAffiliation()
+            if (!affiliation) {
+                return errors_list.resident_not_part_of_affiliation(res);
+            }
 
             
             if (req.userData.user_type === global.system) {
@@ -413,9 +413,83 @@ router.post('/new-subscription',
             return errors_list.general(res, error);
         }
     }
-
 )
-/*
+router.post('/signup',
+    celebrate({ body: SignupEditValidation.residents_POST_schema }),
+    checkAuth,
+    async function(req,res){
+        //check for duplicates in body entries
+        if (req.body.group_ids && hasDuplicates(req.body.group_ids)) {
+            return errors_list.group_ids_have_duplicates(res);
+        }
+
+        console.log(req.body);
+        //check that the user making a new resident profile is an EPAU
+        if (req.userData.user_type != global.admin) {
+            return errors_list.unauthorized(res)
+        }
+        //check username and password validity
+        if (!req.body.username || !req.body.password) {
+            return errors_list.username_or_password_missing(res);
+        }
+
+        const strongRegex = new RegExp(process.env.STRONG_REGEX);
+        if (!strongRegex.test(req.body.password)) {
+            console.log('fail regex test')
+            return errors_list.username_or_password_incorrect(res);
+        }
+
+        //add the new resident profile and update EPAU info accordingly
+        try{
+            // Check if the epau has enough subscriptions bought
+            const admin = await AdminSQL.findByPk(req.userData.userID)
+            if (!admin) {
+                return res.status(400).json({
+                    success: false,
+                    error: "Your account doesn't exist"
+                })
+            }
+            const affiliation = await admin.getAffiliation()
+            if(!affiliation){
+                return res.status(400).json({
+                    success: false,
+                    error: `AdminID: ${admin.id} does not own an affiliation`
+                })
+            }
+
+            //encrypt password and create new resident profile
+            let newUser = helper.encryptUserPassword(req.body.password);
+                const resident = await ResidentSQL.create({
+                    username: req.body.username,
+                    salt: newUser.salt || '',
+                    saltedHash: newUser.saltedHash || '',
+                    first_name: req.body.first_name,
+                    middle_name: req.body.middle_name || '',
+                    last_name: req.body.last_name,
+                    birth_date: new Date(req.body.birth_date),
+                    age: req.body.age || -1,
+                    gender: req.body.gender || '',
+                    email: req.body.email || '',
+                    country: req.body.country || '',
+                    canAccessData:true,
+                    user_type:global.resident,
+                    profile_status: "Subscribed"
+                });
+                await affiliation.addResidents(resident);
+
+            return res.status(201).json({
+                success: true,
+                message: 'Resident created successfully',
+                resident_info: resident
+            });
+        }
+        catch(error){
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+    }
+)
+/* 
 router.post('/signup',  celebrate({ body: SignupEditValidation.residents_POST_schema }),checkAuth,
     async function (req, res) {
 

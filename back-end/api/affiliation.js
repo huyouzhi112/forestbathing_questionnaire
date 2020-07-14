@@ -75,7 +75,7 @@ router.route('/')
 
     // Add new affiliation
     .post(celebrate({body:RequestValidation.affiliations_POST_schema}), async function(req, res) {
-        
+        console.log('hi')
         if (!req.body.affiliation_name) {
             return errors_list.affiliation_name_missing(res);
         }
@@ -111,9 +111,16 @@ router.route('/')
         if (req.userData.user_type === global.admin) {
             try {
                 const admin = await AdminSQL.findByPk(req.userData.userID);
+                if(!admin){
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch adminID:" + req.userData.userID
+                    })
+                }
                 if (admin.affiliationId) {
                     return errors_list.affiliation_already_assigned(res);
                 } 
+                console.log('hz')
                 const affiliation = await AffiliationSQL.create({
 
                     affiliation_name: req.body.affiliation_name,
@@ -344,7 +351,7 @@ router.route('/')
     })
 
 // Only System Admin and Admin
-router.get('/:affiliation_id/admins', 
+router.get('/:affiliation_id/admin', 
 
     celebrate({
         params: Joi.object().keys({ 
@@ -380,7 +387,7 @@ router.get('/:affiliation_id/admins',
 );
 
 // Only System Admin, Admin, and Staff (?)
-router.get('/:affiliation_id/staffs',
+router.get('/:affiliation_id/staff',
 
     celebrate({
         params: Joi.object().keys({ 
@@ -415,7 +422,7 @@ router.get('/:affiliation_id/staffs',
 );
 
 // TODO: Check if eagerloading of linked accounts and groups needs to be fixed
-router.get('/:affiliation_id/residents', 
+router.get('/:affiliation_id/resident', 
 
     celebrate({
         params: Joi.object().keys({ 
@@ -432,7 +439,7 @@ router.get('/:affiliation_id/residents',
                 attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
                 include:[
                     {model:GroupSQL,through:{attributes:[]},attributes:['id']},
-                    {model:LinkedAccountSQL,attributes:['id']}
+                    // {model:LinkedAccountSQL,attributes:['id']}
                 ],
             });
             if (!residents) {
@@ -450,7 +457,7 @@ router.get('/:affiliation_id/residents',
     }
 );
 
-router.get('/:affiliation_id/groups',
+router.get('/:affiliation_id/group',
 
     celebrate({
         params: Joi.object().keys({ 
@@ -564,7 +571,7 @@ router.get('/:affiliation_id/units',
 
 //get all the epaus that are connected to affiliation's residents
 
-router.get('/:affiliation_id/epaus', 
+router.get('/:affiliation_id/EPAU', 
 
     celebrate({
         params: Joi.object().keys({ 
@@ -663,71 +670,4 @@ router.get('/:affiliation_id/epaus',
         
     }
 );
-
-//Obselete Route b/c linked accounts doesn't exist anymore
-/*router.get('/:affiliation_id/linked_accounts',
-
-    celebrate({
-        params: Joi.object().keys({ 
-            affiliation_id :Joi.string().length(36).required()
-        }),
-    }),
-
-    canViewGroupsStaffsResidentsInAffiliation, 
-    
-    async function(req,res) {
-        try{
-            // const residents = await ResidentSQL.findAll({where:{affiliationId:req.params.affiliation_id}})
-            // if(!residents){
-            //     return res.status(404).json({success:false,error:"Unable to fetch residents of affiliation ID: " + req.params.affiliation_id})
-            // }
-            const affiliation = await AffiliationSQL.findByPk(req.params.affiliation_id)
-            if(!affiliation){
-                return res.status(404).json({
-                    success:false,
-                    error:"Unable to fetch affiliationID: " + req.params.affiliation_id
-                })
-            }
-            console.log(req.params.affiliation_id)
-            // const linkedAccounts = await sequelize.query(`SELECT  * FROM linkedaccounts AS C, linkedaccountresidents, residents AS R WHERE R.affiliationId = ${req.params.affiliation_id} AND C.id = linkedaccountresidents.linkedAccountId AND R.id = linkedaccountresidents.residentId;`)
-            const linkedAccounts = await sequelize.query(`SELECT  * FROM linkedaccounts AS C, linkedaccountresidents, residents AS R
-            WHERE R.affiliationId = '${req.params.affiliation_id}'
-            AND C.id = linkedaccountresidents.linkedAccountId
-            AND R.id = linkedaccountresidents.residentId;`)
-
-            
-            // const linkedAccounts = await LinkedAccountSQL.findAll(where:{})
-            // LinkedAccountSQL.findAll({
-            //     where:{},
-            //     include: [{
-            //         model: ResidentSQL,
-            //         where: { affiliationId: req.params.affiliation_id }
-            //     }]
-            // })
-            // const relations = await LinkedAccountSQL.findAll()
-            // const linkedAccounts = await LinkedAccountSQL.findAll({
-            //     where:{affiliationId: req.params.affiliation_id},
-            //     attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
-            //     include:[
-            //         {model:ResidentSQL,through:{attributes:[]},attributes:['id']}
-            //     ],
-            // });
-            // if (!linkedAccounts) {
-            //     return res.status(404).json({
-            //         success: false,
-            //         error: 'Unable to fetch linked accounts(s) of affiliation ID: ' + req.params.affiliation_id
-            //     });
-            // }
-            return res.status(200).json({
-                success: true,
-                linked_accounts: linkedAccounts
-            });
-
-        } catch (error) {
-           return errors_list.general(res, error);
-        }
-    }
-);*/
-
-
 module.exports = router;

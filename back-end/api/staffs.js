@@ -478,7 +478,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                 if (!admin) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        error: 'Unable to fetch your admin account'
                     });
                 }
                 const affiliation = await admin.getAffiliation()

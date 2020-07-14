@@ -610,7 +610,7 @@ router.route('/:groupID')
         }
     })
 
-router.put('/:groupID/residents/:residentID', celebrate({ params: RequestValidation.groups_PUT_DELETE_ResidentID_Schema }), async function (req, res) {
+router.put('/:groupID/resident/:residentID', celebrate({ params: RequestValidation.groups_PUT_DELETE_ResidentID_Schema }), async function (req, res) {
     if (req.userData.user_type === global.admin) {
         try {
             const admin = await AdminSQL.findByPk(req.userData.userID)
@@ -768,7 +768,7 @@ router.put('/:groupID/residents/:residentID', celebrate({ params: RequestValidat
     }
 })
 
-router.delete('/:groupID/residents/:residentID', celebrate({ params: RequestValidation.groups_PUT_DELETE_ResidentID_Schema }), async function (req, res) {
+router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValidation.groups_PUT_DELETE_ResidentID_Schema }), async function (req, res) {
     if (req.userData.user_type === global.admin) {
         try {
             const admin = await AdminSQL.findByPk(req.userData.userID)
@@ -927,7 +927,7 @@ router.delete('/:groupID/residents/:residentID', celebrate({ params: RequestVali
     }
 })
 
-router.put('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.groups_PUT_DELETE_StaffID_Schema }), async function (req, res) {
+router.put('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.groups_PUT_DELETE_StaffID_Schema }), async function (req, res) {
     if (req.userData.user_type === global.admin) {
         try {
             const admin = await AdminSQL.findByPk(req.userData.userID)
@@ -1052,7 +1052,7 @@ router.put('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.gr
     }
 })
 
-router.delete('/:groupID/staffs/:staffID', celebrate({ params: RequestValidation.groups_PUT_DELETE_StaffID_Schema }), async function (req, res) {
+router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.groups_PUT_DELETE_StaffID_Schema }), async function (req, res) {
     if (req.userData.user_type === global.admin) {
         try {
             const admin = await AdminSQL.findByPk(req.userData.userID)
@@ -1432,7 +1432,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
     // }
 })
 
-router.get('/staff_in_charge/:staffID/residents', async function (req, res) {
+router.get('/staff_in_charge/:staffID/resident', async function (req, res) {
     if (req.userData.user_type === global.staff && (req.userData.userID == req.params.staffID) ){
         try {
             const staff = await StaffSQL.findByPk(req.params.staffID)

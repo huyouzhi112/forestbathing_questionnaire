@@ -299,10 +299,9 @@ app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
 app.use('/api/researchers', reqLogging,researcher);
 app.use(`/api/${global.resident}`, resident);
-
-app.use('/api/groups', checkAuth, groups);
+app.use(`/api/${global.group}`, checkAuth, groups);
 app.use('/api/family-groups', checkAuth, familyGroups);
-app.use('/api/affiliations', checkAuth, affiliations);
+app.use(`/api/${global.affiliation}`, checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 app.use('/api/cognitive-research', cognitveResearcherRoutes);
 app.use('/api/media',mediaRoutes)

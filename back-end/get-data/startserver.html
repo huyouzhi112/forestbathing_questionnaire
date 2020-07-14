@@ -22,9 +22,11 @@
     // }
     console.log(token)
     const getData = async function () {
-        let domain = 'http://35.182.216.89:3001/'
+        // let domain = 'http://35.182.216.89:3001/'
+        // let domain = 'https://braintagger.com:3001/'
+        let domain = 'http://localhost:8000/'
         let system = {
-            username:"admin2",
+            username:"Admin",
             password:"Pass1@",
             superPass: "KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532",
         }
@@ -97,7 +99,7 @@
         })
         let tempres = await res.json()
 
-        res = await fetch(domain + 'api/affiliations/',{
+        res = await fetch(domain + 'api/affiliation/',{
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
