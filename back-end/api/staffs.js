@@ -61,7 +61,7 @@ router.route('/:staffID')
             {
                 attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] },
                 include: [
-                    { model: GroupSQL, through: { attributes: [] }, attributes: ['id', 'group_name', 'description'] },
+                    { model: GroupSQL, as:global.group, through: { attributes: [] }, attributes: ['id', 'group_name', 'description'] },
                 ]
             })
         if (!staff) {
@@ -448,7 +448,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                 if (req.body.group_ids) {
                     // Update group's staff lists
                     if (req.body.group_ids) {
-                        await staff.addGroups(req.body.group_ids)
+                        await staff.addGroup(req.body.group_ids)
                     }
 
                     return res.status(201).json({
@@ -540,7 +540,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                 if (req.body.group_ids) {
                     // Update group's staff lists
                     if (req.body.group_ids) {
-                        await staff.addGroups(req.body.group_ids)
+                        await staff.addGroup(req.body.group_ids)
                     }
 
                     return res.status(201).json({
@@ -636,7 +636,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                 if (req.body.group_ids) {
                     // Update group's staff lists
                     if (req.body.group_ids) {
-                        await staff.addGroups(req.body.group_ids)
+                        await staff.addGroup(req.body.group_ids)
                     }
 
                     return res.status(201).json({

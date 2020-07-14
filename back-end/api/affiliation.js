@@ -33,6 +33,7 @@ const AffiliationUnitHistorySQL = require('../sql/src/models/long_term_care_mode
 
 const Sequelize = require("sequelize")
 const Op = Sequelize.Op;
+const friendHelper = require('../controllers/friend')
 
 function deleteSaltAndHash(user){
     user.salt = '';
@@ -381,7 +382,7 @@ router.get('/:affiliation_id/admin',
 
         return res.status(200).json({
             success: true,
-            admins: admins
+            admin: admins
         });
     }
 );
@@ -403,7 +404,7 @@ router.get('/:affiliation_id/staff',
                 {where:{affiliationId: req.params.affiliation_id},
                 attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
                 include:[
-                    {model:GroupSQL,through:{attributes:[]},attributes:['id']}
+                    {model:GroupSQL, as:global.group,through:{attributes:[]},attributes:['id']}
                 ],
             });
             if (!staffs) {
@@ -412,7 +413,7 @@ router.get('/:affiliation_id/staff',
             
             return res.status(200).json({
                 success: true,
-                staffs: staffs
+                staff: staffs
             });
 
         } catch (error) {
@@ -438,20 +439,27 @@ router.get('/:affiliation_id/resident',
                 {where:{affiliationId: req.params.affiliation_id},
                 attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
                 include:[
-                    {model:GroupSQL,through:{attributes:[]},attributes:['id']},
+                    {model:GroupSQL, as:global.group,through:{attributes:[]},attributes:['id']},
                     // {model:LinkedAccountSQL,attributes:['id']}
                 ],
             });
+            let promises = []
+            residents.forEach((r)=>{
+                promises.push(friendHelper.getAllFriends(r))
+            })
+            const residentsFriends = await Promise.all(promises)
             if (!residents) {
                 return errors_list.unable_to_fetch_residents_of_affiliation(res, req.params.affiliation_id);
             }
 
             return res.status(200).json({
                 success: true,
-                residents: residents
+                resident: residents,
+                residentsFriends: residentsFriends
             });
 
         } catch (error) {
+            console.log(error)
             return errors_list.general(res, error);
         }
     }
@@ -473,8 +481,8 @@ router.get('/:affiliation_id/group',
                 where:{affiliationId: req.params.affiliation_id},
                 attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
                 include:[
-                    {model:ResidentSQL,through:{attributes:[]},attributes:['id','first_name','last_name','birth_date']},
-                    {model:StaffSQL,through:{attributes:[]},attributes:['id','first_name','last_name','birth_date']}
+                    {model:ResidentSQL, as:global.resident,through:{attributes:[]},attributes:['id','first_name','last_name','birth_date']},
+                    {model:StaffSQL, as:global.staff,through:{attributes:[]},attributes:['id','first_name','last_name','birth_date']}
                 ],
             });
             if (!groups) {
@@ -483,7 +491,7 @@ router.get('/:affiliation_id/group',
 
             return res.status(200).json({
                 success: true,
-                groups: groups
+                group: groups
             });
 
         } catch (error) {

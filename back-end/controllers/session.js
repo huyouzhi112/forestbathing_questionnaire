@@ -369,7 +369,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
                     error: 'Unable fetch staffID: ' + req.userData.userID
                 });
             }
-            const staffgroups = await staff.getGroups(); console.log(staffgroups);
+            const staffgroups = await staff.getGroup(); console.log(staffgroups);
             if (!staffgroups) {
                 return res.status(404).json({
                     success: false,

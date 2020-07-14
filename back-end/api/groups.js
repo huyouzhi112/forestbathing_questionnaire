@@ -149,8 +149,8 @@ router.route('/')
                 await affiliation.addGroups(group)
 
                 // Update resident and staffs
-                await group.addStaffs(req.body.staff_ids)
-                await group.addResidents(req.body.resident_ids)
+                await group.addStaff(req.body.staff_ids)
+                await group.addResident(req.body.resident_ids)
                 // await ResidentDB.update(
                 //     { _id: { $in: req.body.resident_ids } },
                 //     { $push: { group_ids: group._id } },
@@ -256,8 +256,8 @@ router.route('/')
                 await affiliation.addGroups(group)
 
                 // Update resident and staffs
-                await group.addStaffs(req.body.staff_ids)
-                await group.addResidents(req.body.resident_ids)
+                await group.addStaff(req.body.staff_ids)
+                await group.addResident(req.body.resident_ids)
                 // await ResidentDB.update(
                 //     { _id: { $in: req.body.resident_ids } },
                 //     { $push: { group_ids: group._id } },
@@ -312,8 +312,8 @@ router.route('/:groupID')
             {
                 attributes: { exclude: ['createdAt', 'updatedAt'] },
                 include: [
-                    { model: ResidentSQL, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date', 'age'] },
-                    { model: StaffSQL, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date', 'age'] }
+                    { model: ResidentSQL, as:global.resident, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date', 'age'] },
+                    { model: StaffSQL, as:global.staff, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date', 'age'] }
                 ]
             })
         if (!group) {
@@ -364,7 +364,7 @@ router.route('/:groupID')
             }
         } else if (req.userData.user_type === global.resident) {
             try {
-                const residents = await group.getResidents()
+                const residents = await group.getResident()
                 let verified = false
                 residents.forEach((r) => {
                     if (r.id == req.userData.userID) {
@@ -385,7 +385,6 @@ router.route('/:groupID')
                 });
             }
         } else {
-            console.log('why me')
             return res.status(401).json({
                 success: false,
                 error: 'Unauthorized'
@@ -417,7 +416,6 @@ router.route('/:groupID')
                 });
             }
         } else if (req.userData.user_type === global.admin) {
-            console.log('multiple')
             // Remove group
             try {
                 //Remove group from affiliation's list of groups
@@ -451,7 +449,6 @@ router.route('/:groupID')
                 });
             }
         } else if (req.userData.user_type === global.staff) {
-            console.log('multiple')
             // Remove group
             try {
                 //Remove group from affiliation's list of groups
@@ -640,7 +637,7 @@ router.put('/:groupID/resident/:residentID', celebrate({ params: RequestValidati
                     error: 'Unauthorized'
                 });
             }
-            const group_residents = await group.getResidents()
+            const group_residents = await group.getResident()
             let alreadyWithin = false
             group_residents.forEach((r) => {
                 if (r.id == req.params.residentID) {
@@ -654,7 +651,7 @@ router.put('/:groupID/resident/:residentID', celebrate({ params: RequestValidati
                 });
             }
             // Update the resident and the group
-            await resident.addGroups(group)
+            await resident.addGroup(group)
 
             // Update session's group ids
             // await PeddlerDB.update(
@@ -718,7 +715,7 @@ router.put('/:groupID/resident/:residentID', celebrate({ params: RequestValidati
                     error: 'Unauthorized to edit'
                 }); 
             }
-            const group_residents = await group.getResidents()
+            const group_residents = await group.getResident()
             let alreadyWithin = false
             group_residents.forEach((r) => {
                 if (r.id == req.params.residentID) {
@@ -732,7 +729,7 @@ router.put('/:groupID/resident/:residentID', celebrate({ params: RequestValidati
                 });
             }
             // Update the resident and the group
-            await resident.addGroups(group)
+            await resident.addGroup(group)
 
             // Update session's group ids
             // await PeddlerDB.update(
@@ -798,7 +795,7 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
                     error: 'Unauthorized'
                 });
             }
-            const group_residents = await group.getResidents()
+            const group_residents = await group.getResident()
             let within = false
             group_residents.forEach((r) => {
                 if (r.id == req.params.residentID) {
@@ -812,7 +809,7 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
                 });
             }
             // Update the resident and the group
-            await resident.removeGroups(group)
+            await resident.removeGroup(group)
 
             // Update session's group ids
             // await PeddlerDB.update(
@@ -876,7 +873,7 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
                     error: 'Unauthorized to delete'
                 });
             }
-            const group_residents = await group.getResidents()
+            const group_residents = await group.getResident()
             let within = false
             group_residents.forEach((r) => {
                 if (r.id == req.params.residentID) {
@@ -890,7 +887,7 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
                 });
             }
             // Update the resident and the group
-            await resident.removeGroups(group)
+            await resident.removeGroup(group)
 
             // Update session's group ids
             // await PeddlerDB.update(
@@ -958,7 +955,7 @@ router.put('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.gro
                 });
             }
             
-            const group_staffs = await group.getStaffs()
+            const group_staffs = await group.getStaff()
             let alreadyWithin = false
             group_staffs.forEach((r) => {
                 if (r.id == req.params.staffID) {
@@ -972,7 +969,7 @@ router.put('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.gro
                 });
             }
             // Update the staff and the group
-            await staff.addGroups(group)
+            await staff.addGroup(group)
             return res.status(200).json({
                 success: true,
                 message: "Successfully updated group and resident"
@@ -1019,7 +1016,7 @@ router.put('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.gro
                     error: 'Unauthorized to edit'
                 }); 
             }
-            const group_staffs = await group.getStaffs()
+            const group_staffs = await group.getStaff()
             let alreadyWithin = false
             group_staffs.forEach((r) => {
                 if (r.id == req.params.staffID) {
@@ -1033,7 +1030,7 @@ router.put('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.gro
                 });
             }
             // Update the staff and the group
-            await staff.addGroups(group)
+            await staff.addGroup(group)
             return res.status(200).json({
                 success: true,
                 message: "Successfully updated group and resident"
@@ -1082,7 +1079,7 @@ router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.
                     error: 'Unauthorized'
                 });
             }
-            const group_staffs = await group.getStaffs()
+            const group_staffs = await group.getStaff()
             let within = false
             group_staffs.forEach((r) => {
                 if (r.id == req.params.staffID) {
@@ -1096,7 +1093,7 @@ router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.
                 });
             }
             // Update the staff and the group
-            await staff.removeGroups(group)
+            await staff.removeGroup(group)
 
             // Update session's group ids
             // await PeddlerDB.update(
@@ -1160,7 +1157,7 @@ router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.
                     error: 'Unauthorized'
                 });
             }
-            const group_staffs = await group.getStaffs()
+            const group_staffs = await group.getStaff()
             let within = false
             group_staffs.forEach((r) => {
                 if (r.id == req.params.staffID) {
@@ -1174,7 +1171,7 @@ router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.
                 });
             }
             // Update the staff and the group
-            await staff.removeGroups(group)
+            await staff.removeGroup(group)
 
             // Update session's group ids
             // await PeddlerDB.update(
@@ -1442,9 +1439,9 @@ router.get('/staff_in_charge/:staffID/resident', async function (req, res) {
                     error: 'Unable to fetch account' + req.params.staffID
                 })
             }
-            const groups = await staff.getGroups({
+            const groups = await staff.getGroup({
                 include:
-                    [{ model: ResidentSQL, through: { attributes: [] }, attributes: ['id'] }],
+                    [{ model: ResidentSQL, as:global.resident, through: { attributes: [] }, attributes: ['id'] }],
             })
             if (!groups) {
                 return res.status(404).json({
@@ -1473,7 +1470,7 @@ router.get('/staff_in_charge/:staffID/resident', async function (req, res) {
             }
             return res.status(200).json({
                 success: true,
-                residentsUnderStaff: finalRes
+                residents: finalRes
             })
         } catch (err) {
             console.log(err)

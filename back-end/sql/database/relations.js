@@ -36,7 +36,7 @@ module.exports = () => {
   const ExperientialCentivizerNPC = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_npc")
   const ExperientialCentivizerTimestamp = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_timestamp")
   const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
-
+  const global = require('../../controllers/globals')
   // const LinkedAccountResident = require('../src/models/LinkedAccountResident')
   // const cognitiveStudy = require("../src/models/cognitive_centivizer_research/cognitiveStudy")
   // const cognitiveResearcherRole = require("../src/models/cognitive_centivizer_research/cognitiveResearcherRole")
@@ -188,7 +188,6 @@ module.exports = () => {
   // VirtualReality.hasMany(VirtualRealityTimestamp)
   // VirtualRealityTimestamp.belongsTo(VirtualReality)
   // Affiliation Relationships
-
   Affiliation.hasMany(Resident)
   Resident.belongsTo(Affiliation)
   Affiliation.hasMany(Staff)
@@ -198,11 +197,11 @@ module.exports = () => {
   Affiliation.hasMany(Group)
   Group.belongsTo(Affiliation)
 
-  Group.belongsToMany(Resident, { through: "GroupResident" })
-  Resident.belongsToMany(Group, { through: "GroupResident" })
+  Group.belongsToMany(Resident, { through: "GroupResident", as:global.resident })
+  Resident.belongsToMany(Group, { through: "GroupResident", as:global.group })
 
-  Group.belongsToMany(Staff, { through: "GroupStaff" })
-  Staff.belongsToMany(Group, { through: "GroupStaff" })
+  Group.belongsToMany(Staff, { through: "GroupStaff", as:global.staff })
+  Staff.belongsToMany(Group, { through: "GroupStaff", as:global.group })
 
   // LinkedAccount.belongsToMany(Resident,{through:LinkedAccountResident})
   // Resident.belongsToMany(LinkedAccount,{through:LinkedAccountResident})
