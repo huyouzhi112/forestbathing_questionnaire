@@ -40,7 +40,7 @@ router.route('/:residentID')
                 {
                     attributes: { exclude: ['updatedAt', 'salt', 'saltedHash'] },
                     include: [
-                        { model: EPAUSQL, as: "ResidentController", through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name'] },
+                        { model: EPAUSQL, foreignKey: 'ResidentControllerId', as: 'ResidentController', attributes: ['id', 'first_name', 'last_name'] },
                         { model:GroupSQL, as:global.group, through: { attributes: [] }, attributes: ['id', 'group_name', 'description'] },
                     ]
                 }
