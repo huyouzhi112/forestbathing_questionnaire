@@ -52,7 +52,73 @@ const permissionChecker = require('../controllers/permissionChecker')
         });
     }
 }) */
+router.route('/affiliation-delete-many')
+    .delete(checkAuth, async function (req, res) {
+        try {
+            if(!req.body.user_ids){
+                return res.status(400).json({
+                    success:false,
+                    error:"Please provide user_ids to delete"
+                })
+            }
+            let requestor
+            if (req.userData.user_type === global.admin) {
+                // Verify if staff belongs to admin's affiliation
+                requestor = await AdminSQL.findByPk(req.userData.userID);
+                if (!requestor) {
+                    return errors_list.your_account_not_found(res);
+                }
+            } else if (req.userData.user_type === global.staff) {
 
+                // Verify if staff belonds to same affiliation
+                requestor = await StaffSQL.findByPk(req.userData.userID);
+                if (!requestor) {
+                    return errors_list.your_account_not_found(res);
+                }
+                const affiliation = await AffiliationSQL.findByPk(requestor.affiliationId)
+                if (!affiliation) {
+                    throw Error("Your staff account is not connected to an affiliation")
+                }
+                if (!affiliation.permission_staff_delete_staff) {
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Unauthorized'
+                    });
+                }
+            }
+            else {
+                return errors_list.unauthorized(res);
+            }
+            const staffs = await StaffSQL.findAll({
+                where: {
+                    id: req.body.user_ids,
+                    affiliationId: requestor.affiliationId
+                }
+            })
+            if(staffs.length!= req.body.user_ids.length){
+                return res.status(400).json({
+                    success:false,
+                    error:"Some staffs are not apart of your affiliation"
+                })
+            }
+           
+
+            //authorized: delete staff
+            await StaffSQL.destroy({
+                where:{
+                    id:req.body.user_ids
+                }
+            })
+            return res.status(200).json({
+                success: true,
+                message: `The staffs will be delete in ${2} days`
+            });
+
+        } catch (error) {
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    })
 router.route('/:staffID')
     .get(checkAuth, async function (req, res) {
         // Check authorization

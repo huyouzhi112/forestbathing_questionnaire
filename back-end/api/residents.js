@@ -28,13 +28,90 @@ const errors_list = require('../controllers/errors');
 const friendHelper = require('../controllers/friend')
 
 // Routing
-router.route('/')
+router.route('/affiliation-delete-many')
+    .delete(checkAuth, async function (req, res) {
+        try {
+            if(!req.body.user_ids){
+                return res.status(400).json({
+                    success:false,
+                    error:"Please provide user_ids to delete"
+                })
+            }
+            let requestor
+            if (req.userData.user_type === global.admin) {
+                // Verify if resident belongs to admin's affiliation
+                requestor = await AdminSQL.findByPk(req.userData.userID);
+                if (!requestor) {
+                    return errors_list.your_account_not_found(res);
+                }
+            } else if (req.userData.user_type === global.staff) {
 
+                // Verify if resident belonds to same affiliation
+                requestor = await StaffSQL.findByPk(req.userData.userID);
+                if (!requestor) {
+                    return errors_list.your_account_not_found(res);
+                }
+                const affiliation = await AffiliationSQL.findByPk(requestor.affiliationId)
+                if (!affiliation) {
+                    throw Error("Your staff account is not connected to an affiliation")
+                }
+                if (!affiliation.permission_staff_delete_resident) {
+                    return errors_list.staff_unauthorized_to_delete_resident(res);
+                }
+            }
+            else {
+                return errors_list.unauthorized(res);
+            }
+            const residents = await ResidentSQL.findAll({
+                where: {
+                    id: req.body.user_ids,
+                    affiliationId: requestor.affiliationId
+                }
+            })
+            if(residents.length!= req.body.user_ids.length){
+                return res.status(400).json({
+                    success:false,
+                    error:"Some residents are not apart of your affiliation"
+                })
+            }
+            let canDelete = true
+            let cannotDeleteResidents = []
+            residents.forEach((r)=>{
+                if(r.ResidentControllerId){
+                    canDelete = false
+                    cannotDeleteResidents.push(r.id)
+                }
+            })
+            if(!canDelete){
+                return res.status(400).json({
+                    success:false,
+                    error:"Some residents cannot be deleted because they are linked to an EPAU account",
+                    user_ids: cannotDeleteResidents
+                })
+            }
+
+            //authorized: delete resident
+            await ResidentSQL.destroy({
+                where:{
+                    id:req.body.user_ids
+                }
+            })
+            // await residents.destroy();
+            return res.status(200).json({
+                success: true,
+                message: `The residents will be delete in ${2} days`
+            });
+
+        } catch (error) {
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    })
 // Have to check for GET method
 router.route('/:residentID')
     .get(checkAuth, async function (req, res) {
-        try{
-            
+        try {
+
             //first try to get resident from database
             const resident = await ResidentSQL.findByPk(req.params.residentID,
                 {
@@ -57,7 +134,7 @@ router.route('/:residentID')
             //     if(error){
             //         return error;
             //     }
-                
+
             // } else if (req.userData.user_type === global.staff) {
             //     try {
             //         const you = await StaffSQL.findByPk(req.userData.userID)
@@ -84,7 +161,7 @@ router.route('/:residentID')
             //                     success: false,
             //                     resident: resident
             //                 });
-                        
+
             //             }
             //         }
 
@@ -113,8 +190,8 @@ router.route('/:residentID')
                 success: true,
                 resident: resident,
                 friends: friends,
-                friendRequestsSentByUser:friendRequestsSentByUser,
-                friendRequestsSentToUser:friendRequestsSentToUser
+                friendRequestsSentByUser: friendRequestsSentByUser,
+                friendRequestsSentToUser: friendRequestsSentToUser
             });
 
 
@@ -122,27 +199,27 @@ router.route('/:residentID')
             console.log(error)
             return errors_list.general(res, error);
         }
-        
+
     })
 
-    .put(checkAuth, 
-        
+    .put(checkAuth,
+
         celebrate({
             params: Joi.object().keys({
                 residentID: Joi.string().length(36).required()
             }),
             body: SignupEditValidation.residents_PUT_schema
-        }), 
-    
+        }),
+
         async function (req, res) {
-            try{
+            try {
                 // Prevent req.body to change sensitive information
                 delete req.body.affiliationId;
                 delete req.body.username;
                 delete req.body.password;
                 delete req.body.createdAt;
                 delete req.body.updatedAt;
-                delete req.body.profile_status; 
+                delete req.body.profile_status;
 
                 //try to fetch resident
                 const resident = await ResidentSQL.findByPk(req.params.residentID)
@@ -150,32 +227,32 @@ router.route('/:residentID')
                     return errors_list.resident_not_found(res, req.params.residentID);
                 }
 
-                
+
                 //check authorization by role
                 if (req.userData.user_type === global.system) {
-                    
+
                 } else if (req.userData.user_type === global.admin) {
-                    
+
                     console.log('multiple')
 
-                        //find affiliation that resident belongs to 
-                        const affiliation = await resident.getAffiliation()
-                        if (!affiliation) {
-                            return errors_list.resident_not_part_of_affiliation(res);
-                        }
+                    //find affiliation that resident belongs to 
+                    const affiliation = await resident.getAffiliation()
+                    if (!affiliation) {
+                        return errors_list.resident_not_part_of_affiliation(res);
+                    }
 
-                        // Verify if resident belongs to admin's affiliation
-                        const admin = await AdminSQL.findByPk(req.userData.userID);
-                        if (!admin) {
-                            return errors_list.your_account_not_found(res);
-                        }
+                    // Verify if resident belongs to admin's affiliation
+                    const admin = await AdminSQL.findByPk(req.userData.userID);
+                    if (!admin) {
+                        return errors_list.your_account_not_found(res);
+                    }
 
-                        if (admin.affiliationId != affiliation.id) {
-                            return errors_list.not_admin_of_resident(res, req.params.residentID);
-                        }
+                    if (admin.affiliationId != affiliation.id) {
+                        return errors_list.not_admin_of_resident(res, req.params.residentID);
+                    }
 
                 } else if (req.userData.user_type === global.staff) {
-                    
+
                     //try to fetch affiliation of resident
                     const affiliation = await resident.getAffiliation()
                     if (!affiliation) {
@@ -192,26 +269,26 @@ router.route('/:residentID')
                         return errors_list.accounts_not_same_affiliation(res);
                     }
 
-                    if(!affiliation.permission_staff_edit_resident){
+                    if (!affiliation.permission_staff_edit_resident) {
                         return errors_list.staff_unauthorized_to_edit_resident(res);
                     }
 
-                } 
-                else if(req.userData.user_type === global.EPAU) {
+                }
+                else if (req.userData.user_type === global.EPAU) {
                     //check that epau id matches resident's ResidentControllerId
-                    if (req.userData.userID != resident.ResidentControllerId){
+                    if (req.userData.userID != resident.ResidentControllerId) {
                         return res.status(401).json(
                             {
                                 success: false,
-                                error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+                                error: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
                             }
                         )
                     }
                 } else {
                     return errors_list.unauthorized(res);
-                } 
+                }
 
-               
+
 
                 //authorized: update resident
                 await resident.update(req.body);
@@ -219,15 +296,15 @@ router.route('/:residentID')
                     success: true,
                     message: resident.id + " was updated"
                 });
-                
+
             } catch (error) {
                 console.log(error);
                 return errors_list.general(res, error);
-            }            
+            }
         })
 
     .delete(checkAuth, async function (req, res) {
-        try{
+        try {
             const resident = await ResidentSQL.findByPk(req.params.residentID)
             if (!resident) {
                 return errors_list.resident_not_found(res, req.params.residentID);
@@ -239,9 +316,9 @@ router.route('/:residentID')
                 return errors_list.resident_not_part_of_affiliation(res);
             }
 
-            
+
             if (req.userData.user_type === global.system) {
-                
+
             } else if (req.userData.user_type === global.admin) {
                 console.log('multiple')
                 // Verify if resident belongs to admin's affiliation
@@ -255,7 +332,7 @@ router.route('/:residentID')
                 }
 
             } else if (req.userData.user_type === global.staff) {
-                
+
                 // Verify if resident belonds to same affiliation
                 const staff = await StaffSQL.findByPk(req.userData.userID);
                 if (!staff) {
@@ -266,38 +343,38 @@ router.route('/:residentID')
                     return errors_list.accounts_not_same_affiliation(res);
                 }
 
-                if(!affiliation.permission_staff_delete_resident){
+                if (!affiliation.permission_staff_delete_resident) {
                     return errors_list.staff_unauthorized_to_delete_resident(res);
                 }
-                
-            } 
-            else if(req.userData.user_type === global.EPAU) {
+
+            }
+            else if (req.userData.user_type === global.EPAU) {
                 //check that epau id matches resident's ResidentControllerId
-                if (req.userData.userID != resident.ResidentControllerId){
+                if (req.userData.userID != resident.ResidentControllerId) {
                     return res.status(401).json(
                         {
                             success: false,
-                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
                         }
                     )
                 }
             } else {
                 return errors_list.unauthorized(res);
-            } 
-            
-           
+            }
+
+
             //authorized: delete resident
             await resident.destroy();
             return res.status(200).json({
                 success: true,
-                message:`${resident.id} will be delete in ${2} days`
+                message: `${resident.id} will be delete in ${2} days`
             });
-        
+
         } catch (error) {
             console.log(error);
             return errors_list.general(res, error);
         }
-        
+
     })
 
 function hasDuplicates(array) {
@@ -314,7 +391,7 @@ function hasDuplicates(array) {
 router.post('/new-subscription',
     celebrate({ body: SignupEditValidation.residents_POST_schema }),
     checkAuth,
-    async function(req,res){
+    async function (req, res) {
         //check for duplicates in body entries
         if (req.body.group_ids && hasDuplicates(req.body.group_ids)) {
             return errors_list.group_ids_have_duplicates(res);
@@ -337,7 +414,7 @@ router.post('/new-subscription',
         }
 
         //add the new resident profile and update EPAU info accordingly
-        try{
+        try {
             // Check if the epau has enough subscriptions bought
             const epau = await EPAUSQL.findByPk(req.userData.userID)
             if (!epau) {
@@ -356,22 +433,22 @@ router.post('/new-subscription',
             }
             //encrypt password and create new resident profile
             let newUser = helper.encryptUserPassword(req.body.password);
-                const resident = await ResidentSQL.create({
-                    username: req.body.username,
-                    salt: newUser.salt || '',
-                    saltedHash: newUser.saltedHash || '',
-                    first_name: req.body.first_name,
-                    middle_name: req.body.middle_name || '',
-                    last_name: req.body.last_name,
-                    birth_date: new Date(req.body.birth_date),
-                    age: req.body.age || -1,
-                    gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    country: req.body.country || '',
-                    canAccessData:true,
-                    user_type:global.resident,
-                    profile_status: "Subscribed"
-                });
+            const resident = await ResidentSQL.create({
+                username: req.body.username,
+                salt: newUser.salt || '',
+                saltedHash: newUser.saltedHash || '',
+                first_name: req.body.first_name,
+                middle_name: req.body.middle_name || '',
+                last_name: req.body.last_name,
+                birth_date: new Date(req.body.birth_date),
+                age: req.body.age || -1,
+                gender: req.body.gender || '',
+                email: req.body.email || '',
+                country: req.body.country || '',
+                canAccessData: true,
+                user_type: global.resident,
+                profile_status: "Subscribed"
+            });
             await epau.addResidents(resident) //add new resident with epau as ResidentControllerId
 
             return res.status(201).json({
@@ -380,7 +457,7 @@ router.post('/new-subscription',
                 resident_info: resident
             });
         }
-        catch(error){
+        catch (error) {
             console.log(error)
             return errors_list.general(res, error);
         }
@@ -389,7 +466,7 @@ router.post('/new-subscription',
 router.post('/signup',
     celebrate({ body: SignupEditValidation.residents_POST_schema }),
     checkAuth,
-    async function(req,res){
+    async function (req, res) {
         //check for duplicates in body entries
         if (req.body.group_ids && hasDuplicates(req.body.group_ids)) {
             return errors_list.group_ids_have_duplicates(res);
@@ -412,7 +489,7 @@ router.post('/signup',
         }
 
         //add the new resident profile and update EPAU info accordingly
-        try{
+        try {
             // Check if the epau has enough subscriptions bought
             const admin = await AdminSQL.findByPk(req.userData.userID)
             if (!admin) {
@@ -422,7 +499,7 @@ router.post('/signup',
                 })
             }
             const affiliation = await admin.getAffiliation()
-            if(!affiliation){
+            if (!affiliation) {
                 return res.status(400).json({
                     success: false,
                     error: `AdminID: ${admin.id} does not own an affiliation`
@@ -431,23 +508,23 @@ router.post('/signup',
 
             //encrypt password and create new resident profile
             let newUser = helper.encryptUserPassword(req.body.password);
-                const resident = await ResidentSQL.create({
-                    username: req.body.username,
-                    salt: newUser.salt || '',
-                    saltedHash: newUser.saltedHash || '',
-                    first_name: req.body.first_name,
-                    middle_name: req.body.middle_name || '',
-                    last_name: req.body.last_name,
-                    birth_date: new Date(req.body.birth_date),
-                    age: req.body.age || -1,
-                    gender: req.body.gender || '',
-                    email: req.body.email || '',
-                    country: req.body.country || '',
-                    canAccessData:true,
-                    user_type:global.resident,
-                    profile_status: "Subscribed"
-                });
-                await affiliation.addResidents(resident);
+            const resident = await ResidentSQL.create({
+                username: req.body.username,
+                salt: newUser.salt || '',
+                saltedHash: newUser.saltedHash || '',
+                first_name: req.body.first_name,
+                middle_name: req.body.middle_name || '',
+                last_name: req.body.last_name,
+                birth_date: new Date(req.body.birth_date),
+                age: req.body.age || -1,
+                gender: req.body.gender || '',
+                email: req.body.email || '',
+                country: req.body.country || '',
+                canAccessData: true,
+                user_type: global.resident,
+                profile_status: "Subscribed"
+            });
+            await affiliation.addResidents(resident);
 
             return res.status(201).json({
                 success: true,
@@ -455,7 +532,7 @@ router.post('/signup',
                 resident_info: resident
             });
         }
-        catch(error){
+        catch (error) {
             console.log(error)
             return errors_list.general(res, error);
         }
@@ -469,14 +546,14 @@ router.post('/login', celebrate({ body: AuthenticateValidation.login }), functio
 
 router.post('/:residentID/request-to-affiliation/:affiliationID',
     celebrate({
-    params: Joi.object().keys({
-        residentID: Joi.string().length(36).required(),
-        affiliationID: Joi.string().length(36).required()
-    })
+        params: Joi.object().keys({
+            residentID: Joi.string().length(36).required(),
+            affiliationID: Joi.string().length(36).required()
+        })
     }),
     checkAuth,
     async function (req, res) {
-        try{
+        try {
 
             //Coding assumption: resident who is requesting to join an affiliation has affiliationId set to "NULL"
             //get resident SQL object
@@ -484,7 +561,7 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
             if (!resident) {
                 return errors_list.resident_not_found(res, req.params.residentID);
             }
-            
+
             //get affiliation SQL object
             const affiliation = await AffiliationSQL.findByPk(req.params.affiliationID);
             if (!affiliation) {
@@ -494,28 +571,29 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
                 });
             }
             //check if the user type is epau
-            if(req.userData.user_type === global.EPAU) {
+            if (req.userData.user_type === global.EPAU) {
                 //check that epau id matches resident's ResidentControllerId
-                if (req.userData.userID != resident.ResidentControllerId){
+                if (req.userData.userID != resident.ResidentControllerId) {
                     return res.status(401).json(
                         {
                             success: false,
-                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
                         }
                     )
                 }
                 //check if a request already exists for specified resident
 
-                var existingAffilReq = await AffiliationRequestSQL.findAll({where:{residentId: req.params.residentID}
-                    ,attributes:{exclude:['createdAt', 'updatedAt']}
+                var existingAffilReq = await AffiliationRequestSQL.findAll({
+                    where: { residentId: req.params.residentID }
+                    , attributes: { exclude: ['createdAt', 'updatedAt'] }
                 });
 
-                if (existingAffilReq[0]){
-                    return errors_list.affiliation_request_exists(res,req.params.residentID,existingAffilReq[0].affiliationId);
+                if (existingAffilReq[0]) {
+                    return errors_list.affiliation_request_exists(res, req.params.residentID, existingAffilReq[0].affiliationId);
                 }
-                        
+
             }
-            else{
+            else {
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized'
@@ -524,20 +602,20 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
 
             //Create an affiliation request
             const newAffilRequest = await AffiliationRequestSQL.create({
-                status:'Pending'
+                status: 'Pending'
             })
             //add affiliation request for the affiliation
             await affiliation.addAffiliationrequests(newAffilRequest);
             //add affiliation request for resident
-            await resident.setAffiliationrequest(newAffilRequest);        
+            await resident.setAffiliationrequest(newAffilRequest);
             return res.status(201).json({
                 success: true,
                 message: 'Affiliation request created successfully',
-               affiliation_request_id: newAffilRequest.id
+                affiliation_request_id: newAffilRequest.id
             });
-                
+
         }
-        catch (error){
+        catch (error) {
             return errors_list.general(res, error);
         }
     }
@@ -546,14 +624,14 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
 
 router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
     celebrate({
-    params: Joi.object().keys({
-        residentID: Joi.string().length(36).required(),
-        affiliationID: Joi.string().length(36).required()
-    })
+        params: Joi.object().keys({
+            residentID: Joi.string().length(36).required(),
+            affiliationID: Joi.string().length(36).required()
+        })
     }),
     checkAuth,
     async function (req, res) {
-        try{
+        try {
 
             //Coding assumption: resident who is requesting to join an affiliation has affiliationId set to "NULL"
             //get resident SQL object
@@ -561,7 +639,7 @@ router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
             if (!resident) {
                 return errors_list.resident_not_found(res, req.params.residentID);
             }
-            
+
             //get affiliation SQL object
             const affiliation = await AffiliationSQL.findByPk(req.params.affiliationID);
             if (!affiliation) {
@@ -571,38 +649,38 @@ router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
                 });
             }
             //check if the user type is epau
-            if(req.userData.user_type === global.EPAU) {
+            if (req.userData.user_type === global.EPAU) {
                 //check that epau id matches resident's ResidentControllerId
-                if (req.userData.userID != resident.ResidentControllerId){
+                if (req.userData.userID != resident.ResidentControllerId) {
                     return res.status(401).json(
                         {
                             success: false,
-                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
                         }
                     )
                 }
                 //find the request for specified resident and affiliation that will be revoked
 
                 var existingAffilReq = await AffiliationRequestSQL.findAll({
-                    where:{
+                    where: {
                         residentId: req.params.residentID,
                         affiliationId: req.params.affiliationID
                     }
-                    ,attributes:{exclude:['createdAt', 'updatedAt']}
+                    , attributes: { exclude: ['createdAt', 'updatedAt'] }
                 });
 
                 //if there is no request to be revoked
-                if (!existingAffilReq.resident){
-                    return errors_list.affiliation_request_does_not_exist(res,req.params.residentID,req.params.affiliationID);
+                if (!existingAffilReq.resident) {
+                    return errors_list.affiliation_request_does_not_exist(res, req.params.residentID, req.params.affiliationID);
                 }
-                
+
                 //request can only be revoked if the status is 'Pending'
-                if (!existingAffilReq[0].status === 'Pending'){
+                if (!existingAffilReq[0].status === 'Pending') {
                     return errors_list.fail_to_revoke_affiliation_request(res)
                 }
-                        
+
             }
-            else{
+            else {
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized ' + req.userData.user_type
@@ -611,19 +689,19 @@ router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
 
             //Create an affiliation request
             const newAffilRequest = await AffiliationRequestSQL.destroy({
-               where:{
-                residentId: req.params.residentID,
-                affiliationId: req.params.affiliationID
-               }
+                where: {
+                    residentId: req.params.residentID,
+                    affiliationId: req.params.affiliationID
+                }
             })
-               
+
             return res.status(201).json({
                 success: true,
                 message: 'Affiliation request deleted successfully'
             });
-                
+
         }
-        catch (error){
+        catch (error) {
             return errors_list.general(res, error);
         }
     }
@@ -632,86 +710,86 @@ router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
 
 router.post('/:residentID/accept-subscription',
     celebrate({
-    params: Joi.object().keys({
-        residentID: Joi.string().length(36).required()
-    })
+        params: Joi.object().keys({
+            residentID: Joi.string().length(36).required()
+        })
     }),
     checkAuth,
     async function (req, res) {
-        try{
-             //find the resident
+        try {
+            //find the resident
 
-             const resident = await ResidentSQL.findByPk(req.params.residentID);
-             if (!resident) {
-                 return errors_list.resident_not_found(res, req.params.residentID);
-             }
+            const resident = await ResidentSQL.findByPk(req.params.residentID);
+            if (!resident) {
+                return errors_list.resident_not_found(res, req.params.residentID);
+            }
             //find the resident's request
             const resAffilRequest = await AffiliationRequestSQL.findAll(
                 {
-                    where:{
+                    where: {
                         residentId: req.params.residentID
                     },
-                    attributes:{exclude:['createdAt', 'updatedAt']}
+                    attributes: { exclude: ['createdAt', 'updatedAt'] }
                 }
             );
             //if there is no request found for the specified resident 
-            if (!resAffilRequest[0]){
-                return errors_list.affiliation_request_does_not_exist(res,req.params.residentID,req.params.affiliationID);
+            if (!resAffilRequest[0]) {
+                return errors_list.affiliation_request_does_not_exist(res, req.params.residentID, req.params.affiliationID);
             }
-            
-           
+
+
             var affiliation;
             //check that the user is a staff and their affiliation matches the resident's request
-            if(req.userData.user_type === global.staff){
-                 //find the staff's affiliation
-                 const you = await StaffSQL.findByPk(req.userData.userID)
-                
-                    if (you.affiliationId != resAffilRequest[0].affiliationId) {
-                        //console.log(resAffilRequest[0]);
-                        return errors_list.accounts_not_same_affiliation(res);
-                    }
-                    //if request is already accepted, no need to accept subscription
-                    if (resAffilRequest[0].status === 'Accepted'){
-                        return errors_list.affiliation_request_already_accepted(res,req.params.residentID);
-                    }
+            if (req.userData.user_type === global.staff) {
+                //find the staff's affiliation
+                const you = await StaffSQL.findByPk(req.userData.userID)
 
-                    affiliation = await you.getAffiliation()
-                
+                if (you.affiliationId != resAffilRequest[0].affiliationId) {
+                    //console.log(resAffilRequest[0]);
+                    return errors_list.accounts_not_same_affiliation(res);
+                }
+                //if request is already accepted, no need to accept subscription
+                if (resAffilRequest[0].status === 'Accepted') {
+                    return errors_list.affiliation_request_already_accepted(res, req.params.residentID);
+                }
+
+                affiliation = await you.getAffiliation()
+
             }
-            else{
+            else {
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized'
                 });
             }
             //change the affiliation request's status to approved
-            await AffiliationRequestSQL.update({status: 'Accepted'},{where:{id:resAffilRequest[0].id}})
+            await AffiliationRequestSQL.update({ status: 'Accepted' }, { where: { id: resAffilRequest[0].id } })
             //add the Resident to the affiliation               
             await affiliation.addResidents(resident);
 
             return res.status(200).json({
                 success: true,
-                message: resident.id + "'s request to affiliation "+ affiliation.id+" was accepted"
+                message: resident.id + "'s request to affiliation " + affiliation.id + " was accepted"
             });
 
-        } catch(error){
+        } catch (error) {
             console.log(error);
             return errors_list.general(res, error);
         }
-        
+
 
     }
 )
 
 //unsubscribe a resident profile
-router.route('/:residentID/unsubscribe').put( celebrate({
+router.route('/:residentID/unsubscribe').put(celebrate({
     params: Joi.object().keys({
         residentID: Joi.string().length(36).required()
     })
-    }),
+}),
     checkAuth,
     async function (req, res) {
-        try{
+        try {
             //find the resident
             const resident = await ResidentSQL.findByPk(req.params.residentID);
             if (!resident) {
@@ -720,21 +798,21 @@ router.route('/:residentID/unsubscribe').put( celebrate({
 
             //check the authority of user who could change the resident profile status
             //check if the user type is epau
-            if (req.userData.user_type === global.system){
-            
-            } else if(req.userData.user_type === global.EPAU) {
+            if (req.userData.user_type === global.system) {
+
+            } else if (req.userData.user_type === global.EPAU) {
                 //check that epau id matches resident's ResidentControllerId
-                if (req.userData.userID != resident.ResidentControllerId){
+                if (req.userData.userID != resident.ResidentControllerId) {
                     return res.status(401).json(
                         {
                             success: false,
-                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
                         }
                     )
                 }
 
             }
-            else{
+            else {
                 return res.status(401).json({
                     success: false,
                     error: 'unauthorized'
@@ -747,8 +825,8 @@ router.route('/:residentID/unsubscribe').put( celebrate({
                     profile_status: 'Unsubscribed'
                 },
                 {
-                    where:{
-                        id:resident.id
+                    where: {
+                        id: resident.id
                     }
                 });
 
@@ -760,7 +838,7 @@ router.route('/:residentID/unsubscribe').put( celebrate({
                     numberOfSubscriptions: newNumSubscriptions
                 },
                 {
-                    where:{
+                    where: {
                         id: req.userData.userID
                     }
                 }
@@ -771,7 +849,7 @@ router.route('/:residentID/unsubscribe').put( celebrate({
                 success: true,
                 message: 'Resident ' + resident.id + " is now unsubscribed "
             });
-        } catch (error){
+        } catch (error) {
             console.log(error);
             return errors_list.general(res, error);
         }

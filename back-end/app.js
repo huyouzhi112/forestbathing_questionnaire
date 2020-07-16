@@ -307,96 +307,13 @@ app.use('/api/cognitive-research', cognitveResearcherRoutes);
 app.use('/api/media',mediaRoutes)
 app.use('/api/profile',temporaryProfileLogin)
 
-app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
-    const param1 = req.params.param1
-    const param2 = req.params.param2
-  
-    
+const friendHelper = require('./controllers/friend')
+app.use('/api/bootstrap',router.post('',async(req,res)=>{
     try{
-    //     const ep1 = await EPSQL.findByPk("d0dfe029-3041-459e-85b1-9f6f5f58ae66")
-    //    const ep2 = await ENPAUSQL.findByPk("07106e4b-cd6a-4c16-b245-ca3f20666925")
-    //     // await ep1.sendFriendRequestTo(ep2)
-    //     //    const request = await EP_ENPAU_friend_request.findByPk("1")
-    // //    await ep2.respondToAFriendRequest(request,ep1,true)
-    // await ep2.removeFriend(ep1)
-    //     return res.status(200).send("success")
-        const randomNumber = Math.random()
-        const ep = await EPSQL.create({
-            username:"ep"+ randomNumber,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"Ryan",
-            last_name:"Chang"
-        })
-        const ep2 = await EPSQL.create({
-            username:"ep"+ randomNumber+3,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"Ryan",
-            last_name:"Chang"
-        })
-        const enpau = await ENPAUSQL.create({
-            username:"epau"+ randomNumber + 1,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"ZZ",
-            last_name:"AA"
-        })
-        const enpau2 = await ENPAUSQL.create({
-            username:"epau"+ randomNumber + 2,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"ZZ",
-            last_name:"AA"
-        })
-        await ep.sendFriendRequestTo(enpau)
-        await ep.sendFriendRequestTo(ep2)
-        await enpau2.sendFriendRequestTo(enpau)
-        return res.status(201).json({
-            success:true,
-            // friends: friends
-        })
-/*         await ENPAUSQL.destroy({
-            where:{
-                id:"186468ea-daaf-4ea8-9727-32e76d3a8872"
-            }
-        })
-        return res.status(201).json({
-            success:true,
-            // request: fgRequest
-        }) */
-/*         const randomNumber = Math.random()
-        const epau = await EPAUSQL.create({
-            username:"epau"+ randomNumber,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"Ryan",
-            last_name:"Chang"
-        })
-        const enpau = await ENPAUSQL.create({
-            username:"epau"+ randomNumber + 1,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"ZZ",
-            last_name:"AA"
-        })
-        const familyGroup = await FamilyGroupSQL.create({
-            name:"familygroup" + randomNumber,
-            description:"What up"
-        })
-        const fgRequest = await FamilyGroupRequestSQL.create({
-            // outsiderType: "Sequelize.STRING,"
-            // outsiderId: Sequelize.INTEGER,
-            fromManager: true,
-            fromOutsider: false,
-            status: "pending", //fulfilled/pending/rejected
-        })
-        await enpau.addFamilyGroupRequests(fgRequest)
-        await fgRequest.setFamilyGroup(familyGroup)
-        return res.status(201).json({
-            success:true,
-            request: fgRequest
-        }) */
+        const epaus = await EPAUSQL.findAll()
+        const residents = await ResidentSQL.findAll()
+        const eps = await EPSQL.findAll()
+        friendHelper.addFriend()
     }catch(e){
         console.log(e)
         return res.status(500).json({err:e.message})
@@ -406,6 +323,23 @@ app.use('/api/bootstrap',router.post('/:param1/:param2',async(req,res)=>{
 }))
 app.use(errors());
 
+async function getAllOfDB (req,res, DB){
+    try{
+        if(req.userData.user_type!=global.system){
+            return errors_list.unauthorized(res)
+        }
+        const all = await DB.findAll()
+        let responseBody ={
+            success:true
+        }
+        responseBody[DB.getTableName()] = all
+        return res.status(200).json(responseBody)
+    }catch (error) {
+        console.log(req.userData)
+        console.log(error)
+        return errors_list.general(res, error);
+    }
+}
 // app.use('/api/scores', scores);
 // app.use('/api/userType', userType);
 

@@ -408,7 +408,7 @@ exports.checkFriendRequestExists = async function (requestor, acceptor) {
     }
 }
 
-function checkCorrectType(type) { console.log(type);
+function checkCorrectType(type) { 
     if (type === global.EPAU) {
 
     } else if (type === global.ENPAU) {
@@ -628,7 +628,7 @@ exports.revokeRequestSentTo = async function (receiver, requestor) {
 exports.getAllFriends = async function (user) {
     try {
         let userType = user.user_type
-        console.log('get friends user type ' + userType); if(userType === global.resident){ userType = global.resident;}
+        if(userType === global.resident){ userType = global.resident;}
         checkCorrectType(userType)
         let allFriends = []
         // const epaufriend = await user[`get${user.user_type}_EPAU_friends`]({ include: ['friend'] })
