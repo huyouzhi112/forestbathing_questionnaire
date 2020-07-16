@@ -313,7 +313,36 @@ app.use('/api/bootstrap',router.post('',async(req,res)=>{
         const epaus = await EPAUSQL.findAll()
         const residents = await ResidentSQL.findAll()
         const eps = await EPSQL.findAll()
-        friendHelper.addFriend()
+        const promises = []
+        for(let i =0;i<epaus.length;i++){
+            for(let j =i + 1;j<epaus.length;j++){
+                promises.push(friendHelper.addFriend(epaus[i],epaus[j]))
+            }
+            for(let j =0;j<residents.length;j++){
+                promises.push(friendHelper.addFriend(epaus[i],residents[j]))
+            }
+            for(let j =0;j<eps.length;j++){
+                promises.push(friendHelper.addFriend(epaus[i],eps[j]))
+            }
+        }
+        for(let i =0;i<residents.length;i++){
+            for(let j =i + 1;j<residents.length;j++){
+                promises.push(friendHelper.addFriend(residents[i],residents[j]))
+            }
+
+            for(let j =0;j<eps.length;j++){
+                promises.push(friendHelper.addFriend(residents[i],eps[j]))
+            }
+        }
+        for(let i =0;i<eps.length;i++){
+            for(let j =i + 1;j<eps.length;j++){
+                promises.push(friendHelper.addFriend(eps[i],eps[j]))
+            }
+        }
+        await Promise.all(promises)
+        return res.status(200).json({
+            success:true
+        })
     }catch(e){
         console.log(e)
         return res.status(500).json({err:e.message})
