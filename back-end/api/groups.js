@@ -722,7 +722,8 @@ router.put('/:groupID/resident/', async function (req, res) {
             where: {
                 id: req.body.user_ids,
                 affiliationId: user.affiliationId
-            }
+            },
+            attributes: ['id', 'username', 'first_name', 'last_name']
         })
         if (residents.length != req.body.user_ids.length) {
             throw Error("Some resident ids aren't within your affiliation.")
@@ -753,7 +754,8 @@ router.put('/:groupID/resident/', async function (req, res) {
 
         return res.status(200).json({
             success: true,
-            message: "Successfully updated group and resident"
+            message: "Successfully updated group and resident",
+            resident: residents
         });
 
 
