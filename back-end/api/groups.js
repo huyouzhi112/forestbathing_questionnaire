@@ -902,7 +902,8 @@ router.put('/:groupID/staff/', async function (req, res) {
             where: {
                 id: req.body.user_ids,
                 affiliationId: user.affiliationId
-            }
+            },
+            attributes: ['id', 'username', 'first_name', 'last_name'],
         })
         if (staffs.length != req.body.user_ids.length) {
             throw Error("Some staff ids aren't within your affiliation.")
@@ -933,7 +934,8 @@ router.put('/:groupID/staff/', async function (req, res) {
 
         return res.status(200).json({
             success: true,
-            message: "Successfully updated group and staffs"
+            message: "Successfully updated group and staffs",
+            staff: staffs,
         });
 
 
@@ -991,7 +993,8 @@ router.delete('/:groupID/staff/', async function (req, res) {
             where: {
                 id: req.body.user_ids,
                 affiliationId: user.affiliationId
-            }
+            },
+            attributes: ['id', 'username', 'first_name', 'last_name'],
         })
         if (staffs.length != req.body.user_ids.length) {
             throw Error("Some staff ids aren't within your affiliation.")
@@ -1020,7 +1023,8 @@ router.delete('/:groupID/staff/', async function (req, res) {
 
         return res.status(200).json({
             success: true,
-            message: "Successfully updated group and staffs"
+            message: "Successfully updated group and staffs",
+            staff: staffs,
         });
 
 
