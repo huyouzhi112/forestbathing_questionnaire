@@ -828,7 +828,6 @@ router.delete('/:groupID/resident/', async function (req, res) {
             residents.forEach((r) => {
                 if (gr.id == r.id) {
                     alreadyWithinIds.push(r.id)
-                    alreadyWithin = true
                 }
             })
         })
@@ -1002,12 +1001,10 @@ router.delete('/:groupID/staff/', async function (req, res) {
 
         const group_staffs = await group.getStaff()
         let alreadyWithinIds = []
-        let alreadyWithin = false
         group_staffs.forEach((gr) => {
             staffs.forEach((r) => {
                 if (gr.id == r.id) {
                     alreadyWithinIds.push(r.id)
-                    alreadyWithin = true
                 }
             })
         })
