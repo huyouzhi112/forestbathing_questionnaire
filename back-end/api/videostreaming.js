@@ -28,12 +28,14 @@ const { Joi, celebrate } = require('celebrate');
 const errors_list = require('../controllers/errors');
 const SignupEditValidation = require('../request-schemas/accounts/signup_edit');
 const global = require('../controllers/globals');
+
 const redis = require('../redis/connection')
 const util = require('util');
 const { hgetall } = require('../redis/connection');
 const redis_hmget = util.promisify(redis.hmget).bind(redis);
+const redis_hget = util.promisify(redis.hget).bind(redis);
 const redis_zadd = util.promisify(redis.zadd).bind(redis);
-const redis_hmset = util.promisify(redis.hmset).bind(redis);
+const redis_hset = util.promisify(redis.hset).bind(redis);
 const redis_hgetall = util.promisify(redis.hgetall).bind(redis);
 const videoStreamKeys = ['userId','user_type','isOnline','inCall','personCallingId','personCallingType','start_time','socketId']
 
@@ -60,7 +62,7 @@ router.put('/online-status', checkAuth, doNotAllowUnauthorized, async function (
         if(!session){
             throw Error("You must login/initiate a session")
         }
-        await redis_hmset(`session_${req.userData.user_type}_${req.userData.userId}`,["last_seen",Date.now()])
+        await redis_hset(`session_${req.userData.user_type}_${req.userData.userID}`, "last_seen", Date.now())
         return res.status(200).json({
             success: true,
             message: "Successfully updated online-status"
@@ -77,7 +79,25 @@ router.put('/online-status', checkAuth, doNotAllowUnauthorized, async function (
 // Get your friends with their online
 router.get('/multiple-online-status', checkAuth, doNotAllowUnauthorized, async function (req, res) {
     try{
+        //get if each of them are online
+        req.body.users.forEach( (friend)=>{ 
+            results.push(redis_hget(`session_${friend.user_type}_${friend.id}`, 'last_seen'));
+        });
 
+        //return format: [{id, last_seen}]
+        Promise.all(results).then( (values)=>{
+            let stats = [];
+            for(let i = 0; i < values.length; i++){
+                stats.push({
+                    userId: req.body.users[i].id,
+                    last_seen: values[i],
+                });
+            }
+            return res.status(200).json({
+                success: true,
+                online_users: stats,
+            });
+        });
     }catch(e){
         return res.status(500).json({
             success: false,
@@ -103,8 +123,9 @@ router.post('/call-request/:receiver_type/:receiver_id', checkAuth, doNotAllowUn
         // Check if they are friends
         
         // Send request
-        await zadd(receiver_session_id,sender_session_id,Date.now())
+        // await redis_zadd(receiver_session_id, sender_session_id, Date.now())
     }catch(e){
+        console.log(e);
         return res.status(500).json({
             success: false,
             error: e.message
