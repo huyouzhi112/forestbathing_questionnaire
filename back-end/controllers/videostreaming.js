@@ -6,7 +6,7 @@ const redis_exists = util.promisify(redis.exists).bind(redis);
 
 
 const videoStreamKeys = ['userId','user_type','isOnline','inCall','personCallingId','personCallingType','start_time','socketId']
-exports.startSession = async function(userId, user_type){
+exports.startSession = async function(userId, user_type,socketId){
     try{
         const session = await redis_exists(`$session_{user_type}_${userId}`)
         if(session){
@@ -16,12 +16,12 @@ exports.startSession = async function(userId, user_type){
             {
                 userId:userId,
                 user_type:user_type, 
-                isOnline:'true', 
                 inCall:'false',
                 personCallingId:'null',
                 personCallingType:'null',
                 start_time:Date.now(),
-                socketId:"null"
+                last_seen:Date.now(),
+                socketId:socketId||"null"
             })
         }
     }catch(e){

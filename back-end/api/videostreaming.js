@@ -30,13 +30,16 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit');
 const global = require('../controllers/globals');
 const redis = require('../redis/connection')
 const util = require('util');
+const { hgetall } = require('../redis/connection');
 const redis_hmget = util.promisify(redis.hmget).bind(redis);
 const redis_zadd = util.promisify(redis.zadd).bind(redis);
+const redis_hmset = util.promisify(redis.hmset).bind(redis);
+const redis_hgetall = util.promisify(redis.hgetall).bind(redis);
 const videoStreamKeys = ['userId','user_type','isOnline','inCall','personCallingId','personCallingType','start_time','socketId']
 
 function doNotAllowUnauthorized(req, res, next) {
     try {
-        if (user_type == "Unauthorized") {
+        if (req.userData.user_type == "Unauthorized") {
             return res.status(401).json({ success: false, error: "Unauthorized" })
         }
         next()
@@ -52,8 +55,18 @@ function doNotAllowUnauthorized(req, res, next) {
 // Change your status    
 router.put('/online-status', checkAuth, doNotAllowUnauthorized, async function (req, res) {
     try{
-
+        console.log(`session_${req.userData.user_type}_${req.userData.userID}`)
+        const session = await redis_hgetall(`session_${req.userData.user_type}_${req.userData.userID}`)
+        if(!session){
+            throw Error("You must login/initiate a session")
+        }
+        await redis_hmset(`session_${req.userData.user_type}_${req.userData.userId}`,["last_seen",Date.now()])
+        return res.status(200).json({
+            success: true,
+            message: "Successfully updated online-status"
+        })
     }catch(e){
+        console.log(e)
         return res.status(500).json({
             success: false,
             error: e.message
@@ -147,3 +160,4 @@ async function fetchUser(userId, userType) {
     }
 
 }
+module.exports = router
