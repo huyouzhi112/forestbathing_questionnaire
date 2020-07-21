@@ -27,6 +27,7 @@ const dbPort = process.env.DB_PORT || 27017;
 //     console.log('Connect to DB successfully');
 // });
 
+require("./redis/connection")
 require("./sql/database/connection")
 require("./sql/database/relations")()
 require("./sql/database/setupParanoid")()
@@ -352,23 +353,8 @@ app.use('/api/bootstrap',router.post('',async(req,res)=>{
 }))
 app.use(errors());
 
-async function getAllOfDB (req,res, DB){
-    try{
-        if(req.userData.user_type!=global.system){
-            return errors_list.unauthorized(res)
-        }
-        const all = await DB.findAll()
-        let responseBody ={
-            success:true
-        }
-        responseBody[DB.getTableName()] = all
-        return res.status(200).json(responseBody)
-    }catch (error) {
-        console.log(req.userData)
-        console.log(error)
-        return errors_list.general(res, error);
-    }
-}
+
+
 // app.use('/api/scores', scores);
 // app.use('/api/userType', userType);
 

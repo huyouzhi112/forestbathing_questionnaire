@@ -29,43 +29,45 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
 const friendHelper = require('../controllers/friend')
 const global = require('../controllers/globals');
-
+const videoStreamingController = require('../controllers/videostreaming')
 // Routing
 
 
 // Temporary login method for ep and resident until we figure out how to use units
 
 router.post('/login/:user_type/:userId', async function (req, res) {
-    try{
+    try {
         let user
-        if(req.params.user_type==global.EP){
+        if (req.params.user_type == global.EP) {
             user = await EPSQL.findByPk(req.params.userId)
-        }else if(req.params.user_type==global.resident){
+        } else if (req.params.user_type == global.resident) {
             user = await ResidentSQL.findByPk(req.params.userId)
-        }else{
+        } else {
             return res.status(400).json({
-                success:false,
-                error:"Invalid user type"
+                success: false,
+                error: "Invalid user type"
             })
         }
-        if(!user){
+        if (!user) {
             return res.status(404).json({
-                success:false,
-                error:"Unable to fetch userID" + req.params.userId
+                success: false,
+                error: "Unable to fetch userID" + req.params.userId
             })
         }
         const token = jwt.sign(
-            { email: user.username, userId: user.id, user_type:user.user_type },
+            { email: user.username, userId: user.id, user_type: user.user_type },
             process.env.JWT_KEY,
             { expiresIn: "100h" }
         );
-        user['salt' ] =''
-        user['saltedHash'] =''
+        user['salt'] = ''
+        user['saltedHash'] = ''
+        // Start session
+        videoStreamingController.startSession(user.id, user_type)
         return res.status(200).json({
             success: true,
             token: token,
-            expiresIn: 60*60*100,
-            user:user
+            expiresIn: 60 * 60 * 100,
+            user: user
         });
     } catch (error) {
         console.log(error)

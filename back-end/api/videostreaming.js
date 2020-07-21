@@ -1,0 +1,149 @@
+"use strict";
+
+const Sequelize = require('sequelize');
+const express = require('express');
+const router = express.Router();
+const checkAuth = require('../middleware/check-auth');
+
+//connections to database
+const AffiliationDB = require('../models/affiliation');
+const StaffDB = require('../models/user_models/staff');
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin');
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation');
+const ResidentSQL = require('../sql/src/models/long_term_care_models/resident');
+const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
+const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
+const EPSQL = require('../sql/src/models/external_player');
+const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people');
+const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
+
+
+const AffiliationUnitSQL = require('../sql/src/models/long_term_care_models/affiliation_unit');
+const AffiliationUnitHistorySQL = require('../sql/src/models/long_term_care_models/affiliation_unit_history');
+const ExternalUnitSQL = require('../sql/src/models/external_unit');
+const ExternalUnitHistorySQL = require('../sql/src/models/external_unit_history');
+
+const helper = require('../functions/helper');
+const { Joi, celebrate } = require('celebrate');
+const errors_list = require('../controllers/errors');
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit');
+const global = require('../controllers/globals');
+const redis = require('../redis/connection')
+const util = require('util');
+const redis_hmget = util.promisify(redis.hmget).bind(redis);
+const redis_zadd = util.promisify(redis.zadd).bind(redis);
+const videoStreamKeys = ['userId','user_type','isOnline','inCall','personCallingId','personCallingType','start_time','socketId']
+
+function doNotAllowUnauthorized(req, res, next) {
+    try {
+        if (user_type == "Unauthorized") {
+            return res.status(401).json({ success: false, error: "Unauthorized" })
+        }
+        next()
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
+
+}
+
+// Change your status    
+router.put('/online-status', checkAuth, doNotAllowUnauthorized, async function (req, res) {
+    try{
+
+    }catch(e){
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        }) 
+    }
+})
+
+// Get your friends with their online
+router.get('/multiple-online-status', checkAuth, doNotAllowUnauthorized, async function (req, res) {
+    try{
+
+    }catch(e){
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        }) 
+    }
+})
+
+// Send a call request
+router.post('/call-request/:receiver_type/:receiver_id', checkAuth, doNotAllowUnauthorized, async function (req, res) {
+    try{
+        // Check if session exists for both people 
+        const receiver_session_id= `${req.params.receiver_type}_${req.params.receiver_id}`
+        const receiver_session = await redis_hmget(receiver_session_id,videoStreamKeys)
+        if(!receiver_session){
+            throw Error("Receiver has not started session")
+        }
+        const sender_session_id = `${req.userData.user_type}_${req.userData.userId}`
+        const sender_session = await redis_hmget(sender_session_id,videoStreamKeys)
+        if(!sender_session){
+            throw Error("Sender has not started session")
+        }
+        // Check if they are friends
+        
+        // Send request
+        await zadd(receiver_session_id,sender_session_id,Date.now())
+    }catch(e){
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        }) 
+    }
+})
+// Get your call requests 
+router.get('/call-request', checkAuth, doNotAllowUnauthorized, async function (req, res) {
+    try{
+
+    }catch(e){
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        }) 
+    }
+})
+async function fetchUser(userId, userType) {
+    try {
+        let user
+
+        if (userType === global.EP) {
+            user = await EPSQL.findByPk(userId);
+
+        } else if (userType === global.EPAU) {
+            user = await EPAUSQL.findByPk(userId);
+
+        } else if (userType === global.ENPAU) {
+            user = await ENPAUSQL.findByPk(userId);
+
+        } else if (userType === global.resident) {
+            user = await ResidentSQL.findByPk(userId);
+
+        } else if (userType === global.admin) {
+            user = await AdminSQL.findByPk(userId);
+
+        } else if (userType === global.staff) {
+            user = await StaffSQL.findByPk(userId);
+
+        } else if (userType === global.system) {
+            user = await SystemSQL.findByPk(userId);
+
+        } else {
+            console.log(userType)
+            throw Error("Invalid user type")
+        }
+        if (!user) {
+            throw Error("Unable to fetch userID: " + userId)
+        }
+        return user
+    } catch (e) {
+        throw e
+    }
+
+}

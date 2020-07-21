@@ -12,7 +12,7 @@ const helper = require('../functions/helper')
 function capitalizeFirstLetter(string) {
     return string.charAt(0).toUpperCase() + string.slice(1);
   }
-  
+const videoStreamingController = require('./videostreaming')
 exports.login = async function(req, res, DB) {
     let ip = (req.connection.socket ? req.connection.socket.remoteAddress : null);
     console.log("IP ADDRESS: ", req.headers['x-forwarded-for'],"<")
@@ -81,6 +81,10 @@ exports.login = async function(req, res, DB) {
             console.log(token)
             user['salt' ] =''
             user['saltedHash'] =''
+
+            // Start session
+            videoStreamingController.startSession(user.id, user_type)
+
             return res.status(200).json({
                 success: true,
                 token: token,
