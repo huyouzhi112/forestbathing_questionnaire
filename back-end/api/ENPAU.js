@@ -31,7 +31,7 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
 const friendHelper = require('../controllers/friend')
 const global = require('../controllers/globals');
-
+const videoSteamingController = require('../controllers/videostreaming')
 // Routing
 
 
@@ -146,6 +146,7 @@ router.route('/:ENPAUID')
                     })                    
                 }
                 
+                await videoSteamingController.removeSession(enpau.id,enpau.user_type)
                 await enpau.destroy()
                 
                 return res.status(200).json({
@@ -218,7 +219,7 @@ router.post('/signup', checkAuth,
             // Automatically add as friend
             await friendHelper.addFriend(enpau,epau)
 
-
+            await videoSteamingController.startSession(enpau.id, enpau.user_type)
             return res.status(201).json({
                 success: true,
                 message: 'ENPAU created successfully',

@@ -61,8 +61,7 @@ router.post('/login/:user_type/:userId', async function (req, res) {
         );
         user['salt'] = ''
         user['saltedHash'] = ''
-        // Start session
-        videoStreamingController.startSession(user.id, user_type)
+
         return res.status(200).json({
             success: true,
             token: token,

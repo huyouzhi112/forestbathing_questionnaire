@@ -82,8 +82,6 @@ exports.login = async function(req, res, DB) {
             user['salt' ] =''
             user['saltedHash'] =''
 
-            // Start session
-            videoStreamingController.startSession(user.id, user_type)
 
             return res.status(200).json({
                 success: true,

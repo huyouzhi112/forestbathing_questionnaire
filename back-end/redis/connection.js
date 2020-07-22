@@ -1,4 +1,14 @@
 const redis = require('redis')
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin');
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation');
+const ResidentSQL = require('../sql/src/models/long_term_care_models/resident');
+const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
+const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
+const EPSQL = require('../sql/src/models/external_player');
+const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people');
+const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
+const util = require('util');
+
 /* Values are hard-coded for this example, it's usually best to bring these in via file or environment variable for production */
 let client = redis.createClient(/* {
     port: 6379,               // replace with your port
@@ -12,10 +22,73 @@ let client = redis.createClient(/* {
     //   ca   : [ stringValueOfCaCertFile ]
     // }
 } */);
-client.on('connect', function() {
-    console.log('Redis client connected');
+const redis_hmset = util.promisify(client.hmset).bind(client);
+const redis_hgetall = util.promisify(client.hgetall).bind(client);
+const redis_exists = util.promisify(client.exists).bind(client);
+const redis_hdel = util.promisify(client.hdel).bind(client);
+const redis_del = util.promisify(client.del).bind(client);
+client.on('connect',async function() {
+    try{
+        console.log('Redis client connected');
+        // Create session for everyone at the beginning
+        const epaus = await EPAUSQL.findAll()
+        const eps = await EPSQL.findAll()
+        const residents = await ResidentSQL.findAll()
+        const enpaus = await ENPAUSQL.findAll()
+        const centivizerPeoples = await CentivizerPeopleSQL.findAll()
+        epaus.forEach((e)=>{
+            startSession(e.id,e.user_type)
+        })
+        eps.forEach((e)=>{
+            startSession(e.id,e.user_type)
+        })
+        residents.forEach((e)=>{
+            startSession(e.id,e.user_type)
+        })
+        enpaus.forEach((e)=>{
+            startSession(e.id,e.user_type)
+        })
+        centivizerPeoples.forEach((e)=>{
+            startSession(e.id,e.user_type)
+        })
+    }catch(e){
+        console.log(e)
+    }
+   
 });
 client.on('error', function (err) {
     console.log('Something went wrong ' + err);
 });
+
+// Called when account is made, or system start up
+async function startSession(userId, user_type){
+    try{
+        const session = await redis_exists(`session_${user_type}_${userId}`)
+        if(session){
+            console.log("Session Exists for " + userId)
+        }else{
+            await redis_hmset(`session_${user_type}_${userId}`,
+            {
+                userId:userId,
+                user_type:user_type, 
+                inCall:'false',
+                personCallingId:'null',
+                personCallingType:'null',
+                start_time:Date.now(),
+                last_seen:Date.now(),
+                socketId:"null"
+            })
+        }
+
+    }catch(e){
+        throw e
+    }
+
+
+    // redis.hmget(`${user_type}_${userId}`,['userId', 'user_type','inCall'],function(err, object){
+    //     console.log(object,err)
+    // })
+}
+
+
 module.exports = client;

@@ -8,14 +8,15 @@
 <br>
 <input type="text" placeholder="username" id='username'>
 <input type="password" placeholder="password" id='password'>
-<button id='login'>Login</button>
-<button id="but">Get Data</button>
+<button onclick="login()">Login</button>
+<button onclick="downloadData()">Download Data</button>
+<button onclick="displayData()">Display Data</button>
 
 
-<!-- <button id="login">Group</button> -->
 <script>
     "use strict";
-    
+    let domain = 'https://braintagger.com/'
+
     // https://braintagger.com/back-end/japan-files/japan-1574270448970.csv
     let token// = localStorage.getItem('japantoken');
     // if (!token) {
@@ -24,8 +25,7 @@
     //     alert("You are already logged in. Remember to re-log every 100 hours!")
     // }
     console.log(token)
-    const getData = async function () {
-        let domain = 'https://braintagger.com/'
+    const downloadData = async function () {
         fetch(domain + 'api/researchers/data/psy100', {
             method: 'GET', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -64,11 +64,11 @@
                     redirect: 'follow', // manual, *follow, error
                     referrer: 'no-referrer', // no-referrer, *client
                 }).then(res => {
-                    if(res.status==200){
+                    if (res.status == 200) {
                         return res.blob()
 
 
-                    }else{
+                    } else {
                         throw new Error("Not Authorized")
                     }
                 }).then(function (blob) {
@@ -77,11 +77,11 @@
                     var url = window.URL.createObjectURL(blob);
                     var a = document.createElement('a');
                     a.href = url;
-                    a.download = "psy100-"+Date.now()+".csv";
+                    a.download = "psy100-" + Date.now() + ".csv";
                     document.body.appendChild(a); // we need to append the element to the dom -> otherwise it will not work in firefox
                     a.click();
                     a.remove();  //afterwards we remove the element again    
-                }).catch((err)=>{
+                }).catch((err) => {
                     alert(err.message)
                 })
 
@@ -89,7 +89,6 @@
 
     }
     const login = async function () {
-        let domain = 'https://braintagger.com/'
         fetch(domain + 'api/researchers/login', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -141,14 +140,109 @@
             });
 
     }
-    document.querySelector("#but").addEventListener('click', () => {
-        getData();
-    });
 
-    document.querySelector("#login").addEventListener('click', () => {
-        login();
-    });
-    // document.querySelector("#login").addEventListener('click', group);
+    const displayData = async function () {
+        try {
+            let res = fetch(domain + 'api/researchers/data/psy100', {
+                method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    // 'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+            })
+            res = await res.json()
+
+            let mainTableTitles = {
+
+            }
+            generateTable()
+        } catch (e) {
+            alert()
+        }
+    }
+    function createListHTML(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunctionCreator, rowClickFunctionCreator) {
+        let scrollableDiv = document.createElement('div')
+        scrollableDiv.setAttribute('class', 'scrollableDiv')
+
+        let data_table = document.createElement('table');
+        data_table.setAttribute('class', 'table');
+        //titles
+        let table_head = document.createElement('thead');
+        let head_row = document.createElement('tr');
+
+        //checkbox column
+        let th_check = document.createElement('th');
+        th_check.setAttribute('id', 'checkbox_column_head');
+        th_check.textContent = '';
+        head_row.appendChild(th_check);
+        
+        // TITLES
+        for (let title in titles) {
+            // titles[title] eg title = first_name, titles[title] = First Name
+            let th = document.createElement('th');
+            th.setAttribute('scope', 'col');
+            th.textContent = titles[title];
+            head_row.appendChild(th);
+
+            th.addEventListener('click', function (event) {
+                sortData(entities, title);
+                let new_table_body = createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunctionCreator, rowClickFunctionCreator);
+                table_body.parentElement.replaceChild(new_table_body, table_body);
+                table_body = new_table_body;
+            });
+        }
+
+        // BODY
+        let table_body = document.createElement('tbody');
+        entities.forEach(entity => {
+            let data_row = document.createElement('tr');
+            data_row.setAttribute('class', 'table_row');
+
+            // Add titles
+            for (let title in titles) {
+                let data_cell = document.createElement('td');
+                data_cell.textContent = valueFromTitles(title, entity);
+                data_row.appendChild(data_cell);
+            }
+
+            let rowClickFunction = rowClickFunctionCreator(entity);
+
+            data_row.addEventListener('click', function (event) {
+                if (rowClickFunction) { rowClickFunction(checkbox.checked); }
+                checkbox.click();
+            });
+            table_body.appendChild(data_row);
+        })
+
+
+        //view button column
+        if (buttonClickFunctionCreator !== staffButtonClickFunctionCreator) {
+            let th_button = document.createElement('th');
+            th_button.setAttribute('id', 'button_column_head');
+            th_button.textContent = '';
+            head_row.appendChild(th_button);
+        }
+
+        table_head.appendChild(head_row);
+
+        data_table.appendChild(table_head);
+        data_table.appendChild(table_body);
+
+        scrollableDiv.appendChild(data_table)
+
+        return scrollableDiv;
+    }
+    const generateTable = function (titles, entities, rowClickFunction) {
+
+
+    }
+
 
 </script>
 

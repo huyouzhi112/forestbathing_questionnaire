@@ -29,6 +29,7 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
 const friendHelper = require('../controllers/friend')
 const global = require('../controllers/globals');
+const videoSteamingController = require('../controllers/videostreaming')
 
 // Routing
 
@@ -162,7 +163,7 @@ router.route('/:EPID')
                 } else {
                     return errors_list.unauthorized(res);
                 }
-
+                await videoSteamingController.removeSession(ep.id,ep.user_type)
                 await ep.destroy()
 
                 return res.status(200).json({
@@ -225,6 +226,7 @@ router.post('/new-subscription',
                 profile_status: "Subscribed",
                 EPControllerId: epau.id
             });
+            await videoSteamingController.startSession(ep.id, ep.user_type)
             return res.status(201).json({
                 success: true,
                 message: 'EP created successfully',

@@ -39,11 +39,11 @@ const redis_hset = util.promisify(redis.hset).bind(redis);
 const redis_hgetall = util.promisify(redis.hgetall).bind(redis);
 const redis_exists = util.promisify(redis.exists).bind(redis);
 const redis_zrange = util.promisify(redis.zrange).bind(redis);
-const videoStreamKeys = ['userId','user_type','isOnline','inCall','personCallingId','personCallingType','start_time','socketId']
+const videoStreamKeys = ['userId', 'user_type', 'last_seen', 'inCall', 'personCallingId', 'personCallingType', 'socketId']
 
-function doNotAllowUnauthorized(req, res, next) {
+function onlyAllowSystem(req, res, next) {
     try {
-        if (req.userData.user_type == "Unauthorized") {
+        if (req.userData.user_type != global.system) {
             return res.status(401).json({ success: false, error: "Unauthorized" })
         }
         next()
@@ -56,199 +56,345 @@ function doNotAllowUnauthorized(req, res, next) {
 
 }
 
-// Change your status    
-router.put('/online-status', checkAuth, doNotAllowUnauthorized, async function (req, res) {
-    try{
-        const session = await redis_hgetall(`session_${req.userData.user_type}_${req.userData.userID}`)
-        if(!session){
-            throw Error("You must login/initiate a session")
+
+// Change status    
+router.put('/online-status/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
+    try {
+        const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
+        if (!session) {
+            throw Error(`Unable to fetch UserID: ${req.params.userId}`)
         }
-        await redis_hset([`session_${req.userData.user_type}_${req.userData.userID}`,"last_seen",Date.now()])
+        await redis_hset(`session_${req.params.user_type}_${req.params.userId}`, ["last_seen", Date.now()])
         return res.status(200).json({
             success: true,
             message: "Successfully updated online-status"
         })
-    }catch(e){
+    } catch (e) {
         console.log(e)
         return res.status(500).json({
             success: false,
             error: e.message
-        }) 
+        })
     }
 })
 
-function convertCallRequestsToObject(callRequests){
+// Change socket    
+router.put('/update-socketId/:socketId/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
+    try {
+        const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
+        if (!session) {
+            throw Error(`Unable to fetch UserID: ${req.params.userId}`)
+        }
+        await redis_hset([`session_${req.params.user_type}_${req.params.userId}`, "socketId", req.params.socketId])
+        return res.status(200).json({
+            success: true,
+            message: "Successfully updated socket ID"
+        })
+    } catch (e) {
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
+})
+router.put('/disconnect-socketId/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
+    try {
+        const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
+        if (!session) {
+            throw Error(`Unable to fetch UserID: ${req.params.userId}`)
+        }
+        await redis_hset([`session_${req.params.user_type}_${req.params.userId}`, "socketId", 'null'])
+        return res.status(200).json({
+            success: true,
+            message: "Successfully disconnected socketId"
+        })
+    } catch (e) {
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
+})
+function convertCallRequestsToObject(callRequests) {
     let final = []
-    for(let i = 0;i<callRequests.length;i=i+2){
+    for (let i = 0; i < callRequests.length; i = i + 2) {
         final.push({
-            usertype_id:callRequests[i],
-            dateRequested:callRequests[i+1]
+            usertype_id: callRequests[i],
+            dateRequested: callRequests[i + 1]
         })
     }
     return final
 }
-router.get('/session/:user_type/:userId',checkAuth,doNotAllowUnauthorized,async function(req,res){
-    try{
-        if(req.userData.user_type!=global.system){
-            return res.status(401).json({success:false, error:"Unauthorized"})
-        }
+router.get('/session/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
+    try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
-        if(!session){
-            throw Error(`UserID: ${req.params.userId} has not logged in/initiated a session`)
+        if (!session) {
+            throw Error(`Unable to fetch UserID: ${req.params.userId}`)
         }
-        let callReqs = await redis_zrange(`call_requests_${req.params.user_type}_${req.params.userId}`, 0, -1,"WITHSCORES")
+        let callReqs = await redis_zrange(`call_requests_${req.params.user_type}_${req.params.userId}`, 0, -1, "WITHSCORES")
         callReqs = convertCallRequestsToObject(callReqs)
         return res.status(200).json({
             success: true,
             session: session,
             callRequests: callReqs
         })
-    }catch(e){
+    } catch (e) {
         console.log(e)
         return res.status(500).json({
             success: false,
             error: e.message
-        }) 
+        })
     }
 
 })
 
-// Get your friends with their online
-router.get('/multiple-online-status', checkAuth, doNotAllowUnauthorized, async function (req, res) {
-    try{
-        //get if each of them are online
-        req.body.users.forEach( (friend)=>{ 
-            results.push(redis_hget(`session_${friend.user_type}_${friend.id}`, 'last_seen'));
-        });
-
-        //return format: [{id, last_seen}]
-        Promise.all(results).then( (values)=>{
-            let stats = [];
-            for(let i = 0; i < values.length; i++){
-                stats.push({
-                    userId: req.body.users[i].id,
-                    last_seen: values[i],
-                });
-            }
-            return res.status(200).json({
-                success: true,
-                online_users: stats,
-            });
-        });
-    }catch(e){
-        return res.status(500).json({
-            success: false,
-            error: e.message
-        }) 
-    }
-})
 
 // Send a call request
-router.post('/call-request/:receiver_type/:receiver_id', checkAuth, doNotAllowUnauthorized, async function (req, res) {
-    try{
+router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
+    try {
         // Check if session exists for both people 
         const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
-        const receiver_session_exists = await redis_exists("session_" +receiver_suffix)
-        if(!receiver_session_exists){
-            throw Error("Receiver has not started session")
+        const receiver_session_exists = await redis_exists("session_" + receiver_suffix)
+        if (!receiver_session_exists) {
+            throw Error("Unable to fetch receiver")
         }
-        const sender_suffix = `${req.userData.user_type}_${req.userData.userID}`
-        const sender_session_exists = await redis_exists("session_" + sender_suffix)
-        if(!sender_session_exists){
-            throw Error("Sender has not started session")
+        const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
+        const requestor_session_exists = await redis_exists("session_" + requestor_suffix)
+        if (!requestor_session_exists) {
+            throw Error("Unable to fetch requestor")
         }
         // Check if they are friends
-        
-        // Send request
-        await redis_zadd("call_requests_" + receiver_suffix,Date.now(), sender_suffix)
-        // Update last seen
-        await redis_hset([`session_${req.userData.user_type}_${req.userData.userID}`,"last_seen",Date.now()])
-        return res.status(200).json({
-            success:true,
-            message:"Successfully sent call request to userID: " + req.params.receiver_id
+        const receiverCRs = await redis_zrange("call_requests_" + receiver_suffix, 0, -1)
+        let canSend = true
+        receiverCRs.forEach((r) => {
+            if (r == requestor_suffix) {
+                canSend = false
+            }
         })
-    }catch(e){
+        const requestorCRs = await redis_zrange("call_requests_" + requestor_suffix, 0, -1)
+        requestorCRs.forEach((r) => {
+            if (r == receiver_suffix) {
+                canSend = false
+            }
+        })
+        if (!canSend) {
+            return res.status(400).json({
+                success: false,
+                error: "UserID: " + req.params.receiver_id + " and " + req.params.requestor_id + " already have a call request between each other"
+            })
+        }
+
+        // Send request
+        await redis_zadd("call_requests_" + receiver_suffix, Date.now(), requestor_suffix)
+
+        return res.status(200).json({
+            success: true,
+            message: "Successfully sent call request to userID: " + req.params.receiver_id
+        })
+    } catch (e) {
         console.log(e);
         return res.status(500).json({
             success: false,
             error: e.message
-        }) 
+        })
     }
 })
-// Get your call requests 
-router.get('/call-request', checkAuth, doNotAllowUnauthorized, async function (req, res) {
-    try{
-        const sender_suffix = `${req.userData.user_type}_${req.userData.userID}`
-        const sender_session_exists = await redis_exists("session_" + sender_suffix)
-        if(!sender_session_exists){
-            throw Error("Sender has not started session")
+
+// Revoke call request
+router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
+    try {
+        // Check if session exists for both people 
+        const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
+        const receiver_session_exists = await redis_exists("session_" + receiver_suffix)
+        if (!receiver_session_exists) {
+            throw Error("Unable to fetch receiver")
         }
-        let callRequests = await redis_zrange("call_requests_" + sender_suffix, 0, -1,"WITHSCORES")
-        callRequests = convertCallRequestsToObject(callRequests)
-        if(!callRequests){
-            throw Error("No Call Requests")
+        const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
+        const requestor_session_exists = await redis_exists("session_" + requestor_suffix)
+        if (!requestor_session_exists) {
+            throw Error("Unable to fetch requestor")
         }
-        return res.status(200).json({
-            success:true,
-            callRequests:callRequests
+        // Check if they are friends
+        const receiverCRs = await redis_zrange("call_requests_" + receiver_suffix, 0, -1)
+        let canRevoke = false
+        receiverCRs.forEach((r) => {
+            if (r == requestor_suffix) {
+                canRevoke = true
+            }
         })
-    }catch(e){
+        if (!canRevoke) {
+            return res.status(400).json({
+                success: false,
+                error: "UserID: " + req.params.receiver_id + " has not received a call request from " + req.params.requestor_id
+            })
+        }
+
+        // Revoke request
+        await redis_zrem("call_requests_" + receiver_suffix, requestor_suffix)
+
+        return res.status(200).json({
+            success: true,
+            message: "Successfully revoked call request to userID: " + req.params.receiver_id
+        })
+    } catch (e) {
+        console.log(e);
         return res.status(500).json({
             success: false,
             error: e.message
-        }) 
+        })
     }
 })
-router.put('/accept-call-request/:senderType/:senderID', checkAuth, doNotAllowUnauthorized, async function (req, res){
-    try{
-        //check that both users have sessions
-        const user_suffix = `${req.userData.user_type}_${req.userData.userID}`
-        const user_session_exists = await redis_exists("session_" + user_suffix)
-        if(!user_session_exists){
-            throw Error("User has not started session")
-        }
-        const sender_suffix = `${req.params.senderType}_${req.params.senderID}`
-        const sender_session_exists = await redis_exists("session_" + sender_suffix)
-        if(!sender_session_exists){
-            throw Error("Sender has not started session")
-        }
 
+router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
+    try {
+        //check that both users have sessions
+        const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
+        const requestor_session_exists = await redis_hgetall("session_" + requestor_suffix)
+        console.log(requestor_session_exists)
+        if (!requestor_session_exists) {
+            throw Error("Unable to fetch requestor")
+        }
+        if (requestor_session_exists.inCall == 'true') {
+            throw Error("Requestor is already within a call")
+        }
+        const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
+        const receiver_session_exists = await redis_hgetall("session_" + receiver_suffix)
+        if (!receiver_session_exists) {
+            throw Error("Unable to fetch receiver")
+        }
+        if (receiver_session_exists.inCall == 'true') {
+            throw Error("Receiver is already within a call")
+        }
         //check if the request exists and remove it
-        let result = await redis_zrem("call_requests_" + user_suffix, sender_suffix);
-        if(result === 0){
-            throw Error("Request not found")
+        let result = await redis_zrem("call_requests_" + receiver_suffix, requestor_suffix);
+        if (!result) {
+            throw Error("Call request not found")
         }
 
         //set fields to reflect call status //skip socketID for now
         let requests = [];
 
-        //user side
-        requests.push(redis_hset([`session_${user_suffix}`,"last_seen", Date.now()])); 
-        requests.push(redis_hset([`session_${user_suffix}`,"inCall", "true"]));
-        requests.push(redis_hset([`session_${user_suffix}`,"personCallingId", req.params.senderID]));
-        requests.push(redis_hset([`session_${user_suffix}`,"personCallingType", req.params.senderType]));
+        //requestor side
+        requests.push(redis_hset([`session_${requestor_suffix}`, "last_seen", Date.now()]));
+        requests.push(redis_hset([`session_${requestor_suffix}`, "inCall", "true"]));
+        requests.push(redis_hset([`session_${requestor_suffix}`, "personCallingId", req.params.receiver_id]));
+        requests.push(redis_hset([`session_${requestor_suffix}`, "personCallingType", req.params.receiver_type]));
 
-        //sender side
-        requests.push(redis_hset([`session_${sender_suffix}`,"last_seen", Date.now()])); 
-        requests.push(redis_hset([`session_${sender_suffix}`,"inCall", "true"]));
-        requests.push(redis_hset([`session_${sender_suffix}`,"personCallingId", req.userData.userID]));
-        requests.push(redis_hset([`session_${sender_suffix}`,"personCallingType", req.userData.user_type]));
+        //receiver side
+        requests.push(redis_hset([`session_${receiver_suffix}`, "last_seen", Date.now()]));
+        requests.push(redis_hset([`session_${receiver_suffix}`, "inCall", "true"]));
+        requests.push(redis_hset([`session_${receiver_suffix}`, "personCallingId", req.params.requestor_id]));
+        requests.push(redis_hset([`session_${receiver_suffix}`, "personCallingType", req.params.requestor_type]));
 
-        Promise.all(requests).then( (values)=>{
+        Promise.all(requests).then((values) => {
             return res.status(200).json({
                 success: true,
-                message: 'Successfully accepted call request from ' + req.params.senderID,
+                message: 'Successfully accepted call request from ' + req.params.requestor_id,
             });
         });
-        
-    }catch(e){
+
+    } catch (e) {
         return res.status(500).json({
             success: false,
             error: e.message
-        }) 
+        })
     }
 });
 
+router.put('/reject-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
+    try {
+        //check that both users have sessions
+        const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
+        const requestor_session_exists = await redis_exists("session_" + requestor_suffix)
+        if (!requestor_session_exists) {
+            throw Error("Unable to fetch requestor")
+        }
+        const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
+        const receiver_session_exists = await redis_exists("session_" + receiver_suffix)
+        if (!receiver_session_exists) {
+            throw Error("Unable to fetch receiver")
+        }
+
+        //check if the request exists and remove it
+        let result = await redis_zrem("call_requests_" + receiver_suffix, requestor_suffix);
+        if (!result) {
+            throw Error("Request not found")
+        }
+        return res.status(200).json({
+            success: true,
+            message: 'Successfully rejected call request from ' + req.params.requestor_id,
+        });
+
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
+});
+
+router.put('/end-call/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
+    try {
+        //check that both users have sessions
+        const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
+        const requestor_session_exists = await redis_hgetall("session_" + requestor_suffix)
+        if (!requestor_session_exists) {
+            throw Error("Unable to fetch requestor")
+        }
+        const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
+        const receiver_session_exists = await redis_hgetall("session_" + receiver_suffix)
+        if (!receiver_session_exists) {
+            throw Error("Unable to fetch receiver")
+        }
+        let canEndCall = true
+
+        if (requestor_session_exists.inCall == 'true'
+            && requestor_session_exists.personCallingId == req.params.receiver_id
+            && requestor_session_exists.personCallingType == req.params.receiver_type) {
+
+        } else {
+            canEndCall = false
+        }
+        if (receiver_session_exists.inCall == 'true'
+            && receiver_session_exists.personCallingId == req.params.requestor_id
+            && receiver_session_exists.personCallingType == req.params.requestor_type) {
+
+        } else {
+            canEndCall = false
+        }
+        if (!canEndCall) {
+            return res.status(400).json({
+                success: false,
+                error: "These two people are not in a call with each other"
+            })
+        }
+        let requests = []
+        //requestor side
+        requests.push(redis_hset([`session_${requestor_suffix}`, "last_seen", Date.now()]));
+        requests.push(redis_hset([`session_${requestor_suffix}`, "inCall", "false"]));
+        requests.push(redis_hset([`session_${requestor_suffix}`, "personCallingId", 'null']));
+        requests.push(redis_hset([`session_${requestor_suffix}`, "personCallingType", 'null']));
+
+        //receiver side
+        requests.push(redis_hset([`session_${receiver_suffix}`, "last_seen", Date.now()]));
+        requests.push(redis_hset([`session_${receiver_suffix}`, "inCall", "false"]));
+        requests.push(redis_hset([`session_${receiver_suffix}`, "personCallingId", 'null']));
+        requests.push(redis_hset([`session_${receiver_suffix}`, "personCallingType", 'null']));
+
+        return res.status(200).json({
+            success: true,
+            message: 'Successfully ended call between from ' + req.params.requestor_id + " and " + req.params.receiver_id,
+        });
+
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
+});
 async function fetchUser(userId, userType) {
     try {
         let user
@@ -287,4 +433,57 @@ async function fetchUser(userId, userType) {
     }
 
 }
+/* // Get your call requests 
+router.get('/call-request', checkAuth, onlyAllowSystem, async function (req, res) {
+    try{
+        const sender_suffix = `${req.userData.user_type}_${req.userData.userID}`
+        const sender_session_exists = await redis_exists("session_" + sender_suffix)
+        if(!sender_session_exists){
+            throw Error("Sender has not started session")
+        }
+        let callRequests = await redis_zrange("call_requests_" + sender_suffix, 0, -1,"WITHSCORES")
+        callRequests = convertCallRequestsToObject(callRequests)
+        if(!callRequests){
+            throw Error("No Call Requests")
+        }
+        return res.status(200).json({
+            success:true,
+            callRequests:callRequests
+        })
+    }catch(e){
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        }) 
+    }
+}) */
+/* // Get your friends with their online
+router.get('/multiple-online-status', checkAuth, onlyAllowSystem, async function (req, res) {
+    try{
+        //get if each of them are online
+        req.body.users.forEach( (friend)=>{ 
+            results.push(redis_hget(`session_${friend.user_type}_${friend.id}`, 'last_seen'));
+        });
+
+        //return format: [{id, last_seen}]
+        Promise.all(results).then( (values)=>{
+            let stats = [];
+            for(let i = 0; i < values.length; i++){
+                stats.push({
+                    userId: req.body.users[i].id,
+                    last_seen: values[i],
+                });
+            }
+            return res.status(200).json({
+                success: true,
+                online_users: stats,
+            });
+        });
+    }catch(e){
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        }) 
+    }
+}) */
 module.exports = router

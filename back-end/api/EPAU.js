@@ -34,6 +34,7 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const errors_list = require('../controllers/errors');
 const friendHelper = require('../controllers/friend')
 const global = require('../controllers/globals');
+const videoSteamingController = require('../controllers/videostreaming')
 
 // Routing
 
@@ -202,6 +203,7 @@ router.route('/:EPAUID')
                             error: "Unable to fetch account"
                         })
                     }
+                    await videoSteamingController.removeSession(epau.id,epau.user_type)
                     await epau.destroy()
 
                     return res.status(200).json({
@@ -254,6 +256,7 @@ router.post('/signup',
             }
             const streaming_codes = await StreamingCodesSQL.bulkCreate(codes)
             epau.setStreamingCodes(streaming_codes)
+            await videoSteamingController.startSession(epau.id, epau.user_type)
             return res.status(201).json({
                 success: true,
                 message: 'EPAU created successfully',

@@ -26,6 +26,7 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 const permissionChecker = require('../controllers/permissionChecker')
 const errors_list = require('../controllers/errors');
 const friendHelper = require('../controllers/friend')
+const videoSteamingController = require('../controllers/videostreaming')
 
 // Routing
 router.route('/affiliation-delete-many')
@@ -89,13 +90,18 @@ router.route('/affiliation-delete-many')
                     user_ids: cannotDeleteResidents
                 })
             }
-
+            let promises = []
+            req.body.user_ids.forEach((r)=>{
+                promises.push(videoSteamingController.removeSession(r,global.resident))
+            })
+            await Promise.all(promises)
             //authorized: delete resident
             await ResidentSQL.destroy({
                 where:{
                     id:req.body.user_ids
                 }
             })
+            
             // await residents.destroy();
             return res.status(200).json({
                 success: true,
@@ -364,6 +370,7 @@ router.route('/:residentID')
 
 
             //authorized: delete resident
+            await videoSteamingController.removeSession(resident.id,resident.user_type)
             await resident.destroy();
             return res.status(200).json({
                 success: true,
@@ -450,6 +457,7 @@ router.post('/new-subscription',
                 profile_status: "Subscribed"
             });
             await epau.addResidents(resident) //add new resident with epau as ResidentControllerId
+            await videoSteamingController.startSession(resident.id, resident.user_type)
 
             return res.status(201).json({
                 success: true,
@@ -525,6 +533,7 @@ router.post('/signup',
                 profile_status: "Subscribed"
             });
             await affiliation.addResidents(resident);
+            await videoSteamingController.startSession(resident.id, resident.user_type)
 
             return res.status(201).json({
                 success: true,
