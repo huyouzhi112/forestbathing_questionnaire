@@ -31,12 +31,13 @@ const global = require('../controllers/globals');
 
 const redis = require('../redis/connection')
 const util = require('util');
-const { hgetall } = require('../redis/connection');
 const redis_hmget = util.promisify(redis.hmget).bind(redis);
 const redis_hget = util.promisify(redis.hget).bind(redis);
 const redis_zadd = util.promisify(redis.zadd).bind(redis);
 const redis_hset = util.promisify(redis.hset).bind(redis);
 const redis_hgetall = util.promisify(redis.hgetall).bind(redis);
+const redis_exists = util.promisify(redis.exists).bind(redis);
+const redis_zrange = util.promisify(redis.zrange).bind(redis);
 const videoStreamKeys = ['userId','user_type','isOnline','inCall','personCallingId','personCallingType','start_time','socketId']
 
 function doNotAllowUnauthorized(req, res, next) {
@@ -57,12 +58,11 @@ function doNotAllowUnauthorized(req, res, next) {
 // Change your status    
 router.put('/online-status', checkAuth, doNotAllowUnauthorized, async function (req, res) {
     try{
-        console.log(`session_${req.userData.user_type}_${req.userData.userID}`)
         const session = await redis_hgetall(`session_${req.userData.user_type}_${req.userData.userID}`)
         if(!session){
             throw Error("You must login/initiate a session")
         }
-        await redis_hset(`session_${req.userData.user_type}_${req.userData.userID}`, "last_seen", Date.now())
+        await redis_hset([`session_${req.userData.user_type}_${req.userData.userID}`,"last_seen",Date.now()])
         return res.status(200).json({
             success: true,
             message: "Successfully updated online-status"
@@ -110,20 +110,26 @@ router.get('/multiple-online-status', checkAuth, doNotAllowUnauthorized, async f
 router.post('/call-request/:receiver_type/:receiver_id', checkAuth, doNotAllowUnauthorized, async function (req, res) {
     try{
         // Check if session exists for both people 
-        const receiver_session_id= `${req.params.receiver_type}_${req.params.receiver_id}`
-        const receiver_session = await redis_hmget(receiver_session_id,videoStreamKeys)
-        if(!receiver_session){
+        const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
+        const receiver_session_exists = await redis_exists("session_" +receiver_suffix)
+        if(!receiver_session_exists){
             throw Error("Receiver has not started session")
         }
-        const sender_session_id = `${req.userData.user_type}_${req.userData.userId}`
-        const sender_session = await redis_hmget(sender_session_id,videoStreamKeys)
-        if(!sender_session){
+        const sender_suffix = `${req.userData.user_type}_${req.userData.userID}`
+        const sender_session_exists = await redis_exists("session_" + sender_suffix)
+        if(!sender_session_exists){
             throw Error("Sender has not started session")
         }
         // Check if they are friends
         
         // Send request
-        // await redis_zadd(receiver_session_id, sender_session_id, Date.now())
+        await redis_zadd("call_requests_" + receiver_suffix,Date.now(), sender_suffix)
+        // Update last seen
+        await redis_hset([`session_${req.userData.user_type}_${req.userData.userID}`,"last_seen",Date.now()])
+        return res.status(200).json({
+            success:true,
+            message:"Successfully sent call request to userID: " + req.params.receiver_id
+        })
     }catch(e){
         console.log(e);
         return res.status(500).json({
@@ -135,7 +141,19 @@ router.post('/call-request/:receiver_type/:receiver_id', checkAuth, doNotAllowUn
 // Get your call requests 
 router.get('/call-request', checkAuth, doNotAllowUnauthorized, async function (req, res) {
     try{
-
+        const sender_suffix = `${req.userData.user_type}_${req.userData.userID}`
+        const sender_session_exists = await redis_exists("session_" + sender_suffix)
+        if(!sender_session_exists){
+            throw Error("Sender has not started session")
+        }
+        const callRequests = await redis_zrange("call_requests" + sender_suffix, 0, -1,"WITHSCORES")
+        if(!callRequests){
+            throw Error("No Call Requests")
+        }
+        return res.status(200).json({
+            success:true,
+            callRequests:callRequests
+        })
     }catch(e){
         return res.status(500).json({
             success: false,
