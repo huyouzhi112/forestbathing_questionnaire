@@ -146,7 +146,7 @@ router.get('/call-request', checkAuth, doNotAllowUnauthorized, async function (r
         if(!sender_session_exists){
             throw Error("Sender has not started session")
         }
-        const callRequests = await redis_zrange("call_requests" + sender_suffix, 0, -1,"WITHSCORES")
+        const callRequests = await redis_zrange("call_requests_" + sender_suffix, 0, -1,"WITHSCORES")
         if(!callRequests){
             throw Error("No Call Requests")
         }
