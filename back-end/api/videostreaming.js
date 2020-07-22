@@ -34,6 +34,7 @@ const util = require('util');
 const redis_hmget = util.promisify(redis.hmget).bind(redis);
 const redis_hget = util.promisify(redis.hget).bind(redis);
 const redis_zadd = util.promisify(redis.zadd).bind(redis);
+const redis_zrem = util.promisify(redis.zrem).bind(redis);
 const redis_hset = util.promisify(redis.hset).bind(redis);
 const redis_hgetall = util.promisify(redis.hgetall).bind(redis);
 const redis_exists = util.promisify(redis.exists).bind(redis);
@@ -161,6 +162,56 @@ router.get('/call-request', checkAuth, doNotAllowUnauthorized, async function (r
         }) 
     }
 })
+router.put('/accept-call-request/:senderType/:senderID', checkAuth, doNotAllowUnauthorized, async function (req, res){
+    try{
+        //check that both users have sessions
+        const user_suffix = `${req.userData.user_type}_${req.userData.userID}`
+        const user_session_exists = await redis_exists("session_" + user_suffix)
+        if(!user_session_exists){
+            throw Error("User has not started session")
+        }
+        const sender_suffix = `${req.params.senderType}_${req.params.senderID}`
+        const sender_session_exists = await redis_exists("session_" + sender_suffix)
+        if(!sender_session_exists){
+            throw Error("Sender has not started session")
+        }
+
+        //check if the request exists and remove it
+        let result = await redis_zrem("call_requests_" + user_suffix, sender_suffix);
+        if(result === 0){
+            throw Error("Request not found")
+        }
+
+        //set fields to reflect call status //skip socketID for now
+        let requests = [];
+
+        //user side
+        requests.push(redis_hset([`session_${user_suffix}`,"last_seen", Date.now()])); 
+        requests.push(redis_hset([`session_${user_suffix}`,"inCall", "true"]));
+        requests.push(redis_hset([`session_${user_suffix}`,"personCallingId", req.params.senderID]));
+        requests.push(redis_hset([`session_${user_suffix}`,"personCallingType", req.params.senderType]));
+
+        //sender side
+        requests.push(redis_hset([`session_${sender_suffix}`,"last_seen", Date.now()])); 
+        requests.push(redis_hset([`session_${sender_suffix}`,"inCall", "true"]));
+        requests.push(redis_hset([`session_${sender_suffix}`,"personCallingId", req.userData.userID]));
+        requests.push(redis_hset([`session_${sender_suffix}`,"personCallingType", req.userData.user_type]));
+
+        Promise.all(requests).then( (values)=>{
+            return res.status(200).json({
+                success: true,
+                message: 'Successfully accepted call request from ' + req.params.senderID,
+            });
+        });
+        
+    }catch(e){
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        }) 
+    }
+});
+
 async function fetchUser(userId, userType) {
     try {
         let user
