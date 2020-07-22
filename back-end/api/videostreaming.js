@@ -77,6 +77,42 @@ router.put('/online-status', checkAuth, doNotAllowUnauthorized, async function (
     }
 })
 
+function convertCallRequestsToObject(callRequests){
+    let final = []
+    for(let i = 0;i<callRequests.length;i=i+2){
+        final.push({
+            usertype_id:callRequests[i],
+            dateRequested:callRequests[i+1]
+        })
+    }
+    return final
+}
+router.get('/session/:user_type/:userId',checkAuth,doNotAllowUnauthorized,async function(req,res){
+    try{
+        if(req.userData.user_type!=global.system){
+            return res.status(401).json({success:false, error:"Unauthorized"})
+        }
+        const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
+        if(!session){
+            throw Error(`UserID: ${req.params.userId} has not logged in/initiated a session`)
+        }
+        let callReqs = await redis_zrange(`call_requests_${req.params.user_type}_${req.params.userId}`, 0, -1,"WITHSCORES")
+        callReqs = convertCallRequestsToObject(callReqs)
+        return res.status(200).json({
+            success: true,
+            session: session,
+            callRequests: callReqs
+        })
+    }catch(e){
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        }) 
+    }
+
+})
+
 // Get your friends with their online
 router.get('/multiple-online-status', checkAuth, doNotAllowUnauthorized, async function (req, res) {
     try{
@@ -147,7 +183,8 @@ router.get('/call-request', checkAuth, doNotAllowUnauthorized, async function (r
         if(!sender_session_exists){
             throw Error("Sender has not started session")
         }
-        const callRequests = await redis_zrange("call_requests_" + sender_suffix, 0, -1,"WITHSCORES")
+        let callRequests = await redis_zrange("call_requests_" + sender_suffix, 0, -1,"WITHSCORES")
+        callRequests = convertCallRequestsToObject(callRequests)
         if(!callRequests){
             throw Error("No Call Requests")
         }
