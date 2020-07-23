@@ -62,7 +62,10 @@ router.put('/online-status/:user_type/:userId', checkAuth, onlyAllowSystem, asyn
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
         if (!session) {
-            throw Error(`Unable to fetch UserID: ${req.params.userId}`)
+            return res.status(404).json({
+                success: false,
+                error: `Unable to fetch UserID: ${req.params.userId}`
+            })
         }
         await redis_hset(`session_${req.params.user_type}_${req.params.userId}`, ["last_seen", Date.now()])
         return res.status(200).json({
@@ -83,7 +86,10 @@ router.put('/update-socketId/:socketId/:user_type/:userId', checkAuth, onlyAllow
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
         if (!session) {
-            throw Error(`Unable to fetch UserID: ${req.params.userId}`)
+            return res.status(404).json({
+                success: false,
+                error: `Unable to fetch UserID: ${req.params.userId}`
+            })
         }
         await redis_hset([`session_${req.params.user_type}_${req.params.userId}`, "socketId", req.params.socketId])
         return res.status(200).json({
@@ -102,7 +108,10 @@ router.put('/disconnect-socketId/:user_type/:userId', checkAuth, onlyAllowSystem
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
         if (!session) {
-            throw Error(`Unable to fetch UserID: ${req.params.userId}`)
+            return res.status(404).json({
+                success: false,
+                error: `Unable to fetch UserID: ${req.params.userId}`
+            })
         }
         await redis_hset([`session_${req.params.user_type}_${req.params.userId}`, "socketId", 'null'])
         return res.status(200).json({
@@ -131,7 +140,10 @@ router.get('/session/:user_type/:userId', checkAuth, onlyAllowSystem, async func
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
         if (!session) {
-            throw Error(`Unable to fetch UserID: ${req.params.userId}`)
+            return res.status(404).json({
+                success: false,
+                error: `Unable to fetch UserID: ${req.params.userId}`
+            })
         }
         let callReqs = await redis_zrange(`call_requests_${req.params.user_type}_${req.params.userId}`, 0, -1, "WITHSCORES")
         callReqs = convertCallRequestsToObject(callReqs)
@@ -158,12 +170,18 @@ router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:re
         const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
         const receiver_session_exists = await redis_exists("session_" + receiver_suffix)
         if (!receiver_session_exists) {
-            throw Error("Unable to fetch receiver")
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch receiver'
+            })
         }
         const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
         const requestor_session_exists = await redis_exists("session_" + requestor_suffix)
         if (!requestor_session_exists) {
-            throw Error("Unable to fetch requestor")
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch requestor'
+            })
         }
         // Check if they are friends
         const receiverCRs = await redis_zrange("call_requests_" + receiver_suffix, 0, -1)
@@ -209,12 +227,18 @@ router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type
         const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
         const receiver_session_exists = await redis_exists("session_" + receiver_suffix)
         if (!receiver_session_exists) {
-            throw Error("Unable to fetch receiver")
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch receiver'
+            })
         }
         const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
         const requestor_session_exists = await redis_exists("session_" + requestor_suffix)
         if (!requestor_session_exists) {
-            throw Error("Unable to fetch requestor")
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch requestor'
+            })
         }
         // Check if they are friends
         const receiverCRs = await redis_zrange("call_requests_" + receiver_suffix, 0, -1)
@@ -254,7 +278,10 @@ router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         const requestor_session_exists = await redis_hgetall("session_" + requestor_suffix)
         console.log(requestor_session_exists)
         if (!requestor_session_exists) {
-            throw Error("Unable to fetch requestor")
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch requestor'
+            })
         }
         if (requestor_session_exists.inCall == 'true') {
             throw Error("Requestor is already within a call")
@@ -262,7 +289,10 @@ router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
         const receiver_session_exists = await redis_hgetall("session_" + receiver_suffix)
         if (!receiver_session_exists) {
-            throw Error("Unable to fetch receiver")
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch receiver'
+            })
         }
         if (receiver_session_exists.inCall == 'true') {
             throw Error("Receiver is already within a call")
@@ -270,7 +300,10 @@ router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         //check if the request exists and remove it
         let result = await redis_zrem("call_requests_" + receiver_suffix, requestor_suffix);
         if (!result) {
-            throw Error("Call request not found")
+            return res.status(400).json({
+                success: false,
+                error: "Call Request does not exist between these two users"
+            })
         }
 
         //set fields to reflect call status //skip socketID for now
@@ -309,18 +342,27 @@ router.put('/reject-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
         const requestor_session_exists = await redis_exists("session_" + requestor_suffix)
         if (!requestor_session_exists) {
-            throw Error("Unable to fetch requestor")
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch requestor'
+            })
         }
         const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
         const receiver_session_exists = await redis_exists("session_" + receiver_suffix)
         if (!receiver_session_exists) {
-            throw Error("Unable to fetch receiver")
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch receiver'
+            })
         }
 
         //check if the request exists and remove it
         let result = await redis_zrem("call_requests_" + receiver_suffix, requestor_suffix);
         if (!result) {
-            throw Error("Request not found")
+            return res.status(400).json({
+                success: false,
+                error: "Call Request does not exist between these two users"
+            })
         }
         return res.status(200).json({
             success: true,
@@ -341,12 +383,18 @@ router.put('/end-call/:requestor_type/:requestor_id/:receiver_type/:receiver_id'
         const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
         const requestor_session_exists = await redis_hgetall("session_" + requestor_suffix)
         if (!requestor_session_exists) {
-            throw Error("Unable to fetch requestor")
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch requestor'
+            })
         }
         const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
         const receiver_session_exists = await redis_hgetall("session_" + receiver_suffix)
         if (!receiver_session_exists) {
-            throw Error("Unable to fetch receiver")
+            return res.status(404).json({
+                success: false,
+                error: 'Unable to fetch receiver'
+            })
         }
         let canEndCall = true
 
