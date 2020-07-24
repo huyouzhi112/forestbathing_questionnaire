@@ -158,7 +158,7 @@ router.route('/')
                     // linked_account_ids: [] // req.body.linked_account_ids||
                 });
 
-                affiliation.setAdmin(admin)
+                await affiliation.setAdmin(admin)
                 return res.status(200).json({
                     success: true,
                     message: 'Affiliation successfully created',
