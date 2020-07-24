@@ -1,0 +1,39 @@
+"use strict";
+/*Game
+Game ID (PK)
+User ID (FK) ? 
+Session ID (FK)
+Video ID (FK)
+Start Time 
+Finish Time (how long it took you to get there)
+Video Stop Time (this is dependant on rate of which video plays)
+Aggregate data
+*/
+
+const Sequelize = require('sequelize')
+const sequelize = require('../../../database/connection')
+module.exports= sequelize.define("gameSession",{
+    id: {
+        type: Sequelize.UUID,
+        defaultValue:Sequelize.UUIDV4,
+        primaryKey: true,
+    },
+
+    isExternal: Sequelize.BOOLEAN,
+
+    // session_id: {
+    //     type: Sequelize.UUID,
+    //     primaryKey: true,
+    // },
+    
+    // video_id: {
+    //     type: Sequelize.UUID,
+    // },
+
+    start_time: Sequelize.DATE,
+    finish_time: Sequelize.DATE,
+    video_stop_time: Sequelize.DATE,
+
+    createdAt:Sequelize.DATE,
+    updatedAt:Sequelize.DATE,
+})

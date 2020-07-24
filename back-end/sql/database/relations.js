@@ -1,5 +1,7 @@
 "use strict";
 
+const lobby_session = require('../src/models/data_models/lobby_session');
+
 module.exports = () => {
   const CognitiveCentivizer = require('../src/models/session_models/Cognitive_Centivizer/cognitive_centivizer')
   const Interaction = require('../src/models/session_models/Cognitive_Centivizer/interaction')
@@ -445,5 +447,47 @@ ExternalUnitHistory.belongsTo(ExternalUnit);
   // notificationRequest(resident_resident_friend_request, 'friend');
 
   notificationRequest(AffiliationRequest, 'affiliation');
+  
+  const LobbySession = require('../src/models/data_models/lobby_session');
+  const GameSession = require('../src/models/data_models/game_session');
+  const Login = require('../src/models/data_models/logins');
+  const Pedal = require('../src/models/data_models/pedals');
+  const Video = require('../src/models/data_models/game_videos');
+  const VideoScrolled = require('../src/models/data_models/videos_scrolled');
 
+  Login.hasMany(LobbySession);
+  LobbySession.belongsTo(Login);
+  
+  LobbySession.hasMany(VideoScrolled, {foreignKey: 'session_id'});
+  VideoScrolled.belongsTo(LobbySession, {foreignKey: 'session_id'});
+
+  EP.hasMany(LobbySession, {constraints: false});
+  LobbySession.belongsTo(EP, {constraints: false});
+
+  Resident.hasMany(LobbySession, {constraints: false});
+  LobbySession.belongsTo(Resident, {constraints: false});
+
+  EP.hasMany(GameSession, {constraints: false});
+  GameSession.belongsTo(EP, {constraints: false});
+
+  Resident.hasMany(GameSession, {constraints: false});
+  GameSession.belongsTo(Resident, {constraints: false});
+
+  LobbySession.hasOne(GameSession, {foreignKey: 'session_id'});
+  GameSession.belongsTo(LobbySession, {foreignKey: 'session_id'});
+
+  EP.hasMany(Login, {constraints: false});
+  Login.belongsTo(EP, {constraints: false});
+
+  Resident.hasMany(Login, {constraints: false});
+  Login.belongsTo(Resident, {constraints: false});
+
+  Video.hasMany(GameSession);
+  GameSession.belongsTo(Video);
+
+  Video.hasMany(VideoScrolled);
+  VideoScrolled.belongsTo(Video);
+
+  GameSession.hasMany(Pedal, {foreignKey: 'game_id'});
+  Pedal.belongsTo(GameSession, {foreignKey: 'game_id'});
 }

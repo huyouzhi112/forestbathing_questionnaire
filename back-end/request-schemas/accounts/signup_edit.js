@@ -223,3 +223,10 @@ exports.affiliationunit_subscribe_schema = Joi.object().keys({
     status: unit_status
 });
 
+//upload game videos
+exports.game_videos_POST_schema = Joi.object().keys({
+    name: Joi.string(),
+    dateCreated: Joi.date(),
+    videoLength: Joi.number(),
+})
+
