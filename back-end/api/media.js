@@ -378,7 +378,10 @@ router.route('/photos/:photoID')
                     error:"Unable to fetch photoID: " +req.params.photoID
                 })
             }
-            return imageMeta
+            return res.status(200).json({
+                sucess:true,
+                imageMeta: imageMeta
+            })
         } catch (error) {
             console.log(error)
             return errors_list.general(res, error);
