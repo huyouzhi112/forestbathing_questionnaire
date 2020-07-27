@@ -19,7 +19,7 @@ module.exports= sequelize.define("gameVideo",{
 
     date_created:{
         type: Sequelize.DATE,
-        defaultValue: Date.now(),
+        defaultValue: new Date(Date.now()).toISOString(),
     },
 
     length: Sequelize.DOUBLE,

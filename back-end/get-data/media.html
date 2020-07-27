@@ -416,7 +416,7 @@ Media Description
             fData.append("title", document.getElementById('title').value)
             fData.append("description", document.getElementById('description').value)
             fData.append("newPrivacyPolicy",document.getElementById('privacySelect').value)
-            fData.append("dateTaken",new Date(Date.now()).toISOString().split('T')[0] )
+            fData.append("dateTaken",new Date(Date.now()).toISOString() )
             let route = `api/media/upload-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/`
             let res = await fetch(domain + route, {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
