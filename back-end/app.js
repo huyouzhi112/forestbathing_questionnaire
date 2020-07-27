@@ -242,6 +242,33 @@ app.use(session({
     keys: ['key1', 'key2']
 }))
 
+// Log any parsing errors
+// app.use(async function (error, req, res, next) {
+//     if (error) {
+//         try {
+//             console.log("Pre Service Error ERROR:", error)
+//             const log = await LogDB.create({
+//               activity: "Pre Service Error Handling" + req.originalUrl + req.method,
+//               recievedDateTime: Date.now(),
+//                 log: error,
+//               ip_address: getIpAddress.getIp(req) || "No where"
+//             })
+//             // return res.status(500).json({
+//             //     sucess:false,
+//             //     error:"Unable to parse through request body"
+//             // })
+//           } catch (err) {
+//             const log = await LogDB.create({
+//               activity: "Error catching pre service error handling",
+//               recievedDateTime: Date.now(),
+//               // log: { err: err }
+//             })
+//             console.log(err)
+//           }
+//     } else {
+//       next();
+//     }
+//   })
 app.use(cors());
 //disable for testing locally force http
 // // if(process.env.NODE_ENV==='production'){
