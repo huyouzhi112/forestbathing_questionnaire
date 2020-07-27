@@ -221,13 +221,13 @@ app.use("/affiliation-dashboard", express.static(path.join("affiliation-dashboar
 app.use("/family-dashboard", express.static(path.join("family-dashboard")));
 
 //files
-/* const canAccessFiles = require("./middleware/fileAccess")
-app.use("/images", checkAuth);
-app.use("/images", canAccessFiles.checkImageAccess);
+// const canAccessFiles = require("./middleware/fileAccess")
+// app.use("/images", checkAuth);
+// app.use("/images", canAccessFiles.checkImageAccess);
 app.use("/images", express.static(path.join("images")));
-app.use("/videos", checkAuth);
-app.use("/videos", canAccessFiles.checkVideoAccess);
-app.use("/videos", express.static(path.join("videos"))); */
+// app.use("/videos", checkAuth);
+// app.use("/videos", canAccessFiles.checkVideoAccess);
+app.use("/videos", express.static(path.join("videos")));
 app.use("/thumbnails", express.static(path.join("thumbnails")));
 
 

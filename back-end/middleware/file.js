@@ -1,5 +1,5 @@
 const multer = require("multer");
-
+const crypto = require("crypto")
 const MIME_TYPE_MAP = {
   "image/png": "png",
   "image/jpeg": "jpeg",
@@ -26,10 +26,14 @@ const storage = multer.diskStorage({
   },
   filename: (req, file, cb) => {
 
-    const name = file.originalname
-      .toLowerCase()
-      .split(" ")
-      .join("-").replace("."+MIME_TYPE_MAP[file.mimetype],"")
+    // const originalName = file.originalname
+      // .toLowerCase()
+      // .split(" ")
+      // .join("-").replace("."+MIME_TYPE_MAP[file.mimetype],"")
+    const name = crypto
+    .createHash("sha256")
+    .update(file.originalname + Date.now()+ file.mimetype)
+    .digest("hex");
     const ext = MIME_TYPE_MAP[file.mimetype];
     cb(null, name + "-" + Date.now() + "." + ext);
   }

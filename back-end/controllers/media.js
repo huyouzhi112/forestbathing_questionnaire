@@ -24,7 +24,7 @@ const util = require('util');
 const readfile = util.promisify(fs.readFile);
 const ffmpeg = require('fluent-ffmpeg')    
 const path = require("path");
-
+const crypto = require('crypto')
 // ffmpeg.setFfmpegPath("C:/ffmpeg/bin/ffmpeg.exe")
 exports.uploadPhoto = async function (user, mediaDetails, file) {
     try {
@@ -34,6 +34,7 @@ exports.uploadPhoto = async function (user, mediaDetails, file) {
             source: "/images/" + file.filename,
             mediaLat: mediaDetails.mediaLat,
             mediaLon: mediaDetails.mediaLon,
+            originalFileName:file.originalname,
             description: mediaDetails.description,
             dateTaken: new Date(mediaDetails.dateTaken),
             title: mediaDetails.title,
@@ -58,13 +59,17 @@ const MIME_TYPE_MAP = {
   };
 exports.uploadVideo = async function (user, mediaDetails, file) {
     try {
-        let newFilename = file.filename.replace("."+MIME_TYPE_MAP[file.mimetype],"")
-
+        // let newFilename = file.filename.replace("."+MIME_TYPE_MAP[file.mimetype],"")
+        let screenshotFilename = crypto
+        .createHash("sha256")
+        .update(file.originalname + Date.now()+ "PNG")
+        .digest("hex");
+        // video's file name is already hashed: file.filename
         let proc = new ffmpeg(path.join(process.cwd(),"/videos/" + file.filename))
         .takeScreenshots({
             count: 1,
             timemarks: ['0'], // number of seconds
-            filename:  newFilename+ ".png",
+            filename:  screenshotFilename+ ".png",
             size: '320x240'
         }, path.join(process.cwd(),"/thumbnails"), function (err) {
             console.log('screenshots were saved')
@@ -74,9 +79,10 @@ exports.uploadVideo = async function (user, mediaDetails, file) {
             userId: user.id,
             user_type: user.user_type,
             source: "/videos/" + file.filename,
-            thumbnail:"/thumbnails/" + newFilename+ ".png",
+            thumbnail:"/thumbnails/" + screenshotFilename+ ".png",
             mediaLat: mediaDetails.mediaLat,
             mediaLon: mediaDetails.mediaLon,
+            originalFileName:file.originalname,
             description: mediaDetails.description,
             dateTaken: mediaDetails.dateTaken,
             title: mediaDetails.title,

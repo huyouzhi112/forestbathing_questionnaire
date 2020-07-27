@@ -34,6 +34,10 @@ module.exports= sequelize.define("photo",{
         type: Sequelize.STRING,
         allowNull: false
     },
+    originalFileName:{
+        type: Sequelize.STRING,
+        allowNull: false
+    },
     mediaLat: Sequelize.DOUBLE,
     mediaLon: Sequelize.DOUBLE,
     description: Sequelize.TEXT,
