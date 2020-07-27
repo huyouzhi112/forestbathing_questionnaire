@@ -367,20 +367,23 @@ router.put('/update-media-privacy/:media_type/:mediaId', checkAuth, async functi
     }
 })
 
-//TODO add permissions to access based on privacy
-// Since not just EPAU Controller or themself can access this route, don't use getUserFromParamsIfYouAreUserOrIfYouControlUser
-// Friends, family group members may also be able to access this photo
-// router.route('/photos/:photoID')
-//     .get(checkAuth, async function (req, res) {
-//         try {
-//             const image = await mediaHelper.getPhoto(req.params.photoID, req.userData.userID, req.userData.user_type)
-//             res.set({ 'Content-Type': image.mimetype }); // change mimetypes
-//             return res.status(201).send(image) //sendFile???
-//         } catch (error) {
-//             console.log(error)
-//             return errors_list.general(res, error);
-//         }
-//     })
+// Privacy not used here because its impossible to guess photoID, this returns the photo meta data
+router.route('/photos/:photoID')
+    .get(checkAuth, async function (req, res) {
+        try {
+            const imageMeta = await photoSQL.findByPk(req.params.photoID)
+            if(!imageMeta){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch photoID: " +req.params.photoID
+                })
+            }
+            return imageMeta
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+    })
 
 // .delete()
 
