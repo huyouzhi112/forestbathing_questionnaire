@@ -14,8 +14,7 @@ const sequelize = require('../../../database/connection')
 module.exports= sequelize.define("pedal",{
     id: {
         type: Sequelize.INTEGER,
-        autoIncrement: true,
-        primaryKey: true
+        primaryKey: true,
     },
 
     game_id:{

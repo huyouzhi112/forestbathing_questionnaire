@@ -19,8 +19,10 @@ module.exports= sequelize.define("gameSession",{
         primaryKey: true,
     },
 
-    isExternal: Sequelize.BOOLEAN,
+    isReplay: Sequelize.BOOLEAN,    //sharing the same lobby session with other game sessions
 
+    isExternal: Sequelize.BOOLEAN,
+    
     // session_id: {
     //     type: Sequelize.UUID,
     //     primaryKey: true,

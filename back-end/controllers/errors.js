@@ -7,6 +7,27 @@ exports.resident_not_found = function(res, residentID){
     });
 }
 
+exports.group_not_found = function(res, groupID){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch group ID: ' + groupID
+    });
+}
+
+exports.group_data_access_denied = function(res){
+    return res.status(401).json({
+        success: false,
+        error: "You do not have permission to access this group"
+    });
+}
+
+exports.affiliation_not_found = function(res, affiliationID){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch affiliation ID: ' + affiliationID
+    });
+}
+
 exports.linkedAccount_not_found = function(res, linkedAccountID){
     return res.status(404).json({
         success: false,
@@ -152,6 +173,20 @@ exports.system_not_found = function(res, id){
         success: false,
         error: 'Unable to fetch system admin ' + id,
     });
+}
+
+exports.video_not_found = function(res, id){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch video ' + id,
+    });
+}
+
+exports.login_not_found = function(res){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch login session for user',
+    })
 }
 
 exports.user_does_not_receive_notifications = function(res){
@@ -364,6 +399,34 @@ exports.group_ids_out_of_affiliation = function(res){
     });
 }
 
+exports.resident_not_under_staff = function(res){
+    return res.status(401).json({
+        success: false,
+        error: "You do not have permission over this resident"
+    });
+}
+
+exports.resident_not_under_EPAU = function(res){
+    return res.status(401).json({
+        success: false,
+        error: "You do not have permission over this resident"
+    });
+}
+
+exports.no_permission_over_EP = function(res){
+    return res.status(401).json({
+        success: false,
+        error: "You do not have permission over this EP"
+    });
+}
+
+exports.invalid_type = function(res){
+    return res.status(400).json({
+        success: false,
+        error: "Invalid user type"
+    })
+}
+
 exports.unauthorized = function(res){
     return res.status(401).json({
         success: false,
@@ -460,7 +523,7 @@ exports.not_admin_of_resident = function(res, residentID){
 exports.not_admin_of_affiliation = function(res, affiliationID){
     return res.status(401).json({
         success:false,
-        error: 'You are not the admin of the affiliation in the parameters: ' + affiliationID
+        error: 'You are not the admin of this affiliation: ' + affiliationID
     });
 }
 

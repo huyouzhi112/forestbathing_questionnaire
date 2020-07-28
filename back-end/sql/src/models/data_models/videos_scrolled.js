@@ -12,13 +12,14 @@ const sequelize = require('../../../database/connection')
 module.exports= sequelize.define("scrolledVideo",{
     id: {
         type: Sequelize.INTEGER,
-        autoIncrement: true,
-        primaryKey: true
+        primaryKey: true,
+        constraints: false,
     },
 
     session_id: {
         type: Sequelize.UUID,
         primaryKey: true,
+        constraints: false,
     },
     
     time_stamp: Sequelize.DATE,

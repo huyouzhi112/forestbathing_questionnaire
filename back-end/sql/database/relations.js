@@ -473,7 +473,7 @@ ExternalUnitHistory.belongsTo(ExternalUnit);
   Resident.hasMany(GameSession, {constraints: false});
   GameSession.belongsTo(Resident, {constraints: false});
 
-  LobbySession.hasOne(GameSession, {foreignKey: 'session_id'});
+  LobbySession.hasMany(GameSession, {foreignKey: 'session_id'});
   GameSession.belongsTo(LobbySession, {foreignKey: 'session_id'});
 
   EP.hasMany(Login, {constraints: false});

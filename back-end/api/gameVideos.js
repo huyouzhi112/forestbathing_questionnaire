@@ -47,7 +47,7 @@ router.route('/')
                 }
 
                 //check if account actually exists
-                let uploader = SystemSQL.findByPk(req.userData.userID);
+                let uploader = await SystemSQL.findByPk(req.userData.userID);
                 if(!uploader){
                     return errors_list.system_not_found(res, req.userData.userID);
                 }
@@ -57,6 +57,7 @@ router.route('/')
                     date_created: req.body.dateCreated,
                     length: req.body.videoLength,
                 });
+
                 return res.status(201).json({
                     success: true,
                     message: 'Game video entry created successfully',
@@ -66,6 +67,78 @@ router.route('/')
             } catch (error) {
                 return errors_list.general(res, error);
                 console.log(error);
+            }
+        }
+    )
+    .get(checkAuth, 
+        
+        async function (req, res) {
+            try {
+                //check if correct role
+                if(req.userData.user_type !== global.system){
+                    return errors_list.unauthorized(res);
+                }
+
+                //check if account actually exists
+                let getter = await SystemSQL.findByPk(req.userData.userID);
+                if(!getter){
+                    return errors_list.system_not_found(res, req.userData.userID);
+                }
+
+                let all_videos = await GameVideoSQL.findAll();
+
+                return res.status(201).json({
+                    success: true,
+                    videos: all_videos,
+                });
+
+            } catch (error) {
+                return errors_list.general(res, error);
+                console.log(error);
+            }
+        }
+    )
+
+router.route('/:videoId')
+    .delete(checkAuth, 
+        
+        celebrate({
+            params: Joi.object().keys({
+                videoId: Joi.string().length(36).required()
+            }),
+        }),
+        
+        async function (req, res) {
+            try {
+                //check if correct role
+                if(req.userData.user_type !== global.system){
+                    return errors_list.unauthorized(res);
+                }
+
+                //check if account actually exists
+                let deleter = await SystemSQL.findByPk(req.userData.userID);
+                if(!deleter){
+                    return errors_list.system_not_found(res, req.userData.userID);
+                }
+
+                const video_to_delete = await GameVideoSQL.findByPk(req.params.videoId);
+                if(!video_to_delete){
+                    return errors_list.video_not_found(res, req.params.videoId);
+                }
+
+                await video_to_delete.destroy();
+
+                let all_videos = await GameVideoSQL.findAll();
+
+                return res.status(201).json({
+                    success: true,
+                    message: 'Game video entry deleted successfully',
+                    videos: all_videos,
+                });
+
+            } catch (error) {
+                console.log(error);
+                return errors_list.general(res, error);
             }
         }
     )

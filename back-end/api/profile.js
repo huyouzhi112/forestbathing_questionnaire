@@ -19,6 +19,8 @@ const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
 const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people')
+const LoginSQL = require('../sql/src/models/data_models/logins')
+
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -62,6 +64,22 @@ router.post('/login/:user_type/:userId', async function (req, res) {
         user['salt'] = ''
         user['saltedHash'] = ''
 
+        //add to login table
+        if(req.params.user_type === global.EP){
+            await LoginSQL.create({
+                isExternal: true,
+                EPId: req.params.userId,
+                time_stamp: Date.now(),
+            });
+
+        } else if(req.params.user_type === global.resident){
+            await LoginSQL.create({
+                isExternal: false,
+                residentId: req.params.userId,
+                time_stamp: Date.now(),
+            });
+        }
+
         return res.status(200).json({
             success: true,
             token: token,
@@ -75,11 +93,61 @@ router.post('/login/:user_type/:userId', async function (req, res) {
     login.login(req, res, EPAUSQL);
 });
 
-router.post('/logout', checkAuth, function (req, res) {
-    return res.status(500).json({
-        success: false,
-        error: "log out is unsupported",
-    });
+router.post('/logout/:user_type/:userId', checkAuth, async function (req, res) {
+    try {
+        let user
+        if (req.params.user_type == global.EP) {
+            user = await EPSQL.findByPk(req.params.userId)
+        } else if (req.params.user_type == global.resident) {
+            user = await ResidentSQL.findByPk(req.params.userId)
+        } else {
+            return res.status(400).json({
+                success: false,
+                error: "Invalid user type"
+            })
+        }
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                error: "Unable to fetch userID" + req.params.userId
+            })
+        }
+
+        //remove from login table
+        let login;
+        if(req.params.user_type === global.EP){
+            login = await LoginSQL.findOne({
+                where: {
+                    isExternal: true,
+                    EPId: req.params.userId,
+                }
+            });
+
+        } else if(req.params.user_type === global.resident){
+            login = await LoginSQL.findOne({
+                isExternal: false,
+                residentId: req.params.userId,
+            });
+        }
+
+        if(!login){
+            return errors_list.login_not_found(res);
+        }
+
+        await login.update({
+            exit_time: Date.now(),
+        })
+
+        return res.status(500).json({
+            success: false,
+            error: "log out is unsupported but the intent has been recorded",
+        });
+
+    } catch (error) {
+        console.log(error);
+        return errors_list.general(res, error);
+    }
+    
 });
 
 
