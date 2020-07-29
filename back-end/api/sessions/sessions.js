@@ -5,106 +5,134 @@ const router = express.Router();
 
 const crypto = require('crypto');
 const jwt = require("jsonwebtoken");
-const checkAuth = require('../middleware/check-auth');
-const friendHelper = require('../controllers/friend')
-const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
-const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
-const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
-const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
-const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
-const SystemSQL = require('../sql/src/models/long_term_care_models/system')
-const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
-const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
-const EPSQL = require('../sql/src/models/external_player')
-const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people')
-const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
-const FamilyGroupSQL = require('../sql/src/models/family_group')
-const GameVideoSQL = require('../sql/src/models/data_models/game_videos')
-const GameSessionSQL = require('../sql/src/models/data_models/game_session')
-const LobbySessionSQL = require('../sql/src/models/data_models/lobby_session')
-const PedalSQL = require('../sql/src/models/data_models/pedals')
-const ScrolledVideoSQL = require('../sql/src/models/data_models/videos_scrolled')
+const checkAuth = require('../../middleware/check-auth');
+const friendHelper = require('../../controllers/friend')
+const AdminSQL = require('../../sql/src/models/long_term_care_models/admin')
+const AffiliationSQL = require('../../sql/src/models/long_term_care_models/affiliation')
+const ResidentSQL = require('../../sql/src/models/long_term_care_models/resident')
+const GroupSQL = require('../../sql/src/models/long_term_care_models/group')
+const LinkedAccountSQL = require('../../sql/src/models/long_term_care_models/linked_accounts')
+const StaffSQL = require('../../sql/src/models/long_term_care_models/staff')
+const SystemSQL = require('../../sql/src/models/long_term_care_models/system')
+const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user')
+const ENPAUSQL = require('../../sql/src/models/external_non_paying_autonomous_user')
+const EPSQL = require('../../sql/src/models/external_player')
+const CentivizerPeopleSQL = require('../../sql/src/models/centivizer_people')
+const StreamingCodesSQL = require('../../sql/src/models/streaming_enpau_code')
+const FamilyGroupSQL = require('../../sql/src/models/family_group')
+const GameVideoSQL = require('../../sql/src/models/session_models/Physical_Centivizerv3/game_videos')
+const GameSessionSQL = require('../../sql/src/models/session_models/Physical_Centivizerv3/game_session')
+const LobbySessionSQL = require('../../sql/src/models/session_models/Physical_Centivizerv3/lobby_session')
+const EventSQL = require('../../sql/src/models/session_models/Physical_Centivizerv3/events')
+const ScrolledVideoSQL = require('../../sql/src/models/session_models/Physical_Centivizerv3/videos_scrolled')
 
 // Import helper function
-const helper = require('../functions/helper');
-const login = require('../controllers/login')
-const edit_account = require('../controllers/edit_account')
+const helper = require('../../functions/helper');
+const login = require('../../controllers/login')
+const edit_account = require('../../controllers/edit_account')
 const { Joi, celebrate } = require('celebrate');
-const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
-const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
-const SessionsValidation = require('../request-schemas/sessions/sessions')
-const errors_list = require('../controllers/errors');
-const global = require('../controllers/globals');
-const permissionChecker = require('../controllers/permissionChecker');
+const AuthenticateValidation = require("../../request-schemas/accounts/authenticate")
+const SignupEditValidation = require('../../request-schemas/accounts/signup_edit')
+const SessionsValidation = require('../../request-schemas/sessions/sessions')
+const errors_list = require('../../controllers/errors');
+const global = require('../../controllers/globals');
+const permissionChecker = require('../../controllers/permissionChecker');
 
-router.route('/game-session/:userType/:userId')
+router.route('/game-session')
     .post(checkAuth, 
         
         celebrate({
-            params: Joi.object().keys({
-                userType: Joi.string().required(),
-                userId: Joi.string().length(36).required()
-            }),
             body: SessionsValidation.game_session_POST_schema,
         }),
         
         async function (req, res) {
             try {
                 //check if correct role
-                if(req.userData.user_type !== global.system){
+                if(req.userData.user_type !== global.EP && req.userData.user_type !== global.resident){
                     return errors_list.unauthorized(res);
                 }
 
                 //check if account actually exists
-                let uploader = await SystemSQL.findByPk(req.userData.userID);
-                if(!uploader){
-                    return errors_list.system_not_found(res, req.userData.userID);
+                let uploader;
+                if(req.userData.user_type === global.EP){
+                    uploader = await EPSQL.findByPk(req.userData.userID);
+                    if(!uploader){ return errors_list.EP_not_found(res, req.userData.userID);}
+                } else {
+                    uploader = await ResidentSQL.findByPk(req.userData.userID);
+                    if(!uploader){ return errors_list.resident_not_found(res, req.userData.userID);}
                 }
-
+                
                 //create the game session
                 let new_game_session;
                 let isReplay = (req.body.isReplay)? req.body.isReplay: false;
 
-                if(req.params.userType === global.EP){
+                let filled_video_id, filled_video_name;
+
+                if(!(req.body.gameVideoId) && !(req.body.gameVideoName)){
+                    //can videos go unidentified?
+                }
+                
+                //fill out missing fields
+                if(!(req.body.gameVideoId) && req.body.gameVideoName){
+                    let video_result = await GameVideoSQL.findAll({
+                        where: {
+                            name: req.body.gameVideoName,
+                        }
+                    });
+                    if(video_result.length === 0){ return errors_list.video_name_not_found(res, req.body.gameVideoName);}
+                    filled_video_id = video_result[0].id;
+                    filled_video_name = req.body.gameVideoName;
+                }
+
+                if(req.body.gameVideoId && !(req.body.gameVideoName)){
+                    let video_result = await GameVideoSQL.findByPk(req.body.gameVideoId);
+                    if(!video_result){ return errors_list.video_not_found(res, req.body.gameVideoId);}
+                    filled_video_name = video_result.name;
+                    filled_video_id = req.body.gameVideoId;
+                }
+                
+                if(req.userData.user_type === global.EP){
                     new_game_session = await GameSessionSQL.create({
                         isExternal: true,
                         start_time: req.body.start_time,
                         finish_time: req.body.finish_time,
                         video_stop_time: req.body.video_stop_time,
-                        EPId: req.params.userId,
+                        pedals_per_second: req.body.pedals_per_second,
+                        EPId: req.userData.userID,
                         sessionId: req.body.sessionId,
-                        gameVideoId: req.body.gameVideoId,
+                        gameVideoId: filled_video_id,
+                        gameVideoName: filled_video_name,
                         isReplay: isReplay,
                     })
 
-                } else if(req.params.userType === global.resident){
+                } else if(req.userData.user_type === global.resident){
                     new_game_session = await GameSessionSQL.create({
                         isExternal: false,
                         start_time: req.body.start_time,
                         finish_time: req.body.finish_time,
                         video_stop_time: req.body.video_stop_time,
-                        residentId: req.params.userId,
+                        pedals_per_second: req.body.pedals_per_second,
+                        residentId: req.userData.userID,
                         sessionId: req.body.sessionId,
-                        gameVideoId: req.body.gameVideoId,
+                        gameVideoId: filled_video_id,
+                        gameVideoName: filled_video_name,
                         isReplay: isReplay,
                     })
                 }
 
-                //create the pedals
-                let new_pedals = [];
+                //create the events
+                let new_events = [];
                 let at_id = 1;
-                req.body.pedals.forEach( (pedal)=>{
-                    new_pedals.push({
+                req.body.events.forEach( (event)=>{
+                    new_events.push({
                         id: at_id++,
                         game_id: new_game_session.id,
-                        time_stamp: pedal.time_stamp,
-                        pedalling_rate: pedal.pedalling_rate,
-                        playback_rate: pedal.playback_rate,
+                        time_stamp: event.time_stamp,
+                        playback_rate: event.playback_rate,
                     });
                 });
 
-                await PedalSQL.bulkCreate(new_pedals);
+                await EventSQL.bulkCreate(new_events);
 
                 return res.status(201).json({
                     success: true,
@@ -118,47 +146,48 @@ router.route('/game-session/:userType/:userId')
         }
     )
 
-router.route('/lobby-session/:userType/:userId')
+router.route('/lobby-session')
     .post(checkAuth, 
         
         celebrate({
-            params: Joi.object().keys({
-                userType: Joi.string().required(),
-                userId: Joi.string().length(36).required()
-            }),
             body: SessionsValidation.lobby_session_POST_schema,
         }),
         
         async function (req, res) {
             try {
                 //check if correct role
-                if(req.userData.user_type !== global.system){
+                if(req.userData.user_type !== global.EP && req.userData.user_type !== global.resident){
                     return errors_list.unauthorized(res);
                 }
 
                 //check if account actually exists
-                let uploader = await SystemSQL.findByPk(req.userData.userID);
-                if(!uploader){
-                    return errors_list.system_not_found(res, req.userData.userID);
+                let uploader;
+                if(req.userData.user_type === global.EP){
+                    uploader = await EPSQL.findByPk(req.userData.userID);
+                    if(!uploader){ return errors_list.EP_not_found(res, req.userData.userID);}
+                } else {
+                    uploader = await ResidentSQL.findByPk(req.userData.userID);
+                    if(!uploader){ return errors_list.resident_not_found(res, req.userData.userID);}
                 }
+                
 
-                //create the game session
+                //create the lobby session
                 let new_lobby_session;
-                if(req.params.userType === global.EP){
+                if(req.userData.user_type === global.EP){
                     new_lobby_session = await LobbySessionSQL.create({
                         isExternal: true,
                         time_entered: req.body.time_entered,
                         exit_time: req.body.exit_time,
-                        EPId: req.params.userId,
+                        EPId: req.userData.userID,
                         loginId: req.body.loginId,
                     })
 
-                } else if(req.params.userType === global.resident){
+                } else if(req.userData.user_type === global.resident){
                     new_lobby_session = await LobbySessionSQL.create({
                         isExternal: false,
                         time_entered: req.body.time_entered,
                         exit_time: req.body.exit_time,
-                        residentId: req.params.userId,
+                        residentId: req.userData.userID,
                         loginId: req.body.loginId,
                     })
                 }
@@ -166,22 +195,57 @@ router.route('/lobby-session/:userType/:userId')
                 //create records for videos scrolled past
                 let scrolled_videos = [];
                 let current_id = 1;
-                req.body.scrolled_videos.forEach( (scrolled_video)=>{ console.log('id is: ' + current_id);
-                    scrolled_videos.push({
-                        id: current_id++,
-                        session_id: new_lobby_session.id,
-                        time_stamp: scrolled_video.time_stamp,
-                        gameVideoId: scrolled_video.gameVideoId,
-                    })
-                })
+                let videos_to_resolve = [];
 
-                await ScrolledVideoSQL.bulkCreate(scrolled_videos);
+                req.body.scrolled_videos.forEach( (scrolled_video)=>{
+                    if(!(scrolled_video.gameVideoId) && scrolled_video.gameVideoName){
+                        videos_to_resolve.push(GameVideoSQL.findAll({
+                            where: {
+                                name: scrolled_video.gameVideoName,
+                            }
+                        }));
 
-                return res.status(201).json({
-                    success: true,
-                    message: 'Lobby session entry created successfully',
+                    } else if(scrolled_video.gameVideoId && !(scrolled_video.gameVideoName)){
+                        videos_to_resolve.push(GameVideoSQL.findByPk(scrolled_video.gameVideoId));
+
+                    } else {
+                        videos_to_resolve.push({});
+                    }
                 });
 
+                Promise.all(videos_to_resolve).then( async (resolved_videos)=>{
+                    for(let i = 0; i < req.body.scrolled_videos.length; i++){
+                        let temp_id = req.body.scrolled_videos[i].gameVideoId, 
+                            temp_name = req.body.scrolled_videos[i].gameVideoName;
+                            
+                        if(!temp_id && temp_name){
+                            if(resolved_videos[i].length === 0){ return errors_list.video_name_not_found(res, temp_name);}
+                            temp_id = resolved_videos[i][0].id;
+                        }
+
+                        if(temp_id && !temp_name){
+                            if(!resolved_videos[i]){ return errors_list.video_not_found(res, temp_id);}
+                            temp_name = resolved_videos[i].name;
+                        }
+                        console.log('Game video id: ' + temp_id + ", name: " + temp_name);
+                        
+                        scrolled_videos.push({
+                            id: current_id++,
+                            session_id: new_lobby_session.id,
+                            time_stamp: resolved_videos[i].time_stamp,
+                            gameVideoId: temp_id,
+                            gameVideoName: temp_name,
+                        })
+                    }
+    
+                    await ScrolledVideoSQL.bulkCreate(scrolled_videos);
+    
+                    return res.status(201).json({
+                        success: true,
+                        message: 'Lobby session entry created successfully',
+                    });
+                })
+            
             } catch (error) {
                 console.log(error);
                 return errors_list.general(res, error);
@@ -189,7 +253,7 @@ router.route('/lobby-session/:userType/:userId')
         }
     )
 
-router.route('/:userType/:userId')
+router.route('/user/:userType/:userId')
     .get(checkAuth, 
 
         celebrate({
@@ -257,7 +321,7 @@ router.route('/:userType/:userId')
         }
     )
 
-router.route(`/group/get-all-from-group/:groupId`)
+router.route(`/group/:groupId`)
     .get(checkAuth,
         
         celebrate({
@@ -362,7 +426,7 @@ router.route(`/group/get-all-from-group/:groupId`)
         }
     )
 
-router.route(`/affiliation/get-all-from-affiliation/:affiliationId`)
+router.route(`/affiliation/:affiliationId`)
     .get(checkAuth,
         
         celebrate({

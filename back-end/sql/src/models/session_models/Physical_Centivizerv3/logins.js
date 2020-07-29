@@ -8,7 +8,7 @@ Exit Time
 */
 
 const Sequelize = require('sequelize')
-const sequelize = require('../../../database/connection')
+const sequelize = require('../../../../database/connection')
 module.exports= sequelize.define("login", {
     id: {
         type: Sequelize.UUID,

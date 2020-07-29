@@ -20,7 +20,7 @@ const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people')
 const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
 const FamilyGroupSQL = require('../sql/src/models/family_group')
-const GameVideoSQL = require('../sql/src/models/data_models/game_videos')
+const GameVideoSQL = require('../sql/src/models/session_models/Physical_Centivizerv3/game_videos')
 
 // Import helper function
 const helper = require('../functions/helper');

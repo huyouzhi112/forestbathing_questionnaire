@@ -10,8 +10,8 @@ Playback Rate
 */
 
 const Sequelize = require('sequelize')
-const sequelize = require('../../../database/connection')
-module.exports= sequelize.define("pedal",{
+const sequelize = require('../../../../database/connection')
+module.exports= sequelize.define("event",{
     id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
@@ -23,7 +23,6 @@ module.exports= sequelize.define("pedal",{
     },
 
     time_stamp: Sequelize.DATE,
-    pedalling_rate: Sequelize.DOUBLE,
     playback_rate: Sequelize.DOUBLE,
 
     createdAt:Sequelize.DATE,

@@ -129,7 +129,7 @@ const quick = require('./sql/src/models/cognitive_centivizer_research/games/tagm
 const videoStreamingAPI = require('./api/videostreaming')
 
 const game_videos = require('./api/gameVideos');
-const sessions = require('./api/sessions');
+const sessions = require('./api/sessions/sessions');
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';

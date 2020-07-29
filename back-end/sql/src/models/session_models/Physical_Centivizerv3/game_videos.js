@@ -7,7 +7,7 @@ length???
 */
 
 const Sequelize = require('sequelize')
-const sequelize = require('../../../database/connection')
+const sequelize = require('../../../../database/connection')
 module.exports= sequelize.define("gameVideo",{
     id: {
         type: Sequelize.UUID,
@@ -15,7 +15,11 @@ module.exports= sequelize.define("gameVideo",{
         primaryKey: true,
     },
 
-    name: Sequelize.STRING,
+    name: {
+        type: Sequelize.STRING,
+        allowNull: false,
+        unique: true,
+    },
 
     date_created:{
         type: Sequelize.DATE,

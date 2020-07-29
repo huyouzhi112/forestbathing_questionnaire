@@ -647,3 +647,10 @@ exports.cannot_find_unit = function(res,unit_id){
         error: 'Unit '+ unit_id + ' does not exist'
     })
 }
+
+exports.video_name_not_found = function(res, name){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch video name: ' + name
+    });
+}

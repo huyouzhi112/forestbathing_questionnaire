@@ -1,6 +1,6 @@
 "use strict";
 
-const lobby_session = require('../src/models/data_models/lobby_session');
+const lobby_session = require('../src/models/session_models/Physical_Centivizerv3/lobby_session');
 
 module.exports = () => {
   const CognitiveCentivizer = require('../src/models/session_models/Cognitive_Centivizer/cognitive_centivizer')
@@ -448,12 +448,12 @@ ExternalUnitHistory.belongsTo(ExternalUnit);
 
   notificationRequest(AffiliationRequest, 'affiliation');
   
-  const LobbySession = require('../src/models/data_models/lobby_session');
-  const GameSession = require('../src/models/data_models/game_session');
-  const Login = require('../src/models/data_models/logins');
-  const Pedal = require('../src/models/data_models/pedals');
-  const Video = require('../src/models/data_models/game_videos');
-  const VideoScrolled = require('../src/models/data_models/videos_scrolled');
+  const LobbySession = require('../src/models/session_models/Physical_Centivizerv3/lobby_session');
+  const GameSession = require('../src/models/session_models/Physical_Centivizerv3/game_session');
+  const Login = require('../src/models/session_models/Physical_Centivizerv3/logins');
+  const Event = require('../src/models/session_models/Physical_Centivizerv3/events');
+  const Video = require('../src/models/session_models/Physical_Centivizerv3/game_videos');
+  const VideoScrolled = require('../src/models/session_models/Physical_Centivizerv3/videos_scrolled');
 
   Login.hasMany(LobbySession);
   LobbySession.belongsTo(Login);
@@ -485,9 +485,15 @@ ExternalUnitHistory.belongsTo(ExternalUnit);
   Video.hasMany(GameSession);
   GameSession.belongsTo(Video);
 
+  Video.hasMany(GameSession, { sourceKey: 'name', foreignKey: 'gameVideoName' });
+  GameSession.belongsTo(Video, { targetKey: 'name', foreignKey: 'gameVideoName' });
+
   Video.hasMany(VideoScrolled);
   VideoScrolled.belongsTo(Video);
 
-  GameSession.hasMany(Pedal, {foreignKey: 'game_id'});
-  Pedal.belongsTo(GameSession, {foreignKey: 'game_id'});
+  Video.hasMany(VideoScrolled, { sourceKey: 'name', foreignKey: 'gameVideoName' });
+  VideoScrolled.belongsTo(Video, { targetKey: 'name', foreignKey: 'gameVideoName' });
+
+  GameSession.hasMany(Event, {foreignKey: 'game_id'});
+  Event.belongsTo(GameSession, {foreignKey: 'game_id'});
 }

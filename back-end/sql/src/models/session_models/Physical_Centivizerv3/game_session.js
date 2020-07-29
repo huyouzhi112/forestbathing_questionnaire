@@ -11,7 +11,7 @@ Aggregate data
 */
 
 const Sequelize = require('sequelize')
-const sequelize = require('../../../database/connection')
+const sequelize = require('../../../../database/connection')
 module.exports= sequelize.define("gameSession",{
     id: {
         type: Sequelize.UUID,
@@ -35,6 +35,7 @@ module.exports= sequelize.define("gameSession",{
     start_time: Sequelize.DATE,
     finish_time: Sequelize.DATE,
     video_stop_time: Sequelize.DATE,
+    pedals_per_second: Sequelize.DOUBLE,
 
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
