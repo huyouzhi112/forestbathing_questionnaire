@@ -87,9 +87,9 @@ let checkResidentIsUnderStaff = async function(req, res, resident_obj, personAff
 exports.checkResidentIsUnderStaff = checkResidentIsUnderStaff;
 
 let checkResidentIsUnderEPAU = async function(req, res, resident_obj, EPAU_id){
-    let user = await EPAUSQL.findByPk(userId);
+    let user = await EPAUSQL.findByPk(req.userData.userID);
     if(!user){
-        return errors_list.EPAU_not_found(res, userId);
+        return errors_list.EPAU_not_found(res, req.userData.userID);
     }
 
     if(resident_obj.ResidentControllerId !== EPAU_id){

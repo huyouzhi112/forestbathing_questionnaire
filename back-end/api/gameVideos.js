@@ -74,7 +74,7 @@ router.route('/')
         
         async function (req, res) {
             try {
-                //check if correct role
+/*                 //check if correct role
                 if(req.userData.user_type !== global.system){
                     return errors_list.unauthorized(res);
                 }
@@ -84,7 +84,7 @@ router.route('/')
                 if(!getter){
                     return errors_list.system_not_found(res, req.userData.userID);
                 }
-
+ */
                 let all_videos = await GameVideoSQL.findAll();
 
                 return res.status(201).json({
