@@ -90,19 +90,28 @@ router.route('/game-session')
                     filled_video_name = video_result.name;
                     filled_video_id = req.body.gameVideoId;
                 }
-                console.log(req.body)
+
+                //create the events
+                let total_num_pedals = 0
+                req.body.events.forEach( (event)=>{
+                    if(!event.playback_rate){
+                        total_num_pedals++
+                    }
+                });
+                let pedals_per_second =total_num_pedals/((new Date(req.body.finish_time) - new Date(req.body.start_time))/1000)
                 if(req.userData.user_type === global.EP){
                     new_game_session = await GameSessionSQL.create({
                         isExternal: true,
                         start_time: req.body.start_time,
                         finish_time: req.body.finish_time,
                         video_stop_time_in_seconds: req.body.video_stop_time_in_seconds,
-                        pedals_per_second: req.body.pedals_per_second,
+                        pedals_per_second: pedals_per_second ,
                         EPId: req.userData.userID,
                         session_id: req.body.session_id,
                         gameVideoId: filled_video_id,
                         gameVideoName: filled_video_name,
                         isReplay: isReplay,
+                        total_num_pedals:total_num_pedals
                     })
 
                 } else if(req.userData.user_type === global.resident){
@@ -111,7 +120,8 @@ router.route('/game-session')
                         start_time: req.body.start_time,
                         finish_time: req.body.finish_time,
                         video_stop_time_in_seconds: req.body.video_stop_time_in_seconds,
-                        pedals_per_second: req.body.pedals_per_second,
+                        pedals_per_second: pedals_per_second,
+                        total_num_pedals:total_num_pedals,
                         residentId: req.userData.userID,
                         session_id: req.body.session_id,
                         gameVideoId: filled_video_id,

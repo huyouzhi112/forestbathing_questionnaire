@@ -36,7 +36,7 @@ module.exports= sequelize.define("gameSession",{
     finish_time: Sequelize.DATE,
     video_stop_time_in_seconds: Sequelize.INTEGER,
     pedals_per_second: Sequelize.DOUBLE,
-
+    total_num_pedals: Sequelize.INTEGER,
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
 })
