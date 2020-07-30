@@ -90,16 +90,16 @@ router.route('/game-session')
                     filled_video_name = video_result.name;
                     filled_video_id = req.body.gameVideoId;
                 }
-                
+                console.log(req.body)
                 if(req.userData.user_type === global.EP){
                     new_game_session = await GameSessionSQL.create({
                         isExternal: true,
                         start_time: req.body.start_time,
                         finish_time: req.body.finish_time,
-                        video_stop_time: req.body.video_stop_time,
+                        video_stop_time_in_seconds: req.body.video_stop_time_in_seconds,
                         pedals_per_second: req.body.pedals_per_second,
                         EPId: req.userData.userID,
-                        sessionId: req.body.sessionId,
+                        session_id: req.body.session_id,
                         gameVideoId: filled_video_id,
                         gameVideoName: filled_video_name,
                         isReplay: isReplay,
@@ -110,10 +110,10 @@ router.route('/game-session')
                         isExternal: false,
                         start_time: req.body.start_time,
                         finish_time: req.body.finish_time,
-                        video_stop_time: req.body.video_stop_time,
+                        video_stop_time_in_seconds: req.body.video_stop_time_in_seconds,
                         pedals_per_second: req.body.pedals_per_second,
                         residentId: req.userData.userID,
-                        sessionId: req.body.sessionId,
+                        session_id: req.body.session_id,
                         gameVideoId: filled_video_id,
                         gameVideoName: filled_video_name,
                         isReplay: isReplay,
@@ -155,6 +155,7 @@ router.route('/lobby-session')
         
         async function (req, res) {
             try {
+                console.log(req.body)
                 //check if correct role
                 if(req.userData.user_type !== global.EP && req.userData.user_type !== global.resident){
                     return errors_list.unauthorized(res);
@@ -228,11 +229,10 @@ router.route('/lobby-session')
                             temp_name = resolved_videos[i].name;
                         }
                         console.log('Game video id: ' + temp_id + ", name: " + temp_name);
-                        
                         scrolled_videos.push({
                             id: current_id++,
                             session_id: new_lobby_session.id,
-                            time_stamp: resolved_videos[i].time_stamp,
+                            time_stamp: req.body.scrolled_videos[i].time_stamp,//resolved_videos[i].time_stamp
                             gameVideoId: temp_id,
                             gameVideoName: temp_name,
                         })
@@ -243,6 +243,7 @@ router.route('/lobby-session')
                     return res.status(201).json({
                         success: true,
                         message: 'Lobby session entry created successfully',
+                        session_id: new_lobby_session.id
                     });
                 })
             

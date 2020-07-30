@@ -12,15 +12,17 @@ Playback Rate
 const Sequelize = require('sequelize')
 const sequelize = require('../../../../database/connection')
 module.exports= sequelize.define("event",{
+    game_id:{
+        type: Sequelize.UUID,
+        primaryKey: true,
+    },
+    
     id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
     },
 
-    game_id:{
-        type: Sequelize.UUID,
-        primaryKey: true,
-    },
+
 
     time_stamp: Sequelize.DATE,
     playback_rate: Sequelize.DOUBLE,

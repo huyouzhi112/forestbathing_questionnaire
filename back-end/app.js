@@ -129,7 +129,7 @@ const quick = require('./sql/src/models/cognitive_centivizer_research/games/tagm
 const videoStreamingAPI = require('./api/videostreaming')
 
 const game_videos = require('./api/gameVideos');
-const sessions = require('./api/sessions/sessions');
+const toRaceWithMeRoutes = require('./api/sessions/toRaceWithMe');
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
@@ -341,7 +341,7 @@ app.use('/api/media',mediaRoutes)
 app.use('/api/profile',temporaryProfileLogin)
 app.use('/api/video-streaming',videoStreamingAPI)
 app.use('/api/game-videos', game_videos);
-app.use('/api/sessions', sessions);
+app.use('/api/to-race-with-me', toRaceWithMeRoutes);
 
 const friendHelper = require('./controllers/friend')
 app.use('/api/bootstrap',router.post('',async(req,res)=>{

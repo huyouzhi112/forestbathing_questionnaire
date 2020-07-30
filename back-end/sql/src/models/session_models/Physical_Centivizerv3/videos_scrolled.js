@@ -10,17 +10,18 @@ Video ID
 const Sequelize = require('sequelize')
 const sequelize = require('../../../../database/connection')
 module.exports= sequelize.define("scrolledVideo",{
+    session_id: {
+        type: Sequelize.UUID,
+        primaryKey: true,
+        constraints: false,
+    },
     id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
         constraints: false,
     },
 
-    session_id: {
-        type: Sequelize.UUID,
-        primaryKey: true,
-        constraints: false,
-    },
+
     
     time_stamp: Sequelize.DATE,
 

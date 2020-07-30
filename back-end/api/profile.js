@@ -65,15 +65,16 @@ router.post('/login/:user_type/:userId', async function (req, res) {
         user['saltedHash'] = ''
 
         //add to login table
+        let loginValue 
         if(req.params.user_type === global.EP){
-            await LoginSQL.create({
+            loginValue = await LoginSQL.create({
                 isExternal: true,
                 EPId: req.params.userId,
                 time_stamp: Date.now(),
             });
 
         } else if(req.params.user_type === global.resident){
-            await LoginSQL.create({
+            loginValue = await LoginSQL.create({
                 isExternal: false,
                 residentId: req.params.userId,
                 time_stamp: Date.now(),
@@ -84,13 +85,13 @@ router.post('/login/:user_type/:userId', async function (req, res) {
             success: true,
             token: token,
             expiresIn: 60 * 60 * 100,
-            user: user
+            user: user,
+            loginId:loginValue.id
         });
     } catch (error) {
         console.log(error)
         return errors_list.general(res, error);
     }
-    login.login(req, res, EPAUSQL);
 });
 
 router.post('/logout/:user_type/:userId', checkAuth, async function (req, res) {
