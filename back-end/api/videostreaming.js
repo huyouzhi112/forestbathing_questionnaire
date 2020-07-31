@@ -39,8 +39,8 @@ const redis_hset = util.promisify(redis.hset).bind(redis);
 const redis_hgetall = util.promisify(redis.hgetall).bind(redis);
 const redis_exists = util.promisify(redis.exists).bind(redis);
 const redis_zrange = util.promisify(redis.zrange).bind(redis);
-const videoStreamKeys = ['userId', 'user_type', 'last_seen', 'inCall', 'personCallingId', 'personCallingType', 'socketId']
-
+const redis_del = util.promisify(redis.del).bind(redis);
+const videoStreamingHelper = require('../controllers/videostreaming')
 function onlyAllowSystem(req, res, next) {
     try {
         if (req.userData.user_type != global.system) {
@@ -92,6 +92,7 @@ router.put('/update-socketId/:socketId/:user_type/:userId', checkAuth, onlyAllow
             })
         }
         await redis_hset([`session_${req.params.user_type}_${req.params.userId}`, "socketId", req.params.socketId])
+        await redis_hset(`session_${req.params.user_type}_${req.params.userId}`, ["last_seen", Date.now()])
         return res.status(200).json({
             success: true,
             message: "Successfully updated socket ID"
@@ -106,14 +107,7 @@ router.put('/update-socketId/:socketId/:user_type/:userId', checkAuth, onlyAllow
 })
 router.put('/disconnect-socketId/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
     try {
-        const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
-        if (!session) {
-            return res.status(404).json({
-                success: false,
-                error: `Unable to fetch UserID: ${req.params.userId}`
-            })
-        }
-        await redis_hset([`session_${req.params.user_type}_${req.params.userId}`, "socketId", 'null'])
+        await videoStreamingHelper.clearSession(req.params.userId, req.params.user_type)
         return res.status(200).json({
             success: true,
             message: "Successfully disconnected socketId"
@@ -130,7 +124,8 @@ function convertCallRequestsToObject(callRequests) {
     let final = []
     for (let i = 0; i < callRequests.length; i = i + 2) {
         final.push({
-            usertype_id: callRequests[i],
+            user_type: callRequests[i].split('_')[0],            
+            userId: callRequests[i].split('_')[1],            
             dateRequested: callRequests[i + 1]
         })
     }
@@ -145,12 +140,15 @@ router.get('/session/:user_type/:userId', checkAuth, onlyAllowSystem, async func
                 error: `Unable to fetch UserID: ${req.params.userId}`
             })
         }
-        let callReqs = await redis_zrange(`call_requests_${req.params.user_type}_${req.params.userId}`, 0, -1, "WITHSCORES")
-        callReqs = convertCallRequestsToObject(callReqs)
+        let receivedCallReqs = await redis_zrange(`received_call_requests_${req.params.user_type}_${req.params.userId}`, 0, -1, "WITHSCORES")
+        receivedCallReqs = convertCallRequestsToObject(receivedCallReqs)
+        let sentCallReqs = await redis_zrange(`sent_call_requests_${req.params.user_type}_${req.params.userId}`, 0, -1, "WITHSCORES")
+        sentCallReqs = convertCallRequestsToObject(sentCallReqs)
         return res.status(200).json({
             success: true,
             session: session,
-            callRequests: callReqs
+            receivedCallRequests: receivedCallReqs,
+            sentCallRequests: sentCallReqs
         })
     } catch (e) {
         console.log(e)
@@ -184,15 +182,16 @@ router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:re
             })
         }
         // Check if they are friends
-        const receiverCRs = await redis_zrange("call_requests_" + receiver_suffix, 0, -1)
+        // Check if the receiver and requestor have a call request between each other
+        const receiverRCRs = await redis_zrange("received_call_requests_" + receiver_suffix, 0, -1)
         let canSend = true
-        receiverCRs.forEach((r) => {
+        receiverRCRs.forEach((r) => {
             if (r == requestor_suffix) {
                 canSend = false
             }
         })
-        const requestorCRs = await redis_zrange("call_requests_" + requestor_suffix, 0, -1)
-        requestorCRs.forEach((r) => {
+        const requestorRCRs = await redis_zrange("received_call_requests_" + requestor_suffix, 0, -1)
+        requestorRCRs.forEach((r) => {
             if (r == receiver_suffix) {
                 canSend = false
             }
@@ -203,9 +202,28 @@ router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:re
                 error: "UserID: " + req.params.receiver_id + " and " + req.params.requestor_id + " already have a call request between each other"
             })
         }
-
+        const receiverSCRs = await redis_zrange("sent_call_requests_" + receiver_suffix, 0, -1)
+        receiverSCRs.forEach((r) => {
+            if (r == requestor_suffix) {
+                canSend = false
+            }
+        })
+        const requestorSCRs = await redis_zrange("sent_call_requests_" + requestor_suffix, 0, -1)
+        requestorSCRs.forEach((r) => {
+            if (r == receiver_suffix) {
+                canSend = false
+            }
+        })
+        if (!canSend) {
+            return res.status(400).json({
+                success: false,
+                error: "UserID: " + req.params.receiver_id + " and " + req.params.requestor_id + " already have a call request between each other"
+            })
+        }
         // Send request
-        await redis_zadd("call_requests_" + receiver_suffix, Date.now(), requestor_suffix)
+        await redis_zadd("received_call_requests_" + receiver_suffix, Date.now(), requestor_suffix)
+        await redis_zadd("sent_call_requests_" + requestor_suffix, Date.now(), receiver_suffix)
+        await redis_hset(`session_${requestor_suffix}`, ["last_seen", Date.now()])
 
         return res.status(200).json({
             success: true,
@@ -241,9 +259,25 @@ router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type
             })
         }
         // Check if they are friends
-        const receiverCRs = await redis_zrange("call_requests_" + receiver_suffix, 0, -1)
-        let canRevoke = false
-        receiverCRs.forEach((r) => {
+        //check if the request exists and remove it
+        let receiverResult = await redis_zrem("received_call_requests_" + receiver_suffix, requestor_suffix);
+        if (!receiverResult) {
+            return res.status(400).json({
+                success: false,
+                error:`UserId ${req.params.requestor_id} has not sent a call request to userId ${req.params.receiver_id}`
+            })
+        }
+        let requestorResult = await redis_zrem("sent_call_requests_" + requestor_suffix, receiver_suffix);
+        if (!requestorResult) {
+            console.log("Critical error: accept call request")
+            return res.status(400).json({
+                success: false,
+                error:`UserId ${req.params.receiver_id} has not received a call request from userId ${req.params.requestor_id}. Memory is corrupt. Please contact the team.`
+            })
+        }
+        /*         let canRevoke = false
+        const receiverRCRs = await redis_zrange("received_call_requests_" + receiver_suffix, 0, -1)
+        receiverRCRs.forEach((r) => {
             if (r == requestor_suffix) {
                 canRevoke = true
             }
@@ -256,7 +290,10 @@ router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type
         }
 
         // Revoke request
-        await redis_zrem("call_requests_" + receiver_suffix, requestor_suffix)
+        await redis_zrem("received_call_requests_" + receiver_suffix, requestor_suffix)
+        await redis_zrem("received_call_requests_" + requestor_suffix, receiver_suffix)
+        */
+        await redis_hset(`session_${requestor_suffix}`, ["last_seen", Date.now()])
 
         return res.status(200).json({
             success: true,
@@ -298,14 +335,21 @@ router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:r
             throw Error("Receiver is already within a call")
         }
         //check if the request exists and remove it
-        let result = await redis_zrem("call_requests_" + receiver_suffix, requestor_suffix);
-        if (!result) {
+        let receiverResult = await redis_zrem("received_call_requests_" + receiver_suffix, requestor_suffix);
+        if (!receiverResult) {
             return res.status(400).json({
                 success: false,
-                error: "Call Request does not exist between these two users"
+                error:`UserId ${req.params.requestor_id} has not sent a call request to userId ${req.params.receiver_id}`
             })
         }
-
+        let requestorResult = await redis_zrem("sent_call_requests_" + requestor_suffix, receiver_suffix);
+        if (!requestorResult) {
+            console.log("Critical error: accept call request")
+            return res.status(400).json({
+                success: false,
+                error:`UserId ${req.params.receiver_id} has not received a call request from userId ${req.params.requestor_id}. Memory is corrupt. Please contact the team.`
+            })
+        }
         //set fields to reflect call status //skip socketID for now
         let requests = [];
 
@@ -357,13 +401,23 @@ router.put('/reject-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         }
 
         //check if the request exists and remove it
-        let result = await redis_zrem("call_requests_" + receiver_suffix, requestor_suffix);
-        if (!result) {
+        let receiverResult = await redis_zrem("received_call_requests_" + receiver_suffix, requestor_suffix);
+        if (!receiverResult) {
             return res.status(400).json({
                 success: false,
-                error: "Call Request does not exist between these two users"
+                error:`UserId ${req.params.requestor_id} has not sent a call request to userId ${req.params.receiver_id}`
             })
         }
+        let requestorResult = await redis_zrem("sent_call_requests_" + requestor_suffix, receiver_suffix);
+        if (!requestorResult) {
+            console.log("Critical error: accept call request")
+            return res.status(400).json({
+                success: false,
+                error:`UserId ${req.params.receiver_id} has not received a call request from userId ${req.params.requestor_id}. Memory is corrupt. Please contact the team.`
+            })
+        }
+        await redis_hset(`session_${receiver_suffix}`, ["last_seen", Date.now()])
+
         return res.status(200).json({
             success: true,
             message: 'Successfully rejected call request from ' + req.params.requestor_id,

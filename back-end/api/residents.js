@@ -318,15 +318,15 @@ router.route('/:residentID')
 
             //Remove resident from affiliation's list of residents
             const affiliation = await resident.getAffiliation()
-            if (!affiliation) {
-                return errors_list.resident_not_part_of_affiliation(res);
-            }
 
 
             if (req.userData.user_type === global.system) {
 
             } else if (req.userData.user_type === global.admin) {
-                console.log('multiple')
+                if (!affiliation) {
+                    return errors_list.resident_not_part_of_affiliation(res);
+                }
+    
                 // Verify if resident belongs to admin's affiliation
                 const admin = await AdminSQL.findByPk(req.userData.userID);
                 if (!admin) {
@@ -338,7 +338,10 @@ router.route('/:residentID')
                 }
 
             } else if (req.userData.user_type === global.staff) {
-
+                if (!affiliation) {
+                    return errors_list.resident_not_part_of_affiliation(res);
+                }
+    
                 // Verify if resident belonds to same affiliation
                 const staff = await StaffSQL.findByPk(req.userData.userID);
                 if (!staff) {
