@@ -258,6 +258,15 @@ async function sendMediaToFriend(user, friend, mediaId, message, MediaSQL, send_
         let friendType = friend.user_type
         checkCorrectType(userType)
         checkCorrectType(friendType)
+        let relatedByController 
+        if((userType==global.EP&& user.EPControllerId == friend.id)||(userType==global.resident&& user.ResidentControllerId == friend.id)){
+            relatedByController = true
+        }else if((friendType==global.EP&& friend.EPControllerId == user.id)||(friendType==global.resident&& friend.ResidentControllerId == user.id)){
+            relatedByController = true
+        }else{
+            relatedByController = false
+        }
+
         // check if are friends
         const areFriends = await sequelize.models[`${userType}_${friendType}_friend`].findOne({
             where: {
@@ -265,8 +274,8 @@ async function sendMediaToFriend(user, friend, mediaId, message, MediaSQL, send_
                 friendId: friend.id
             }
         })
-        if (!areFriends) {
-            throw Error("Not Friends")
+        if (!relatedByController&&!areFriends) {
+            throw Error("Not Friends or the controller of the user")
         }
         const alreadyExistingRelation = await send_media_relation_param.findOne({
             where: {
