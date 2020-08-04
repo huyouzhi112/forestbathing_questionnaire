@@ -290,7 +290,7 @@ router.route('/user/:userType/:userId')
                             EPId: req.params.userId,
                         }
                     });
-                    all_lobby_session = await LobbySessionSQL.findAll({
+                    all_lobby_sessions = await LobbySessionSQL.findAll({
                         where: {
                             EPId: req.params.userId,
                         }

@@ -18,7 +18,7 @@ exports.game_session_POST_schema = Joi.object().keys({
     // gameVideoId: Joi.string().guid(),
     gameVideoName: Joi.string(),
     isReplay: Joi.boolean(),
-    pedals_per_second: Joi.number(),
+    pedals_per_second: Joi.number().precision(8),
 });
 
 const scrolled_video = Joi.object().keys({
