@@ -127,7 +127,7 @@ const where = require('./sql/src/models/cognitive_centivizer_research/games/tagm
 const tswitch = require('./sql/src/models/cognitive_centivizer_research/games/tagme-switch')
 const quick = require('./sql/src/models/cognitive_centivizer_research/games/tagme-quick')
 const videoStreamingAPI = require('./api/videostreaming')
-
+const physicalUnitsAPI = require("./api/physical_unit")
 const game_videos = require('./api/gameVideos');
 const toRaceWithMeRoutes = require('./api/sessions/toRaceWithMe');
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
@@ -325,6 +325,7 @@ app.use(`/api/${global.EP}`, EProutes);
 app.use(`/api/${global.centivizer_people}`, CentivizerPeopleRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/units',unitRoutes);
+app.use('/api/physical-units',physicalUnitsAPI);
 app.use('/api/notifications', notifications);
 app.use('/api/search', checkAuth, search);
 

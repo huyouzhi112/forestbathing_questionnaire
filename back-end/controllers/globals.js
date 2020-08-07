@@ -22,4 +22,10 @@ exports.privacy_policy_private = "private"
 exports.privacy_policy_friends = "shown to friends"
 exports.privacy_policy_family = "shown to family"
 exports.privacy_policy_friends_and_family = "shown to friends and family"
-exports.privacy_policy_public = "publicc"
+exports.privacy_policy_public = "public"
+
+exports.physical_unit_status_unused = "physical_unit_status_unused"
+exports.physical_unit_status_renter_awaiting_receival = "physical_unit_status_renter_awaiting_receival"
+exports.physical_unit_status_being_rented = "physical_unit_status_being_rented"
+exports.physical_unit_status_awaiting_return = "physical_unit_status_awaiting_return"
+

@@ -38,6 +38,8 @@ module.exports = () => {
   const ExperientialCentivizerNPC = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_npc")
   const ExperientialCentivizerTimestamp = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_timestamp")
   const ExperientialCentivizerSpeedReport = require("../src/models/session_models/Experiential_Centivizer/experiential_centivizer_speed_report")
+  const PhysicalUnit = require('../src/models/physical_unit')
+  const PhysicalUnitHistory = require('../src/models/physical_unit_history')
   const global = require('../../controllers/globals')
   // const LinkedAccountResident = require('../src/models/LinkedAccountResident')
   // const cognitiveStudy = require("../src/models/cognitive_centivizer_research/cognitiveStudy")
@@ -300,9 +302,14 @@ ExternalUnit.belongsTo(ENPAU);
 //external unit history
 ExternalUnit.hasMany(ExternalUnitHistory); 
 ExternalUnitHistory.belongsTo(ExternalUnit); 
- 
 
+PhysicalUnit.hasMany(PhysicalUnitHistory)
+PhysicalUnitHistory.belongsTo(PhysicalUnit)
 
+Affiliation.hasMany(PhysicalUnitHistory)
+PhysicalUnitHistory.belongsTo(Affiliation)
+EPAU.hasMany(PhysicalUnitHistory)
+PhysicalUnitHistory.belongsTo(EPAU)
 
 //external player
   EPAU.hasMany(EP, { foreignKey: 'EPControllerId' ,onUpdate:"RESTRICT",onDelete:"CASCADE",hooks:true});
