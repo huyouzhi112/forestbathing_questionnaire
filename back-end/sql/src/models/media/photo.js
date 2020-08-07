@@ -10,11 +10,11 @@ module.exports= sequelize.define("photo",{
       },
     userId: {
         type: Sequelize.UUID,
-        allowNull:false,
+        allowNull:true,
     },
     user_type:{
         type:Sequelize.STRING,
-        allowNull:false
+        allowNull:true,
     },
     source: {
         type: Sequelize.STRING,

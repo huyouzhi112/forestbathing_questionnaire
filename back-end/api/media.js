@@ -31,6 +31,8 @@ const errors_list = require('../controllers/errors');
 const extractFile = require("../middleware/file");
 const mediaHelper = require("../controllers/media")
 const global = require("../controllers/globals")
+const permissionChecker = require('../controllers/permissionChecker')
+
 const videoSQL = require("../sql/src/models/media/video")
 const photoSQL = require("../sql/src/models/media/photo")
 let fs = require("fs"),
@@ -473,6 +475,32 @@ router.get('/get-all-media-sent-to/:user_type/:userID/', checkAuth, async functi
     } catch (error) {
         console.log(error)
         return errors_list.general(res, error);
+    }
+})
+router.post('/tag-photo-with-user/:photoID/:residentID', checkAuth, async function(req, res){
+    try {
+        let resident = await ResidentSQL.findByPk(req.params.residentID);
+        if(!resident){ return errors_list.resident_not_found(res, req.params.residentID);}
+
+        let permission_error = await permissionChecker.permissionErrorOverResident(req, res, resident, req.userData.user_type, req.userData.userID);
+        if(permission_error){ return permission_error;}
+
+        let photo = await photoSQL.findByPk(req.params.photoID);
+        if(!photo){ return errors_list.photo_not_found(res, req.params.photoID);}
+
+        photo.user_type = global.resident;
+        photo.userId = req.params.residentID;
+
+        await photo.save();
+
+        return res.status(200).json({
+            success: true,
+            photo: photo,
+        });
+
+    } catch (error) {
+        console.log(error);
+        return errors_list.general(error);
     }
 })
 module.exports = router;

@@ -7,6 +7,13 @@ exports.resident_not_found = function(res, residentID){
     });
 }
 
+exports.photo_not_found = function(res, photoID){
+    return res.status(404).json({
+        success: false,
+        error: 'Unable to fetch photo ID: ' + photoID
+    });
+}
+
 exports.group_not_found = function(res, groupID){
     return res.status(404).json({
         success: false,

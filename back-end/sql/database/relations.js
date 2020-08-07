@@ -503,4 +503,8 @@ PhysicalUnitHistory.belongsTo(EPAU)
 
   GameSession.hasMany(Event, {foreignKey: 'game_id'});
   Event.belongsTo(GameSession, {foreignKey: 'game_id'});
+
+  const Photo = require('../src/models/media/photo');
+  PhysicalUnit.hasMany(Photo);
+  Photo.belongsTo(PhysicalUnit);
 }
