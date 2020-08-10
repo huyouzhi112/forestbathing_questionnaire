@@ -9,6 +9,7 @@ module.exports = sequelize.define("physicalUnitHistory", {
   //bought: Sequelize.BOOLEAN,
   dateReceived: Sequelize.DATE,
   dateReturned: Sequelize.DATE,
+  location: Sequelize.STRING,
   ownerType: Sequelize.STRING, // affiliation or EPAU
   // ownerId: Sequelize.UUID, //external unit has epau foreign key; external unit created before its history 
   // epauOwner: Sequelize.UUID, //external unit has epau foreign key; external unit created before its history 

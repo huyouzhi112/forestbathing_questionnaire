@@ -1,6 +1,5 @@
 "use strict";
-
-const Sequelize = require('sequelize');
+const { Op } = require('sequelize');
 const express = require('express');
 const router = express.Router();
 const checkAuth = require('../middleware/check-auth');
@@ -139,7 +138,7 @@ router.route('/rent/:unitId/:renter_type/:renterId')
                     error:"Unable to fetch physical unit ID: " + req.params.unitId
                 })
             }
-            if(!physicalUnit.physicalUnitHistories[physicalUnit.physicalUnitHistories.length - 1] || physicalUnit.physicalUnitHistories[physicalUnit.physicalUnitHistories.length - 1].status == global.physical_unit_status_unused){
+            if(!physicalUnit.physicalUnitHistories[physicalUnit.physicalUnitHistories.length - 1] || physicalUnit.physicalUnitHistories[physicalUnit.physicalUnitHistories.length - 1].status == global.physical_unit_status_returned){
 
             }else{
                 return res.status(400).json({
@@ -168,546 +167,311 @@ router.route('/rent/:unitId/:renter_type/:renterId')
         }
     }
 )
-
-//register a new unit for an external player (ep)
-router.route('/subscribe/external/:EPAUID/ep/:EPID')
-    .post(
-        celebrate({ 
-            params: Joi.object().keys({
-                EPID: Joi.string().length(36).required(),
-                EPAUID: Joi.string().length(36).required()
-            }),
-            body: SignupEditValidation.externalunit_subscribe_POST_schema /*Joi.object().keys({
-                unitID: Joi.string().length(36).required(),
-                unitMaintainer: Joi.string().length(36),
-                //bought: Joi.boolean(),
-                rented: Joi.boolean()
-            })*/
-            
-        }),
-        checkAuth,
-        async function (req, res) {
-            try{
-                //only centivizer admin is allowed to add a new external unit
-                if (req.userData.user_type === global.system){
-                
-                }
-                else{
-                    return res.status(401).json({
-                        success:false,
-                        error:'Unauthorized'
-                    })
-                }
-
-                //check if ep exists
-                const ep = await EPSQL.findByPk(
-                    req.params.EPID,
-                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-                );
-                if (!ep) {
-                    return res.status(404).json({
-                        success:false,
-                        error:"Unable to fetch EP account"
-                    })
-                }
-                
-                //check if epau exists
-                const epau = await EPAUSQL.findByPk(
-                    req.params.EPAUID,
-                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-                );
-                if (!epau) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "Unable to fetch EPAU account"
-                    })
-                }
-
-                //see if there exists an enpau that will maintain the unit
-                let enpau;
-                if(req.body.unitMaintainer){
-                    enpau = await ENPAUSQL.findByPk(
-                        req.body.unitMaintainer,
-                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-                    );
-                    if (!enpau) {
-                        return res.status(404).json({
-                            success:false,
-                            error:"Unable to fetch ENPAU account"
-                        })                    
-                    }
-                }
-                
-                //create a new external unit entity
-                const extUnit = await ExternalUnitSQL.create(
-                    {
-                        id: req.body.unitID,
-                    }
-                );
-                await epau.addExternalunits(extUnit);
-                //await enpau.addExternalunits(extUnit); //TDO add enpau id check
-                await ep.setExternalunit(extUnit);
-
-                //set up its corresponding external unit history entity
-                let extUnitHistory;
-                if(!req.body.unitMaintainer){
-                    extUnitHistory = await ExternalUnitHistorySQL.create({
-                        rented: req.body.rented ,
-                    // bought: req.body.bought,
-                        dateReceived: req.body.dateReceived || null,
-                        epauOwner: epau.id,
-                        maintainedBy: epau.id,
-                        playedOnBy: ep.id,
-                        status: 'Unused'
-
-                    });
-                }
-                else{
-                    //connect the enpau and external unit
-                    await enpau.addExternalunits(extUnit);
-                    //create external unit history entry
-                    extUnitHistory = await ExternalUnitHistorySQL.create({
-                        rented: req.body.rented ,
-                        //bought: req.body.bought,
-                        dateReceived: req.body.dateReceived || null,
-                        epauOwner: epau.id,
-                        maintainedBy: req.body.unitMaintainer,
-                        playedOnBy: ep.id,
-                        status: 'Unused'
-
-                    });
-                }
-
-                //set dateReceived to the createdAt field value if no value was specified in request body
-                var extUnitHistoryId = extUnitHistory.id;
-                if (!req.body.dateReceived) {
-                    var newDate = extUnitHistory.createdAt;
-                   
-                    await ExternalUnitHistorySQL.update(
-                    { 
-                        dateReceived: newDate
-                    },
-                    {
-                        where:{
-                            id: extUnitHistoryId
-                        }
-                    }
-                    );
-                    //re-assign the external history object to the updated entity
-                    extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
-                }
-                await extUnit.addExternalunithistories(extUnitHistory); 
-                //put the external unit history entry with the external unit foreign key
-                extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
-
-                return res.status(201).json({
-                    success: true,
-                    message: 'External unit registered successfully',
-                    id: extUnit.id,
-                    unit_history: extUnitHistory
-                    
-                });
-            } catch (error){
-                console.log(error)
-                return errors_list.general(res, error);
-            }
-        }
-    )
-
-    .put(
-        celebrate({ 
-            params: Joi.object().keys({
-                EPID: Joi.string().length(36).required(),
-                EPAUID: Joi.string().length(36).required()
-            }),
-            body: SignupEditValidation.externalunit_subscribe_PUT_schema 
-            
-        }),
-        checkAuth,
-        async function (req, res) {
-            try{
-                //only centivizer admin is allowed to add a new external unit
-                if (req.userData.user_type === global.system){
-                
-                }
-                else{
-                    return res.status(401).json({
-                        success:false,
-                        error:'Unauthorized'
-                    })
-                }
-
-                //check if new ep exists
-                const ep = await EPSQL.findByPk(
-                    req.params.EPID,
-                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-                );
-                if (!ep) {
-                    return res.status(404).json({
-                        success:false,
-                        error:"Unable to fetch EP account"
-                    })
-                }
-                
-                //check if new epau exists
-                const epau = await EPAUSQL.findByPk(
-                    req.params.EPAUID,
-                    { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-                );
-                if (!epau) {
-                    return res.status(404).json({
-                        success: false,
-                        error: "Unable to fetch EPAU account"
-                    })
-                }
-
-                //see if there exists a new enpau that will maintain the unit
-                let enpau;
-                if(req.body.unitMaintainer){
-                    enpau = await ENPAUSQL.findByPk(
-                        req.body.unitMaintainer,
-                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-                    );
-                    if (!enpau) {
-                        return res.status(404).json({
-                            success:false,
-                            error:"Unable to fetch ENPAU account"
-                        })                    
-                    }
-                }
-                //find the external unit to be updated with its new owners
-                let usedUnit = await ExternalUnitSQL.findByPk(req.body.unitID);
-
-                // if the unitID does not match external unit id
-                if (!usedUnit){
-                    return errors_list.cannot_find_unit(res,req.body.unitID);
-                }
-            
-                
-                ///======update the unit's associations======
-                //remove the unit from previous owners
-                let oldEPAU = await EPAUSQL.findByPk(usedUnit.EPAUId);
-                await oldEPAU.removeExternalunits(usedUnit);
-
-                //let oldEP = await EPSQL.findByPk(usedUnit.EPId);
-               // await oldEP.removeExternalunit(usedUnit);
-
-                if (usedUnit.ENPAUId){
-                    let oldENPAU = await ENPAUSQL.findByPk(usedUnit.ENPAUId);
-                    await oldENPAU.removeExternalunits(usedUnit);
-                }
-                
-                //add the new unit owners
-                await epau.addExternalunits(usedUnit);
-                await ep.setExternalunit(usedUnit);
-                
-                //create a new external unit history entry
-                let extUnitHistory;
-                if(!req.body.unitMaintainer){
-                    extUnitHistory = await ExternalUnitHistorySQL.create({
-                        rented: req.body.rented ,
-                    // bought: req.body.bought,
-                        dateReceived: req.body.dateReceived || null,
-                        epauOwner: epau.id,
-                        maintainedBy: epau.id,
-                        playedOnBy: ep.id,
-                        status: 'Unused'
-
-                    });
-                }
-                else{
-                    //connect the enpau and external unit
-                    await enpau.addExternalunits(usedUnit);
-                    //create external unit history entry
-                    extUnitHistory = await ExternalUnitHistorySQL.create({
-                        rented: req.body.rented ,
-                        //bought: req.body.bought,
-                        dateReceived: req.body.dateReceived || null,
-                        epauOwner: epau.id,
-                        maintainedBy: req.body.unitMaintainer,
-                        playedOnBy: ep.id,
-                        status: 'Unused'
-
-                    });
-                }
-
-                //set dateReceived to the createdAt field value if no value was specified in request body
-                var extUnitHistoryId = extUnitHistory.id;
-                if (!req.body.dateReceived) {
-                    var newDate = extUnitHistory.createdAt;
-                  
-                    await ExternalUnitHistorySQL.update(
-                    { 
-                        dateReceived: newDate
-                    },
-                    {
-                        where:{
-                            id: extUnitHistoryId
-                        }
-                    }
-                    );
-                    //re-assign the external history object to the updated entity
-                    extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
-                }
-                await usedUnit.addExternalunithistories(extUnitHistory); 
-                //put updated external unit history entry in the reponse
-                extUnitHistory = await ExternalUnitHistorySQL.findByPk(extUnitHistoryId);
-
-                return res.status(200).json({
-                    success: true,
-                    message: 'Used external unit registered successfully',
-                    id: usedUnit.id,
-                    unit_history: extUnitHistory
-                    
-                });
-            } catch (error){
-                console.log(error)
-                return errors_list.general(res, error);
-            }
-        }
-
-    )
-
-router.route('/subscribe/affiliation/:affiliationID')
-    .post(
-        celebrate({ 
-            params: Joi.object().keys({
-                affiliationID: Joi.string().length(36).required(),
-            }),
-            body: SignupEditValidation.affiliationunit_subscribe_schema
-        }),
-        checkAuth,
-        async function (req, res) {
-            try{
-                //only centivizer admin is allowed to add a new external unit
-                if (req.userData.user_type === global.system){
-                
-                }
-                else{
-                    return res.status(401).json({
-                        success:false,
-                        error:'Unauthorized'
-                    })
-                }
-
-                //find the affiliation that the unit will be assigned to
-                const affiliation = await AffiliationSQL.findByPk(req.params.affiliationID);
-
-                if(!affiliation){
-                    return errors_list.affiliation_not_found(res,req.params.affiliationID);
-                }
-
-                //create affiliation unit 
-                const affiliationUnit = await AffiliationUnitSQL.create({
-                    id: req.body.unitID, 
-                });
-
-                affiliation.addAffiliationunits(affiliationUnit);
-
-                //create new affiliation unit history entry
-                var affiliationUnitHistory = await AffiliationUnitHistorySQL.create({
-                    rented: req.body.rented ,
-                    status: req.body.status ||'Unused',
-                    dateReceived: req.body.dateReceived || null,
-                    affiliationOwner: affiliation.id                   
-                });
-                var affilUnitHistoryId =  affiliationUnitHistory.id;
-                //set dateReceived to the createdAt field value if no value was specified in request body
-                if (!req.body.dateReceived) {
-                    var newDate =  affiliationUnitHistory.createdAt;
-                    
-                    await AffiliationUnitHistorySQL.update(
-                    { 
-                        dateReceived: newDate
-                    },
-                    {
-                        where:{
-                            id: affilUnitHistoryId
-                        }
-                    });
-                    //re-assign the external history object to the updated entity
-                    affiliationUnitHistory = await AffiliationUnitHistorySQL.findByPk(affilUnitHistoryId, { attributes: { exclude: ['createdAt', 'updatedAt'] }} ) ;
-                }
-                await affiliationUnit.addAffiliationunithistories(affiliationUnitHistory); 
-                //want to return the unit history after the affiliation unit established its foreign key
-                affiliationUnitHistory = await AffiliationUnitHistorySQL.findByPk(affilUnitHistoryId, { attributes: { exclude: ['createdAt', 'updatedAt'] }} ) ;
-                
-                return res.status(201).json({
-                    success: true,
-                    message: 'Affiliation unit registered successfully',
-                    id: affiliationUnit.id,
-                    unit_history:affiliationUnitHistory
-                    
-                });
-            } catch(error){
-                console.log(error);
-                return errors_list.general(res,error);
-            }
-        }
-    )
-    .put(
-        celebrate({ 
-            params: Joi.object().keys({
-                affiliationID: Joi.string().length(36).required(),
-            }),
-            body: SignupEditValidation.affiliationunit_subscribe_schema
-            
-        }),
-        checkAuth,
-        async function (req, res) {
-            try{
-                //only centivizer admin is allowed to add a new external unit
-                if (req.userData.user_type === global.system){
-                
-                }
-                else{
-                    return res.status(401).json({
-                        success:false,
-                        error:'Unauthorized'
-                    })
-                }
-
-                //check if new affiliation exists
-                const affiliation = await AffiliationSQL.findByPk(req.params.affiliationID);
-
-                if(!affiliation){
-                    return errors_list.affiliation_not_found(res,req.params.affiliationID);
-                }
-                
-                //find the affiliation unit to be updated with its new owner
-                const usedUnit = await AffiliationUnitSQL.findByPk(req.body.unitID);
-
-                // if the unitID does not match external unit id
-                if (!usedUnit){
-                    return errors_list.cannot_find_unit(res,req.body.unitID);
-                }
-            
-                
-                ///======update the unit's association======
-                //remove the unit from previous owner
-                let oldAffiliation= await AffiliationSQL.findByPk(usedUnit.affiliationId);
-                await oldAffiliation.removeAffiliationunits(usedUnit);
-
-                //add the new unit owners
-                await affiliation.addAffiliationunits(usedUnit);
-                
-                //create new affiliation unit history entry
-                var affiliationUnitHistory = await AffiliationUnitHistorySQL.create({
-                    rented: req.body.rented ,
-                    status: req.body.status ||'Unused',
-                    dateReceived: req.body.dateReceived || null,
-                    affiliationOwner: affiliation.id                   
-                });
-                var affilUnitHistoryId =  affiliationUnitHistory.id;
-                //set dateReceived to the createdAt field value if no value was specified in request body
-                if (!req.body.dateReceived) {
-                    var newDate =  affiliationUnitHistory.createdAt;
-                    
-                    await AffiliationUnitHistorySQL.update(
-                    { 
-                        dateReceived: newDate
-                    },
-                    {
-                        where:{
-                            id: affilUnitHistoryId
-                        }
-                    });
-                    //re-assign the external history object to the updated entity
-                    affiliationUnitHistory = await AffiliationUnitHistorySQL.findByPk(affilUnitHistoryId, { attributes: { exclude: ['createdAt', 'updatedAt'] }} ) ;
-                }
-                await usedUnit.addAffiliationunithistories(affiliationUnitHistory); 
-                //want to return the unit history after the affiliation unit established its foreign key
-                affiliationUnitHistory = await AffiliationUnitHistorySQL.findByPk(affilUnitHistoryId, { attributes: { exclude: ['createdAt', 'updatedAt'] }} ) ;
-                
-                return res.status(200).json({
-                    success: true,
-                    message: 'Used affiliation unit registered successfully',
-                    id: usedUnit.id,
-                    unit_history:affiliationUnitHistory
-                    
-                });
-            } catch (error){
-                console.log(error)
-                return errors_list.general(res, error);
-            }
-        }
-    )
-router.put('/:unitID/unsubscribe-ep/:EPID',
-    celebrate({ 
-        params: Joi.object().keys({
-            EPID: Joi.string().length(36).required(),
-            unitID: Joi.string().length(36).required()
-        }),
-        body: SignupEditValidation.externalunit_PUT_schema  
-    }),
+router.route('/received-unit/:unitId')
+.put(
     checkAuth,
-    async function(req,res){
+    async function (req, res) {
         try{
-            //find external player and external unit first
-            const ep = await EPSQL.findByPk(req.params.EPID);
-
-            if (!ep){
-                return errors_list.EP_not_found(res,req.params.EPID);
-            }
-
-            const unit = await ExternalUnitSQL.findByPk(req.params.unitID);
-
-            // if the unitID does not match affiliation unit id or external unit id
-            if (!unit){
-                return errors_list.cannot_find_unit(res,req.params.unitID);
-            }
-            //check authorization 
-            if (req.userData.user_type === global.system){
-                
-            } else if(req.userData.user_type === global.EPAU) {
-                //check that epau id matches resident's ResidentControllerId
-                if (req.userData.userID != ep.EPControllerId){
-                    return res.status(401).json(
-                        {
-                            success: false,
-                            error: 'External Player ' + req.params.EPID + ' is not under your paying account'
-                        }
-                    )
-                }
-
-            }
-            else{
-                return res.status(401).json({
-                    success: false,
-                    error: 'unauthorized'
+            const unit = await PhysicalUnitSQL.findByPk(req.params.unitId)
+            if(!unit){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch unitId: " + req.params.unitId
                 })
             }
-
-            //update the external unit history entry
-            await ExternalUnitHistorySQL.update(
-            req.body,
-                {
-                    where:{
-                        externalunitId: unit.id,
-                        epauOwner: ep.EPControllerId,
-                        playedOnBy: ep.id
-
-                    }
+            //check the authority of the user
+            let ownerType
+            let ownerId
+            if (req.userData.user_type === global.admin){
+                const user = await AdminSQL.findByPk(req.userData.userID)
+                if(!user){
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch userId: " + req.userData.userID
+                    })
                 }
-            );
-            //change external player's profile status to unsubscribed
-            await ep.update({profile_status: "Unsubscribed"})
-            //decrement the EPAU's number of subscriptions
-            console.log(req.userData.userID)
-            const epau = await EPAUSQL.findByPk(ep.EPControllerId);
-            var newNumOfSubscriptions = epau.numberOfSubscriptions - 1;
-
-            await epau.update({numberOfSubscriptions:newNumOfSubscriptions});
-
+                ownerType = 'affiliation'
+                ownerId = user.affiliationId
+            } else if(req.userData.user_type === global.staff){
+                const user = await StaffSQL.findByPk(req.userData.userID)
+                if(!user){
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch userId: " + req.userData.userID
+                    })
+                }
+                ownerType = 'affiliation'
+                ownerId = user.affiliationId
+            }else if (req.userData.user_type === global.EPAU){
+                const user = await EPAUSQL.findByPk(req.userData.userID)
+                if(!user){
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch userId: " + req.userData.userID
+                    })
+                }
+                ownerType = 'EPAU'
+                ownerId = user.affiliationId
+            } else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                })
+            }
+            const whereObject = {
+                physicalUnitId:req.params.unitId,
+                status: global.physical_unit_status_renter_awaiting_receival,
+                ownerType:ownerType,
+                
+            }
+            whereObject[ownerType+"Id"] = ownerId
+            const unitHistory = await PhysicalUnitHistorySQL.findOne({
+                where:whereObject
+            })
+            if(!unitHistory){
+                return res.status(404).json({
+                    success:false,
+                    error:"This unit is not under your affiliation or your account."
+                })
+            }
+            unitHistory.status = global.physical_unit_status_being_rented
+            unitHistory.dateReceived = new Date().toISOString()
+            await unitHistory.save()
             return res.status(200).json({
                 success: true,
-                message: "EP sucessfully unsubscribed"
-            });
-        } catch(error){
+                newHistory:unitHistory
+            })
+        } catch (error){
             console.log(error);
-            return errors_list.general(res,error);
+            return errors_list.general(res, error);
         }
     }
-
 )
+router.route('/return-unit/:unitId')
+.put(
+    checkAuth,
+    async function (req, res) {
+        try{
+            const unit = await PhysicalUnitSQL.findByPk(req.params.unitId)
+            if(!unit){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch unitId: " + req.params.unitId
+                })
+            }
+            //check the authority of the user
+            let ownerType
+            let ownerId
+            if (req.userData.user_type === global.admin){
+                const user = await AdminSQL.findByPk(req.userData.userID)
+                if(!user){
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch userId: " + req.userData.userID
+                    })
+                }
+                ownerType = 'affiliation'
+                ownerId = user.affiliationId
+            } else if(req.userData.user_type === global.staff){
+                const user = await StaffSQL.findByPk(req.userData.userID)
+                if(!user){
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch userId: " + req.userData.userID
+                    })
+                }
+                ownerType = 'affiliation'
+                ownerId = user.affiliationId
+            }else if (req.userData.user_type === global.EPAU){
+                const user = await EPAUSQL.findByPk(req.userData.userID)
+                if(!user){
+                    return res.status(404).json({
+                        success:false,
+                        error:"Unable to fetch userId: " + req.userData.userID
+                    })
+                }
+                ownerType = 'EPAU'
+                ownerId = user.affiliationId
+            } else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                })
+            }
+            const whereObject = {
+                physicalUnitId:req.params.unitId,
+                status: global.physical_unit_status_being_rented,
+                ownerType:ownerType,
+                
+            }
+            whereObject[ownerType+"Id"] = ownerId
+            const unitHistory = await PhysicalUnitHistorySQL.findOne({
+                where:whereObject
+            })
+            if(!unitHistory){
+                return res.status(404).json({
+                    success:false,
+                    error:"This unit is not under your affiliation or your account."
+                })
+            }
+            unitHistory.status = global.physical_unit_status_awaiting_return
+            await unitHistory.save()
+            return res.status(200).json({
+                success: true,
+                newHistory:unitHistory
+            })
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    }
+)
+router.route('/make-available-unit/:unitId')
+.put(
+    checkAuth,
+    async function (req, res) {
+        try{
+            const unit = await PhysicalUnitSQL.findByPk(req.params.unitId)
+            if(!unit){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch unitId: " + req.params.unitId
+                })
+            }
+            //check the authority of the user
+            if (req.userData.user_type === global.system){
+            } else{
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                })
+            }
+            const unitHistory = await PhysicalUnitHistorySQL.findOne({
+                where:{
+                    physicalUnitId:req.params.unitId,
+                    status: global.physical_unit_status_awaiting_return,
+                }
+            })
+            if(!unitHistory){
+                return res.status(404).json({
+                    success:false,
+                    error:"This unit is not under your affiliation or your account."
+                })
+            }
+            unitHistory.status = global.physical_unit_status_returned
+            unitHistory.dateReturned = new Date().toISOString()
+            await unitHistory.save()
+            return res.status(200).json({
+                success: true,
+                newHistory:unitHistory
+            })
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    }
+)
+router.get('/affiliation-physical-units/:affiliationId',
+checkAuth,
+async function (req, res) {
+    try{
+        //check the authority of the user
+        let affiliation  = await AffiliationSQL.findByPk(req.params.affiliationId)
+        if(!affiliation){
+            return res.status(404).json({
+                success:false,
+                error:"Unable to fetch affiliationId: " + req.params.affiliationId
+            })
+        }
+
+        if (req.userData.user_type === global.system){
+
+        }else if(req.userData.user_type === global.admin){
+            let user = await AdminSQL.findByPk(req.userData.userID)
+            if(!user){
+               return errors_list.admin_not_found(res,req.userData.userID)
+            }
+        }else if(req.userData.user_type === global.staff){
+            let user = await StaffSQL.findByPk(req.userData.userID)
+            if(!user){
+               return errors_list.staff_not_found(res,req.userData.userID)
+            }
+        }
+        else{
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized'
+            })
+        }
+
+        //get all affiliation unit histories
+        const histories = await PhysicalUnitHistorySQL.findAll({where:{
+            ownerType:"affiliation",
+            affiliationId:affiliation.id,
+            [Op.or]:[
+                {status:global.physical_unit_status_renter_awaiting_receival},
+                {status:global.physical_unit_status_being_rented},
+                {status:global.physical_unit_status_awaiting_return}
+           ]        
+        }})
+        let unitIds = []
+        histories.forEach(h=>{
+            unitIds.push(h.physicalUnitId)
+        })
+        const units = await PhysicalUnitSQL.findAll({where:{id:unitIds}})
+
+        return res.status(200).json({
+            success: true,
+            units: units,
+        })
+    } catch (error){
+        console.log(error);
+        return errors_list.general(res, error);
+    }
+} )
+router.get('/external-physical-units',
+checkAuth,
+async function (req, res) {
+    try{
+        //check the authority of the user
+        if (req.userData.user_type === global.EPAU){
+            let user = await EPAUSQL.findByPk(req.userData.userID)
+            if(!user){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch userId: " + req.userData.userID
+                })
+            }
+        } else{
+            return res.status(401).json({
+                success: false,
+                error: 'Unauthorized'
+            })
+        }
+
+        //get all affiliation unit histories
+        const histories = await PhysicalUnitHistorySQL.findAll({where:{
+            ownerType:"EPAU",
+            EPAUId:req.userData.userID,
+            [Op.or]:[
+                {status:global.physical_unit_status_renter_awaiting_receival},
+                {status:global.physical_unit_status_being_rented},
+                {status:global.physical_unit_status_awaiting_return}
+           ]  
+        }})
+        let unitIds = []
+        histories.forEach(h=>{
+            unitIds.push(h.physicalUnitId)
+        })
+        const units = await PhysicalUnitSQL.findAll({where:{id:unitIds}})
+
+        return res.status(200).json({
+            success: true,
+            units: units,
+        })
+    } catch (error){
+        console.log(error);
+        return errors_list.general(res, error);
+    }
+} )
 module.exports = router;
