@@ -66,6 +66,10 @@ Media Description
     <option value="public">public</option>
 </select>
 <br>
+affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  id='unitId'>
+<input type="file" name="image" id='affiliationPhotoInput'>
+<button id="uploadAffiliationPhoto">Submit Photo Only for Affiliation</button>
+<br>
 <input type="file" name="image" id='fileinput'>
 <button id="uploadPhoto">Submit Photo</button>
 <br>
@@ -407,7 +411,43 @@ Media Description
         res = await res.json()
         console.log(res)
     })
-  
+   
+    document.getElementById("uploadAffiliationPhoto").addEventListener('click', async () => {
+        try {
+            const fData = new FormData()
+            fData.append("fileUpload", document.getElementById('affiliationPhotoInput').files[0])
+            fData.append("title", document.getElementById('title').value)
+            fData.append("description", document.getElementById('description').value)
+            fData.append("newPrivacyPolicy",document.getElementById('privacySelect').value)
+            fData.append("dateTaken",new Date(Date.now()).toISOString() )
+            let route = `api/media/upload-affiliation-media/${document.getElementById('affiliationId').value}/${document.getElementById('unitId').value}`
+            let res = await fetch(domain + route, {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    // 'Content-Type': 'multipart/form-data',
+                    // 'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+                body: fData
+                /* {
+                    image:document.getElementById('fileinput').files[0],
+                    title:"Ryan",
+                    description:"hello"
+                } */
+            })
+            res = await res.json()
+            console.log(res)
+        } catch (e) {
+            console.log(e)
+        }
+
+    })
+ 
     document.getElementById("uploadPhoto").addEventListener('click', async () => {
         try {
             const fData = new FormData()

@@ -1,0 +1,576 @@
+<!-- 99.79.49:8081/friday.html?userid=ryan31404214 -->
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1,minimum-scale=1" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/downloadjs/1.4.8/download.js"></script>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="./moment-with-locales.js"></script>
+    <script src="./list.js"></script>
+    <script src="./globals.js"></script>
+
+</head>
+
+<body>
+    <div id='modal-parent'></div>
+
+    <h1>Cognitive Centivizer Data </h1>
+    <br>
+    <input type="text" placeholder="username" id='username'>
+    <input type="password" placeholder="password" id='password'>
+    <button onclick="login()">Login</button>
+    <button onclick="displayData()">Display Data</button>
+    <div id = 'body_pane'>
+
+    </div>
+</body>
+
+<style>
+    .scrollableDiv {
+        overflow-y: auto;
+        height: 100%;
+        width: 100%;
+    }
+
+    .modal-body {
+        height: 80vh;
+        /* overflow-y: scroll; */
+    }
+</style>
+<script>
+    "use strict";
+    let domain = 'http://localhost:8000/'
+    // let domain = 'https://braintagger.com/'
+    let token = localStorage.getItem('japantoken');
+    if (!token) {
+        alert("Please login")
+    } else {
+        alert("You are already logged in. Remember to re-log every 100 hours!")
+    }
+
+    const login = async function () {
+        fetch(domain + 'api/system/login', {
+            method: 'POST', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                // 'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client,
+            body: JSON.stringify({
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            })
+        })
+            .then(async (response) => {
+                const theresponse = await response.json()
+                console.log(theresponse);
+                if (theresponse.success) {
+                    token = "Bearer " + theresponse.token
+                    localStorage.setItem('japantoken', token)
+                    alert("You have logged in.")
+
+                } else {
+
+                    alert("Try again")
+                }
+            });
+
+    }
+
+    const displayData = async function(){
+        try{
+            const units = await fetchUnits()
+            const table =await createListForEntity(global.list_id_main_units, global.units, units, false, true, null)
+            let actions = [{
+                title: "Create a new unit",
+                clickFunction: async function(){
+                    createAUnit()
+                    displayData()
+                }
+            },{
+                title: "Rent out a Unit to an Affiliation",
+                clickFunction: async function(){
+                    rentAffiliationUnit(units);
+                }
+            },{
+                title: "Rent out a Unit to an EPAU",
+                clickFunction: async function(){
+                    rentEPAUUnit(units);
+                }
+            },{
+                title: "Confirm Unit Returned",
+                clickFunction: async function(){
+                    confirmReturned(units);
+                }
+            }
+            ]
+            
+            let actionsDiv = await createAssociatedActions(global.list_id_main_units, actions);
+            let body_pane = document.getElementById('body_pane');
+            body_pane.innerHTML = '';
+            body_pane.appendChild(actionsDiv);
+            body_pane.appendChild(table);
+        }catch(e){
+            console.log(e)
+            alert("Error has occurred")
+        }
+    }
+    const fetchUnits = async function(){
+        try {
+            let res = await fetch(domain + 'api/physical-units', {
+                method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+            })
+            res = handleErrors(res)
+            res = await res.json()
+            res.units.forEach((u)=>{
+                if(u.physicalUnitHistories.length!=0){
+                    let lastOne = u.physicalUnitHistories[u.physicalUnitHistories.length - 1]
+                    u.status = lastOne.status
+                    u.dateReceived = lastOne.dateReceived
+                    u.dateReturned = lastOne.dateReturned
+                    u.location = lastOne.location
+                    u.ownerType = lastOne.ownerType
+                    u.physicalUnitId = u.id
+                    if(lastOne.affiliation){
+                        u.affiliation_name = lastOne.affiliation.affiliation_name
+                    }else{
+                        u.EPAU_name = lastOne.EPAU.first_name + " " +lastOne.EPAU.last_name
+                    }
+                }else{
+                    u.status = "Unused"
+                    u.dateReceived = null
+                    u.dateReturned = null
+                    u.location = null
+                    u.ownerType = null
+                    u.physicalUnitId = u.id
+                }
+            })
+            return res.units
+        } catch (e) {
+            throw e
+        }
+    }
+    const fetchAffiliations = async function(){
+        try {
+            let res = await fetch(domain + 'api/system/get-all-affiliations', {
+                method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+            })
+            res = handleErrors(res)
+            res = await res.json()
+            
+            return res.affiliations
+        } catch (e) {
+            throw e
+        }
+    }
+    const fetchEPAUs = async function(){
+        try {
+            let res = await fetch(domain + 'api/system/get-all-epaus', {
+                method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+            })
+            res = handleErrors(res)
+            res = await res.json()
+            
+            return res.EPAUs
+        } catch (e) {
+            throw e
+        }
+    }
+    const rentUnitAffiliationDataCall = async function(affId, unitId){
+        try {
+            let res = await fetch(domain + `api/physical-units/rent/${unitId}/affiliation/${affId}`, {
+                method: 'PUT', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+            })
+            res = handleErrors(res)
+            res = await res.json()
+            
+            return res
+        } catch (e) {
+            throw e
+        }
+    }
+    const rentUnitEPAUDataCall = async function(affId, unitId){
+        try {
+            let res = await fetch(domain + `api/physical-units/rent/${unitId}/EPAU/${affId}`, {
+                method: 'PUT', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+            })
+            res = handleErrors(res)
+            res = await res.json()
+            
+            return res
+        } catch (e) {
+            throw e
+        }
+    }
+    const returnUnitDataCall = async function( unitId){
+        try {
+            let res = await fetch(domain + `api/physical-units/make-available-unit/${unitId}`, {
+                method: 'PUT', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+            })
+            res = handleErrors(res)
+            res = await res.json()
+            
+            return res
+        } catch (e) {
+            throw e
+        }
+    }
+    function handleErrors(response) {
+    try{
+        if (!response.ok) {
+            throw Error(response.statusText);
+        }
+        return response;
+    }catch(e){
+        throw e
+    }
+
+}
+ 
+    const createAUnit = async function(){
+        try {
+            let res = await fetch(domain + 'api/physical-units', {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client
+            })
+            res = handleErrors(res)
+            res = await res.json()
+            alert("Successfully created a new unit with id: " + res.unit.id)
+        } catch (e) {
+            console.log(e)
+            alert("Error has occurred")
+        }
+    }
+
+    async function rentAffiliationUnit(allUnits){
+    try {
+        // Get users
+        let selected_users = get_checked_names_and_ids(global.list_id_main_units)
+        let selected_user_ids = []
+        selected_users.forEach((r) => {
+            selected_user_ids.push(r.id)
+        })
+        // display modal's title based on number of users
+        if (selected_users.length == 0) {
+            alert(`Please select a unit to rent out`)
+            return
+        } else if(selected_user_ids.length != 1){
+            alert(`You may only select one unit at a time`)
+            return
+        }
+        let unit 
+        allUnits.forEach((u)=>{
+            if(u.id == selected_user_ids[0]){
+                unit = u
+            }
+        })
+        if(unit.status == global.physical_unit_status_returned){
+        }else if(unit.status == global.physical_unit_status_being_rented){
+            alert(`This unit is already being rented. The required status to rent out a unit is: "Returned"`)
+            return 
+        }else if(unit.status == global.physical_unit_status_renter_awaiting_receival){
+            alert(`This unit is already being rented. The required status to rent out a unit is: "Returned"`)
+            return 
+        }else if(unit.status == global.physical_unit_status_awaiting_return){
+            alert(`This unit is already being rented. The required status to rent out a unit is: "Returned"`)
+            return 
+        }
+        // Create modal for adding displaying groups
+        let title = `Are you sure you wish to rent out unit Id: ${unit.physicalUnitId}?`
+        let affiliations = await fetchAffiliations()
+        const table = await createListForEntity(global.list_id_main_affiliation, global.affiliation, affiliations, false, true, null)
+
+        // Check if already created modal
+        // Create it if not already made
+        let action_modal = createModalForActions(global.list_id_main_unit_rent_confirmation, title, table, async () => {
+            try {
+                // Send requests
+                let selected_affs = get_checked_names_and_ids(global.list_id_main_affiliation)
+                if (selected_affs.length == 0) {
+                    alert("Please select an affiliation")
+                    return
+                } else if(selected_affs.length != 1){
+                    alert("You may only select one affiliation at a time")
+                    return
+                }
+                // await addToGroup(user_type, selected_groups[0].id, selected_user_ids)
+                // displayModalMessage("Success", "The users have been added to the group")
+                // window.$(`#${global[`list_id_main_${user_type}_modal`]}`).hide();
+                await rentUnitAffiliationDataCall(selected_affs[0].id, unit.physicalUnitId)
+                alert("This unit has been successfully rented by the affiliation")
+                window.$(`#${global.list_id_main_unit_rent_confirmation}`).modal('hide');
+                displayData()
+            } catch (e) {
+                console.log(e)
+                // throw e THROWING HERE goes to the onclick in list.js
+                alert('An error occurred. Please try again later.');
+            }
+        })
+
+
+        // Check if already created modal
+        if (document.getElementById(global.list_id_main_unit_rent_confirmation)) {
+            // Replace
+            document.getElementById(global.list_id_main_unit_rent_confirmation)
+                .parentElement.replaceChild(action_modal, document.getElementById(global.list_id_main_unit_rent_confirmation))
+            $(`#${global.list_id_main_unit_rent_confirmation}`).modal('show');
+        } else {
+            // Append new
+            document.getElementById('modal-parent').appendChild(action_modal)
+            $(`#${global.list_id_main_unit_rent_confirmation}`).modal();
+
+        }
+
+    } catch (e) {
+        console.log(e)
+        alert('An error occurred. Please try again later.');
+    }
+}
+async function rentEPAUUnit(allUnits){
+    try {
+        // Get users
+        let selected_users = get_checked_names_and_ids(global.list_id_main_units)
+        let selected_user_ids = []
+        selected_users.forEach((r) => {
+            selected_user_ids.push(r.id)
+        })
+        // display modal's title based on number of users
+        if (selected_users.length == 0) {
+            alert(`Please select a unit to rent out`)
+            return
+        } else if(selected_user_ids.length != 1){
+            alert(`You may only select one unit at a time`)
+            return
+        }
+        let unit 
+        allUnits.forEach((u)=>{
+            if(u.id == selected_user_ids[0]){
+                unit = u
+            }
+        })
+        if(unit.status == global.physical_unit_status_returned){
+        }else if(unit.status == global.physical_unit_status_being_rented){
+            alert(`This unit is already being rented. The required status to rent out a unit is: "Returned"`)
+            return 
+        }else if(unit.status == global.physical_unit_status_renter_awaiting_receival){
+            alert(`This unit is already being rented. The required status to rent out a unit is: "Returned"`)
+            return 
+        }else if(unit.status == global.physical_unit_status_awaiting_return){
+            alert(`This unit is already being rented. The required status to rent out a unit is: "Returned"`)
+            return 
+        }
+        // Create modal for adding displaying groups
+        let title = `Are you sure you wish to rent out unit Id: ${unit.physicalUnitId}?`
+        let epaus = await fetchEPAUs()
+        const table = await createListForEntity(global.list_id_main_EPAU, global.EPAU, epaus, false, true, null)
+
+        // Check if already created modal
+        // Create it if not already made
+        let action_modal = createModalForActions(global.list_id_main_unit_rent_confirmation, title, table, async () => {
+            try {
+                // Send requests
+                let selected_affs = get_checked_names_and_ids(global.list_id_main_EPAU)
+                if (selected_affs.length == 0) {
+                    alert("Please select an EPAU")
+                    return
+                } else if(selected_affs.length != 1){
+                    alert("You may only select one EPAU at a time")
+                    return
+                }
+                // await addToGroup(user_type, selected_groups[0].id, selected_user_ids)
+                // displayModalMessage("Success", "The users have been added to the group")
+                // window.$(`#${global[`list_id_main_${user_type}_modal`]}`).hide();
+                await rentUnitEPAUDataCall(selected_affs[0].id, unit.physicalUnitId)
+                alert("This unit has been successfully rented by the EPAU")
+                window.$(`#${global.list_id_main_unit_rent_confirmation}`).modal('hide');
+                displayData()
+            } catch (e) {
+                console.log(e)
+                // throw e THROWING HERE goes to the onclick in list.js
+                alert('An error occurred. Please try again later.');
+            }
+        })
+
+
+        // Check if already created modal
+        if (document.getElementById(global.list_id_main_unit_rent_confirmation)) {
+            // Replace
+            document.getElementById(global.list_id_main_unit_rent_confirmation)
+                .parentElement.replaceChild(action_modal, document.getElementById(global.list_id_main_unit_rent_confirmation))
+            $(`#${global.list_id_main_unit_rent_confirmation}`).modal('show');
+        } else {
+            // Append new
+            document.getElementById('modal-parent').appendChild(action_modal)
+            $(`#${global.list_id_main_unit_rent_confirmation}`).modal();
+
+        }
+
+    } catch (e) {
+        console.log(e)
+        alert('An error occurred. Please try again later.');
+    }
+}
+async function confirmReturned(allUnits){
+    try {
+        // Get users
+        let selected_users = get_checked_names_and_ids(global.list_id_main_units)
+        let selected_user_ids = []
+        selected_users.forEach((r) => {
+            selected_user_ids.push(r.id)
+        })
+        // display modal's title based on number of users
+        if (selected_users.length == 0) {
+            alert(`Please select a unit to confirm that it has been returned`)
+            return
+        } else if(selected_user_ids.length != 1){
+            alert(`You may only select one unit at a time`)
+            return
+        }
+        let unit 
+        allUnits.forEach((u)=>{
+            if(u.id == selected_user_ids[0]){
+                unit = u
+            }
+        })
+        if(unit.status == global.physical_unit_status_awaiting_return){
+        }else if(unit.status == global.physical_unit_status_being_rented){
+            alert(`This unit is being rented. The required status to rent out a unit is: "Awaiting Return"`)
+            return 
+        }else if(unit.status == global.physical_unit_status_renter_awaiting_receival){
+            alert(`This unit is being rented. The required status to rent out a unit is: "Awaiting Return"`)
+            return 
+        }else if(unit.status == global.physical_unit_status_returned){
+            alert(`This unit is already returned. The required status to rent out a unit is: "Awaiting Return"`)
+            return 
+        }
+        // Create modal for adding displaying groups
+        let title = `Are you sure you have received unit Id: ${unit.physicalUnitId}?`
+        let epaus = await fetchEPAUs()
+
+        // Check if already created modal
+        // Create it if not already made
+        let action_modal = createModalForActions(global.list_id_main_unit_return_confirmation, title, document.createElement('div'), async () => {
+            try {
+                // Send requests
+/*                 let selected_affs = get_checked_names_and_ids(global.list_id_main_EPAU)
+                if (selected_affs.length == 0) {
+                    alert("Please select an EPAU")
+                    return
+                } else if(selected_affs.length != 1){
+                    alert("You may only select one EPAU at a time")
+                    return
+                } */
+                // await addToGroup(user_type, selected_groups[0].id, selected_user_ids)
+                // displayModalMessage("Success", "The users have been added to the group")
+                // window.$(`#${global[`list_id_main_${user_type}_modal`]}`).hide();
+                await returnUnitDataCall(unit.physicalUnitId)
+                alert("This unit has been successfully returned. You can rent it out to anyone now")
+                window.$(`#${global.list_id_main_unit_return_confirmation}`).modal('hide');
+                displayData()
+            } catch (e) {
+                console.log(e)
+                // throw e THROWING HERE goes to the onclick in list.js
+                alert('An error occurred. Please try again later.');
+            }
+        })
+
+
+        // Check if already created modal
+        if (document.getElementById(global.list_id_main_unit_return_confirmation)) {
+            // Replace
+            document.getElementById(global.list_id_main_unit_return_confirmation)
+                .parentElement.replaceChild(action_modal, document.getElementById(global.list_id_main_unit_return_confirmation))
+            $(`#${global.list_id_main_unit_return_confirmation}`).modal('show');
+        } else {
+            // Append new
+            document.getElementById('modal-parent').appendChild(action_modal)
+            $(`#${global.list_id_main_unit_return_confirmation}`).modal();
+
+        }
+
+    } catch (e) {
+        console.log(e)
+        alert('An error occurred. Please try again later.');
+    }
+}
+
+</script>
+
+</html>

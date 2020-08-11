@@ -32,7 +32,8 @@ const extractFile = require("../middleware/file");
 const mediaHelper = require("../controllers/media")
 const global = require("../controllers/globals")
 const permissionChecker = require('../controllers/permissionChecker')
-
+const PhysicalUnitSQL = require('../sql/src/models/physical_unit');
+const PhysicalUnitHistorySQL = require('../sql/src/models/physical_unit_history');
 const videoSQL = require("../sql/src/models/media/video")
 const photoSQL = require("../sql/src/models/media/photo")
 let fs = require("fs"),
@@ -306,7 +307,67 @@ router.route('/upload-media/:user_type/:userID')
             return errors_list.general(res, error);
         }
     })
+router.route('/upload-affiliation-media/:affiliationId/:unitId')
+    .post(celebrate({
+        params: Joi.object().keys({
+            affiliationId: Joi.string().length(36).required(),
+            unitId: Joi.string().length(36).required()
+        }),
+    }), extractFile, async function (req, res) {
+        try {
+            if (req.body.newPrivacyPolicy === global.privacy_policy_private ||
+                req.body.newPrivacyPolicy === global.privacy_policy_friends ||
+                req.body.newPrivacyPolicy === global.privacy_policy_family ||
+                req.body.newPrivacyPolicy === global.privacy_policy_friends_and_family ||
+                req.body.newPrivacyPolicy === global.privacy_policy_public) {
 
+            } else {
+                req.body.newPrivacyPolicy = global.privacy_policy_private
+            }
+            const affiliation = await AffiliationSQL.findByPk(req.params.affiliationId)
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch affiliationID" + req.params.affiliationId
+                })
+            }
+            const unitHistory = await PhysicalUnitHistorySQL.findOne({
+                where: {
+                    physicalUnitId: req.params.unitId,
+                    status: global.physical_unit_status_being_rented,
+                    affiliationId: req.params.affiliationId
+                }
+            })
+            if (!unitHistory) {
+                return res.status(400).json({
+                    success: false,
+                    error: "This unit does not belong to this affiliation"
+                })
+            }
+            let media
+            let nullUser = {
+                id: null,
+                user_type: null
+            }
+            req.body.affiliationId  = req.params.affiliationId,
+            req.body.physicalUnitId = req.params.unitId
+            // console.log(req.file)
+            if (req.file.mimetype == 'video/mp4' || req.file.mimetype == 'video/quicktime') {
+                media = await mediaHelper.uploadVideo(nullUser, req.body, req.file)
+
+            } else {
+                media = await mediaHelper.uploadPhoto(nullUser, req.body, req.file)
+            }
+            return res.status(201).json({
+                success: true,
+                message: `Successfully uploaded ${req.file.mimetype} file onto affiliationId: ${req.params.affiliationId} for unitId: ${req.params.unitId}`,
+                mediaId: media.id
+            })
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+    })
 
 router.route('/update-profile-picture/:user_type/:userID/:mediaId/')
     .put(checkAuth, async function (req, res) {
@@ -374,14 +435,14 @@ router.route('/photos/:photoID')
     .get(checkAuth, async function (req, res) {
         try {
             const imageMeta = await photoSQL.findByPk(req.params.photoID)
-            if(!imageMeta){
+            if (!imageMeta) {
                 return res.status(404).json({
-                    success:false,
-                    error:"Unable to fetch photoID: " +req.params.photoID
+                    success: false,
+                    error: "Unable to fetch photoID: " + req.params.photoID
                 })
             }
             return res.status(200).json({
-                sucess:true,
+                sucess: true,
                 imageMeta: imageMeta
             })
         } catch (error) {
@@ -477,16 +538,74 @@ router.get('/get-all-media-sent-to/:user_type/:userID/', checkAuth, async functi
         return errors_list.general(res, error);
     }
 })
-router.post('/tag-photo-with-user/:photoID/:residentID', checkAuth, async function(req, res){
+router.get('/get-affiliation-photos/:affiliationId', checkAuth, async function (req, res) {
+    try {
+        let user
+        if(req.userData.user_type === global.admin){
+            user = await AdminSQL.findByPk(req.userData.userID)
+            if(!user){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch userId: " + req.userData.userID
+                })
+            }
+        
+        }else if(req.userData.user_type === global.staff){
+            user = await AdminSQL.findByPk(req.userData.userID)
+            if(!user){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch userId: " + req.userData.userID
+                })
+            }
+        }else{
+            return res.status(401).json({
+                success:false,
+                error:"Unauthorized"
+            })
+        }
+        if(user.affiliationId!==req.params.affiliationId){
+            return res.status(401).json({
+                success:false,
+                error:"Unauthorized"
+            })
+        }
+/*         let unitHistoriesCurrentlyRenting = await PhysicalUnitHistorySQL.findAll({
+            where:{
+                affiliationId:req.params.affiliationId,
+                status:global.physical_unit_status_being_rented,
+            }
+        })
+        let unitIds = []
+        unitHistoriesCurrentlyRenting.forEach(u=>{
+            unitIds.push(u.physicalUnitId)
+        }) */
+        let photos = await photoSQL.findAll({
+            where:{
+                // [Op.or]:unitIds,
+                affiliationId:req.params.affiliationId                
+            }
+        })
+        return res.status(200).json({
+            success: true,
+            photos: photos,
+        });
+
+    } catch (error) {
+        console.log(error);
+        return errors_list.general(error);
+    }
+})
+router.post('/tag-photo-with-user/:photoID/:residentID', checkAuth, async function (req, res) {
     try {
         let resident = await ResidentSQL.findByPk(req.params.residentID);
-        if(!resident){ return errors_list.resident_not_found(res, req.params.residentID);}
+        if (!resident) { return errors_list.resident_not_found(res, req.params.residentID); }
 
         let permission_error = await permissionChecker.permissionErrorOverResident(req, res, resident, req.userData.user_type, req.userData.userID);
-        if(permission_error){ return permission_error;}
+        if (permission_error) { return permission_error; }
 
         let photo = await photoSQL.findByPk(req.params.photoID);
-        if(!photo){ return errors_list.photo_not_found(res, req.params.photoID);}
+        if (!photo) { return errors_list.photo_not_found(res, req.params.photoID); }
 
         photo.user_type = global.resident;
         photo.userId = req.params.residentID;

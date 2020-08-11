@@ -38,6 +38,26 @@ module.exports= sequelize.define("photo",{
         type: Sequelize.STRING,
         allowNull: false
     },
+    affiliationId:{
+        type: Sequelize.UUID,
+        allowNull:true,
+    },
+    affiliationId:{
+        type: Sequelize.UUID,
+        references: {
+            model: 'affiliations',
+            key: 'id'
+        },
+        allowNull:true,
+    },
+    physicalUnitId:{
+        type: Sequelize.UUID,
+        references: {
+            model: 'physicalUnits',
+            key: 'id'
+        },
+        allowNull:true,
+    },
     mediaLat: Sequelize.DOUBLE,
     mediaLon: Sequelize.DOUBLE,
     description: Sequelize.TEXT,

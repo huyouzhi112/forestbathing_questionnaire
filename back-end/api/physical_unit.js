@@ -414,15 +414,15 @@ async function (req, res) {
                 {status:global.physical_unit_status_awaiting_return}
            ]        
         }})
-        let unitIds = []
+/*         let unitIds = []
         histories.forEach(h=>{
             unitIds.push(h.physicalUnitId)
         })
         const units = await PhysicalUnitSQL.findAll({where:{id:unitIds}})
-
+ */
         return res.status(200).json({
             success: true,
-            units: units,
+            units: histories,
         })
     } catch (error){
         console.log(error);

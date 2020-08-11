@@ -39,8 +39,9 @@ exports.uploadPhoto = async function (user, mediaDetails, file) {
             dateTaken: new Date(mediaDetails.dateTaken),
             title: mediaDetails.title,
             mimetype: file.mimetype,
-            privacy: mediaDetails.newPrivacyPolicy || global.privacy_policy_private
-
+            privacy: mediaDetails.newPrivacyPolicy || global.privacy_policy_private,
+            affiliationId:mediaDetails.affiliationId,
+            physicalUnitId:mediaDetails.physicalUnitId
         })
         // Tag media, if the tag doesn't exist, create the tag first 
         return photo
@@ -87,7 +88,9 @@ exports.uploadVideo = async function (user, mediaDetails, file) {
             dateTaken: mediaDetails.dateTaken,
             title: mediaDetails.title,
             mimetype: file.mimetype,
-            privacy: mediaDetails.newPrivacyPolicy || global.privacy_policy_private
+            privacy: mediaDetails.newPrivacyPolicy || global.privacy_policy_private,
+            affiliationId:mediaDetails.affiliationId,
+            physicalUnitId:mediaDetails.physicalUnitId
         })
 
         return video

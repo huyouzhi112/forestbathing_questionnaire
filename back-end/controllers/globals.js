@@ -24,8 +24,8 @@ exports.privacy_policy_family = "shown to family"
 exports.privacy_policy_friends_and_family = "shown to friends and family"
 exports.privacy_policy_public = "public"
 
-exports.physical_unit_status_returned = "physical_unit_status_returned"
-exports.physical_unit_status_renter_awaiting_receival = "physical_unit_status_renter_awaiting_receival"
-exports.physical_unit_status_being_rented = "physical_unit_status_being_rented"
-exports.physical_unit_status_awaiting_return = "physical_unit_status_awaiting_return"
+exports.physical_unit_status_returned = "Returned"
+exports.physical_unit_status_renter_awaiting_receival = "Awaiting Receival"
+exports.physical_unit_status_being_rented = "Being Rented"
+exports.physical_unit_status_awaiting_return = "Awaiting Return"
 
