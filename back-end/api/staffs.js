@@ -220,7 +220,6 @@ router.route('/:staffID')
                 });
             }
         } else if (req.userData.user_type === global.admin) {
-            console.log('multiple')
             // Remove staff
             try {
                 //Remove staff from affiliation's list of staffs
@@ -261,7 +260,7 @@ router.route('/:staffID')
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: "staff not apart of an affiliation"
+                        error: "Staff not apart of an affiliation"
                     });
                 }
                 // Verify if staff belonds to admin's affiliation
@@ -739,7 +738,39 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), function (req, res) {
     login.login(req, res, StaffSQL)
 })
-router.put('/edit/change_password', checkAuth, celebrate({ body: AuthenticateValidation.change_password }), function (req, res) {
-    edit_account.change_password(req, res, StaffDB);
+router.put('/edit/change_password/:userId', checkAuth, celebrate({ body: AuthenticateValidation.change_password }), async function (req, res) {
+    try{
+        const user = await StaffSQL.findByPk(req.params.userId)
+        if(!user){
+            return res.status(404).json({
+                success:false,
+                error:"Unable to fetch userID: " + req.params.userId
+            })
+        }
+        if(req.userData.user_type === global.staff && req.userData.userID==req.params.userId){
+
+        }else if(req.userData.user_type === global.admin){
+            const admin = await AdminSQL.findByPk(req.userData.userID)
+            if(!admin){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch userID: " + req.userData.userID
+                })
+            }
+            if(admin.affiliationId != user.affiliationId){
+                return res.status(401).json({
+                    success: false,
+                    error: 'Unauthorized'
+                });
+            }
+        }
+        edit_account.change_password(req.params.userId, req.body.current_password, req.body.new_password, res, StaffSQL);
+
+    }catch(error){
+        return res.status(500).json({
+            success: false,
+            error: error.message
+        });
+    }
 })
 module.exports = router;

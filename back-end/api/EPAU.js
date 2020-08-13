@@ -305,5 +305,14 @@ router.post('/logout',
 //         error: "log out is unsupported",
 //     });
 // });
-
+router.put('/edit/change_password/:userId',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
+    if(req.userData.userID === req.params.userId && req.userData.user_type==global.EPAU){
+        edit_account.change_password(req.params.userId, req.body.current_password, req.body.new_password,res,EPAUSQL);
+    }else{
+        return res.status(401).json({
+            success:false,
+            error:"Unauthorized"
+        })
+    }
+})
 module.exports = router;

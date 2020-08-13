@@ -51,7 +51,7 @@ const put_account = Joi.object().keys({
     birth_date:birth_date,
     age: age,
     gender:gender,
-    // email:email,
+    email:email,
     country:country ,
     // session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     // status: status,
