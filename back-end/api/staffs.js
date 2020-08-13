@@ -748,6 +748,7 @@ router.put('/edit/change_password/:userId', checkAuth, celebrate({ body: Authent
             })
         }
         if(req.userData.user_type === global.staff && req.userData.userID==req.params.userId){
+            edit_account.change_password(req.params.userId, req.body.current_password, req.body.new_password, res, StaffSQL);
 
         }else if(req.userData.user_type === global.admin){
             const admin = await AdminSQL.findByPk(req.userData.userID)
@@ -763,8 +764,21 @@ router.put('/edit/change_password/:userId', checkAuth, celebrate({ body: Authent
                     error: 'Unauthorized'
                 });
             }
+            let newUser = helper.encryptUserPassword(req.body.new_password);
+
+            await user.update({salt:newUser.salt,saltedHash:newUser.saltedHash})
+
+            return res.status(200).json({
+              success:true,
+              message:"Password successfully updated"
+            });
+        }else{
+            return res.status(401).json({
+                success:false,
+                error:'Unauthorized'
+            })
         }
-        edit_account.change_password(req.params.userId, req.body.current_password, req.body.new_password, res, StaffSQL);
+        // edit_account.change_password(req.params.userId, req.body.current_password, req.body.new_password, res, StaffSQL);
 
     }catch(error){
         return res.status(500).json({
