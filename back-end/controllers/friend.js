@@ -635,6 +635,29 @@ exports.getAllFriends = async function (user) {
         // const enpaufriend = await user[`get${user.user_type}_ENPAU_friends`]({ include: ['friend'] })
         // const epfriend = await user[`get${user.user_type}_EP_friends`]({ include: ['friend'] })
         // const residentfriend = await user[`get${user.user_type}_resident_friends`]({ include: ['friend'] })
+        const epaufriend = await sequelize.models[`${userType}_EPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
+        const enpaufriend = await sequelize.models[`${userType}_ENPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
+        const epfriend = await sequelize.models[`${userType}_EP_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
+        const residentfriend = await sequelize.models[`${userType}_resident_friend`].findAll({ where:{userId:user.id},  include: ['friend'] })
+        allFriends = allFriends.concat(epaufriend)
+        allFriends = allFriends.concat(enpaufriend)
+        allFriends = allFriends.concat(epfriend)
+        allFriends = allFriends.concat(residentfriend)
+
+
+        return allFriends
+    } catch (e) {
+        throw e
+    }
+/*    try {
+        let userType = user.user_type
+        if(userType === global.resident){ userType = global.resident;}
+        checkCorrectType(userType)
+        let allFriends = []
+        // const epaufriend = await user[`get${user.user_type}_EPAU_friends`]({ include: ['friend'] })
+        // const enpaufriend = await user[`get${user.user_type}_ENPAU_friends`]({ include: ['friend'] })
+        // const epfriend = await user[`get${user.user_type}_EP_friends`]({ include: ['friend'] })
+        // const residentfriend = await user[`get${user.user_type}_resident_friends`]({ include: ['friend'] })
         allFriends.push(sequelize.models[`${userType}_EPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] }))
         allFriends.push(sequelize.models[`${userType}_ENPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] }))
         allFriends.push(sequelize.models[`${userType}_EP_friend`].findAll({ where:{userId:user.id}, include: ['friend'] }))
@@ -646,7 +669,7 @@ exports.getAllFriends = async function (user) {
     } catch (e) {
         throw e
     }
-
+ */
 }
 exports.getAllRequestsSentByUser = async function (user) {
     try {
