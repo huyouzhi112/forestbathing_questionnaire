@@ -159,7 +159,32 @@ router.get('/session/:user_type/:userId', checkAuth, onlyAllowSystem, async func
     }
 
 })
+router.get('/online-status/:user_type/:userId', checkAuth, async function (req, res) {
+    try {
+        const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
+        if (!session) {
+            return res.status(404).json({
+                success: false,
+                error: `Unable to fetch UserID: ${req.params.userId}`
+            })
+        }
+        let online =true
+        if(session.socketId =='null'){
+            online = false
+        }
+        return res.status(200).json({
+            success: true,
+            online: online,
+        })
+    } catch (e) {
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
 
+})
 
 // Send a call request
 router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
