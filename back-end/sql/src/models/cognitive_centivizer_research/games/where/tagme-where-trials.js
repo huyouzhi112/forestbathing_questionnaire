@@ -1,0 +1,29 @@
+"use strict";
+
+const Sequelize = require('sequelize')
+const sequelize = require('../../../../../database/connection')
+
+module.exports = sequelize.define("tagme-where-trial", {
+    cognitiveCentivizerId: {
+        type: Sequelize.UUID,
+        references: {
+            model: 'tagme-wheres',
+            key: 'id'
+        },
+        primaryKey: true
+    },
+    trialNum: {
+        type: Sequelize.INTEGER,
+        primaryKey: true
+    },
+    startTime: Sequelize.DATE,
+    holeIds: Sequelize.STRING,
+    moleTypes: Sequelize.STRING,
+    // game specific fields
+    highProbHole: Sequelize.INTEGER,
+    // foreign key referenece to tag-me-name.js
+    createdAt: Sequelize.DATE,
+    updatedAt: Sequelize.DATE,
+})
+
+

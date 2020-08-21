@@ -32,13 +32,13 @@ const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
 
 const StudySQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveStudy')
 const ParticipantSQL = require('../sql/src/models/cognitive_centivizer_research/participant')
-const againSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-again')
-const quickSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-quick')
-const whereSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-where')
-const sameSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-same')
-const biggerSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-bigger')
-const onlySQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-only')
-const switchSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-switch')
+// const againSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-again')
+// const quickSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-quick')
+// const whereSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-where')
+// const sameSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-same')
+// const biggerSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-bigger')
+// const onlySQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-only')
+// const switchSQL = require('../sql/src/models/cognitive_centivizer_research/games/tagme-switch')
 
 const global = require('../controllers/globals');
 

@@ -1,0 +1,29 @@
+"use strict";
+
+const Sequelize = require('sequelize')
+const sequelize = require('../../../../../database/connection')
+
+module.exports = sequelize.define("tagme-bigger-trial", {
+    cognitiveCentivizerId: {
+        type: Sequelize.UUID,
+        references: {
+            model: 'tagme-biggers',
+            key: 'id'
+        },
+        primaryKey: true
+    },
+    trialNum: {
+        type: Sequelize.INTEGER,
+        primaryKey: true
+    },
+    startTime: Sequelize.DATE,
+    holeIds: Sequelize.STRING,
+    moleTypes: Sequelize.STRING,
+    // game specific fields
+    greaterNumber:Sequelize.INTEGER,
+    // foreign key referenece to tag-me-name.js
+    createdAt: Sequelize.DATE,
+    updatedAt: Sequelize.DATE,
+})
+
+

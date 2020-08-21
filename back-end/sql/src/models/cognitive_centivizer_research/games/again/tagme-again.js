@@ -1,0 +1,69 @@
+"use strict";
+
+const Sequelize = require('sequelize')
+const sequelize = require('../../../../../database/connection')
+
+module.exports = sequelize.define("tagme-again", {
+
+    id:{
+        type:Sequelize.UUID,
+        primaryKey:true
+    },
+    studyId: {
+        type: Sequelize.UUID,
+        references: {
+            model: 'cognitiveStudies',
+            key: 'id'
+        },
+        allowNull:false,
+        // primaryKey: true
+    },
+    sessionNumber: {
+        type: Sequelize.INTEGER,
+        allowNull:false,
+        // primaryKey: true,
+    },
+    blockNumber: {
+        type: Sequelize.INTEGER,
+        allowNull:false,
+        // primaryKey: true,
+    },
+    orderNumber: {
+        type: Sequelize.INTEGER,
+        allowNull:false,
+        // primaryKey: true,
+    },
+    // participant data
+    participantNumber: {
+        type: Sequelize.INTEGER
+    },
+    participantId: {
+        type: Sequelize.UUID,
+        references: {
+            model: 'cognitiveParticipants',
+            key: 'id'
+        },
+        // primaryKey:true
+    },
+
+    // game settings
+    name: Sequelize.STRING,
+    numHoles: Sequelize.INTEGER,
+    numRows: Sequelize.INTEGER,
+    moleDuration: Sequelize.INTEGER,
+    moleInterval: Sequelize.INTEGER,
+    cryDuration: Sequelize.INTEGER,
+    holeLayout: Sequelize.STRING,
+    startTime: Sequelize.DATE,
+    endTime: Sequelize.DATE,
+    finalScore: Sequelize.INTEGER,
+
+    // game specific
+    totalTrials: Sequelize.INTEGER,
+    nBack: Sequelize.INTEGER,
+    maxMoleNum: Sequelize.INTEGER,
+    congruentChance: Sequelize.FLOAT,
+    createdAt: Sequelize.DATE,
+    updatedAt: Sequelize.DATE,
+})
+
