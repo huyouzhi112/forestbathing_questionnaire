@@ -27,10 +27,11 @@ const dbPort = process.env.DB_PORT || 27017;
 //     console.log('Connect to DB successfully');
 // });
 
-require("./redis/connection")
 require("./sql/database/connection")
 require("./sql/database/relations")()
 require("./sql/database/setupParanoid")()
+require("./redis/connection")
+
 // Declare api constiables
 const cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
 const experientialCentivizer = require('./api/sessions/experientialcentivizer');
