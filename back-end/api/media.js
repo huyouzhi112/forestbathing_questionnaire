@@ -596,6 +596,66 @@ router.get('/get-affiliation-photos/:affiliationId', checkAuth, async function (
         return errors_list.general(error);
     }
 })
+router.get('/get-unit-photos/:affiliationId/:unitId', checkAuth, async function (req, res) {
+    try {
+        let user
+        if(req.userData.user_type === global.admin){
+            user = await AdminSQL.findByPk(req.userData.userID)
+            if(!user){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch userId: " + req.userData.userID
+                })
+            }
+        
+        }else if(req.userData.user_type === global.staff){
+            user = await AdminSQL.findByPk(req.userData.userID)
+            if(!user){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch userId: " + req.userData.userID
+                })
+            }
+        }else{
+            return res.status(401).json({
+                success:false,
+                error:"Unauthorized"
+            })
+        }
+        if(user.affiliationId!==req.params.affiliationId){
+            return res.status(401).json({
+                success:false,
+                error:"Unauthorized"
+            })
+        }
+/*         let unitHistoriesCurrentlyRenting = await PhysicalUnitHistorySQL.findAll({
+            where:{
+                affiliationId:req.params.affiliationId,
+                status:global.physical_unit_status_being_rented,
+            }
+        })
+        let unitIds = []
+        unitHistoriesCurrentlyRenting.forEach(u=>{
+            unitIds.push(u.physicalUnitId)
+        }) */
+
+        let photos = await photoSQL.findAll({
+            where:{
+                // [Op.or]:unitIds,
+                physicalUnitId: req.params.unitId,
+                affiliationId:req.params.affiliationId                
+            }
+        })
+        return res.status(200).json({
+            success: true,
+            photos: photos,
+        });
+
+    } catch (error) {
+        console.log(error);
+        return errors_list.general(error);
+    }
+})
 router.post('/tag-photo-with-user/:photoID/:residentID', checkAuth, async function (req, res) {
     try {
         let resident = await ResidentSQL.findByPk(req.params.residentID);
