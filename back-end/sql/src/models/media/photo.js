@@ -38,10 +38,10 @@ module.exports= sequelize.define("photo",{
         type: Sequelize.STRING,
         allowNull: false
     },
-    affiliationId:{
-        type: Sequelize.UUID,
-        allowNull:true,
-    },
+    // affiliationId:{
+    //     type: Sequelize.UUID,
+    //     allowNull:true,
+    // },
     affiliationId:{
         type: Sequelize.UUID,
         references: {

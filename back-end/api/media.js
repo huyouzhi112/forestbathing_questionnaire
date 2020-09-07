@@ -606,7 +606,12 @@ router.post('/tag-photo-with-user/:photoID/:residentID', checkAuth, async functi
 
         let photo = await photoSQL.findByPk(req.params.photoID);
         if (!photo) { return errors_list.photo_not_found(res, req.params.photoID); }
-
+        if(resident.affiliationId != photo.affiliationId){
+            return res.status(401).json({
+                success:false,
+                error: "Photo was not taken at the affiliation of the resident"
+            })
+        }
         photo.user_type = global.resident;
         photo.userId = req.params.residentID;
 
