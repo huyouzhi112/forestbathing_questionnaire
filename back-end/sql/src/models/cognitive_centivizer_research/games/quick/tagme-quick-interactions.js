@@ -22,6 +22,7 @@ module.exports = sequelize.define("tagme-quick-interaction", {
     },
     id:{
         type:Sequelize.INTEGER,
+        // defaultValue:Sequelize.INTEGER,
         primaryKey:true
     },
     time:Sequelize.DATE,

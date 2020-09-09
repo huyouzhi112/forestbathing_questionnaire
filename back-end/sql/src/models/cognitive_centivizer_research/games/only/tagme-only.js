@@ -7,7 +7,8 @@ module.exports = sequelize.define("tagme-only", {
 
     id:{
         type:Sequelize.UUID,
-        primaryKey:true
+        defaultValue:Sequelize.UUIDV4,
+    primaryKey:true
     },
     studyId: {
         type: Sequelize.UUID,

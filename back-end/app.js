@@ -312,7 +312,7 @@ router.get('/', function(req, res) {
 const global = require('./controllers/globals')
 // Set up the route
 // app.use('/', router);
-app.use('/api/cognitive-centivizer', reqLogging,checkAuth, cognitiveCentivizer);
+app.use('/api/cognitive-centivizer'/* , reqLogging ,checkAuth,*/, cognitiveCentivizer);
 app.use('/api/physical-centivizer', reqLogging,checkAuth, physicalCentivizer);
 app.use('/api/experiential-centivizer', reqLogging,checkAuth, experientialCentivizer);
 app.use('/api/experiential-centivizer-vr', reqLogging,checkAuth, virtualReality);

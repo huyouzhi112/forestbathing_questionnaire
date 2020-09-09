@@ -151,9 +151,9 @@ router.post('/braintagger', async function (req, res) {
         let DB, trialDB, interactionDB, missDB;
         let preData = {
             studyId: data.studyId,
-            sessionNum: data.sessionNum,
-            blockNum: data.blockNum,
-            orderNum: data.orderNum,
+            sessionNumber: data.sessionNum,
+            blockNumber: data.blockNum,
+            orderNumber: data.orderNum,
             name: data.name,
             numHoles: data.numHoles,
             numRows: data.numRows,
@@ -268,10 +268,19 @@ router.post('/braintagger', async function (req, res) {
         
         
         let preInteractions = []
+        let countId = 0
+        let lastTrialNum = data.interactions[0].trialNum
+
         data.interactions.forEach((t) => {
+            if(lastTrialNum!=t.trialNum){
+                countId++
+            }else{
+                countId = 0
+            }
             let ind = {
                 cognitiveCentivizerId: aggregateData.id,
                 trialNum: t.trialNum,
+                id:countId,
                 time:t.time,
                 holeId:t.holeId,
                 reactionTime:t.reactionTime,
@@ -281,10 +290,17 @@ router.post('/braintagger', async function (req, res) {
             }
             preInteractions.push(ind)
         })
-        const interactions = await interaction.bulkCreate(preInteractions)
+        console.log("Making interactions")
+        const interactions = await interactionDB.bulkCreate(preInteractions)
 
         let preMisses = []
+        countId = 0
         data.missed.forEach((t) => {
+            if(lastTrialNum!=t.trialNum){
+                countId++
+            }else{
+                countId = 0
+            }
             let ind = {
                 cognitiveCentivizerId: aggregateData.id,
                 trialNum: t.trialNum,
@@ -294,17 +310,22 @@ router.post('/braintagger', async function (req, res) {
             }
             preMisses.push(ind)
         })
-        const misses = await interaction.bulkCreate(preMisses)
+        console.log("making misses")
+        const misses = await missDB.bulkCreate(preMisses)
 
         return res.status(200).json({
             success:true,
             message:"Successfully uploaded data",
             aggregateData:aggregateData,
             trials:trials,
+            interactions:interactions,
             misses:misses
         })
     } catch (e) {
-        throw e
+        return res.status(500).json({
+            success:false,
+            error:e.message
+        })
     }
 })
 router.get('/researcher/', async function (req, res) {

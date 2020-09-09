@@ -8,6 +8,7 @@ module.exports = sequelize.define("tagme-where", {
 
     id:{
         type:Sequelize.UUID,
+        defaultValue:Sequelize.UUIDV4,
         primaryKey:true
     },
     studyId: {
