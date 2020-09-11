@@ -220,6 +220,7 @@ app.use("/back-end/bin/centivizer_newbrunswick", isResearcher);
 app.use("/back-end/bin/centivizer_newbrunswick", express.static(path.join("back-end/bin/centivizer_newbrunswick")));
 app.use("/affiliation-dashboard", express.static(path.join("affiliation-dashboard")));
 app.use("/family-dashboard", express.static(path.join("family-dashboard")));
+app.use("../cognitive-centivizer/build", express.static(path.join("demo")));
 
 //files
 // const canAccessFiles = require("./middleware/fileAccess")
