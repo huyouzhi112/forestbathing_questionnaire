@@ -379,8 +379,8 @@ router.route('/:groupID')
             {
                 attributes: { exclude: ['createdAt', 'updatedAt'] },
                 include: [
-                    { model: ResidentSQL, as: global.resident, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date', 'age'] },
-                    { model: StaffSQL, as: global.staff, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date', 'age'] }
+                    { model: ResidentSQL, as: global.resident, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date', 'age','user_type'] },
+                    { model: StaffSQL, as: global.staff, through: { attributes: [] }, attributes: ['id', 'first_name', 'last_name', 'birth_date', 'age','user_type'] }
                 ]
             })
         if (!group) {
