@@ -639,7 +639,7 @@ exports.getAllFriends = async function (user) {
         const enpaufriend = await sequelize.models[`${userType}_ENPAU_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
         const epfriend = await sequelize.models[`${userType}_EP_friend`].findAll({ where:{userId:user.id}, include: ['friend'] })
         const residentfriend = await sequelize.models[`${userType}_resident_friend`].findAll({ where:{userId:user.id},  include: ['friend'] })
-        console.log(residentfriend.toJSON())
+        console.log(residentfriend.get({ plain: true}))
         allFriends = allFriends.concat(epaufriend)
         allFriends = allFriends.concat(enpaufriend)
         allFriends = allFriends.concat(epfriend)
