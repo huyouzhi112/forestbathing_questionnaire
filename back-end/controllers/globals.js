@@ -7,8 +7,8 @@
 // global.staff = "staff"
 // global.system = "system"
 // global.centivizer_people = "centivizer_people"
-
 exports.EP = "EP"
+exports.researcher = "cognitiveresearcher"
 exports.EPAU = "EPAU"
 exports.ENPAU = "ENPAU"
 exports.resident = "resident"
