@@ -2,7 +2,7 @@
 
 const express = require('express');
 const router = express.Router();
-
+const logger = require('../../logger')
 // Connect to database
 const SessionDB = require('../../sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer');
 const CognitiveFridayDB = require('../../models/cognitivecentivizerfriday');
@@ -146,6 +146,8 @@ router.route('/')
 
 // This route will be for only research studies
 router.post('/braintagger', async function (req, res) {
+    logger.debug("POST /braintagger")
+    logger.debug(req)
     try {
         let data = req.body
         let DB, trialDB, interactionDB, missDB;
@@ -230,15 +232,18 @@ router.post('/braintagger', async function (req, res) {
         }
         const aggregateData = await DB.create(preData)
         let preTrials = []
+        let countId = 0
         data.trials.forEach((t) => {
             let indTrial = {
                 cognitiveCentivizerId: aggregateData.id,
                 trialNum: t.trialNum,
+                id: countId,
                 startTime: t.startTime,
                 holeIds: JSON.stringify(t.holeIds),
                 moleTypes: JSON.stringify(t.moleTypes)
             }
-
+            logger.debug('ID @@@@@@@@@@@', indTrial)
+            countId++
             if (preData.name == "TagMeQuick") {
 
             } else if (preData.name == "TagMeSame") {
@@ -268,8 +273,8 @@ router.post('/braintagger', async function (req, res) {
         
         
         let preInteractions = []
-        let countId = 0
-        let lastTrialNum = data.interactions[0].trialNum
+        countId = 0
+        let lastTrialNum =((data.interactions.length) ? data.interactions[0].trialNum : 0);
 
         data.interactions.forEach((t) => {
             if(lastTrialNum!=t.trialNum){
@@ -322,6 +327,8 @@ router.post('/braintagger', async function (req, res) {
             misses:misses
         })
     } catch (e) {
+        // logger.error(e)
+        console.log('@@@@@@@@@@@@', e)
         return res.status(500).json({
             success:false,
             error:e.message
