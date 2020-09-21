@@ -229,11 +229,11 @@ router.get('/study/:studyId',async function(req,res){
                     }
                 }); 
 
-                const session_obj = {"id": session.id, trials: trial_data, misses: misses_data, interactions: interactions_data}
+                const session_obj = {session: session, trials: trial_data, misses: misses_data, interactions: interactions_data}
                 result[game.name].push(session_obj)
             }
         }
-        
+
         return res.status(201).json({
             success:true,
             sessions: result
