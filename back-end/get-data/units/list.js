@@ -111,6 +111,16 @@ function createTitlesForEntity(entity_type, minimized) {
             return { first_name: "First Name", last_name: "Last Name" }
         }
         return { first_name: "First Name", last_name: "Last Name", email: "Email" }
+    } else if (entity_type == global.study) {
+        if (minimized) {
+            return { first_name: "First Name", last_name: "Last Name" }
+        }
+        return { id:"studyId", description: "description", Location_IRB: "Location_IRB", Ethics_Protocol_Number:'Ethics_Protocol_Number','headResearcherId':"Head researcher id"}
+    } else if (entity_type == global.researcher) {
+        if (minimized) {
+            return { first_name: "First Name", last_name: "Last Name" }
+        }
+        return { id:'researcherId', first_name: "First Name", last_name: "Last Name", email: "Email" }
     } 
 }
 function createListHTML(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunctionCreator, rowClickFunctionCreator) {

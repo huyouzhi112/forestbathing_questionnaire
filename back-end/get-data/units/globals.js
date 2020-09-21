@@ -10,6 +10,7 @@ global.group = "group"
 global.game_entry = "game_entry"
 global.video_entry = "video_entry"
 global.units= "units"
+global.study = 'study'
 
 global.friend_field = "friends"
 

@@ -27,10 +27,11 @@ const dbPort = process.env.DB_PORT || 27017;
 //     console.log('Connect to DB successfully');
 // });
 
-require("./redis/connection")
 require("./sql/database/connection")
 require("./sql/database/relations")()
 require("./sql/database/setupParanoid")()
+require("./redis/connection")
+
 // Declare api constiables
 const cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
 const experientialCentivizer = require('./api/sessions/experientialcentivizer');
@@ -119,13 +120,13 @@ const participants = require('./sql/src/models/cognitive_centivizer_research/par
 const researcherCognitive = require('./sql/src/models/cognitive_centivizer_research/researcher')
 const researcherRoleCognitive = require('./sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
 
-const again = require('./sql/src/models/cognitive_centivizer_research/games/tagme-again')
-const bigger = require('./sql/src/models/cognitive_centivizer_research/games/tagme-bigger')
-const only = require('./sql/src/models/cognitive_centivizer_research/games/tagme-only')
-const same = require('./sql/src/models/cognitive_centivizer_research/games/tagme-same')
-const where = require('./sql/src/models/cognitive_centivizer_research/games/tagme-where')
-const tswitch = require('./sql/src/models/cognitive_centivizer_research/games/tagme-switch')
-const quick = require('./sql/src/models/cognitive_centivizer_research/games/tagme-quick')
+// const again = require('./sql/src/models/cognitive_centivizer_research/games/tagme-again')
+// const bigger = require('./sql/src/models/cognitive_centivizer_research/games/tagme-bigger')
+// const only = require('./sql/src/models/cognitive_centivizer_research/games/tagme-only')
+// const same = require('./sql/src/models/cognitive_centivizer_research/games/tagme-same')
+// const where = require('./sql/src/models/cognitive_centivizer_research/games/tagme-where')
+// const tswitch = require('./sql/src/models/cognitive_centivizer_research/games/tagme-switch')
+// const quick = require('./sql/src/models/cognitive_centivizer_research/games/tagme-quick')
 const videoStreamingAPI = require('./api/videostreaming')
 const physicalUnitsAPI = require("./api/physical_unit")
 const game_videos = require('./api/gameVideos');
@@ -312,7 +313,7 @@ router.get('/', function(req, res) {
 const global = require('./controllers/globals')
 // Set up the route
 // app.use('/', router);
-app.use('/api/cognitive-centivizer', reqLogging,checkAuth, cognitiveCentivizer);
+app.use('/api/cognitive-centivizer'/* , reqLogging ,checkAuth,*/, cognitiveCentivizer);
 app.use('/api/physical-centivizer', reqLogging,checkAuth, physicalCentivizer);
 app.use('/api/experiential-centivizer', reqLogging,checkAuth, experientialCentivizer);
 app.use('/api/experiential-centivizer-vr', reqLogging,checkAuth, virtualReality);
@@ -338,7 +339,7 @@ app.use(`/api/${global.group}`, checkAuth, groups);
 app.use('/api/family-groups', checkAuth, familyGroups);
 app.use(`/api/${global.affiliation}`, checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
-app.use('/api/cognitive-research', cognitveResearcherRoutes);
+app.use('/api/cognitiveresearcher', checkAuth, cognitveResearcherRoutes);
 app.use('/api/media',mediaRoutes)
 app.use('/api/profile',temporaryProfileLogin)
 app.use('/api/video-streaming',videoStreamingAPI)
