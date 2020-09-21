@@ -338,7 +338,7 @@ app.use(`/api/${global.group}`, checkAuth, groups);
 app.use('/api/family-groups', checkAuth, familyGroups);
 app.use(`/api/${global.affiliation}`, checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
-app.use('/api/cognitive-research', cognitveResearcherRoutes);
+app.use('/api/cognitiveresearcher', checkAuth, cognitveResearcherRoutes);
 app.use('/api/media',mediaRoutes)
 app.use('/api/profile',temporaryProfileLogin)
 app.use('/api/video-streaming',videoStreamingAPI)
