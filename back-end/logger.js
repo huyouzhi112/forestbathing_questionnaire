@@ -3,7 +3,7 @@ const { createLogger, transports, format } = require('winston');
 
 const _transports = {
     console: new transports.Console({ level: 'warn' }),
-    // file: new winston.transports.File({ filename: 'combined.log', level: 'error' })
+    file: new transports.File({ filename: '/var/log/centivizer.log', level: 'error' })
 };
 
 const logger = createLogger({
@@ -18,7 +18,7 @@ const logger = createLogger({
         return `${timestamp} ${level}: ${message}`;
     }),
   ),
-  transports: [_transports.console]
+  transports: [_transports.console, _transports.file]
 });
 
 if (process.env.DEBUG === 'TRUE') {
