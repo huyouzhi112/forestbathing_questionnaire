@@ -1,0 +1,106 @@
+.friend-options{
+    float:right;
+    top:10px;
+}
+
+.request-options{
+    display: inline;
+}
+
+#profile_info_bg_container{
+    background-color: white;
+    margin-left: 0;
+}
+
+.row{
+    margin-bottom: 1.5vh;
+}
+
+.chart-div{
+    width: 48%;
+    /* height: 50vh; */
+    margin:1%;
+    padding:20px;
+    display: inline-block;
+    /* margin-left: 2vw; */
+    /* margin-right:2vw; */
+    background-color: white;
+    border-radius: 5px;
+    -webkit-box-shadow: 1px 0px 5px 0px rgba(230,230,230,1);
+    -moz-box-shadow: 1px 0px 5px 0px rgba(230,230,230,1);
+    box-shadow: 1px 0px 5px 0px rgba(230,230,230,1);
+    vertical-align: top;
+    /* overflow-y: scroll; */
+}
+.chart-div h5{
+    float:left;
+}
+.chart-tab{
+    margin-bottom:0px;
+}
+
+/* .chart-div h5{
+    margin-left: 1vw;
+    margin-bottom: 0px;
+    margin-top: 1vh;
+} */
+.chart-pie{
+    margin-top: 1vh;
+    margin-bottom: 1vh;;
+}
+.chart-bar{
+    margin-top: 1vh;
+    margin-bottom: 1vh;;
+}
+.bar-chart-wrapper{
+    height: 40vh;
+}
+
+.temporal-chart-container{
+   
+    display: inline-block;
+    margin:1%;
+    width: 48%;
+    padding:20px;
+    background-color: white;
+    border-radius: 5px;
+    -webkit-box-shadow: 1px 0px 5px 0px rgba(230,230,230,1);
+    -moz-box-shadow: 1px 0px 5px 0px rgba(230,230,230,1);
+    box-shadow: 1px 0px 5px 0px rgba(230,230,230,1);
+    vertical-align: top;
+    /* margin-left: 2vw; */
+    /* margin-right:2vw; */
+}
+
+/* .temporal-chart-container h5{
+    margin-left: 2vw;
+    margin-top: 1vh;
+} */
+
+
+
+/* summary boxes ----------------------------------------------------------------------------------------------------*/
+/* .summaryBox{
+
+} */
+.summary-box-icon-div{
+    display: inline-block;
+    width: 50%;
+    font-size: xx-large;
+}
+.summary-box-text-div{
+    display: inline-block;
+    width: 50%;
+}
+/* .summary-box-text-title-div{
+
+} */
+/* .summary-box-text-line-div{
+
+} */
+.summary-box-text-line-unit-div{
+    display: inline-block;
+}
+.summary-box-text-line-value-div{
+    display: inline-block;
+}
