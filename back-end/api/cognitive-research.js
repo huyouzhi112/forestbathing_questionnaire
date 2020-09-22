@@ -194,28 +194,49 @@ router.get('/study/:studyId',async function(req,res){
                 error: "You must be a researcher of this study to fetch the data"
             })
         }
-        console.log(`SELECT * FROM tagme-quicks where studyId='${req.params.studyId}' FULL OUTER JOIN tagme-quick-interactions ON tagme-quicks.id=tagme-quick-interactions.cognitiveCentivizerId`)
-        const quicks = await sequelize.query(" SELECT * FROM `tagme-agains` LEFT JOIN `tagme-again-interactions` ON `tagme-again-interactions`.id=`tagme-again-interactions`.cognitiveCentivizerId UNION ALL SELECT * FROM `tagme-agains` RIGHT JOIN  `tagme-again-interactions` ON `tagme-again-interactions`.id=`tagme-again-interactions`.cognitiveCentivizerId WHERE `tagme-agains`.studyId = '0efe9072-5153-4f7c-bdfb-8de80fe37114';")
-        // const quicks = tag_me_quick.findAll({where:{studyId:req.params.studyId},include:[tag_me_quick_interactions,tag_me_quick_misses,tag_me_quick_trials]})
-        // const wheres = await tag_me_where.findAll({where:{studyId:req.params.studyId},include:[tag_me_where_interactions,tag_me_where_misses,tag_me_where_trials]})
-        // const agains = await tag_me_again.findAll({where:{studyId:req.params.studyId},include:[tag_me_again_interactions,tag_me_again_misses,tag_me_again_trials]})
-        // const biggers = await tag_me_bigger.findAll({where:{studyId:req.params.studyId},include:[tag_me_bigger_interactions,tag_me_bigger_misses,tag_me_bigger_trials]})
-        // const sames = await tag_me_same.findAll({where:{studyId:req.params.studyId},include:[tag_me_same_interactions,tag_me_same_misses,tag_me_same_trials]})
-        // const switchs = await tag_me_switch.findAll({where:{studyId:req.params.studyId},include:[tag_me_switch_interactions,tag_me_switch_misses,tag_me_switch_trials]})
-        // const onlys = await tag_me_only.findAll({where:{studyId:req.params.studyId},include:[tag_me_only_interactions,tag_me_only_misses,tag_me_only_trials]})
+
+        const games = [tag_me_again, tag_me_bigger, tag_me_switch, tag_me_where, tag_me_quick, tag_me_same, tag_me_only]
+        const game_data = [tag_me_again_trials, tag_me_again_interactions, tag_me_again_misses, tag_me_bigger_trials, tag_me_bigger_interactions, tag_me_bigger_misses, tag_me_switch_trials, tag_me_switch_interactions, tag_me_switch_misses, tag_me_where_trials, tag_me_where_interactions, tag_me_where_misses, tag_me_quick_trials, tag_me_quick_interactions, tag_me_quick_misses, tag_me_same_trials, tag_me_same_interactions, tag_me_same_misses, tag_me_only_trials, tag_me_only_interactions, tag_me_only_misses]
+        const result = {}
+
+        for(const game of games){
+            result[game.name] = []
+            const sessions = await game.findAll({
+                where: {
+                    studyId: req.params.studyId
+                }
+            }); 
+            for(const session of sessions){
+                const trials = game_data.find(element => element.name.includes(game.name) && element.name.includes("trial"))
+                const misses = game_data.find(element => element.name.includes(game.name) && element.name.includes("miss"))
+                const interactions = game_data.find(element => element.name.includes(game.name) && element.name.includes("interaction"))
+
+                const trial_data = await trials.findAll({
+                    where: {
+                        cognitiveCentivizerId: session.id
+                    }
+                }); 
+
+                const misses_data = await misses.findAll({
+                    where: {
+                        cognitiveCentivizerId: session.id
+                    }
+                }); 
+
+                const interactions_data = await interactions.findAll({
+                    where: {
+                        cognitiveCentivizerId: session.id
+                    }
+                }); 
+
+                const session_obj = {session: session, trials: trial_data, misses: misses_data, interactions: interactions_data}
+                result[game.name].push(session_obj)
+            }
+        }
 
         return res.status(201).json({
             success:true,
-            sessions:{
-                quicks:quicks[0],
-                // wheres:wheres,
-                // agains:agains,
-                // biggers:biggers,
-                // sames:sames,
-                // switchs:switchs,
-                // onlys:onlys
-            }
-
+            sessions: result
         })
     }catch(e){
         return res.status(500).json({
