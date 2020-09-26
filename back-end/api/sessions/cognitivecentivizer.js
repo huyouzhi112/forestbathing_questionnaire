@@ -192,7 +192,7 @@ router.post('/braintagger', async function (req, res) {
             }
             preInteractions.push(ind)
         })
-        console.log("Making interactions")
+        logger.debug("Making interactions")
         const interactions = await interactionDB.bulkCreate(preInteractions)
 
         let preMisses = []
@@ -213,7 +213,7 @@ router.post('/braintagger', async function (req, res) {
             }
             preMisses.push(ind)
         })
-        console.log("making misses")
+        logger.debug("making misses")
         const misses = await missDB.bulkCreate(preMisses)
 
         return res.status(200).json({
@@ -233,8 +233,7 @@ router.post('/braintagger', async function (req, res) {
             })
         } else {
             // logger.error(e)
-            console.log('@@@@@@@@@@@@', e)
-            console.log(typeof e)
+            logger.debug('@@@@@@@@@@@@', e)
             return res.status(500).json({
                 success: false,
                 error: e.message
