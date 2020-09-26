@@ -138,8 +138,8 @@ router.post('/braintagger', async function (req, res) {
                 trialNum: t.trialNum,
                 id: countId,
                 startTime: t.startTime,
-                holeIds: JSON.stringify(t.holeIds),
-                moleTypes: JSON.stringify(t.moleTypes)
+                holeIds: t.holeIds,
+                moleTypes: t.moleTypes
             }
             countId++
             if (preData.name == "TagMeQuick") {
