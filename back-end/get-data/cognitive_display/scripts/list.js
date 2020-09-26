@@ -306,7 +306,9 @@ function createCSVFromCompleteArray(titles, data, type) {
                     // Do this to escape the commas and quotes
                     field = field.replace(/"/g, '')
                     field = "\"" + field + "\""
-                }
+                } else if (key == 'misses' || key == 'trials' || key == 'interactions'){
+                    field = String(row[key].length)
+                }   
                 result += field + ',';
 
             }

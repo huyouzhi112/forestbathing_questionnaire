@@ -77,7 +77,7 @@ function createTitlesForEntity(entity_type, minimized) {
         if(minimized){
 
         }
-        return {cognitiveCentivizerId:"Game ID", id:"Trial #", startTime:"Start Time", holeIds:"Hole Ids", moleTypes:"Mole Types"}
+        return {cognitiveCentivizerId:"Game ID", trialNum:"Trial #", startTime:"Start Time", holeIds:"Hole Ids", moleTypes:"Mole Types"}
     }
 }
 function valueFromTitles(title, entity) {
