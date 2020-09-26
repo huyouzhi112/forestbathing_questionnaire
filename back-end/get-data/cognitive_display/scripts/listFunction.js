@@ -55,12 +55,12 @@ function createTitlesForEntity(entity_type, minimized) {
     if (entity_type == global.cognitive_centivizer) {
         if (minimized) {
             return {
-                id: "Id", studyId: "StudyId", sessionNumber: "Session Number", participantNumber: "Participant Number", misses: "# of Misses", interactions: "# of Interactions", trials: "# of Trials"
+                id: "Id", studyId: "StudyId", sessionNumber: "Session Number", participantNumber: "Participant Number", language: "Language", misses: "# of Misses", interactions: "# of Interactions", trials: "# of Trials"
                 , name: "Game Name", numHoles: "Number Of Holes", numRows: "Number Of Rows", holeLayout: "Hole layout", startTime: "Start Time", endTime: "End Time", finalScore: "Final Score"
             }
         }
         return {
-            id: "Id", studyId: "StudyId", sessionNumber: "Session Number", participantNumber: "Participant Number", misses: "# of Misses", interactions: "# of Interactions", trials: "# of Trials"
+            id: "Id", studyId: "StudyId", sessionNumber: "Session Number", participantNumber: "Participant Number", language: "Language", misses: "# of Misses", interactions: "# of Interactions", trials: "# of Trials"
             , name: "Game Name", numHoles: "Number Of Holes", numRows: "Number Of Rows", holeLayout: "Hole layout", startTime: "Start Time", endTime: "End Time", finalScore: "Final Score"
         }
     }else if(entity_type == global.interactions){
