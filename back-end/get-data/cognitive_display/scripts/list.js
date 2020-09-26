@@ -63,11 +63,11 @@ function createListHTML(entities, titles, listId, thereCanOnlyBeOne, extraFuncti
 
     //view button column
     if (extraFunctionButtons) {
-        extraFunctionButtons.forEach(o=>{
+        extraFunctionButtons.forEach(o => {
             let th_button = document.createElement('th');
             th_button.setAttribute('id', 'button_column_head');
             th_button.textContent = '';
-            head_row.appendChild(th_button);  
+            head_row.appendChild(th_button);
         })
 
     }
@@ -122,8 +122,8 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, extraFunctionBu
         }
 
         if (extraFunctionButtons) {
-            console.log(entity)
-            extraFunctionButtons.forEach((b)=>{
+            // console.log(entity)
+            extraFunctionButtons.forEach((b) => {
                 // Add your view buttons here
                 // console.log(b,extraFunctionButtons)
                 let buttonClickFunction = b.func(entity);
@@ -166,16 +166,16 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, extraFunctionBu
 }
 function createSearchBar(entities, search_type, recreateListFunction) {
     const searchDiv = document.createElement('div')
-    searchDiv.setAttribute("class","search_bar")
-   const search =  document.createElement("input")
-   search.setAttribute('type','text')
-   search.setAttribute("placeholder",`Search ${search_type}s`)
-   search.addEventListener('keyup', (e) => {
-       if(e.code==="Enter"){
-        let cloneSessions = entities.slice()
-        cloneSessions = searchThroughData(search.value, cloneSessions)
-        recreateListFunction(cloneSessions)
-       }
+    searchDiv.setAttribute("class", "search_bar")
+    const search = document.createElement("input")
+    search.setAttribute('type', 'text')
+    search.setAttribute("placeholder", `Search ${search_type}s`)
+    search.addEventListener('keyup', (e) => {
+        if (e.code === "Enter") {
+            let cloneSessions = entities.slice()
+            cloneSessions = searchThroughData(search.value, cloneSessions)
+            recreateListFunction(cloneSessions)
+        }
 
     })
     searchDiv.appendChild(search)
@@ -277,52 +277,57 @@ function get_checked_names_and_ids(listId) {
     })
     return selectedKeys;
 }
-function createCSV(titles, data){
+function createCSV(titles, data, type) {
     let csvString = ''
-    for(let title in titles){
+    for (let title in titles) {
         csvString += titles[title] + ','
 
     }
     csvString += "\n"
-    csvString 
-    
-    let arrayStuff = createCSVFromCompleteArray(0, data)
-    for(let title in arrayStuff.titles){
-        csvString += arrayStuff.titles[title] + ','
+    let result = createCSVFromCompleteArray(titles, data, type)
+    // console.log(result)
+    csvString += result
 
-    }
-    csvString+= arrayStuff.string
-    console.log(csvString)
     let blob = new Blob([csvString], { type: "text/plain;charset=utf-8" })
-    saveAs(blob, "games.csv");
+    saveAs(blob, type + ".csv");
 }
 /* 
     Array who's values' keys don't change
 */
-function createCSVFromCompleteArray(pushToRightNumCells, array){
-    let csvString = ''
-    let keys = new Set()
-    if(array.length==0){
-        return ''
-    }
-    for(let k in array[0]){
-        keys.add(k)
-    }
-    array.forEach((session,i)=>{
-        keys.forEach(k=>{
-            if(Array.isArray(session[k])){
-                let arrayStuff = createCSVFromCompleteArray(pushToRightNumCells, session[k])
-                if(i==0){
-                    keys = new Set([keys, arrayStuff.titles])
+function createCSVFromCompleteArray(titles, data, type) {
+    titles = Object.keys(titles);
+    result = ""
+    for (const row of data) {
+        if (type === "session") {
+            for (const key of titles) {
+                // need to do this incase there's a comma
+                let field = String(row[type][key])
+                if (field.includes(',')) {
+                    // Do this to escape the commas and quotes
+                    field = field.replace(/"/g, '')
+                    field = "\"" + field + "\""
                 }
-                csvString += arrayStuff.string + ','
+                result += field + ',';
+
             }
-            for(let i =0;i<pushToRightNumCells;i++){
-                csvString += ","
+            result += "\n";
+        } else {
+            for (const sub_row of row[type]) {
+                for (const key of titles) {
+                    // need to do this incase there's a comma
+                    let field = String(sub_row[key])
+                    if (field.includes(',')) {
+                        // Do this to escape the commas and quotes
+                        field = field.replace(/"/g, '')
+                        field = "\"" + field + "\""
+                    }
+                    
+                    result += field + ',';
+
+                }
+                result += "\n";
             }
-            csvString += session[k] +','
-        })
-        csvString += "\n"
-    })
-    return {titles:keys,string:csvString}
+        }
+    }
+    return result
 }
