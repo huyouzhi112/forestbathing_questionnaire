@@ -50,7 +50,7 @@ router.post('/braintagger', async function (req, res) {
         let DB, trialDB, interactionDB, missDB;
         let preData = {
             studyId: data.studyId,
-            sessionNumber: data.sessionNum,
+            sessionNumber: data.session,
             blockNumber: data.blockNum,
             orderNumber: data.orderNum,
             name: data.name,
@@ -66,6 +66,7 @@ router.post('/braintagger', async function (req, res) {
             startTime: data.startTime,
             endTime: data.endTime,
             finalScore: data.finalScore,
+            participantNumber: data.participant
         }
         if (preData.name == "TagMeQuick") {
             preData.totalTrials = data.totalTrials
@@ -139,7 +140,6 @@ router.post('/braintagger', async function (req, res) {
                 holeIds: JSON.stringify(t.holeIds),
                 moleTypes: JSON.stringify(t.moleTypes)
             }
-            logger.debug('ID @@@@@@@@@@@', indTrial)
             countId++
             if (preData.name == "TagMeQuick") {
 
