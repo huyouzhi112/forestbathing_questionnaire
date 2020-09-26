@@ -7,7 +7,7 @@ const logger = require('../../logger')
 // helper function
 const helper = require('../../functions/helper')
 const getIpAddress = require("../../controllers/getIPaddress")
-
+const { UniqueConstraintError } = require("sequelize");
 const tag_me_again = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again")
 const tag_me_again_trials = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-trials")
 const tag_me_again_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-interactions")
@@ -71,22 +71,22 @@ router.post('/braintagger', async function (req, res) {
             preData.totalTrials = data.totalTrials
 
             DB = tag_me_quick
-            trialDB =tag_me_quick_trials
+            trialDB = tag_me_quick_trials
             interactionDB = tag_me_quick_interactions
             missDB = tag_me_quick_misses
         } else if (preData.name == "TagMeSame") {
             preData.totalTrials = data.totalTrials
-            
+
             DB = tag_me_same
-            trialDB =tag_me_same_trials
+            trialDB = tag_me_same_trials
             interactionDB = tag_me_same_interactions
             missDB = tag_me_same_misses
         } else if (preData.name == "TagMeOnly") {
             preData.totalTrials = data.totalTrials
             preData.hatChance = data.hatChance
-            
+
             DB = tag_me_only
-            trialDB =tag_me_only_trials
+            trialDB = tag_me_only_trials
             interactionDB = tag_me_only_interactions
             missDB = tag_me_only_misses
         } else if (preData.name == "TagMeAgain") {
@@ -94,34 +94,34 @@ router.post('/braintagger', async function (req, res) {
             preData.nBack = data.nBack
             preData.maxMoleNum = data.maxMoleNum
             preData.congruentChance = data.congruentChance
-            
+
             DB = tag_me_again
-            trialDB =tag_me_again_trials
+            trialDB = tag_me_again_trials
             interactionDB = tag_me_again_interactions
             missDB = tag_me_again_misses
         } else if (preData.name == "TagMeSwitch") {
             preData.totalTrials = data.totalTrials
             preData.consecutiveCount = data.consecutiveCount
-            
+
             DB = tag_me_switch
-            trialDB =tag_me_switch_trials
+            trialDB = tag_me_switch_trials
             interactionDB = tag_me_switch_interactions
             missDB = tag_me_switch_misses
         } else if (preData.name == "TagMeWhere") {
             preData.totalTrials = data.totalTrials
             preData.highProbChance = data.highProbChance
-            
+
             DB = tag_me_where
-            trialDB =tag_me_where_trials
+            trialDB = tag_me_where_trials
             interactionDB = tag_me_where_interactions
             missDB = tag_me_where_misses
         } else if (preData.name == "TagMeBigger") {
             preData.totalTrials = data.totalTrials
             preData.congruentChance = data.congruentChance
             preData.maxMoleNum = data.maxMoleNum
-            
+
             DB = tag_me_bigger
-            trialDB =tag_me_bigger_trials
+            trialDB = tag_me_bigger_trials
             interactionDB = tag_me_bigger_interactions
             missDB = tag_me_bigger_misses
         } else {
@@ -167,28 +167,28 @@ router.post('/braintagger', async function (req, res) {
             preTrials.push(indTrial)
         })
         const trials = await trialDB.bulkCreate(preTrials)
-        
-        
+
+
         let preInteractions = []
         countId = 0
-        let lastTrialNum =((data.interactions.length) ? data.interactions[0].trialNum : 0);
+        let lastTrialNum = ((data.interactions.length) ? data.interactions[0].trialNum : 0);
 
         data.interactions.forEach((t) => {
-            if(lastTrialNum!=t.trialNum){
+            if (lastTrialNum != t.trialNum) {
                 countId++
-            }else{
+            } else {
                 countId = 0
             }
             let ind = {
                 cognitiveCentivizerId: aggregateData.id,
                 trialNum: t.trialNum,
-                id:countId,
-                time:t.time,
-                holeId:t.holeId,
-                reactionTime:t.reactionTime,
-                moleType:t.moleType,
-                interactionType:t.interactionType,
-                scoreChange:t.scoreChange
+                id: countId,
+                time: t.time,
+                holeId: t.holeId,
+                reactionTime: t.reactionTime,
+                moleType: t.moleType,
+                interactionType: t.interactionType,
+                scoreChange: t.scoreChange
             }
             preInteractions.push(ind)
         })
@@ -198,18 +198,18 @@ router.post('/braintagger', async function (req, res) {
         let preMisses = []
         countId = 0
         data.missed.forEach((t) => {
-            if(lastTrialNum!=t.trialNum){
+            if (lastTrialNum != t.trialNum) {
                 countId++
-            }else{
+            } else {
                 countId = 0
             }
             let ind = {
                 cognitiveCentivizerId: aggregateData.id,
                 trialNum: t.trialNum,
-                id:countId,
-                time:t.time,
-                interactionType:t.interactionType,
-                scoreChange:t.scoreChange
+                id: countId,
+                time: t.time,
+                interactionType: t.interactionType,
+                scoreChange: t.scoreChange
             }
             preMisses.push(ind)
         })
@@ -217,20 +217,30 @@ router.post('/braintagger', async function (req, res) {
         const misses = await missDB.bulkCreate(preMisses)
 
         return res.status(200).json({
-            success:true,
-            message:"Successfully uploaded data",
-            aggregateData:aggregateData,
-            trials:trials,
-            interactions:interactions,
-            misses:misses
+            success: true,
+            message: "Successfully uploaded data",
+            aggregateData: aggregateData,
+            trials: trials,
+            interactions: interactions,
+            misses: misses
         })
     } catch (e) {
-        // logger.error(e)
-        console.log('@@@@@@@@@@@@', e)
-        return res.status(500).json({
-            success:false,
-            error:e.message
-        })
+        if (e instanceof UniqueConstraintError) {
+            logger.debug("Duplicate data")
+            return res.status(200).json({
+                success: true,
+                message: "Duplicate game data"
+            })
+        } else {
+            // logger.error(e)
+            console.log('@@@@@@@@@@@@', e)
+            console.log(typeof e)
+            return res.status(500).json({
+                success: false,
+                error: e.message
+            })
+
+        }
     }
 })
 
