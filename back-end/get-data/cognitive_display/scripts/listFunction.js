@@ -61,7 +61,9 @@ function createTitlesForEntity(entity_type, minimized) {
         }
         return {
              id: "Id", studyId: "StudyId", sessionNumber: "Session Number", participantNumber: "Participant Number", language: "Language", misses: "# of Misses", interactions: "# of Interactions", trials: "# of Trials"
-            , name: "Game Name", numHoles: "Number Of Holes", numRows: "Number Of Rows", holeLayout: "Hole layout", startTime: "Start Time", endTime: "End Time", finalScore: "Final Score"
+            , name: "Game Name", numHoles: "Number Of Holes", numRows: "Number Of Rows", holeLayout: "Hole layout", startTime: "Start Time", endTime: "End Time", finalScore: "Final Score",
+            congruentChance:"Congruent Chance",maxMoleNum:"Max Mole Num",totalTrials:"Total Trials",nBack:"N-Back",hatChange:"Hat Change",language:"Language",
+            consecutiveCount:"Consecutive Count"
         }
     }else if(entity_type == global.interactions){
         if(minimized){
@@ -77,7 +79,10 @@ function createTitlesForEntity(entity_type, minimized) {
         if(minimized){
 
         }
-        return {cognitiveCentivizerId:"Game ID", trialNum:"Trial #", startTime:"Start Time", holeIds:"Hole Ids", moleTypes:"Mole Types"}
+        return {cognitiveCentivizerId:"Game ID", id:"Trial #", startTime:"Start Time", holeIds:"Hole Ids", moleTypes:"Mole Types",
+        greaterNumber:"Greater Number",waitTime:"Wait Time",targetColour:"Target Colour",
+        rule:"Rule",highProbHole:"High Prob Hole"
+    }
     }
 }
 function valueFromTitles(title, entity) {
