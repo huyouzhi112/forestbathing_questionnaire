@@ -59,6 +59,7 @@ module.exports = sequelize.define("tagme-where", {
     startTime: Sequelize.DATE,
     endTime: Sequelize.DATE,
     finalScore: Sequelize.INTEGER,
+    language: Sequelize.STRING,
 
 
     createdAt: Sequelize.DATE,

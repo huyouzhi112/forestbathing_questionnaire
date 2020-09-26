@@ -66,7 +66,8 @@ router.post('/braintagger', async function (req, res) {
             startTime: data.startTime,
             endTime: data.endTime,
             finalScore: data.finalScore,
-            participantNumber: data.participant
+            participantNumber: data.participant,
+            language: data.language
         }
         if (preData.name == "TagMeQuick") {
             preData.totalTrials = data.totalTrials

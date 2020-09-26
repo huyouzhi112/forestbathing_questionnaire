@@ -59,6 +59,7 @@ module.exports = sequelize.define("tagme-quick", {
     startTime: Sequelize.DATE,
     endTime: Sequelize.DATE,
     finalScore: Sequelize.INTEGER,
+    language: Sequelize.STRING,
 
     // game specific
     totalTrials: Sequelize.INTEGER,
