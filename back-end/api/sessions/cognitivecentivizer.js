@@ -127,7 +127,7 @@ router.post('/braintagger', async function (req, res) {
             interactionDB = tag_me_bigger_interactions
             missDB = tag_me_bigger_misses
         } else {
-            throw Error("Invalid name of cognitive centivizer ")
+            throw Error("Invalid name of cognitive centivizer")
         }
         const aggregateData = await DB.create(preData)
         let preTrials = []
