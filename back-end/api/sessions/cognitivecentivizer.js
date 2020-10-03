@@ -91,7 +91,7 @@ router.post('/braintagger', async function (req, res) {
             trialDB = tag_me_only_trials
             interactionDB = tag_me_only_interactions
             missDB = tag_me_only_misses
-        } else if (preData.name == "TagMeAgain") {
+        } else if (preData.name.includes("TagMeAgain")) {
             preData.totalTrials = data.totalTrials
             preData.nBack = data.nBack
             preData.maxMoleNum = data.maxMoleNum
@@ -127,7 +127,7 @@ router.post('/braintagger', async function (req, res) {
             interactionDB = tag_me_bigger_interactions
             missDB = tag_me_bigger_misses
         } else {
-            throw Error("Invalid name of cognitive centivizer")
+            throw Error("Invalid name of cognitive centivizer ")
         }
         const aggregateData = await DB.create(preData)
         let preTrials = []
@@ -150,7 +150,7 @@ router.post('/braintagger', async function (req, res) {
 
             } else if (preData.name == "TagMeOnly") {
 
-            } else if (preData.name == "TagMeAgain") {
+            } else if (preData.name.includes("TagMeAgain")) {
 
             } else if (preData.name == "TagMeSwitch") {
                 indTrial.rule = t.rule
@@ -182,7 +182,7 @@ router.post('/braintagger', async function (req, res) {
             }
             let ind = {
                 cognitiveCentivizerId: aggregateData.id,
-                trialNum: t.trialNum,
+                trialNum: t.trialNum || -1,
                 id: countId,
                 time: t.time,
                 holeId: t.holeId,
