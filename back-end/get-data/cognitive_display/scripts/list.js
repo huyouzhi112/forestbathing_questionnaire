@@ -277,59 +277,38 @@ function get_checked_names_and_ids(listId) {
     })
     return selectedKeys;
 }
-function createCSV(titles, data, type) {
+function createCSV(titles, data) {
     let csvString = ''
     for (let title in titles) {
         csvString += titles[title] + ','
 
     }
     csvString += "\n"
-    let result = createCSVFromCompleteArray(titles, data, type)
+    let result = createCSVFromCompleteArray(titles, data)
     // console.log(result)
     csvString += result
 
     let blob = new Blob([csvString], { type: "text/plain;charset=utf-8" })
-    saveAs(blob, type + ".csv");
+    saveAs(blob, "study.csv");
 }
 /* 
     Array who's values' keys don't change
 */
-function createCSVFromCompleteArray(titles, data, type) {
+function createCSVFromCompleteArray(titles, data) {
     titles = Object.keys(titles);
     result = ""
     for (const row of data) {
-        if (type === "session") {
-            for (const key of titles) {
-                // need to do this incase there's a comma
-                let field = String(row[type][key])
-                if (field.includes(',')) {
-                    // Do this to escape the commas and quotes
-                    field = field.replace(/"/g, '')
-                    field = "\"" + field + "\""
-                } else if (key == 'misses' || key == 'trials' || key == 'interactions'){
-                    field = String(row[key].length)
-                }   
-                result += field + ',';
-
+        for (const key of titles) {
+            // need to do this incase there's a comma
+            let field = String(row[key])
+            if (field.includes(',')) {
+                // Do this to escape the commas and quotes
+                field = field.replace(/"/g, '')
+                field = "\"" + field + "\""
             }
-            result += "\n";
-        } else {
-            for (const sub_row of row[type]) {
-                for (const key of titles) {
-                    // need to do this incase there's a comma
-                    let field = String(sub_row[key])
-                    if (field.includes(',')) {
-                        // Do this to escape the commas and quotes
-                        field = field.replace(/"/g, '')
-                        field = "\"" + field + "\""
-                    }
-                    
-                    result += field + ',';
-
-                }
-                result += "\n";
-            }
+            result += field + ',';
         }
+        result += "\n";
     }
     return result
 }

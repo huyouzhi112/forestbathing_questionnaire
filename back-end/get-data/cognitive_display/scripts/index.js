@@ -13,89 +13,39 @@ $(document).ready(async function () {
             const gameData = await fetchGameDataForStudy(studyId)
             // console.log(gameData)
             let dataTogether = []
-            for(let gameName in gameData){
-                dataTogether = dataTogether.concat(gameData[gameName])
+            for(let i in gameData){
+                for(let j in gameData[i]){
+                    dataTogether.push(gameData[i][j]);
+                }
             }
-            let extraButs =[
-                { button_title: "View Trials", func: (entity)=>{
-                    return ()=>{
-                        displayInnerArray(entity.trials,global.trials)
-                    }
-                } },
-                { button_title: "View Interactions", func: (entity)=>{
-                    return ()=>{
-                        displayInnerArray(entity.interactions,global.interactions)
-                    }
-
-                } },
-                { button_title: "View Misses", func: (entity)=>{
-                    return ()=>{
-                        displayInnerArray(entity.misses,global.misses)
-                    }
-
-                } },
-            ]
-            let table = await createListForEntity(global.game_data_list, global.cognitive_centivizer, dataTogether, false, false,extraButs);
+           
+            let table = await createListForEntity(global.game_data_list, global.cognitive_centivizer, dataTogether, false, false,[]);
+            
             let currentData = dataTogether
             let studyActions = [
                 {
                     title: "Download Study Data",
                     clickFunction: async function () {
-                        createCSV(createTitlesForEntity(global.cognitive_centivizer), currentData, "session")
+                        createCSV(createTitlesForEntity(global.cognitive_centivizer), currentData)
                     }
                 },
             ]
-            let trialsActions = [
-                {
-                    title: "Download Trials Data",
-                    clickFunction: async function () {
-                        createCSV(createTitlesForEntity(global.trials), currentData, "trials")
-                    }
-                },
-            ]
-            let missesActions = [
-                {
-                    title: "Download Misses Data",
-                    clickFunction: async function () {
-                        createCSV(createTitlesForEntity(global.misses), currentData, "misses")
-                    }
-                },
-            ]
-            let interactionsActions = [
-                {
-                    title: "Download Interactions Data",
-                    clickFunction: async function () {
-                        createCSV(createTitlesForEntity(global.interactions), currentData, "interactions")
-                    }
-                },
-            ]
+            
             let studyCSV = document.createElement('div')
             let studyDiv = createAssociatedActions(global.game_data_list, studyActions);
-            let trialsCSV = document.createElement('div')
-            let trialsDiv = createAssociatedActions(global.game_data_list, trialsActions);
-            let missesCSV = document.createElement('div')
-            let missesDiv = createAssociatedActions(global.game_data_list, missesActions);
-            let interactionsCSV = document.createElement('div')
-            let interactionsDiv = createAssociatedActions(global.game_data_list, interactionsActions);
+    
             let searchBar = createSearchBar(dataTogether, global.cognitive_centivizer, async (entities) => {
                 currentData = entities
                 let newTable = await createListForEntity(global.game_data_list, global.cognitive_centivizer, entities, false, false,extraButs);
                 document.getElementById(global.game_data_list).innerHTML = newTable.innerHTML
             })
-            interactionsDiv.appendChild(searchBar);
             studyCSV.appendChild(studyDiv)
-            trialsCSV.appendChild(trialsDiv)
-            missesCSV.appendChild(missesDiv)
-            interactionsCSV.appendChild(interactionsDiv)
-
+            studyCSV.appendChild(searchBar);
+            
             let body_pane = document.getElementById('body_pane');
             body_pane.innerHTML = '';
             body_pane.appendChild(studyCSV);
-            body_pane.appendChild(trialsCSV);
-            body_pane.appendChild(missesCSV);
-            body_pane.appendChild(interactionsCSV);
             body_pane.appendChild(table);  
-
         } catch (e) {
             console.log(e)
         }

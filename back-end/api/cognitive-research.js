@@ -200,7 +200,6 @@ router.get('/study/:studyId', async function (req, res) {
                 replacements: { studyId: req.params.studyId}
             }
         );
-        
         return res.status(201).json({
             success: true,
             sessions: fetchAllDataCombined

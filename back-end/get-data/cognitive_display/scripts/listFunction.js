@@ -55,15 +55,11 @@ function createTitlesForEntity(entity_type, minimized) {
     if (entity_type == global.cognitive_centivizer) {
         if (minimized) {
             return {
-                id: "Id", studyId: "StudyId", sessionNumber: "Session Number", participantNumber: "Participant Number", language: "Language", misses: "# of Misses", interactions: "# of Interactions", trials: "# of Trials"
-                , name: "Game Name", numHoles: "Number Of Holes", numRows: "Number Of Rows", holeLayout: "Hole layout", startTime: "Start Time", endTime: "End Time", finalScore: "Final Score"
+                type: "type", studyId: "studyId", cognitiveCentivizerId: "cognitiveCentivizerId", sessionNumber: "sessionNumber", participantNumber: "participantNumber", language: "language", participantId: "participantId", blockNumber: "blockNumber", congruentChance: "congruentChance", consecutiveCount: "consecutiveCount", createdAt: "createdAt", cryDuration: "cryDuration", endTime: "endTime", finalScore: "finalScore", greaterNumber: "greaterNumber", hatChange: "hatChange", highProbHole: "highProbHole", holeIds: "holeIds", holeLayout: "holeLayout", interactionType: "interactionType", maxMoleNum: "maxMoleNum", moleDuration: "moleDuration", moleInterval: "moleInterval", moleTypes: "moleTypes", nBack: "nBack", name: "name", numHoles: "numHoles", numRows: "numRows", orderNumber: "orderNumber", reactionTime: "reactionTime", rule: "rule", scoreChange: "scoreChange", startTime: "startTime", targetColour: "targetColour", time: "time", totalTrials: "totalTrials", trialNum: "trialNum", updatedAt: "updatedAt", waitTime: "waitTime"
             }
         }
         return {
-             id: "Id", studyId: "StudyId", sessionNumber: "Session Number", participantNumber: "Participant Number", language: "Language", misses: "# of Misses", interactions: "# of Interactions", trials: "# of Trials"
-            , name: "Game Name", numHoles: "Number Of Holes", numRows: "Number Of Rows", holeLayout: "Hole layout", startTime: "Start Time", endTime: "End Time", finalScore: "Final Score",
-            congruentChance:"Congruent Chance",maxMoleNum:"Max Mole Num",totalTrials:"Total Trials",nBack:"N-Back",hatChange:"Hat Change",language:"Language",
-            consecutiveCount:"Consecutive Count"
+            type: "type", studyId: "studyId", cognitiveCentivizerId: "cognitiveCentivizerId", sessionNumber: "sessionNumber", participantNumber: "participantNumber", language: "language", participantId: "participantId", blockNumber: "blockNumber", congruentChance: "congruentChance", consecutiveCount: "consecutiveCount", createdAt: "createdAt", cryDuration: "cryDuration", endTime: "endTime", finalScore: "finalScore", greaterNumber: "greaterNumber", hatChange: "hatChange", highProbHole: "highProbHole", holeIds: "holeIds", holeLayout: "holeLayout", interactionType: "interactionType", maxMoleNum: "maxMoleNum", moleDuration: "moleDuration", moleInterval: "moleInterval", moleTypes: "moleTypes", nBack: "nBack", name: "name", numHoles: "numHoles", numRows: "numRows", orderNumber: "orderNumber", reactionTime: "reactionTime", rule: "rule", scoreChange: "scoreChange", startTime: "startTime", targetColour: "targetColour", time: "time", totalTrials: "totalTrials", trialNum: "trialNum", updatedAt: "updatedAt", waitTime: "waitTime"
         }
     }else if(entity_type == global.interactions){
         if(minimized){
