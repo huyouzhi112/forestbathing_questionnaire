@@ -2,6 +2,7 @@
 
 const express = require('express');
 const router = express.Router();
+const query = require('./query');
 const ResearcherSQL = require('../sql/src/models/cognitive_centivizer_research/researcher')
 const ResearcherRoleSQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
 const StudySQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveStudy')
@@ -194,51 +195,15 @@ router.get('/study/:studyId', async function (req, res) {
                 error: "You must be a researcher of this study to fetch the data"
             })
         }
-
-        const games = [tag_me_again, tag_me_bigger, tag_me_switch, tag_me_where, tag_me_quick, tag_me_same, tag_me_only]
-        const game_data = [tag_me_again_trials, tag_me_again_interactions, tag_me_again_misses, tag_me_bigger_trials, tag_me_bigger_interactions, tag_me_bigger_misses, tag_me_switch_trials, tag_me_switch_interactions, tag_me_switch_misses, tag_me_where_trials, tag_me_where_interactions, tag_me_where_misses, tag_me_quick_trials, tag_me_quick_interactions, tag_me_quick_misses, tag_me_same_trials, tag_me_same_interactions, tag_me_same_misses, tag_me_only_trials, tag_me_only_interactions, tag_me_only_misses]
-        const result = {}
-
-        for (const game of games) {
-            result[game.name] = []
-            const sessions = await game.findAll({
-                where: {
-                    studyId: req.params.studyId
-                }
-            });
-            for (const session of sessions) {
-                const trials = game_data.find(element => element.name.includes(game.name) && element.name.includes("trial"))
-                const misses = game_data.find(element => element.name.includes(game.name) && element.name.includes("miss"))
-                const interactions = game_data.find(element => element.name.includes(game.name) && element.name.includes("interaction"))
-
-                const trial_data = await trials.findAll({
-                    where: {
-                        cognitiveCentivizerId: session.id
-                    }
-                });
-
-                const misses_data = await misses.findAll({
-                    where: {
-                        cognitiveCentivizerId: session.id
-                    }
-                });
-
-                const interactions_data = await interactions.findAll({
-                    where: {
-                        cognitiveCentivizerId: session.id
-                    }
-                });
-
-                await Promise.all([trial_data, misses_data, interactions_data]).then(function (session_data) {
-                    const session_obj = { session: session, trials: session_data[0], misses: session_data[1], interactions: session_data[2] }
-                    result[game.name].push(session_obj)
-                })
+        const fetchAllDataCombined = await sequelize.query(query,
+            {
+                replacements: { studyId: req.params.studyId}
             }
-        }
-
+        );
+        
         return res.status(201).json({
             success: true,
-            sessions: result
+            sessions: fetchAllDataCombined
         })
     } catch (e) {
         return res.status(500).json({
