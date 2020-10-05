@@ -154,7 +154,7 @@ router.post('/braintagger', async function (req, res) {
 
             } else if (preData.name == "TagMeSwitch") {
                 indTrial.rule = t.rule
-
+                indTrial.ruleSwitch = t.ruleSwitch
             } else if (preData.name == "TagMeWhere") {
                 indTrial.highProbHole = t.highProbHole
                 indTrial.holeProb = t.holeProb
