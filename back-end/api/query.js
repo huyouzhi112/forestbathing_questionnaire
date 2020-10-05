@@ -104,6 +104,7 @@ const query = `SELECT * FROM (SELECT
     FROM \`production_database\`.\`tagme-wheres\`
     WHERE studyId=:studyId
     ) AS game
-    ON data.cognitiveCentivizerId=game.id;`
+    ON data.cognitiveCentivizerId=game.id
+    ORDER BY cognitiveCentivizerId, trialNum;`
 
 module.exports = query;
