@@ -21,6 +21,7 @@ module.exports = sequelize.define("tagme-switch-trial", {
     moleTypes: Sequelize.STRING,
     // game specific fields
     rule: Sequelize.STRING,
+    ruleSwitch: Sequelize.INTEGER, 
     // foreign key referenece to tag-me-name.js
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,

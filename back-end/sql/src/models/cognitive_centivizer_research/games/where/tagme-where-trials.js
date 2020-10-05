@@ -21,6 +21,7 @@ module.exports = sequelize.define("tagme-where-trial", {
     moleTypes: Sequelize.STRING,
     // game specific fields
     highProbHole: Sequelize.INTEGER,
+    holeProb: Sequelize.STRING,
     // foreign key referenece to tag-me-name.js
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
