@@ -18,34 +18,7 @@ $(document).ready(async function () {
                     dataTogether.push(gameData[i][j]);
                 }
             }
-           
-            let table = await createListForEntity(global.game_data_list, global.cognitive_centivizer, dataTogether, false, false,[]);
-            
-            let currentData = dataTogether
-            let studyActions = [
-                {
-                    title: "Download Study Data",
-                    clickFunction: async function () {
-                        createCSV(createTitlesForEntity(global.cognitive_centivizer), currentData)
-                    }
-                },
-            ]
-            
-            let studyCSV = document.createElement('div')
-            let studyDiv = createAssociatedActions(global.game_data_list, studyActions);
-    
-            let searchBar = createSearchBar(dataTogether, global.cognitive_centivizer, async (entities) => {
-                currentData = entities
-                let newTable = await createListForEntity(global.game_data_list, global.cognitive_centivizer, entities, false, false,extraButs);
-                document.getElementById(global.game_data_list).innerHTML = newTable.innerHTML
-            })
-            studyCSV.appendChild(studyDiv)
-            studyCSV.appendChild(searchBar);
-            
-            let body_pane = document.getElementById('body_pane');
-            body_pane.innerHTML = '';
-            body_pane.appendChild(studyCSV);
-            body_pane.appendChild(table);  
+            createCSV(createTitlesForEntity(global.cognitive_centivizer), dataTogether)
         } catch (e) {
             console.log(e)
         }
