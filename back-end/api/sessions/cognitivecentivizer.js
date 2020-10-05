@@ -157,7 +157,7 @@ router.post('/braintagger', async function (req, res) {
 
             } else if (preData.name == "TagMeWhere") {
                 indTrial.highProbHole = t.highProbHole
-
+                indTrial.holeProb = t.holeProb
             } else if (preData.name == "TagMeBigger") {
                 indTrial.greaterNumber = t.greaterNumber
 
