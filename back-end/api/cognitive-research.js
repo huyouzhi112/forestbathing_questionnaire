@@ -216,4 +216,45 @@ router.get('/study/:studyId', async function (req, res) {
         })
     }
 })
+
+router.get('/study/:studyId/participant/:pNum', async function (req, res) {
+    try {
+        // Check to see if the person logged in is a researcher or the participant
+        if (req.userData.user_type === global.researcher) {
+            const study = await StudySQL.findByPk(req.params.studyId)
+            if (!study) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch study ID: " + req.params.studyId
+                })
+            }
+            if (req.params.pNum == "") {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch participant number: " + req.params.pNum
+                })
+            }
+        }
+        // if the user is not the global system then you cannot retrieve the participants data
+        else if (req.userData.user_type !== global.system) {
+            return res.status(401).json({
+                success: false,
+                error: "You must be a participant or researcher of this study to fetch the data"
+            })
+        }
+
+        const allGames = await sequelize.query(query,
+            {
+                replacements: { studyId: req.params.studyId }
+            }
+        )
+        return res.status(201).json({
+            success: true,
+            sessions: allGames.filter(game => game[0].participantNumber == req.params.pNum)
+        })
+    } catch (e) {
+        return res.status(500).json({ success: false, error: e.message })
+    }
+})
+
 module.exports = router;
