@@ -16,8 +16,6 @@ module.exports = sequelize.define("streamingCode", {
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
 
-},{
-    paranoid:true,
 })
 
 

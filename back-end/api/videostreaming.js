@@ -6,8 +6,6 @@ const router = express.Router();
 const checkAuth = require('../middleware/check-auth');
 
 //connections to database
-const AffiliationDB = require('../models/affiliation');
-const StaffDB = require('../models/user_models/staff');
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin');
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation');
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident');
@@ -18,10 +16,6 @@ const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
 
 
-const AffiliationUnitSQL = require('../sql/src/models/long_term_care_models/affiliation_unit');
-const AffiliationUnitHistorySQL = require('../sql/src/models/long_term_care_models/affiliation_unit_history');
-const ExternalUnitSQL = require('../sql/src/models/external_unit');
-const ExternalUnitHistorySQL = require('../sql/src/models/external_unit_history');
 
 const helper = require('../functions/helper');
 const { Joi, celebrate } = require('celebrate');

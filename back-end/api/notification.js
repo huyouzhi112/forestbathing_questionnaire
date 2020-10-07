@@ -130,8 +130,8 @@ router.route('/')   // Get all notifications in the system
         }
     }
 ); 
-
-router.post('/new', checkAuth,      //centivizer system creating a new notif
+// Don't allow sending notifications from system for now....
+/* router.post('/new', checkAuth,      //centivizer system creating a new notif
 
     celebrate({ body: RequestValidation.notifications_POST_schema, }),
 
@@ -171,7 +171,7 @@ router.post('/new', checkAuth,      //centivizer system creating a new notif
         }
     }
 );
-
+ */
 async function get_notifs_with_options(req, res, options){
     try{
         //check if applicable type

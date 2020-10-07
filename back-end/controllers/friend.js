@@ -543,7 +543,8 @@ exports.sendFriendRequestTo = async function (requestor, receiver) {
             
             senderType: requestorType,           //friend request notifs: who the request is from
             senderId: requestor.id,
-
+            [requestorType+"_sender"]:requestor.id,
+            [receiverType+"_receiver"]:receiver.id,
             hadBeenRead: 0,
         })
 

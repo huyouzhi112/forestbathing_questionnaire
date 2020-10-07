@@ -17,8 +17,6 @@ module.exports = sequelize.define("EPAU_ENPAU_friend_request", {
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
 
-},{
-    paranoid:true,
 })
 
 

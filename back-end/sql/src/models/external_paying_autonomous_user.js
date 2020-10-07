@@ -56,16 +56,10 @@ module.exports = EPAU.init({
     allowNull:false,
     defaultValue:0
   },
-  profilePicture: {
-    type: Sequelize.UUID,
-    references: {
-        model: 'photos',
-        key: 'id'
-    }
-},
+  profilePicture: Sequelize.UUID,
   createdAt: Sequelize.DATE,
   updatedAt: Sequelize.DATE,
 
-}, { sequelize,paranoid:true, modelName: 'EPAU' });
+}, { sequelize, modelName: 'EPAU' });
 
 

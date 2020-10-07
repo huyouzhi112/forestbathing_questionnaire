@@ -15,8 +15,8 @@ const videoSQL = require("../sql/src/models/media/video")
 const photo_tag_relationSQL = require("../sql/src/models/media/photo_tag_relation")
 const tagSQL = require("../sql/src/models/media/tag")
 const video_tag_relationSQL = require("../sql/src/models/media/video_tag_relation")
-const send_video_relationSQL = require("../sql/src/models/media/send_video_relation")
-const send_photo_relationSQL = require("../sql/src/models/media/send_photo_relation")
+// const send_video_relationSQL = require("../sql/src/models/media/send_video_relation")
+// const send_photo_relationSQL = require("../sql/src/models/media/send_photo_relation")
 const global = require("../controllers/globals")
 
 const fs = require('fs');
@@ -28,9 +28,11 @@ const crypto = require('crypto')
 // ffmpeg.setFfmpegPath("C:/ffmpeg/bin/ffmpeg.exe")
 exports.uploadPhoto = async function (user, mediaDetails, file) {
     try {
+        let fkRef = user.user_type + "Id"
         const photo = await photoSQL.create({
             userId: user.id,
             user_type: user.user_type,
+            [fkRef]:user.id, 
             source: "/images/" + file.filename,
             mediaLat: mediaDetails.mediaLat,
             mediaLon: mediaDetails.mediaLon,
@@ -75,10 +77,12 @@ exports.uploadVideo = async function (user, mediaDetails, file) {
         }, path.join(process.cwd(),"/thumbnails"), function (err) {
             console.log('screenshots were saved')
         });
+        let fkRef = user.user_type + "Id"
 
         const video = await videoSQL.create({
             userId: user.id,
             user_type: user.user_type,
+            [fkRef]:user.id, 
             source: "/videos/" + file.filename,
             thumbnail:"/thumbnails/" + screenshotFilename+ ".png",
             mediaLat: mediaDetails.mediaLat,
@@ -218,7 +222,7 @@ async function attachTagToMedia(tag_name, mediaId, requestorId, requestor_type, 
 // exports.deletePhoto = async function (user,)
 exports.sendPhotoToFriend = async function (user, friend, photoId, message) {
     try {
-        const newPhotoRelation = await sendMediaToFriend(user, friend, photoId, message, photoSQL, send_photo_relationSQL)
+        const newPhotoRelation = await sendMediaToFriend(user, friend, photoId, message, photoSQL, sequelize.models[`${user.user_type}_${friend.user_type}_send_photo`])
         return newPhotoRelation
     } catch (e) {
         throw e
@@ -226,7 +230,7 @@ exports.sendPhotoToFriend = async function (user, friend, photoId, message) {
 }
 exports.sendVideoToFriend = async function (user, friend, videoId, message) {
     try {
-        const newVideoRelation = await sendMediaToFriend(user, friend, videoId, message, videoSQL, send_video_relationSQL)
+        const newVideoRelation = await sendMediaToFriend(user, friend, videoId, message, videoSQL, sequelize.models[`${user.user_type}_${friend.user_type}_send_video`])
         return newVideoRelation
     } catch (e) {
         throw e
@@ -282,6 +286,8 @@ async function sendMediaToFriend(user, friend, mediaId, message, MediaSQL, send_
         }
         const alreadyExistingRelation = await send_media_relation_param.findOne({
             where: {
+                senderType: user.user_type,
+                senderId: user.id,
                 receiverId: friend.id,
                 receiverType: friendType,
                 mediaId: media.id
@@ -291,6 +297,8 @@ async function sendMediaToFriend(user, friend, mediaId, message, MediaSQL, send_
             throw Error(`MediaID: ${media.id} has already been sent from users ${user.id} to ${friend.id}`)
         }
         const relation = await send_media_relation_param.create({
+            senderType: user.user_type,
+            senderId: user.id,
             receiverId: friend.id,
             receiverType: friendType,
             mediaId: media.id,
@@ -303,7 +311,7 @@ async function sendMediaToFriend(user, friend, mediaId, message, MediaSQL, send_
 }
 exports.sendPhotoToFamilyGroup = async function (user, familyGroup, photoId, message) {
     try {
-        const newPhotoRelation = await sendMediaToFamilyGroup(user, familyGroup, photoId, message, photoSQL, send_photo_relationSQL)
+        const newPhotoRelation = await sendMediaToFamilyGroup(user, familyGroup, photoId, message, photoSQL, null)
         return newPhotoRelation
     } catch (e) {
         throw e
@@ -311,7 +319,7 @@ exports.sendPhotoToFamilyGroup = async function (user, familyGroup, photoId, mes
 }
 exports.sendVideoToFamilyGroup = async function (user, familyGroup, videoId, message) {
     try {
-        const newVideoRelation = await sendVideoToFamilyGroup(user, familyGroup, videoId, message, videoSQL, send_video_relationSQL)
+        const newVideoRelation = await sendVideoToFamilyGroup(user, familyGroup, videoId, message, videoSQL, null)
         return newVideoRelation
     } catch (e) {
         throw e
@@ -511,9 +519,23 @@ async function getAllMediaMetaDataUploadedByUserBasedOnRequestorPermission(userI
 }
 
 exports.getAllMediaSentToUser = async function (user) {
-    const photosSent = await send_photo_relationSQL.findAll({ where: { receiverId: user.id } })
     const photosArray = []
-    photosSent.forEach((p) => {
+    const photosSent = await Promise.all([ 
+        sequelize.models[`EPAU_${user.user_type}_send_photo`].findAll({ where: { receiverId: user.id } }),
+        sequelize.models[`EP_${user.user_type}_send_photo`].findAll({ where: { receiverId: user.id } }),
+        sequelize.models[`ENPAU_${user.user_type}_send_photo`].findAll({ where: { receiverId: user.id } }),
+        sequelize.models[`resident_${user.user_type}_send_photo`].findAll({ where: { receiverId: user.id } })
+    ])
+    photosSent[0].forEach((p) => {
+        photosArray.push(p.mediaId)
+    })
+    photosSent[1].forEach((p) => {
+        photosArray.push(p.mediaId)
+    })
+    photosSent[2].forEach((p) => {
+        photosArray.push(p.mediaId)
+    })
+    photosSent[3].forEach((p) => {
         photosArray.push(p.mediaId)
     })
     const photoMeta = await photoSQL.findAll({
@@ -522,13 +544,30 @@ exports.getAllMediaSentToUser = async function (user) {
         }
     })
     // console.log(photosSent,photosArray)
-
-    const videosSent = await send_video_relationSQL.findAll({ where: { receiverId: user.id } })
     const videosArray = []
-    videosSent.forEach((p) => {
+    const videosSent = await Promise.all([ 
+        sequelize.models[`EPAU_${user.user_type}_send_video`].findAll({ where: { receiverId: user.id } }),
+        sequelize.models[`EP_${user.user_type}_send_video`].findAll({ where: { receiverId: user.id } }),
+        sequelize.models[`ENPAU_${user.user_type}_send_video`].findAll({ where: { receiverId: user.id } }),
+        sequelize.models[`resident_${user.user_type}_send_video`].findAll({ where: { receiverId: user.id } })
+    ])
+    videosSent[0].forEach((p) => {
         // console.log(p)
         videosArray.push(p.mediaId)
     })
+    videosSent[1].forEach((p) => {
+        // console.log(p)
+        videosArray.push(p.mediaId)
+    })
+    videosSent[2].forEach((p) => {
+        // console.log(p)
+        videosArray.push(p.mediaId)
+    })
+    videosSent[3].forEach((p) => {
+        // console.log(p)
+        videosArray.push(p.mediaId)
+    })
+
     // console.log(videosArray)
     const videoMeta = await videoSQL.findAll({
         where: {

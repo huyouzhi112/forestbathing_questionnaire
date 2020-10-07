@@ -12,10 +12,6 @@ const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
-const Interactions = require('../sql/src/models/session_models/Cognitive_Centivizer/interaction')
-const Triggers = require('../sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer_trigger')
-const PhysicalCentivizerEvent = require('../sql/src/models/session_models/Physical_Centivizer/physical_centivizer_event')
-const PhysicalCentivizerVideos = require('../sql/src/models/session_models/Physical_Centivizer/physical_centivizer_video_info')
 const permissionChecker = require('../controllers/permissionChecker')
 const global = require('../controllers/globals');
 

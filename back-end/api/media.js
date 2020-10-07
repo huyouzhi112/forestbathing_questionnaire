@@ -674,6 +674,7 @@ router.post('/tag-photo-with-user/:photoID/:residentID', checkAuth, async functi
         }
         photo.user_type = global.resident;
         photo.userId = req.params.residentID;
+        photo.residentId = req.params.residentID;
 
         await photo.save();
 

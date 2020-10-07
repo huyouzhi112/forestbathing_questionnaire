@@ -63,14 +63,8 @@ module.exports = ENPAU.init({
   // },
 
   // gender: Sequelize.STRING,
-  profilePicture: {
-    type: Sequelize.UUID,
-    references: {
-        model: 'photos',
-        key: 'id'
-    }
-},
+  profilePicture: Sequelize.UUID,
   createdAt: Sequelize.DATE,
   updatedAt: Sequelize.DATE,
-}, { sequelize,paranoid:true, modelName: 'ENPAU' });
+}, { sequelize, modelName: 'ENPAU' });
 

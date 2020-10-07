@@ -49,7 +49,6 @@ const user = require('./api/users');
 const staffs = require('./api/staffs');
 const resident = require('./api/residents')
 const researcher = require('./api/researcher')
-const linked_accounts = require('./api/linkedAccount')
 const affiliations = require('./api/affiliation');
 const potentialFriendsList = require('./api/potentialFriendsList');
 const EPAUroutes = require('./api/EPAU')
@@ -57,7 +56,6 @@ const ENPAUroutes = require('./api/ENPAU')
 const EProutes = require('./api/EP')
 const CentivizerPeopleRoutes = require('./api/centivizer_people')
 const friendRoutes = require('./api/friend')
-const unitRoutes = require('./api/unit')
 const cognitveResearcherRoutes = require('./api/cognitive-research')
 const mediaRoutes = require('./api/media')
 const temporaryProfileLogin = require('./api/profile')
@@ -65,7 +63,6 @@ const errLogging = require('./middleware/errLogging')
 const reqLogging = require('./middleware/requestLogging')
 const { errors } = require('celebrate');
 const AffiliationSQL = require('./sql/src/models/long_term_care_models/affiliation')
-const CognitiveCentivizerSQL = require('./sql/src/models/session_models/Cognitive_Centivizer/cognitive_centivizer')
 const GroupSQL = require('./sql/src/models/long_term_care_models/group')
 const ResidentSQL = require('./sql/src/models/long_term_care_models/resident')
 const StaffSQL = require('./sql/src/models/long_term_care_models/staff')
@@ -73,8 +70,6 @@ const AdminSQL = require('./sql/src/models/long_term_care_models/admin')
 const LinkedAccountSQL = require('./sql/src/models/long_term_care_models/linked_accounts')
 // const ResearcherSQL = require('./sql/src/models/long_term_care_models/researcher')
 const SystemSQl = require('./sql/src/models/long_term_care_models/system')
-const InteractionSQL = require('./sql/src/models/session_models/Cognitive_Centivizer/interaction')
-const RequestSQL = require('./sql/src/models/request')
 const EPAUSQL =require('./sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL =require('./sql/src/models/external_non_paying_autonomous_user')
 const EPSQL =require('./sql/src/models/external_player')
@@ -111,8 +106,8 @@ const videoSQL = require("./sql/src/models/media/video")
 const photo_tag_relationSQL = require("./sql/src/models/media/photo_tag_relation")
 const tagSQL = require("./sql/src/models/media/tag")
 const video_tag_relationSQL = require("./sql/src/models/media/video_tag_relation")
-const send_video_relationSQL = require("./sql/src/models/media/send_video_relation")
-const send_photo_relationSQL = require("./sql/src/models/media/send_photo_relation")
+// const send_video_relationSQL = require("./sql/src/models/media/send_video_relation")
+// const send_photo_relationSQL = require("./sql/src/models/media/send_photo_relation")
 const notifications = require("./api/notification");
 const search = require('./api/search');
 
@@ -326,7 +321,6 @@ app.use(`/api/${global.ENPAU}`, ENPAUroutes);
 app.use(`/api/${global.EP}`, EProutes);
 app.use(`/api/${global.centivizer_people}`, CentivizerPeopleRoutes);
 app.use('/api/friends', friendRoutes);
-app.use('/api/units',unitRoutes);
 app.use('/api/physical-units',physicalUnitsAPI);
 app.use('/api/notifications', notifications);
 app.use('/api/search', checkAuth, search);
@@ -347,7 +341,7 @@ app.use('/api/game-videos', game_videos);
 app.use('/api/to-race-with-me', toRaceWithMeRoutes);
 
 const friendHelper = require('./controllers/friend')
-app.use('/api/bootstrap',router.post('',async(req,res)=>{
+app.use(router.post('/api/bootstrap',async(req,res)=>{
     try{
         const epaus = await EPAUSQL.findAll()
         const residents = await ResidentSQL.findAll()
@@ -385,6 +379,21 @@ app.use('/api/bootstrap',router.post('',async(req,res)=>{
     }catch(e){
         console.log(e)
         return res.status(500).json({err:e.message})
+    }
+
+    
+}))
+app.use(router.post('/api/second-bootstrap',async(req,res)=>{
+    try{
+        const epaus = await EPAUSQL.findAll()
+        
+        await EPAUSQL.destroy({where:{id:epaus[0].id}})
+        return res.status(200).json({
+            success:true
+        })
+    }catch(e){
+        console.log(e)
+        return res.status(500).json({err:e})
     }
 
     

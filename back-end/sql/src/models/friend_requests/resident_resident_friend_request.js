@@ -18,8 +18,6 @@ module.exports = sequelize.define("resident_resident_friend_request", {
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
 
-},{
-    paranoid:true,
 })
 
 

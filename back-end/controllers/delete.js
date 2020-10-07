@@ -12,10 +12,10 @@ const resident_EPAU_friend_request = require('../sql/src/models/friend_requests/
 const resident_ENPAU_friend_request = require('../sql/src/models/friend_requests/resident_ENPAU_friend_request')
 const resident_EP_friend_request = require('../sql/src/models/friend_requests/resident_EP_friend_request')
 const resident_resident_friend_request = require('../sql/src/models/friend_requests/resident_resident_friend_request')
-const PhotoSQL = require('../sql/src/models/media/photo')
+const PhotoSQL = require('../sql/src/models/media/EPAU_photo')
 const send_photo_relationSQL = require('../sql/src/models/media/send_photo_relation')
 const send_video_relationSQL= require('../sql/src/models/media/send_video_relation')
-const VideoSQL = require('../sql/src/models/media/video')
+const VideoSQL = require('../sql/src/models/media/EP_video')
 
 
 
@@ -23,31 +23,46 @@ function foreignKeyDelete(table, search){
     table.updateMany({deleteAt:new Date().toISOString()},{where:search})
 }
 function deleteFriends(user_type, id){
-
+    // Delete all friend relations
     foreignKeyDelete(sequelize.models[`${userType}_EPAU_friend`], {user_type:user_type, userId:id})
     foreignKeyDelete(sequelize.models[`${userType}_ENPAU_friend`], {user_type:user_type, userId:id})
     foreignKeyDelete(sequelize.models[`${userType}_EP_friend`], {user_type:user_type, userId:id})
     foreignKeyDelete(sequelize.models[`${userType}_resident_friend`], {user_type:user_type, userId:id})
 
-    foreignKeyDelete(sequelize.models[`EPAU_${userType}_friend_request`], {user_type:user_type, userId:id})
-    foreignKeyDelete(sequelize.models[`ENPAU_${userType}_friend_request`], {user_type:user_type, userId:id})
-    foreignKeyDelete(sequelize.models[`EP_${userType}_friend_request`], {user_type:user_type, userId:id})
-    foreignKeyDelete(sequelize.models[`resident_${userType}_friend_request`], {user_type:user_type, userId:id})
+    foreignKeyDelete(sequelize.models[`EPAU_${userType}_friend`], {user_type:user_type, friendId:id})
+    foreignKeyDelete(sequelize.models[`ENPAU_${userType}_friend`], {user_type:user_type, friendId:id})
+    foreignKeyDelete(sequelize.models[`EP_${userType}_friend`], {user_type:user_type, friendId:id})
+    foreignKeyDelete(sequelize.models[`resident_${userType}_friend`], {user_type:user_type, friendId:id})
 
-    foreignKeyDelete(sequelize.models[`${userType}_EPAU_friend_request`], {user_type:user_type, userId:id})
-    foreignKeyDelete(sequelize.models[`${userType}_ENPAU_friend_request`], {user_type:user_type, userId:id})
-    foreignKeyDelete(sequelize.models[`${userType}_EP_friend_request`], {user_type:user_type, userId:id})
-    foreignKeyDelete(sequelize.models[`${userType}_resident_friend_request`], {user_type:user_type, userId:id})
+
+    // Delete all friend requests received
+    foreignKeyDelete(sequelize.models[`EPAU_${userType}_friend_request`], {user_type:user_type, receiverId:id})
+    foreignKeyDelete(sequelize.models[`ENPAU_${userType}_friend_request`], {user_type:user_type, receiverId:id})
+    foreignKeyDelete(sequelize.models[`EP_${userType}_friend_request`], {user_type:user_type, receiverId:id})
+    foreignKeyDelete(sequelize.models[`resident_${userType}_friend_request`], {user_type:user_type, receiverId:id})
+
+    // Delete all friend requests sent
+    foreignKeyDelete(sequelize.models[`${userType}_EPAU_friend_request`], {user_type:user_type, requestorId:id})
+    foreignKeyDelete(sequelize.models[`${userType}_ENPAU_friend_request`], {user_type:user_type, requestorId:id})
+    foreignKeyDelete(sequelize.models[`${userType}_EP_friend_request`], {user_type:user_type, requestorId:id})
+    foreignKeyDelete(sequelize.models[`${userType}_resident_friend_request`], {user_type:user_type, requestorId:id})
 
 }
 function deleteMedias(user_type, id){
     // delete media uploaded by user
-    await PhotoSQL.find({where:{id:id, user_type:user_type}})
-    await VideoSQL.find({where:{id:id, user_type:user_type}})
-    // delete media sent and received by user
-    foreignKeyDelete(send_video_relationSQL,{id:id, user_type:user_type})
-    foreignKeyDelete(send_photo_relationSQL)
-    
+    const photos = await PhotoSQL.find({where:{id:id, user_type:user_type}})
+    const videos = await VideoSQL.find({where:{id:id, user_type:user_type}})
+    // delete received by user
+    foreignKeyDelete(send_video_relationSQL,{receiverId:id, receiverType:user_type})
+    foreignKeyDelete(send_photo_relationSQL,{receiverId:id, receiverType:user_type})
+    // delete sent by user
+    foreignKeyDelete(send_video_relationSQL,{mediaId:photos})
+    foreignKeyDelete(send_photo_relationSQL,{mediaId:videos})
+    // delete entity 
+    foreignKeyDelete(PhotoSQL, {user_type:user_type, userId:id})
+    foreignKeyDelete(VideoSQL, {user_type:user_type, userId:id})
+    // delete from disk?
+
 }
 function deleteResident(id){
     // delete game data
@@ -55,11 +70,9 @@ function deleteResident(id){
     // delete friendships and friend requests
     deleteFriends(global.resident, id)
     // delete meta of photos uploaded, photos sent, photos received
-    foreignKeyDelete(photo,{user_type:user_type, userId:id})
-    foreignKeyDelete(photo,{user_type:user_type, userId:id})
-    // delete physical photos uploaded
-
+    deleteMedias(global.resident,id)
     // delete affiliation request if exists
+
 }
 function affiliationDelete(id){
 

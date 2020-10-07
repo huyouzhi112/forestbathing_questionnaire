@@ -21,4 +21,4 @@ module.exports= sequelize.define("video_tag_relation",{
     },
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
-},{paranoid:true})
+})

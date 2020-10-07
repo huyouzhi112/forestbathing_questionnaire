@@ -60,13 +60,7 @@ module.exports = EP.init({
     type: Sequelize.STRING,
     allowNull: false,
   },
-  profilePicture: {
-    type: Sequelize.UUID,
-    references: {
-        model: 'photos',
-        key: 'id'
-    }
-},
+  profilePicture: Sequelize.UUID,
 
   street_address:{
     type: Sequelize.STRING,
@@ -90,5 +84,5 @@ module.exports = EP.init({
 
   createdAt: Sequelize.DATE,
   updatedAt: Sequelize.DATE,
-}, { sequelize,paranoid:true, modelName: 'EP' });
+}, { sequelize, modelName: 'EP' });
 

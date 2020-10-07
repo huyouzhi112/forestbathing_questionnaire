@@ -4,7 +4,6 @@ const express = require('express');
 const router = express.Router();
 
 // Connect to database
-const SessionDB = require('../../sql/src/models/session_models/Physical_Centivizer/physical_centivizer');
 const ResidentDB = require('../../models/user_models/resident');
 const UserDB = require('../../models/user_models/user');
 const GroupDB = require('../../models/group');

@@ -22,4 +22,4 @@ module.exports= sequelize.define("photo_tag_relation",{
     },
     createdAt:Sequelize.DATE,
     updatedAt:Sequelize.DATE,
-},{paranoid:true})
+})

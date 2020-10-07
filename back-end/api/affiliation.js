@@ -27,9 +27,6 @@ const helper  = require('../functions/helper')
 const errors_list = require('../controllers/errors');
 const global = require('../controllers/globals');
 
-//Affiliation Units and Unit history
-const AffiliationUnitSQL = require('../sql/src/models/long_term_care_models/affiliation_unit');
-const AffiliationUnitHistorySQL = require('../sql/src/models/long_term_care_models/affiliation_unit_history');
 
 const Sequelize = require("sequelize")
 const Op = Sequelize.Op;
@@ -500,82 +497,6 @@ router.get('/:affiliation_id/group',
     }
 );
 
-//get all the units and their history for a specific affiliation
-router.get('/:affiliation_id/units', 
-
-    celebrate({
-        params: Joi.object().keys({ 
-            affiliation_id :Joi.string().length(36).required()
-        }),
-    }),
-
-    async function(req,res) {
-    
-        //find all the units belonging to an affiliation
-        const affilUnits = await AffiliationUnitSQL.findAll({where:{affiliationId: req.params.affiliation_id}
-            ,attributes:{exclude:['createdAt', 'updatedAt']}
-        });
-
-        var idList = [];
-
-        affilUnits.forEach(element => {
-            idList.push(element.id)
-        });
-
-        //if there are units in the affiliation, get the history for each one
-        var affilUnitHistory = []
-        if (affilUnits){
-            affilUnitHistory = await AffiliationUnitHistorySQL.findAll({
-                where:{
-                    affiliationunitId: {
-                        [Op.or]: idList
-                      }
-                }
-                ,attributes:{exclude:['createdAt', 'updatedAt']}
-            });
-        } 
-        if (req.userData.user_type === global.system) {
-
-        } else if (req.userData.user_type === global.admin) {
-            try {
-                const you = await AdminSQL.findByPk(req.userData.userID)
-                if(you.affiliationId != req.params.affiliation_id){
-                    return errors_list.not_admin_of_affiliation(res, req.params.affiliation_id);
-                }
-
-            } catch (error) {
-                return errors_list.general(res, error);
-            }
-        } 
-        else if (req.userData.user_type === global.staff) {
-            try {
-                const staff = await StaffSQL.findByPk(req.userData.userID)
-              
-                if (staff.affiliationId != req.params.affiliation_id) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized',
-                        message: 'This account is not authorized to see the units belonging to affiliation: ' + req.params.affiliation_id
-                    });
-                }
-
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else {
-            return errors_list.unauthorized(res);
-        }
-            return res.status(200).json({
-                success: true,
-                affiliation_unit_ids: idList,
-                unit_history: affilUnitHistory
-            });
-        
-    }
-);
 
 //get all the epaus that are connected to affiliation's residents
 

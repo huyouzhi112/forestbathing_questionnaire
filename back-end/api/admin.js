@@ -14,7 +14,6 @@ const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
-const RequestSQL = require('../sql/src/models/request');
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -301,81 +300,4 @@ router.put('/edit/change_password/:userId',checkAuth,celebrate({body:Authenticat
     }
 })
 
-router.post('/request-caregiver-link-to-resident/:residentID/:caregiverID', checkAuth,
-    celebrate({ params: Joi.object().keys({ 
-            residentID :Joi.string().length(36).required(),
-            caregiverID :Joi.string().length(36).required(),
-        }), 
-    }),
-
-    async function (req, res) {
-        try{
-            //1. check if resident exists, get resident---------------------------------------------------------------------------------
-            const resident = await ResidentSQL.findByPk(req.params.residentID);
-            if (!resident) {
-                return errors_list.resident_not_found(res, req.params.residentID);
-            }
-
-            //2. check that the admin exists and is in charge of resident, this request must come from an admin---------------------------------------
-            if (req.userData.user_type !== global.admin) {
-                return errors_list.unauthorized(res);
-            }
-
-            const admin = await AdminSQL.findByPk(req.userData.userID);
-            if (!admin) {
-                return errors_list.admin_not_found(res, req.userData.userID);
-            }
-
-            if(resident.affiliationId !== admin.affiliationId){
-                return errors_list.not_admin_of_resident(res, req.params.residentID);
-            } 
-
-            //3. get the primary caregiver in charge of the resident---------------------------------------------------------------------------------
-            const caregiver = await LinkedAccountSQL.findByPk(req.params.caregiverID);
-            if(!caregiver){
-                return errors_list.linkedAccount_not_found(res, req.params.caregiverID);
-            }
-
-            //4. check that the resident is not already linked with the account-----------------------------------------------------------
-            const linked_residents = await caregiver.getResidents();
-            let already_linked = false;
-
-            linked_residents.forEach((r) => {
-                if (r.id == req.params.residentID) {
-                    already_linked = true;
-                }
-            });
-            if(already_linked){return errors_list.resident_account_already_linked(res);}
-        
-            //5. check if a request has already been sent-------------------------------------------------------------------------------
-            const linkedAccount_reqs = await RequestSQL.findAll({where:{linkedAccountId:req.params.caregiverID}});
-            let already_sent = false;
-
-            linkedAccount_reqs.forEach(r => {
-                if(r.userId == req.params.residentID){
-                    already_sent = true;
-                }
-            });
-            if(already_sent){return errors_list.already_requested(res);}
-
-            //6. send request!---------------------------------------------------------------------------------------------------------
-            const newRequest = await RequestSQL.create({
-                userId: req.params.residentID,
-                adminId: req.userData.userID,
-                linkedAccountId: req.params.caregiverID,
-                sender_type: global.admin,
-                receiver_type:"LinkedAccount",
-                status: "Pending",
-                user_type: global.resident,
-            })
-    
-            return res.status(200).json({
-                success: true,
-                message: 'Successfully sent request to userID: ' + caregiver.id
-            });
-
-        } catch (error) {
-           return errors_list.general(res, error);
-        }
-    })
 module.exports = router;
