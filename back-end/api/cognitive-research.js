@@ -186,7 +186,12 @@ router.get('/study/:studyId', async function (req, res) {
                     error: "Unable to fetch studyID: " + req.params.studyId
                 })
             }
-
+            if(study.headResearcherId !=researcher.id){
+                return res.status(401).json({
+                    success:false,
+                    error:"Unauthorized"
+                })
+            }
         } else if (req.userData.user_type == global.system) {
 
         } else {
