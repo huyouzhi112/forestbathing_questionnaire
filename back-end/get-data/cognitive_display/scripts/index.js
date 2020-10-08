@@ -10,8 +10,11 @@ $(document).ready(async function () {
     document.getElementById('fetchDataButton').addEventListener('click', async () => {
         try {
             let studyId = document.getElementById('studyIdText').value
-            const gameData = await fetchGameDataForStudy(studyId)
-            // console.log(gameData)
+            let participantNum = ""
+            if ($('#participantNumText').length > 0) {
+                participantNum = document.getElementById('participantNumText').value
+            }
+            const gameData = await fetchGameDataForStudy(studyId, participantNum)
             let dataTogether = []
             for(let i in gameData){
                 for(let j in gameData[i]){

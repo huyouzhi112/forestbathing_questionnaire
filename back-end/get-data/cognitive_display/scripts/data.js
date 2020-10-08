@@ -19,9 +19,14 @@ if(!localStorage.getItem('researchToken')){
     token = localStorage.getItem('researchToken')
     alert("You are already logged in. Remember to re-log every 100 hours!")
 }
-async function fetchGameDataForStudy(studyId){
+async function fetchGameDataForStudy(studyId, participantNum){
     try{
-        const response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET")
+        var response;
+        if (participantNum == "") {
+            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET")
+        } else {
+            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/participant/${participantNum}`,"GET")
+        }
         return response.sessions
     }catch(e){
         throw e
