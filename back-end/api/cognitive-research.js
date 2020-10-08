@@ -248,9 +248,15 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
                 replacements: { studyId: req.params.studyId }
             }
         )
+        var filteredGames = []
+        allGames.forEach(game => {
+            filteredGames.push(game.filter(
+                trial => trial.participantNumber == req.params.pNum
+            ))
+        })
         return res.status(201).json({
             success: true,
-            sessions: allGames.filter(game => game[0].participantNumber == req.params.pNum)
+            sessions: filteredGames
         })
     } catch (e) {
         return res.status(500).json({ success: false, error: e.message })
