@@ -250,12 +250,11 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
                 type: sequelize.QueryTypes.SELECT
             }
         )
-        var filteredGames = []
-        allGames.forEach(game => {
-            filteredGames.push(game.filter(
-                trial => trial.participantNumber == req.params.pNum
-            ))
-        })
+        
+        const filteredGames = allGames.filter(
+            trial => trial.participantNumber == req.params.pNum
+        );
+
         return res.status(201).json({
             success: true,
             sessions: filteredGames
