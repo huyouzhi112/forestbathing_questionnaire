@@ -202,12 +202,13 @@ router.get('/study/:studyId', async function (req, res) {
         }
         const fetchAllDataCombined = await sequelize.query(query,
             {
-                replacements: { studyId: req.params.studyId}
+                replacements: { studyId: req.params.studyId},
+                type: sequelize.QueryTypes.SELECT
             }
         );
         return res.status(201).json({
             success: true,
-            sessions: fetchAllDataCombined[0]
+            sessions: fetchAllDataCombined
         })
     } catch (e) {
         return res.status(500).json({
@@ -245,7 +246,8 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
 
         const allGames = await sequelize.query(query,
             {
-                replacements: { studyId: req.params.studyId }
+                replacements: { studyId: req.params.studyId },
+                type: sequelize.QueryTypes.SELECT
             }
         )
         var filteredGames = []
