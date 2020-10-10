@@ -15,13 +15,7 @@ $(document).ready(async function () {
                 participantNum = document.getElementById('participantNumText').value
             }
             const gameData = await fetchGameDataForStudy(studyId, participantNum)
-            let dataTogether = []
-            for(let i in gameData){
-                for(let j in gameData[i]){
-                    dataTogether.push(gameData[i][j]);
-                }
-            }
-            createCSV(createTitlesForEntity(global.cognitive_centivizer), dataTogether)
+            createCSV(createTitlesForEntity(global.cognitive_centivizer), gameData)
         } catch (e) {
             console.log(e)
         }

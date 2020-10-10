@@ -207,7 +207,7 @@ router.get('/study/:studyId', async function (req, res) {
         );
         return res.status(201).json({
             success: true,
-            sessions: fetchAllDataCombined
+            sessions: fetchAllDataCombined[0]
         })
     } catch (e) {
         return res.status(500).json({
