@@ -13,6 +13,11 @@ const tag_me_again_trials = require("../../sql/src/models/cognitive_centivizer_r
 const tag_me_again_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-interactions")
 const tag_me_again_misses = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-misses")
 
+const tag_me_coda = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda")
+const tag_me_coda_trials = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-trials")
+const tag_me_coda_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-interactions")
+const tag_me_coda_misses = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-misses")
+
 const tag_me_bigger = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger")
 const tag_me_bigger_trials = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-trials")
 const tag_me_bigger_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-interactions")
