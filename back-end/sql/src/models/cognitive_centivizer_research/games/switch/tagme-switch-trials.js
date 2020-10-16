@@ -25,6 +25,11 @@ module.exports = sequelize.define("tagme-switch-trial", {
     // foreign key referenece to tag-me-name.js
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
+    holeId:Sequelize.INTEGER,
+    reactionTime:Sequelize.INTEGER,
+    moleType:Sequelize.STRING,
+    interactionType:Sequelize.STRING,
+    scoreChange:Sequelize.INTEGER,
 })
 
 
