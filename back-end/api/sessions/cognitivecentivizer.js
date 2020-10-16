@@ -139,7 +139,13 @@ router.post('/braintagger', async function (req, res) {
                 id: countId,
                 startTime: t.startTime,
                 holeIds: t.holeIds,
-                moleTypes: t.moleTypes
+                moleTypes: t.moleTypes,
+
+                holeId: t.holeId,
+                reactionTime: t.reactionTime,
+                moleType: t.moleType,
+                interactionType: t.interactionType,
+                scoreChange: t.scoreChange
             }
             countId++
             if (preData.name == "TagMeQuick") {
@@ -169,61 +175,11 @@ router.post('/braintagger', async function (req, res) {
         })
         const trials = await trialDB.bulkCreate(preTrials)
 
-
-        let preInteractions = []
-        countId = 0
-        let lastTrialNum = ((data.interactions.length) ? data.interactions[0].trialNum : 0);
-
-        data.interactions.forEach((t) => {
-            if (lastTrialNum != t.trialNum) {
-                countId++
-            } else {
-                countId = 0
-            }
-            let ind = {
-                cognitiveCentivizerId: aggregateData.id,
-                trialNum: t.trialNum || -1,
-                id: countId,
-                time: t.time,
-                holeId: t.holeId,
-                reactionTime: t.reactionTime,
-                moleType: t.moleType,
-                interactionType: t.interactionType,
-                scoreChange: t.scoreChange
-            }
-            preInteractions.push(ind)
-        })
-        logger.debug("Making interactions")
-        const interactions = await interactionDB.bulkCreate(preInteractions)
-
-        let preMisses = []
-        countId = 0
-        data.missed.forEach((t) => {
-            if (lastTrialNum != t.trialNum) {
-                countId++
-            } else {
-                countId = 0
-            }
-            let ind = {
-                cognitiveCentivizerId: aggregateData.id,
-                trialNum: t.trialNum,
-                id: countId,
-                time: t.time,
-                interactionType: t.interactionType,
-                scoreChange: t.scoreChange
-            }
-            preMisses.push(ind)
-        })
-        logger.debug("making misses")
-        const misses = await missDB.bulkCreate(preMisses)
-
         return res.status(200).json({
             success: true,
             message: "Successfully uploaded data",
             aggregateData: aggregateData,
-            trials: trials,
-            interactions: interactions,
-            misses: misses
+            trials: trials
         })
     } catch (e) {
         if (e instanceof UniqueConstraintError) {
@@ -235,6 +191,7 @@ router.post('/braintagger', async function (req, res) {
         } else {
             // logger.error(e)
             logger.debug('@@@@@@@@@@@@', e)
+            console.log(e)
             return res.status(500).json({
                 success: false,
                 error: e.message
