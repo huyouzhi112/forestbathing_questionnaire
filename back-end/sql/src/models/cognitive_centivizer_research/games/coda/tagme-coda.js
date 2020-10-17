@@ -60,6 +60,8 @@ module.exports = sequelize.define("tagme-coda", {
     finalScore: Sequelize.INTEGER,
     language: Sequelize.STRING,
 
+    // game specific
+    totalTrials: Sequelize.INTEGER,
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
     isPractice: Sequelize.BOOLEAN,

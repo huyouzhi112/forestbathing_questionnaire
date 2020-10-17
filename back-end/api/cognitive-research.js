@@ -259,4 +259,90 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
     }
 })
 
+// Get tagme-coda specific data
+router.get('/study/:studyId/coda', async function (req, res) {
+    try {
+        if (req.userData.user_type == global.researcher) {
+            const researcher = await ResearcherSQL.findByPk(req.userData.userID)
+            if (!researcher) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch researcherID: " + req.userData.userID
+                })
+            }
+            const study = await StudySQL.findByPk(req.params.studyId)
+            if (!study) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch studyID: " + req.params.studyId
+                })
+            }
+            if(study.headResearcherId !=researcher.id){
+                return res.status(401).json({
+                    success:false,
+                    error:"Unauthorized"
+                })
+            }
+        } else if (req.userData.user_type == global.system) {
+
+        } else {
+            return res.status(401).json({
+                success: false,
+                error: "You must be a researcher of this study to fetch the data"
+            })
+        }
+        const fetchAllDataCombined = await sequelize.query(query, // TODO: need to have a separate query for coda
+            {
+                replacements: { studyId: req.params.studyId},
+                type: sequelize.QueryTypes.SELECT
+            }
+        );
+        
+        // Reformat the output so that each row has the desired columns
+        var organizedRows = [];
+        fetchAllDataCombined.forEach(row => {
+            rowNum = row.trialNum
+            if (rowNum == organizedRows.length) {
+                organizedRows.push({
+                    participantNumber: row.participantNumber,
+                    sessionNumber: row.sessionNumber,
+                    isDemo: row.isDemo,
+                    trialNum: rowNum,
+                    responseKeys: row.responseKeys,
+                    responseTime: row.reactionTime,
+                    correctResponse: row.correctResponse,
+                    accuracy: null ? row.type === "trial" : (0 ? row.type === "misses" : 1)
+                })
+            } else {
+                var currRow = organizedRows[rowNum]
+                for (var key in currRow) {
+                    if (currRow[key] == null){
+                        currRow[key] = row[key]
+                    } else if (currRow[key] != row[key]) {
+                        console.warn(`Tables have conflicting data for ${key} at trial number ${currRow.trialNum}`)
+                    }
+                    if (currRow[key] == null) {
+                        console.warn(`Trial number ${currRow.trialNum} is missing data for ${key}`)
+                    }
+                }
+                if (currRow.accuracy == null) {
+                    currRow.accuracy = null ? row.type === "trial" : (0 ? row.type === "misses" : 1)
+                }
+                if (currRow.accuracy == null) {
+                    console.warn(`Trial number ${currRow.trialNum} is missing data for accuracy`)
+                }
+            }
+        })
+        return res.status(201).json({
+            success: true,
+            sessions: organizedRows
+        })
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
+})
+
 module.exports = router;

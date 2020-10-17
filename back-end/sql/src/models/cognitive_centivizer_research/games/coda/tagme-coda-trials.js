@@ -20,8 +20,8 @@ module.exports = sequelize.define("tagme-coda-trial", {
     holeIds: Sequelize.STRING,
     moleTypes: Sequelize.STRING,
     // game specific fields
-    highProbHole: Sequelize.INTEGER,
-    holeProb: Sequelize.STRING,
+    correctResponse: Sequelize.STRING,
+    responseKeys: Sequelize.STRING,
     // foreign key referenece to tag-me-name.js
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
