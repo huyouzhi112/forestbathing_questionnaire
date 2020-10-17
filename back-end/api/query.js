@@ -1,31 +1,31 @@
 // Forgive me for I have sinned. This is the only way I could think of to join so many different tables with different columns
 const query = `SELECT * FROM (
     SELECT 
-     "trial" as type, cognitiveCentivizerId, createdAt, NULL AS greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, NULL AS targetColour, NULL AS time, trialNum, updatedAt, NULL AS waitTime, NULL AS holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
+      cognitiveCentivizerId, createdAt, NULL AS greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, NULL AS targetColour, NULL AS time, trialNum, updatedAt, NULL AS waitTime, NULL AS holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
     FROM \`production_database\`.\`tagme-again-trials\`
     union
     SELECT 
-     "trial" as type, cognitiveCentivizerId, createdAt, greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, NULL AS targetColour, NULL AS time, trialNum, updatedAt, NULL AS waitTime, NULL AS holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
+      cognitiveCentivizerId, createdAt, greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, NULL AS targetColour, NULL AS time, trialNum, updatedAt, NULL AS waitTime, NULL AS holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
     FROM \`production_database\`.\`tagme-bigger-trials\`
     union
     SELECT 
-     "trial" as type, cognitiveCentivizerId, createdAt, NULL AS greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, NULL AS targetColour, NULL AS time, trialNum, updatedAt, NULL AS waitTime, NULL AS holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
+      cognitiveCentivizerId, createdAt, NULL AS greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, NULL AS targetColour, NULL AS time, trialNum, updatedAt, NULL AS waitTime, NULL AS holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
     FROM \`production_database\`.\`tagme-only-trials\`
     union
     SELECT 
-     "trial" as type, cognitiveCentivizerId, createdAt, NULL AS greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, NULL AS targetColour, NULL AS time, trialNum, updatedAt, NULL AS waitTime, NULL AS holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
+      cognitiveCentivizerId, createdAt, NULL AS greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, NULL AS targetColour, NULL AS time, trialNum, updatedAt, NULL AS waitTime, NULL AS holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
     FROM \`production_database\`.\`tagme-quick-trials\`
     union
     SELECT 
-     "trial" as type, cognitiveCentivizerId, createdAt, NULL AS greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, targetColour, NULL AS time, trialNum, updatedAt, waitTime, NULL AS holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
+      cognitiveCentivizerId, createdAt, NULL AS greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, targetColour, NULL AS time, trialNum, updatedAt, waitTime, NULL AS holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
     FROM \`production_database\`.\`tagme-same-trials\`
     union
     SELECT 
-     "trial" as type, cognitiveCentivizerId, createdAt, NULL AS greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  rule,  startTime, NULL AS targetColour, NULL AS time, trialNum, updatedAt, NULL AS waitTime, NULL AS holeProb, ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
+      cognitiveCentivizerId, createdAt, NULL AS greaterNumber, NULL AS highProbHole, holeIds, NULL AS id,  moleTypes,  rule,  startTime, NULL AS targetColour, NULL AS time, trialNum, updatedAt, NULL AS waitTime, NULL AS holeProb, ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
     FROM \`production_database\`.\`tagme-switch-trials\`
     union
     SELECT 
-     "trial" as type, cognitiveCentivizerId, createdAt, NULL AS greaterNumber, highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, NULL AS targetColour, NULL AS  time, trialNum, updatedAt, NULL AS waitTime, holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
+      cognitiveCentivizerId, createdAt, NULL AS greaterNumber, highProbHole, holeIds, NULL AS id,  moleTypes,  NULL AS rule,  startTime, NULL AS targetColour, NULL AS  time, trialNum, updatedAt, NULL AS waitTime, holeProb, NULL AS ruleswitch, holeId, reactionTime, moleType, interactionType, scoreChange 
     FROM \`production_database\`.\`tagme-where-trials\`) as data 
     JOIN
     (SELECT blockNumber, congruentChance, NULL AS consecutiveCount, createdAt, cryDuration, endTime, finalScore, NULL AS hatChange, holeLayout, id, language, maxMoleNum, moleDuration, moleInterval, name, nBack, numHoles, numRows, orderNumber, participantId, participantNumber, sessionNumber, startTime, studyId, totalTrials, updatedAt
