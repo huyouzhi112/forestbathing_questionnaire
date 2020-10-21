@@ -169,6 +169,41 @@ router.route('/study')
 router.post('/login', async function (req, res) {
     login.login(req, res, ResearcherSQL)
 })
+router.put('/study/change_head_researcher/:studyId/:researcherId',async function(req,res){
+    try {
+        if (req.userData.user_type == global.system) {
+            const study = await StudySQL.findByPk(req.params.studyId)
+            if (!study) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch studyID: " + req.params.studyId
+                })
+            }
+            if(study.headResearcherId !=researcher.id){
+                return res.status(401).json({
+                    success:false,
+                    error:"Unauthorized"
+                })
+            }
+            study.headResearcherId = req.params.researcherId
+            await study.save()
+        } else {
+            return res.status(401).json({
+                success: false,
+                error: "Unauthorized"
+            })
+        }
+        return res.status(201).json({
+            success: true,
+            message: `Successfully changed head researcher for studyId:${req.params.studyId} to researcherId:${req.params.researcherId}`  
+        })
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
+})
 router.get('/study/:studyId', async function (req, res) {
     try {
         if (req.userData.user_type == global.researcher) {
