@@ -179,12 +179,7 @@ router.put('/study/change_head_researcher/:studyId/:researcherId',async function
                     error: "Unable to fetch studyID: " + req.params.studyId
                 })
             }
-            if(study.headResearcherId !=researcher.id){
-                return res.status(401).json({
-                    success:false,
-                    error:"Unauthorized"
-                })
-            }
+
             study.headResearcherId = req.params.researcherId
             await study.save()
         } else {
