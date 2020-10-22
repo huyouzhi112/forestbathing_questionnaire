@@ -87,7 +87,100 @@ let options = {
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
 }
-const server = https.createServer(options,app).listen(3001)
+const server = https.createServer(options,app)
+
+const io = require('socket.io')(server, {
+  // path: '/test',
+  serveClient: false,
+  // below are engine.IO options
+  pingInterval: 10000,
+  pingTimeout: 5000,
+  cookie: false
+});
+const friendHelper = require('./back-end/controllers/friend')
+const jwt = require('jsonwebtoken')
+const NotificationSQL = require('./back-end/sql/src/models/notification')
+io.on('check',()=>{
+  console.log(socket_clients)
+})
+io.on("connection", (client) => {
+  console.log("new connection")
+  client.on("disconnect", () => {
+    console.log("closed connection")
+    delete socket_clients[client.id]
+    console.log(socket_clients)
+  })
+  //   client.on("an event", payload => doSomething())
+  //   client.emit("some event", somePayload)
+})
+let socket_clients = {
+
+}
+require('socketio-auth')(io, {
+  authenticate: async function (socket, data, callback) {
+    //get credentials sent by the client
+    try {
+      // Authorize
+      const token = data.token.split(" ")[1];
+      const decodedToken = jwt.verify(token, process.env.JWT_KEY);
+      userData = { userID: decodedToken.userId, user_type: decodedToken.user_type };
+      socket_clients[userData.userID] = socket.id
+      
+      // Send notifications to all their friends that they logged on
+      socket.join(userData.userID)
+      socket.client.user = userData
+      const friends = await friendHelper.getAllFriends({id:userData.userID,user_type:userData.user_type})
+      let promises = []
+      friends.forEach((f)=>{
+        f=f.friend
+        promises.push(NotificationSQL.create({
+          userType: f.user_type,             
+          userId: f.id,
+
+          hasLinkedRequest:  false,    
+          requestType:  '',          
+          requestId: '',
+
+          senderType: userData.user_type,
+          senderId: userData.userID,
+          [`${userData.user_type}_sender`]:userData.userID,
+          [`${f.user_type}_receiver`]:f.id,
+
+          hasBeenRead: false, 
+
+          message: `Your friend ${userData.userID} has logged on!`,              
+
+          hasRedirect: false,         
+          redirect: '',
+        }))
+      })
+      const newNotifications = await Promise.all(promises)
+      newNotifications.forEach((n)=>{
+        io.to(n.userId).emit('receive_notification',n)
+
+      })
+      return callback(null, true)
+
+
+    } catch (e) {
+      console.log(e)
+      return callback(e)
+    }
+  },
+  postAuthenticate: async function(socket,data){
+    try{
+      console.log("postt")
+
+    }catch(e){
+      console.log(e)
+    }
+
+  },
+
+});
+server.on("error", onError);
+server.on("listening", onListening);
+server.listen(3001);
 server.on("error", onError);
 server.on("listening", onListening);
 // http.createServer(app).listen(80);
