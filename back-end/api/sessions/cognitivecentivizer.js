@@ -131,6 +131,13 @@ router.post('/braintagger', async function (req, res) {
             trialDB = tag_me_bigger_trials
             interactionDB = tag_me_bigger_interactions
             missDB = tag_me_bigger_misses
+        } else if (preData.name == "TagMeCoda") {
+            preData.totalTrials = data.totalTrials
+
+            DB = tag_me_coda
+            trialDB = tag_me_coda_trials
+            interactionDB = tag_me_coda_interactions
+            missDB = tag_me_coda_misses
         } else {
             throw Error("Invalid name of cognitive centivizer")
         }
@@ -171,8 +178,9 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.holeProb = t.holeProb
             } else if (preData.name == "TagMeBigger") {
                 indTrial.greaterNumber = t.greaterNumber
-
-
+            } else if (preData.name == "TagMeCoda") {
+                indTrial.correctResponse = t.correctResponse;
+                indTrial.responseKeys = t.responseKeys
             } else {
                 throw Error("Invalid name of cognitive centivizer")
             }
