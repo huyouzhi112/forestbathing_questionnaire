@@ -107,7 +107,7 @@ io.on("connection", (client) => {
   console.log("new connection")
   client.on("disconnect", () => {
     console.log("closed connection")
-    if(socket_clients[client.id].friends){
+    if(socket_clients[client.id]&& socket_clients[client.id].friends){
       socket_clients[client.id].friends.forEach((f)=>{
         io.to(f.id).emit('friend_logoff',{
           userId:socket_clients[client.id].id, 
