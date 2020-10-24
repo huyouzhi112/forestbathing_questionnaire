@@ -116,10 +116,9 @@ io.on("connection", (client) => {
           last_name:socket_clients[client.id].last_name
         })
       })
-      delete socket_clients[client.id]
-      console.log(socket_clients) 
     }
-
+    delete socket_clients[client.id]
+    console.log(socket_clients) 
   })
   //   client.on("an event", payload => doSomething())
   //   client.emit("some event", somePayload)
