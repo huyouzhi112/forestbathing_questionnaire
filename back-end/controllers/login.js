@@ -14,13 +14,6 @@ function capitalizeFirstLetter(string) {
   }
 const videoStreamingController = require('./videostreaming')
 exports.login = async function(req, res, DB) {
-    let ip = (req.connection.socket ? req.connection.socket.remoteAddress : null);
-    console.log("IP ADDRESS: ", req.headers['x-forwarded-for'],"<")
-    console.log("IP ADDRESS: ", req.connection.remoteAddress ,"<")
-    console.log("IP ADDRESS: ",  req.socket.remoteAddress ,"<")
-    console.log("IP ADDRESS: ", ip ,"<")
-    
-
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
             success: false,
@@ -76,7 +69,7 @@ exports.login = async function(req, res, DB) {
                 throw Error("Invalid user type for login")
             }
             const token = jwt.sign(
-                { email: user.email, userId: user.id, user_type:user_type },
+                { email: user.email, userId: user.id, user_type:user_type, first_name:user.first_name, last_name:user.last_name },
                 process.env.JWT_KEY,
                 { expiresIn: "100h" }
             );
