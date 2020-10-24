@@ -107,16 +107,19 @@ io.on("connection", (client) => {
   console.log("new connection")
   client.on("disconnect", () => {
     console.log("closed connection")
-    socket_clients[client.id].friends.forEach((f)=>{
-      io.to(f.id).emit('friend_logoff',{
-        userId:socket_clients[client.id].id, 
-        user_type:socket_clients[client.id].user_type,
-        first_name:socket_clients[client.id].first_name,
-        last_name:socket_clients[client.id].last_name
+    if(socket_clients[client.id].friends){
+      socket_clients[client.id].friends.forEach((f)=>{
+        io.to(f.id).emit('friend_logoff',{
+          userId:socket_clients[client.id].id, 
+          user_type:socket_clients[client.id].user_type,
+          first_name:socket_clients[client.id].first_name,
+          last_name:socket_clients[client.id].last_name
+        })
       })
-    })
-    delete socket_clients[client.id]
-    console.log(socket_clients)
+      delete socket_clients[client.id]
+      console.log(socket_clients) 
+    }
+
   })
   //   client.on("an event", payload => doSomething())
   //   client.emit("some event", somePayload)
