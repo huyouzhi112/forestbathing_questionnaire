@@ -110,7 +110,7 @@ io.on("connection", (client) => {
     if(socket_clients[client.id]&& socket_clients[client.id].friends){
       socket_clients[client.id].friends.forEach((f)=>{
         console.log(f,'emiting')
-        io.to(f.id).emit('friend_logoff',{
+        io.to(f).emit('friend_logoff',{
           userId:socket_clients[client.id].id, 
           user_type:socket_clients[client.id].user_type,
           first_name:socket_clients[client.id].first_name,
