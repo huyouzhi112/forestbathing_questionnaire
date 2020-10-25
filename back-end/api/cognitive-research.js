@@ -326,11 +326,11 @@ router.get('/study/:studyId/coda', async function (req, res) {
             }
 
             // Log missing data
-            formattedRow.forEach(col => {
+            for (const col in formattedRow) {
                 if (formattedRow[col] == null) {
-                    console.warn(`Game ${row.cognitiveCentivizerId} with session number ${sessionNumber} is missing data for ${col}`)
+                    console.warn(`Game ${row.cognitiveCentivizerId} with session number ${row.sessionNumber} is missing data for ${col}`)
                 }
-            })
+            }
             organizedRows.push(formattedRow)
         })
         return res.status(201).json({

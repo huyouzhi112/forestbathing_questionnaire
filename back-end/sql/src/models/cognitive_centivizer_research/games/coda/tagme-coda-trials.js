@@ -21,6 +21,7 @@ module.exports = sequelize.define("tagme-coda-trial", {
     moleTypes: Sequelize.STRING,
     scoreChange:Sequelize.INTEGER,
     reactionTime:Sequelize.INTEGER,
+    interactionType:Sequelize.STRING,
     // game specific fields
     correctResponse: Sequelize.STRING,
     responseKeys: Sequelize.STRING,
