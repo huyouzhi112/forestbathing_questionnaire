@@ -24,7 +24,6 @@ module.exports = sequelize.define("tagme-coda-trial", {
     // game specific fields
     correctResponse: Sequelize.STRING,
     responseKeys: Sequelize.STRING,
-    accuracy: Sequelize.INTEGER,
     // foreign key referenece to tag-me-name.js
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,

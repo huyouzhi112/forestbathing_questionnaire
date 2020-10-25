@@ -261,6 +261,18 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
 
 // Get tagme-coda specific data
 router.get('/study/:studyId/coda', async function (req, res) {
+    const codaQuery = `SELECT * FROM (
+        SELECT 
+        cognitiveCentivizerId, moleTypes,  startTime, trialNum, reactionTime, interactionType, scoreChange, correctResponse, responseKeys
+        FROM \`production_database\`.\`tagme-coda-trials\`) as data 
+        JOIN (
+        SELECT  cryDuration, endTime, finalScore, holeLayout, id, language, moleDuration, moleInterval, name, orderNumber, participantNumber, sessionNumber, studyId, NULL AS totalTrials, isPractice
+        FROM \`production_database\`.\`tagme-codas\`
+        WHERE studyId=:studyId
+        ) AS game
+        ON data.cognitiveCentivizerId=game.id
+        ORDER BY cognitiveCentivizerId, trialNum;`
+
     try {
         if (req.userData.user_type == global.researcher) {
             const researcher = await ResearcherSQL.findByPk(req.userData.userID)
@@ -291,7 +303,7 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 error: "You must be a researcher of this study to fetch the data"
             })
         }
-        const fetchAllDataCombined = await sequelize.query(query, // TODO: need to have a separate query for coda
+        const fetchAllDataCombined = await sequelize.query(codaQuery,
             {
                 replacements: { studyId: req.params.studyId},
                 type: sequelize.QueryTypes.SELECT
@@ -301,37 +313,25 @@ router.get('/study/:studyId/coda', async function (req, res) {
         // Reformat the output so that each row has the desired columns
         var organizedRows = [];
         fetchAllDataCombined.forEach(row => {
-            rowNum = row.trialNum
-            if (rowNum == organizedRows.length) {
-                organizedRows.push({
-                    participantNumber: row.participantNumber,
-                    sessionNumber: row.sessionNumber,
-                    isDemo: row.isDemo,
-                    trialNum: rowNum,
-                    responseKeys: row.responseKeys,
-                    responseTime: row.reactionTime,
-                    correctResponse: row.correctResponse,
-                    accuracy: null ? row.type === "trial" : (0 ? row.type === "misses" : 1)
-                })
-            } else {
-                var currRow = organizedRows[rowNum]
-                for (var key in currRow) {
-                    if (currRow[key] == null){
-                        currRow[key] = row[key]
-                    } else if (currRow[key] != row[key]) {
-                        console.warn(`Tables have conflicting data for ${key} at trial number ${currRow.trialNum}`)
-                    }
-                    if (currRow[key] == null) {
-                        console.warn(`Trial number ${currRow.trialNum} is missing data for ${key}`)
-                    }
-                }
-                if (currRow.accuracy == null) {
-                    currRow.accuracy = null ? row.type === "trial" : (0 ? row.type === "misses" : 1)
-                }
-                if (currRow.accuracy == null) {
-                    console.warn(`Trial number ${currRow.trialNum} is missing data for accuracy`)
-                }
+            var formattedRow = {
+                gameID: row.cognitiveCentivizerId,
+                participantNumber: row.participantNumber,
+                sessionNumber: row.sessionNumber,
+                isDemo: row.isPractice,
+                trialNum: row.trialNum,
+                responseKeys: row.responseKeys,
+                responseTime: row.reactionTime,
+                correctResponse: row.correctResponse,
+                accuracy: row.correctResponse == null ? null : (row.correctResponse === row.responseKeys ? 1 : 0)
             }
+
+            // Log missing data
+            formattedRow.forEach(col => {
+                if (formattedRow[col] == null) {
+                    console.warn(`Game ${row.cognitiveCentivizerId} with session number ${sessionNumber} is missing data for ${col}`)
+                }
+            })
+            organizedRows.push(formattedRow)
         })
         return res.status(201).json({
             success: true,
