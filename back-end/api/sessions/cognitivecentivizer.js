@@ -181,6 +181,7 @@ router.post('/braintagger', async function (req, res) {
             } else if (preData.name == "TagMeCoda") {
                 indTrial.correctResponse = t.correctResponse;
                 indTrial.responseKeys = t.responseKeys
+                indTrial.accuracy = (t.responseKeys === t.correctResponse) ? 1 : 0
             } else {
                 throw Error("Invalid name of cognitive centivizer")
             }
