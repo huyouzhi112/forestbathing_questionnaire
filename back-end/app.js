@@ -45,10 +45,8 @@ const admin = require('./api/admin')
 const groups = require('./api/groups');
 const familyGroups = require('./api/familyGroup')
 
-const user = require('./api/users');
 const staffs = require('./api/staffs');
 const resident = require('./api/residents')
-const researcher = require('./api/researcher')
 const affiliations = require('./api/affiliation');
 const potentialFriendsList = require('./api/potentialFriendsList');
 const EPAUroutes = require('./api/EPAU')
@@ -328,7 +326,6 @@ app.use('/api/search', checkAuth, search);
 
 app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
-app.use('/api/researchers', reqLogging,researcher);
 app.use(`/api/${global.resident}`, resident);
 app.use(`/api/${global.group}`, checkAuth, groups);
 app.use('/api/family-groups', checkAuth, familyGroups);
@@ -341,74 +338,11 @@ app.use('/api/video-streaming',videoStreamingAPI)
 app.use('/api/game-videos', game_videos);
 app.use('/api/to-race-with-me', toRaceWithMeRoutes);
 
-const friendHelper = require('./controllers/friend')
-app.use(router.post('/api/bootstrap',async(req,res)=>{
-    try{
-        const epaus = await EPAUSQL.findAll()
-        const residents = await ResidentSQL.findAll()
-        const eps = await EPSQL.findAll()
-        const promises = []
-        for(let i =0;i<epaus.length;i++){
-            for(let j =i + 1;j<epaus.length;j++){
-                promises.push(friendHelper.addFriend(epaus[i],epaus[j]))
-            }
-            for(let j =0;j<residents.length;j++){
-                promises.push(friendHelper.addFriend(epaus[i],residents[j]))
-            }
-            for(let j =0;j<eps.length;j++){
-                promises.push(friendHelper.addFriend(epaus[i],eps[j]))
-            }
-        }
-        for(let i =0;i<residents.length;i++){
-            for(let j =i + 1;j<residents.length;j++){
-                promises.push(friendHelper.addFriend(residents[i],residents[j]))
-            }
 
-            for(let j =0;j<eps.length;j++){
-                promises.push(friendHelper.addFriend(residents[i],eps[j]))
-            }
-        }
-        for(let i =0;i<eps.length;i++){
-            for(let j =i + 1;j<eps.length;j++){
-                promises.push(friendHelper.addFriend(eps[i],eps[j]))
-            }
-        }
-        await Promise.all(promises)
-        return res.status(200).json({
-            success:true
-        })
-    }catch(e){
-        console.log(e)
-        return res.status(500).json({err:e.message})
-    }
-
-    
-}))
-app.use(router.post('/api/second-bootstrap',async(req,res)=>{
-    try{
-        const epaus = await EPAUSQL.findAll()
-        
-        await EPAUSQL.destroy({where:{id:epaus[0].id}})
-        return res.status(200).json({
-            success:true
-        })
-    }catch(e){
-        console.log(e)
-        return res.status(500).json({err:e})
-    }
-
-    
-}))
 app.use(errors());
 
 
 
-// app.use('/api/scores', scores);
-// app.use('/api/userType', userType);
-
-// Set up static route
-// app.use('/web', express.static('./front-end'));
-// app.use('/app', express.static('./application'));
 
 // Handler for 404 - Resource Not Found
 router.use(function(req, res, next) {
