@@ -5,8 +5,6 @@ const router = express.Router();
 const checkAuth = require('../middleware/check-auth');
 
 //connections to database
-const AffiliationDB = require('../models/affiliation');
-const StaffDB = require('../models/user_models/staff');
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin');
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation');
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident');

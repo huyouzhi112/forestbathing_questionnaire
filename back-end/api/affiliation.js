@@ -4,10 +4,7 @@ const express = require('express');
 const router = express.Router();
 
 //Connect to Database
-const UserDB = require('../models/user_models/user');
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
-const ResidentDB = require('../models/user_models/resident');
-const AffiliationDB = require('../models/affiliation');
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
@@ -15,10 +12,6 @@ const GroupSQL = require('../sql/src/models/long_term_care_models/group')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const canViewGroupsStaffsResidentsInAffiliation = require('../middleware/canViewGroupsStaffsResidentsInAffiliation')
-const GroupDB = require('../models/group');
-const AdminDB = require('../models/user_models/admin');
-const StaffDB = require('../models/user_models/staff');
-const LinkedAccountDB = require('../models/user_models/linked_accounts')
 const {Joi,celebrate} =require('celebrate');
 const RequestValidation = require('../request-schemas/affiliations/affiliation')
 const sequelize = require('../sql/database/connection')
@@ -306,47 +299,47 @@ router.route('/')
     
     })
     // Delete the affiliation --- NOT DONE
-    .delete(celebrate({
-            params: Joi.object().keys({ 
-                affiliation_id :Joi.string().length(36).required()
-            }),
-        }), 
+    // .delete(celebrate({
+    //         params: Joi.object().keys({ 
+    //             affiliation_id :Joi.string().length(36).required()
+    //         }),
+    //     }), 
     
-        async function(req, res) {
-        if (req.userData.user_type === global.system) {
-            try {
-                const affiliation = await AffiliationDB.findByIdAndDelete(req.params.affiliation_id);
-                if (!affiliation) {
-                    return res.status(404).json({
-                        success: false,
-                        error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
-                    });
-                }
-                if(affiliation.resident_ids || affiliation.staff_ids){
-                    return res.status(400).json({
-                        success: false,
-                        error: 'This affiliation still contains staff or resident ids'
-                    });
-                }
-                const admin = await AdminDB.update({_id:{$in:affiliation.admin_id}},{affiliation_id:null},{multi:true});
-                if(!admin){
-                    return res.status(404).json({
-                        success: false,
-                        error: 'Deleted affiliation however, unable fetch admin ID: ' + affiliation.admin_id
-                    });
-                }
-                return res.status(200).json({
-                    success: true,
-                    message: 'Affiliation ID: '+ req.params.affiliation_id + ' was successfully deleted'
-                });
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        }
-    })
+    //     async function(req, res) {
+    //     if (req.userData.user_type === global.system) {
+    //         try {
+    //             const affiliation = await AffiliationDB.findByIdAndDelete(req.params.affiliation_id);
+    //             if (!affiliation) {
+    //                 return res.status(404).json({
+    //                     success: false,
+    //                     error: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
+    //                 });
+    //             }
+    //             if(affiliation.resident_ids || affiliation.staff_ids){
+    //                 return res.status(400).json({
+    //                     success: false,
+    //                     error: 'This affiliation still contains staff or resident ids'
+    //                 });
+    //             }
+    //             const admin = await AdminDB.update({_id:{$in:affiliation.admin_id}},{affiliation_id:null},{multi:true});
+    //             if(!admin){
+    //                 return res.status(404).json({
+    //                     success: false,
+    //                     error: 'Deleted affiliation however, unable fetch admin ID: ' + affiliation.admin_id
+    //                 });
+    //             }
+    //             return res.status(200).json({
+    //                 success: true,
+    //                 message: 'Affiliation ID: '+ req.params.affiliation_id + ' was successfully deleted'
+    //             });
+    //         } catch (error) {
+    //             return res.status(500).json({
+    //                 success: false,
+    //                 error: error.message
+    //             });
+    //         }
+    //     }
+    // })
 
 // Only System Admin and Admin
 router.get('/:affiliation_id/admin', 

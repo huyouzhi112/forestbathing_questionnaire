@@ -8,8 +8,6 @@ const jwt = require("jsonwebtoken");
 const checkAuth = require('../middleware/check-auth');
 
 // Connect to database
-const AdminDB = require('../models/user_models/admin')
-const AffiliationDB = require('../models/affiliation');
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')

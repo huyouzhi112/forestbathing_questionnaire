@@ -5,17 +5,11 @@ const router = express.Router();
 const checkAuth = require('../middleware/check-auth');
 const global = require('../controllers/globals.js');
 // Connect to database
-const ResidentDB = require('../models/user_models/resident');
-const AffiliationDB = require('../models/affiliation');
-const GroupDB = require('../models/group');
-const StaffDB = require('../models/user_models/staff')
-const LinkedAccountDB = require('../models/user_models/linked_accounts')
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const AffiliationRequestSQL = require('../sql/src/models/long_term_care_models/affiliation_request')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const helper = require('../functions/helper');
