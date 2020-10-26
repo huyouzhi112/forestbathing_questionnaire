@@ -10,7 +10,6 @@ const cors = require('cors');
 // const https = require('https');
 // const fs = require('fs');
 const checkAuth = require('./middleware/check-auth');
-const isResearcher = require('./middleware/isResearcher')
 const path = require("path");
 
 const port = process.env.PORT || 8000;
@@ -34,11 +33,6 @@ require("./redis/connection")
 
 // Declare api constiables
 const cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
-const experientialCentivizer = require('./api/sessions/experientialcentivizer');
-const virtualReality = require('./api/sessions/virtualreality')
-const personalTv = require('./api/sessions/personaltv');
-const travelVideo = require('./api/sessions/travelvideo');
-const physicalCentivizer = require('./api/sessions/physicalcentivizer');
 
 const system = require('./api/system')
 const admin = require('./api/admin')
@@ -57,15 +51,12 @@ const friendRoutes = require('./api/friend')
 const cognitveResearcherRoutes = require('./api/cognitive-research')
 const mediaRoutes = require('./api/media')
 const temporaryProfileLogin = require('./api/profile')
-const errLogging = require('./middleware/errLogging')
-const reqLogging = require('./middleware/requestLogging')
 const { errors } = require('celebrate');
 const AffiliationSQL = require('./sql/src/models/long_term_care_models/affiliation')
 const GroupSQL = require('./sql/src/models/long_term_care_models/group')
 const ResidentSQL = require('./sql/src/models/long_term_care_models/resident')
 const StaffSQL = require('./sql/src/models/long_term_care_models/staff')
 const AdminSQL = require('./sql/src/models/long_term_care_models/admin')
-const LinkedAccountSQL = require('./sql/src/models/long_term_care_models/linked_accounts')
 // const ResearcherSQL = require('./sql/src/models/long_term_care_models/researcher')
 const SystemSQl = require('./sql/src/models/long_term_care_models/system')
 const EPAUSQL =require('./sql/src/models/external_paying_autonomous_user')
@@ -185,32 +176,24 @@ app.use(helmet.frameguard({ action: 'deny' }))
 app.use(bodyParser.json({limit:'10MB'}));
 app.use(bodyParser.urlencoded({ extended: true }));
 
-app.use("/back-end/experiential-files", checkAuth);
-app.use("/back-end/experiential-files", isResearcher);
-app.use("/back-end/experiential-files", express.static(path.join("back-end/experiential-files")));
-app.use("/back-end/peddler-files", checkAuth);
-app.use("/back-end/peddler-files", isResearcher);
-app.use("/back-end/peddler-files", express.static(path.join("back-end/peddler-files")));
-app.use("/back-end/cognitive-files", checkAuth);
-app.use("/back-end/cognitive-files", isResearcher);
-app.use("/back-end/cognitive-files", express.static(path.join("back-end/cognitive-files")));
+
 app.use("/back-end/cognitivefriday-files", express.static(path.join("back-end/cognitivefriday-files")));
 
 app.use("/back-end/friday-lab-files", express.static(path.join("back-end/friday-lab-files")));
 app.use("/back-end/cognitivefmri-files", express.static(path.join("back-end/cognitivefmri-files")));
 app.use("/back-end/chinarural-files", express.static(path.join("back-end/chinarural-files")));
 // app.use("/back-end/forJapan-files", checkAuth);
-// app.use("/back-end/forJapan-files", isResearcher);
-app.use("/back-end/forJapan-files", express.static(path.join("back-end/forJapan-files")));
-app.use("/back-end/japan-files", checkAuth);
-app.use("/back-end/japan-files", isResearcher);
-app.use("/back-end/japan-files", express.static(path.join("back-end/japan-files")));
-app.use("/back-end/psy100-files", checkAuth);
-app.use("/back-end/psy100-files", isResearcher);
-app.use("/back-end/psy100-files", express.static(path.join("back-end/psy100-files")));
-app.use("/back-end/get-data", express.static(path.join("back-end/get-data")));
-app.use("/back-end/bin/centivizer_newbrunswick", checkAuth);
-app.use("/back-end/bin/centivizer_newbrunswick", isResearcher);
+// // app.use("/back-end/forJapan-files", isResearcher);
+// app.use("/back-end/forJapan-files", express.static(path.join("back-end/forJapan-files")));
+// app.use("/back-end/japan-files", checkAuth);
+// app.use("/back-end/japan-files", isResearcher);
+// app.use("/back-end/japan-files", express.static(path.join("back-end/japan-files")));
+// app.use("/back-end/psy100-files", checkAuth);
+// app.use("/back-end/psy100-files", isResearcher);
+// app.use("/back-end/psy100-files", express.static(path.join("back-end/psy100-files")));
+// app.use("/back-end/get-data", express.static(path.join("back-end/get-data")));
+// app.use("/back-end/bin/centivizer_newbrunswick", checkAuth);
+// app.use("/back-end/bin/centivizer_newbrunswick", isResearcher);
 app.use("/back-end/bin/centivizer_newbrunswick", express.static(path.join("back-end/bin/centivizer_newbrunswick")));
 app.use("/affiliation-dashboard", express.static(path.join("affiliation-dashboard")));
 app.use("/family-dashboard", express.static(path.join("family-dashboard")));
@@ -308,11 +291,11 @@ const global = require('./controllers/globals')
 // Set up the route
 // app.use('/', router);
 app.use('/api/cognitive-centivizer'/* , reqLogging ,checkAuth,*/, cognitiveCentivizer);
-app.use('/api/physical-centivizer', reqLogging,checkAuth, physicalCentivizer);
-app.use('/api/experiential-centivizer', reqLogging,checkAuth, experientialCentivizer);
-app.use('/api/experiential-centivizer-vr', reqLogging,checkAuth, virtualReality);
-app.use('/api/travel-video', checkAuth, travelVideo);
-app.use('/api/personal-tv', checkAuth, personalTv);
+// app.use('/api/physical-centivizer', reqLogging,checkAuth, physicalCentivizer);
+// app.use('/api/experiential-centivizer', reqLogging,checkAuth, experientialCentivizer);
+// app.use('/api/experiential-centivizer-vr', reqLogging,checkAuth, virtualReality);
+// app.use('/api/travel-video', checkAuth, travelVideo);
+// app.use('/api/personal-tv', checkAuth, personalTv);
 
 app.use(`/api/${global.system}`, system);
 app.use(`/api/${global.EPAU}`, EPAUroutes);

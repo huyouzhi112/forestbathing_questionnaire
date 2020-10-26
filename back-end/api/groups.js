@@ -3,14 +3,7 @@
 const express = require('express');
 const router = express.Router();
 
-const GroupDB = require('../models/group')
-const StaffDB = require('../models/user_models/staff');
-const ResidentDB = require('../models/user_models/resident');
-const AffiliationDB = require('../models/affiliation')
 const checkAuth = require('../middleware/check-auth')
-const PeddlerDB = require('../models/pedalexerciser');
-const ExperientialDB = require('../models/experientialcentivizer');
-const CognitiveDB = require('../models/cognitivecentivizer');
 const RequestValidation = require('../request-schemas/groups/groups')
 const { celebrate } = require('celebrate');
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
