@@ -21,7 +21,7 @@ module.exports = sequelize.define("tagme-quick", {
         // primaryKey: true
     },
     sessionNumber: {
-        type: Sequelize.INTEGER,
+        type: Sequelize.STRING,
         allowNull:false,
         // primaryKey: true,
     },
@@ -37,7 +37,7 @@ module.exports = sequelize.define("tagme-quick", {
     },
     // participant data
     participantNumber: {
-        type: Sequelize.INTEGER
+        type: Sequelize.STRING
     },
     participantId: {
         type: Sequelize.UUID,

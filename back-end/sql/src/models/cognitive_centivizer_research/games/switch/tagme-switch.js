@@ -21,7 +21,7 @@ module.exports = sequelize.define("tagme-switch", {
         // primaryKey: true
     },
     sessionNumber: {
-        type: Sequelize.INTEGER,
+        type: Sequelize.STRING,
         allowNull:false,
         // primaryKey: true,
     },
@@ -37,7 +37,7 @@ module.exports = sequelize.define("tagme-switch", {
     },
     // participant data
     participantNumber: {
-        type: Sequelize.INTEGER
+        type: Sequelize.STRING
     },
     participantId: {
         type: Sequelize.UUID,
