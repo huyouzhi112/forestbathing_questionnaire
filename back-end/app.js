@@ -191,7 +191,7 @@ app.use("/back-end/chinarural-files", express.static(path.join("back-end/chinaru
 // app.use("/back-end/psy100-files", checkAuth);
 // app.use("/back-end/psy100-files", isResearcher);
 // app.use("/back-end/psy100-files", express.static(path.join("back-end/psy100-files")));
-// app.use("/back-end/get-data", express.static(path.join("back-end/get-data")));
+app.use("/back-end/get-data", express.static(path.join("back-end/get-data")));
 // app.use("/back-end/bin/centivizer_newbrunswick", checkAuth);
 // app.use("/back-end/bin/centivizer_newbrunswick", isResearcher);
 app.use("/back-end/bin/centivizer_newbrunswick", express.static(path.join("back-end/bin/centivizer_newbrunswick")));
