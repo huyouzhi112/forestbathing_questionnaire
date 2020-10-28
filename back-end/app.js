@@ -199,6 +199,7 @@ app.use("/affiliation-dashboard", express.static(path.join("affiliation-dashboar
 app.use("/family-dashboard", express.static(path.join("family-dashboard")));
 app.use("/demo", express.static(path.join("cognitive-centivizer/build")));
 app.use("/mie242", express.static(path.join("cognitive-centivizer-mie/build")));
+app.use("/coda", express.static(path.join("cognitive-centivizer-coda/build")));
 
 //files
 // const canAccessFiles = require("./middleware/fileAccess")
