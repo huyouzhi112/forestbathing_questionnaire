@@ -129,6 +129,7 @@ let socket_clients = {
 }
 require('socketio-auth')(io, {
   authenticate: async function (socket, data, callback) {
+    console.log(socket.id,'trying to authenticate')
     //get credentials sent by the client
     try {
       // Authorize
