@@ -317,7 +317,7 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 gameID: row.cognitiveCentivizerId,
                 participantNumber: row.participantNumber,
                 sessionNumber: row.sessionNumber,
-                isDemo: row.isPractice,
+                isDemo: row.isPractice ? true : false,  // maps 0 to false, and 1 to true
                 trialNum: row.trialNum,
                 responseKeys: row.responseKeys,
                 responseTime: row.reactionTime,

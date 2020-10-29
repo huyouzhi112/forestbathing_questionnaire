@@ -130,6 +130,7 @@ router.post('/braintagger', async function (req, res) {
             missDB = tag_me_bigger_misses
         } else if (preData.name == "TagMeCoda") {
             preData.totalTrials = data.totalTrials
+            preData.isPractice = data.isPractice
 
             DB = tag_me_coda
             trialDB = tag_me_coda_trials
