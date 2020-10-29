@@ -104,9 +104,9 @@ io.on('check',()=>{
   console.log(socket_clients)
 })
 io.on("connection", (client) => {
-  console.log("new connection")
+  console.log("new connection", client.id)
   client.on("disconnect", () => {
-    console.log("closed connection")
+    console.log("closed connection, client.id")
     if(socket_clients[client.id]&& socket_clients[client.id].friends){
       socket_clients[client.id].friends.forEach((f)=>{
         console.log(f,'emiting')
@@ -140,14 +140,14 @@ require('socketio-auth')(io, {
       socket.client.user = userData
       const friends = await friendHelper.getAllFriends({id:userData.userID,user_type:userData.user_type})
 
-      friend_ids = []
-      friends.forEach((f)=>{
-        friend_ids.push(f.friend.id)
-      }) 
+      // friend_ids = []
+      // friends.forEach((f)=>{
+      //   friend_ids.push(f.friend.id)
+      // }) 
 
       socket_clients[socket.id] = {
         id:userData.userID,
-        friends: friend_ids,
+        // friends: friend_ids,
         first_name: decodedToken.first_name,
         last_name:decodedToken.last_name,
         user_type:decodedToken.user_type
@@ -183,6 +183,14 @@ require('socketio-auth')(io, {
         io.to(n.userId).emit('receive_notification',n)
         io.to(n.userId).emit('friend_login',decodedToken)
       })
+      // Determine this user's friends that are online
+      let onlineFriends = []
+      friends.forEach((f)=>{
+        if(socket_clients[f.friend.id]){
+          onlineFriends.push(f.friend)
+        }
+      })
+      io.to(userData.userID).emit('friends_online',onlineFriends)
       return callback(null, true)
 
 
@@ -191,17 +199,17 @@ require('socketio-auth')(io, {
       return callback(e)
     }
   },
-  postAuthenticate: async function(socket,data){
-    try{
-      console.log("postt")
+//   postAuthenticate: async function(socket,data){
+//     try{
+//       console.log("postt")
 
-    }catch(e){
-      console.log(e)
-    }
+//     }catch(e){
+//       console.log(e)
+//     }
 
-  },
+//   },
 
-});
+// });
 server.on("error", onError);
 server.on("listening", onListening);
 server.listen(3001);
