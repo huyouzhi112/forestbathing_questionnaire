@@ -259,4 +259,90 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
     }
 })
 
+// Get tagme-coda specific data
+router.get('/study/:studyId/coda', async function (req, res) {
+    const codaQuery = `SELECT * FROM (
+        SELECT 
+        cognitiveCentivizerId, moleTypes,  startTime, trialNum, reactionTime, interactionType, scoreChange, correctResponse, responseKeys
+        FROM \`production_database\`.\`tagme-coda-trials\`) as data 
+        JOIN (
+        SELECT  cryDuration, endTime, finalScore, holeLayout, id, language, moleDuration, moleInterval, name, orderNumber, participantNumber, sessionNumber, studyId, NULL AS totalTrials, isPractice
+        FROM \`production_database\`.\`tagme-codas\`
+        WHERE studyId=:studyId
+        ) AS game
+        ON data.cognitiveCentivizerId=game.id
+        ORDER BY cognitiveCentivizerId, trialNum;`
+
+    try {
+        if (req.userData.user_type == global.researcher) {
+            const researcher = await ResearcherSQL.findByPk(req.userData.userID)
+            if (!researcher) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch researcherID: " + req.userData.userID
+                })
+            }
+            const study = await StudySQL.findByPk(req.params.studyId)
+            if (!study) {
+                return res.status(404).json({
+                    success: false,
+                    error: "Unable to fetch studyID: " + req.params.studyId
+                })
+            }
+            if(study.headResearcherId !=researcher.id){
+                return res.status(401).json({
+                    success:false,
+                    error:"Unauthorized"
+                })
+            }
+        } else if (req.userData.user_type == global.system) {
+
+        } else {
+            return res.status(401).json({
+                success: false,
+                error: "You must be a researcher of this study to fetch the data"
+            })
+        }
+        const fetchAllDataCombined = await sequelize.query(codaQuery,
+            {
+                replacements: { studyId: req.params.studyId},
+                type: sequelize.QueryTypes.SELECT
+            }
+        );
+        
+        // Reformat the output so that each row has the desired columns
+        var organizedRows = [];
+        fetchAllDataCombined.forEach(row => {
+            var formattedRow = {
+                gameID: row.cognitiveCentivizerId,
+                participantNumber: row.participantNumber,
+                sessionNumber: row.sessionNumber,
+                isDemo: row.isPractice ? true : false,  // maps 0 to false, and 1 to true
+                trialNum: row.trialNum,
+                responseKeys: row.responseKeys,
+                responseTime: row.reactionTime,
+                correctResponse: row.correctResponse,
+                accuracy: row.correctResponse == null ? 0 : (row.correctResponse === row.responseKeys ? 1 : 0)
+            }
+
+            // Log missing data
+            for (const col in formattedRow) {
+                if (formattedRow[col] == null && col !== "correctResponse") {
+                    console.warn(`Game ${row.cognitiveCentivizerId} with session number ${row.sessionNumber} is missing data for ${col}`)
+                }
+            }
+            organizedRows.push(formattedRow)
+        })
+        return res.status(201).json({
+            success: true,
+            sessions: organizedRows
+        })
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
+})
+
 module.exports = router;

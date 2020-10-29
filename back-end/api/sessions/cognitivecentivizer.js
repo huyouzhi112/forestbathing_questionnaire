@@ -13,6 +13,11 @@ const tag_me_again_trials = require("../../sql/src/models/cognitive_centivizer_r
 const tag_me_again_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-interactions")
 const tag_me_again_misses = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-misses")
 
+const tag_me_coda = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda")
+const tag_me_coda_trials = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-trials")
+const tag_me_coda_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-interactions")
+const tag_me_coda_misses = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-misses")
+
 const tag_me_bigger = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger")
 const tag_me_bigger_trials = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-trials")
 const tag_me_bigger_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-interactions")
@@ -60,9 +65,6 @@ router.post('/braintagger', async function (req, res) {
             moleInterval: data.moleInterval,
             cryDuration: data.cryDuration,
             holeLayout: JSON.stringify(data.holeLayout),
-            // trials:data.,
-            // interactions:data.,
-            // missed:data.,
             startTime: data.startTime,
             endTime: data.endTime,
             finalScore: data.finalScore,
@@ -126,6 +128,14 @@ router.post('/braintagger', async function (req, res) {
             trialDB = tag_me_bigger_trials
             interactionDB = tag_me_bigger_interactions
             missDB = tag_me_bigger_misses
+        } else if (preData.name == "TagMeCoda") {
+            preData.totalTrials = data.totalTrials
+            preData.isPractice = data.isPractice
+
+            DB = tag_me_coda
+            trialDB = tag_me_coda_trials
+            interactionDB = tag_me_coda_interactions
+            missDB = tag_me_coda_misses
         } else {
             throw Error("Invalid name of cognitive centivizer")
         }
@@ -166,8 +176,9 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.holeProb = t.holeProb
             } else if (preData.name == "TagMeBigger") {
                 indTrial.greaterNumber = t.greaterNumber
-
-
+            } else if (preData.name == "TagMeCoda") {
+                indTrial.correctResponse = t.correctResponse;
+                indTrial.responseKeys = t.responseKeys
             } else {
                 throw Error("Invalid name of cognitive centivizer")
             }
@@ -184,12 +195,11 @@ router.post('/braintagger', async function (req, res) {
     } catch (e) {
         if (e instanceof UniqueConstraintError) {
             logger.debug("Duplicate data")
-            return res.status(200).json({
-                success: true,
+            return res.status(409).json({
+                success: false,
                 message: "Duplicate game data"
             })
         } else {
-            // logger.error(e)
             logger.debug('@@@@@@@@@@@@', e)
             console.log(e)
             return res.status(500).json({

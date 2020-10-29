@@ -7,7 +7,7 @@ actions: [{title:"Add to Group", clickFunction:Function(listId)}, "Delete"]
 */
 function createListForEntity(listId, entity_type, entities, minimized, thereCanOnlyBeOne, extraFunctionButtons) {
     // const entities = await getWithinAffiliationAll(entity_type)
-    const titles = createTitlesForEntity(entity_type, minimized)
+    const titles = createTitles(entity_type, false)
     const HTML = createListHTML(entities, titles, listId, thereCanOnlyBeOne, extraFunctionButtons, (checked) => { })
     return HTML;
 }

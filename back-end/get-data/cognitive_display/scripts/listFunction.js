@@ -51,34 +51,92 @@ function sortData(data, title) {
     }
 
 }
-function createTitlesForEntity(entity_type, minimized) {
+function createTitles(entity_type, isCoda) {
     if (entity_type == global.cognitive_centivizer) {
-        if (minimized) {
+        if (isCoda) {
             return {
-                studyId: "studyId", cognitiveCentivizerId: "cognitiveCentivizerId", sessionNumber: "sessionNumber", participantNumber: "participantNumber", language: "language", congruentChance: "probability", consecutiveCount: "consecutiveCount", createdAt: "createdAt", endTime: "endTime", finalScore: "finalScore", greaterNumber: "isCongruent", hatChange: "hatChange", highProbHole: "highProbHole", holeProb : "holeProb", holeIds: "holeIds", holeId: "holeId", holeLayout: "holeLayout", interactionType: "interactionType", maxMoleNum: "maxMoleNum", moleDuration: "moleDuration", moleInterval: "moleInterval", moleTypes: "moleTypes", nBack: "nBack", name: "name", numHoles: "numHoles", numRows: "numRows", reactionTime: "reactionTime", rule: "rule", ruleSwitch: "ruleSwitch", scoreChange: "scoreChange", startTime: "startTime", targetColour: "targetColour", totalTrials: "totalTrials", trialNum: "trialNum", updatedAt: "updatedAt", waitTime: "waitTime"
-            }
+                gameID: "gameID",
+                participantNumber: "participantNumber",
+                sessionNumber: "sessionNumber",
+                isDemo: "isDemo",
+                trialNum: "trialNum",
+                responseKeys: "responseKeys",
+                responseTime: "responseTime",
+                correctResponse: "correctResponse",
+                accuracy: "accuracy"
+            };
         }
         return {
-            studyId: "studyId", cognitiveCentivizerId: "cognitiveCentivizerId", sessionNumber: "sessionNumber", participantNumber: "participantNumber", language: "language", congruentChance: "probability", consecutiveCount: "consecutiveCount", createdAt: "createdAt", endTime: "endTime", finalScore: "finalScore", greaterNumber: "isCongruent", hatChange: "hatChange", highProbHole: "highProbHole", holeProb : "holeProb", holeIds: "holeIds", holeId: "holeId", holeLayout: "holeLayout", interactionType: "interactionType", maxMoleNum: "maxMoleNum", moleDuration: "moleDuration", moleInterval: "moleInterval", moleTypes: "moleTypes", nBack: "nBack", name: "name", numHoles: "numHoles", numRows: "numRows", reactionTime: "reactionTime", rule: "rule", ruleSwitch: "ruleSwitch", scoreChange: "scoreChange", startTime: "startTime", targetColour: "targetColour", totalTrials: "totalTrials", trialNum: "trialNum", updatedAt: "updatedAt", waitTime: "waitTime"
-        }
-    }else if(entity_type == global.interactions){
-        if(minimized){
-
-        }
-        return {cognitiveCentivizerId:"Game ID", id:"Interaction #", trialNum:"Trial Number", time:"Time", reactionTime:"RT", interactionType:"Type of Interaction", scoreChange:"Score Change", moleType:"Mole Type"}
-    }else if(entity_type == global.misses){
-        if(minimized){
-
-        }
-        return {cognitiveCentivizerId:"Game ID", id:"Miss #", trialNum:"Trial Number", time:"Time", interactionType:"Type of Interaction", scoreChange:"Score Change"}
-    }else if(entity_type == global.trials){
-        if(minimized){
-
-        }
-        return {cognitiveCentivizerId:"Game ID", id:"Trial #", startTime:"Start Time", holeIds:"Hole Ids", moleTypes:"Mole Types",
-        greaterNumber:"Greater Number",waitTime:"Wait Time",targetColour:"Target Colour",
-        rule:"Rule",highProbHole:"High Prob Hole"
-    }
+            studyId: "studyId",
+            cognitiveCentivizerId: "cognitiveCentivizerId",
+            sessionNumber: "sessionNumber",
+            participantNumber: "participantNumber",
+            language: "language",
+            congruentChance: "probability",
+            consecutiveCount: "consecutiveCount",
+            createdAt: "createdAt",
+            endTime: "endTime",
+            finalScore: "finalScore",
+            greaterNumber: "isCongruent",
+            hatChange: "hatChange",
+            highProbHole: "highProbHole",
+            holeProb: "holeProb",
+            holeIds: "holeIds",
+            holeId: "holeId",
+            holeLayout: "holeLayout",
+            interactionType: "interactionType",
+            maxMoleNum: "maxMoleNum",
+            moleDuration: "moleDuration",
+            moleInterval: "moleInterval",
+            moleTypes: "moleTypes",
+            nBack: "nBack",
+            name: "name",
+            numHoles: "numHoles",
+            numRows: "numRows",
+            reactionTime: "reactionTime",
+            rule: "rule",
+            ruleSwitch: "ruleSwitch",
+            scoreChange: "scoreChange",
+            startTime: "startTime",
+            targetColour: "targetColour",
+            totalTrials: "totalTrials",
+            trialNum: "trialNum",
+            updatedAt: "updatedAt",
+            waitTime: "waitTime",
+        };
+    } else if (entity_type == global.interactions) {
+        return {
+            cognitiveCentivizerId: "Game ID",
+            id: "Interaction #",
+            trialNum: "Trial Number",
+            time: "Time",
+            reactionTime: "RT",
+            interactionType: "Type of Interaction",
+            scoreChange: "Score Change",
+            moleType: "Mole Type",
+        };
+    } else if (entity_type == global.misses) {
+        return {
+            cognitiveCentivizerId: "Game ID",
+            id: "Miss #",
+            trialNum: "Trial Number",
+            time: "Time",
+            interactionType: "Type of Interaction",
+            scoreChange: "Score Change",
+        };
+    } else if (entity_type == global.trials) {
+        return {
+            cognitiveCentivizerId: "Game ID",
+            id: "Trial #",
+            startTime: "Start Time",
+            holeIds: "Hole Ids",
+            moleTypes: "Mole Types",
+            greaterNumber: "Greater Number",
+            waitTime: "Wait Time",
+            targetColour: "Target Colour",
+            rule: "Rule",
+            highProbHole: "High Prob Hole",
+        };
     }
 }
 function valueFromTitles(title, entity) {
