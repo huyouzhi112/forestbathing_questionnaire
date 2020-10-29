@@ -106,7 +106,7 @@ io.on('check',()=>{
 io.on("connection", (client) => {
   console.log("new connection", client.id)
   client.on("disconnect", () => {
-    console.log("closed connection, client.id")
+    console.log("closed connection", client.id)
     if(socket_clients[client.id]&& socket_clients[client.id].friends){
       socket_clients[client.id].friends.forEach((f)=>{
         console.log(f,'emiting')
