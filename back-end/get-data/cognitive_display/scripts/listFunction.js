@@ -51,7 +51,7 @@ function sortData(data, title) {
     }
 
 }
-function createTitlesForEntity(entity_type, isCoda) {
+function createTitles(entity_type, isCoda) {
     if (entity_type == global.cognitive_centivizer) {
         if (isCoda) {
             return {
