@@ -65,9 +65,6 @@ router.post('/braintagger', async function (req, res) {
             moleInterval: data.moleInterval,
             cryDuration: data.cryDuration,
             holeLayout: JSON.stringify(data.holeLayout),
-            // trials:data.,
-            // interactions:data.,
-            // missed:data.,
             startTime: data.startTime,
             endTime: data.endTime,
             finalScore: data.finalScore,
@@ -197,12 +194,11 @@ router.post('/braintagger', async function (req, res) {
     } catch (e) {
         if (e instanceof UniqueConstraintError) {
             logger.debug("Duplicate data")
-            return res.status(200).json({
-                success: true,
+            return res.status(409).json({
+                success: false,
                 message: "Duplicate game data"
             })
         } else {
-            // logger.error(e)
             logger.debug('@@@@@@@@@@@@', e)
             console.log(e)
             return res.status(500).json({

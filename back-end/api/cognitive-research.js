@@ -322,12 +322,12 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 responseKeys: row.responseKeys,
                 responseTime: row.reactionTime,
                 correctResponse: row.correctResponse,
-                accuracy: row.correctResponse == null ? null : (row.correctResponse === row.responseKeys ? 1 : 0)
+                accuracy: row.correctResponse == null ? 0 : (row.correctResponse === row.responseKeys ? 1 : 0)
             }
 
             // Log missing data
             for (const col in formattedRow) {
-                if (formattedRow[col] == null) {
+                if (formattedRow[col] == null && col !== "correctResponse") {
                     console.warn(`Game ${row.cognitiveCentivizerId} with session number ${row.sessionNumber} is missing data for ${col}`)
                 }
             }
