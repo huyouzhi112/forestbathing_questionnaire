@@ -209,7 +209,7 @@ require('socketio-auth')(io, {
 
 //   },
 
-// });
+});
 server.on("error", onError);
 server.on("listening", onListening);
 server.listen(3001);
