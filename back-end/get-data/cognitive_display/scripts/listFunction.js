@@ -60,6 +60,7 @@ function createTitles(entity_type, isCoda) {
                 sessionNumber: "sessionNumber",
                 isDemo: "isDemo",
                 trialNum: "trialNum",
+                attemptNum: "attemptNum",
                 responseKeys: "responseKeys",
                 responseTime: "responseTime",
                 correctResponse: "correctResponse",

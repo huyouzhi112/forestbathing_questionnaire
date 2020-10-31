@@ -271,7 +271,7 @@ router.get('/study/:studyId/coda', async function (req, res) {
         WHERE studyId=:studyId
         ) AS game
         ON data.cognitiveCentivizerId=game.id
-        ORDER BY cognitiveCentivizerId, trialNum;`
+        ORDER BY cognitiveCentivizerId, trialNum, reactionTime;`
 
     try {
         if (req.userData.user_type == global.researcher) {
@@ -312,13 +312,19 @@ router.get('/study/:studyId/coda', async function (req, res) {
         
         // Reformat the output so that each row has the desired columns
         var organizedRows = [];
+        var attemptNum = 1;
+        var prevTrial;
         fetchAllDataCombined.forEach(row => {
+            if (prevTrial != row.trialNum) {
+                attemptNum = 1;
+            }
             var formattedRow = {
                 gameID: row.cognitiveCentivizerId,
                 participantNumber: row.participantNumber,
                 sessionNumber: row.sessionNumber,
                 isDemo: row.isPractice ? true : false,  // maps 0 to false, and 1 to true
                 trialNum: row.trialNum,
+                attemptNum: attemptNum,
                 responseKeys: row.responseKeys,
                 responseTime: row.reactionTime,
                 correctResponse: row.correctResponse,
@@ -332,6 +338,8 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 }
             }
             organizedRows.push(formattedRow)
+            prevTrial = row.trialNum
+            attemptNum += 1
         })
         return res.status(201).json({
             success: true,
