@@ -15,8 +15,6 @@ const tag_me_again_misses = require("../../sql/src/models/cognitive_centivizer_r
 
 const tag_me_coda = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda")
 const tag_me_coda_trials = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-trials")
-const tag_me_coda_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-interactions")
-const tag_me_coda_misses = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-misses")
 
 const tag_me_bigger = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger")
 const tag_me_bigger_trials = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-trials")
@@ -134,8 +132,6 @@ router.post('/braintagger', async function (req, res) {
 
             DB = tag_me_coda
             trialDB = tag_me_coda_trials
-            interactionDB = tag_me_coda_interactions
-            missDB = tag_me_coda_misses
         } else {
             throw Error("Invalid name of cognitive centivizer")
         }
