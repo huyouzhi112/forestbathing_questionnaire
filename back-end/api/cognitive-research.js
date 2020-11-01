@@ -328,7 +328,8 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 responseKeys: row.responseKeys,
                 responseTime: row.reactionTime,
                 correctResponse: row.correctResponse,
-                accuracy: row.correctResponse == null ? 0 : (row.correctResponse === row.responseKeys ? 1 : 0)
+                accuracy: row.correctResponse == null ? 0 : (row.correctResponse === row.responseKeys ? 1 : 0),
+                scoreChange: row.scoreChange
             }
 
             // Log missing data

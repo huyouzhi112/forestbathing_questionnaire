@@ -64,7 +64,8 @@ function createTitles(entity_type, isCoda) {
                 responseKeys: "responseKeys",
                 responseTime: "responseTime",
                 correctResponse: "correctResponse",
-                accuracy: "accuracy"
+                accuracy: "accuracy",
+                scoreChange: "scoreChange"
             };
         }
         return {
