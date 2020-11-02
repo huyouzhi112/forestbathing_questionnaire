@@ -5,7 +5,6 @@ const helmet = require('helmet');
 const bodyParser = require('body-parser');
 const logger = require('morgan');
 const session = require('cookie-session');
-const mongoose = require('mongoose');
 const cors = require('cors');
 // const https = require('https');
 // const fs = require('fs');

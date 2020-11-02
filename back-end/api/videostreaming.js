@@ -15,6 +15,7 @@ const EPSQL = require('../sql/src/models/external_player');
 const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
 
+const friendHelper = require('../controllers/friend')
 
 
 const helper = require('../functions/helper');
@@ -37,6 +38,7 @@ const redis_del = util.promisify(redis.del).bind(redis);
 const videoStreamingHelper = require('../controllers/videostreaming')
 function onlyAllowSystem(req, res, next) {
     try {
+        console.log(req.userData)
         if (req.userData.user_type != global.system) {
             return res.status(401).json({ success: false, error: "Unauthorized" })
         }
@@ -49,7 +51,58 @@ function onlyAllowSystem(req, res, next) {
     }
 
 }
+async function determineIfUserIsOnline(userId,user_type){
+    try{
+        const session = await redis_hgetall(`session_${user_type}_${userId}`)
+        if (!session) {
+            throw Error("Doesn't exist")
+        }
+        const socketId = await redis_hget(`session_${user_type}_${userId}`,'socketId')
+        if(socketId === 'null'){
+            return false
+        }else{
+            return true
+        }
+    }catch(e){
+        throw e
+    }
 
+}
+async function fetchUser(userType,userId) {
+    try {
+        let user
+
+        console.log(userType)
+        if (userType === global.EP) {
+            user = await EPSQL.findByPk(userId);
+
+        } else if (userType === global.EPAU) {
+            user = await EPAUSQL.findByPk(userId);
+
+        } else if (userType === global.ENPAU) {
+            user = await ENPAUSQL.findByPk(userId);
+
+        } else if (userType === global.resident) {
+            user = await ResidentSQL.findByPk(userId);
+
+        } else if (userType === global.admin) {
+            user = await AdminSQL.findByPk(userId);
+
+        } else if (userType === global.staff) {
+            user = await StaffSQL.findByPk(userId);
+
+        } else {
+            throw Error("Invalid user type")
+        }
+        if (!user) {
+            throw Error("Unable to fetch userID: " + userId)
+        }
+        return user
+    } catch (e) {
+        throw e
+    }
+
+}
 
 // Change status    
 router.put('/online-status/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
@@ -125,6 +178,73 @@ function convertCallRequestsToObject(callRequests) {
     }
     return final
 }
+router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, async function(req,res){
+    try {
+        const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
+        if (!session) {
+            return res.status(404).json({
+                success: false,
+                error: `Unable to fetch UserID: ${req.params.userId}`
+            })
+        }
+        console.log(req.params.user_type, req.params.userId)
+        let user = await fetchUser(req.params.user_type, req.params.userId)
+        let friends = await friendHelper.getAllFriends(user)
+        let onlineFriends = []
+        let onlineController = null
+        let onlineProfiles = []
+		friends.forEach((f)=>{
+            if(determineIfUserIsOnline(f.friend.id,f.friend.user_type)){
+                onlineFriends.push(f.friend)
+            }
+			// io.to(f.friend.id).emit('friend_login',decodedToken)
+		})
+		if (userData.user_type == global.EPAU){
+            const residentProfiles = await user.getResidents();
+            const epProfiles = await user.getEPs();
+			residentProfiles.forEach((p)=>{
+				if(determineIfUserIsOnline(p.id,global.resident)){
+					onlineProfiles.push(p)
+					// io.to(p.id).emit('friend_login',decodedToken)
+
+				}
+			})
+			epProfiles.forEach((p)=>{
+                if(determineIfUserIsOnline(p.id,global.EP)){
+					onlineProfiles.push(p)
+					// io.to(p.id).emit('friend_login',decodedToken)
+
+				}
+			})
+		}else if (userData.user_type == global.EP){
+            if(determineIfUserIsOnline(user.EPControllerId,GLOBAL_EPAU.EP)){
+				const controller = await EPAUSQL.findByPk(user.EPControllerId)
+				onlineController = controller
+				// io.to(user.EPControllerId).emit('friend_login',decodedToken)
+
+			}
+		}else if (userData.user_type == global.resident){
+            if(determineIfUserIsOnline(user.ResidentControllerId,GLOBAL_EPAU.EP)){
+				const controller = await EPAUSQL.findByPk(user.ResidentControllerId)
+				onlineContacts = controller
+				// io.to(user.ResidentControllerId).emit('friend_login',decodedToken)
+
+			}
+		}
+        return res.status(200).json({
+            success: true,
+            onlineFriends: onlineFriends,
+            onlineController: onlineController,
+            onlineProfiles: onlineProfiles
+        })
+    } catch (e) {
+        console.log(e.message)
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
+})
 router.get('/session/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
@@ -516,44 +636,7 @@ router.put('/end-call/:requestor_type/:requestor_id/:receiver_type/:receiver_id'
         })
     }
 });
-async function fetchUser(userId, userType) {
-    try {
-        let user
 
-        if (userType === global.EP) {
-            user = await EPSQL.findByPk(userId);
-
-        } else if (userType === global.EPAU) {
-            user = await EPAUSQL.findByPk(userId);
-
-        } else if (userType === global.ENPAU) {
-            user = await ENPAUSQL.findByPk(userId);
-
-        } else if (userType === global.resident) {
-            user = await ResidentSQL.findByPk(userId);
-
-        } else if (userType === global.admin) {
-            user = await AdminSQL.findByPk(userId);
-
-        } else if (userType === global.staff) {
-            user = await StaffSQL.findByPk(userId);
-
-        } else if (userType === global.system) {
-            user = await SystemSQL.findByPk(userId);
-
-        } else {
-            console.log(userType)
-            throw Error("Invalid user type")
-        }
-        if (!user) {
-            throw Error("Unable to fetch userID: " + userId)
-        }
-        return user
-    } catch (e) {
-        throw e
-    }
-
-}
 /* // Get your call requests 
 router.get('/call-request', checkAuth, onlyAllowSystem, async function (req, res) {
     try{

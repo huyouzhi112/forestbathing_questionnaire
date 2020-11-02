@@ -81,9 +81,8 @@ const server = http.createServer(app);
 const io = require('socket.io')(server, {
   // path: '/test',
   serveClient: false,
-  // below are engine.IO options
-  pingInterval: 10000,
-  pingTimeout: 5000,
+  pingInterval: 1000,
+  pingTimeout: 2500,
   cookie: false
 });
 const friendHelper = require('./back-end/controllers/friend')
@@ -93,12 +92,24 @@ io.on('check',()=>{
   console.log(socket_clients)
 })
 io.on("connection", (client) => {
-  console.log("new connection")
+  console.log("new connection",client.id)
   client.on("disconnect", () => {
-    console.log("closed connection")
+    console.log("closed connection",client.id)
+    if(socket_clients[client.id]&& socket_clients[client.id].friends){
+      socket_clients[client.id].friends.forEach((f)=>{
+        console.log(f,'emiting')
+        io.to(f).emit('friend_logoff',{
+          userId:socket_clients[client.id].id, 
+          user_type:socket_clients[client.id].user_type,
+          first_name:socket_clients[client.id].first_name,
+          last_name:socket_clients[client.id].last_name
+        })
+      })
+    }
     delete socket_clients[client.id]
-    console.log(socket_clients)
+    console.log(socket_clients) 
   })
+
   //   client.on("an event", payload => doSomething())
   //   client.emit("some event", somePayload)
 })
@@ -113,12 +124,25 @@ require('socketio-auth')(io, {
       const token = data.token.split(" ")[1];
       const decodedToken = jwt.verify(token, process.env.JWT_KEY);
       userData = { userID: decodedToken.userId, user_type: decodedToken.user_type };
-      socket_clients[userData.userID] = socket.id
-      
       // Send notifications to all their friends that they logged on
       socket.join(userData.userID)
       socket.client.user = userData
       const friends = await friendHelper.getAllFriends({id:userData.userID,user_type:userData.user_type})
+
+      // friend_ids = []
+      // friends.forEach((f)=>{
+      //   friend_ids.push(f.friend.id)
+      // }) 
+
+      socket_clients[socket.id] = {
+        id:userData.userID,
+        // friends: friend_ids,
+        first_name: decodedToken.first_name,
+        last_name:decodedToken.last_name,
+        user_type:decodedToken.user_type
+      }     
+
+
       let promises = []
       friends.forEach((f)=>{
         f=f.friend
@@ -137,7 +161,7 @@ require('socketio-auth')(io, {
 
           hasBeenRead: false, 
 
-          message: `Your friend ${userData.userID} has logged on!`,              
+          message: `Your friend ${decodedToken.first_name} ${decodedToken.last_name} has logged on!`,              
 
           hasRedirect: false,         
           redirect: '',
@@ -146,8 +170,16 @@ require('socketio-auth')(io, {
       const newNotifications = await Promise.all(promises)
       newNotifications.forEach((n)=>{
         io.to(n.userId).emit('receive_notification',n)
-
+        io.to(n.userId).emit('friend_login',decodedToken)
       })
+      // Determine this user's friends that are online
+      let onlineFriends = []
+      friends.forEach((f)=>{
+        if(socket_clients[f.friend.id]){
+          onlineFriends.push(f.friend)
+        }
+      })
+      io.to(userData.userID).emit('friends_online',onlineFriends)
       return callback(null, true)
 
 
@@ -156,15 +188,15 @@ require('socketio-auth')(io, {
       return callback(e)
     }
   },
-  postAuthenticate: async function(socket,data){
-    try{
-      console.log("postt")
+  // postAuthenticate: async function(socket,data){
+  //   try{
+  //     console.log("postt",data)
 
-    }catch(e){
-      console.log(e)
-    }
+  //   }catch(e){
+  //     console.log(e)
+  //   }
 
-  },
+  // },
 
 });
 server.on("error", onError);
