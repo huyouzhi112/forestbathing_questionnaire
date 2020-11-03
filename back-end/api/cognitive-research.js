@@ -325,11 +325,13 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 isDemo: row.isPractice ? true : false,  // maps 0 to false, and 1 to true
                 trialNum: row.trialNum,
                 attemptNum: attemptNum,
-                responseKeys: row.responseKeys,
-                responseTime: row.reactionTime,
+                responseKeys: row.reactionTime === -1 ? "NA": row.responseKeys,
+                responseTime: row.reactionTime === -1 ? "NA": row.reactionTime,
                 correctResponse: row.correctResponse,
                 accuracy: row.correctResponse == null ? 0 : (row.correctResponse === row.responseKeys ? 1 : 0),
-                scoreChange: row.scoreChange
+                scoreChange: row.scoreChange,
+                trialScore: accuracy + scoreChange,
+                dateTime: row.startTime
             }
 
             // Log missing data
