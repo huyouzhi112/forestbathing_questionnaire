@@ -55,17 +55,19 @@ function createTitles(entity_type, isCoda) {
     if (entity_type == global.cognitive_centivizer) {
         if (isCoda) {
             return {
-                gameID: "gameID",
-                participantNumber: "participantNumber",
-                sessionNumber: "sessionNumber",
-                isDemo: "isDemo",
-                trialNum: "trialNum",
-                attemptNum: "attemptNum",
-                responseKeys: "responseKeys",
-                responseTime: "responseTime",
-                correctResponse: "correctResponse",
-                accuracy: "accuracy",
-                scoreChange: "scoreChange"
+                gameID: "Game ID",
+                participantNumber: "Participant Number",
+                sessionNumber: "Session Number",
+                isDemo: "Is Demo",
+                trialNum: "Trial Num",
+                attemptNum: "Attempt Num",
+                responseKeys: "Response Keys",
+                responseTime: "Response Time",
+                correctResponse: "Correct Response",
+                accuracy: "Accuracy",
+                scoreChange: "RTScore",
+                trialScore: "Trial Score",
+                dateTime: "Date Time"
             };
         }
         return {
