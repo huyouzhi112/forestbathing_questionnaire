@@ -211,6 +211,7 @@ router.post('/signup', checkAuth,
                 first_name: req.body.first_name,
                 middle_name: req.body.middle_name || '',
                 last_name: req.body.last_name,
+                email:req.body.email||null, 
                 user_type: global.ENPAU
             });
             // Update streaming code

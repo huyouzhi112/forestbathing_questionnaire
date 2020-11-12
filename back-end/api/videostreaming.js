@@ -198,8 +198,8 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
                 onlineFriends.push(f.friend)
             }
 			// io.to(f.friend.id).emit('friend_login',decodedToken)
-		})
-		if (req.userData.user_type == global.EPAU){
+        })
+		if (req.params.user_type == global.EPAU){
             const residentProfiles = await user.getResidents();
             const epProfiles = await user.getEPs();
 			residentProfiles.forEach((p)=>{
@@ -216,15 +216,16 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
 
 				}
 			})
-		}else if (req.userData.user_type == global.EP){
-            if(determineIfUserIsOnline(user.EPControllerId,GLOBAL_EPAU.EP)){
+		}else if (req.params.user_type == global.EP){
+            console.log("ADSADASDS",determineIfUserIsOnline(user.EPControllerId,global.EPAU))
+            if(determineIfUserIsOnline(user.EPControllerId,global.EPAU)){
 				const controller = await EPAUSQL.findByPk(user.EPControllerId)
 				onlineController = controller
 				// io.to(user.EPControllerId).emit('friend_login',decodedToken)
 
 			}
-		}else if (req.userData.user_type == global.resident){
-            if(determineIfUserIsOnline(user.ResidentControllerId,GLOBAL_EPAU.EP)){
+		}else if (req.params.user_type == global.resident){
+            if(determineIfUserIsOnline(user.ResidentControllerId,global.EPAU)){
 				const controller = await EPAUSQL.findByPk(user.ResidentControllerId)
 				onlineContacts = controller
 				// io.to(user.ResidentControllerId).emit('friend_login',decodedToken)
@@ -235,7 +236,7 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
             success: true,
             onlineFriends: onlineFriends,
             onlineController: onlineController,
-            onlineProfiles: onlineProfiles
+            onlineProfiles: onlineProfiles,
         })
     } catch (e) {
         console.log(e.message)

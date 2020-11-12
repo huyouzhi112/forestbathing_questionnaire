@@ -246,6 +246,7 @@ router.post('/signup',
                 middle_name: req.body.middle_name || '',
                 last_name: req.body.last_name,
                 numberOfSubscriptions: 1,
+                email:req.body.email||null, 
                 user_type: global.EPAU
             });
             let codes = []
