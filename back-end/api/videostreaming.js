@@ -187,45 +187,56 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
                 error: `Unable to fetch UserID: ${req.params.userId}`
             })
         }
-        console.log(req.params.user_type, req.params.userId)
         let user = await fetchUser(req.params.user_type, req.params.userId)
         let friends = await friendHelper.getAllFriends(user)
         let onlineFriends = []
         let onlineController = null
         let onlineProfiles = []
-		friends.forEach((f)=>{
-            if(determineIfUserIsOnline(f.friend.id,f.friend.user_type)){
-                onlineFriends.push(f.friend)
+        let promises = [] 
+		friends.forEach(async (f)=>{
+            promises.push(determineIfUserIsOnline(f.friend.id,f.friend.user_type))
+        })
+        let fp = await Promise.all(promises)
+        fp.forEach((tf, i)=>{
+            if(tf){
+                onlineFriends.push(friends[i].friend)
             }
-			// io.to(f.friend.id).emit('friend_login',decodedToken)
         })
 		if (req.params.user_type == global.EPAU){
             const residentProfiles = await user.getResidents();
             const epProfiles = await user.getEPs();
-			residentProfiles.forEach((p)=>{
-				if(determineIfUserIsOnline(p.id,global.resident)){
-					onlineProfiles.push(p)
-					// io.to(p.id).emit('friend_login',decodedToken)
+            promises = []
+			residentProfiles.forEach(async (p)=>{
+                promises.push(determineIfUserIsOnline(p.id,global.resident))
 
-				}
 			})
-			epProfiles.forEach((p)=>{
-                if(determineIfUserIsOnline(p.id,global.EP)){
-					onlineProfiles.push(p)
-					// io.to(p.id).emit('friend_login',decodedToken)
-
-				}
-			})
+            let rp = await Promise.all(promises)
+            rp.forEach((tf, i)=>{
+                if(tf){
+                    onlineFriends.push(residentProfiles[i])
+                }
+            })
+            promises = []
+            epProfiles.forEach(async (p)=>{
+                promises.push(determineIfUserIsOnline(p.id,global.EP))
+            })
+            let ep = await Promise.all(promises)
+            ep.forEach((tf,i)=>{
+                if(tf){
+                    onlineFriends.push(epProfiles[i])
+                }
+            })
 		}else if (req.params.user_type == global.EP){
-            console.log("ADSADASDS",determineIfUserIsOnline(user.EPControllerId,global.EPAU))
-            if(determineIfUserIsOnline(user.EPControllerId,global.EPAU)){
+            let tf = await determineIfUserIsOnline(user.EPControllerId,global.EPAU)
+            if(tf){
 				const controller = await EPAUSQL.findByPk(user.EPControllerId)
 				onlineController = controller
 				// io.to(user.EPControllerId).emit('friend_login',decodedToken)
 
 			}
 		}else if (req.params.user_type == global.resident){
-            if(determineIfUserIsOnline(user.ResidentControllerId,global.EPAU)){
+            let tf = await determineIfUserIsOnline(user.ResidentControllerId,global.EPAU)
+            if(tf){
 				const controller = await EPAUSQL.findByPk(user.ResidentControllerId)
 				onlineContacts = controller
 				// io.to(user.ResidentControllerId).emit('friend_login',decodedToken)
