@@ -34,7 +34,47 @@ const global = require('../controllers/globals');
 const videoSteamingController = require('../controllers/videostreaming')
 // Routing
 
+router.route('/:ENPAUID/minimized')
 
+    //get admin by ID: only for systems or admin themself
+    .get(checkAuth,
+
+        //check formatting of adminID
+        celebrate({
+            params: Joi.object().keys({
+                ENPAUID: Joi.string().length(36).required()
+            }),
+        }),
+
+        async function (req, res) {
+            // if (req.userData.user_type === global.system || (req.userData.user_type === global.ENPAU && req.userData.userID === req.params.ENPAUID)) {
+                try {
+                    const enpau = await ENPAUSQL.findByPk(
+                        req.params.ENPAUID,
+                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    );
+                    if (!enpau) {
+                        return res.status(404).json({
+                            success:false,
+                            error:"Unable to fetch account"
+                        })                    
+                    }
+
+                   
+                    return res.status(200).json({
+                        success: true,
+                        enpau: enpau,
+                    });
+
+                } catch (error) {
+                    return errors_list.general(res, error);
+                }
+
+            // } else {
+            //     return errors_list.unauthorized(res);
+            // }
+        }
+    )
 router.route('/:ENPAUID')
 
     //get admin by ID: only for systems or admin themself
@@ -110,6 +150,7 @@ router.route('/:ENPAUID')
                         first_name: req.body.first_name,
                         middle_name: req.body.middle_name,
                         last_name: req.body.last_name,
+                        email:req.body.email,
                     }
                     await enpau.update(newChanges)
                     

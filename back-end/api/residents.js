@@ -108,6 +108,36 @@ router.route('/affiliation-delete-many')
         }
     })
 // Have to check for GET method
+router.route('/:residentID/minimized')
+    .get(checkAuth, async function (req, res) {
+        try {
+
+            //first try to get resident from database
+            const resident = await ResidentSQL.findByPk(req.params.residentID,
+                {
+                    attributes: { exclude: ['updatedAt', 'salt', 'saltedHash'] },
+                    include: [
+                        { model: EPAUSQL, foreignKey: 'ResidentControllerId', as: 'ResidentController', attributes: ['id', 'first_name', 'last_name','email'] },
+                    ]
+                }
+            );
+            if (!resident) {
+                return errors_list.resident_not_found(res, req.params.residentID);
+            }
+
+            return res.status(200).json({
+                success: true,
+                resident: resident,
+            });
+
+
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+
+    })
+
 router.route('/:residentID')
     .get(checkAuth, async function (req, res) {
         try {

@@ -33,6 +33,40 @@ const videoSteamingController = require('../controllers/videostreaming')
 
 // Routing
 
+router.get('/:EPID/minimized',checkAuth,
+
+    //check formatting of adminID
+    celebrate({
+        params: Joi.object().keys({
+            EPID: Joi.string().length(36).required()
+        }),
+    }),
+
+    async function (req, res) {
+        try {
+            const ep = await EPSQL.findByPk(
+                req.params.EPID,
+                { include: [
+                    { model: EPAUSQL, foreignKey: 'EPControllerId', as: 'EPController', attributes: ['id', 'first_name', 'last_name','email'] },
+                ],
+                attributes: { exclude: ['updatedAt', 'salt', 'saltedHash'] } }
+            );
+            if (!ep) {
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch account"
+                })
+            }
+            return res.status(200).json({
+                success: true,
+                ep: ep,
+            });
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+    }
+)
 
 router.route('/:EPID')
 

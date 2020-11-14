@@ -38,7 +38,47 @@ const videoSteamingController = require('../controllers/videostreaming')
 
 // Routing
 
+router.route('/:EPAUID/minimized')
 
+    //get admin by ID: only for systems or admin themself
+    .get(checkAuth,
+
+        //check formatting of adminID
+        celebrate({
+            params: Joi.object().keys({
+                EPAUID: Joi.string().length(36).required()
+            }),
+        }),
+
+        async function (req, res) {
+                try {
+                    const epau = await EPAUSQL.findByPk(
+                        req.params.EPAUID,
+                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    );
+                    if (!epau) {
+                        return res.status(404).json({
+                            success: false,
+                            error: "Unable to fetch account"
+                        })
+                    }
+
+                    return res.status(200).json({
+                        success: true,
+                        epau: epau,
+                    });
+
+
+                } catch (error) {
+                    console.log(error)
+                    return errors_list.general(res, error);
+                }
+
+            // } else {
+            //     return errors_list.unauthorized(res);
+            // }
+        }
+    )
 router.route('/:EPAUID')
 
     //get admin by ID: only for systems or admin themself
@@ -164,6 +204,7 @@ router.route('/:EPAUID')
                         first_name: req.body.first_name,
                         middle_name: req.body.middle_name,
                         last_name: req.body.last_name,
+                        email:req.body.email,
                     }
                     await epau.update(newChanges)
 
