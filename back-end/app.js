@@ -45,7 +45,7 @@ const potentialFriendsList = require('./api/potentialFriendsList');
 const EPAUroutes = require('./api/EPAU')
 const ENPAUroutes = require('./api/ENPAU')
 const EProutes = require('./api/EP')
-const CentivizerPeopleRoutes = require('./api/centivizer_people')
+const CentivizerPeopleRoutes = require('./api/centivizerpeople')
 const friendRoutes = require('./api/friend')
 const cognitveResearcherRoutes = require('./api/cognitive-research')
 const mediaRoutes = require('./api/media')
@@ -301,7 +301,7 @@ app.use(`/api/${global.system}`, system);
 app.use(`/api/${global.EPAU}`, EPAUroutes);
 app.use(`/api/${global.ENPAU}`, ENPAUroutes);
 app.use(`/api/${global.EP}`, EProutes);
-app.use(`/api/${global.centivizer_people}`, CentivizerPeopleRoutes);
+app.use(`/api/${global.centivizerpeople}`, CentivizerPeopleRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/physical-units',physicalUnitsAPI);
 app.use('/api/notifications', notifications);

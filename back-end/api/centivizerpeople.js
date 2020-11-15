@@ -19,7 +19,7 @@ const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
 const EPSQL = require('../sql/src/models/external_player')
-const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people')
+const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
 const NotificationSQL = require('../sql/src/models/notification');
 // Import helper function
@@ -91,7 +91,7 @@ router.route('/:CPID')
         }),
 
         async function (req, res) {
-            if (req.userData.user_type === global.system || (req.userData.user_type === global.centivizer_people && req.userData.userID === req.params.CPID)) {
+            if (req.userData.user_type === global.system || (req.userData.user_type === global.centivizerpeople && req.userData.userID === req.params.CPID)) {
                 try {
                     const cp = await CentivizerPeopleSQL.findByPk(
                         req.params.CPID,
@@ -135,7 +135,7 @@ router.route('/:CPID')
         }),
 
         async function (req, res) {
-            if (req.userData.user_type === global.system || (req.userData.user_type === global.centivizer_people && req.userData.userID === req.params.CPID)) {
+            if (req.userData.user_type === global.system || (req.userData.user_type === global.centivizerpeople && req.userData.userID === req.params.CPID)) {
                 try {
                     const cp = await CentivizerPeopleSQL.findByPk(
                         req.params.CPID,
@@ -191,7 +191,7 @@ router.post('/signup',
                 last_name: req.body.last_name,
                 numberOfSubscriptions: 1,
                 email:req.body.email||null, 
-                user_type: global.centivizer_people
+                user_type: global.centivizerpeople
             });
 
             await videoSteamingController.startSession(cp.id, cp.user_type)
@@ -220,7 +220,7 @@ router.post('/logout',
 });
 
 router.put('/edit/change_password/:userId',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
-    if(req.userData.userID === req.params.userId && req.userData.user_type==global.centivizer_people){
+    if(req.userData.userID === req.params.userId && req.userData.user_type==global.centivizerpeople){
         edit_account.change_password(req.params.userId, req.body.current_password, req.body.new_password,res,CentivizerPeopleSQL);
     }else{
         return res.status(401).json({

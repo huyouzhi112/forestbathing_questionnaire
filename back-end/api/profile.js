@@ -18,7 +18,7 @@ const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
 const EPSQL = require('../sql/src/models/external_player')
-const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people')
+const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 const LoginSQL = require('../sql/src/models/session_models/Physical_Centivizerv3/logins')
 
 // Import helper function

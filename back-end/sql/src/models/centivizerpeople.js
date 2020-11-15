@@ -40,7 +40,7 @@ module.exports= sequelize.define("centivizerPeople",{
   user_type: {
     type: Sequelize.STRING,
     allowNull:false,
-    defaultValue: 'EP',
+    defaultValue: 'centivizerpeople',
 
   },
   profilePicture: {

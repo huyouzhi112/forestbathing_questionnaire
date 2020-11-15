@@ -5,7 +5,7 @@ const ResidentSQL = require('../sql/src/models/long_term_care_models/resident');
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
 const EPSQL = require('../sql/src/models/external_player');
-const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people');
+const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
 const util = require('util');
 

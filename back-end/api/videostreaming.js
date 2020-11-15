@@ -12,7 +12,7 @@ const ResidentSQL = require('../sql/src/models/long_term_care_models/resident');
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
 const EPSQL = require('../sql/src/models/external_player');
-const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people');
+const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
 
 const friendHelper = require('../controllers/friend')
@@ -178,6 +178,58 @@ function convertCallRequestsToObject(callRequests) {
     }
     return final
 }
+router.get('/profiles-online', checkAuth, onlyAllowSystem, async function(req,res){
+    try {
+        const residents = await ResidentSQL.findAll({attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } })
+        const eps = await EPSQL.findAll({attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } })
+        let rpromises = []
+        let epromises = []
+        residents.forEach((r)=>{
+            rpromises.push(redis_hgetall(`session_${r.user_type}_${r.id}`))
+        })
+        eps.forEach((e)=>{
+            epromises.push(redis_hgetall(`session_${e.user_type}_${e.id}`))
+        })
+        
+        let rSocketIds = await Promise.all(rpromises)
+        let eSocketIds = await Promise.all(epromises)
+        let onlineContacts = []
+        rSocketIds.forEach((r,i)=>{
+            if(r.socketId != 'null'){
+                let inCall = false
+                if (r.inCall == 'true'){
+                    inCall = true
+                }
+                onlineContacts.push({
+                    profile: residents[i],
+                    inCall: inCall
+                })
+            }
+        })
+        eSocketIds.forEach((r,i)=>{
+            if(r.socketId != 'null'){
+                let inCall = false
+                if (r.inCall == 'true'){
+                    inCall = true
+                }
+                onlineContacts.push({
+                    profile: eps[i],
+                    inCall: inCall
+                })
+            }
+        })
+        return res.status(200).json({
+            success: true,
+            onlineContacts: onlineContacts,
+        })
+    } catch (e) {
+        console.log(e.message)
+        return res.status(500).json({
+            success: false,
+            error: e.message
+        })
+    }
+})
 router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, async function(req,res){
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)

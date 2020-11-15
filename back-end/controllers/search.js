@@ -12,7 +12,7 @@ const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
 const EPSQL = require('../sql/src/models/external_player')
-const CentivizerPeopleSQL = require('../sql/src/models/centivizer_people')
+const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 
 async function search_by_name_type(token_string, SQL){
     let tokens = token_string.split('_');

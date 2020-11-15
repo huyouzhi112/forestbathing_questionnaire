@@ -60,8 +60,8 @@ exports.login = async function(req, res, DB) {
                 user_type = global.staff
             }else if(user_type=="systems"){
                 user_type = global.system
-            }else if(user_type=="centiver_peoples"){
-                user_type = global.centivizer_people
+            }else if(user_type=="centivizerpeople"){
+                user_type = global.centivizerpeople
             }else if(user_type=="cognitiveresearchers"){
                 user_type = global.researcher
             }else{
