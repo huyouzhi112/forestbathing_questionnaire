@@ -318,6 +318,7 @@ router.get('/study/:studyId/coda', async function (req, res) {
             if (prevTrial != row.trialNum) {
                 attemptNum = 1;
             }
+            var trialScore = row.scoreChange + (row.correctResponse === row.responseKeys ? 1 : -1)
             var formattedRow = {
                 gameID: row.cognitiveCentivizerId,
                 participantNumber: row.participantNumber,
@@ -328,9 +329,9 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 responseKeys: row.reactionTime === -1 ? "NA": row.responseKeys,
                 responseTime: row.reactionTime === -1 ? "NA": row.reactionTime,
                 correctResponse: row.correctResponse,
-                accuracy: row.correctResponse === row.responseKeys ? 1 : 0,
-                scoreChange: row.scoreChange,
-                trialScore: row.scoreChange + (row.correctResponse === row.responseKeys ? 1 : -1),
+                accuracy: row.reactionTime !== -1 && row.correctResponse === row.responseKeys ? 1 : "NA",
+                scoreChange: row.scoreChange > 0 ? row.scoreChange : "NA",
+                trialScore: row.reactionTime === -1 ? "NA": trialScore,
                 dateTime: row.startTime
             }
 
