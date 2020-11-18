@@ -8,6 +8,7 @@ const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
 const EPSQL = require('../sql/src/models/external_player')
+const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 
 
 const photoSQL = require("../sql/src/models/media/photo")
@@ -640,7 +641,10 @@ async function fetchUser(userId, userType) {
         if (userType === global.EP) {
             user = await EPSQL.findByPk(userId);
 
-        } else if (userType === global.EPAU) {
+        } else if (user_type == global.centivizerpeople) {
+            user = await CentivizerPeopleSQL.findByPk(req.params.userID)
+
+        }else if (userType === global.EPAU) {
             user = await EPAUSQL.findByPk(userId);
 
         } else if (userType === global.ENPAU) {

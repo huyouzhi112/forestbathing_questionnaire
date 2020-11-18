@@ -136,6 +136,9 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbac
         } else if (user_type == global.EPAU) {
             user = await EPAUSQL.findByPk(req.params.userID)
 
+        } else if (user_type == global.centivizerpeople) {
+            user = await CentivizerPeopleSQL.findByPk(req.params.userID)
+
         } else if (user_type == global.ENPAU) {
             user = await ENPAUSQL.findByPk(req.params.userID)
 
