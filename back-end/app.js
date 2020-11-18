@@ -196,6 +196,7 @@ app.use("/back-end/get-data", express.static(path.join("back-end/get-data")));
 app.use("/back-end/bin/centivizer_newbrunswick", express.static(path.join("back-end/bin/centivizer_newbrunswick")));
 app.use("/affiliation-dashboard", express.static(path.join("affiliation-dashboard")));
 app.use("/family-dashboard", express.static(path.join("family-dashboard")));
+app.use("/volunteer-dashboard", express.static(path.join("volunteer-dashboard")));
 app.use("/demo", express.static(path.join("cognitive-centivizer/build")));
 app.use("/mie242", express.static(path.join("cognitive-centivizer-mie/build")));
 app.use("/coda", express.static(path.join("cognitive-centivizer-coda/build")));
