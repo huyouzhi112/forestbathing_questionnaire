@@ -66,6 +66,21 @@ async function startSession(userId, user_type){
         const session = await redis_exists(`session_${user_type}_${userId}`)
         if(session){
             console.log("Session Exists for " + userId)
+            // 24 hours
+            if(session.last_seen> Date.now()-1000*60*60*24){
+                await redis_hmset(`session_${user_type}_${userId}`,
+                {
+                    userId:userId,
+                    user_type:user_type, 
+                    inCall:'false',
+                    personCallingId:'null',
+                    personCallingType:'null',
+                    start_time:Date.now(),
+                    last_seen:Date.now(),
+                    socketId:"null"
+                })
+            }
+
         }else{
             await redis_hmset(`session_${user_type}_${userId}`,
             {
