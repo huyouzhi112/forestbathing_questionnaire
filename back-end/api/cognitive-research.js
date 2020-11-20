@@ -329,8 +329,8 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 responseKeys: row.reactionTime === -1 ? "NA": row.responseKeys,
                 responseTime: row.reactionTime === -1 ? "NA": row.reactionTime,
                 correctResponse: row.correctResponse,
-                accuracy: row.reactionTime !== -1 && row.correctResponse === row.responseKeys ? 1 : "NA",
-                scoreChange: row.scoreChange > 0 ? row.scoreChange : "NA",
+                accuracy: row.reactionTime === -1 ? "NA" : (row.correctResponse === row.responseKeys ? 1 : 0),
+                scoreChange: row.reactionTime === -1 ? "NA" : row.scoreChange,
                 trialScore: row.reactionTime === -1 ? "NA": trialScore,
                 dateTime: row.startTime
             }
