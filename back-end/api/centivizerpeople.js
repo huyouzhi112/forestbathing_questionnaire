@@ -66,7 +66,7 @@ router.route('/:CPID')
 
                         return res.status(200).json({
                             success: true,
-                            cp: cp,
+                            centivizerpeople: cp,
                         });
                     
 
@@ -113,7 +113,7 @@ router.route('/:CPID')
 
                     return res.status(200).json({
                         success: true,
-                        cp: cp,
+                        centivizerpeople: cp,
                     });
 
                 } catch (error) {
@@ -152,7 +152,7 @@ router.route('/:CPID')
 
                     return res.status(200).json({
                         success: true,
-                        cp: cp,
+                        centivizerpeople: cp,
                         message:`${cp.id} will be delete in ${2} days`
                     });
 
