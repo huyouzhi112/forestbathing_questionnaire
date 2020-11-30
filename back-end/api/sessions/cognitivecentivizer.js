@@ -45,6 +45,89 @@ const tag_me_only = require("../../sql/src/models/cognitive_centivizer_research/
 const tag_me_only_trials = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-trials")
 const tag_me_only_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-interactions")
 const tag_me_only_misses = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-misses")
+const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
+const { ConsoleTransportOptions } = require('winston/lib/winston/transports');
+const { NonQuotedColumnParser } = require('fast-csv/build/src/parser');
+
+router.post('/braintagger/participant', async function (req, res) {
+    try {
+        const participant = req.body.participant;
+        const session = req.body.session;
+        const studyId = req.body.studyId;
+        const pgs = await participant_game_state.findAll({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
+        let return_data = null;
+
+        if (pgs === undefined || pgs.length == 0) {
+            // Generate random order
+            let keys = [];
+            for (let k in participant_game_state.rawAttributes) keys.push(k);
+            keys = keys.filter(item => !['studyId',
+                'participantNumber',
+                'sessionNumber',
+                'order',
+                'createdAt',
+                'updatedAt'].includes(item))
+            keys = shuffle(keys)
+            let query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
+            query[keys[0]] = 1;
+            const user = await participant_game_state.create(query)
+
+            return_data = user.dataValues;
+        } else {
+            return_data = pgs[0].dataValues
+        }
+
+        delete return_data.createdAt
+        delete return_data.updatedAt
+
+        return res.status(200).json({
+            success: true,
+            data: JSON.stringify(return_data)
+        })
+    } catch (e) {
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+        })
+
+    }
+})
+
+async function recordGame(name, moleDuration, participant, session, studyId) {
+    try {
+        const pgs = await participant_game_state.findAll({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
+        let return_data = null;
+
+        if (pgs === undefined || pgs.length == 0) {
+            console.log("user does not exist???")
+        } else {
+            return_data = pgs[0].dataValues
+            let order = JSON.parse(return_data.order);
+            let re = new RegExp(name + ".*" + moleDuration, 'i');
+            let keys = order.filter(item => item.match(re))
+            if (return_data[keys[0]] != 1){
+                return false;
+            }
+            let update = {}
+            // Lock the current game
+            update[keys[0]] = 2;
+            
+            // Unlock the next game
+            let i = order.indexOf(keys[0])
+            i++
+            if (i < order.length){
+                update[order[i]] = 1
+                console.log(update)
+            }
+            await participant_game_state.update(update, {
+                where: { participantNumber: participant, sessionNumber: session, studyId: studyId }
+            });
+            return true;
+        }
+    } catch (e) {
+        console.log(e)
+    }
+}
 router.post('/braintagger', async function (req, res) {
     logger.debug("POST /braintagger")
     logger.debug(req)
@@ -68,6 +151,14 @@ router.post('/braintagger', async function (req, res) {
             finalScore: data.finalScore,
             participantNumber: data.participant,
             language: data.language
+        }
+        const recorded = await recordGame(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
+        if(!recorded) {
+            console.log("Already recorded")
+            return res.status(500).json({
+                success: false,
+                error: "Already recorded"
+            })
         }
         if (preData.name == "TagMeQuick") {
             preData.totalTrials = data.totalTrials
@@ -207,5 +298,24 @@ router.post('/braintagger', async function (req, res) {
     }
 })
 
+function shuffle(array) {
+    let counter = array.length;
+
+    // While there are elements in the array
+    while (counter > 0) {
+        // Pick a random index
+        let index = Math.floor(Math.random() * counter);
+
+        // Decrease counter by 1
+        counter--;
+
+        // And swap the last element with it
+        let temp = array[counter];
+        array[counter] = array[index];
+        array[index] = temp;
+    }
+
+    return array;
+}
 
 module.exports = router;
