@@ -14,7 +14,7 @@ studyId: {
 },
   participantNumber: {
     type: Sequelize.STRING,
-    allowNull: false,
+    allowNull: true,
     defaultValue: null,
     primaryKey: true,
     autoIncrement: false,
@@ -23,7 +23,7 @@ studyId: {
   },
   sessionNumber: {
     type: Sequelize.STRING,
-    allowNull: false,
+    allowNull: true,
     defaultValue: null,
     primaryKey: true,
     autoIncrement: false,

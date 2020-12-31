@@ -35,7 +35,7 @@ exports.login = async function(req, res, DB) {
         if (!user) {
             return res.status(404).json({
                 success: false,
-                error: 'Username/Email and password do not match'
+                error: 'User does not exist in database'
             });
         }
         if (!helper.checkPassword(user, req.body.password)) {
