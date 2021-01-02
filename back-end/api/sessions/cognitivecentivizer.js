@@ -135,6 +135,7 @@ router.post('/braintagger', async function (req, res) {
         let data = req.body
         let DB, trialDB, interactionDB, missDB;
         let preData = {
+            totalTrials: data.totalTrials,
             studyId: data.studyId,
             sessionNumber: data.session,
             blockNumber: data.blockNum,
@@ -161,21 +162,16 @@ router.post('/braintagger', async function (req, res) {
             })
         }
         if (preData.name == "TagMeQuick") {
-            preData.totalTrials = data.totalTrials
-
             DB = tag_me_quick
             trialDB = tag_me_quick_trials
             interactionDB = tag_me_quick_interactions
             missDB = tag_me_quick_misses
         } else if (preData.name == "TagMeSame") {
-            preData.totalTrials = data.totalTrials
-
             DB = tag_me_same
             trialDB = tag_me_same_trials
             interactionDB = tag_me_same_interactions
             missDB = tag_me_same_misses
         } else if (preData.name == "TagMeOnly") {
-            preData.totalTrials = data.totalTrials
             preData.hatChance = data.hatChance
 
             DB = tag_me_only
@@ -183,7 +179,6 @@ router.post('/braintagger', async function (req, res) {
             interactionDB = tag_me_only_interactions
             missDB = tag_me_only_misses
         } else if (preData.name.includes("TagMeAgain")) {
-            preData.totalTrials = data.totalTrials
             preData.nBack = data.nBack
             preData.maxMoleNum = data.maxMoleNum
             preData.congruentChance = data.congruentChance
@@ -193,7 +188,6 @@ router.post('/braintagger', async function (req, res) {
             interactionDB = tag_me_again_interactions
             missDB = tag_me_again_misses
         } else if (preData.name == "TagMeSwitch") {
-            preData.totalTrials = data.totalTrials
             preData.consecutiveCount = data.consecutiveCount
 
             DB = tag_me_switch
@@ -201,7 +195,6 @@ router.post('/braintagger', async function (req, res) {
             interactionDB = tag_me_switch_interactions
             missDB = tag_me_switch_misses
         } else if (preData.name == "TagMeWhere") {
-            preData.totalTrials = data.totalTrials
             preData.highProbChance = data.highProbChance
 
             DB = tag_me_where
@@ -209,7 +202,6 @@ router.post('/braintagger', async function (req, res) {
             interactionDB = tag_me_where_interactions
             missDB = tag_me_where_misses
         } else if (preData.name == "TagMeBigger") {
-            preData.totalTrials = data.totalTrials
             preData.congruentChance = data.congruentChance
             preData.maxMoleNum = data.maxMoleNum
 
@@ -218,11 +210,13 @@ router.post('/braintagger', async function (req, res) {
             interactionDB = tag_me_bigger_interactions
             missDB = tag_me_bigger_misses
         } else if (preData.name == "TagMeCoda") {
-            preData.totalTrials = data.totalTrials
             preData.isPractice = data.isPractice
 
             DB = tag_me_coda
             trialDB = tag_me_coda_trials
+        } else if (preData.name == "TagMeTune") {
+            DB = tag_me_tune
+            trialDB = tag_me_tune_trials
         } else {
             throw Error("Invalid name of cognitive centivizer")
         }
@@ -266,6 +260,10 @@ router.post('/braintagger', async function (req, res) {
             } else if (preData.name == "TagMeCoda") {
                 indTrial.correctResponse = t.correctResponse;
                 indTrial.responseKeys = t.responseKeys
+            } else if (preData.name == "TagMeTune") {
+                indTrial.correctResponse = t.correctResponse;
+                indTrial.responseKeys = t.responseKeys
+                indTrial.prime = t.prime
             } else {
                 throw Error("Invalid name of cognitive centivizer")
             }
