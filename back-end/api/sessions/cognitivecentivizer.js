@@ -16,6 +16,9 @@ const tag_me_again_misses = require("../../sql/src/models/cognitive_centivizer_r
 const tag_me_coda = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda")
 const tag_me_coda_trials = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-trials")
 
+const tag_me_tune = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune")
+const tag_me_tune_trials = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune-trials")
+
 const tag_me_bigger = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger")
 const tag_me_bigger_trials = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-trials")
 const tag_me_bigger_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-interactions")
