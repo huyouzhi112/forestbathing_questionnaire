@@ -57,20 +57,20 @@ router.post('/braintagger/participant', async function (req, res) {
         const participant = req.body.participant;
         const session = req.body.session;
         const studyId = req.body.studyId;
+        const games = req.body.games;
         const pgs = await participant_game_state.findAll({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
         let return_data = null;
 
         if (pgs === undefined || pgs.length == 0) {
+            // Check to see that the games are found in the table
+            if (!games.every(game => game in participant_game_state.rawAttributes)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Some of the games are not found in the participant_game_state table"
+                })
+            }
             // Generate random order
-            let keys = [];
-            for (let k in participant_game_state.rawAttributes) keys.push(k);
-            keys = keys.filter(item => !['studyId',
-                'participantNumber',
-                'sessionNumber',
-                'order',
-                'createdAt',
-                'updatedAt'].includes(item))
-            keys = shuffle(keys)
+            let keys = shuffle(games)
             let query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
             query[keys[0]] = 1;
             const user = await participant_game_state.create(query)
