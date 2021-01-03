@@ -108,6 +108,9 @@ async function recordGame(name, moleDuration, participant, session, studyId) {
             let order = JSON.parse(return_data.order);
             let re = new RegExp(name + ".*" + moleDuration, 'i');
             let keys = order.filter(item => item.match(re))
+            if (keys.length === 0 && name in return_data) {
+                keys = [name]
+            }
             if (return_data[keys[0]] != 1){
                 return false;
             }
