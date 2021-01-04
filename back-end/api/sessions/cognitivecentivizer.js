@@ -102,7 +102,8 @@ async function recordGame(name, moleDuration, participant, session, studyId) {
         let return_data = null;
 
         if (pgs === undefined || pgs.length == 0) {
-            console.log("user does not exist???")
+            console.log("user does not exist in participant_game_state table")
+            return true;
         } else {
             return_data = pgs[0].dataValues
             let order = JSON.parse(return_data.order);
