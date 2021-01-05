@@ -79,41 +79,40 @@ router.post('/braintagger/participant', async function (req, res) {
                 index = keys.indexOf("TagMeAgainHard");
                 if (index !== -1){
                     keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasy"), 0, "TagMeAgainHard");
+                    keys.splice(games.indexOf("TagMeAgainEasy")+1, 0, "TagMeAgainHard");
                 }
 
                 index = keys.indexOf("TagMeAgainMedium");
                 if (index !== -1){
                     keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasy"), 0, "TagMeAgainMedium");
+                    keys.splice(games.indexOf("TagMeAgainEasy")+1, 0, "TagMeAgainMedium");
                 }
             } else if (groups[1] !== -1) {
                 index = keys.indexOf("TagMeAgainHardOne");
                 if (index !== -1){
                     keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasyOne"), 0, "TagMeAgainHardOne");
+                    keys.splice(games.indexOf("TagMeAgainEasyOne")+1, 0, "TagMeAgainHardOne");
                 }
 
                 index = keys.indexOf("TagMeAgainMediumOne");
                 if (index !== -1){
                     keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasyOne"), 0, "TagMeAgainMediumOne");
+                    keys.splice(games.indexOf("TagMeAgainEasyOne")+1, 0, "TagMeAgainMediumOne");
                 }
             } else if (groups[2] !== -1) {
                 index = keys.indexOf("TagMeAgainHardTwo");
                 if (index !== -1){
                     keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasyTwo"), 0, "TagMeAgainHardTwo");
+                    keys.splice(games.indexOf("TagMeAgainEasyTwo")+1, 0, "TagMeAgainHardTwo");
                 }
 
                 index = keys.indexOf("TagMeAgainMediumTwo");
                 if (index !== -1){
                     keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasyTwo"), 0, "TagMeAgainMediumTwo");
+                    keys.splice(games.indexOf("TagMeAgainEasyTwo")+1, 0, "TagMeAgainMediumTwo");
                 }
             }
 
-            console.log(keys)
             let query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
             query[keys[0]] = 1;
             const user = await participant_game_state.create(query)
