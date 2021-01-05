@@ -69,50 +69,27 @@ router.post('/braintagger/participant', async function (req, res) {
                     message: "Some of the games are not found in the participant_game_state table"
                 })
             }
+            // Group games that need to be grouped
+            let groups = [["TagMeQuick600","TagMeQuick800"],["TagMeWhere700","TagMeWhere800"],["TagMeBigger800","TagMeBigger1000"],["TagMeAgainEasyOne","TagMeAgainMediumOne","TagMeAgainHardOne"],["TagMeAgainEasyTwo","TagMeAgainMediumTwo","TagMeAgainHardTwo"],["TagMeAgainEasy","TagMeAgainMedium","TagMeAgainHard"]];
+
+            // Remove items not in game array
+            groups = groups.filter(i=>{
+                let k = i.filter(j=> {
+                    let index = games.indexOf(j);
+                    if (index > -1){
+                        games.splice(index, 1);
+                        return true;
+                    }
+                    return false;
+                })
+                return k.length != 0;
+            })
+
+            // Combine the games and group(s)
+            games.push(...groups)
             // Generate random order
             let keys = shuffle(games)
-
-            // Hard coded: this groups stuff like "TagMeGameEasy, TagMeGameMedium, TagMeGameHard"
-            let groups = [games.indexOf("TagMeAgainEasy"), games.indexOf("TagMeAgainEasyOne"), games.indexOf("TagMeAgainEasyTwo")]
-            let index = -1;
-            if (groups[0] !== -1){
-                index = keys.indexOf("TagMeAgainHard");
-                if (index !== -1){
-                    keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasy")+1, 0, "TagMeAgainHard");
-                }
-
-                index = keys.indexOf("TagMeAgainMedium");
-                if (index !== -1){
-                    keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasy")+1, 0, "TagMeAgainMedium");
-                }
-            } else if (groups[1] !== -1) {
-                index = keys.indexOf("TagMeAgainHardOne");
-                if (index !== -1){
-                    keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasyOne")+1, 0, "TagMeAgainHardOne");
-                }
-
-                index = keys.indexOf("TagMeAgainMediumOne");
-                if (index !== -1){
-                    keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasyOne")+1, 0, "TagMeAgainMediumOne");
-                }
-            } else if (groups[2] !== -1) {
-                index = keys.indexOf("TagMeAgainHardTwo");
-                if (index !== -1){
-                    keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasyTwo")+1, 0, "TagMeAgainHardTwo");
-                }
-
-                index = keys.indexOf("TagMeAgainMediumTwo");
-                if (index !== -1){
-                    keys.splice(index, 1);
-                    keys.splice(games.indexOf("TagMeAgainEasyTwo")+1, 0, "TagMeAgainMediumTwo");
-                }
-            }
-
+            keys = keys.flat()
             let query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
             query[keys[0]] = 1;
             const user = await participant_game_state.create(query)
@@ -364,5 +341,14 @@ function shuffle(array) {
 
     return array;
 }
+
+// Incase flat is not implemented
+Object.defineProperty(Array.prototype, 'flat', {
+    value: function(depth = 1) {
+      return this.reduce(function (flat, toFlatten) {
+        return flat.concat((Array.isArray(toFlatten) && (depth>1)) ? toFlatten.flat(depth-1) : toFlatten);
+      }, []);
+    }
+});
 
 module.exports = router;
