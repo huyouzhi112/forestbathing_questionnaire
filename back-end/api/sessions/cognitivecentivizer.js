@@ -71,6 +71,49 @@ router.post('/braintagger/participant', async function (req, res) {
             }
             // Generate random order
             let keys = shuffle(games)
+
+            // Hard coded: this groups stuff like "TagMeGameEasy, TagMeGameMedium, TagMeGameHard"
+            let groups = [games.indexOf("TagMeAgainEasy"), games.indexOf("TagMeAgainEasyOne"), games.indexOf("TagMeAgainEasyTwo")]
+            let index = -1;
+            if (groups[0] !== -1){
+                index = keys.indexOf("TagMeAgainHard");
+                if (index !== -1){
+                    keys.splice(index, 1);
+                    keys.splice(groups[0], 0, "TagMeAgainHard");
+                }
+
+                index = keys.indexOf("TagMeAgainMedium");
+                if (index !== -1){
+                    keys.splice(index, 1);
+                    keys.splice(groups[0], 0, "TagMeAgainMedium");
+                }
+            } else if (groups[1] !== -1) {
+                index = keys.indexOf("TagMeAgainHardOne");
+                if (index !== -1){
+                    keys.splice(index, 1);
+                    keys.splice(groups[1], 0, "TagMeAgainHardOne");
+                }
+
+                index = keys.indexOf("TagMeAgainMediumOne");
+                if (index !== -1){
+                    keys.splice(index, 1);
+                    keys.splice(groups[1], 0, "TagMeAgainMediumOne");
+                }
+            } else if (groups[2] !== -1) {
+                index = keys.indexOf("TagMeAgainHardTwo");
+                if (index !== -1){
+                    keys.splice(index, 1);
+                    keys.splice(groups[1], 0, "TagMeAgainHardTwo");
+                }
+
+                index = keys.indexOf("TagMeAgainMediumTwo");
+                if (index !== -1){
+                    keys.splice(index, 1);
+                    keys.splice(groups[1], 0, "TagMeAgainMediumTwo");
+                }
+            }
+
+            console.log(keys)
             let query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
             query[keys[0]] = 1;
             const user = await participant_game_state.create(query)
