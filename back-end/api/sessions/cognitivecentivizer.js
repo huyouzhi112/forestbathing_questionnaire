@@ -179,14 +179,15 @@ router.post('/braintagger', async function (req, res) {
             participantNumber: data.participant,
             language: data.language
         }
-        const recorded = await recordGame(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
-        if(!recorded) {
-            console.log("Already recorded")
-            return res.status(500).json({
-                success: false,
-                error: "Already recorded"
-            })
-        }
+        // Always record games
+        // const recorded = await recordGame(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
+        // if(!recorded) {
+        //     console.log("Already recorded")
+        //     return res.status(500).json({
+        //         success: false,
+        //         error: "Already recorded"
+        //     })
+        // }
         if (preData.name == "TagMeQuick") {
             DB = tag_me_quick
             trialDB = tag_me_quick_trials
