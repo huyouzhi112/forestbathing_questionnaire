@@ -641,7 +641,7 @@ async function fetchUser(userId, userType) {
         if (userType === global.EP) {
             user = await EPSQL.findByPk(userId);
 
-        } else if (user_type == global.centivizerpeople) {
+        } else if (userType == global.centivizerpeople) {
             user = await CentivizerPeopleSQL.findByPk(req.params.userID)
 
         }else if (userType === global.EPAU) {
