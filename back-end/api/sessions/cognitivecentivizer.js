@@ -179,8 +179,8 @@ router.post('/braintagger', async function (req, res) {
             participantNumber: data.participant,
             language: data.language
         }
-        // Always record games
-        // const recorded = await recordGame(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
+
+        const recorded = await recordGame(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
         // if(!recorded) {
         //     console.log("Already recorded")
         //     return res.status(500).json({
