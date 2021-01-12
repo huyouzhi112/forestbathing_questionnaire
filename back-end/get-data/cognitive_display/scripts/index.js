@@ -9,14 +9,19 @@ $(document).ready(async function () {
     })
     document.getElementById('fetchDataButton').addEventListener('click', async () => {
         try {
-            let isCoda = document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Coda Data") !== -1            
+            let study = ""
+            if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Coda Data") !== -1) {
+                study = "coda"
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Tune Data") !== -1) {
+                study = "tune"
+            }
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
             if ($('#participantNumText').length > 0) {
                 participantNum = document.getElementById('participantNumText').value
             }
-            const gameData = await fetchGameDataForStudy(studyId, participantNum, isCoda)
-            createCSV(createTitles(global.cognitive_centivizer, isCoda), gameData)
+            const gameData = await fetchGameDataForStudy(studyId, participantNum, study == "coda")
+            createCSV(createTitles(global.cognitive_centivizer, study), gameData)
         } catch (e) {
             console.log(e)
         }

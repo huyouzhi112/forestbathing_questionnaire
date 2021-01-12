@@ -167,18 +167,7 @@ router.put('/study/change_head_researcher/:studyId/:researcherId',async function
 router.get('/study/:studyId', async function (req, res) {
     var selectQuery;
     switch(req.params.studyId) {
-        case "668ce7d1-5c58-48dc-99e1-625a5801f210":  // TAG-ME CODA -- currently not in use
-            selectQuery = `SELECT * FROM (
-                SELECT 
-                cognitiveCentivizerId, moleTypes, startTime, trialNum, reactionTime, interactionType, scoreChange, correctResponse, responseKeys
-                FROM \`production_database\`.\`tagme-coda-trials\`) as data 
-                JOIN (
-                SELECT  cryDuration, endTime, finalScore, holeLayout, id, language, moleDuration, moleInterval, name, orderNumber, participantNumber, sessionNumber, studyId, NULL AS totalTrials, isPractice
-                FROM \`production_database\`.\`tagme-codas\`
-                WHERE studyId=:studyId
-                ) AS game
-                ON data.cognitiveCentivizerId=game.id
-                ORDER BY cognitiveCentivizerId, trialNum, reactionTime;`
+        case "668ce7d1-5c58-48dc-99e1-625a5801f210":  // TAG-ME CODA -- currently not in use and will need to implement later
             break;
         case "be31b0fe-d9ff-4d85-aa91-a65f4c1747ce":  // TAG-ME TUNE
             selectQuery = `SELECT * FROM (
