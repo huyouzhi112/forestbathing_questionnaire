@@ -289,8 +289,8 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.responseKeys = t.responseKeys
             } else if (preData.name == "TagMeTune") {
                 indTrial.correctResponse = t.correctResponse;
-                indTrial.responseKeys = t.responseKeys
-                indTrial.prime = t.prime
+                indTrial.responseKeys = t.reactionTime === -1 ? "NA": t.responseKey;
+                indTrial.prime = t.prime;
             } else {
                 throw Error("Invalid name of cognitive centivizer")
             }

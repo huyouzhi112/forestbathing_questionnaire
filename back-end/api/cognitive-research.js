@@ -165,6 +165,38 @@ router.put('/study/change_head_researcher/:studyId/:researcherId',async function
     }
 })
 router.get('/study/:studyId', async function (req, res) {
+    var selectQuery;
+    switch(req.params.studyId) {
+        case "668ce7d1-5c58-48dc-99e1-625a5801f210":  // TAG-ME CODA -- currently not in use
+            selectQuery = `SELECT * FROM (
+                SELECT 
+                cognitiveCentivizerId, moleTypes, startTime, trialNum, reactionTime, interactionType, scoreChange, correctResponse, responseKeys
+                FROM \`production_database\`.\`tagme-coda-trials\`) as data 
+                JOIN (
+                SELECT  cryDuration, endTime, finalScore, holeLayout, id, language, moleDuration, moleInterval, name, orderNumber, participantNumber, sessionNumber, studyId, NULL AS totalTrials, isPractice
+                FROM \`production_database\`.\`tagme-codas\`
+                WHERE studyId=:studyId
+                ) AS game
+                ON data.cognitiveCentivizerId=game.id
+                ORDER BY cognitiveCentivizerId, trialNum, reactionTime;`
+            break;
+        case "be31b0fe-d9ff-4d85-aa91-a65f4c1747ce":  // TAG-ME TUNE
+            selectQuery = `SELECT * FROM (
+                SELECT 
+                cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, correctResponse, responseKeys, prime
+                FROM \`production_database\`.\`tagme-tune-trials\`) as data 
+                JOIN (
+                SELECT  id, participantNumber, sessionNumber, studyId, blockNumber
+                FROM \`production_database\`.\`tagme-tunes\`
+                WHERE studyId=:studyId
+                ) AS game
+                ON data.cognitiveCentivizerId=game.id
+                ORDER BY cognitiveCentivizerId, trialNum, reactionTime;`
+            break;
+        default:
+            selectQuery = query;
+    }
+
     try {
         if (req.userData.user_type == global.researcher) {
             const researcher = await ResearcherSQL.findByPk(req.userData.userID)
@@ -195,7 +227,7 @@ router.get('/study/:studyId', async function (req, res) {
                 error: "You must be a researcher of this study to fetch the data"
             })
         }
-        const fetchAllDataCombined = await sequelize.query(query,
+        const fetchAllDataCombined = await sequelize.query(selectQuery,
             {
                 replacements: { studyId: req.params.studyId},
                 type: sequelize.QueryTypes.SELECT
@@ -260,6 +292,7 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
 })
 
 // Get tagme-coda specific data
+// TODO: combine with /study/:studyID endpoint
 router.get('/study/:studyId/coda', async function (req, res) {
     const codaQuery = `SELECT * FROM (
         SELECT 
