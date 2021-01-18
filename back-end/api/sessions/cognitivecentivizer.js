@@ -179,14 +179,15 @@ router.post('/braintagger', async function (req, res) {
             participantNumber: data.participant,
             language: data.language
         }
+
         const recorded = await recordGame(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
-        if(!recorded) {
-            console.log("Already recorded")
-            return res.status(500).json({
-                success: false,
-                error: "Already recorded"
-            })
-        }
+        // if(!recorded) {
+        //     console.log("Already recorded")
+        //     return res.status(500).json({
+        //         success: false,
+        //         error: "Already recorded"
+        //     })
+        // }
         if (preData.name == "TagMeQuick") {
             DB = tag_me_quick
             trialDB = tag_me_quick_trials
@@ -288,8 +289,8 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.responseKeys = t.responseKeys
             } else if (preData.name == "TagMeTune") {
                 indTrial.correctResponse = t.correctResponse;
-                indTrial.responseKeys = t.responseKeys
-                indTrial.prime = t.prime
+                indTrial.responseKeys = t.reactionTime === -1 ? "NA": t.responseKey;
+                indTrial.prime = t.prime;
             } else {
                 throw Error("Invalid name of cognitive centivizer")
             }

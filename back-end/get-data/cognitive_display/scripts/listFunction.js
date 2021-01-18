@@ -51,9 +51,9 @@ function sortData(data, title) {
     }
 
 }
-function createTitles(entity_type, isCoda) {
+function createTitles(entity_type, study) {
     if (entity_type == global.cognitive_centivizer) {
-        if (isCoda) {
+        if (study === "coda") {
             return {
                 gameID: "Game ID",
                 participantNumber: "Participant Number",
@@ -68,6 +68,19 @@ function createTitles(entity_type, isCoda) {
                 scoreChange: "RTScore",
                 trialScore: "Trial Score",
                 dateTime: "Date Time"
+            };
+        } else if (study === "tune") {
+            return {
+                cognitiveCentivizerId: "Game ID",
+                participantNumber: "Participant Number",
+                sessionNumber: "Session Number",
+                responseKeys: "Response",
+                reactionTime: "Response Time",
+                correctResponse: "Correct Response",
+                prime: "Prime",
+                blockNumber: "Block Number",
+                scoreChange: "Score",
+                startTime: "Date Time"
             };
         }
         return {
