@@ -68,10 +68,11 @@ exports.login = async function(req, res, DB) {
                 console.log(user_type)
                 throw Error("Invalid user type for login")
             }
+            const EXPIRATION_TIME_TOKEN = 60*60*100
             const token = jwt.sign(
                 { email: user.email, userId: user.id, user_type:user_type, first_name:user.first_name, last_name:user.last_name },
                 process.env.JWT_KEY,
-                { expiresIn: "100h" }
+                { expiresIn: EXPIRATION_TIME_TOKEN }
             );
             console.log(token)
             user['salt' ] =''
@@ -81,7 +82,7 @@ exports.login = async function(req, res, DB) {
             return res.status(200).json({
                 success: true,
                 token: token,
-                expiresIn: 60*60*100,
+                expiresInSeconds: EXPIRATION_TIME_TOKEN,
                 user:user
             });
         }
