@@ -74,12 +74,16 @@ function createTitles(entity_type, study) {
                 cognitiveCentivizerId: "Game ID",
                 participantNumber: "Participant Number",
                 sessionNumber: "Session Number",
+                tune: "Tune",
                 responseKeys: "Response",
                 reactionTime: "Response Time",
                 correctResponse: "Correct Response",
+                target: "Target",
                 prime: "Prime",
                 blockNumber: "Block Number",
-                scoreChange: "Score",
+                accuracy: "Accuracy",
+                scoreChange: "RTScore",
+                trialScore: "Trial Score",
                 startTime: "Date Time"
             };
         }
