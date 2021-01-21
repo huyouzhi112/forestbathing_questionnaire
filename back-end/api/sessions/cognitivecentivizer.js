@@ -70,7 +70,15 @@ router.post('/braintagger/participant', async function (req, res) {
                 })
             }
             // Group games that need to be grouped
-            let groups = [["TagMeQuick600","TagMeQuick800"],["TagMeWhere700","TagMeWhere800"],["TagMeBigger800","TagMeBigger1000"],["TagMeAgainEasyOne","TagMeAgainMediumOne","TagMeAgainHardOne"],["TagMeAgainEasyTwo","TagMeAgainMediumTwo","TagMeAgainHardTwo"],["TagMeAgainEasy","TagMeAgainMedium","TagMeAgainHard"]];
+            let groups = [
+              ["TagMeQuick600", "TagMeQuick800"],
+              ["TagMeWhere700", "TagMeWhere800"],
+              ["TagMeBigger800", "TagMeBigger1000"],
+              ["TagMeAgainEasyOne", "TagMeAgainMediumOne", "TagMeAgainHardOne"],
+              ["TagMeAgainEasyTwo", "TagMeAgainMediumTwo", "TagMeAgainHardTwo"],
+              ["TagMeAgainEasy", "TagMeAgainMedium", "TagMeAgainHard"],
+              ["TagMeAgainEasyTwoV2", "TagMeAgainMediumTwoV2", "TagMeAgainHardTwoV2"]
+            ];
 
             // Remove items not in game array
             groups = groups.filter(i=>{
