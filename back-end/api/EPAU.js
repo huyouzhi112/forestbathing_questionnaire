@@ -151,7 +151,7 @@ router.route('/:EPAUID')
                     }
                     
                     Promise.all(profile_notifs).then( (values) => {
-                        console.log(values);
+                        // console.log(values);
 
                         return res.status(200).json({
                             success: true,
