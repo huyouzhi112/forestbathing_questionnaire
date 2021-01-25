@@ -33,6 +33,7 @@ module.exports = sequelize.define("tagme-tune-trial", {
     trialScore: Sequelize.INTEGER,
     target: Sequelize.STRING,
     tune: Sequelize.STRING,
+    blockNumber: Sequelize.STRING,
     // foreign key referenece to tag-me-name.js
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,

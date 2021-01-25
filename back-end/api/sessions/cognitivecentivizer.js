@@ -304,6 +304,7 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.trialScore = t.reactionTime === -1 ? "NA": trialScore;
                 indTrial.target = t.target;
                 indTrial.tune = t.tune;
+                indTrial.blockNumber = t.blockNumber;  // Each tune game has 4 blocks
                 indTrial.prime = t.prime;
             } else {
                 throw Error("Invalid name of cognitive centivizer")

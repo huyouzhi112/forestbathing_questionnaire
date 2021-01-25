@@ -172,10 +172,10 @@ router.get('/study/:studyId', async function (req, res) {
         case "be31b0fe-d9ff-4d85-aa91-a65f4c1747ce":  // TAG-ME TUNE
             selectQuery = `SELECT * FROM (
                 SELECT 
-                cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, correctResponse, responseKeys, prime, accuracy, tune, trialScore, target
+                cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, correctResponse, responseKeys, prime, accuracy, tune, trialScore, target, blockNumber
                 FROM \`production_database\`.\`tagme-tune-trials\`) as data 
                 JOIN (
-                SELECT  id, participantNumber, sessionNumber, studyId, blockNumber
+                SELECT  id, participantNumber, sessionNumber, studyId
                 FROM \`production_database\`.\`tagme-tunes\`
                 WHERE studyId=:studyId
                 ) AS game
