@@ -599,6 +599,69 @@ router.get('/get-affiliation-photos/:affiliationId', checkAuth, async function (
         return errors_list.general(error);
     }
 })
+router.get('/get-affiliation-photos-sorted-by-user/:affiliationId', checkAuth, async function (req, res) {
+    try {
+        let user
+        if(req.userData.user_type === global.admin){
+            user = await AdminSQL.findByPk(req.userData.userID)
+            if(!user){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch userId: " + req.userData.userID
+                })
+            }
+        
+        }else if(req.userData.user_type === global.staff){
+            user = await AdminSQL.findByPk(req.userData.userID)
+            if(!user){
+                return res.status(404).json({
+                    success:false,
+                    error:"Unable to fetch userId: " + req.userData.userID
+                })
+            }
+        }else{
+            return res.status(401).json({
+                success:false,
+                error:"Unauthorized"
+            })
+        }
+        if(user.affiliationId!==req.params.affiliationId){
+            return res.status(401).json({
+                success:false,
+                error:"Unauthorized"
+            })
+        }
+
+        let photos = await photoSQL.findAll({
+            where:{
+                // [Op.or]:unitIds,
+                affiliationId:req.params.affiliationId                
+            }
+        })
+        let residentPhotos = {}
+        let residents = await ResidentSQL.findAll({
+            where:{
+                affiliationId:req.params.affiliationId                
+            }
+        })
+        residents.forEach((resident)=>{
+            residentPhotos[resident.id] = []
+        })
+        photos.forEach((photo)=>{
+            if(photo.userId && photo.user_type){
+                residentPhotos[photo.userId].push(photo)
+            }
+        })
+        return res.status(200).json({
+            success: true,
+            residentPhotos: residentPhotos,
+        });
+
+    } catch (error) {
+        console.log(error);
+        return errors_list.general(error);
+    }
+})
 router.get('/get-unit-photos/:affiliationId/:unitId', checkAuth, async function (req, res) {
     try {
         let user
