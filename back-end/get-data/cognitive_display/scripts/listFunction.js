@@ -63,6 +63,7 @@ function createTitles(entity_type, study) {
                 attemptNum: "Attempt Num",
                 responseKeys: "Response Keys",
                 responseTime: "Response Time",
+                discCond: "Disc Cond",
                 correctResponse: "Correct Response",
                 accuracy: "Accuracy",
                 scoreChange: "RTScore",
