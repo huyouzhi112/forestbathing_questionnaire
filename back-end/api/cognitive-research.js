@@ -336,8 +336,9 @@ router.get('/study/:studyId/coda', async function (req, res) {
         var organizedRows = [];
         var attemptNum = 1;
         var prevTrial;
+        var prevGameID;
         fetchAllDataCombined.forEach(row => {
-            if (prevTrial != row.trialNum) {
+            if (prevTrial != row.trialNum || prevGameID != row.cognitiveCentivizerId) {
                 attemptNum = 1;
             }
             var trialScore = row.scoreChange + (row.correctResponse === row.responseKeys ? 1 : -1)
@@ -367,6 +368,7 @@ router.get('/study/:studyId/coda', async function (req, res) {
             organizedRows.push(formattedRow)
             prevTrial = row.trialNum
             attemptNum += 1
+            prevGameID = row.cognitiveCentivizerId
         })
         return res.status(201).json({
             success: true,
