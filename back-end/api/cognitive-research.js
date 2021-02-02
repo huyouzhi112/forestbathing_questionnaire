@@ -285,7 +285,7 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
 router.get('/study/:studyId/coda', async function (req, res) {
     const codaQuery = `SELECT * FROM (
         SELECT 
-        cognitiveCentivizerId, moleTypes,  startTime, trialNum, reactionTime, interactionType, scoreChange, correctResponse, responseKeys, discCond
+        cognitiveCentivizerId, moleTypes,  startTime, trialNum, reactionTime, interactionType, scoreChange, correctResponse, responseKeys, discCond, picture, word
         FROM \`production_database\`.\`tagme-coda-trials\`) as data 
         JOIN (
         SELECT  cryDuration, endTime, finalScore, holeLayout, id, language, moleDuration, moleInterval, name, orderNumber, participantNumber, sessionNumber, studyId, NULL AS totalTrials, isPractice
@@ -347,8 +347,10 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 participantNumber: row.participantNumber,
                 sessionNumber: row.sessionNumber,
                 isDemo: row.isPractice ? true : false,  // maps 0 to false, and 1 to true
+                picture: row.picture,
                 trialNum: row.trialNum,
                 attemptNum: attemptNum,
+                word: row.word,
                 responseKeys: row.reactionTime === -1 ? "NA": row.responseKeys,
                 responseTime: row.reactionTime === -1 ? "NA": row.reactionTime,
                 correctResponse: row.correctResponse,

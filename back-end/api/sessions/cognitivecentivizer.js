@@ -296,6 +296,8 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.correctResponse = t.correctResponse;
                 indTrial.responseKeys = t.responseKeys
                 indTrial.discCond = t.condition
+                indTrial.word = t.word
+                indTrial.picture = t.picture
             } else if (preData.name == "TagMeTune") {
                 const trialScore = t.scoreChange + (t.correctResponse === t.responseKey ? 1 : -1)
 

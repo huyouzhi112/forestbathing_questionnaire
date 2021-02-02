@@ -29,6 +29,8 @@ module.exports = sequelize.define("tagme-coda-trial", {
     correctResponse: Sequelize.STRING,
     responseKeys: Sequelize.STRING,
     discCond: Sequelize.STRING,
+    word: Sequelize.STRING,
+    picture: Sequelize.STRING,
     // foreign key referenece to tag-me-name.js
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
