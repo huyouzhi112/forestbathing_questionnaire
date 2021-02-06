@@ -5,18 +5,11 @@ module.exports = () => {
   // friends list
   const ENPAU_ENPAU_friend = require("../src/models/friends/ENPAU_ENPAU_friend")
   const ENPAU_EPAU_friend = require("../src/models/friends/ENPAU_EPAU_friend")
-  const ENPAU_EP_friend = require("../src/models/friends/ENPAU_EP_friend")
   const ENPAU_resident_friend = require("../src/models/friends/ENPAU_resident_friend")
 
   const EPAU_ENPAU_friend = require("../src/models/friends/EPAU_ENPAU_friend")
-  const EPAU_EP_friend = require("../src/models/friends/EPAU_EP_friend")
   const EPAU_EPAU_friend = require("../src/models/friends/EPAU_EPAU_friend")
   const EPAU_resident_friend = require("../src/models/friends/EPAU_resident_friend")
-
-  const EP_ENPAU_friend = require("../src/models/friends/EP_ENPAU_friend")
-  const EP_EPAU_friend = require("../src/models/friends/EP_EPAU_friend")
-  const EP_resident_friend = require("../src/models/friends/EP_resident_friend")
-  const EP_EP_friend = require("../src/models/friends/EP_EP_friend")
 
   const resident_ENPAU_friend = require("../src/models/friends/resident_ENPAU_friend")
   const resident_EP_friend = require("../src/models/friends/resident_EP_friend")
@@ -25,28 +18,19 @@ module.exports = () => {
   //friend request 
   const ENPAU_ENPAU_friend_request = require("../src/models/friend_requests/ENPAU_ENPAU_friend_request")
   const ENPAU_EPAU_friend_request = require("../src/models/friend_requests/ENPAU_EPAU_friend_request")
-  const ENPAU_EP_friend_request = require("../src/models/friend_requests/ENPAU_EP_friend_request")
   const ENPAU_resident_friend_request = require("../src/models/friend_requests/ENPAU_resident_friend_request")
 
   const EPAU_ENPAU_friend_request = require("../src/models/friend_requests/EPAU_ENPAU_friend_request")
-  const EPAU_EP_friend_request = require("../src/models/friend_requests/EPAU_EP_friend_request")
   const EPAU_EPAU_friend_request = require("../src/models/friend_requests/EPAU_EPAU_friend_request")
   const EPAU_resident_friend_request = require("../src/models/friend_requests/EPAU_resident_friend_request")
 
-  const EP_ENPAU_friend_request = require("../src/models/friend_requests/EP_ENPAU_friend_request")
-  const EP_EP_friend_request = require("../src/models/friend_requests/EP_EP_friend_request")
-  const EP_EPAU_friend_request = require("../src/models/friend_requests/EP_EPAU_friend_request")
-  const EP_resident_friend_request = require("../src/models/friend_requests/EP_resident_friend_request")
-
   const resident_ENPAU_friend_request = require("../src/models/friend_requests/resident_ENPAU_friend_request")
-  const resident_EP_friend_request = require("../src/models/friend_requests/resident_EP_friend_request")
   const resident_EPAU_friend_request = require("../src/models/friend_requests/resident_EPAU_friend_request")
   const resident_resident_friend_request = require("../src/models/friend_requests/resident_resident_friend_request")
 
 
   // External
   const System = require("../src/models/long_term_care_models/system")
-  const EP = require("../src/models/external_player")
   const EPAU = require("../src/models/external_paying_autonomous_user")
   const ENPAU = require("../src/models/external_non_paying_autonomous_user")
   // Affiliation
@@ -78,33 +62,20 @@ module.exports = () => {
   const ENPAU_resident_send_photo = require('../src/models/media/send_photo_relations/ENPAU_resident_send_photo')
   const EPAU_ENPAU_send_photo = require('../src/models/media/send_photo_relations/EPAU_ENPAU_send_photo')
   const EPAU_EPAU_send_photo = require('../src/models/media/send_photo_relations/EPAU_EPAU_send_photo')
-  const EPAU_EP_send_photo = require('../src/models/media/send_photo_relations/EPAU_EP_send_photo')
   const EPAU_resident_send_photo = require('../src/models/media/send_photo_relations/EPAU_resident_send_photo')
-  const EP_ENPAU_send_photo = require('../src/models/media/send_photo_relations/EP_ENPAU_send_photo')
-  const EP_EPAU_send_photo = require('../src/models/media/send_photo_relations/EP_EPAU_send_photo')
-  const EP_EP_send_photo = require('../src/models/media/send_photo_relations/EP_EP_send_photo')
-  const EP_resident_send_photo = require('../src/models/media/send_photo_relations/EP_resident_send_photo')
   const resident_ENPAU_send_photo = require('../src/models/media/send_photo_relations/resident_ENPAU_send_photo')
   const resident_EPAU_send_photo = require('../src/models/media/send_photo_relations/resident_EPAU_send_photo')
-  const resident_EP_send_photo = require('../src/models/media/send_photo_relations/resident_EP_send_photo')
   const resident_resident_send_photo = require('../src/models/media/send_photo_relations/resident_resident_send_photo')
  
 
   const ENPAU_ENPAU_send_video = require('../src/models/media/send_video_relations/ENPAU_ENPAU_send_video')
-  const ENPAU_EP_send_video = require('../src/models/media/send_video_relations/ENPAU_EP_send_video')
   const ENPAU_EPAU_send_video = require('../src/models/media/send_video_relations/ENPAU_EPAU_send_video')
   const ENPAU_resident_send_video = require('../src/models/media/send_video_relations/ENPAU_resident_send_video')
   const EPAU_ENPAU_send_video = require('../src/models/media/send_video_relations/EPAU_ENPAU_send_video')
   const EPAU_EPAU_send_video = require('../src/models/media/send_video_relations/EPAU_EPAU_send_video')
-  const EPAU_EP_send_video = require('../src/models/media/send_video_relations/EPAU_EP_send_video')
   const EPAU_resident_send_video = require('../src/models/media/send_video_relations/EPAU_resident_send_video')
-  const EP_ENPAU_send_video = require('../src/models/media/send_video_relations/EP_ENPAU_send_video')
-  const EP_EPAU_send_video = require('../src/models/media/send_video_relations/EP_EPAU_send_video')
-  const EP_EP_send_video = require('../src/models/media/send_video_relations/EP_EP_send_video')
-  const EP_resident_send_video = require('../src/models/media/send_video_relations/EP_resident_send_video')
   const resident_ENPAU_send_video = require('../src/models/media/send_video_relations/resident_ENPAU_send_video')
   const resident_EPAU_send_video = require('../src/models/media/send_video_relations/resident_EPAU_send_video')
-  const resident_EP_send_video = require('../src/models/media/send_video_relations/resident_EP_send_video')
   const resident_resident_send_video = require('../src/models/media/send_video_relations/resident_resident_send_video')
 
 
@@ -115,8 +86,8 @@ module.exports = () => {
   // Affiliation Relationships
   Affiliation.hasOne(Admin)
   Admin.belongsTo(Affiliation)
-  Affiliation.hasMany(Resident)
-  Resident.belongsTo(Affiliation)
+  Affiliation.belongsToMany(Resident, { through: "AffiliationResident", as: global.resident })
+  Resident.belongsToMany(Affiliation, { through: "AffiliationResident", as: global.affiliation })
   Affiliation.hasMany(Staff)
   Staff.belongsTo(Affiliation)
   Affiliation.hasMany(Group)
@@ -149,8 +120,8 @@ module.exports = () => {
 
   // External from affiliation
   //EP EPAU
-  EPAU.hasMany(EP, { foreignKey: 'EPControllerId', onUpdate: "RESTRICT", onDelete: "CASCADE" });
-  EP.belongsTo(EPAU, { foreignKey: 'EPControllerId', as: 'EPController' });
+  // EPAU.hasMany(EP, { foreignKey: 'EPControllerId', onUpdate: "RESTRICT", onDelete: "CASCADE" });
+  // EP.belongsTo(EPAU, { foreignKey: 'EPControllerId', as: 'EPController' });
 
   //resident EPAU
   EPAU.hasMany(Resident, { foreignKey: 'ResidentControllerId', onUpdate: "RESTRICT", onDelete: "CASCADE" });
@@ -171,22 +142,22 @@ module.exports = () => {
   }
   setUpFriendRelations(EPAU, EPAU, EPAU_EPAU_friend)
   setUpFriendRelations(EPAU, ENPAU, EPAU_ENPAU_friend)
-  setUpFriendRelations(EPAU, EP, EPAU_EP_friend)
+  // setUpFriendRelations(EPAU, EP, EPAU_EP_friend)
   setUpFriendRelations(EPAU, Resident, EPAU_resident_friend)
 
   setUpFriendRelations(ENPAU, EPAU, ENPAU_EPAU_friend)
   setUpFriendRelations(ENPAU, ENPAU, ENPAU_ENPAU_friend)
-  setUpFriendRelations(ENPAU, EP, ENPAU_EP_friend)
+  // setUpFriendRelations(ENPAU, EP, ENPAU_EP_friend)
   setUpFriendRelations(ENPAU, Resident, ENPAU_resident_friend)
 
-  setUpFriendRelations(EP, EPAU, EP_EPAU_friend)
-  setUpFriendRelations(EP, ENPAU, EP_ENPAU_friend)
-  setUpFriendRelations(EP, EP, EP_EP_friend)
-  setUpFriendRelations(EP, Resident, EP_resident_friend)
+  // setUpFriendRelations(EP, EPAU, EP_EPAU_friend)
+  // setUpFriendRelations(EP, ENPAU, EP_ENPAU_friend)
+  // setUpFriendRelations(EP, EP, EP_EP_friend)
+  // setUpFriendRelations(EP, Resident, EP_resident_friend)
 
   setUpFriendRelations(Resident, EPAU, resident_EPAU_friend)
   setUpFriendRelations(Resident, ENPAU, resident_ENPAU_friend)
-  setUpFriendRelations(Resident, EP, resident_EP_friend)
+  // setUpFriendRelations(Resident, EP, resident_EP_friend)
   setUpFriendRelations(Resident, Resident, resident_resident_friend)
 
   function setUpRequestRelations(requestorModel, receiverModel, relationModel) {
@@ -197,22 +168,22 @@ module.exports = () => {
   }
   setUpRequestRelations(EPAU, EPAU, EPAU_EPAU_friend_request)
   setUpRequestRelations(EPAU, ENPAU, EPAU_ENPAU_friend_request)
-  setUpRequestRelations(EPAU, EP, EPAU_EP_friend_request)
+  // setUpRequestRelations(EPAU, EP, EPAU_EP_friend_request)
   setUpRequestRelations(EPAU, Resident, EPAU_resident_friend_request)
 
   setUpRequestRelations(ENPAU, EPAU, ENPAU_EPAU_friend_request)
   setUpRequestRelations(ENPAU, ENPAU, ENPAU_ENPAU_friend_request)
-  setUpRequestRelations(ENPAU, EP, ENPAU_EP_friend_request)
+  // setUpRequestRelations(ENPAU, EP, ENPAU_EP_friend_request)
   setUpRequestRelations(ENPAU, Resident, ENPAU_resident_friend_request)
 
-  setUpRequestRelations(EP, EPAU, EP_EPAU_friend_request)
-  setUpRequestRelations(EP, ENPAU, EP_ENPAU_friend_request)
-  setUpRequestRelations(EP, EP, EP_EP_friend_request)
-  setUpRequestRelations(EP, Resident, EP_resident_friend_request)
+  // setUpRequestRelations(EP, EPAU, EP_EPAU_friend_request)
+  // setUpRequestRelations(EP, ENPAU, EP_ENPAU_friend_request)
+  // setUpRequestRelations(EP, EP, EP_EP_friend_request)
+  // setUpRequestRelations(EP, Resident, EP_resident_friend_request)
 
   setUpRequestRelations(Resident, EPAU, resident_EPAU_friend_request)
   setUpRequestRelations(Resident, ENPAU, resident_ENPAU_friend_request)
-  setUpRequestRelations(Resident, EP, resident_EP_friend_request)
+  // setUpRequestRelations(Resident, EP, resident_EP_friend_request)
   setUpRequestRelations(Resident, Resident, resident_resident_friend_request)
 
 
@@ -227,7 +198,7 @@ module.exports = () => {
   }
   setUpMediaRelations(EPAU)
   setUpMediaRelations(ENPAU)
-  setUpMediaRelations(EP)
+  // setUpMediaRelations(EP)
   setUpMediaRelations(Resident)
   
   function setUpSendRelations(senderModel, receiverModel, relationModel,entityModel) {
@@ -243,22 +214,22 @@ module.exports = () => {
   setUpSendRelations(ENPAU,ENPAU,ENPAU_ENPAU_send_video,Video)
   setUpSendRelations(ENPAU,Resident,ENPAU_resident_send_video,Video)
   setUpSendRelations(ENPAU,EPAU,ENPAU_EPAU_send_video,Video)
-  setUpSendRelations(ENPAU,EP,ENPAU_EP_send_video,Video)
+  // setUpSendRelations(ENPAU,EP,ENPAU_EP_send_video,Video)
 
   setUpSendRelations(EPAU,ENPAU,EPAU_ENPAU_send_video,Video)
   setUpSendRelations(EPAU,Resident,EPAU_resident_send_video,Video)
   setUpSendRelations(EPAU,EPAU,EPAU_EPAU_send_video,Video)
-  setUpSendRelations(EPAU,EP,EPAU_EP_send_video,Video)
+  // setUpSendRelations(EPAU,EP,EPAU_EP_send_video,Video)
   
-  setUpSendRelations(EP,ENPAU,EP_ENPAU_send_video,Video)
-  setUpSendRelations(EP,Resident,EP_resident_send_video,Video)
-  setUpSendRelations(EP,EPAU,EP_EPAU_send_video,Video)
-  setUpSendRelations(EP,EP,EP_EP_send_video,Video)
+  // setUpSendRelations(EP,ENPAU,EP_ENPAU_send_video,Video)
+  // setUpSendRelations(EP,Resident,EP_resident_send_video,Video)
+  // setUpSendRelations(EP,EPAU,EP_EPAU_send_video,Video)
+  // setUpSendRelations(EP,EP,EP_EP_send_video,Video)
 
   setUpSendRelations(Resident,ENPAU,resident_ENPAU_send_video,Video)
   setUpSendRelations(Resident,Resident,resident_resident_send_video,Video)
   setUpSendRelations(Resident,EPAU,resident_EPAU_send_video,Video)
-  setUpSendRelations(Resident,EP,resident_EP_send_video,Video)
+  // setUpSendRelations(Resident,EP,resident_EP_send_video,Video)
 
 
   setUpSendRelations(ENPAU,ENPAU,ENPAU_ENPAU_send_photo,Photo)
@@ -269,17 +240,17 @@ module.exports = () => {
   setUpSendRelations(EPAU,ENPAU,EPAU_ENPAU_send_photo,Photo)
   setUpSendRelations(EPAU,Resident,EPAU_resident_send_photo,Photo)
   setUpSendRelations(EPAU,EPAU,EPAU_EPAU_send_photo,Photo)
-  setUpSendRelations(EPAU,EP,EPAU_EP_send_photo,Photo)
+  // setUpSendRelations(EPAU,EP,EPAU_EP_send_photo,Photo)
   
-  setUpSendRelations(EP,ENPAU,EP_ENPAU_send_photo,Photo)
-  setUpSendRelations(EP,Resident,EP_resident_send_photo,Photo)
-  setUpSendRelations(EP,EPAU,EP_EPAU_send_photo,Photo)
-  setUpSendRelations(EP,EP,EP_EP_send_photo,Photo)
+  // setUpSendRelations(EP,ENPAU,EP_ENPAU_send_photo,Photo)
+  // setUpSendRelations(EP,Resident,EP_resident_send_photo,Photo)
+  // setUpSendRelations(EP,EPAU,EP_EPAU_send_photo,Photo)
+  // setUpSendRelations(EP,EP,EP_EP_send_photo,Photo)
 
   setUpSendRelations(Resident,ENPAU,resident_ENPAU_send_photo,Photo)
   setUpSendRelations(Resident,Resident,resident_resident_send_photo,Photo)
   setUpSendRelations(Resident,EPAU,resident_EPAU_send_photo,Photo)
-  setUpSendRelations(Resident,EP,resident_EP_send_photo,Photo)
+  // setUpSendRelations(Resident,EP,resident_EP_send_photo,Photo)
 
   
   //notifications: polymorphic 
@@ -329,14 +300,14 @@ module.exports = () => {
   LobbySession.hasMany(VideoScrolled, { foreignKey: 'session_id' });
   VideoScrolled.belongsTo(LobbySession, { foreignKey: 'session_id' });
 
-  EP.hasMany(LobbySession, { constraints: false });
-  LobbySession.belongsTo(EP, { constraints: false });
+  // EP.hasMany(LobbySession, { constraints: false });
+  // LobbySession.belongsTo(EP, { constraints: false });
 
   Resident.hasMany(LobbySession, { constraints: false });
   LobbySession.belongsTo(Resident, { constraints: false });
 
-  EP.hasMany(GameSession, { constraints: false });
-  GameSession.belongsTo(EP, { constraints: false });
+  // EP.hasMany(GameSession, { constraints: false });
+  // GameSession.belongsTo(EP, { constraints: false });
 
   Resident.hasMany(GameSession, { constraints: false });
   GameSession.belongsTo(Resident, { constraints: false });
@@ -344,8 +315,8 @@ module.exports = () => {
   LobbySession.hasMany(GameSession, { foreignKey: 'session_id' });
   GameSession.belongsTo(LobbySession, { foreignKey: 'session_id' });
 
-  EP.hasMany(Login, { constraints: false });
-  Login.belongsTo(EP, { constraints: false });
+  // EP.hasMany(Login, { constraints: false });
+  // Login.belongsTo(EP, { constraints: false });
 
   Resident.hasMany(Login, { constraints: false });
   Login.belongsTo(Resident, { constraints: false });
