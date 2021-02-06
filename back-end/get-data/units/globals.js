@@ -1,5 +1,4 @@
 let global = {}
-global.EP = "EP"
 global.EPAU = "EPAU"
 global.ENPAU = "ENPAU"
 global.resident = "resident"
@@ -84,7 +83,6 @@ global.null = 'null';
 //max mobile screen size
 // let maxMobileScreenSize = getComputedStyle(document.documentElement).getPropertyValue('--mobile-max-screen-size');
 // maxMobileScreenSize = maxMobileScreenSize.substring(0,maxMobileScreenSize.indexOf('px'));
-// exports.EP = "EP"
 // exports.EPAU = "EPAU"
 // exports.ENPAU = "ENPAU"
 // exports.resident = "resident"

@@ -12,12 +12,10 @@ const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
-const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 const login = require('../controllers/login')
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
@@ -60,9 +58,7 @@ router.get('/get-all-epaus',checkAuth,async function(req,res){
 router.get('/get-all-enpaus',checkAuth,async function(req,res){
     getAllOfDB(req,res,ENPAUSQL)
 })
-router.get('/get-all-eps',checkAuth,async function(req,res){
-    getAllOfDB(req,res,EPSQL)
-})
+
 router.get('/get-all-centivizer-peoples',checkAuth,async function(req,res){
     getAllOfDB(req,res,CentivizerPeopleSQL)
 })

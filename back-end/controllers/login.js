@@ -46,9 +46,7 @@ exports.login = async function(req, res, DB) {
         } else {
             // Setup cookie and session for this user
             let user_type = user.constructor.tableName.toLowerCase();
-            if(user_type=="eps"){
-                user_type = global.EP
-            }else if(user_type=="epaus"){
+            if(user_type=="epaus"){
                 user_type = global.EPAU
             }else if(user_type=="enpaus"){
                 user_type = global.ENPAU

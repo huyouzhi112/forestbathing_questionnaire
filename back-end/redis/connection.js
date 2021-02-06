@@ -4,7 +4,6 @@ const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliat
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident');
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
-const EPSQL = require('../sql/src/models/external_player');
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
 const util = require('util');
@@ -32,16 +31,13 @@ client.on('connect',async function() {
         console.log('Redis client connected');
         // Create session for everyone at the beginning
         const epaus = await EPAUSQL.findAll()
-        const eps = await EPSQL.findAll()
         const residents = await ResidentSQL.findAll()
         const enpaus = await ENPAUSQL.findAll()
         const centivizerPeoples = await CentivizerPeopleSQL.findAll()
         epaus.forEach((e)=>{
             startSession(e.id,e.user_type)
         })
-        eps.forEach((e)=>{
-            startSession(e.id,e.user_type)
-        })
+
         residents.forEach((e)=>{
             startSession(e.id,e.user_type)
         })

@@ -10,7 +10,6 @@ const checkAuth = require('../middleware/check-auth');
 // Connect to database
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 // Import helper function
 const helper = require('../functions/helper');

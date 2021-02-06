@@ -1,9 +1,7 @@
 // users
 const EPAU = require("../sql/src/models/external_paying_autonomous_user")
 const ENPAU = require("../sql/src/models/external_non_paying_autonomous_user")
-const EP = require("../sql/src/models/external_player")
 const Resident = require("../sql/src/models/long_term_care_models/resident")
-exports.EP = "EP"
 exports.researcher = "cognitiveresearcher"
 exports.EPAU = "EPAU"
 exports.ENPAU = "ENPAU"
@@ -25,4 +23,4 @@ exports.physical_unit_status_renter_awaiting_receival = "Awaiting Receival"
 exports.physical_unit_status_being_rented = "Being Rented"
 exports.physical_unit_status_awaiting_return = "Awaiting Return"
 
-exports.DATABASE_USER_TABLES = [EPAU, ENPAU, EP, Resident]
+exports.DATABASE_USER_TABLES = [EPAU, ENPAU, Resident]

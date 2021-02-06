@@ -10,7 +10,6 @@ const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const global = require('../controllers/globals');
 
@@ -1630,7 +1629,7 @@ router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.
 })
 // REDUNDANT (leave): Just call GET /usertype/:groupID
 router.get('/associated_groups/:userID/:user_type', async function (req, res) {
-    const userType = [global.resident, global.staff/* ,'linked_accounts' */]
+    const userType = [global.resident, global.staff]
     if (!userType.includes(req.params.user_type)) {
         return res.status(400).json({
             success: false,

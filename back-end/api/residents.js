@@ -458,8 +458,7 @@ router.post('/new-subscription',
                 })
             }
             const epauresidents = await epau.getResidents()
-            const epauEPs = await epau.getEPs()
-            if ((epauresidents.length + epauEPs.length) >= epau.numberOfSubscriptions) {
+            if ((epauresidents.length ) >= epau.numberOfSubscriptions) {
                 return res.status(401).json({
                     success: false,
                     error: "You dont have enough subscriptions to create another resident account"

@@ -82,15 +82,6 @@ module.exports = Notification.init({
     onUpdate: "RESTRICT",
     onDelete: "CASCADE",
   },
-  EP_sender: {
-    type: Sequelize.UUID,
-    references: {
-      model: 'EPs',
-      key: 'id'
-    },
-    onUpdate: "RESTRICT",
-    onDelete: "CASCADE",
-  },
   resident_sender: {
     type: Sequelize.UUID,
     references: {
@@ -132,15 +123,6 @@ module.exports = Notification.init({
     type: Sequelize.UUID,
     references: {
       model: 'staffs',
-      key: 'id'
-    },
-    onUpdate: "RESTRICT",
-    onDelete: "CASCADE",
-  },
-  EP_sender: {
-    type: Sequelize.UUID,
-    references: {
-      model: 'EPs',
       key: 'id'
     },
     onUpdate: "RESTRICT",

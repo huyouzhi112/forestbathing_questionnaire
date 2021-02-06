@@ -11,12 +11,10 @@ const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
-const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
 const NotificationSQL = require('../sql/src/models/notification')
@@ -36,11 +34,7 @@ const global = require('../controllers/globals');
 //checks if the user exists, userType is in data(singular) form
 async function errorExistence(userType, userId, res){
     try{
-        if(userType === global.EP){
-            let ep = await EPSQL.findByPk(userId);
-            if(!ep){ return errors_list.EP_not_found(res, userId);}
-
-        } else if(userType === global.EPAU){
+        if(userType === global.EPAU){
             let epau = await EPAUSQL.findByPk(userId);
             if(!epau){ return errors_list.EPAU_not_found(res, userId);}
     
@@ -75,19 +69,7 @@ async function errorExistence(userType, userId, res){
 
 //checks if the entity instance exists in database and user has control over entity requests
 async function errorInHandlingPermission(outsiderType, outsiderId, userID, res){
-    if(outsiderType === global.EP){
-        //fetch the EP
-        const ep = await EPSQL.findByPk(outsiderId);
-        if(!ep) { return errors_list.EP_not_found(res, outsiderId); }
-
-        //check the accepter is their controller
-        if(ep.EPControllerId !== userID){  console.log('You are not controller');
-            return errors_list.unauthorized(res);
-        }
-
-        //return no error
-
-    } else if(outsiderType === global.resident){
+    if(outsiderType === global.resident){
         //fetch the resident
         const resident = await ResidentSQL.findByPk(outsiderId);
         if(!resident) { return errors_list.resident_not_found(res, outsiderId); }
@@ -174,9 +156,6 @@ router.route('/')   // Get all notifications in the system
  */
 async function get_notifs_with_options(req, res, options){
     try{
-        //check if applicable type
-        // if(req.params.userType === global.EP || req.params.userType === global.resident){ return errors_list.user_does_not_receive_notifications(res);}
-
         //check the requested account/profile exists
         let existence_error = await errorExistence(req.params.userType, req.params.userId, res);
         if(existence_error){ return existence_error;}
@@ -257,9 +236,6 @@ router.get('/get-unread-friend-for/:userType/:userId', checkAuth,    //get all n
 
     async function(req, res){
         try{
-            //check if applicable type
-            // if(req.params.userType === global.EP || req.params.userType === global.resident){ return errors_list.user_does_not_receive_notifications(res);}
-    
             //check the requested account/profile exists
             let existence_error = await errorExistence(req.params.userType, req.params.userId, res);
             if(existence_error){ return existence_error;}

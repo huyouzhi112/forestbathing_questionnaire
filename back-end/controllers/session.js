@@ -1,16 +1,9 @@
 "use strict";
 
-const AffiliationDB = require('../models/affiliation')
-const StaffDB = require('../models/user_models/staff')
-const ResidentDB = require('../models/user_models/resident')
-const UserDB = require('../models/user_models/user')
-const GroupDB = require('../models/group')
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
-const UserSQL = require('../sql/src/models/long_term_care_models/user')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const permissionChecker = require('../controllers/permissionChecker')
 const global = require('../controllers/globals');
@@ -65,97 +58,7 @@ exports.getAllSessions =async function (req, res, SessionDB) {
         return res.status(401).json({ error: 'Unauthorized' });
     }
 }
-exports.getOneUserAllSessions = async function (req, res, SessionDB) {
-    let user;
-    try {
-        user = await UserSQL.findByPk(req.params.userID)
-       if (!user) {
-           return res.status(404).json({
-               success: false,
-               error: 'Unable fetch userID: ' + req.params.userID,
-           });
-       }
-   } catch (error) {
-       console.log(error)
-       return res.status(500).json({
-           success: false,
-           error: error.message
-       });
-   }
-   
-   if (req.userData.user_type === global.system || req.userData.user_type === 'Researchers' || (req.userData.user_type === 'Users' && req.params.userID === req.userData.userID)) {
-        SessionDB.findAll(
-            {where: 
-               { userId: req.params.userID }
-            },
-            {include: [
-                { model: Interactions },
-                { model: Triggers }
-            ]}
-        )
-            .then(sessions => {
-                if (!sessions) {
-                    const err = new Error('Unable to fetch sessions(s) of user ID: ' + req.params.userID);
-                    err.status = 404;
-                    throw err;
-                    // return res.status(404).json({
-                    //     error: 'Unable to fetch session(s) of user ID: ' + req.params.userID
-                    // });
-                }
-                return res.status(200).json({
-                    session: sessions
-                });
-            })
-            .catch(err => {
-                return res.status(500).json({
-                    error: err
-                });
-            });
-    } else if (req.userData.user_type === 'LinkedAccounts') {
-        // Verify if person requesting is caregiver of user
-        UserDB.findById(req.params.userID)
-            .then(user => {
-                if (!user) {
-                    const err = new Error('Unable to fetch the user ID: ' + req.params.userID);
-                    err.status = 404;
-                    throw err;
-                    // return res.status(404).json({
-                    //     error: 'Unable to fetch the user ID: ' + req.params.userID
-                    // });
-                }
-                if (user.linked_account_ids.toString().includes(req.userData.userID)) {
-                    return SessionDB.find({ user_id: user._id });
-                } else {
-                    const err = new Error('Unauthorized');
-                    err.status = 401;
-                    throw err;
-                    // return res.status(401).json({ error: 'Unauthorized' });
-                }
-            })
-            .then(sessions => {
-                console.log('sessions');
-                if (!sessions) {
-                    const err = new Error('Unable to fetch the session(s) of user ID: ' + req.params.userID);
-                    err.status = 404;
-                    throw err;
-                    // return res.status(404).json({
-                    //     error: 'Unable to fetch the session(s) of user ID: ' + req.params.userID
-                    // });
-                }
-                return res.status(200).json({
-                    session: sessions
-                });
-            })
-            .catch(err => {
-                console.log(err);
-                return res.status(err.status || 500).json({
-                    error: err.message
-                });
-            });
-    } else {
-        return res.status(401).json({ error: 'Unauthorized' });
-    }
-}
+
 exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
     console.log(SessionDB.getTableName())
     let resident

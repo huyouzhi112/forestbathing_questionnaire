@@ -133,19 +133,6 @@ exports.cannot_remove_self = function(res){
     });
 }
 
-exports.EP_not_found = function(res, EPId){
-    return res.status(404).json({
-        success: false,
-        error: 'Database does not contain external player ' + EPId,
-    });
-}
-
-exports.one_or_more_EPs_not_found = function(res){
-    return res.status(404).json({
-        success: false,
-        error: 'Database does not contain one or more listed external players',
-    });
-}
 
 exports.one_or_more_residents_not_found = function(res){
     return res.status(404).json({
@@ -249,27 +236,6 @@ exports.cannot_remove_type = function(res, type){
     return res.status(400).json({
         success: false,
         error: 'You do not have permission to remove a listed ' + type + " from this family group",
-    });
-}
-
-exports.EP_not_in_family_group = function(res, EPId){
-    return res.status(404).json({
-        success: false,
-        error: 'Family group does not contain external player ' + EPId,
-    });
-}
-
-exports.EP_already_invited = function(res){
-    return res.status(400).json({
-        success: false,
-        error: 'A listed EP has already been invited by manager',
-    });
-}
-
-exports.EPAU_not_in_family_group = function(res, EPAUId){
-    return res.status(404).json({
-        success: false,
-        error: 'Family group does not contain EPAU ' + EPAUId,
     });
 }
 
@@ -420,12 +386,7 @@ exports.resident_not_under_EPAU = function(res){
     });
 }
 
-exports.no_permission_over_EP = function(res){
-    return res.status(401).json({
-        success: false,
-        error: "You do not have permission over this EP"
-    });
-}
+
 
 exports.invalid_type = function(res){
     return res.status(400).json({
@@ -641,12 +602,7 @@ exports.affiliation_request_already_accepted= function(res,resident_id){
 }
 
 //unit errors
-/*exports.ep_already_has_unit= function(res,ep_id,unit_id){
-    return res.status(400).json({
-        success: false,
-        error: 'External player '+ ep_id + ' is already assigned to unit ' + unit_id
-    })
-}*/
+
 
 exports.cannot_find_unit = function(res,unit_id){
     return res.status(400).json({

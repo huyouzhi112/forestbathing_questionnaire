@@ -13,12 +13,10 @@ const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
-const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
 const NotificationSQL = require('../sql/src/models/notification');
@@ -109,7 +107,6 @@ router.route('/:EPAUID')
                     const friendRequestsSentByUser = await friendHelper.getAllRequestsSentByUser(epau)
                     const friendRequestsSentToUser = await friendHelper.getAllRequestsSentToUser(epau)
                     const residentProfiles = await epau.getResidents();
-                    const epProfiles = await epau.getEPs();
 
                     const own_notifs = await NotificationSQL.findAll({
                         where: {
@@ -136,20 +133,6 @@ router.route('/:EPAUID')
                         );
                     }
 
-                    for(let i = 0; i < epProfiles.length; i++){
-                        profile_notifs.push(
-                            NotificationSQL.findAll({
-                                where: {
-                                    [Op.and]: [
-                                        {userType: global.EP},
-                                        {userId: epProfiles[i].id},
-                                        // {hasBeenRead: false},
-                                    ]
-                                }
-                            })
-                        );
-                    }
-                    
                     Promise.all(profile_notifs).then( (values) => {
                         // console.log(values);
 
@@ -160,7 +143,6 @@ router.route('/:EPAUID')
                             friendRequestsSentByUser:friendRequestsSentByUser,
                             friendRequestsSentToUser:friendRequestsSentToUser,
                             residentProfiles: residentProfiles,
-                            epProfiles: epProfiles,
                             ownNotifications: own_notifs,
                             profileNotifications: values,
                         });

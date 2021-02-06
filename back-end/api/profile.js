@@ -12,12 +12,10 @@ const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
-const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 const LoginSQL = require('../sql/src/models/session_models/Physical_Centivizerv3/logins')
 
@@ -35,14 +33,12 @@ const videoStreamingController = require('../controllers/videostreaming')
 // Routing
 
 
-// Temporary login method for ep and resident until we figure out how to use units
+// Temporary login method for  resident until we figure out how to use units
 
 router.post('/login/:user_type/:userId', async function (req, res) {
     try {
         let user
-        if (req.params.user_type == global.EP) {
-            user = await EPSQL.findByPk(req.params.userId)
-        } else if (req.params.user_type == global.resident) {
+        if (req.params.user_type == global.resident) {
             user = await ResidentSQL.findByPk(req.params.userId)
         } else {
             return res.status(400).json({
@@ -66,14 +62,7 @@ router.post('/login/:user_type/:userId', async function (req, res) {
 
         //add to login table
         let loginValue 
-        if(req.params.user_type === global.EP){
-            loginValue = await LoginSQL.create({
-                isExternal: true,
-                EPId: req.params.userId,
-                time_stamp: Date.now(),
-            });
-
-        } else if(req.params.user_type === global.resident){
+        if(req.params.user_type === global.resident){
             loginValue = await LoginSQL.create({
                 isExternal: false,
                 residentId: req.params.userId,
@@ -97,9 +86,7 @@ router.post('/login/:user_type/:userId', async function (req, res) {
 router.post('/logout/:user_type/:userId', checkAuth, async function (req, res) {
     try {
         let user
-        if (req.params.user_type == global.EP) {
-            user = await EPSQL.findByPk(req.params.userId)
-        } else if (req.params.user_type == global.resident) {
+        if (req.params.user_type == global.resident) {
             user = await ResidentSQL.findByPk(req.params.userId)
         } else {
             return res.status(400).json({
@@ -116,15 +103,7 @@ router.post('/logout/:user_type/:userId', checkAuth, async function (req, res) {
 
         //remove from login table
         let login;
-        if(req.params.user_type === global.EP){
-            login = await LoginSQL.findOne({
-                where: {
-                    isExternal: true,
-                    EPId: req.params.userId,
-                }
-            });
-
-        } else if(req.params.user_type === global.resident){
+        if(req.params.user_type === global.resident){
             login = await LoginSQL.findOne({
                 isExternal: false,
                 residentId: req.params.userId,

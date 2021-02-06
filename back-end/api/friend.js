@@ -11,12 +11,10 @@ const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
-const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
 // Import helper function
@@ -38,9 +36,7 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
         console.log(req.userData.user_type, user_type, req.userData.userID, userID)
         // Check both users exist
         let user
-        if (user_type == global.EP) {
-            user = await EPSQL.findByPk(req.params.userID)
-        } else if (user_type == global.EPAU) {
+        if (user_type == global.EPAU) {
             user = await EPAUSQL.findByPk(req.params.userID)
 
         } else if (user_type == global.ENPAU) {
@@ -59,10 +55,7 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
             throw Error("Unable to fetch userID: " + userID)
         }
         let friend
-        if (friend_type == global.EP) {
-            friend = await EPSQL.findByPk(req.params.friendID)
-
-        } else if (friend_type == global.EPAU) {
+        if (friend_type == global.EPAU) {
             friend = await EPAUSQL.findByPk(req.params.friendID)
 
         } else if (friend_type == global.ENPAU) {
@@ -85,15 +78,9 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
         if (req.userData.user_type == user_type && req.userData.userID == userID ) {
             await callbackFunction(user, friend)
         } 
-        // If for resident or ep, check that you are in charge of that person
+        // If for resident, check that you are in charge of that person
         // These requests are done by person in charge
-        else if (user_type == global.EP && req.userData.user_type == global.EPAU) {
-            if (user.EPControllerId != req.userData.userID) {
-                // return errors_list.unauthorized(res)
-                throw Error("Unauthorized")
-            }
-            await callbackFunction(user, friend)
-        } else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
+        else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
             console.log(user.ResidentControllerId, req.userData.userID)
             if (user.ResidentControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)

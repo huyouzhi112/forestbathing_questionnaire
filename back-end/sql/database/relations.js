@@ -12,7 +12,6 @@ module.exports = () => {
   const EPAU_resident_friend = require("../src/models/friends/EPAU_resident_friend")
 
   const resident_ENPAU_friend = require("../src/models/friends/resident_ENPAU_friend")
-  const resident_EP_friend = require("../src/models/friends/resident_EP_friend")
   const resident_resident_friend = require("../src/models/friends/resident_resident_friend")
   const resident_EPAU_friend = require("../src/models/friends/resident_EPAU_friend")
   //friend request 
@@ -57,7 +56,6 @@ module.exports = () => {
   const video_tag_relation = require('../src/models/media/video_tag_relation');
 
   const ENPAU_ENPAU_send_photo = require('../src/models/media/send_photo_relations/ENPAU_ENPAU_send_photo')
-  const ENPAU_EP_send_photo = require('../src/models/media/send_photo_relations/ENPAU_EP_send_photo')
   const ENPAU_EPAU_send_photo = require('../src/models/media/send_photo_relations/ENPAU_EPAU_send_photo')
   const ENPAU_resident_send_photo = require('../src/models/media/send_photo_relations/ENPAU_resident_send_photo')
   const EPAU_ENPAU_send_photo = require('../src/models/media/send_photo_relations/EPAU_ENPAU_send_photo')
@@ -142,22 +140,14 @@ module.exports = () => {
   }
   setUpFriendRelations(EPAU, EPAU, EPAU_EPAU_friend)
   setUpFriendRelations(EPAU, ENPAU, EPAU_ENPAU_friend)
-  // setUpFriendRelations(EPAU, EP, EPAU_EP_friend)
   setUpFriendRelations(EPAU, Resident, EPAU_resident_friend)
 
   setUpFriendRelations(ENPAU, EPAU, ENPAU_EPAU_friend)
   setUpFriendRelations(ENPAU, ENPAU, ENPAU_ENPAU_friend)
-  // setUpFriendRelations(ENPAU, EP, ENPAU_EP_friend)
   setUpFriendRelations(ENPAU, Resident, ENPAU_resident_friend)
-
-  // setUpFriendRelations(EP, EPAU, EP_EPAU_friend)
-  // setUpFriendRelations(EP, ENPAU, EP_ENPAU_friend)
-  // setUpFriendRelations(EP, EP, EP_EP_friend)
-  // setUpFriendRelations(EP, Resident, EP_resident_friend)
 
   setUpFriendRelations(Resident, EPAU, resident_EPAU_friend)
   setUpFriendRelations(Resident, ENPAU, resident_ENPAU_friend)
-  // setUpFriendRelations(Resident, EP, resident_EP_friend)
   setUpFriendRelations(Resident, Resident, resident_resident_friend)
 
   function setUpRequestRelations(requestorModel, receiverModel, relationModel) {
@@ -168,22 +158,14 @@ module.exports = () => {
   }
   setUpRequestRelations(EPAU, EPAU, EPAU_EPAU_friend_request)
   setUpRequestRelations(EPAU, ENPAU, EPAU_ENPAU_friend_request)
-  // setUpRequestRelations(EPAU, EP, EPAU_EP_friend_request)
   setUpRequestRelations(EPAU, Resident, EPAU_resident_friend_request)
 
   setUpRequestRelations(ENPAU, EPAU, ENPAU_EPAU_friend_request)
   setUpRequestRelations(ENPAU, ENPAU, ENPAU_ENPAU_friend_request)
-  // setUpRequestRelations(ENPAU, EP, ENPAU_EP_friend_request)
   setUpRequestRelations(ENPAU, Resident, ENPAU_resident_friend_request)
-
-  // setUpRequestRelations(EP, EPAU, EP_EPAU_friend_request)
-  // setUpRequestRelations(EP, ENPAU, EP_ENPAU_friend_request)
-  // setUpRequestRelations(EP, EP, EP_EP_friend_request)
-  // setUpRequestRelations(EP, Resident, EP_resident_friend_request)
 
   setUpRequestRelations(Resident, EPAU, resident_EPAU_friend_request)
   setUpRequestRelations(Resident, ENPAU, resident_ENPAU_friend_request)
-  // setUpRequestRelations(Resident, EP, resident_EP_friend_request)
   setUpRequestRelations(Resident, Resident, resident_resident_friend_request)
 
 
@@ -198,7 +180,6 @@ module.exports = () => {
   }
   setUpMediaRelations(EPAU)
   setUpMediaRelations(ENPAU)
-  // setUpMediaRelations(EP)
   setUpMediaRelations(Resident)
   
   function setUpSendRelations(senderModel, receiverModel, relationModel,entityModel) {
@@ -214,43 +195,27 @@ module.exports = () => {
   setUpSendRelations(ENPAU,ENPAU,ENPAU_ENPAU_send_video,Video)
   setUpSendRelations(ENPAU,Resident,ENPAU_resident_send_video,Video)
   setUpSendRelations(ENPAU,EPAU,ENPAU_EPAU_send_video,Video)
-  // setUpSendRelations(ENPAU,EP,ENPAU_EP_send_video,Video)
 
   setUpSendRelations(EPAU,ENPAU,EPAU_ENPAU_send_video,Video)
   setUpSendRelations(EPAU,Resident,EPAU_resident_send_video,Video)
   setUpSendRelations(EPAU,EPAU,EPAU_EPAU_send_video,Video)
-  // setUpSendRelations(EPAU,EP,EPAU_EP_send_video,Video)
-  
-  // setUpSendRelations(EP,ENPAU,EP_ENPAU_send_video,Video)
-  // setUpSendRelations(EP,Resident,EP_resident_send_video,Video)
-  // setUpSendRelations(EP,EPAU,EP_EPAU_send_video,Video)
-  // setUpSendRelations(EP,EP,EP_EP_send_video,Video)
 
   setUpSendRelations(Resident,ENPAU,resident_ENPAU_send_video,Video)
   setUpSendRelations(Resident,Resident,resident_resident_send_video,Video)
   setUpSendRelations(Resident,EPAU,resident_EPAU_send_video,Video)
-  // setUpSendRelations(Resident,EP,resident_EP_send_video,Video)
 
 
   setUpSendRelations(ENPAU,ENPAU,ENPAU_ENPAU_send_photo,Photo)
   setUpSendRelations(ENPAU,Resident,ENPAU_resident_send_photo,Photo)
   setUpSendRelations(ENPAU,EPAU,ENPAU_EPAU_send_photo,Photo)
-  setUpSendRelations(ENPAU,EP,ENPAU_EP_send_photo,Photo)
 
   setUpSendRelations(EPAU,ENPAU,EPAU_ENPAU_send_photo,Photo)
   setUpSendRelations(EPAU,Resident,EPAU_resident_send_photo,Photo)
   setUpSendRelations(EPAU,EPAU,EPAU_EPAU_send_photo,Photo)
-  // setUpSendRelations(EPAU,EP,EPAU_EP_send_photo,Photo)
   
-  // setUpSendRelations(EP,ENPAU,EP_ENPAU_send_photo,Photo)
-  // setUpSendRelations(EP,Resident,EP_resident_send_photo,Photo)
-  // setUpSendRelations(EP,EPAU,EP_EPAU_send_photo,Photo)
-  // setUpSendRelations(EP,EP,EP_EP_send_photo,Photo)
-
   setUpSendRelations(Resident,ENPAU,resident_ENPAU_send_photo,Photo)
   setUpSendRelations(Resident,Resident,resident_resident_send_photo,Photo)
   setUpSendRelations(Resident,EPAU,resident_EPAU_send_photo,Photo)
-  // setUpSendRelations(Resident,EP,resident_EP_send_photo,Photo)
 
   
   //notifications: polymorphic 

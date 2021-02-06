@@ -9,7 +9,6 @@ const { Op } = require('sequelize');
 // const UserDB = require("../models/user_models/user");
 // const ScoresDB = require('../models/score');
 // const cogDB = require("../models/cognitivecentivizer");
-// const LinkedAccountDB = require("../models/user_models/linked_accounts");
 
 const helper = require("../functions/helper");
 const login = require("../controllers/login");
@@ -20,7 +19,6 @@ const AffiliationSQL = require("../sql/src/models/long_term_care_models/affiliat
 const ResidentSQL = require("../sql/src/models/long_term_care_models/resident");
 const GroupSQL = require("../sql/src/models/long_term_care_models/group");
 const StaffSQL = require("../sql/src/models/long_term_care_models/staff");
-const UserSQL = require("../sql/src/models/long_term_care_models/user");
 
 const AuthenticateValidation = require("../request-schemas/accounts/authenticate");
 const { Joi, celebrate } = require("celebrate");

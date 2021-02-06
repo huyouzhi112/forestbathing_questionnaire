@@ -11,7 +11,6 @@ const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliat
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident');
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
-const EPSQL = require('../sql/src/models/external_player');
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
 
@@ -73,10 +72,7 @@ async function fetchUser(userType,userId) {
         let user
 
         console.log(userType)
-        if (userType === global.EP) {
-            user = await EPSQL.findByPk(userId);
-
-        } else if (userType === global.EPAU) {
+        if (userType === global.EPAU) {
             user = await EPAUSQL.findByPk(userId);
 
         } else if (userType === global.ENPAU) {
@@ -181,18 +177,13 @@ function convertCallRequestsToObject(callRequests) {
 router.get('/profiles-online', checkAuth, onlyAllowSystem, async function(req,res){
     try {
         const residents = await ResidentSQL.findAll({attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } })
-        const eps = await EPSQL.findAll({attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } })
         let rpromises = []
-        let epromises = []
         residents.forEach((r)=>{
             rpromises.push(redis_hgetall(`session_${r.user_type}_${r.id}`))
         })
-        eps.forEach((e)=>{
-            epromises.push(redis_hgetall(`session_${e.user_type}_${e.id}`))
-        })
+
         
         let rSocketIds = await Promise.all(rpromises)
-        let eSocketIds = await Promise.all(epromises)
         let onlineContacts = []
         rSocketIds.forEach((r,i)=>{
             if(r.socketId != 'null'){
@@ -202,18 +193,6 @@ router.get('/profiles-online', checkAuth, onlyAllowSystem, async function(req,re
                 }
                 onlineContacts.push({
                     profile: residents[i],
-                    inCall: inCall
-                })
-            }
-        })
-        eSocketIds.forEach((r,i)=>{
-            if(r.socketId != 'null'){
-                let inCall = false
-                if (r.inCall == 'true'){
-                    inCall = true
-                }
-                onlineContacts.push({
-                    profile: eps[i],
                     inCall: inCall
                 })
             }
@@ -256,7 +235,6 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
         })
 		if (req.params.user_type == global.EPAU){
             const residentProfiles = await user.getResidents();
-            const epProfiles = await user.getEPs();
             promises = []
 			residentProfiles.forEach(async (p)=>{
                 promises.push(determineIfUserIsOnline(p.id,global.resident))
@@ -268,24 +246,6 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
                     onlineFriends.push(residentProfiles[i])
                 }
             })
-            promises = []
-            epProfiles.forEach(async (p)=>{
-                promises.push(determineIfUserIsOnline(p.id,global.EP))
-            })
-            let ep = await Promise.all(promises)
-            ep.forEach((tf,i)=>{
-                if(tf){
-                    onlineFriends.push(epProfiles[i])
-                }
-            })
-		}else if (req.params.user_type == global.EP){
-            let tf = await determineIfUserIsOnline(user.EPControllerId,global.EPAU)
-            if(tf){
-				const controller = await EPAUSQL.findByPk(user.EPControllerId)
-				onlineController = controller
-				// io.to(user.EPControllerId).emit('friend_login',decodedToken)
-
-			}
 		}else if (req.params.user_type == global.resident){
             let tf = await determineIfUserIsOnline(user.ResidentControllerId,global.EPAU)
             if(tf){

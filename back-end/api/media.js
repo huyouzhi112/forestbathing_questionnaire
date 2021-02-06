@@ -11,15 +11,12 @@ const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
-const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
-const FamilyGroupSQL = require('../sql/src/models/family_group')
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -59,9 +56,7 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
         let receiverID = req.params.receiverID
         // Check both users exist
         let user
-        if (user_type == global.EP) {
-            user = await EPSQL.findByPk(req.params.userID)
-        } else if (user_type == global.EPAU) {
+        if (user_type == global.EPAU) {
             user = await EPAUSQL.findByPk(req.params.userID)
 
         } else if (user_type == global.ENPAU) {
@@ -80,10 +75,7 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
             throw Error("Unable to fetch userID: " + userID)
         }
         let receiver
-        if (receiver_type == global.EP) {
-            receiver = await EPSQL.findByPk(req.params.receiverID)
-
-        } else if (receiver_type == global.EPAU) {
+        if (receiver_type == global.EPAU) {
             receiver = await EPAUSQL.findByPk(req.params.receiverID)
 
         } else if (receiver_type == global.ENPAU) {
@@ -91,9 +83,6 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
 
         } else if (receiver_type == global.resident) {
             receiver = await ResidentSQL.findByPk(req.params.receiverID)
-
-        } else if (receiver_type == 'family_group') {
-            receiver = await FamilyGroupSQL.findByPk(req.params.receiverID)
 
         } else {
             throw Error("Invalid receiver type")
@@ -109,15 +98,9 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
         if (req.userData.user_type == user_type && req.userData.userID == userID) {
             await callbackFunction(user, receiver)
         }
-        // If for resident or ep, check that you are in charge of that person
+        // If for resident, check that you are in charge of that person
         // These requests are done by person in charge
-        else if (user_type == global.EP && req.userData.user_type == global.EPAU) {
-            if (user.EPControllerId != req.userData.userID) {
-                // return errors_list.unauthorized(res)
-                throw Error("Unauthorized")
-            }
-            await callbackFunction(user, receiver)
-        } else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
+        else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
             // console.log(user.ResidentControllerId, req.userData.userID)
             if (user.ResidentControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
@@ -142,9 +125,7 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbac
         let userID = req.params.userID
         // Check both users exist
         let user
-        if (user_type == global.EP) {
-            user = await EPSQL.findByPk(req.params.userID)
-        } else if (user_type == global.EPAU) {
+        if (user_type == global.EPAU) {
             user = await EPAUSQL.findByPk(req.params.userID)
 
         } else if (user_type == global.centivizerpeople) {
@@ -170,15 +151,9 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbac
         if (req.userData.user_type == user_type && req.userData.userID == userID) {
             await callbackFunction(user)
         }
-        // If for resident or ep, check that you are in charge of that person
+        // If for resident , check that you are in charge of that person
         // These requests are done by person in charge
-        else if (user_type == global.EP && req.userData.user_type == global.EPAU) {
-            if (user.EPControllerId != req.userData.userID) {
-                // return errors_list.unauthorized(res)
-                throw Error("Unauthorized")
-            }
-            await callbackFunction(user)
-        } else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
+        else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
             console.log(user.ResidentControllerId, req.userData.userID)
             if (user.ResidentControllerId != req.userData.userID) {
                 // return errors_list.unauthorized(res)
@@ -213,22 +188,12 @@ router.route('/send-media/:user_type/:userID/:receiver_type/:receiverID/:media_t
             }
             await getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType(req, res, async (user, receiver) => {
                 let relation
-                if (req.params.receiver_type === 'family_group') {
-                    if (req.params.media_type === 'video') {
-                        relation = await mediaHelper.sendVideoToFamilyGroup(user, receiver, req.params.mediaId, req.body.message)
+                if (req.params.media_type === 'video') {
+                    relation = await mediaHelper.sendVideoToFriend(user, receiver, req.params.mediaId, req.body.message)
 
-                    } else if (req.params.media_type === 'photo') {
-                        relation = await mediaHelper.sendPhotoToFamilyGroup(user, receiver, req.params.mediaId, req.body.message)
+                } else if (req.params.media_type === 'photo') {
+                    relation = await mediaHelper.sendPhotoToFriend(user, receiver, req.params.mediaId, req.body.message)
 
-                    }
-                } else {
-                    if (req.params.media_type === 'video') {
-                        relation = await mediaHelper.sendVideoToFriend(user, receiver, req.params.mediaId, req.body.message)
-
-                    } else if (req.params.media_type === 'photo') {
-                        relation = await mediaHelper.sendPhotoToFriend(user, receiver, req.params.mediaId, req.body.message)
-
-                    }
                 }
                 return res.status(200).json({
                     success: true,
@@ -596,10 +561,7 @@ router.get('/get-photos-sorted-by-user', checkAuth, async function (req, res) {
 async function fetchUser(userType,userId) {
     try {
         let user
-        if (userType === global.EP) {
-            user = await EPSQL.findByPk(userId);
-
-        } else if (userType === global.EPAU) {
+        if (userType === global.EPAU) {
             user = await EPAUSQL.findByPk(userId);
 
         } else if (userType === global.ENPAU) {

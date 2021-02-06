@@ -6,12 +6,10 @@ const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const GroupSQL = require('../sql/src/models/long_term_care_models/group')
-const LinkedAccountSQL = require('../sql/src/models/long_term_care_models/linked_accounts')
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
 const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
-const EPSQL = require('../sql/src/models/external_player')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 
 async function search_by_name_type(token_string, SQL){
@@ -101,7 +99,6 @@ async function search_by_name_type(token_string, SQL){
 
 async function search_by_name(token_string){
     let results = [];
-    results = results.concat(await search_by_name_type(token_string, EPSQL));
     results = results.concat(await search_by_name_type(token_string, EPAUSQL));
     results = results.concat(await search_by_name_type(token_string, ENPAUSQL));
     results = results.concat(await search_by_name_type(token_string, ResidentSQL));console.log(results);

@@ -36,7 +36,6 @@ const cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
 const system = require('./api/system')
 const admin = require('./api/admin')
 const groups = require('./api/groups');
-const familyGroups = require('./api/familyGroup')
 
 const staffs = require('./api/staffs');
 const resident = require('./api/residents')
@@ -44,7 +43,6 @@ const affiliations = require('./api/affiliation');
 const potentialFriendsList = require('./api/potentialFriendsList');
 const EPAUroutes = require('./api/EPAU')
 const ENPAUroutes = require('./api/ENPAU')
-const EProutes = require('./api/EP')
 const CentivizerPeopleRoutes = require('./api/centivizerpeople')
 const friendRoutes = require('./api/friend')
 const cognitveResearcherRoutes = require('./api/cognitive-research')
@@ -60,32 +58,21 @@ const AdminSQL = require('./sql/src/models/long_term_care_models/admin')
 const SystemSQl = require('./sql/src/models/long_term_care_models/system')
 const EPAUSQL =require('./sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL =require('./sql/src/models/external_non_paying_autonomous_user')
-const EPSQL =require('./sql/src/models/external_player')
-const FamilyGroupSQL =require('./sql/src/models/family_group')
-const FamilyGroupRequestSQL =require('./sql/src/models/family_group_request')
 
 
 const friend_ENPAU_ENPAU = require("./sql/src/models/friends/ENPAU_ENPAU_friend")
 const friend_EPAU_ENPAU = require("./sql/src/models/friends/EPAU_ENPAU_friend")
-const friend_EPAU_EP = require("./sql/src/models/friends/EPAU_EP_friend")
 const friend_EPAU_EPAU = require("./sql/src/models/friends/EPAU_EPAU_friend")
 const friend_EPAU_resident = require("./sql/src/models/friends/EPAU_resident_friend")
-const friend_EP_ENPAU = require("./sql/src/models/friends/EP_ENPAU_friend")
-const friend_EP_EP = require("./sql/src/models/friends/EP_EP_friend")
 const friend_resident_ENPAU = require("./sql/src/models/friends/resident_ENPAU_friend")
-const friend_resident_EP = require("./sql/src/models/friends/resident_EP_friend")
 const friend_resident_resident = require("./sql/src/models/friends/resident_resident_friend")
 
 
 const ENPAU_ENPAU_friend_request = require("./sql/src/models/friend_requests/ENPAU_ENPAU_friend_request")
 const EPAU_ENPAU_friend_request = require("./sql/src/models/friend_requests/EPAU_ENPAU_friend_request")
-const EPAU_EP_friend_request = require("./sql/src/models/friend_requests/EPAU_EP_friend_request")
 const EPAU_EPAU_friend_request = require("./sql/src/models/friend_requests/EPAU_EPAU_friend_request")
 const EPAU_resident_friend_request = require("./sql/src/models/friend_requests/EPAU_resident_friend_request")
-const EP_ENPAU_friend_request = require("./sql/src/models/friend_requests/EP_ENPAU_friend_request")
-const EP_EP_friend_request = require("./sql/src/models/friend_requests/EP_EP_friend_request")
 const resident_ENPAU_friend_request = require("./sql/src/models/friend_requests/resident_ENPAU_friend_request")
-const resident_EP_friend_request = require("./sql/src/models/friend_requests/resident_EP_friend_request")
 const resident_resident_friend_request = require("./sql/src/models/friend_requests/resident_resident_friend_request")
 
 
@@ -302,7 +289,6 @@ app.use('/api/cognitive-centivizer'/* , reqLogging ,checkAuth,*/, cognitiveCenti
 app.use(`/api/${global.system}`, system);
 app.use(`/api/${global.EPAU}`, EPAUroutes);
 app.use(`/api/${global.ENPAU}`, ENPAUroutes);
-app.use(`/api/${global.EP}`, EProutes);
 app.use(`/api/${global.centivizerpeople}`, CentivizerPeopleRoutes);
 app.use('/api/friends', friendRoutes);
 app.use('/api/physical-units',physicalUnitsAPI);
@@ -313,7 +299,6 @@ app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
 app.use(`/api/${global.resident}`, resident);
 app.use(`/api/${global.group}`, checkAuth, groups);
-app.use('/api/family-groups', checkAuth, familyGroups);
 app.use(`/api/${global.affiliation}`, checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 app.use('/api/cognitiveresearcher', checkAuth, cognitveResearcherRoutes);
