@@ -178,7 +178,7 @@ router.route('/')
                         verified = false
                     }
                 })
-                let affiliation_residents = await affiliation.getResidents()
+                let affiliation_residents = await affiliation.getResident()
                 req.body.resident_ids.forEach((id, index) => {
                     let included = false
                     affiliation_residents.forEach((r) => {
@@ -284,7 +284,7 @@ router.route('/')
                         verified = false
                     }
                 })
-                let affiliation_residents = await affiliation.getResidents()
+                let affiliation_residents = await affiliation.getResident()
                 req.body.resident_ids.forEach((id, index) => {
                     let included = false
                     affiliation_residents.forEach((r) => {
@@ -710,12 +710,12 @@ router.put('/:groupID/resident/', async function (req, res) {
             throw ("This group does not belong in the same affiliation as you")
         }
         // Check if residents are in same affiliation
-        const residents = await ResidentSQL.findAll({
+        let affiliation =  await AffiliationSQL.findByPk(group.affiliationId)
+
+        const residents = await affiliation.getResident({
             where: {
                 id: req.body.user_ids,
-                affiliationId: user.affiliationId
             },
-            attributes: ['id', 'username', 'first_name', 'last_name']
         })
         if (residents.length != req.body.user_ids.length) {
             throw Error("Some resident ids aren't within your affiliation.")
@@ -801,12 +801,12 @@ router.delete('/:groupID/resident/', async function (req, res) {
             throw ("This group does not belong in the same affiliation as you")
         }
         // Check if residents are in same affiliation
-        const residents = await ResidentSQL.findAll({
+        let affiliation =  await AffiliationSQL.findByPk(group.affiliationId)
+
+        const residents = await affiliation.getResident({
             where: {
                 id: req.body.user_ids,
-                affiliationId: user.affiliationId
             },
-            attributes: ['id', 'username', 'first_name', 'last_name'],
         })
         if (residents.length != req.body.user_ids.length) {
             throw Error("Some resident ids aren't within your affiliation.")
@@ -1027,7 +1027,7 @@ router.delete('/:groupID/staff/', async function (req, res) {
         });
     }
 })
-router.put('/:groupID/resident/:residentID', celebrate({ params: RequestValidation.groups_PUT_DELETE_ResidentID_Schema }), async function (req, res) {
+/* router.put('/:groupID/resident/:residentID', celebrate({ params: RequestValidation.groups_PUT_DELETE_ResidentID_Schema }), async function (req, res) {
     if (req.userData.user_type === global.admin) {
         try {
             const admin = await AdminSQL.findByPk(req.userData.userID)
@@ -1051,7 +1051,20 @@ router.put('/:groupID/resident/:residentID', celebrate({ params: RequestValidati
                     error: 'Unable to fetch res ID: ' + req.params.residentID
                 });
             }
-            if (admin.affiliationId != resident.affiliationId || admin.affiliationId != group.affiliationId) {
+            const affiliations = await resident.getAffiliation()
+            let allowed = false
+            affiliations.forEach((aff)=>{
+                if(aff.id == admin.affiliationId){
+                    allowed = true
+                }
+            })
+            if(!allowed){
+                return res.status(401).json({
+                    success:false,
+                    error:"Unauthorized"
+                })
+            }
+            if (admin.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized'
@@ -1122,7 +1135,20 @@ router.put('/:groupID/resident/:residentID', celebrate({ params: RequestValidati
                     error: 'Unable to fetch res ID: ' + req.params.residentID
                 });
             }
-            if (staff.affiliationId != resident.affiliationId || staff.affiliationId != group.affiliationId) {
+            const affiliations = await resident.getAffiliation()
+            let allowed = false
+            affiliations.forEach((aff)=>{
+                if(aff.id == staff.affiliationId){
+                    allowed = true
+                }
+            })
+            if(!allowed){
+                return res.status(401).json({
+                    success:false,
+                    error:"Unauthorized"
+                })
+            }
+            if (staff.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized'
@@ -1209,7 +1235,20 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
                     error: 'Unable to fetch res ID: ' + req.params.residentID
                 });
             }
-            if (admin.affiliationId != resident.affiliationId || admin.affiliationId != group.affiliationId) {
+            const affiliations = await resident.getAffiliation()
+            let allowed = false
+            affiliations.forEach((aff)=>{
+                if(aff.id == admin.affiliationId){
+                    allowed = true
+                }
+            })
+            if(!allowed){
+                return res.status(401).json({
+                    success:false,
+                    error:"Unauthorized"
+                })
+            }
+            if (admin.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized'
@@ -1280,7 +1319,20 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
                     error: 'Unable to fetch res ID: ' + req.params.residentID
                 });
             }
-            if (staff.affiliationId != resident.affiliationId || staff.affiliationId != group.affiliationId) {
+            const affiliations = await resident.getAffiliation()
+            let allowed = false
+            affiliations.forEach((aff)=>{
+                if(aff.id == staff.affiliationId){
+                    allowed = true
+                }
+            })
+            if(!allowed){
+                return res.status(401).json({
+                    success:false,
+                    error:"Unauthorized"
+                })
+            }
+            if (staff.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
                     error: 'Unauthorized'
@@ -1626,7 +1678,7 @@ router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.
             error: 'Unauthorized'
         });
     }
-})
+}) */
 // REDUNDANT (leave): Just call GET /usertype/:groupID
 router.get('/associated_groups/:userID/:user_type', async function (req, res) {
     const userType = [global.resident, global.staff]

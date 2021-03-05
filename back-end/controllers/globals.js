@@ -24,3 +24,5 @@ exports.physical_unit_status_being_rented = "Being Rented"
 exports.physical_unit_status_awaiting_return = "Awaiting Return"
 
 exports.DATABASE_USER_TABLES = [EPAU, ENPAU, Resident]
+
+exports.REQUEST_STATUS_PENDING = "PENDING"

@@ -46,6 +46,7 @@ module.exports = () => {
   const streaming_code = require('../src/models/streaming_enpau_code')
   // Requests
   const AffiliationRequest = require('../src/models/long_term_care_models/affiliation_request')
+  const OwnershipRequest = require('../src/models/long_term_care_models/ownership_request')
   // Notifications
   const Notification = require("../src/models/notification")
   // Media
@@ -107,6 +108,14 @@ module.exports = () => {
   EPAU.hasMany(PhysicalUnitHistory)
   PhysicalUnitHistory.belongsTo(EPAU)
 
+  // ownership requests
+  Affiliation.hasMany(OwnershipRequest)
+  OwnershipRequest.belongsTo(Affiliation)
+
+  Resident.hasOne(OwnershipRequest)
+  OwnershipRequest.belongsTo(Resident)
+
+
   //an affiliation can receive many requests
   Affiliation.hasMany(AffiliationRequest)
   AffiliationRequest.belongsTo(Affiliation)
@@ -124,6 +133,10 @@ module.exports = () => {
   //resident EPAU
   EPAU.hasMany(Resident, { foreignKey: 'ResidentControllerId', onUpdate: "RESTRICT", onDelete: "CASCADE" });
   Resident.belongsTo(EPAU, { foreignKey: 'ResidentControllerId', as: 'ResidentController' });
+
+  Affiliation.hasMany(Resident, { foreignKey: 'TemporaryAffiliationControllerId', onUpdate: "RESTRICT", onDelete: "CASCADE" });
+  Resident.belongsTo(Affiliation, { foreignKey: 'TemporaryAffiliationControllerId', as: 'TemporaryAffiliationController' });
+
 
   //Streaming codes
   EPAU.hasMany(streaming_code, { onUpdate: "RESTRICT", onDelete: "CASCADE" })

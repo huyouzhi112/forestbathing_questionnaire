@@ -3,8 +3,8 @@
 const { Joi } = require('celebrate');
 
 exports.affiliations_POST_schema=Joi.object().keys({ 
-    affiliation_name: Joi.string().min(1).max(50),
-    address: Joi.string().min(1).max(50),
+    affiliation_name: Joi.string().trim().min(1).max(50),
+    address: Joi.string().trim().min(1).max(50),
     permission_staff_create_group:Joi.boolean(),
     permission_staff_edit_group:Joi.boolean(),
     permission_staff_delete_group:Joi.boolean(),

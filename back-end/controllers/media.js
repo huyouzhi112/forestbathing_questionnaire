@@ -430,9 +430,7 @@ exports.getAllMediaSentToUser = async function (user) {
     photosSent[2].forEach((p) => {
         photosArray.push(p.mediaId)
     })
-    photosSent[3].forEach((p) => {
-        photosArray.push(p.mediaId)
-    })
+
     const photoMeta = await photoSQL.findAll({
         where: {
             id: photosArray
@@ -454,10 +452,6 @@ exports.getAllMediaSentToUser = async function (user) {
         videosArray.push(p.mediaId)
     })
     videosSent[2].forEach((p) => {
-        // console.log(p)
-        videosArray.push(p.mediaId)
-    })
-    videosSent[3].forEach((p) => {
         // console.log(p)
         videosArray.push(p.mediaId)
     })

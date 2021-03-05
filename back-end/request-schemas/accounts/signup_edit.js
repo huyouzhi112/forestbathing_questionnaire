@@ -2,25 +2,25 @@
 
 const { Joi } = require('celebrate');
 // Fields 
-const username = Joi.string().min(4).max(30).alphanum().required();
-const password = Joi.string().min(4).max(30);
-const first_name = Joi.string().min(1).max(30).alphanum();
-const middle_name = [Joi.string().max(30).alphanum().optional(), Joi.allow(null)]
-const last_name = Joi.string().min(1).max(30).alphanum();
+const username = Joi.string().trim().min(4).max(30).alphanum().required();
+const password = Joi.string().trim().min(4).max(30);
+const first_name = Joi.string().trim().min(1).max(30).alphanum();
+const middle_name = [Joi.string().trim().max(30).alphanum().optional(), Joi.allow(null)]
+const last_name = Joi.string().trim().min(1).max(30).alphanum();
 const birth_date = Joi.string().isoDate();
 const date_received = Joi.string().isoDate();
 const date_returned = Joi.string().isoDate();
 const age = Joi.number().min(0).max(150);
-const gender =  Joi.string().alphanum();
-const email = Joi.string().email();
-const street_address = [Joi.string().max(30).optional(), Joi.allow(null)]
-const city = [Joi.string().max(30).optional(), Joi.allow(null)]
-const province = [Joi.string().max(30).optional(), Joi.allow(null)]
-const country = [Joi.string().max(30).optional(), Joi.allow(null)]
-const postal_code = [Joi.string().max(10).optional(), Joi.allow(null)]
+const gender =  Joi.string().trim().alphanum();
+const email = Joi.string().trim().email();
+const street_address = [Joi.string().trim().max(30).optional(), Joi.allow(null)]
+const city = [Joi.string().trim().max(30).optional(), Joi.allow(null)]
+const province = [Joi.string().trim().max(30).optional(), Joi.allow(null)]
+const country = [Joi.string().trim().max(30).optional(), Joi.allow(null)]
+const postal_code = [Joi.string().trim().max(10).optional(), Joi.allow(null)]
 const session_id_cognitive_centivizer = Joi.array().items(Joi.string().length(36));
-const status = Joi.string().max(2000);
-const unit_status = Joi.string().max(2000);
+const status = Joi.string().trim().max(2000);
+const unit_status = Joi.string().trim().max(2000);
 const subscription_status = Joi.boolean();
 // Objects
 const account = Joi.object().keys({ 

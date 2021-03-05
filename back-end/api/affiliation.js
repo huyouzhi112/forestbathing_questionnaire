@@ -65,7 +65,6 @@ router.route('/')
 
     // Add new affiliation
     .post(celebrate({body:RequestValidation.affiliations_POST_schema}), async function(req, res) {
-        console.log('hi')
         if (!req.body.affiliation_name) {
             return errors_list.affiliation_name_missing(res);
         }
@@ -424,12 +423,13 @@ router.get('/:affiliation_id/resident',
     
     async function(req,res) {
         try{
-            const residents = await ResidentSQL.findAll(
-                {where:{affiliationId: req.params.affiliation_id},
+            const affiliation = await AffiliationSQL.findByPk(req.params.affiliation_id)
+            const residents = await affiliation.getResident(
+                {
                 attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
                 include:[
                     {model:GroupSQL, as:global.group,through:{attributes:[]},attributes:['id']},
-                    // {model:LinkedAccountSQL,attributes:['id']}
+                    { model: EPAUSQL, foreignKey: 'ResidentControllerId', as: 'ResidentController', attributes: ['id', 'first_name', 'last_name','email'] },
                 ],
             });
             let promises = []
@@ -490,105 +490,4 @@ router.get('/:affiliation_id/group',
 );
 
 
-//get all the epaus that are connected to affiliation's residents
-
-router.get('/:affiliation_id/EPAU', 
-
-    celebrate({
-        params: Joi.object().keys({ 
-            affiliation_id :Joi.string().length(36).required()
-        }),
-    }),
-
-    async function(req,res) {
-        //temporary: create epaus
-      /*  const epau1 = await EPAUSQL.create({
-            username:"epau"+ 123,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"Diane",
-            last_name:"Lane"
-        })
-
-        const epau2 = await EPAUSQL.create({
-            username:"epau"+ 78,
-            salt:"Ajdaljf",
-            saltedHash:"Pass1@",
-            first_name:"Shota",
-            last_name:"Kazehaya"
-        }) */
-        //find all the residents belonging to an affiliation
-      
-        const residentsEPAUConnection = await ResidentSQL.findAll({where:{affiliationId: req.params.affiliation_id}
-            ,attributes:{include:['id', 'ResidentControllerId']}
-        });
-
-    
-        //if there are residents at the affiliation
-        var epauList = []
-        if (residentsEPAUConnection){
-            //get the ids of the epaus for each resident
-            var epauIdList = [];
-            residentsEPAUConnection.forEach(element => {
-                if (element.ResidentControllerId != null) {
-                    epauIdList.push(element.ResidentControllerId)
-                }
-                
-            });
-            if (epauIdList != []) {
-                epauList = await EPAUSQL.findAll({
-                    where:{
-                        id: {
-                            [Op.or]: epauIdList
-                          }
-                    }
-                    ,attributes:{
-                        include:['id', 'first_name', 'last_name','email']
-                    }
-                });
-            } 
-            }
-            
-        if (req.userData.user_type === global.system) {
-
-        } else if (req.userData.user_type === global.admin) {
-            try {
-                const you = await AdminSQL.findByPk(req.userData.userID)
-                if(you.affiliationId != req.params.affiliation_id){
-                    return errors_list.not_admin_of_affiliation(res, req.params.affiliation_id);
-                }
-
-            } catch (error) {
-                return errors_list.general(res, error);
-            }
-        } 
-        else if (req.userData.user_type === global.staff) {
-            try {
-                const staff = await StaffSQL.findByPk(req.userData.userID)
-              
-                if (staff.affiliationId != req.params.affiliation_id) {
-                    return res.status(401).json({
-                        success: false,
-                        error: 'Unauthorized',
-                        message: 'This account is not authorized to see the epaus associated with affiliation: ' + req.params.affiliation_id
-                    });
-                }
-
-            } catch (error) {
-                return res.status(500).json({
-                    success: false,
-                    error: error.message
-                });
-            }
-        } else {
-            return errors_list.unauthorized(res);
-        }
-            return res.status(200).json({
-                success: true,
-                epau_information: epauList,
-                resident_epau_connection: residentsEPAUConnection
-            });
-        
-    }
-);
 module.exports = router;

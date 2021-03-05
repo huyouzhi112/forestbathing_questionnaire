@@ -101,6 +101,7 @@ const videoStreamingAPI = require('./api/videostreaming')
 const physicalUnitsAPI = require("./api/physical_unit")
 const game_videos = require('./api/gameVideos');
 const toRaceWithMeRoutes = require('./api/sessions/toRaceWithMe');
+const signupResidentRoutes = require('./api/signup-resident');
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
@@ -298,6 +299,8 @@ app.use('/api/search', checkAuth, search);
 app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
 app.use(`/api/${global.resident}`, resident);
+
+app.use(`/api/signup-resident`, signupResidentRoutes);
 app.use(`/api/${global.group}`, checkAuth, groups);
 app.use(`/api/${global.affiliation}`, checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);

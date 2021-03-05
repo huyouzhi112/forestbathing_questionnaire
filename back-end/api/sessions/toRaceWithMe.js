@@ -234,11 +234,44 @@ router.route('/user/:userType/:userId')
             let all_game_sessions, all_lobby_sessions;
             try {
                 if(req.params.userType === global.resident){
-                    let resident_obj = await ResidentSQL.findByPk(req.params.userId);
-                    if(!resident_obj){ return errors_list.resident_not_found(res, req.params.userId);}
+                    let resident = await ResidentSQL.findByPk(req.params.userId);
+                    if(!resident){ return errors_list.resident_not_found(res, req.params.userId);}
 
-                    let permission_error = await permissionChecker.permissionErrorOverResident(req, res, resident_obj, req.userData.user_type, req.userData.userID);
-                    if(permission_error){ return permission_error;}
+                    if(req.userData.user_type === global.admin){
+                        const you = await AdminSQL.findByPk(req.userData.userID)
+                        const affiliations = await resident.getAffiliation()
+                        let allowed = false
+                        affiliations.forEach((aff)=>{
+                            if(aff.id == you.affiliationId){
+                                allowed = true
+                            }
+                        })
+                        if(!allowed){
+                            return res.status(401).json({
+                                success:false,
+                                error:"Unauthorized"
+                            })
+                        }
+                    }else if(req.userData.user_type === global.staff){
+                        const you = await StaffSQL.findByPk(req.userData.userID)
+                        const affiliations = await resident.getAffiliation()
+                        let allowed = false
+                        affiliations.forEach((aff)=>{
+                            if(aff.id == you.affiliationId){
+                                allowed = true
+                            }
+                        })
+                        if(!allowed){
+                            return res.status(401).json({
+                                success:false,
+                                error:"Unauthorized"
+                            })
+                        }
+                    }else if(req.userData.user_type === global.resident && req.userData.userID == req.params.userId){
+
+                    }else if(req.userData.user_type === global.EPAU && resident.ResidentControllerId == req.userData.userID){
+                        
+                    }
 
                     all_game_sessions = await GameSessionSQL.findAll({
                         where: {
@@ -412,7 +445,7 @@ router.route(`/affiliation/:affiliationId`)
                 }
                 
                 //get sessions of all residents
-                let affiliation_residents = await affiliation.getResidents();
+                let affiliation_residents = await affiliation.getResident();
                 let game_session_promises = [];
                 let lobby_session_promises = [];
 

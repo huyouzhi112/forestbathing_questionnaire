@@ -258,6 +258,20 @@ router.post('/signup',
         if (!strongRegex.test(req.body.password)) {
             return errors_list.password_too_weak(res);
         }
+        if(req.body.email){
+            const existingEmail = await EPAUSQL.findAll({
+                where:{
+                    email:req.body.email
+                }
+            })
+            console.log(existingEmail)
+            if(existingEmail.length!=0){
+                return res.status(400).json({
+                    success:false,
+                    error:"Email already exists"
+                })
+            }
+        }
 
         const newUser = helper.encryptUserPassword(req.body.password);
         try {

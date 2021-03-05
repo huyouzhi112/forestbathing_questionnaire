@@ -489,7 +489,6 @@ exports.getAllFriends = async function (user) {
         const residentfriend = await sequelize.models[`${userType}_resident_friend`].findAll({ where:{userId:user.id},  include: ['friend'] })
         allFriends = allFriends.concat(epaufriend)
         allFriends = allFriends.concat(enpaufriend)
-        allFriends = allFriends.concat(epfriend)
         allFriends = allFriends.concat(residentfriend)
 
 
@@ -514,7 +513,6 @@ exports.getAllRequestsSentByUser = async function (user) {
 
         allRequests = allRequests.concat(epaurequests)
         allRequests = allRequests.concat(enpaurequests)
-        allRequests = allRequests.concat(eprequests)
         allRequests = allRequests.concat(residentrequests)
 
         return allRequests
@@ -535,7 +533,6 @@ exports.getAllRequestsSentToUser = async function (user) {
         const residentrequests = await sequelize.models[`resident_${userType}_friend_request`].findAll({ where:{receiverId:user.id},include: ['requestor'] })
         allRequests = allRequests.concat(epaurequests)
         allRequests = allRequests.concat(enpaurequests)
-        allRequests = allRequests.concat(eprequests)
         allRequests = allRequests.concat(residentrequests)
 
         return allRequests

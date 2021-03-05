@@ -23,14 +23,14 @@ const ResidentModel = Resident.init({
     allowNull: false
   },
   // canAccessData: Sequelize.BOOLEAN,
-  // salt: {
-  //   type: Sequelize.STRING,
-  //   allowNull: false
-  // },
-  // saltedHash: {
-  //   type: Sequelize.STRING,
-  //   allowNull: false
-  // },
+  salt: {
+    type: Sequelize.STRING,
+    allowNull: false
+  },
+  saltedHash: {
+    type: Sequelize.STRING,
+    allowNull: false
+  },
   first_name: {
     type: Sequelize.STRING,
     allowNull: false
