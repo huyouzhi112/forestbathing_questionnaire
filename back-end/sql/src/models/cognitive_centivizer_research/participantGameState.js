@@ -17,7 +17,7 @@ module.exports = sequelize.define(
     participantNumber: {
       type: Sequelize.STRING,
       allowNull: true,
-      defaultValue: null,
+      defaultValue: -1,
       primaryKey: true,
       autoIncrement: false,
       comment: null,
@@ -26,7 +26,7 @@ module.exports = sequelize.define(
     sessionNumber: {
       type: Sequelize.STRING,
       allowNull: true,
-      defaultValue: null,
+      defaultValue: -1,
       primaryKey: true,
       autoIncrement: false,
       comment: null,
