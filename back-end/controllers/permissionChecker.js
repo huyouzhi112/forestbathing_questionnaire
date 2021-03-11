@@ -19,7 +19,7 @@ exports.checkResidentIsLinkedToCaregiver = async function (req, res, residentID,
     if (!caregiver) {
         return res.status(404).json({
             success: false,
-            error: 'Unable to fetch your account ID: ' + linkedAccountID
+            message: 'Unable to fetch your account ID: ' + linkedAccountID
         });
     }
     let verified = false
@@ -32,7 +32,7 @@ exports.checkResidentIsLinkedToCaregiver = async function (req, res, residentID,
     if (!verified) {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized'
+            message: 'Unauthorized'
         });
     }
 }
@@ -43,13 +43,13 @@ let checkPersonIsUnderAdmin = async function (req, res, personAffiliationId, adm
     if (!admin) {
         return res.status(404).json({
             success: false,
-            error: 'Unable to fetch account ID: ' + adminID
+            message: 'Unable to fetch account ID: ' + adminID
         });
     }
     if (admin.affiliationId != personAffiliationId) {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized'
+            message: 'Unauthorized'
         });
     }
 } 

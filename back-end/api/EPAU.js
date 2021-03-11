@@ -57,7 +57,7 @@ router.route('/:EPAUID/minimized')
                     if (!epau) {
                         return res.status(404).json({
                             success: false,
-                            error: "Unable to fetch account"
+                            message: "Unable to fetch account"
                         })
                     }
 
@@ -99,7 +99,7 @@ router.route('/:EPAUID')
                     if (!epau) {
                         return res.status(404).json({
                             success: false,
-                            error: "Unable to fetch account"
+                            message: "Unable to fetch account"
                         })
                     }
                     const friends = await friendHelper.getAllFriends(epau)
@@ -179,7 +179,7 @@ router.route('/:EPAUID')
                     if (!epau) {
                         return res.status(404).json({
                             success: false,
-                            error: "Unable to fetch account"
+                            message: "Unable to fetch account"
                         })
                     }
                     let newChanges = {
@@ -223,7 +223,7 @@ router.route('/:EPAUID')
                     if (!epau) {
                         return res.status(404).json({
                             success: false,
-                            error: "Unable to fetch account"
+                            message: "Unable to fetch account"
                         })
                     }
                     await videoSteamingController.removeSession(epau.id,epau.user_type)
@@ -268,7 +268,7 @@ router.post('/signup',
             if(existingEmail.length!=0){
                 return res.status(400).json({
                     success:false,
-                    error:"Email already exists"
+                    message:"Email already exists"
                 })
             }
         }
@@ -340,7 +340,7 @@ router.post('/logout',
 // router.post('/logout', checkAuth, function (req, res) {
 //     return res.status(500).json({
 //         success: false,
-//         error: "log out is unsupported",
+//         message: "log out is unsupported",
 //     });
 // });
 router.put('/edit/change_password/:userId',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
@@ -349,7 +349,7 @@ router.put('/edit/change_password/:userId',checkAuth,celebrate({body:Authenticat
     }else{
         return res.status(401).json({
             success:false,
-            error:"Unauthorized"
+            message:"Unauthorized"
         })
     }
 })

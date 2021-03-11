@@ -17,7 +17,7 @@ exports.login = async function(req, res, DB) {
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
             success: false,
-            error: 'Username/Email or Password is missing from request'
+            message: 'Username/Email or Password is missing from request'
         });
     }
 
@@ -35,13 +35,13 @@ exports.login = async function(req, res, DB) {
         if (!user) {
             return res.status(404).json({
                 success: false,
-                error: 'User does not exist in database'
+                message: 'User does not exist in database'
             });
         }
         if (!helper.checkPassword(user, req.body.password)) {
             return res.status(401).json({
                 success: false,
-                error: 'Username/Email and password do not match'
+                message: 'Username/Email and password do not match'
             });
         } else {
             // Setup cookie and session for this user
@@ -88,7 +88,7 @@ exports.login = async function(req, res, DB) {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 }

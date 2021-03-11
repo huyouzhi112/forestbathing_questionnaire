@@ -67,14 +67,14 @@ router.post('/signup', async function(req,res){
         console.log("Fail superpassword")
         return res.status(401).send({
             success: false,
-            error: 'Unauthorized'
+            message: 'Unauthorized'
         });
     }
 
     if (!req.body.username || !req.body.password) {
         return res.status(400).json({
             success: false,
-            error: 'Username or Password is incorrect'
+            message: 'Username or Password is incorrect'
         });
     }
 
@@ -94,7 +94,7 @@ router.post('/signup', async function(req,res){
     } catch (error) {
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 })

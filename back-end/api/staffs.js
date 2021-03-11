@@ -27,7 +27,7 @@ const permissionChecker = require('../controllers/permissionChecker')
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch staff(s)'
+                    message: 'Unable to fetch staff(s)'
                 });
             }
             return res.status(200).json({
@@ -37,13 +37,13 @@ const permissionChecker = require('../controllers/permissionChecker')
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized' 
+            message: 'Unauthorized' 
         });
     }
 }) */
@@ -53,7 +53,7 @@ router.route('/affiliation-delete-many')
             if(!req.body.user_ids){
                 return res.status(400).json({
                     success:false,
-                    error:"Please provide user_ids to delete"
+                    message:"Please provide user_ids to delete"
                 })
             }
             let requestor
@@ -77,7 +77,7 @@ router.route('/affiliation-delete-many')
                 if (!affiliation.permission_staff_delete_staff) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
             }
@@ -93,7 +93,7 @@ router.route('/affiliation-delete-many')
             if(staffs.length!= req.body.user_ids.length){
                 return res.status(400).json({
                     success:false,
-                    error:"Some staffs are not apart of your affiliation"
+                    message:"Some staffs are not apart of your affiliation"
                 })
             }
            
@@ -128,7 +128,7 @@ router.route('/:staffID')
         if (!staff) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch staff ID: ' + req.params.staffID
+                message: 'Unable to fetch staff ID: ' + req.params.staffID
             });
         }
         if (req.userData.user_type === global.system || (req.userData.user_type === global.staff && req.userData.userID == req.params.staffID)) {
@@ -141,13 +141,13 @@ router.route('/:staffID')
                     return res.status(401).json({
 
                         success:false,
-                        error:"Unauthorized"
+                        message:"Unauthorized"
                     })
                 }
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.staff) {
@@ -156,13 +156,13 @@ router.route('/:staffID')
                 if (!staff) {
                     return res.status(404).json({
                         success: false,
-                        error: 'Unable to fetch account ID: ' + req.userData.userID
+                        message: 'Unable to fetch account ID: ' + req.userData.userID
                     });
                 }
                 if (you.affiliationId != staff.affiliationId) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized',
+                        message: 'Unauthorized',
                         message: 'This account is not authorized as the admin of staff ID: ' + req.params.staffID
                     });
                 }
@@ -170,13 +170,13 @@ router.route('/:staffID')
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             });
         }
         return res.status(200).json({
@@ -201,7 +201,7 @@ router.route('/:staffID')
         if (!staff) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch staff ID: ' + req.params.staffID
+                message: 'Unable to fetch staff ID: ' + req.params.staffID
             });
         }
 
@@ -211,7 +211,7 @@ router.route('/:staffID')
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.admin) {
@@ -222,7 +222,7 @@ router.route('/:staffID')
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: "staff not apart of an affiliation"
+                        message: "staff not apart of an affiliation"
                     });
                 }
                 // Verify if staff belonds to admin's affiliation
@@ -230,13 +230,13 @@ router.route('/:staffID')
                 if (!admin) {
                     return res.status(404).json({
                         success: false,
-                        error: "Could not find your account"
+                        message: "Could not find your account"
                     });
                 }
                 if (admin.affiliationId != affiliation.id) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
 
@@ -244,7 +244,7 @@ router.route('/:staffID')
                 console.log(error);
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.staff) {
@@ -255,7 +255,7 @@ router.route('/:staffID')
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: "Staff not apart of an affiliation"
+                        message: "Staff not apart of an affiliation"
                     });
                 }
                 // Verify if staff belonds to admin's affiliation
@@ -263,19 +263,19 @@ router.route('/:staffID')
                 if (!you) {
                     return res.status(404).json({
                         success: false,
-                        error: "Could not find your account"
+                        message: "Could not find your account"
                     });
                 }
                 if (you.affiliationId != affiliation.id) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
                 if (!affiliation.permission_staff_edit_staff) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
 
@@ -283,13 +283,13 @@ router.route('/:staffID')
                 console.log(error);
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             });
         }
         try {
@@ -301,7 +301,7 @@ router.route('/:staffID')
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     })
@@ -310,7 +310,7 @@ router.route('/:staffID')
         if (!staff) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch staff ID: ' + req.params.staffID
+                message: 'Unable to fetch staff ID: ' + req.params.staffID
             });
         }
 
@@ -319,7 +319,7 @@ router.route('/:staffID')
         if (!affiliation) {
             return res.status(404).json({
                 success: false,
-                error: "staff not apart of an affiliation"
+                message: "staff not apart of an affiliation"
             });
         }
         if (req.userData.user_type === global.system) {
@@ -327,7 +327,7 @@ router.route('/:staffID')
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.admin) {
@@ -338,13 +338,13 @@ router.route('/:staffID')
                 if (!admin) {
                     return res.status(404).json({
                         success: false,
-                        error: "Could not find your account"
+                        message: "Could not find your account"
                     });
                 }
                 if (admin.affiliationId != affiliation.id) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
 
@@ -352,7 +352,7 @@ router.route('/:staffID')
                 console.log(error);
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.staff) {
@@ -363,32 +363,32 @@ router.route('/:staffID')
                 if (!staff) {
                     return res.status(404).json({
                         success: false,
-                        error: "Could not find your account"
+                        message: "Could not find your account"
                     });
                 }
                 if (staff.affiliationId != affiliation.id) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
                 if (!affiliation.permission_staff_delete_staff) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
             } catch (error) {
                 console.log(error);
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             });
         }
         try {
@@ -401,7 +401,7 @@ router.route('/:staffID')
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     })
@@ -424,13 +424,13 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
         if (req.body.group_ids && hasDuplicates(req.body.group_ids)) {
             return res.status(400).json({
                 success: false,
-                error: 'Bad Request, group_ids have duplicates'
+                message: 'Bad Request, group_ids have duplicates'
             });
         }
         if (!req.body.username || !req.body.password) {
             return res.status(400).json({
                 success: false,
-                error: 'Username or Password is missing from request'
+                message: 'Username or Password is missing from request'
             });
         }
 
@@ -439,7 +439,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
             console.log('fail regex test')
             return res.status(400).json({
                 success: false,
-                error: 'Username or Password is incorrect'
+                message: 'Username or Password is incorrect'
             });
         }
         // Add this staff to User Database
@@ -448,14 +448,14 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                 if (!req.body.affiliation_id) {
                     return res.status(400).json({
                         success: false,
-                        error: "Missing affiliation id in request"
+                        message: "Missing affiliation id in request"
                     });
                 }
                 const affiliation = await AffiliationSQL.findByPk(req.body.affiliation_id);
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: "Unable to fetch affiliationID: " + req.body.affiliation_id
+                        message: "Unable to fetch affiliationID: " + req.body.affiliation_id
                     });
                 }
                 if (req.body.group_ids) {
@@ -477,7 +477,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     if (!verified) {
                         return res.status(401).json({
                             success: false,
-                            error: "Not all group_ids in request are apart of the affiliation your account is in charge of"
+                            message: "Not all group_ids in request are apart of the affiliation your account is in charge of"
                         })
                     }
                 }
@@ -529,7 +529,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.admin) {
@@ -538,14 +538,14 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                 if (!admin) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unable to fetch your admin account'
+                        message: 'Unable to fetch your admin account'
                     });
                 }
                 const affiliation = await admin.getAffiliation()
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: "Unable to fetch affiliationID associated with your account "
+                        message: "Unable to fetch affiliationID associated with your account "
                     });
                 }
                 if (req.body.group_ids) {
@@ -567,7 +567,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     if (!verified) {
                         return res.status(401).json({
                             success: false,
-                            error: "Not all group_ids in request are apart of the affiliation your account is in charge of"
+                            message: "Not all group_ids in request are apart of the affiliation your account is in charge of"
                         })
                     }
                 }
@@ -620,7 +620,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.staff) {
@@ -629,20 +629,20 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                 if (!you) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
                 const affiliation = await you.getAffiliation()
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: "Unable to fetch affiliationID associated with your account "
+                        message: "Unable to fetch affiliationID associated with your account "
                     });
                 }
                 if (!affiliation.permission_staff_create_staff) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
                 if (req.body.group_ids) {
@@ -664,7 +664,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     if (!verified) {
                         return res.status(401).json({
                             success: false,
-                            error: "Not all group_ids in request are apart of the affiliation your account is in charge of"
+                            message: "Not all group_ids in request are apart of the affiliation your account is in charge of"
                         })
                     }
                 }
@@ -716,13 +716,13 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             });
         }
 
@@ -739,7 +739,7 @@ router.put('/edit/change_password/:userId', checkAuth, celebrate({ body: Authent
         if(!user){
             return res.status(404).json({
                 success:false,
-                error:"Unable to fetch userID: " + req.params.userId
+                message:"Unable to fetch userID: " + req.params.userId
             })
         }
         if(req.userData.user_type === global.staff && req.userData.userID==req.params.userId){
@@ -750,13 +750,13 @@ router.put('/edit/change_password/:userId', checkAuth, celebrate({ body: Authent
             if(!admin){
                 return res.status(404).json({
                     success:false,
-                    error:"Unable to fetch userID: " + req.userData.userID
+                    message:"Unable to fetch userID: " + req.userData.userID
                 })
             }
             if(admin.affiliationId != user.affiliationId){
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             let newUser = helper.encryptUserPassword(req.body.new_password);
@@ -770,7 +770,7 @@ router.put('/edit/change_password/:userId', checkAuth, celebrate({ body: Authent
         }else{
             return res.status(401).json({
                 success:false,
-                error:'Unauthorized'
+                message:'Unauthorized'
             })
         }
         // edit_account.change_password(req.params.userId, req.body.current_password, req.body.new_password, res, StaffSQL);
@@ -778,7 +778,7 @@ router.put('/edit/change_password/:userId', checkAuth, celebrate({ body: Authent
     }catch(error){
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 })

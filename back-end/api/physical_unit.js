@@ -37,7 +37,7 @@ router.route('/')
             else{
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 })
             }
 
@@ -71,7 +71,7 @@ router.route('/')
             else{
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 })
             }
 
@@ -101,13 +101,13 @@ router.route('/rent/:unitId/:renter_type/:renterId')
             } else{
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 })
             }
             if(!["affiliation","EPAU"].includes(req.params.renter_type)){
                 return res.status(404).json({
                     success:false,
-                    error:"Invalid renter_type"
+                    message:"Invalid renter_type"
                 })
             }
             let renter
@@ -121,7 +121,7 @@ router.route('/rent/:unitId/:renter_type/:renterId')
             if(!renter){
                 return res.status(404).json({
                     success:false,
-                    error:"Unable to fetch renter"
+                    message:"Unable to fetch renter"
                 })
             }
             //get all affiliation unit histories
@@ -132,7 +132,7 @@ router.route('/rent/:unitId/:renter_type/:renterId')
             if(!physicalUnit){
                 return res.status(404).json({
                     success:false,
-                    error:"Unable to fetch physical unit ID: " + req.params.unitId
+                    message:"Unable to fetch physical unit ID: " + req.params.unitId
                 })
             }
             if(!physicalUnit.physicalUnitHistories[physicalUnit.physicalUnitHistories.length - 1] || physicalUnit.physicalUnitHistories[physicalUnit.physicalUnitHistories.length - 1].status == global.physical_unit_status_returned){
@@ -140,7 +140,7 @@ router.route('/rent/:unitId/:renter_type/:renterId')
             }else{
                 return res.status(400).json({
                     success:false,
-                    error:"The unit is currently not available to be rented"
+                    message:"The unit is currently not available to be rented"
                 })
             }
             let historyObj = {
@@ -173,7 +173,7 @@ router.route('/received-unit/:unitId')
             if(!unit){
                 return res.status(404).json({
                     success:false,
-                    error:"Unable to fetch unitId: " + req.params.unitId
+                    message:"Unable to fetch unitId: " + req.params.unitId
                 })
             }
             //check the authority of the user
@@ -184,7 +184,7 @@ router.route('/received-unit/:unitId')
                 if(!user){
                     return res.status(404).json({
                         success:false,
-                        error:"Unable to fetch userId: " + req.userData.userID
+                        message:"Unable to fetch userId: " + req.userData.userID
                     })
                 }
                 ownerType = 'affiliation'
@@ -194,7 +194,7 @@ router.route('/received-unit/:unitId')
                 if(!user){
                     return res.status(404).json({
                         success:false,
-                        error:"Unable to fetch userId: " + req.userData.userID
+                        message:"Unable to fetch userId: " + req.userData.userID
                     })
                 }
                 ownerType = 'affiliation'
@@ -204,7 +204,7 @@ router.route('/received-unit/:unitId')
                 if(!user){
                     return res.status(404).json({
                         success:false,
-                        error:"Unable to fetch userId: " + req.userData.userID
+                        message:"Unable to fetch userId: " + req.userData.userID
                     })
                 }
                 ownerType = 'EPAU'
@@ -212,7 +212,7 @@ router.route('/received-unit/:unitId')
             } else{
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 })
             }
             const whereObject = {
@@ -228,7 +228,7 @@ router.route('/received-unit/:unitId')
             if(!unitHistory){
                 return res.status(404).json({
                     success:false,
-                    error:"This unit is not under your affiliation or your account."
+                    message:"This unit is not under your affiliation or your account."
                 })
             }
             unitHistory.status = global.physical_unit_status_being_rented
@@ -253,7 +253,7 @@ router.route('/return-unit/:unitId')
             if(!unit){
                 return res.status(404).json({
                     success:false,
-                    error:"Unable to fetch unitId: " + req.params.unitId
+                    message:"Unable to fetch unitId: " + req.params.unitId
                 })
             }
             //check the authority of the user
@@ -264,7 +264,7 @@ router.route('/return-unit/:unitId')
                 if(!user){
                     return res.status(404).json({
                         success:false,
-                        error:"Unable to fetch userId: " + req.userData.userID
+                        message:"Unable to fetch userId: " + req.userData.userID
                     })
                 }
                 ownerType = 'affiliation'
@@ -274,7 +274,7 @@ router.route('/return-unit/:unitId')
                 if(!user){
                     return res.status(404).json({
                         success:false,
-                        error:"Unable to fetch userId: " + req.userData.userID
+                        message:"Unable to fetch userId: " + req.userData.userID
                     })
                 }
                 ownerType = 'affiliation'
@@ -284,7 +284,7 @@ router.route('/return-unit/:unitId')
                 if(!user){
                     return res.status(404).json({
                         success:false,
-                        error:"Unable to fetch userId: " + req.userData.userID
+                        message:"Unable to fetch userId: " + req.userData.userID
                     })
                 }
                 ownerType = 'EPAU'
@@ -292,7 +292,7 @@ router.route('/return-unit/:unitId')
             } else{
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 })
             }
             const whereObject = {
@@ -308,7 +308,7 @@ router.route('/return-unit/:unitId')
             if(!unitHistory){
                 return res.status(404).json({
                     success:false,
-                    error:"This unit is not under your affiliation or your account."
+                    message:"This unit is not under your affiliation or your account."
                 })
             }
             unitHistory.status = global.physical_unit_status_awaiting_return
@@ -332,7 +332,7 @@ router.route('/make-available-unit/:unitId')
             if(!unit){
                 return res.status(404).json({
                     success:false,
-                    error:"Unable to fetch unitId: " + req.params.unitId
+                    message:"Unable to fetch unitId: " + req.params.unitId
                 })
             }
             //check the authority of the user
@@ -340,7 +340,7 @@ router.route('/make-available-unit/:unitId')
             } else{
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 })
             }
             const unitHistory = await PhysicalUnitHistorySQL.findOne({
@@ -352,7 +352,7 @@ router.route('/make-available-unit/:unitId')
             if(!unitHistory){
                 return res.status(404).json({
                     success:false,
-                    error:"This unit is not under your affiliation or your account."
+                    message:"This unit is not under your affiliation or your account."
                 })
             }
             unitHistory.status = global.physical_unit_status_returned
@@ -377,7 +377,7 @@ async function (req, res) {
         if(!affiliation){
             return res.status(404).json({
                 success:false,
-                error:"Unable to fetch affiliationId: " + req.params.affiliationId
+                message:"Unable to fetch affiliationId: " + req.params.affiliationId
             })
         }
 
@@ -397,7 +397,7 @@ async function (req, res) {
         else{
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             })
         }
 
@@ -436,13 +436,13 @@ async function (req, res) {
             if(!user){
                 return res.status(404).json({
                     success:false,
-                    error:"Unable to fetch userId: " + req.userData.userID
+                    message:"Unable to fetch userId: " + req.userData.userID
                 })
             }
         } else{
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             })
         }
 

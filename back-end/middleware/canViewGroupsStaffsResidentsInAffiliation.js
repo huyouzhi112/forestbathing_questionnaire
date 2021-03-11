@@ -15,13 +15,13 @@ module.exports = async (req, res, next) => {
                 if(!you){
                     return res.status(400).json({
                         success:false,
-                        error:"Your account does not exist"
+                        message:"Your account does not exist"
                     })
                 }
                 if(you.affiliationId != req.params.affiliation_id){
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized',
+                        message: 'Unauthorized',
                         message: 'This account is not authorized as the admin of affiliation ID: ' + req.params.affiliation_id
                     });
                 }
@@ -32,7 +32,7 @@ module.exports = async (req, res, next) => {
                 if(you.affiliationId != req.params.affiliation_id){
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized',
+                        message: 'Unauthorized',
                         message: 'This account is not authorized as the staff of affiliation ID: ' + req.params.affiliation_id
                     });
                 }
@@ -41,7 +41,7 @@ module.exports = async (req, res, next) => {
         }else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             });
         }
         next();
@@ -49,7 +49,7 @@ module.exports = async (req, res, next) => {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 };

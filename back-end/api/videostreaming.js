@@ -39,13 +39,13 @@ function onlyAllowSystem(req, res, next) {
     try {
         console.log(req.userData)
         if (req.userData.user_type != global.system) {
-            return res.status(401).json({ success: false, error: "Unauthorized" })
+            return res.status(401).json({ success: false, message: "Unauthorized" })
         }
         next()
     } catch (e) {
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 
@@ -107,7 +107,7 @@ router.put('/online-status/:user_type/:userId', checkAuth, onlyAllowSystem, asyn
         if (!session) {
             return res.status(404).json({
                 success: false,
-                error: `Unable to fetch UserID: ${req.params.userId}`
+                message: `Unable to fetch UserID: ${req.params.userId}`
             })
         }
         await redis_hset(`session_${req.params.user_type}_${req.params.userId}`, ["last_seen", Date.now()])
@@ -119,7 +119,7 @@ router.put('/online-status/:user_type/:userId', checkAuth, onlyAllowSystem, asyn
         console.log(e)
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 })
@@ -131,7 +131,7 @@ router.put('/update-socketId/:socketId/:user_type/:userId', checkAuth, onlyAllow
         if (!session) {
             return res.status(404).json({
                 success: false,
-                error: `Unable to fetch UserID: ${req.params.userId}`
+                message: `Unable to fetch UserID: ${req.params.userId}`
             })
         }
         await redis_hset([`session_${req.params.user_type}_${req.params.userId}`, "socketId", req.params.socketId])
@@ -144,7 +144,7 @@ router.put('/update-socketId/:socketId/:user_type/:userId', checkAuth, onlyAllow
         console.log(e)
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 })
@@ -159,7 +159,7 @@ router.put('/disconnect-socketId/:user_type/:userId', checkAuth, onlyAllowSystem
         console.log(e)
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 })
@@ -205,7 +205,7 @@ router.get('/profiles-online', checkAuth, onlyAllowSystem, async function(req,re
         console.log(e.message)
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 })
@@ -215,7 +215,7 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
         if (!session) {
             return res.status(404).json({
                 success: false,
-                error: `Unable to fetch UserID: ${req.params.userId}`
+                message: `Unable to fetch UserID: ${req.params.userId}`
             })
         }
         let user = await fetchUser(req.params.user_type, req.params.userId)
@@ -265,7 +265,7 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
         console.log(e.message)
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 })
@@ -275,7 +275,7 @@ router.get('/session/:user_type/:userId', checkAuth, onlyAllowSystem, async func
         if (!session) {
             return res.status(404).json({
                 success: false,
-                error: `Unable to fetch UserID: ${req.params.userId}`
+                message: `Unable to fetch UserID: ${req.params.userId}`
             })
         }
         let receivedCallReqs = await redis_zrange(`received_call_requests_${req.params.user_type}_${req.params.userId}`, 0, -1, "WITHSCORES")
@@ -292,7 +292,7 @@ router.get('/session/:user_type/:userId', checkAuth, onlyAllowSystem, async func
         console.log(e)
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 
@@ -303,7 +303,7 @@ router.get('/online-status/:user_type/:userId', checkAuth, async function (req, 
         if (!session) {
             return res.status(404).json({
                 success: false,
-                error: `Unable to fetch UserID: ${req.params.userId}`
+                message: `Unable to fetch UserID: ${req.params.userId}`
             })
         }
         let online =true
@@ -318,7 +318,7 @@ router.get('/online-status/:user_type/:userId', checkAuth, async function (req, 
         console.log(e)
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 
@@ -333,7 +333,7 @@ router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:re
         if (!receiver_session_exists) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch receiver'
+                message: 'Unable to fetch receiver'
             })
         }
         const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
@@ -341,7 +341,7 @@ router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:re
         if (!requestor_session_exists) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch requestor'
+                message: 'Unable to fetch requestor'
             })
         }
         // Check if they are friends
@@ -362,7 +362,7 @@ router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:re
         if (!canSend) {
             return res.status(400).json({
                 success: false,
-                error: "UserID: " + req.params.receiver_id + " and " + req.params.requestor_id + " already have a call request between each other"
+                message: "UserID: " + req.params.receiver_id + " and " + req.params.requestor_id + " already have a call request between each other"
             })
         }
         const receiverSCRs = await redis_zrange("sent_call_requests_" + receiver_suffix, 0, -1)
@@ -380,7 +380,7 @@ router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:re
         if (!canSend) {
             return res.status(400).json({
                 success: false,
-                error: "UserID: " + req.params.receiver_id + " and " + req.params.requestor_id + " already have a call request between each other"
+                message: "UserID: " + req.params.receiver_id + " and " + req.params.requestor_id + " already have a call request between each other"
             })
         }
         // Send request
@@ -396,7 +396,7 @@ router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:re
         console.log(e);
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 })
@@ -410,7 +410,7 @@ router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type
         if (!receiver_session_exists) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch receiver'
+                message: 'Unable to fetch receiver'
             })
         }
         const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
@@ -418,7 +418,7 @@ router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type
         if (!requestor_session_exists) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch requestor'
+                message: 'Unable to fetch requestor'
             })
         }
         // Check if they are friends
@@ -427,15 +427,15 @@ router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type
         if (!receiverResult) {
             return res.status(400).json({
                 success: false,
-                error:`UserId ${req.params.requestor_id} has not sent a call request to userId ${req.params.receiver_id}`
+                message:`UserId ${req.params.requestor_id} has not sent a call request to userId ${req.params.receiver_id}`
             })
         }
         let requestorResult = await redis_zrem("sent_call_requests_" + requestor_suffix, receiver_suffix);
         if (!requestorResult) {
-            console.log("Critical error: accept call request")
+            console.log("Critical message: accept call request")
             return res.status(400).json({
                 success: false,
-                error:`UserId ${req.params.receiver_id} has not received a call request from userId ${req.params.requestor_id}. Memory is corrupt. Please contact the team.`
+                message:`UserId ${req.params.receiver_id} has not received a call request from userId ${req.params.requestor_id}. Memory is corrupt. Please contact the team.`
             })
         }
         /*         let canRevoke = false
@@ -448,7 +448,7 @@ router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type
         if (!canRevoke) {
             return res.status(400).json({
                 success: false,
-                error: "UserID: " + req.params.receiver_id + " has not received a call request from " + req.params.requestor_id
+                message: "UserID: " + req.params.receiver_id + " has not received a call request from " + req.params.requestor_id
             })
         }
 
@@ -466,7 +466,7 @@ router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type
         console.log(e);
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 })
@@ -480,7 +480,7 @@ router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         if (!requestor_session_exists) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch requestor'
+                message: 'Unable to fetch requestor'
             })
         }
         if (requestor_session_exists.inCall == 'true') {
@@ -491,7 +491,7 @@ router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         if (!receiver_session_exists) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch receiver'
+                message: 'Unable to fetch receiver'
             })
         }
         if (receiver_session_exists.inCall == 'true') {
@@ -502,15 +502,15 @@ router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         if (!receiverResult) {
             return res.status(400).json({
                 success: false,
-                error:`UserId ${req.params.requestor_id} has not sent a call request to userId ${req.params.receiver_id}`
+                message:`UserId ${req.params.requestor_id} has not sent a call request to userId ${req.params.receiver_id}`
             })
         }
         let requestorResult = await redis_zrem("sent_call_requests_" + requestor_suffix, receiver_suffix);
         if (!requestorResult) {
-            console.log("Critical error: accept call request")
+            console.log("Critical message: accept call request")
             return res.status(400).json({
                 success: false,
-                error:`UserId ${req.params.receiver_id} has not received a call request from userId ${req.params.requestor_id}. Memory is corrupt. Please contact the team.`
+                message:`UserId ${req.params.receiver_id} has not received a call request from userId ${req.params.requestor_id}. Memory is corrupt. Please contact the team.`
             })
         }
         //set fields to reflect call status //skip socketID for now
@@ -538,7 +538,7 @@ router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:r
     } catch (e) {
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 });
@@ -551,7 +551,7 @@ router.put('/reject-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         if (!requestor_session_exists) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch requestor'
+                message: 'Unable to fetch requestor'
             })
         }
         const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
@@ -559,7 +559,7 @@ router.put('/reject-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         if (!receiver_session_exists) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch receiver'
+                message: 'Unable to fetch receiver'
             })
         }
 
@@ -568,15 +568,15 @@ router.put('/reject-call-request/:requestor_type/:requestor_id/:receiver_type/:r
         if (!receiverResult) {
             return res.status(400).json({
                 success: false,
-                error:`UserId ${req.params.requestor_id} has not sent a call request to userId ${req.params.receiver_id}`
+                message:`UserId ${req.params.requestor_id} has not sent a call request to userId ${req.params.receiver_id}`
             })
         }
         let requestorResult = await redis_zrem("sent_call_requests_" + requestor_suffix, receiver_suffix);
         if (!requestorResult) {
-            console.log("Critical error: accept call request")
+            console.log("Critical message: accept call request")
             return res.status(400).json({
                 success: false,
-                error:`UserId ${req.params.receiver_id} has not received a call request from userId ${req.params.requestor_id}. Memory is corrupt. Please contact the team.`
+                message:`UserId ${req.params.receiver_id} has not received a call request from userId ${req.params.requestor_id}. Memory is corrupt. Please contact the team.`
             })
         }
         await redis_hset(`session_${receiver_suffix}`, ["last_seen", Date.now()])
@@ -589,7 +589,7 @@ router.put('/reject-call-request/:requestor_type/:requestor_id/:receiver_type/:r
     } catch (e) {
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 });
@@ -602,7 +602,7 @@ router.put('/end-call/:requestor_type/:requestor_id/:receiver_type/:receiver_id'
         if (!requestor_session_exists) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch requestor'
+                message: 'Unable to fetch requestor'
             })
         }
         const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
@@ -610,7 +610,7 @@ router.put('/end-call/:requestor_type/:requestor_id/:receiver_type/:receiver_id'
         if (!receiver_session_exists) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch receiver'
+                message: 'Unable to fetch receiver'
             })
         }
         let canEndCall = true
@@ -632,7 +632,7 @@ router.put('/end-call/:requestor_type/:requestor_id/:receiver_type/:receiver_id'
         if (!canEndCall) {
             return res.status(400).json({
                 success: false,
-                error: "These two people are not in a call with each other"
+                message: "These two people are not in a call with each other"
             })
         }
         let requests = []
@@ -656,7 +656,7 @@ router.put('/end-call/:requestor_type/:requestor_id/:receiver_type/:receiver_id'
     } catch (e) {
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 });
@@ -681,7 +681,7 @@ router.get('/call-request', checkAuth, onlyAllowSystem, async function (req, res
     }catch(e){
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         }) 
     }
 }) */
@@ -710,7 +710,7 @@ router.get('/multiple-online-status', checkAuth, onlyAllowSystem, async function
     }catch(e){
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         }) 
     }
 }) */

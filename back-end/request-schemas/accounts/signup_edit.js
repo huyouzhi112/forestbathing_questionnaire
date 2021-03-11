@@ -119,8 +119,8 @@ exports.residents_POST_schema=Joi.object().keys({
     group_ids:Joi.array().items(Joi.string().length(36)),
     //linked_account_ids:Joi.array().items(Joi.string().length(36)),
 
-    status: status,
-    subscription_status: subscription_status
+    // status: status,
+    // subscription_status: subscription_status
 });
 exports.residents_PUT_schema = Joi.object().keys({ 
     // username: username,

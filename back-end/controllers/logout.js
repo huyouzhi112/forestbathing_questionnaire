@@ -13,7 +13,7 @@ exports.logout = async function(req, res, DB) {
     if (!req.body.id) {
         return res.status(400).json({
             success: false,
-            error: 'User ID is missing from request'
+            message: 'User ID is missing from request'
         });
     }
 
@@ -27,7 +27,7 @@ exports.logout = async function(req, res, DB) {
         if (!user) {
             return res.status(404).json({
                 success: false,
-                error: 'You are not logged in' //determine if there is a better output message
+                message: 'You are not logged in' //determine if there is a better output message
             });
         }
 
@@ -40,7 +40,7 @@ exports.logout = async function(req, res, DB) {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 }

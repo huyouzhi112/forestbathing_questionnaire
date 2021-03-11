@@ -29,7 +29,7 @@ router.route('/affiliation-remove-many')
             if(!req.body.user_ids){
                 return res.status(400).json({
                     success:false,
-                    error:"Please provide user_ids to delete"
+                    message:"Please provide user_ids to delete"
                 })
             }
 
@@ -63,15 +63,15 @@ router.route('/affiliation-remove-many')
             else {
                 return errors_list.unauthorized(res);
             }
-            const residents = await ResidentSQL.findAll({
+            const groups = await GroupSQL.findAll({
                 where: {
-                    id: req.body.user_ids,
+                    affiliationId:affiliation.id
                 }
             })
 
             let promises = []
-            req.body.user_ids.forEach((r)=>{
-                promises.push(videoSteamingController.removeSession(r,global.resident))
+            groups.forEach((g)=>{
+                promises.push(g.removeResident(req.body.user_ids))
             })
             await Promise.all(promises)
             //authorized: delete resident
@@ -128,7 +128,7 @@ router.route('/:residentID')
                 {
                     attributes: { exclude: ['updatedAt', 'salt', 'saltedHash'] },
                     include: [
-                        { model: EPAUSQL, foreignKey: 'ResidentControllerId', as: 'ResidentController', attributes: ['id', 'first_name', 'last_name'] },
+                        { model: EPAUSQL, foreignKey: 'ResidentControllerId', as: 'ResidentController', attributes: ['id', 'first_name', 'last_name', 'email'] },
                         { model:GroupSQL, as:global.group, through: { attributes: [] }, attributes: ['id', 'group_name', 'description'] },
                     ]
                 }
@@ -186,7 +186,7 @@ router.route('/:residentID')
             //         return res.status(401).json(
             //             {
             //                 success: false,
-            //                 error: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
+            //                 message: 'Resident ' + req.params.residentID + ' is not under your paying account' +resident.id
             //             }
             //         )
             //     }
@@ -290,7 +290,7 @@ router.route('/:residentID')
                         return res.status(401).json(
                             {
                                 success: false,
-                                error: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
+                                message: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
                             }
                         )
                     }

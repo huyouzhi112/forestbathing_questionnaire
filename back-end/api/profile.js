@@ -43,13 +43,13 @@ router.post('/login/:user_type/:userId', async function (req, res) {
         } else {
             return res.status(400).json({
                 success: false,
-                error: "Invalid user type"
+                message: "Invalid user type"
             })
         }
         if (!user) {
             return res.status(404).json({
                 success: false,
-                error: "Unable to fetch userID" + req.params.userId
+                message: "Unable to fetch userID" + req.params.userId
             })
         }
         const token = jwt.sign(
@@ -91,13 +91,13 @@ router.post('/logout/:user_type/:userId', checkAuth, async function (req, res) {
         } else {
             return res.status(400).json({
                 success: false,
-                error: "Invalid user type"
+                message: "Invalid user type"
             })
         }
         if (!user) {
             return res.status(404).json({
                 success: false,
-                error: "Unable to fetch userID" + req.params.userId
+                message: "Unable to fetch userID" + req.params.userId
             })
         }
 
@@ -120,7 +120,7 @@ router.post('/logout/:user_type/:userId', checkAuth, async function (req, res) {
 
         return res.status(500).json({
             success: false,
-            error: "log out is unsupported but the intent has been recorded",
+            message: "log out is unsupported but the intent has been recorded",
         });
 
     } catch (error) {

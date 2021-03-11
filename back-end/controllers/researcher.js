@@ -14,7 +14,7 @@ exports.excel = function (req, res, DB, name,userid) {
                 console.log('got an error')
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
                 // console.log(entries); // ["file1.js", "file2.js"]
             }

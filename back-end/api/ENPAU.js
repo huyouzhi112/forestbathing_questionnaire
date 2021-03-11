@@ -54,7 +54,7 @@ router.route('/:ENPAUID/minimized')
                     if (!enpau) {
                         return res.status(404).json({
                             success:false,
-                            error:"Unable to fetch account"
+                            message:"Unable to fetch account"
                         })                    
                     }
 
@@ -95,7 +95,7 @@ router.route('/:ENPAUID')
                     if (!enpau) {
                         return res.status(404).json({
                             success:false,
-                            error:"Unable to fetch account"
+                            message:"Unable to fetch account"
                         })                    
                     }
 
@@ -140,7 +140,7 @@ router.route('/:ENPAUID')
                     if (!enpau) {
                         return res.status(404).json({
                             success:false,
-                            error:"Unable to fetch account"
+                            message:"Unable to fetch account"
                         })                    
                     }
                     
@@ -181,7 +181,7 @@ router.route('/:ENPAUID')
                 if (!enpau) {
                     return res.status(404).json({
                         success:false,
-                        error:"Unable to fetch account"
+                        message:"Unable to fetch account"
                     })                    
                 }
                 
@@ -225,7 +225,7 @@ router.post('/signup', checkAuth,
             if(!streaming_code){
                 return res.status(404).json({
                     success:false,
-                    error:"Streaming Code not found"
+                    message:"Streaming Code not found"
                 })
             }
             // Check if that person who sent the streaming code still is using our product
@@ -233,13 +233,13 @@ router.post('/signup', checkAuth,
             if(!epau){
                 return res.status(400).json({
                     success:false,
-                    error:"The person who owns the streaming code isn't using the Centivizer System anymore"
+                    message:"The person who owns the streaming code isn't using the Centivizer System anymore"
                 })
             }
             if(streaming_code.status=='Used'){
                 return res.status(400).json({
                     success:false,
-                    error:"Streaming Code has already been used"
+                    message:"Streaming Code has already been used"
                 })
             }
             
@@ -286,7 +286,7 @@ router.post('/logout', checkAuth, function (req, res) {
     //return res.status(200).send('Success');
     return res.status(500).json({
         success: false,
-        error: "log out is unsupported",
+        message: "log out is unsupported",
     });
 });
 router.put('/edit/change_password/:userId',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
@@ -295,7 +295,7 @@ router.put('/edit/change_password/:userId',checkAuth,celebrate({body:Authenticat
     }else{
         return res.status(401).json({
             success:false,
-            error:"Unauthorized"
+            message:"Unauthorized"
         })
     }
 })

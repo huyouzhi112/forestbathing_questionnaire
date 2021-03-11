@@ -19,7 +19,7 @@ router.route('/researcher')
             if (req.userData.user_type != global.system) {
                 return res.status(401).json({
                     success: false,
-                    error: "Unauthorized"
+                    message: "Unauthorized"
                 })
             }
             const researchers = await ResearcherSQL.findAll()
@@ -30,7 +30,7 @@ router.route('/researcher')
         } catch (e) {
             return res.status(500).json({
                 success: false,
-                error: e.message
+                message: e.message
             })
         }
     })
@@ -40,7 +40,7 @@ router.route('/researcher')
             if (req.userData.user_type != global.system) {
                 return res.status(401).json({
                     success: false,
-                    error: "Unauthorized"
+                    message: "Unauthorized"
                 })
             }
             //check username and password validity
@@ -71,7 +71,7 @@ router.route('/researcher')
         } catch (e) {
             return res.status(500).json({
                 success: false,
-                error: e.message
+                message: e.message
             })
         }
     })
@@ -81,7 +81,7 @@ router.route('/study')
             if (req.userData.user_type != global.system) {
                 return res.status(401).json({
                     success: false,
-                    error: "Unauthorized"
+                    message: "Unauthorized"
                 })
             }
             const studies = await StudySQL.findAll()
@@ -92,7 +92,7 @@ router.route('/study')
         } catch (e) {
             return res.status(500).json({
                 success: false,
-                error: e.message
+                message: e.message
             })
         }
     })
@@ -101,14 +101,14 @@ router.route('/study')
             if (req.userData.user_type != global.researcher) {
                 return res.status(401).json({
                     success: false,
-                    error: "You must be a researcher to create a new study"
+                    message: "You must be a researcher to create a new study"
                 })
             }
             const researcher = await ResearcherSQL.findByPk(req.userData.userID)
             if (!researcher) {
                 return res.status(404).json({
                     success: false,
-                    error: "Unable to fetch researcherID: " + req.userData.userID
+                    message: "Unable to fetch researcherID: " + req.userData.userID
                 })
             }
             const study = await StudySQL.create({
@@ -127,7 +127,7 @@ router.route('/study')
         } catch (e) {
             return res.status(500).json({
                 success: false,
-                error: e.message
+                message: e.message
             })
         }
     })
@@ -141,7 +141,7 @@ router.put('/study/change_head_researcher/:studyId/:researcherId',async function
             if (!study) {
                 return res.status(404).json({
                     success: false,
-                    error: "Unable to fetch studyID: " + req.params.studyId
+                    message: "Unable to fetch studyID: " + req.params.studyId
                 })
             }
 
@@ -150,7 +150,7 @@ router.put('/study/change_head_researcher/:studyId/:researcherId',async function
         } else {
             return res.status(401).json({
                 success: false,
-                error: "Unauthorized"
+                message: "Unauthorized"
             })
         }
         return res.status(201).json({
@@ -160,7 +160,7 @@ router.put('/study/change_head_researcher/:studyId/:researcherId',async function
     } catch (e) {
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 })
@@ -192,20 +192,20 @@ router.get('/study/:studyId', async function (req, res) {
             if (!researcher) {
                 return res.status(404).json({
                     success: false,
-                    error: "Unable to fetch researcherID: " + req.userData.userID
+                    message: "Unable to fetch researcherID: " + req.userData.userID
                 })
             }
             const study = await StudySQL.findByPk(req.params.studyId)
             if (!study) {
                 return res.status(404).json({
                     success: false,
-                    error: "Unable to fetch studyID: " + req.params.studyId
+                    message: "Unable to fetch studyID: " + req.params.studyId
                 })
             }
             if(study.headResearcherId !=researcher.id){
                 return res.status(401).json({
                     success:false,
-                    error:"Unauthorized"
+                    message:"Unauthorized"
                 })
             }
         } else if (req.userData.user_type == global.system) {
@@ -213,7 +213,7 @@ router.get('/study/:studyId', async function (req, res) {
         } else {
             return res.status(401).json({
                 success: false,
-                error: "You must be a researcher of this study to fetch the data"
+                message: "You must be a researcher of this study to fetch the data"
             })
         }
         const fetchAllDataCombined = await sequelize.query(selectQuery,
@@ -229,7 +229,7 @@ router.get('/study/:studyId', async function (req, res) {
     } catch (e) {
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 })
@@ -242,13 +242,13 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
             if (!study) {
                 return res.status(404).json({
                     success: false,
-                    error: "Unable to fetch study ID: " + req.params.studyId
+                    message: "Unable to fetch study ID: " + req.params.studyId
                 })
             }
             if (req.params.pNum == "") {
                 return res.status(404).json({
                     success: false,
-                    error: "Unable to fetch participant number: " + req.params.pNum
+                    message: "Unable to fetch participant number: " + req.params.pNum
                 })
             }
         }
@@ -256,7 +256,7 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
         else if (req.userData.user_type !== global.system) {
             return res.status(401).json({
                 success: false,
-                error: "You must be a participant or researcher of this study to fetch the data"
+                message: "You must be a participant or researcher of this study to fetch the data"
             })
         }
 
@@ -276,7 +276,7 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
             sessions: filteredGames
         })
     } catch (e) {
-        return res.status(500).json({ success: false, error: e.message })
+        return res.status(500).json({ success: false, message: e.message })
     }
 })
 
@@ -301,20 +301,20 @@ router.get('/study/:studyId/coda', async function (req, res) {
             if (!researcher) {
                 return res.status(404).json({
                     success: false,
-                    error: "Unable to fetch researcherID: " + req.userData.userID
+                    message: "Unable to fetch researcherID: " + req.userData.userID
                 })
             }
             const study = await StudySQL.findByPk(req.params.studyId)
             if (!study) {
                 return res.status(404).json({
                     success: false,
-                    error: "Unable to fetch studyID: " + req.params.studyId
+                    message: "Unable to fetch studyID: " + req.params.studyId
                 })
             }
             if(study.headResearcherId !=researcher.id){
                 return res.status(401).json({
                     success:false,
-                    error:"Unauthorized"
+                    message:"Unauthorized"
                 })
             }
         } else if (req.userData.user_type == global.system) {
@@ -322,7 +322,7 @@ router.get('/study/:studyId/coda', async function (req, res) {
         } else {
             return res.status(401).json({
                 success: false,
-                error: "You must be a researcher of this study to fetch the data"
+                message: "You must be a researcher of this study to fetch the data"
             })
         }
         const fetchAllDataCombined = await sequelize.query(codaQuery,
@@ -374,7 +374,7 @@ router.get('/study/:studyId/coda', async function (req, res) {
     } catch (e) {
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 })

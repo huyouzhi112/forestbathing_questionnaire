@@ -249,7 +249,7 @@ router.route('/user/:userType/:userId')
                         if(!allowed){
                             return res.status(401).json({
                                 success:false,
-                                error:"Unauthorized"
+                                message:"Unauthorized"
                             })
                         }
                     }else if(req.userData.user_type === global.staff){
@@ -264,7 +264,7 @@ router.route('/user/:userType/:userId')
                         if(!allowed){
                             return res.status(401).json({
                                 success:false,
-                                error:"Unauthorized"
+                                message:"Unauthorized"
                             })
                         }
                     }else if(req.userData.user_type === global.resident && req.userData.userID == req.params.userId){

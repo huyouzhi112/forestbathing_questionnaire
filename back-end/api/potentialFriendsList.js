@@ -41,7 +41,7 @@ router.route("/:residentID")
         if (!resident) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch resident ID: ' + req.params.residentID,
+                message: 'Unable to fetch resident ID: ' + req.params.residentID,
             });
         }
         console.log('resident exists');
@@ -58,7 +58,7 @@ router.route("/:residentID")
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
 
@@ -69,7 +69,7 @@ router.route("/:residentID")
                 if (you.affiliationId != resident.affiliationId) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized',
+                        message: 'Unauthorized',
                         message: 'This account is not authorized as the admin of resident ID: ' + req.params.residentID
                     });
                 }
@@ -90,7 +90,7 @@ router.route("/:residentID")
                         delete resident.last_name// temporary
                         return res.status(401).json({
                             success: false,
-                            error: 'Unauthorized',
+                            message: 'Unauthorized',
                             message: 'This staff is not in same group as resident: ' + req.params.residentID
                         });
                     
@@ -100,7 +100,7 @@ router.route("/:residentID")
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
 
@@ -108,7 +108,7 @@ router.route("/:residentID")
             //not authorized
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             });
 
         }
@@ -138,14 +138,14 @@ router.route("/:residentID")
         } catch(error){
             return res.status(500).json({
                 success: false,
-                error: error.message,
+                message: error.message,
             });
         }
     
     } catch(error){
         return res.status(500).json({
             success: false,
-            error: error.message + ' AND find not working',
+            message: error.message + ' AND find not working',
         });
     }
 

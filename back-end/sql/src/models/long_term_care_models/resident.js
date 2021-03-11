@@ -22,7 +22,6 @@ const ResidentModel = Resident.init({
     unique: true,
     allowNull: false
   },
-  // canAccessData: Sequelize.BOOLEAN,
   salt: {
     type: Sequelize.STRING,
     allowNull: false

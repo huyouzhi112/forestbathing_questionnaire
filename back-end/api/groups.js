@@ -31,7 +31,7 @@ router.route('/affiliation-delete-many')
             if(!req.body.user_ids){
                 return res.status(400).json({
                     success:false,
-                    error:"Please provide user_ids to delete"
+                    message:"Please provide user_ids to delete"
                 })
             }
             let requestor
@@ -55,7 +55,7 @@ router.route('/affiliation-delete-many')
                 if (!affiliation.permission_staff_delete_group) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
             }
@@ -71,7 +71,7 @@ router.route('/affiliation-delete-many')
             if(groups.length!= req.body.user_ids.length){
                 return res.status(400).json({
                     success:false,
-                    error:"Some groups are not apart of your affiliation"
+                    message:"Some groups are not apart of your affiliation"
                 })
             }
            
@@ -102,7 +102,7 @@ router.route('/')
                     if (!group) {
                         return res.status(404).json({
                             success: false,
-                            error: 'Unable to fetch group(s)'
+                            message: 'Unable to fetch group(s)'
                         });
                     }
                     return res.status(200).json({
@@ -112,13 +112,13 @@ router.route('/')
                 } catch (error) {
                     return res.status(500).json({
                         success: false,
-                        error: error.message
+                        message: error.message
                     });
                 }
             } else {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
         }) */
@@ -130,19 +130,19 @@ router.route('/')
         if (!req.body.group_name) {
             return res.status(400).json({
                 success: false,
-                error: 'Missing group_name'
+                message: 'Missing group_name'
             });
         }
         if (!req.body.staff_ids || !req.body.resident_ids) {
             return res.status(400).json({
                 success: false,
-                error: 'Missing staff_ids or resident_ids'
+                message: 'Missing staff_ids or resident_ids'
             });
         }
         if (hasDuplicates(req.body.staff_ids) || hasDuplicates(req.body.resident_ids)) {
             return res.status(400).json({
                 success: false,
-                error: 'Duplicate staff_ids or resident_ids'
+                message: 'Duplicate staff_ids or resident_ids'
             });
         }
         if (req.userData.user_type === global.admin) {
@@ -152,14 +152,14 @@ router.route('/')
                 if (!admin) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
                 const affiliation = await admin.getAffiliation()
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: "Unable to fetch affiliationID associated with your account "
+                        message: "Unable to fetch affiliationID associated with your account "
                     });
                 }
 
@@ -244,7 +244,7 @@ router.route('/')
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.staff) {
@@ -254,20 +254,20 @@ router.route('/')
                 if (!staff) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
                 const affiliation = await staff.getAffiliation()
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: "Unable to fetch affiliationID associated with your account "
+                        message: "Unable to fetch affiliationID associated with your account "
                     });
                 }
                 if (!affiliation.permission_staff_create_group) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized to create'
+                        message: 'Unauthorized to create'
                     });
                 }
                 // Check if resident and staff are within affiliation 
@@ -352,13 +352,13 @@ router.route('/')
                 console.log(error)
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             });
         }
     })
@@ -378,7 +378,7 @@ router.route('/:groupID')
         if (!group) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch group ID: ' + req.params.groupID
+                message: 'Unable to fetch group ID: ' + req.params.groupID
             });
         }
         if (req.userData.user_type === global.system) {
@@ -386,7 +386,7 @@ router.route('/:groupID')
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.admin) {
@@ -395,14 +395,14 @@ router.route('/:groupID')
                 if (admin.affiliationId != group.affiliationId) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
 
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.staff) {
@@ -411,14 +411,14 @@ router.route('/:groupID')
                 if (staff.affiliationId != group.affiliationId) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
 
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.resident) {
@@ -440,13 +440,13 @@ router.route('/:groupID')
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             });
         }
         return res.status(200).json({
@@ -461,7 +461,7 @@ router.route('/:groupID')
         if (!group) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch group ID: ' + req.params.groupID
+                message: 'Unable to fetch group ID: ' + req.params.groupID
             });
         }
 
@@ -471,7 +471,7 @@ router.route('/:groupID')
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.admin) {
@@ -482,7 +482,7 @@ router.route('/:groupID')
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: "group not apart of an affiliation"
+                        message: "group not apart of an affiliation"
                     });
                 }
                 // Verify if group belonds to admin's affiliation
@@ -490,13 +490,13 @@ router.route('/:groupID')
                 if (!admin) {
                     return res.status(404).json({
                         success: false,
-                        error: "Could not find your account"
+                        message: "Could not find your account"
                     });
                 }
                 if (admin.affiliationId != affiliation.id) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
 
@@ -504,7 +504,7 @@ router.route('/:groupID')
                 console.log(error);
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.staff) {
@@ -515,7 +515,7 @@ router.route('/:groupID')
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: "group not apart of an affiliation"
+                        message: "group not apart of an affiliation"
                     });
                 }
                 // Verify if group belonds to admin's affiliation
@@ -523,32 +523,32 @@ router.route('/:groupID')
                 if (!staff) {
                     return res.status(404).json({
                         success: false,
-                        error: "Could not find your account"
+                        message: "Could not find your account"
                     });
                 }
                 if (staff.affiliationId != affiliation.id) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
                 if (!affiliation.permission_staff_edit_group) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized to edit'
+                        message: 'Unauthorized to edit'
                     });
                 }
             } catch (error) {
                 console.log(error);
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             });
         }
         try {
@@ -561,7 +561,7 @@ router.route('/:groupID')
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     })
@@ -570,7 +570,7 @@ router.route('/:groupID')
         if (!group) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch group ID: ' + req.params.groupID
+                message: 'Unable to fetch group ID: ' + req.params.groupID
             });
         }
 
@@ -579,7 +579,7 @@ router.route('/:groupID')
         if (!affiliation) {
             return res.status(404).json({
                 success: false,
-                error: "group not apart of an affiliation"
+                message: "group not apart of an affiliation"
             });
         }
         if (req.userData.user_type === global.system) {
@@ -587,7 +587,7 @@ router.route('/:groupID')
             } catch (error) {
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.admin) {
@@ -598,13 +598,13 @@ router.route('/:groupID')
                 if (!admin) {
                     return res.status(404).json({
                         success: false,
-                        error: "Could not find your account"
+                        message: "Could not find your account"
                     });
                 }
                 if (admin.affiliationId != affiliation.id) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
 
@@ -612,7 +612,7 @@ router.route('/:groupID')
                 console.log(error);
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else if (req.userData.user_type === global.staff) {
@@ -623,32 +623,32 @@ router.route('/:groupID')
                 if (!staff) {
                     return res.status(404).json({
                         success: false,
-                        error: "Could not find your account"
+                        message: "Could not find your account"
                     });
                 }
                 if (staff.affiliationId != affiliation.id) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
                 if (!affiliation.permission_staff_delete_group) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized to Delete'
+                        message: 'Unauthorized to Delete'
                     });
                 }
             } catch (error) {
                 console.log(error);
                 return res.status(500).json({
                     success: false,
-                    error: error.message
+                    message: error.message
                 });
             }
         } else {
             return res.status(401).json({
                 success: false,
-                error: 'Unauthorized'
+                message: 'Unauthorized'
             });
         }
         try {
@@ -661,7 +661,7 @@ router.route('/:groupID')
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     })
@@ -675,14 +675,14 @@ router.put('/:groupID/resident/', async function (req, res) {
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
 
@@ -693,14 +693,14 @@ router.put('/:groupID/resident/', async function (req, res) {
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
 
@@ -737,7 +737,7 @@ router.put('/:groupID/resident/', async function (req, res) {
         if (alreadyWithin) {
             return res.status(400).json({
                 success: false,
-                error: 'Some residents are already apart of this group',
+                message: 'Some residents are already apart of this group',
                 alreadyWithinIds: alreadyWithinIds
             });
         }
@@ -754,7 +754,7 @@ router.put('/:groupID/resident/', async function (req, res) {
     } catch (error) {
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 })
@@ -767,14 +767,14 @@ router.delete('/:groupID/resident/', async function (req, res) {
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
 
@@ -784,14 +784,14 @@ router.delete('/:groupID/resident/', async function (req, res) {
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
 
@@ -826,7 +826,7 @@ router.delete('/:groupID/resident/', async function (req, res) {
         if (alreadyWithinIds.length != residents.length) {
             return res.status(400).json({
                 success: false,
-                error: 'Some residents are not apart of this group',
+                message: 'Some residents are not apart of this group',
                 alreadyWithinIds: alreadyWithinIds
             });
         }
@@ -843,7 +843,7 @@ router.delete('/:groupID/resident/', async function (req, res) {
     } catch (error) {
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 })
@@ -856,14 +856,14 @@ router.put('/:groupID/staff/', async function (req, res) {
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
 
@@ -873,14 +873,14 @@ router.put('/:groupID/staff/', async function (req, res) {
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
 
@@ -917,7 +917,7 @@ router.put('/:groupID/staff/', async function (req, res) {
         if (alreadyWithin) {
             return res.status(400).json({
                 success: false,
-                error: 'Some staffs are already apart of this group',
+                message: 'Some staffs are already apart of this group',
                 staffIds: alreadyWithinIds
             });
         }
@@ -934,7 +934,7 @@ router.put('/:groupID/staff/', async function (req, res) {
     } catch (error) {
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 })
@@ -947,14 +947,14 @@ router.delete('/:groupID/staff/', async function (req, res) {
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
 
@@ -964,14 +964,14 @@ router.delete('/:groupID/staff/', async function (req, res) {
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
 
@@ -1006,7 +1006,7 @@ router.delete('/:groupID/staff/', async function (req, res) {
         if (alreadyWithinIds.length != staffs.length) {
             return res.status(400).json({
                 success: false,
-                error: 'Some staffs are are not apart of this group',
+                message: 'Some staffs are are not apart of this group',
                 alreadyWithinIds: alreadyWithinIds
             });
         }
@@ -1023,7 +1023,7 @@ router.delete('/:groupID/staff/', async function (req, res) {
     } catch (error) {
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 })
@@ -1034,21 +1034,21 @@ router.delete('/:groupID/staff/', async function (req, res) {
             if (!admin) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             const group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
             const resident = await ResidentSQL.findByPk(req.params.residentID)
             if (!resident) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch res ID: ' + req.params.residentID
+                    message: 'Unable to fetch res ID: ' + req.params.residentID
                 });
             }
             const affiliations = await resident.getAffiliation()
@@ -1061,13 +1061,13 @@ router.delete('/:groupID/staff/', async function (req, res) {
             if(!allowed){
                 return res.status(401).json({
                     success:false,
-                    error:"Unauthorized"
+                    message:"Unauthorized"
                 })
             }
             if (admin.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             const group_residents = await group.getResident()
@@ -1109,7 +1109,7 @@ router.delete('/:groupID/staff/', async function (req, res) {
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else if (req.userData.user_type === global.staff) {
@@ -1118,21 +1118,21 @@ router.delete('/:groupID/staff/', async function (req, res) {
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             const group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
             const resident = await ResidentSQL.findByPk(req.params.residentID)
             if (!resident) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch res ID: ' + req.params.residentID
+                    message: 'Unable to fetch res ID: ' + req.params.residentID
                 });
             }
             const affiliations = await resident.getAffiliation()
@@ -1145,20 +1145,20 @@ router.delete('/:groupID/staff/', async function (req, res) {
             if(!allowed){
                 return res.status(401).json({
                     success:false,
-                    error:"Unauthorized"
+                    message:"Unauthorized"
                 })
             }
             if (staff.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             const affiliation = await resident.getAffiliation()
             if (!affiliation.permission_staff_edit_group) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized to edit'
+                    message: 'Unauthorized to edit'
                 });
             }
             const group_residents = await group.getResident()
@@ -1200,13 +1200,13 @@ router.delete('/:groupID/staff/', async function (req, res) {
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized'
+            message: 'Unauthorized'
         });
     }
 })
@@ -1218,21 +1218,21 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
             if (!admin) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             const group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
             const resident = await ResidentSQL.findByPk(req.params.residentID)
             if (!resident) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch res ID: ' + req.params.residentID
+                    message: 'Unable to fetch res ID: ' + req.params.residentID
                 });
             }
             const affiliations = await resident.getAffiliation()
@@ -1245,13 +1245,13 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
             if(!allowed){
                 return res.status(401).json({
                     success:false,
-                    error:"Unauthorized"
+                    message:"Unauthorized"
                 })
             }
             if (admin.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             const group_residents = await group.getResident()
@@ -1293,7 +1293,7 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else if (req.userData.user_type === global.staff) {
@@ -1302,21 +1302,21 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             const group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
             const resident = await ResidentSQL.findByPk(req.params.residentID)
             if (!resident) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch res ID: ' + req.params.residentID
+                    message: 'Unable to fetch res ID: ' + req.params.residentID
                 });
             }
             const affiliations = await resident.getAffiliation()
@@ -1329,20 +1329,20 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
             if(!allowed){
                 return res.status(401).json({
                     success:false,
-                    error:"Unauthorized"
+                    message:"Unauthorized"
                 })
             }
             if (staff.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             const affiliation = await staff.getAffiliation()
             if (!affiliation.permission_staff_edit_group) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized to delete'
+                    message: 'Unauthorized to delete'
                 });
             }
             const group_residents = await group.getResident()
@@ -1385,13 +1385,13 @@ router.delete('/:groupID/resident/:residentID', celebrate({ params: RequestValid
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized'
+            message: 'Unauthorized'
         });
     }
 })
@@ -1403,27 +1403,27 @@ router.put('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.gro
             if (!admin) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             const group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
             const staff = await StaffSQL.findByPk(req.params.staffID)
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch staff ID: ' + req.params.staffID
+                    message: 'Unable to fetch staff ID: ' + req.params.staffID
                 });
             }
             if (admin.affiliationId != staff.affiliationId || admin.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
 
@@ -1449,7 +1449,7 @@ router.put('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.gro
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else if (req.userData.user_type === global.staff) {
@@ -1458,34 +1458,34 @@ router.put('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.gro
             if (!you) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             const group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
             const staff = await StaffSQL.findByPk(req.params.staffID)
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch staff ID: ' + req.params.staffID
+                    message: 'Unable to fetch staff ID: ' + req.params.staffID
                 });
             }
             if (you.affiliationId != staff.affiliationId || you.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             const affiliation = await you.getAffiliation()
             if (!affiliation.permission_staff_edit_group) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized to edit'
+                    message: 'Unauthorized to edit'
                 });
             }
             const group_staffs = await group.getStaff()
@@ -1510,13 +1510,13 @@ router.put('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.gro
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized'
+            message: 'Unauthorized'
         });
     }
 })
@@ -1528,27 +1528,27 @@ router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.
             if (!admin) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             const group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
             const staff = await StaffSQL.findByPk(req.params.staffID)
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch res ID: ' + req.params.staffID
+                    message: 'Unable to fetch res ID: ' + req.params.staffID
                 });
             }
             if (admin.affiliationId != staff.affiliationId || admin.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             const group_staffs = await group.getStaff()
@@ -1590,7 +1590,7 @@ router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else if (req.userData.user_type === global.staff) {
@@ -1599,34 +1599,34 @@ router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.
             if (!you) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account ID: ' + req.userData.userID
+                    message: 'Unable to fetch your account ID: ' + req.userData.userID
                 });
             }
             const group = await GroupSQL.findByPk(req.params.groupID)
             if (!group) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch group ID: ' + req.params.groupID
+                    message: 'Unable to fetch group ID: ' + req.params.groupID
                 });
             }
             const staff = await StaffSQL.findByPk(req.params.staffID)
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch res ID: ' + req.params.staffID
+                    message: 'Unable to fetch res ID: ' + req.params.staffID
                 });
             }
             if (you.affiliationId != staff.affiliationId || you.affiliationId != group.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             const affiliation = await you.getAffiliation()
             if (!affiliation.permission_staff_edit_group) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             const group_staffs = await group.getStaff()
@@ -1669,13 +1669,13 @@ router.delete('/:groupID/staff/:staffID', celebrate({ params: RequestValidation.
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized'
+            message: 'Unauthorized'
         });
     }
 }) */
@@ -1700,7 +1700,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                 if (!user) {
                     return res.status(404).json({
                         success: false,
-                        error: 'Unable to fetch your account'
+                        message: 'Unable to fetch your account'
                     })
                 }
 
@@ -1711,7 +1711,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                 if (!user) {
                     return res.status(404).json({
                         success: false,
-                        error: 'Unable to fetch your account'
+                        message: 'Unable to fetch your account'
                     })
                 }
             } else {
@@ -1725,7 +1725,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else if (req.userData.user_type === global.staff) {
@@ -1734,7 +1734,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account'
+                    message: 'Unable to fetch your account'
                 });
             }
             if (type == global.resident) {
@@ -1745,20 +1745,20 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch accountID ' + req.params.userID
+                    message: 'Unable to fetch accountID ' + req.params.userID
                 });
             }
             if (user.affiliationId != staff.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
         } catch (error) {
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else if (req.userData.user_type === 'LinkedAccounts') {
@@ -1767,7 +1767,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
             if (!linkedAccount) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unable to fetch your account'
+                    message: 'Unable to fetch your account'
                 });
             }
             let verified = false
@@ -1783,7 +1783,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
             if (!verified) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             if (type == global.resident) {
@@ -1791,20 +1791,20 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
                 if (!user) {
                     return res.status(404).json({
                         success: false,
-                        error: 'Unable to fetch accountID ' + req.params.userID
+                        message: 'Unable to fetch accountID ' + req.params.userID
                     });
                 }
             } else if (type == global.staff) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
         } catch (error) {
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else if (req.userData.user_type === global.admin) {
@@ -1813,7 +1813,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
             if (!admin) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch your account'
+                    message: 'Unable to fetch your account'
                 });
             }
             if (type == global.resident) {
@@ -1824,13 +1824,13 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch accountID ' + req.params.userID
+                    message: 'Unable to fetch accountID ' + req.params.userID
                 });
             }
             if (user.affiliationId != admin.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
 
@@ -1838,13 +1838,13 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized'
+            message: 'Unauthorized'
         })
     }
     try {
@@ -1859,7 +1859,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
         if (!groups_associated) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable to fetch groups associated with the account'
+                message: 'Unable to fetch groups associated with the account'
             })
         }
         return res.status(200).json({
@@ -1870,7 +1870,7 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
     // const type = req.params.user_type
@@ -1896,66 +1896,9 @@ router.get('/associated_groups/:userID/:user_type', async function (req, res) {
     //     console.log(error)
     //     return res.status(500).json({
     //         success: false,
-    //         error: error.message
+    //         message: error.message
     //     });
     // }
 })
 
-router.get('/staff_in_charge/:staffID/resident', async function (req, res) {
-    if (req.userData.user_type === global.staff && (req.userData.userID == req.params.staffID)) {
-        try {
-            const staff = await StaffSQL.findByPk(req.params.staffID)
-            if (!staff) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch account' + req.params.staffID
-                })
-            }
-            const groups = await staff.getGroup({
-                include:
-                    [{ model: ResidentSQL, as: global.resident, through: { attributes: [] }, attributes: ['id'] }],
-            })
-            if (!groups) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch groups associated with the account'
-                })
-            }
-            let allRes = []
-            groups.forEach((grp) => {
-                grp.residents.forEach(r => {
-                    allRes.push(r.id)
-                })
-                // allRes = allRes.concat(grp.residents)
-            })
-            const finalRes = await ResidentSQL.findAll({
-                attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] },
-                where: {
-                    id: allRes
-                }
-            })
-            if (!finalRes) {
-                return res.status(404).json({
-                    success: false,
-                    error: 'Unable to fetch residents associated with the groups you are in'
-                })
-            }
-            return res.status(200).json({
-                success: true,
-                residents: finalRes
-            })
-        } catch (err) {
-            console.log(err)
-            return res.status(500).json({
-                success: false,
-                error: err.message
-            });
-        }
-    } else {
-        return res.status(401).json({
-            success: false,
-            error: 'Unauthorized'
-        })
-    }
-})
 module.exports = router;

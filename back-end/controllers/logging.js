@@ -41,7 +41,7 @@ exports.logError = async function ( error, activity) {
   try {
     // console.log('dsafa')
     // for(let key in error){
-    //   console.log("error: ", key, error[key])
+    //   console.log("message: ", key, error[key])
     // }
     // console.log('error log', error, typeof error, JSON.stringify(error),error.toString())
     // if( error){
@@ -51,7 +51,7 @@ exports.logError = async function ( error, activity) {
       activity: "Error" + activity,
       recievedDateTime: Date.now(),
       log: error.toString(),
-      error: JSON.stringify(error)
+      message: JSON.stringify(error)
       // ip_address: getIpAddress.getIp(req) || "No where"
     })
   } catch (err) {

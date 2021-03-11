@@ -9,13 +9,13 @@ exports.change_password = async function(userId, current_password, new_password,
     if (!current_password||!new_password) {
         return res.status(400).json({
             success: false,
-            error: 'Password(s) is missing from request'
+            message: 'Password(s) is missing from request'
         });
     }
     if(current_password===new_password){
         return res.status(400).json({
             success:false,
-            error:'Current Password is same as new password '
+            message:'Current Password is same as new password '
         })
     }
     const strongRegex= new RegExp(process.env.STRONG_REGEX);
@@ -23,7 +23,7 @@ exports.change_password = async function(userId, current_password, new_password,
         console.log('fail regex test')
         return res.status(400).json({
             success: false,
-            error: 'New password is not strong enough'
+            message: 'New password is not strong enough'
         });
     }
     try {
@@ -31,13 +31,13 @@ exports.change_password = async function(userId, current_password, new_password,
         if (!user) {
             return res.status(404).json({
                 success: false,
-                error: 'User missing from database'
+                message: 'User missing from database'
             });
         }
         if (!helper.checkPassword(user, current_password)) {
             return res.status(401).json({
                 success: false,
-                error: 'Username and password do not match'
+                message: 'Username and password do not match'
             });
         } else {
             // Change password here
@@ -54,7 +54,7 @@ exports.change_password = async function(userId, current_password, new_password,
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 }

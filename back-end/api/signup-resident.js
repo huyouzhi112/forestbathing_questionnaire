@@ -69,7 +69,7 @@ router.post('/signup',
             if(existingEmail){
                 return res.status(400).json({
                     success:false,
-                    error:"Email already exists"
+                    message:"Email already exists"
                 })
             }
         }
@@ -90,7 +90,6 @@ router.post('/signup',
                 gender: req.body.gender || '',
                 email: req.body.email || '',
                 country: req.body.country || '',
-                canAccessData: true,
                 user_type: global.resident,
                 profile_status: "Subscribed"
             });
@@ -101,14 +100,14 @@ router.post('/signup',
                 if (!admin) {
                     return res.status(400).json({
                         success: false,
-                        error: "Your account doesn't exist"
+                        message: "Your account doesn't exist"
                     })
                 }
                 const affiliation = await admin.getAffiliation()
                 if (!affiliation) {
                     return res.status(400).json({
                         success: false,
-                        error: `AdminID: ${admin.id} does not own an affiliation`
+                        message: `AdminID: ${admin.id} does not own an affiliation`
                     })
                 }
                 await affiliation.addResident(resident);
@@ -119,7 +118,7 @@ router.post('/signup',
                 if (!epau) {
                     return res.status(400).json({
                         success: false,
-                        error: "Your account doesn't exist"
+                        message: "Your account doesn't exist"
                     })
                 }
                 await epau.addResidents(resident) //add new resident with epau as ResidentControllerId
@@ -133,7 +132,7 @@ router.post('/signup',
             return res.status(201).json({
                 success: true,
                 message: 'Resident created successfully',
-                resident_info: resident
+                resident: resident
             });
         }
         catch (error) {
@@ -143,7 +142,58 @@ router.post('/signup',
     }
 )
 router.route('/:residentID/request-for-ownership/:affiliationID')
-.get()
+.get(checkAuth,
+    async function (req, res) {
+        try {
+
+            //Coding assumption: resident who is requesting to join an affiliation has affiliationId set to "NULL"
+            const resident = await ResidentSQL.findByPk(req.params.residentID);
+            if (!resident) {
+                return errors_list.resident_not_found(res, req.params.residentID);
+            }
+
+            const affiliation = await AffiliationSQL.findByPk(req.params.affiliationID);
+            if (!affiliation) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'Unable fetch affiliation ID: ' + req.params.affiliationID
+                });
+            }
+            //check if the user type is epau
+            if (req.userData.user_type === global.admin) {
+                let admin = await AdminSQL.findByPk(req.userData.userID)
+                if (admin.affiliationId != affiliation.id){
+                    return res.status(401).json({
+                        success:false,
+                        message:"Unauthorized"
+                    })
+                }
+                if (resident.TemporaryAffiliationControllerId && affiliation.id != resident.TemporaryAffiliationControllerId) {
+                    return res.status(401).json(
+                        {
+                            success: false,
+                            message: 'Resident is not under your affiliation temporarily'
+                        }
+                    )
+                }
+            }
+            else {
+                return res.status(401).json({
+                    success: false,
+                    message: 'Unauthorized'
+                });
+            }
+            //check if a request already exists for specified resident
+            var existingRequest = await resident.getOwnershiprequest()
+            return res.status(200).json({
+                success: true,
+                ownership_request:existingRequest
+            });
+        }
+        catch (error) {
+            return errors_list.general(res, error);
+        }
+    })
 .post(
     celebrate({
         params: Joi.object().keys({
@@ -168,7 +218,7 @@ router.route('/:residentID/request-for-ownership/:affiliationID')
             if (!affiliation) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch affiliation ID: ' + req.params.affiliationID
+                    message: 'Unable fetch affiliation ID: ' + req.params.affiliationID
                 });
             }
             //check if the user type is epau
@@ -177,14 +227,14 @@ router.route('/:residentID/request-for-ownership/:affiliationID')
                 if (admin.affiliationId != affiliation.id){
                     return res.status(401).json({
                         success:false,
-                        error:"Unauthorized"
+                        message:"Unauthorized"
                     })
                 }
                 if (resident.TemporaryAffiliationControllerId && affiliation.id != resident.TemporaryAffiliationControllerId) {
                     return res.status(401).json(
                         {
                             success: false,
-                            error: 'Resident is not under your affiliation temporarily'
+                            message: 'Resident is not under your affiliation temporarily'
                         }
                     )
                 }
@@ -193,7 +243,7 @@ router.route('/:residentID/request-for-ownership/:affiliationID')
             else {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             //check if a request already exists for specified resident
@@ -202,7 +252,7 @@ router.route('/:residentID/request-for-ownership/:affiliationID')
                 return res.status(400).json(
                     {
                         success: false,
-                        error: 'Resident already has an ownership request'
+                        message: 'Resident already has an ownership request'
                     }
                 )
             }
@@ -260,14 +310,14 @@ router.post('/accept-request-for-ownership',
             if(!resident.TemporaryAffiliationControllerId){
                 return res.status(404).json({
                     success: false,
-                    error: 'The resident account has already been claimed'
+                    message: 'The resident account has already been claimed'
                 });
             }
             const affiliation = await AffiliationSQL.findByPk(decodedToken.affiliationId);
             if (!affiliation) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch affiliation ID: ' + req.params.affiliationID
+                    message: 'Unable fetch affiliation ID: ' + req.params.affiliationID
                 });
             }
             //check if the user type is epau
@@ -275,7 +325,7 @@ router.post('/accept-request-for-ownership',
                 if(req.userData.email != decodedToken.EPAUEmail){
                     return res.status(401).json({
                         success:false,
-                        error: "The account you're logged into does not have the same email as the access token"
+                        message: "The account you're logged into does not have the same email as the access token"
                     })
                 }
 
@@ -283,7 +333,7 @@ router.post('/accept-request-for-ownership',
             else {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             let epau = await EPAUSQL.findByPk(req.userData.userID)
@@ -293,18 +343,17 @@ router.post('/accept-request-for-ownership',
                 return res.status(400).json(
                     {
                         success: false,
-                        error: 'Resident does not have an ownership request'
+                        message: 'Resident does not have an ownership request'
                     }
                 )
             }
             if(existingRequest.EPAUEmail != req.userData.email || existingRequest.affiliationId != affiliation.id){
                 return res.status(400).json({
                     success:false,
-                    error:"Your request has been revoked by the affiliation that sent you the email, please contact them to receive another ownership request"
+                    message:"Your request has been revoked by the affiliation that sent you the email, please contact them to receive another ownership request"
                 })
             }
-            await affiliation.removeOwnershiprequests(existingRequest);
-            // await resident.removeOwnershiprequest(existingRequest);
+            await existingRequest.destroy()
             resident.TemporaryAffiliationControllerId = null
             await epau.addResidents(resident)            
             await resident.save()
@@ -340,7 +389,7 @@ router.post('/:residentID/revoke-request-for-ownership/:affiliationID',
             if (!affiliation) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch affiliation ID: ' + req.params.affiliationID
+                    message: 'Unable fetch affiliation ID: ' + req.params.affiliationID
                 });
             }
             //check if the user type is epau
@@ -349,14 +398,14 @@ router.post('/:residentID/revoke-request-for-ownership/:affiliationID',
                 if (admin.affiliationId != affiliation.id){
                     return res.status(401).json({
                         success:false,
-                        error:"Unauthorized"
+                        message:"Unauthorized"
                     })
                 }
                 if (resident.TemporaryAffiliationControllerId && affiliation.id != resident.TemporaryAffiliationControllerId) {
                     return res.status(401).json(
                         {
                             success: false,
-                            error: 'Resident is not under your affiliation temporarily'
+                            message: 'Resident is not under your affiliation temporarily'
                         }
                     )
                 }
@@ -365,7 +414,7 @@ router.post('/:residentID/revoke-request-for-ownership/:affiliationID',
             else {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             //check if a request already exists for specified resident
@@ -374,15 +423,14 @@ router.post('/:residentID/revoke-request-for-ownership/:affiliationID',
                 return res.status(400).json(
                     {
                         success: false,
-                        error: 'Resident does not have an ownership request'
+                        message: 'Resident does not have an ownership request'
                     }
                 )
             }
-            await affiliation.removeOwnershiprequests(existingRequest)
+            await existingRequest.destroy()
             return res.status(201).json({
                 success: true,
-                message: 'Ownership request created successfully',
-                ownership_request_id: newRequest.id
+                message: 'Ownership request successfully revoked',
             });
         }
         catch (error) {
@@ -414,7 +462,7 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
             if (!affiliation) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch affiliation ID: ' + req.params.affiliationID
+                    message: 'Unable fetch affiliation ID: ' + req.params.affiliationID
                 });
             }
             //check if the user type is epau
@@ -424,7 +472,7 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
                     return res.status(401).json(
                         {
                             success: false,
-                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
+                            message: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
                         }
                     )
                 }
@@ -443,7 +491,7 @@ router.post('/:residentID/request-to-affiliation/:affiliationID',
             else {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
 
@@ -492,7 +540,7 @@ router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
             if (!affiliation) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch affiliation ID: ' + req.params.affiliationID
+                    message: 'Unable fetch affiliation ID: ' + req.params.affiliationID
                 });
             }
             //check if the user type is epau
@@ -502,7 +550,7 @@ router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
                     return res.status(401).json(
                         {
                             success: false,
-                            error: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
+                            message: 'Resident ' + req.params.residentID + ' is not under your paying account' + resident.id
                         }
                     )
                 }
@@ -530,7 +578,7 @@ router.post('/:residentID/revoke-request-to-affiliation/:affiliationID',
             else {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized ' + req.userData.user_type
+                    message: 'Unauthorized ' + req.userData.user_type
                 });
             }
 
@@ -620,7 +668,7 @@ router.post('/:residentID/accept-subscription',
             else {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             //change the affiliation request's status to approved

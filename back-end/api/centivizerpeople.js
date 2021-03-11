@@ -57,7 +57,7 @@ router.route('/:CPID')
                     if (!cp) {
                         return res.status(404).json({
                             success: false,
-                            error: "Unable to fetch account"
+                            message: "Unable to fetch account"
                         })
                     }
                     
@@ -98,7 +98,7 @@ router.route('/:CPID')
                     if (!cp) {
                         return res.status(404).json({
                             success: false,
-                            error: "Unable to fetch account"
+                            message: "Unable to fetch account"
                         })
                     }
                     let newChanges = {
@@ -142,7 +142,7 @@ router.route('/:CPID')
                     if (!cp) {
                         return res.status(404).json({
                             success: false,
-                            error: "Unable to fetch account"
+                            message: "Unable to fetch account"
                         })
                     }
                     await videoSteamingController.removeSession(cp.id,cp.user_type)
@@ -223,7 +223,7 @@ router.put('/edit/change_password/:userId',checkAuth,celebrate({body:Authenticat
     }else{
         return res.status(401).json({
             success:false,
-            error:"Unauthorized"
+            message:"Unauthorized"
         })
     }
 })

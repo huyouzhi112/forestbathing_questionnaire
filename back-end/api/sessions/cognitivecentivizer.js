@@ -193,7 +193,7 @@ router.post('/braintagger', async function (req, res) {
         //     console.log("Already recorded")
         //     return res.status(500).json({
         //         success: false,
-        //         error: "Already recorded"
+        //         message: "Already recorded"
         //     })
         // }
         if (preData.name == "TagMeQuick") {
@@ -331,7 +331,7 @@ router.post('/braintagger', async function (req, res) {
             console.log(e)
             return res.status(500).json({
                 success: false,
-                error: e.message
+                message: e.message
             })
 
         }

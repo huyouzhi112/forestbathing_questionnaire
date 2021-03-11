@@ -26,7 +26,7 @@ const global = require('../controllers/globals');
     if (req.userData.user_type !== 'System') {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized'
+            message: 'Unauthorized'
         });
     } else {
         try {
@@ -34,7 +34,7 @@ const global = require('../controllers/globals');
             if (!admin) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch admin(s)'
+                    message: 'Unable to fetch admin(s)'
                 });
             }
             return res.status(200).json({
@@ -44,7 +44,7 @@ const global = require('../controllers/globals');
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     }
@@ -150,7 +150,7 @@ router.route('/:adminID')
              if (!admin) {
                  return res.status(404).json({
                      success: false,
-                     error: 'Unable to find admin ID: ' + req.params.adminID
+                     message: 'Unable to find admin ID: ' + req.params.adminID
                  });
              }
              return res.status(200).json({
@@ -160,13 +160,13 @@ router.route('/:adminID')
          } catch (error) {
              return res.status(500).json({
                  success: false,
-                 error: error.message
+                 message: error.message
              });
          }
      } else {
          return res.status(401).json({
              success: false,
-             error: 'Unauthorized'
+             message: 'Unauthorized'
          });
      }
  })
@@ -177,13 +177,13 @@ router.route('/:adminID')
              if (!admin) {
                  return res.status(404).json({
                      success: false,
-                     error: 'Unable to fetch the admin ID: ' + req.params.adminID
+                     message: 'Unable to fetch the admin ID: ' + req.params.adminID
                  });
              }
              if(admin.original_admin){
                  return res.status(401).json({
                      success:false,
-                     error:'Are you sure you want to delete the original admin of an affiliation?'
+                     message:'Are you sure you want to delete the original admin of an affiliation?'
                  })
              }
              await AdminDB.findByIdAndDelete(admin._id)
@@ -214,13 +214,13 @@ router.route('/:adminID')
          } catch (error) {
              return res.status(500).json({
                  success: false,
-                 error: error.message
+                 message: error.message
              });
          }
      } else {
          return res.status(401).json({
              success: false,
-             error: 'Unauthorized' 
+             message: 'Unauthorized' 
          });
      }
  }) */
@@ -283,7 +283,7 @@ router.post('/logout', checkAuth, function (req, res) {
     //return res.status(200).send('Success');
     return res.status(500).json({
         success: false,
-        error: "log out is unsupported",
+        message: "log out is unsupported",
     });
 });
 router.put('/edit/change_password/:userId',checkAuth,celebrate({body:AuthenticateValidation.change_password}),function(req, res) {
@@ -292,7 +292,7 @@ router.put('/edit/change_password/:userId',checkAuth,celebrate({body:Authenticat
     }else{
         return res.status(401).json({
             success:false,
-            error:"Unauthorized"
+            message:"Unauthorized"
         })
     }
 })

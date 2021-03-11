@@ -39,7 +39,7 @@ exports.getAllSessions =async function (req, res, SessionDB) {
             if (!sessions) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch data '
+                    message: 'Unable fetch data '
                 });
             }
             return res.status(200).json({
@@ -50,12 +50,12 @@ exports.getAllSessions =async function (req, res, SessionDB) {
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }    
 
     } else {
-        return res.status(401).json({ error: 'Unauthorized' });
+        return res.status(401).json({ message: 'Unauthorized' });
     }
 }
 
@@ -67,14 +67,14 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
         if (!resident) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable fetch residentID: ' + req.params.residentID
+                message: 'Unable fetch residentID: ' + req.params.residentID
             });
         }
     } catch (error) {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
     if (req.userData.user_type === global.system || (req.userData.user_type === global.resident && req.params.residentID === req.userData.userID)) {
@@ -97,20 +97,20 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch staffID: ' + req.userData.userID
+                    message: 'Unable fetch staffID: ' + req.userData.userID
                 });
             }
             const affiliation = await staff.getAffiliation(); 
             if (!affiliation) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch affiliation staff is apart of'
+                    message: 'Unable to fetch affiliation staff is apart of'
                 });
             } 
             if (staff.affiliationId != resident.affiliationId) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
             // const staffgroups = await staff.getGroups();
@@ -118,7 +118,7 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
             if (!staff.groups) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable to fetch groups staff is apart of'
+                    message: 'Unable to fetch groups staff is apart of'
                 });
             }
             let connected = false;
@@ -133,7 +133,7 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
                 if (affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
             }
@@ -142,7 +142,7 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
 
@@ -155,7 +155,7 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else if (req.userData.user_type === 'LinkedAccounts') {
@@ -167,11 +167,11 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
         } catch (error) {
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else {
-        return res.status(401).json({ error: 'Unauthorized' });
+        return res.status(401).json({ message: 'Unauthorized' });
     }
 
     try {
@@ -188,7 +188,7 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
             if (!sessions) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch data from residentID: ' + req.params.residentID
+                    message: 'Unable fetch data from residentID: ' + req.params.residentID
                 });
             }
             return res.status(200).json({
@@ -208,7 +208,7 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
             if (!sessions) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch data from residentID: ' + req.params.residentID
+                    message: 'Unable fetch data from residentID: ' + req.params.residentID
                 });
             }
             return res.status(200).json({
@@ -223,7 +223,7 @@ exports.getOneResidentAllSessions = async function (req, res, SessionDB) {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 }
@@ -234,14 +234,14 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
         if (!group) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable fetch groupID: ' + req.params.groupID
+                message: 'Unable fetch groupID: ' + req.params.groupID
             });
         }
     } catch (error) {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
     if (req.userData.user_type === global.system) {
@@ -256,7 +256,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else if (req.userData.user_type === global.staff) {
@@ -265,14 +265,14 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch staffID: ' + req.userData.userID
+                    message: 'Unable fetch staffID: ' + req.userData.userID
                 });
             }
             const staffgroups = await staff.getGroup(); console.log(staffgroups);
             if (!staffgroups) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch staffs groups'
+                    message: 'Unable fetch staffs groups'
                 });
             }
             let verified = false
@@ -286,13 +286,13 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
                 if (!affiliation) {
                     return res.status(404).json({
                         success: false,
-                        error: 'Unable fetch staff affiliation'
+                        message: 'Unable fetch staff affiliation'
                     });
                 }
                if (affiliation.id != group.affiliationId || affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
                     return res.status(401).json({
                         success: false,
-                        error: 'Unauthorized'
+                        message: 'Unauthorized'
                     });
                 }
             }
@@ -301,13 +301,13 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else {
         return res.status(401).json({
             success: false,
-            error: 'Unauthorized'
+            message: 'Unauthorized'
         });
     }
 
@@ -329,7 +329,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
             if (!sessions) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch data from ID: ' + req.params.groupID
+                    message: 'Unable fetch data from ID: ' + req.params.groupID
                 });
             }
             return res.status(200).json({
@@ -348,7 +348,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
             if (!sessions) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch data from ID: ' + req.params.groupID
+                    message: 'Unable fetch data from ID: ' + req.params.groupID
                 });
             }
             return res.status(200).json({
@@ -363,7 +363,7 @@ exports.getOneGroupAllSessions =async function (req, res, SessionDB) {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 
@@ -375,14 +375,14 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
         if (!affiliation) {
             return res.status(404).json({
                 success: false,
-                error: 'Unable fetch affiliationID: ' + req.params.affiliationID
+                message: 'Unable fetch affiliationID: ' + req.params.affiliationID
             });
         }
     } catch (error) {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
     if (req.userData.user_type === global.system) {
@@ -397,7 +397,7 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else if (req.userData.user_type === global.staff) {
@@ -406,7 +406,7 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
             if (!staff) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch staffID: ' + req.userData.userID
+                    message: 'Unable fetch staffID: ' + req.userData.userID
                 });
             }
 
@@ -414,13 +414,13 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
             if (!affiliation) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch staff affiliation'
+                    message: 'Unable fetch staff affiliation'
                 });
             }
             if (affiliation.permission_staff_only_view_groups_and_residents_apart_of) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Unauthorized'
+                    message: 'Unauthorized'
                 });
             }
 
@@ -428,11 +428,11 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
             console.log(error)
             return res.status(500).json({
                 success: false,
-                error: error.message
+                message: error.message
             });
         }
     } else {
-        return res.status(401).json({ error: 'Unauthorized' });
+        return res.status(401).json({ message: 'Unauthorized' });
     }
     try {
 
@@ -456,7 +456,7 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
             if (!sessions) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch data from ID: ' + req.params.groupID
+                    message: 'Unable fetch data from ID: ' + req.params.groupID
                 });
             }
             return res.status(200).json({
@@ -476,7 +476,7 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
             if (!sessions) {
                 return res.status(404).json({
                     success: false,
-                    error: 'Unable fetch data from ID: ' + req.params.groupID
+                    message: 'Unable fetch data from ID: ' + req.params.groupID
                 });
             }
             return res.status(200).json({
@@ -490,7 +490,7 @@ exports.getOneAffiliationAllSessions =  async function (req, res, SessionDB) {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 }
@@ -503,7 +503,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     err.status = 404;
                     throw err;
                     // return res.status(404).json({
-                    //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    //     message: 'Unable to fetch the session ID: ' + req.params.sessionID
                     // });
                 }
                 return res.status(200).json({
@@ -512,7 +512,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
             })
             .catch(err => {
                 return res.status(err.status || 500).json({
-                    error: err.message
+                    message: err.message
                 });
             });
         // , function(err,session){
@@ -529,7 +529,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     err.status = 404;
                     throw err;
                     // return res.status(404).json({
-                    //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    //     message: 'Unable to fetch the session ID: ' + req.params.sessionID
                     // });
                 }
                 if (session.user_id == req.userData.userID) {
@@ -540,12 +540,12 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     const err = new Error('Unauthorized');
                     err.status = 401;
                     throw err;
-                    // return res.status(401).json({ error: 'Unauthorized' });
+                    // return res.status(401).json({ message: 'Unauthorized' });
                 }
             })
             .catch(err => {
                 return res.status(err.status || 500).json({
-                    error: err.message
+                    message: err.message
                 });
             });
         // , function(err,session){
@@ -569,7 +569,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     err.status = 404;
                     throw err;
                     // return res.status(404).json({
-                    //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    //     message: 'Unable to fetch the session ID: ' + req.params.sessionID
                     // });
                 }
                 session = thesession;
@@ -582,7 +582,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     err.status = 404;
                     throw err;
                     // return res.status(404).json({
-                    //     error: 'Unable to find the affiliation you belong to'
+                    //     message: 'Unable to find the affiliation you belong to'
                     // });
                 }
                 if (affiliation.resident_ids.toString().includes(session.user_id)) {
@@ -593,13 +593,13 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     const err = new Error('Unauthorized');
                     err.status = 401;
                     throw err;
-                    // return res.status(401).json({ error: 'Unauthorized' });
+                    // return res.status(401).json({ message: 'Unauthorized' });
                 }
 
             })
             .catch(err => {
                 return res.status(err.status || 500).json({
-                    error: err.message
+                    message: err.message
                 });
             });
 
@@ -630,7 +630,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     const err = new Error('Unauthorized');
                     err.status = 401;
                     throw err;
-                    // return res.status(401).json({ error: 'Unauthorized' });
+                    // return res.status(401).json({ message: 'Unauthorized' });
                 }
                 return SessionDB.findById(req.params.sessionID);
             })
@@ -640,7 +640,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     err.status = 404;
                     throw err;
                     // return res.status(404).json({
-                    //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    //     message: 'Unable to fetch the session ID: ' + req.params.sessionID
                     // });
                 }
                 session = thesession
@@ -652,7 +652,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     const err = new Error('Unauthorized');
                     err.status = 401;
                     throw err;
-                    // return res.status(401).json({ error: 'Unauthorized' });
+                    // return res.status(401).json({ message: 'Unauthorized' });
                 }
                 return res.status(200).json({
                     session: session
@@ -660,7 +660,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
             })
             .catch(err => {
                 return res.status(err.status || 500).json({
-                    error: err.message
+                    message: err.message
                 });
             });
         // SessionDB.findById(req.params.sessionID)
@@ -708,7 +708,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     err.status = 404;
                     throw err;
                     // return res.status(404).json({
-                    //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    //     message: 'Unable to fetch the session ID: ' + req.params.sessionID
                     // });
                 }
                 session = thesession
@@ -726,7 +726,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                 const err = new Error('Unauthorized');
                 err.status = 401;
                 throw err;
-                // return res.status(401).json({ error: 'Unauthorized' });
+                // return res.status(401).json({ message: 'Unauthorized' });
             })
             .then(user => {
                 if (!user) {
@@ -734,7 +734,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     err.status = 404;
                     throw err;
                     // return res.status(404).json({
-                    //     error: 'Session ID: ' + req.params.sessionID + ' not belong to any users in the system'
+                    //     message: 'Session ID: ' + req.params.sessionID + ' not belong to any users in the system'
                     // });
                 }
                 if (user.linked_account_ids.toString().includes(req.userData.userID)) {
@@ -745,11 +745,11 @@ exports.getOneSession = async function (req, res, SessionDB) {
                 const err = new Error('Unauthorized');
                 err.status = 401;
                 throw err;
-                // return res.status(401).json({ error: 'Unauthorized' });
+                // return res.status(401).json({ message: 'Unauthorized' });
             })
             .catch(err => {
                 return res.status(err.status || 500).json({
-                    error: err.message
+                    message: err.message
                 });
             });
         // , function(err,session){
@@ -812,7 +812,7 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     err.status = 404;
                     throw err;
                     // return res.status(404).json({
-                    //     error: 'Unable to fetch the session ID: ' + req.params.sessionID
+                    //     message: 'Unable to fetch the session ID: ' + req.params.sessionID
                     // });
                 }
                 if (session.user_id === null) {
@@ -823,12 +823,12 @@ exports.getOneSession = async function (req, res, SessionDB) {
                     const err = new Error('Unauthorized');
                     err.status = 401;
                     throw err;
-                    // return res.status(401).json({ error: 'Unauthorized' });
+                    // return res.status(401).json({ message: 'Unauthorized' });
                 }
             })
             .catch(err => {
                 return res.status(err.status || 500).json({
-                    error: err.message
+                    message: err.message
                 });
             });
         // , function(err,session){
@@ -841,6 +841,6 @@ exports.getOneSession = async function (req, res, SessionDB) {
     } else {
         const session = SessionDB.findById(req.params.sessionID)
         return res.status(200).json({ success: true, session: session })
-        return res.status(401).json({ error: 'Unauthorized' });
+        return res.status(401).json({ message: 'Unauthorized' });
     }
 }

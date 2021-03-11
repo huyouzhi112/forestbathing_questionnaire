@@ -37,13 +37,13 @@ function onlyAllowSystem(req, res, next) {
     try {
         console.log(req.userData)
         if (req.userData.user_type != global.system) {
-            return res.status(401).json({ success: false, error: "Unauthorized" })
+            return res.status(401).json({ success: false, message: "Unauthorized" })
         }
         next()
     } catch (e) {
         return res.status(500).json({
             success: false,
-            error: e.message
+            message: e.message
         })
     }
 
@@ -68,7 +68,7 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
             throw Error("Invalid user type")
             // return res.status(400).json({
             // success: false,
-            // error: "Invalid user type"
+            // message: "Invalid user type"
             // })
         }
         if (!user) {
@@ -88,7 +88,7 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType
             throw Error("Invalid receiver type")
             // return res.status(400).json({
             //     success: false,
-            //     error: "Invalid friend type"
+            //     message: "Invalid friend type"
             // })
         }
         if (!receiver) {
@@ -140,7 +140,7 @@ async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbac
             throw Error("Invalid user type")
             // return res.status(400).json({
             // success: false,
-            // error: "Invalid user type"
+            // message: "Invalid user type"
             // })
         }
         if (!user) {
@@ -183,7 +183,7 @@ router.route('/send-media/:user_type/:userID/:receiver_type/:receiverID/:media_t
             } else {
                 return res.status(400).json({
                     success: false,
-                    error: "Invalid media_type"
+                    message: "Invalid media_type"
                 })
             }
             await getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType(req, res, async (user, receiver) => {
@@ -219,7 +219,7 @@ router.route('/tag-media/:tag_name/:media_type/:mediaId/')
             } else {
                 return res.status(400).json({
                     success: false,
-                    error: "Invalid media_type"
+                    message: "Invalid media_type"
                 })
             }
             let tag_name = req.params.tag_name.toLowerCase().trim()
@@ -348,7 +348,7 @@ router.put('/update-media-privacy/:media_type/:mediaId', checkAuth, async functi
         if (!req.body.newPrivacyPolicy) {
             return res.status(400).json({
                 success: false,
-                error: "Missing new privacy policy."
+                message: "Missing new privacy policy."
             })
         }
         if (req.body.newPrivacyPolicy === "private" ||
@@ -360,7 +360,7 @@ router.put('/update-media-privacy/:media_type/:mediaId', checkAuth, async functi
         } else {
             return res.status(400).json({
                 success: false,
-                error: "Invalid new privacy policy."
+                message: "Invalid new privacy policy."
             })
         }
         let media
@@ -392,7 +392,7 @@ router.route('/photos/:photoID')
             if (!imageMeta) {
                 return res.status(404).json({
                     success: false,
-                    error: "Unable to fetch photoID: " + req.params.photoID
+                    message: "Unable to fetch photoID: " + req.params.photoID
                 })
             }
             return res.status(200).json({
@@ -444,7 +444,7 @@ router.get('/photos', checkAuth, async function (req, res) {
         }else{
             return res.status(401).json({
                 success:false,
-                error:"Unauthorized"
+                message:"Unauthorized"
             })
         }
 
@@ -466,7 +466,7 @@ router.get('/get-photos-sorted-by-user', checkAuth, async function (req, res) {
         }else{
             return res.status(401).json({
                 success:false,
-                error:"Unauthorized"
+                message:"Unauthorized"
             })
         }
         const USER_TABLES = global.DATABASE_USER_TABLES
@@ -506,7 +506,7 @@ router.get('/get-photos-sorted-by-user', checkAuth, async function (req, res) {
 //             if(!user){
 //                 return res.status(404).json({
 //                     success:false,
-//                     error:"Unable to fetch userId: " + req.userData.userID
+//                     message:"Unable to fetch userId: " + req.userData.userID
 //                 })
 //             }
         
@@ -515,19 +515,19 @@ router.get('/get-photos-sorted-by-user', checkAuth, async function (req, res) {
 //             if(!user){
 //                 return res.status(404).json({
 //                     success:false,
-//                     error:"Unable to fetch userId: " + req.userData.userID
+//                     message:"Unable to fetch userId: " + req.userData.userID
 //                 })
 //             }
 //         }else{
 //             return res.status(401).json({
 //                 success:false,
-//                 error:"Unauthorized"
+//                 message:"Unauthorized"
 //             })
 //         }
 //         if(user.affiliationId!==req.params.affiliationId){
 //             return res.status(401).json({
 //                 success:false,
-//                 error:"Unauthorized"
+//                 message:"Unauthorized"
 //             })
 //         }
 // /*         let unitHistoriesCurrentlyRenting = await PhysicalUnitHistorySQL.findAll({
@@ -593,7 +593,7 @@ router.post('/tag-photo-with-user/:photoID/:user_type/:userId', checkAuth, onlyA
         if(![global.resident, global.EP, global.EPAU, global.ENPAU].includes(req.params.user_type)){
             return res.status(400).json({
                 success:false,
-                error:"Invalid user type provided"
+                message:"Invalid user type provided"
             })
         }
         const user = await fetchUser(req.params.user_type, req.params.userId)
@@ -602,7 +602,7 @@ router.post('/tag-photo-with-user/:photoID/:user_type/:userId', checkAuth, onlyA
         if(resident.affiliationId != photo.affiliationId){
             return res.status(401).json({
                 success:false,
-                error: "Photo was not taken at the affiliation of the resident"
+                message: "Photo was not taken at the affiliation of the resident"
             })
         }
         photo.user_type = req.params.user_type;

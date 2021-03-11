@@ -48,7 +48,7 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
             throw Error("Invalid user type")
             // return res.status(400).json({
                 // success: false,
-                // error: "Invalid user type"
+                // message: "Invalid user type"
             // })
         }
         if(!user){
@@ -68,7 +68,7 @@ async function permissionsForAddingAndDeleting(req, res, callbackFunction) {
             throw Error("Invalid friend type")
             // return res.status(400).json({
             //     success: false,
-            //     error: "Invalid friend type"
+            //     message: "Invalid friend type"
             // })
         }
         if(!friend){
