@@ -169,6 +169,8 @@ router.get('/study/:studyId', async function (req, res) {
     switch(req.params.studyId) {
         case "668ce7d1-5c58-48dc-99e1-625a5801f210":  // TAG-ME CODA -- currently not in use and will need to implement later
             break;
+        case "b75f7ccc-a320-4b8c-a36b-64c36c021300":
+            break;
         case "be31b0fe-d9ff-4d85-aa91-a65f4c1747ce":  // TAG-ME TUNE
             selectQuery = `SELECT * FROM (
                 SELECT 
@@ -285,7 +287,7 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
 router.get('/study/:studyId/coda', async function (req, res) {
     const codaQuery = `SELECT * FROM (
         SELECT 
-        cognitiveCentivizerId, moleTypes,  startTime, trialNum, reactionTime, interactionType, scoreChange, correctResponse, responseKeys
+        cognitiveCentivizerId, moleTypes,  startTime, trialNum, reactionTime, interactionType, scoreChange, correctResponse, responseKeys, discCond, picture, word
         FROM \`production_database\`.\`tagme-coda-trials\`) as data 
         JOIN (
         SELECT  cryDuration, endTime, finalScore, holeLayout, id, language, moleDuration, moleInterval, name, orderNumber, participantNumber, sessionNumber, studyId, NULL AS totalTrials, isPractice
@@ -336,8 +338,9 @@ router.get('/study/:studyId/coda', async function (req, res) {
         var organizedRows = [];
         var attemptNum = 1;
         var prevTrial;
+        var prevGameID;
         fetchAllDataCombined.forEach(row => {
-            if (prevTrial != row.trialNum) {
+            if (prevTrial != row.trialNum || prevGameID != row.cognitiveCentivizerId) {
                 attemptNum = 1;
             }
             var trialScore = row.scoreChange + (row.correctResponse === row.responseKeys ? 1 : -1)
@@ -346,14 +349,17 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 participantNumber: row.participantNumber,
                 sessionNumber: row.sessionNumber,
                 isDemo: row.isPractice ? true : false,  // maps 0 to false, and 1 to true
+                picture: row.picture,
                 trialNum: row.trialNum,
                 attemptNum: attemptNum,
+                word: row.word,
                 responseKeys: row.reactionTime === -1 ? "NA": row.responseKeys,
                 responseTime: row.reactionTime === -1 ? "NA": row.reactionTime,
                 correctResponse: row.correctResponse,
                 accuracy: row.reactionTime === -1 ? "NA" : (row.correctResponse === row.responseKeys ? 1 : 0),
                 scoreChange: row.reactionTime === -1 ? "NA" : row.scoreChange,
                 trialScore: row.reactionTime === -1 ? "NA": trialScore,
+                discCond: row.discCond,
                 dateTime: row.startTime
             }
 
@@ -366,6 +372,7 @@ router.get('/study/:studyId/coda', async function (req, res) {
             organizedRows.push(formattedRow)
             prevTrial = row.trialNum
             attemptNum += 1
+            prevGameID = row.cognitiveCentivizerId
         })
         return res.status(201).json({
             success: true,

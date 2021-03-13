@@ -295,16 +295,19 @@ router.post('/braintagger', async function (req, res) {
             } else if (preData.name == "TagMeCoda") {
                 indTrial.correctResponse = t.correctResponse;
                 indTrial.responseKeys = t.responseKeys
+                indTrial.discCond = t.condition
+                indTrial.word = t.word
+                indTrial.picture = t.picture
             } else if (preData.name == "TagMeTune") {
                 const trialScore = t.scoreChange + (t.correctResponse === t.responseKey ? 1 : -1)
 
                 indTrial.correctResponse = t.correctResponse;
-                indTrial.responseKeys = t.reactionTime === -1 ? "NA": t.responseKey;
-                indTrial.accuracy = t.reactionTime === -1 ? "NA" : (t.correctResponse === t.responseKey ? 1 : 0);
-                indTrial.trialScore = t.reactionTime === -1 ? "NA": trialScore;
+                indTrial.responseKeys = t.responseKey;
+                indTrial.accuracy = t.correctResponse === t.responseKey ? 1 : 0;
+                indTrial.trialScore = trialScore;
                 indTrial.target = t.target;
                 indTrial.tune = t.tune;
-                indTrial.blockNumber = t.blockNumber;  // Each tune game has 4 blocks
+                indTrial.blockNumber = t.blockNum;  // Each tune game has 4 blocks
                 indTrial.prime = t.prime;
             } else {
                 throw Error("Invalid name of cognitive centivizer")
