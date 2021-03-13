@@ -1,9 +1,9 @@
 // API url
-const API_PREFIX = 'http://localhost:8000/api/'
+// const API_PREFIX = 'http://localhost:8000/api/'
 
-const BACKEND_URL = "http://localhost:8000"
-// const API_PREFIX = 'https://braintagger.com:3001/api/'
-// const BACKEND_URL = "https://braintagger.com:3001"
+// const BACKEND_URL = "http://localhost:8000"
+const API_PREFIX = 'https://braintagger.com:3001/api/'
+const BACKEND_URL = "https://braintagger.com:3001"
 
 let token = localStorage.getItem('token')
 if (!token) {
@@ -45,6 +45,14 @@ async function createAffiliation(affiliation){
 }
 async function createAdmin(admin){
     const res = await postData(`admin/signup`, "POST", admin);
+    return res.message;
+}
+async function createResident(resident){
+    const res = await postData(`signup-resident/signup`, "POST", resident);
+    return res.message;
+}
+async function createEPAU(epau){
+    const res = await postData(`EPAU/signup`, "POST", epau);
     return res.message;
 }
 async function getPhysicalUnits(){
