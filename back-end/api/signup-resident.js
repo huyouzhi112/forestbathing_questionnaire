@@ -46,7 +46,8 @@ router.post('/signup',
         }
 
         //check that the user making a new resident profile is an EPAU
-        if (req.userData.user_type != global.admin) {
+        if (req.userData.user_type == global.admin || req.userData.user_type == global.EPAU) {
+        }else{
             return errors_list.unauthorized(res)
         }
         //check username and password validity
