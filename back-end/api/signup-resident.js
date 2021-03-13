@@ -67,7 +67,7 @@ router.post('/signup',
                     email:req.body.email
                 }
             })
-            if(existingEmail != null){
+            if(existingEmail.length!=0){
                 return res.status(400).json({
                     success:false,
                     message:"Email already exists"
