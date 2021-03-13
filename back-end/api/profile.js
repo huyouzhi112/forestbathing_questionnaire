@@ -38,7 +38,7 @@ const videoStreamingController = require('../controllers/videostreaming')
 router.post('/login/:user_type/:userId', async function (req, res) {
     try {
         let user
-        if (req.params.user_type == global.resident) {
+        if (req.params.user_type == global.resident || req.params.user_type == 'EP' ) {
             user = await ResidentSQL.findByPk(req.params.userId)
         } else {
             return res.status(400).json({
