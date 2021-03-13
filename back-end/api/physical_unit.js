@@ -15,7 +15,6 @@ const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user'
 
 
 const PhysicalUnitSQL = require('../sql/src/models/physical_unit');
-const PhysicalUnitHistorySQL = require('../sql/src/models/physical_unit_history');
 
 const helper = require('../functions/helper');
 const { Joi, celebrate } = require('celebrate');
@@ -44,9 +43,7 @@ router.route('/')
             //get all affiliation unit histories
             const physicalUnits = await PhysicalUnitSQL.findAll({
                 attributes:{exclude:['createdAt', 'updatedAt']},
-                include:[{model: PhysicalUnitHistorySQL,include:[{ model: EPAUSQL, attributes: ['id','first_name','last_name','email']},
-                { model: AffiliationSQL}]}],
-            
+                include:[{ model: EPAUSQL, attributes: ['id','first_name','last_name','email']}, { model: AffiliationSQL}],
             });
 
 
@@ -89,7 +86,38 @@ router.route('/')
         }
     } 
 )
+router.route('/:unitId')
+.delete(
+    checkAuth,
+    async function (req, res) {
+        try{
+            const unit = await PhysicalUnitSQL.findByPk(req.params.unitId)
+            if(!unit){
+                return res.status(404).json({
+                    success:false,
+                    message:"Unable to fetch unitId: " + req.params.unitId
+                })
+            }
+            //check the authority of the user
+            if (req.userData.user_type === global.system){
+            } else{
+                return res.status(401).json({
+                    success: false,
+                    message: 'Unauthorized'
+                })
+            }
 
+            await unit.destroy()
+            return res.status(200).json({
+                success: true,
+                message:"Unit successfully deleted"
+            })
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    }
+)
 router.route('/rent/:unitId/:renter_type/:renterId')
 .put(
     checkAuth,
@@ -125,17 +153,14 @@ router.route('/rent/:unitId/:renter_type/:renterId')
                 })
             }
             //get all affiliation unit histories
-            const physicalUnit = await PhysicalUnitSQL.findByPk(req.params.unitId,{
-                include:[{model: PhysicalUnitHistorySQL,include:[{ model: EPAUSQL, attributes: ['id','first_name','last_name','email']},
-                { model: AffiliationSQL}]}],
-            });
+            const physicalUnit = await PhysicalUnitSQL.findByPk(req.params.unitId);
             if(!physicalUnit){
                 return res.status(404).json({
                     success:false,
                     message:"Unable to fetch physical unit ID: " + req.params.unitId
                 })
             }
-            if(!physicalUnit.physicalUnitHistories[physicalUnit.physicalUnitHistories.length - 1] || physicalUnit.physicalUnitHistories[physicalUnit.physicalUnitHistories.length - 1].status == global.physical_unit_status_returned){
+            if(!physicalUnit.affiliationId && !physicalUnit.EPAUId ){
 
             }else{
                 return res.status(400).json({
@@ -143,20 +168,14 @@ router.route('/rent/:unitId/:renter_type/:renterId')
                     message:"The unit is currently not available to be rented"
                 })
             }
-            let historyObj = {
-                status:global.physical_unit_status_renter_awaiting_receival,
-                ownerType:req.params.renter_type,
-                rented:true,
-                dateReceived:null,
-                dateReturned:null
+            if(req.params.renter_type == "affiliation"){
+                await renter.addPhysicalUnit(physicalUnit)
+            }else{
+                await renter.addPhysicalUnit(physicalUnit)
             }
-            historyObj[req.params.renter_type+"Id"] = req.params.renterId
-            let newHistory = await PhysicalUnitHistorySQL.create(historyObj)
-            await physicalUnit.addPhysicalUnitHistories(newHistory)
             return res.status(200).json({
                 success: true,
                 unit: physicalUnit,
-                newHistory:newHistory
             })
         } catch (error){
             console.log(error);
@@ -164,311 +183,5 @@ router.route('/rent/:unitId/:renter_type/:renterId')
         }
     }
 )
-router.route('/received-unit/:unitId')
-.put(
-    checkAuth,
-    async function (req, res) {
-        try{
-            const unit = await PhysicalUnitSQL.findByPk(req.params.unitId)
-            if(!unit){
-                return res.status(404).json({
-                    success:false,
-                    message:"Unable to fetch unitId: " + req.params.unitId
-                })
-            }
-            //check the authority of the user
-            let ownerType
-            let ownerId
-            if (req.userData.user_type === global.admin){
-                const user = await AdminSQL.findByPk(req.userData.userID)
-                if(!user){
-                    return res.status(404).json({
-                        success:false,
-                        message:"Unable to fetch userId: " + req.userData.userID
-                    })
-                }
-                ownerType = 'affiliation'
-                ownerId = user.affiliationId
-            } else if(req.userData.user_type === global.staff){
-                const user = await StaffSQL.findByPk(req.userData.userID)
-                if(!user){
-                    return res.status(404).json({
-                        success:false,
-                        message:"Unable to fetch userId: " + req.userData.userID
-                    })
-                }
-                ownerType = 'affiliation'
-                ownerId = user.affiliationId
-            }else if (req.userData.user_type === global.EPAU){
-                const user = await EPAUSQL.findByPk(req.userData.userID)
-                if(!user){
-                    return res.status(404).json({
-                        success:false,
-                        message:"Unable to fetch userId: " + req.userData.userID
-                    })
-                }
-                ownerType = 'EPAU'
-                ownerId = user.affiliationId
-            } else{
-                return res.status(401).json({
-                    success: false,
-                    message: 'Unauthorized'
-                })
-            }
-            const whereObject = {
-                physicalUnitId:req.params.unitId,
-                status: global.physical_unit_status_renter_awaiting_receival,
-                ownerType:ownerType,
-                
-            }
-            whereObject[ownerType+"Id"] = ownerId
-            const unitHistory = await PhysicalUnitHistorySQL.findOne({
-                where:whereObject
-            })
-            if(!unitHistory){
-                return res.status(404).json({
-                    success:false,
-                    message:"This unit is not under your affiliation or your account."
-                })
-            }
-            unitHistory.status = global.physical_unit_status_being_rented
-            unitHistory.dateReceived = new Date().toISOString()
-            await unitHistory.save()
-            return res.status(200).json({
-                success: true,
-                newHistory:unitHistory
-            })
-        } catch (error){
-            console.log(error);
-            return errors_list.general(res, error);
-        }
-    }
-)
-router.route('/return-unit/:unitId')
-.put(
-    checkAuth,
-    async function (req, res) {
-        try{
-            const unit = await PhysicalUnitSQL.findByPk(req.params.unitId)
-            if(!unit){
-                return res.status(404).json({
-                    success:false,
-                    message:"Unable to fetch unitId: " + req.params.unitId
-                })
-            }
-            //check the authority of the user
-            let ownerType
-            let ownerId
-            if (req.userData.user_type === global.admin){
-                const user = await AdminSQL.findByPk(req.userData.userID)
-                if(!user){
-                    return res.status(404).json({
-                        success:false,
-                        message:"Unable to fetch userId: " + req.userData.userID
-                    })
-                }
-                ownerType = 'affiliation'
-                ownerId = user.affiliationId
-            } else if(req.userData.user_type === global.staff){
-                const user = await StaffSQL.findByPk(req.userData.userID)
-                if(!user){
-                    return res.status(404).json({
-                        success:false,
-                        message:"Unable to fetch userId: " + req.userData.userID
-                    })
-                }
-                ownerType = 'affiliation'
-                ownerId = user.affiliationId
-            }else if (req.userData.user_type === global.EPAU){
-                const user = await EPAUSQL.findByPk(req.userData.userID)
-                if(!user){
-                    return res.status(404).json({
-                        success:false,
-                        message:"Unable to fetch userId: " + req.userData.userID
-                    })
-                }
-                ownerType = 'EPAU'
-                ownerId = user.affiliationId
-            } else{
-                return res.status(401).json({
-                    success: false,
-                    message: 'Unauthorized'
-                })
-            }
-            const whereObject = {
-                physicalUnitId:req.params.unitId,
-                status: global.physical_unit_status_being_rented,
-                ownerType:ownerType,
-                
-            }
-            whereObject[ownerType+"Id"] = ownerId
-            const unitHistory = await PhysicalUnitHistorySQL.findOne({
-                where:whereObject
-            })
-            if(!unitHistory){
-                return res.status(404).json({
-                    success:false,
-                    message:"This unit is not under your affiliation or your account."
-                })
-            }
-            unitHistory.status = global.physical_unit_status_awaiting_return
-            await unitHistory.save()
-            return res.status(200).json({
-                success: true,
-                newHistory:unitHistory
-            })
-        } catch (error){
-            console.log(error);
-            return errors_list.general(res, error);
-        }
-    }
-)
-router.route('/make-available-unit/:unitId')
-.put(
-    checkAuth,
-    async function (req, res) {
-        try{
-            const unit = await PhysicalUnitSQL.findByPk(req.params.unitId)
-            if(!unit){
-                return res.status(404).json({
-                    success:false,
-                    message:"Unable to fetch unitId: " + req.params.unitId
-                })
-            }
-            //check the authority of the user
-            if (req.userData.user_type === global.system){
-            } else{
-                return res.status(401).json({
-                    success: false,
-                    message: 'Unauthorized'
-                })
-            }
-            const unitHistory = await PhysicalUnitHistorySQL.findOne({
-                where:{
-                    physicalUnitId:req.params.unitId,
-                    status: global.physical_unit_status_awaiting_return,
-                }
-            })
-            if(!unitHistory){
-                return res.status(404).json({
-                    success:false,
-                    message:"This unit is not under your affiliation or your account."
-                })
-            }
-            unitHistory.status = global.physical_unit_status_returned
-            unitHistory.dateReturned = new Date().toISOString()
-            await unitHistory.save()
-            return res.status(200).json({
-                success: true,
-                newHistory:unitHistory
-            })
-        } catch (error){
-            console.log(error);
-            return errors_list.general(res, error);
-        }
-    }
-)
-router.get('/affiliation-physical-units/:affiliationId',
-checkAuth,
-async function (req, res) {
-    try{
-        //check the authority of the user
-        let affiliation  = await AffiliationSQL.findByPk(req.params.affiliationId)
-        if(!affiliation){
-            return res.status(404).json({
-                success:false,
-                message:"Unable to fetch affiliationId: " + req.params.affiliationId
-            })
-        }
 
-        if (req.userData.user_type === global.system){
-
-        }else if(req.userData.user_type === global.admin){
-            let user = await AdminSQL.findByPk(req.userData.userID)
-            if(!user){
-               return errors_list.admin_not_found(res,req.userData.userID)
-            }
-        }else if(req.userData.user_type === global.staff){
-            let user = await StaffSQL.findByPk(req.userData.userID)
-            if(!user){
-               return errors_list.staff_not_found(res,req.userData.userID)
-            }
-        }
-        else{
-            return res.status(401).json({
-                success: false,
-                message: 'Unauthorized'
-            })
-        }
-
-        //get all affiliation unit histories
-        const histories = await PhysicalUnitHistorySQL.findAll({where:{
-            ownerType:"affiliation",
-            affiliationId:affiliation.id,
-            [Op.or]:[
-                {status:global.physical_unit_status_renter_awaiting_receival},
-                {status:global.physical_unit_status_being_rented},
-                {status:global.physical_unit_status_awaiting_return}
-           ]        
-        }})
-/*         let unitIds = []
-        histories.forEach(h=>{
-            unitIds.push(h.physicalUnitId)
-        })
-        const units = await PhysicalUnitSQL.findAll({where:{id:unitIds}})
- */
-        return res.status(200).json({
-            success: true,
-            units: histories,
-        })
-    } catch (error){
-        console.log(error);
-        return errors_list.general(res, error);
-    }
-} )
-router.get('/external-physical-units',
-checkAuth,
-async function (req, res) {
-    try{
-        //check the authority of the user
-        if (req.userData.user_type === global.EPAU){
-            let user = await EPAUSQL.findByPk(req.userData.userID)
-            if(!user){
-                return res.status(404).json({
-                    success:false,
-                    message:"Unable to fetch userId: " + req.userData.userID
-                })
-            }
-        } else{
-            return res.status(401).json({
-                success: false,
-                message: 'Unauthorized'
-            })
-        }
-
-        //get all affiliation unit histories
-        const histories = await PhysicalUnitHistorySQL.findAll({where:{
-            ownerType:"EPAU",
-            EPAUId:req.userData.userID,
-            [Op.or]:[
-                {status:global.physical_unit_status_renter_awaiting_receival},
-                {status:global.physical_unit_status_being_rented},
-                {status:global.physical_unit_status_awaiting_return}
-           ]  
-        }})
-        let unitIds = []
-        histories.forEach(h=>{
-            unitIds.push(h.physicalUnitId)
-        })
-        const units = await PhysicalUnitSQL.findAll({where:{id:unitIds}})
-
-        return res.status(200).json({
-            success: true,
-            units: units,
-        })
-    } catch (error){
-        console.log(error);
-        return errors_list.general(res, error);
-    }
-} )
 module.exports = router;

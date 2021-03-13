@@ -100,7 +100,7 @@ function createTitlesForEntity(entity_type, minimized) {
         if (minimized) {
             return { id: "ID" }
         }
-        return { physicalUnitId: "ID", dateReceived: "Date Received", dateReturned:"Date Returned", status: "Status", location:"location",ownerType:"Type of Renter",affiliation_name:"Affiliation Name",EPAU_name:"EPAU's Name"}
+        return { id: "ID", affiliation_name:"Affiliation Name",EPAU_name:"EPAU's Name"}
     } else if (entity_type == global.affiliation) {
         if (minimized) {
             return { id: "ID" }
@@ -288,7 +288,18 @@ function valueFromTitles(title, entity) {
     } else if(title == 'pedalling_rate'){
         return (entity['pedals_per_second'] * 60).toPrecision(4) + ' RPM';
 
-    } else {
+    } else if(title == 'affiliation_name'){
+        if(entity['affiliation']){
+            return entity['affiliation'].affiliation_name
+        }
+
+
+    }else if(title == 'EPAU_name'){
+        if(entity['EPAU']){
+            return entity['EPAU'].first_name +  entity['EPAU'].last_name 
+        }
+
+    }  else {
         return entity[title]
     }
 }

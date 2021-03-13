@@ -40,7 +40,7 @@ module.exports = () => {
   const Admin = require("../src/models/long_term_care_models/admin")
   //Units
   const PhysicalUnit = require('../src/models/physical_unit')
-  const PhysicalUnitHistory = require('../src/models/physical_unit_history')
+  // const PhysicalUnitHistory = require('../src/models/physical_unit_history')
   const global = require('../../controllers/globals')
   //Streaming codes
   const streaming_code = require('../src/models/streaming_enpau_code')
@@ -99,14 +99,11 @@ module.exports = () => {
   Staff.belongsToMany(Group, { through: "GroupStaff", as: global.group })
 
   // Physical Units and history
-  PhysicalUnit.hasMany(PhysicalUnitHistory)
-  PhysicalUnitHistory.belongsTo(PhysicalUnit)
+  Affiliation.hasMany(PhysicalUnit)
+  PhysicalUnit.belongsTo(Affiliation)
 
-  Affiliation.hasMany(PhysicalUnitHistory)
-  PhysicalUnitHistory.belongsTo(Affiliation)
-
-  EPAU.hasMany(PhysicalUnitHistory)
-  PhysicalUnitHistory.belongsTo(EPAU)
+  EPAU.hasMany(PhysicalUnit)
+  PhysicalUnit.belongsTo(EPAU)
 
   // ownership requests
   Affiliation.hasMany(OwnershipRequest)

@@ -23,6 +23,7 @@ Account Login
 LOGIN TYPE
 <select name="" id="logintype">
     <option value="EPAU">EPAU</option>
+    <option value="system">System</option>
     <option value="ENPAU">ENPAU</option>
 </select>
 <br>
@@ -117,8 +118,8 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
 <input type="text" placeholder="Profile ID" id='profileID'>
 <script>
     "use strict";
-    // let domain = 'http://localhost:8000/'
-    let domain = 'https://braintagger.com:3001/'
+    let domain = 'http://localhost:8081/'
+    // let domain = 'https://braintagger.com:3001/'
     let token
     const createENPAU = async function () {
         let zname = generateName()
@@ -129,7 +130,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
             last_name: zname,
             streaming_code: document.getElementById('streamingid').value
         }
-        let res = await fetch(domain + 'api/ENPAU/signup', {
+        let res = await fetch(domain + 'local/api/ENPAU/signup', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -157,7 +158,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
             first_name: zname,
             last_name: zname
         }
-        let res = await fetch(domain + 'api/EPAU/signup', {
+        let res = await fetch(domain + 'local/api/EPAU/signup', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -178,7 +179,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
         epau.username = zname + Math.floor((Math.random() * 10000) + 1),
         epau.first_name = zname + Math.floor((Math.random() * 10000) + 1),
         epau.last_name = zname + Math.floor((Math.random() * 10000) + 1),
-            res = await fetch(domain + 'api/EP/new-subscription', {
+            res = await fetch(domain + 'local/api/EP/new-subscription', {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
                 cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -203,7 +204,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
             first_name: zname,
             last_name: zname
         }
-        let res = await fetch(domain + 'api/EPAU/signup', {
+        let res = await fetch(domain + 'local/api/EPAU/signup', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -225,7 +226,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
         epau.username = zname + Math.floor((Math.random() * 10000) + 1),
         epau.first_name = zname + Math.floor((Math.random() * 10000) + 1),
         epau.last_name = zname + Math.floor((Math.random() * 10000) + 1),
-            res = await fetch(domain + 'api/resident/new-subscription', {
+            res = await fetch(domain + 'local/api/resident/new-subscription', {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
                 cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -245,7 +246,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
 
 
     const login = async function (username, path) {
-        let response = await fetch(domain + `api/${path}/login`, {
+        let response = await fetch(domain + `local/api/${path}/login`, {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -266,6 +267,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
         console.log(theresponse);
         if (theresponse.success) {
             token = "Bearer " + theresponse.token
+            console.log(token)
             alert("You have logged in.")
 
         } else {
@@ -276,10 +278,10 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
     }
 
     document.getElementById('getVideo').addEventListener('click',()=>{
-        document.getElementById('gotVideo').setAttribute('src',`http://localhost:8000/api/media/videos/${document.getElementById('fetchPhoto').value}`)
+        document.getElementById('gotVideo').setAttribute('src',`http://localhost:8000/local/api/media/videos/${document.getElementById('fetchPhoto').value}`)
     })
     document.getElementById("profilelogin").addEventListener('click', async () => {
-        let response = await fetch(domain + `api/profile/login/${document.getElementById('profilelogintype').value}/${document.getElementById('profileuserid').value}/`, {
+        let response = await fetch(domain + `local/api/profile/login/${document.getElementById('profilelogintype').value}/${document.getElementById('profileuserid').value}/`, {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -317,7 +319,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
         createENPAU();
     })
     document.getElementById("sendFR").addEventListener('click',async()=>{
-        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}`
+        let route = `local/api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}`
         let res = await fetch(domain + route, {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -336,7 +338,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
         console.log(res)
     })
     document.getElementById("acceptFR").addEventListener('click',async()=>{
-        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/accept`
+        let route = `local/api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/accept`
         let res = await fetch(domain + route, {
             method: 'PUT', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -355,7 +357,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
         console.log(res)
     })
     document.getElementById("rejectFR").addEventListener('click',async ()=>{
-        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/reject`
+        let route = `local/api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/reject`
         let res = await fetch(domain + route, {
             method: 'PUT', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -374,7 +376,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
         console.log(res)
     })
     document.getElementById("revokeFR").addEventListener('click',async ()=>{
-        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/revoke`
+        let route = `local/api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/revoke`
         let res = await fetch(domain + route, {
             method: 'PUT', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -393,7 +395,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
         console.log(res)
     })
     document.getElementById("deleteFriend").addEventListener('click',async()=>{
-        let route = `api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/`
+        let route = `local/api/friends/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/`
         let res = await fetch(domain + route, {
             method: 'DELETE', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -420,7 +422,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
             fData.append("description", document.getElementById('description').value)
             fData.append("newPrivacyPolicy",document.getElementById('privacySelect').value)
             fData.append("dateTaken",new Date(Date.now()).toISOString() )
-            let route = `api/media/upload-affiliation-media/${document.getElementById('affiliationId').value}/${document.getElementById('unitId').value}`
+            let route = `local/api/media/upload-unnamed-media`
             let res = await fetch(domain + route, {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
@@ -428,7 +430,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
                 credentials: 'same-origin', // include, *same-origin, omit
                 headers: {
                     // 'Content-Type': 'multipart/form-data',
-                    // 'Authorization': token
+                    'Authorization': token
                     // 'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 redirect: 'follow', // manual, *follow, error
@@ -457,7 +459,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
             fData.append("description", document.getElementById('description').value)
             fData.append("newPrivacyPolicy",document.getElementById('privacySelect').value)
             fData.append("dateTaken",new Date(Date.now()).toISOString() )
-            let route = `api/media/upload-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/`
+            let route = `local/api/media/upload-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/`
             let res = await fetch(domain + route, {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
@@ -493,7 +495,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
             fData.append("description", document.getElementById('description').value)
             fData.append("newPrivacyPolicy",document.getElementById('privacySelect').value)
             fData.append("dateTaken",new Date(Date.now()).toISOString().split('T')[0] )
-            let route = `api/media/upload-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/`
+            let route = `local/api/media/upload-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/`
             let res = await fetch(domain + route, {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
@@ -524,7 +526,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
 
     document.getElementById("sendPhotoToPerson").addEventListener('click', async () => {
         try {
-            let route = `api/media/send-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/photo/${document.getElementById('fetchPhoto').value}`
+            let route = `local/api/media/send-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/photo/${document.getElementById('fetchPhoto').value}`
             let res = await fetch(domain + route, {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
@@ -552,7 +554,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
     })
     document.getElementById("sendVideoToPerson").addEventListener('click', async () => {
         try {
-            let route = `api/media/send-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/video/${document.getElementById('fetchPhoto').value}`
+            let route = `local/api/media/send-media/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById("toselect").value}/${document.getElementById("toid").value}/video/${document.getElementById('fetchPhoto').value}`
             let res = await fetch(domain + route, {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
@@ -580,7 +582,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
     })
     document.getElementById("tagPhoto").addEventListener('click', async () => {
         try {
-            let route = `api/media/tag-media/${document.getElementById("tagInput").value}/photo/${document.getElementById('fetchPhoto').value}`
+            let route = `local/api/media/tag-media/${document.getElementById("tagInput").value}/photo/${document.getElementById('fetchPhoto').value}`
             let res = await fetch(domain + route, {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
@@ -609,7 +611,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
 
     document.getElementById("tagVideo").addEventListener('click', async () => {
         try {
-            let route = `api/media/tag-media/${document.getElementById("tagInput").value}/video/${document.getElementById('fetchPhoto').value}`
+            let route = `local/api/media/tag-media/${document.getElementById("tagInput").value}/video/${document.getElementById('fetchPhoto').value}`
             let res = await fetch(domain + route, {
                 method: 'POST', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
@@ -638,7 +640,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
 
     document.getElementById("profileChange").addEventListener('click', async () => {
         try {
-            let route = `api/media/update-profile-picture/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById('fetchPhoto').value}`
+            let route = `local/api/media/update-profile-picture/${document.getElementById("fromselect").value}/${document.getElementById("fromid").value}/${document.getElementById('fetchPhoto').value}`
             let res = await fetch(domain + route, {
                 method: 'PUT', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
@@ -667,7 +669,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
 
   
     document.getElementById("getPhoto").addEventListener('click', () => {
-        fetch(domain + 'api/media/photos/' + document.getElementById('fetchPhoto').value, {
+        fetch(domain + 'local/api/media/photos/' + document.getElementById('fetchPhoto').value, {
             method: 'GET', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -714,7 +716,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
             password: "Pass1@",
             superPass: "KJFDSOJFOIDSHOIHGEFONVCVOINOSOIXFDSJFDSOJ3532",
         }
-        let res = await fetch(domain + 'api/system/signup', {
+        let res = await fetch(domain + 'local/api/system/signup', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -728,7 +730,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
             referrer: 'no-referrer', // no-referrer, *client
             body: JSON.stringify(system)
         })
-        res = await fetch(domain + 'api/system/login', {
+        res = await fetch(domain + 'local/api/system/login', {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -744,7 +746,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
         })
         let temp = await res.json()
         console.log(temp, "Bearer " + temp.token)
-        let route = `api/${document.getElementById("getProfileSelect").value}/${document.getElementById("profileID").value}/`
+        let route = `local/api/${document.getElementById("getProfileSelect").value}/${document.getElementById("profileID").value}/`
         res = await fetch(domain + route, {
             method: 'GET', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -766,7 +768,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
     document.getElementById("getMedia").addEventListener('click', async () => {
 
         let user_type = document.getElementById("getProfileSelect").value
-        let res = await fetch(domain + `api/media/get-all-media-uploaded-by/${user_type}/${document.getElementById("profileID").value}`, {
+        let res = await fetch(domain + `local/api/media/get-all-media-uploaded-by/${user_type}/${document.getElementById("profileID").value}`, {
             method: 'GET', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -782,7 +784,7 @@ affiliationID<input type="text"  id='affiliationId'> unitId<input type="text"  i
         })
         res = await res.json()
         console.log(res)
-        res = await fetch(domain + `api/media/get-all-media-sent-to/${user_type}/${document.getElementById("profileID").value}`, {
+        res = await fetch(domain + `local/api/media/get-all-media-sent-to/${user_type}/${document.getElementById("profileID").value}`, {
             method: 'GET', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached

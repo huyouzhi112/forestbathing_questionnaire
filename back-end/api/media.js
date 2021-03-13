@@ -29,8 +29,6 @@ const extractFile = require("../middleware/file");
 const mediaHelper = require("../controllers/media")
 const global = require("../controllers/globals")
 const permissionChecker = require('../controllers/permissionChecker')
-const PhysicalUnitSQL = require('../sql/src/models/physical_unit');
-const PhysicalUnitHistorySQL = require('../sql/src/models/physical_unit_history');
 const videoSQL = require("../sql/src/models/media/video")
 const photoSQL = require("../sql/src/models/media/photo")
 function onlyAllowSystem(req, res, next) {
@@ -498,66 +496,7 @@ router.get('/get-photos-sorted-by-user', checkAuth, async function (req, res) {
         return errors_list.general(error);
     }
 })
-// router.get('/get-unit-photos/:affiliationId/:unitId', checkAuth, async function (req, res) {
-//     try {
-//         let user
-//         if(req.userData.user_type === global.admin){
-//             user = await AdminSQL.findByPk(req.userData.userID)
-//             if(!user){
-//                 return res.status(404).json({
-//                     success:false,
-//                     message:"Unable to fetch userId: " + req.userData.userID
-//                 })
-//             }
-        
-//         }else if(req.userData.user_type === global.staff){
-//             user = await AdminSQL.findByPk(req.userData.userID)
-//             if(!user){
-//                 return res.status(404).json({
-//                     success:false,
-//                     message:"Unable to fetch userId: " + req.userData.userID
-//                 })
-//             }
-//         }else{
-//             return res.status(401).json({
-//                 success:false,
-//                 message:"Unauthorized"
-//             })
-//         }
-//         if(user.affiliationId!==req.params.affiliationId){
-//             return res.status(401).json({
-//                 success:false,
-//                 message:"Unauthorized"
-//             })
-//         }
-// /*         let unitHistoriesCurrentlyRenting = await PhysicalUnitHistorySQL.findAll({
-//             where:{
-//                 affiliationId:req.params.affiliationId,
-//                 status:global.physical_unit_status_being_rented,
-//             }
-//         })
-//         let unitIds = []
-//         unitHistoriesCurrentlyRenting.forEach(u=>{
-//             unitIds.push(u.physicalUnitId)
-//         }) */
 
-//         let photos = await photoSQL.findAll({
-//             where:{
-//                 // [Op.or]:unitIds,
-//                 physicalUnitId: req.params.unitId,
-//                 affiliationId:req.params.affiliationId                
-//             }
-//         })
-//         return res.status(200).json({
-//             success: true,
-//             photos: photos,
-//         });
-
-//     } catch (error) {
-//         console.log(error);
-//         return errors_list.general(error);
-//     }
-// })
 async function fetchUser(userType,userId) {
     try {
         let user

@@ -20,6 +20,7 @@ global.list_id_main_resident = "list_id_main_resident"
 global.list_id_main_staff = "list_id_main_staff"
 global.list_id_main_group = "list_id_main_group"
 global.list_id_main_units = "list_id_main_units"
+global.list_id_main_affiliation = 'list_id_main_affiliation'
 global.list_id_main_resident_profile = "list_id_main_resident_profile"
 global.list_id_main_staff_profile = "list_id_main_staff_profile"
 global.list_id_main_group_profile = "list_id_main_group_profile"

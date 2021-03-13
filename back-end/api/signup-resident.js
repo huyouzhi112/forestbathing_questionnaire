@@ -301,7 +301,6 @@ router.post('/accept-request-for-ownership',
     async function (req, res) {
         try {
             const decodedToken = jwt.verify(req.body.ResidentEPAUToken, process.env.JWT_KEY);
-
             //Coding assumption: resident who is requesting to join an affiliation has affiliationId set to "NULL"
             const resident = await ResidentSQL.findByPk(decodedToken.residentId);
             if (!resident) {

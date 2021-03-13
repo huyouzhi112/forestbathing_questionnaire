@@ -15,16 +15,6 @@ module.exports = sequelize.define("affiliation", {
         allowNull: false,
         unique:true
     },
-    isResearchProject: {
-        type: Sequelize.BOOLEAN,
-        // allowNull: false
-    },
-
-
-
-
-
-
     address: Sequelize.STRING,
     num_of_units: Sequelize.INTEGER,
     num_of_ppl_dementia: Sequelize.INTEGER,

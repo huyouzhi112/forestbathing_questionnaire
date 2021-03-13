@@ -4,7 +4,6 @@ const jwt = require("jsonwebtoken");
 
 module.exports = (req, res, next) => {
   try {
-    console.log(req.headers.authorization)
     if(!req.headers.authorization){
       req.userData={user_type:'Unauthorized'};
       next();

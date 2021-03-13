@@ -50,7 +50,6 @@ router.route('/')
                 if (admin.affiliationId) {
                     return errors_list.affiliation_already_assigned(res);
                 } 
-                console.log('hz')
                 const affiliation = await AffiliationSQL.create({
 
                     affiliation_name: req.body.affiliation_name,
@@ -77,14 +76,6 @@ router.route('/')
                     permission_staff_create_staff:req.body.permission_staff_create_staff,
                     permission_staff_edit_staff:req.body.permission_staff_edit_staff,
                     permission_staff_delete_staff:req.body.permission_staff_delete_staff,
-
-                    isResearchProject:false,
-
-                    // admin_id: [req.userData.userID],
-                    // staff_ids: [], // req.body.staff_ids ||,
-                    // resident_ids: [], 
-                    // group_ids: [], // req.body.group_ids ||
-                    // linked_account_ids: [] // req.body.linked_account_ids||
                 });
 
                 await affiliation.setAdmin(admin)
