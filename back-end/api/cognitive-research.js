@@ -6,7 +6,6 @@ const query = require('./query');
 const ResearcherSQL = require('../sql/src/models/cognitive_centivizer_research/researcher')
 const ResearcherRoleSQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
 const StudySQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveStudy')
-const ParticipantSQL = require('../sql/src/models/cognitive_centivizer_research/participant')
 const global = require('../controllers/globals')
 const helper = require('../functions/helper');
 const login = require('../controllers/login')

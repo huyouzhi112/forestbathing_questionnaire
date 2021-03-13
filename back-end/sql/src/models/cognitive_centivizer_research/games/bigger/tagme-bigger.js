@@ -42,7 +42,7 @@ module.exports = sequelize.define("tagme-bigger", {
     participantId: {
         type: Sequelize.UUID,
         references: {
-            model: 'cognitiveParticipants',
+            model: 'residents',
             key: 'id'
         },
         // primaryKey:true

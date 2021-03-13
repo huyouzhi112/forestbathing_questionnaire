@@ -62,7 +62,7 @@ router.post('/login/:user_type/:userId', async function (req, res) {
 
         //add to login table
         let loginValue 
-        if(req.params.user_type === global.resident){
+        if(req.params.user_type === global.resident|| req.params.user_type == 'EP'){
             loginValue = await LoginSQL.create({
                 isExternal: false,
                 residentId: req.params.userId,

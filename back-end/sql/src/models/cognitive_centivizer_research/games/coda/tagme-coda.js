@@ -41,11 +41,12 @@ module.exports = sequelize.define("tagme-coda", {
     participantId: {
         type: Sequelize.UUID,
         references: {
-            model: 'cognitiveParticipants',
+            model: 'residents',
             key: 'id'
         },
         // primaryKey:true
     },
+
 
     // game settings
     name: Sequelize.STRING,

@@ -86,7 +86,6 @@ const video_tag_relationSQL = require("./sql/src/models/media/video_tag_relation
 const notifications = require("./api/notification");
 const search = require('./api/search');
 
-const participants = require('./sql/src/models/cognitive_centivizer_research/participant')
 const researcherCognitive = require('./sql/src/models/cognitive_centivizer_research/researcher')
 const researcherRoleCognitive = require('./sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
 
@@ -275,6 +274,7 @@ router.use(function(req, res, next) {
 // });
 
 // Accesss on http://localhost:8000/
+
 router.get('/', function(req, res) {
     return res.status(200).send('Welcome to Centivizer API!');
 });
