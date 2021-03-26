@@ -281,6 +281,12 @@ router.get('/', function(req, res) {
 const global = require('./controllers/globals')
 // Set up the route
 // app.use('/', router);
+function replaceEPWithResident(req, res, next) {
+    if(req.params.user_type == "EP"){
+        req.params.user_type = global.resident
+    }
+    next();
+}
 app.use('/api/cognitive-centivizer'/* , reqLogging ,checkAuth,*/, cognitiveCentivizer);
 // app.use('/api/physical-centivizer', reqLogging,checkAuth, physicalCentivizer);
 // app.use('/api/experiential-centivizer', reqLogging,checkAuth, experientialCentivizer);
@@ -306,11 +312,11 @@ app.use(`/api/${global.group}`, checkAuth, groups);
 app.use(`/api/${global.affiliation}`, checkAuth, affiliations);
 app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
 app.use('/api/cognitiveresearcher', checkAuth, cognitveResearcherRoutes);
-app.use('/api/media',mediaRoutes)
-app.use('/api/profile',temporaryProfileLogin)
-app.use('/api/video-streaming',videoStreamingAPI)
+app.use('/api/media', mediaRoutes)
+app.use('/api/profile', replaceEPWithResident, temporaryProfileLogin)
+app.use('/api/video-streaming', replaceEPWithResident, videoStreamingAPI)
 app.use('/api/game-videos', game_videos);
-app.use('/api/to-race-with-me', toRaceWithMeRoutes);
+app.use('/api/to-race-with-me', replaceEPWithResident, toRaceWithMeRoutes);
 
 
 app.use(errors());
