@@ -89,6 +89,32 @@ function createTitles(entity_type, study) {
                 trialScore: "Trial Score",
                 startTime: "Date Time"
             };
+        } else if (study === "mood") {
+            return {
+                cognitiveCentivizerId: "Game ID",
+                participantNumber: "Participant Number",
+                sessionNumber: "Session Number",
+                reactionTime: "Response Time",
+                blockNumber: "Block Number",
+                gameName: "Game",
+                trailNum: "Trial Number",
+                accuracy: "Accuracy",
+                scoreChange: "RTScore",
+                trialScore: "Trial Score",
+                responseLocation: "Response Location",
+                targetLocation: "Target Location",
+                isSameTargetLocation: "Target Is Same Location",
+                targetExpression: "Target Expression",
+                isSameTargetExpression: "Target Is Same Expression",
+                isDistractorTrial: "Is Distractor Trial",
+                isDistractorHit: "Distractor is Hit",
+                firstDistractorLocation: "First Distractor Location",
+                firstDistractorExpression: "First Distractor Expression",
+                secondDistractorLocation: "Second Distractor Location",
+                secondDistractorExpression: "Second Distractor Expression",
+                isSameDistractorExpression: "Distractor Is Same Expression",
+                startTime: "Date Time"
+            };
         }
         return {
             studyId: "studyId",

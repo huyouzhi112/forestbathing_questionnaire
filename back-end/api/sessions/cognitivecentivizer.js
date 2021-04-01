@@ -19,6 +19,9 @@ const tag_me_coda_trials = require("../../sql/src/models/cognitive_centivizer_re
 const tag_me_tune = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune")
 const tag_me_tune_trials = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune-trials")
 
+const tag_me_mood = require("../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood")
+const tag_me_mood_trials = require("../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood-trials")
+
 const tag_me_bigger = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger")
 const tag_me_bigger_trials = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-trials")
 const tag_me_bigger_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-interactions")
@@ -252,7 +255,12 @@ router.post('/braintagger', async function (req, res) {
         } else if (preData.name == "TagMeTune") {
             DB = tag_me_tune
             trialDB = tag_me_tune_trials
-        } else {
+        } else if (preData.name.includes("TagMeMood")) {
+            preData.blockNumber = data.isPractice ? "practice" : "full";
+
+            DB = tag_me_mood
+            trialDB = tag_me_mood_trials
+        }else {
             throw Error("Invalid name of cognitive centivizer")
         }
         const aggregateData = await DB.create(preData)
@@ -309,6 +317,32 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.tune = t.tune;
                 indTrial.blockNumber = t.blockNum;  // Each tune game has 4 blocks
                 indTrial.prime = t.prime;
+            } else if(preData.name.includes("TagMeMood")) {
+                if (t.distractorLocations.length !== t.distractorExpressions.length) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "distractors locations and distractor expressions must have the same length"
+                    })
+                }
+                const trialScore = t.scoreChange + (t.holeId === t.targetLocation ? 1 : -1)
+                
+                indTrial.holeId = 0;
+                indTrial.accuracy = t.holeId === t.targetLocation;
+                indTrial.trialScore = trialScore;
+                indTrial.target = t.target;
+
+                // make sure these match frontend 
+                indTrial.targetLocation = t.targetLocation
+                indTrial.isSameTargetExpression = t.isSameTargetExpression
+                indTrial.isSameTargetLocation = t.isSameTargetLocation
+                indTrial.isSameDistractorExpression = t.isSameDistractorExpression
+                indTrial.targetExpression = t.targetExpression
+                indTrial.firstDistractorLocation = t.distractorLocations.length > 0 ? t.distractorLocations[0] : null
+                indTrial.secondDistractorLocation = t.distractorLocations.length > 0 ? t.distractorLocations[1] : null
+                indTrial.firstDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[0]: null
+                indTrial.secondDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[0]: null
+                indTrial.isDistractorTrial = t.distractorLocations.length > 0
+                indTrial.isDistractorHit = t.interactionType in t.distractorLocations; // FIX
             } else {
                 throw Error("Invalid name of cognitive centivizer")
             }
