@@ -324,10 +324,10 @@ router.post('/braintagger', async function (req, res) {
                         message: "distractors locations and distractor expressions must have the same length"
                     })
                 }
-                const trialScore = t.scoreChange + (t.interactionType in t.targetLocations ? 1 : -1)
+                const trialScore = t.scoreChange + (t.holeId === t.targetLocation ? 1 : -1)
                 
-                indTrial.responseLocation = t.interactionType;
-                indTrial.accuracy = t.interactionType in t.targetLocations;
+                indTrial.holeId = 0;
+                indTrial.accuracy = t.holeId === t.targetLocation;
                 indTrial.trialScore = trialScore;
                 indTrial.target = t.target;
 
@@ -342,7 +342,7 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.firstDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[0]: null
                 indTrial.secondDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[0]: null
                 indTrial.isDistractorTrial = t.distractorLocations.length > 0
-                indTrial.isDistractorHit = t.interactionType in t.distractorLocations;
+                indTrial.isDistractorHit = t.interactionType in t.distractorLocations; // FIX
             } else {
                 throw Error("Invalid name of cognitive centivizer")
             }
