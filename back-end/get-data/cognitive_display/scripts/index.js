@@ -14,6 +14,8 @@ $(document).ready(async function () {
                 study = "coda"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Tune Data") !== -1) {
                 study = "tune"
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Mood Data") !== -1) {
+                study = "mood"
             }
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""

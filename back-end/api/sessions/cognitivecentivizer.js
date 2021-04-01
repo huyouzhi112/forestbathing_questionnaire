@@ -336,7 +336,7 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.isSameTargetExpression = t.isSameTargetExpression
                 indTrial.isSameTargetLocation = t.isSameTargetLocation
                 indTrial.isSameDistractorExpression = t.isSameDistractorExpression
-
+                indTrial.targetExpression = t.targetExpression
                 indTrial.firstDistractorLocation = t.distractorLocations.length > 0 ? t.distractorLocations[0] : null
                 indTrial.secondDistractorLocation = t.distractorLocations.length > 0 ? t.distractorLocations[1] : null
                 indTrial.firstDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[0]: null
