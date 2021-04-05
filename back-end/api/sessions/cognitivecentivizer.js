@@ -80,7 +80,8 @@ router.post('/braintagger/participant', async function (req, res) {
               ["TagMeAgainEasyOne", "TagMeAgainMediumOne", "TagMeAgainHardOne"],
               ["TagMeAgainEasyTwo", "TagMeAgainMediumTwo", "TagMeAgainHardTwo"],
               ["TagMeAgainEasy", "TagMeAgainMedium", "TagMeAgainHard"],
-              ["TagMeAgainEasyTwoV2", "TagMeAgainMediumTwoV2", "TagMeAgainHardTwoV2"]
+              ["TagMeAgainEasyTwoV2", "TagMeAgainMediumTwoV2", "TagMeAgainHardTwoV2"],
+              ["TagMeMoodBaseline", "TagMeMoodAll", "TagMeMoodNeutral", "TagMeMoodFearful", "TagMeMoodHappy"]
             ];
 
             // Remove items not in game array
