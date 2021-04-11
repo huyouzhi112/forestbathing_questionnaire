@@ -249,7 +249,7 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
 		}else if (req.params.user_type == global.resident){
             let tf = await determineIfUserIsOnline(user.ResidentControllerId,global.EPAU)
             if(tf){
-				const controller = await EPAUSQL.findByPk(user.ResidentControllerId)
+				onlineController = await EPAUSQL.findByPk(user.ResidentControllerId)
 				// io.to(user.ResidentControllerId).emit('friend_login',decodedToken)
 
 			}
