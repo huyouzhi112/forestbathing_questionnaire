@@ -51,6 +51,7 @@ data.forEach((datapoint, index) => {
 return matchingData
 }
 function createSearchBar(entities, recreateListFunction){
+    console.log(entities)
    const search =  document.createElement("input")
    search.setAttribute('type','text')
    search.addEventListener('keyup', (e) => {
@@ -251,6 +252,7 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunc
 }
 
 function valueFromTitles(title, entity) {
+    console.log(title,entity)
     if (title == global.group || title == global.resident || title == global.staff || title == "friends") {
         return entity[title].length
 
@@ -292,8 +294,8 @@ function valueFromTitles(title, entity) {
         if(entity['affiliation']){
             return entity['affiliation'].affiliation_name
         }
-
-
+        return entity['affiliation_name']
+ 
     }else if(title == 'EPAU_name'){
         if(entity['EPAU']){
             return entity['EPAU'].first_name +  entity['EPAU'].last_name 
