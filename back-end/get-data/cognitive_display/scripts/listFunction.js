@@ -97,7 +97,7 @@ function createTitles(entity_type, study) {
                 reactionTime: "Response Time",
                 blockNumber: "Block Number",
                 gameName: "Game",
-                trailNum: "Trial Number",
+                trialNum: "Trial Number",
                 accuracy: "Accuracy",
                 scoreChange: "RTScore",
                 trialScore: "Trial Score",
