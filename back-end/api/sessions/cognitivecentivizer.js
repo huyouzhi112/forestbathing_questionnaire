@@ -333,6 +333,7 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.target = t.target;
 
                 // make sure these match frontend 
+                indTrial.responseLocation = t.holeId
                 indTrial.targetLocation = t.targetLocation
                 indTrial.isSameTargetExpression = t.isSameTargetExpression
                 indTrial.isSameTargetLocation = t.isSameTargetLocation
