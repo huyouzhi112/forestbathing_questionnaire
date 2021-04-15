@@ -12,7 +12,7 @@ router.route('/')
     try {
         req.body.ip_address = getipaddress.getIp(req);
         await fs.writeFile(path.join(`${PATH_TO_GAME_DATA}`,`${Date.now()}.json`), JSON.stringify(req.body))
-        return res.status(200).json({
+        return res.status(201).json({
             success: true,
             message:"Data received successfully"
         })
