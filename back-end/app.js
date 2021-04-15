@@ -295,7 +295,8 @@ app.use('/api/cognitive-centivizer'/* , reqLogging ,checkAuth,*/, cognitiveCenti
 // app.use('/api/experiential-centivizer-vr', reqLogging,checkAuth, virtualReality);
 // app.use('/api/travel-video', checkAuth, travelVideo);
 // app.use('/api/personal-tv', checkAuth, personalTv);
-
+const physicalCentivizer = require("./api/sessions/physicalCentivizer")
+app.use(`/api/physical-centivizer`, physicalCentivizer);
 app.use(`/api/${global.system}`, system);
 app.use(`/api/${global.EPAU}`, EPAUroutes);
 app.use(`/api/${global.ENPAU}`, ENPAUroutes);
