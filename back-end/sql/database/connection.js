@@ -9,7 +9,7 @@ const sequelize = new Sequelize(process.env.SQLdatabase, process.env.databaseUse
 
     operatorAliases:false
 })
-sequelize.sync({alter:true}).then(() => console.log('Completed!'))
+//sequelize.sync({alter:true}).then(() => console.log('Completed!'))
 
 
 
