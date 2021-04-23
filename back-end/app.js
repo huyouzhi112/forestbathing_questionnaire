@@ -191,6 +191,7 @@ app.use("/tune", express.static(path.join("cognitive-centivizer-tune/build")));
 app.use("/codav2", express.static(path.join("cognitive-centivizer-codav2/build")));
 app.use("/mood", express.static(path.join("cognitive-centivizer-mood/build")));
 app.use("/codav2b", express.static(path.join("cognitive-centivizer-codav2b/build")));
+app.use("/codav3", express.static(path.join("cognitive-centivizer-codav3/build")));
 
 //files
 // const canAccessFiles = require("./middleware/fileAccess")
