@@ -267,6 +267,8 @@ router.post('/braintagger', async function (req, res) {
         const aggregateData = await DB.create(preData)
         let preTrials = []
         let countId = 0
+        let prevTrial;
+        let attemptNum = 0;
         data.trials.forEach((t) => {
             let indTrial = {
                 cognitiveCentivizerId: aggregateData.id,
@@ -283,6 +285,14 @@ router.post('/braintagger', async function (req, res) {
                 scoreChange: t.scoreChange
             }
             countId++
+
+            // Calculate the attempt number
+            if (prevTrial != t.trialNum) {
+                attemptNum = 0;
+            }
+            attemptNum++
+            prevTrial = t.trialNum;
+
             if (preData.name == "TagMeQuick") {
 
             } else if (preData.name == "TagMeSame") {
@@ -341,9 +351,11 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.firstDistractorLocation = t.distractorLocations.length > 0 ? t.distractorLocations[0] : null
                 indTrial.secondDistractorLocation = t.distractorLocations.length > 0 ? t.distractorLocations[1] : null
                 indTrial.firstDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[0]: null
-                indTrial.secondDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[0]: null
+                indTrial.secondDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[1]: null
                 indTrial.isDistractorTrial = t.distractorLocations.length > 0
                 indTrial.isDistractorHit = t.distractorLocations.includes(t.holeId);
+                indTrial.targetThere = t.targetLocation != null
+                indTrial.attemptNum = attemptNum
             } else {
                 throw Error("Invalid name of cognitive centivizer")
             }

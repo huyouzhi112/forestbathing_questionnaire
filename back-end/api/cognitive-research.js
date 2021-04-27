@@ -190,7 +190,7 @@ router.get('/study/:studyId', async function (req, res) {
         case "41fbe28e-0def-4c9a-82d2-23a8e74a629b": // TAG-ME-MOOD
             selectQuery = `SELECT * FROM (
                 SELECT 
-                cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, trialScore, responseLocation, accuracy, targetLocation, isSameTargetLocation, targetExpression, isSameTargetExpression, isDistractorTrial, firstDistractorLocation, firstDistractorExpression, secondDistractorLocation, secondDistractorExpression, isSameDistractorExpression, isDistractorHit
+                cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, trialScore, responseLocation, accuracy, targetLocation, isSameTargetLocation, targetExpression, isSameTargetExpression, isDistractorTrial, firstDistractorLocation, firstDistractorExpression, secondDistractorLocation, secondDistractorExpression, isSameDistractorExpression, isDistractorHit, attemptNum, targetThere
                 FROM \`production_database\`.\`tagme-mood-trials\`) as data 
                 JOIN (
                 SELECT  id, participantNumber, sessionNumber, studyId, blockNumber, name as gameName
@@ -198,7 +198,7 @@ router.get('/study/:studyId', async function (req, res) {
                 WHERE studyId=:studyId
                 ) AS game
                 ON data.cognitiveCentivizerId=game.id
-                ORDER BY cognitiveCentivizerId, trialNum, reactionTime;`
+                ORDER BY cognitiveCentivizerId, trialNum, attemptNum;`
             break;
         default:
             selectQuery = query;

@@ -40,6 +40,8 @@ module.exports = sequelize.define("tagme-mood-trial", {
     firstDistractorExpression: Sequelize.STRING,
     secondDistractorExpression: Sequelize.STRING,
     isDistractorHit: Sequelize.BOOLEAN,
+    targetThere: Sequelize.BOOLEAN,
+    attemptNum: Sequelize.INTEGER,
     // foreign key referenece to tag-me-name.js
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
