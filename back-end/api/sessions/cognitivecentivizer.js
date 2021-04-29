@@ -336,7 +336,7 @@ router.post('/braintagger', async function (req, res) {
                     })
                 }
                 const trialScore = t.scoreChange + (t.holeId == t.targetLocation ? 1 : -1)
-                
+                const accuracy = t.interactionType.includes("correct")
                 indTrial.accuracy = t.holeId == t.targetLocation;
                 indTrial.trialScore = trialScore;
                 indTrial.target = t.target;
@@ -347,12 +347,19 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.isSameTargetExpression = t.isSameTargetExpression
                 indTrial.isSameTargetLocation = t.isSameTargetLocation
                 indTrial.isSameDistractorExpression = t.isSameDistractorExpression
-                indTrial.targetExpression = t.targetExpression
+
+                // Targets
+                indTrial.firstTargetExpression = t.targetExpressions.length > 0 ? t.targetExpressions[0]: null
+                indTrial.firstTargetLocation = t.targetLocations.length > 0 ? t.targetLocations[0]: null
+                indTrial.secondTargetExpression = t.targetExpressions.length > 1 ? t.targetExpressions[1]: null
+                indTrial.secondTargetLocation = t.targetLocations.length > 1 ? t.targetLocations[1]: null
+
+                // Distractors
                 indTrial.firstDistractorLocation = t.distractorLocations.length > 0 ? t.distractorLocations[0] : null
-                indTrial.secondDistractorLocation = t.distractorLocations.length > 0 ? t.distractorLocations[1] : null
+                indTrial.secondDistractorLocation = t.distractorLocations.length > 1 ? t.distractorLocations[1] : null
                 indTrial.firstDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[0]: null
-                indTrial.secondDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[1]: null
-                indTrial.isDistractorTrial = t.distractorLocations.length > 0
+                indTrial.secondDistractorExpression = t.distractorExpressions.length > 1 ? t.distractorExpressions[1]: null
+                indTrial.isDistractorTrial = t.distractorLocations.length == 2
                 indTrial.isDistractorHit = t.distractorLocations.includes(t.holeId);
                 indTrial.targetThere = t.targetLocation != null
                 indTrial.attemptNum = attemptNum
