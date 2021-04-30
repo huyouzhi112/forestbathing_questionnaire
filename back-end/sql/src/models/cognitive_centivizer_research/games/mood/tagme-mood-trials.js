@@ -28,8 +28,10 @@ module.exports = sequelize.define("tagme-mood-trial", {
     // game specific fields
     accuracy: Sequelize.STRING,
     trialScore: Sequelize.STRING,
-    targetLocation: Sequelize.INTEGER,
-    targetExpression: Sequelize.STRING,
+    firstTargetLocation: Sequelize.INTEGER,
+    firstTargetExpression: Sequelize.STRING,
+    secondTargetLocation: Sequelize.INTEGER,
+    secondTargetExpression: Sequelize.STRING,
     responseLocation: Sequelize.INTEGER,
     isSameTargetLocation: Sequelize.BOOLEAN,
     isSameTargetExpression: Sequelize.BOOLEAN,
