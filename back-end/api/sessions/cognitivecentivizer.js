@@ -335,9 +335,11 @@ router.post('/braintagger', async function (req, res) {
                         message: "distractors locations and distractor expressions must have the same length"
                     })
                 }
-                const trialScore = t.scoreChange + (t.holeId == t.targetLocation ? 1 : -1)
                 const accuracy = t.interactionType.includes("correct")
-                indTrial.accuracy = t.holeId == t.targetLocation;
+
+                const trialScore = t.scoreChange + (accuracy ? 1 : -1)
+                
+                indTrial.accuracy = accuracy;
                 indTrial.trialScore = trialScore;
                 indTrial.target = t.target;
 
