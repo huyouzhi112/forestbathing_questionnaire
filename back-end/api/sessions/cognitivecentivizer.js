@@ -360,9 +360,9 @@ router.post('/braintagger', async function (req, res) {
                 indTrial.secondDistractorLocation = t.distractorLocations.length > 1 ? t.distractorLocations[1] : null
                 indTrial.firstDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[0]: null
                 indTrial.secondDistractorExpression = t.distractorExpressions.length > 1 ? t.distractorExpressions[1]: null
-                indTrial.isDistractorTrial = t.distractorLocations.length == 2
+                indTrial.isDistractorTrial = t.hasDistractor
                 indTrial.isDistractorHit = t.distractorLocations.includes(t.holeId);
-                indTrial.targetThere = t.targetLocations.length > 0
+                indTrial.targetThere = t.hasTarget
                 indTrial.attemptNum = attemptNum
             } else {
                 throw Error("Invalid name of cognitive centivizer")
