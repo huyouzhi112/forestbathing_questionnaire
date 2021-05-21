@@ -3,15 +3,32 @@
 const express = require('express');
 const router = express.Router();
 
-const fs = require('fs').promises;
-const path = require("path")
 const getipaddress = require('../../controllers/getIPaddress');
-const PATH_TO_GAME_DATA = 'physical_centivizer_data'
+const race_with_me_session = require('../../sql/src/models/physical_centivizer/race_with_me_session')
+const race_with_me_events = require('../../sql/src/models/physical_centivizer/race_with_me_events')
+
 router.route('/')
 .post(async (req,res)=>{
     try {
-        req.body.ip_address = getipaddress.getIp(req);
-        await fs.writeFile(path.join(`${PATH_TO_GAME_DATA}`,`${Date.now()}.json`), JSON.stringify(req.body))
+        const game_data = req.body
+        const session_data = await race_with_me_session.create({
+            ip_address: getipaddress.getIp(req),
+            user_id: game_data.userID,
+            start_time: game_data.start_time, 
+            end_time: game_data.end_time,
+            video: game_data.videoPlayed.videoName
+        });
+        let events = [];
+        game_data.eventList.forEach(event => {
+            events.push({
+                session_id: session_data.dataValues.session_id,
+                interaction: event.interaction,
+                timestamp: event.timestamp,
+                typeOfInteraction: event.typeOfInteraction,
+                elapsedTime: event.elapsedTime
+            })
+        })
+        const events_data = await race_with_me_events.bulkCreate(events);
         return res.status(201).json({
             success: true,
             message:"Data received successfully"

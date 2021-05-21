@@ -52,8 +52,7 @@ const tag_me_only_trials = require("../../sql/src/models/cognitive_centivizer_re
 const tag_me_only_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-interactions")
 const tag_me_only_misses = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-misses")
 const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
-const { ConsoleTransportOptions } = require('winston/lib/winston/transports');
-const { NonQuotedColumnParser } = require('fast-csv/build/src/parser');
+
 
 router.post('/braintagger/participant', async function (req, res) {
     try {
