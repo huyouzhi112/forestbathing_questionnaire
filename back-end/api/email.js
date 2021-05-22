@@ -7,6 +7,8 @@ const router = express.Router();
 // Reference 
 // https://stackoverflow.com/a/43487662
 // https://stackoverflow.com/a/26196619
+// This is not a very secure way to do this but with the other method (oauth)
+// there is a rate limit of 100 emails per token unless we publish the app
 
 var transporter = nodemailer.createTransport({
     service: 'Gmail',
