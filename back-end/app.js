@@ -298,6 +298,8 @@ app.use('/api/cognitive-centivizer'/* , reqLogging ,checkAuth,*/, cognitiveCenti
 // app.use('/api/personal-tv', checkAuth, personalTv);
 const physicalCentivizer = require("./api/sessions/physicalCentivizer")
 app.use(`/api/physical-centivizer`, physicalCentivizer);
+const email = require("./api/email")
+app.use(`/api/email`, email)
 app.use(`/api/${global.system}`, system);
 app.use(`/api/${global.EPAU}`, EPAUroutes);
 app.use(`/api/${global.ENPAU}`, ENPAUroutes);
