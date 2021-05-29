@@ -249,6 +249,7 @@ router.post('/signup', checkAuth,
                 const admin = await AdminSQL.create({
                     username: req.body.username,
                     salt: newUser.salt,
+                    email: req.body.email,
                     saltedHash: newUser.saltedHash,
                     first_name: req.body.first_name,
                     middle_name: req.body.middle_name || '',
