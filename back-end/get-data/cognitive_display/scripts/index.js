@@ -10,21 +10,21 @@ $(document).ready(async function () {
     document.getElementById('fetchDataButton').addEventListener('click', async () => {
         try {
             let study = ""
-            if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Coda Data") !== -1) {
-                study = "coda"
-            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Tune Data") !== -1) {
-                study = "tune"
-            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Mood Data") !== -1) {
-                study = "mood"
-            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Engagement Study Data") !== -1) {
+            if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Only Data") !== -1) {
+                study = "only"
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Again Data") !== -1) {
+                study = "again"
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Bigger Data") !== -1) {
+                study = "bigger"
+            } /*else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Engagement Study Data") !== -1) {
                 study = "engagement_study"
-            }
+            }*/
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
             if ($('#participantNumText').length > 0) {
                 participantNum = document.getElementById('participantNumText').value
             }
-            const gameData = await fetchGameDataForStudy(studyId, participantNum, study == "engagement_study")
+            const gameData = await fetchGameDataForStudy(studyId, participantNum, 1/*study == "engagement_study"*/)
             createCSV(createTitles(global.cognitive_centivizer, study), gameData)
         } catch (e) {
             console.log(e)
