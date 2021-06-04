@@ -139,6 +139,7 @@ function createTitles(entity_type, study) {
                 rewardCondition: "rewardCondition",
                 engagementQ: "engagementQ",
                 ratings: "ratings"
+                
             };
         }
         return {

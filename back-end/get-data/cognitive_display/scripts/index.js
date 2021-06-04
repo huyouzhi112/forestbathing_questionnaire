@@ -17,7 +17,7 @@ $(document).ready(async function () {
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Mood Data") !== -1) {
                 study = "mood"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Engagement Study Data") !== -1) {
-                study = "engagement_study"
+                study = "engagement_study" 
             }
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
