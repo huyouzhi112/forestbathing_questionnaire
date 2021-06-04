@@ -53,7 +53,7 @@ function sortData(data, title) {
 }
 function createTitles(entity_type, study) {
     if (entity_type == global.cognitive_centivizer) {
-        if (study === "coda") {
+        /*if (study === "coda") {
             return {
                 gameID: "Game ID",
                 participantNumber: "Participant Number",
@@ -119,8 +119,8 @@ function createTitles(entity_type, study) {
                 isSameDistractorExpression: "Distractor Is Same Expression",
                 startTime: "Date Time"
             };
-        } else if (study == "engagement_study") {
-            return {
+        } else if (study == "engagement_study") {*/
+            return { // data fields for engagement study new games
                 participantNumber: "Participant Number",
                 sessionNumber: "Session Number",
                 startTime: "StartTime",
@@ -139,8 +139,7 @@ function createTitles(entity_type, study) {
                 rewardCondition: "rewardCondition",
                 engagementQ: "engagementQ",
                 ratings: "ratings"
-                
-            };
+            };/*
         }
         return {
             studyId: "studyId",
@@ -179,7 +178,7 @@ function createTitles(entity_type, study) {
             trialNum: "trialNum",
             updatedAt: "updatedAt",
             waitTime: "waitTime",
-        };
+        };*/
     } else if (entity_type == global.interactions) {
         return {
             cognitiveCentivizerId: "Game ID",
