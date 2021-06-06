@@ -1,0 +1,59 @@
+"use strict";
+
+const Sequelize = require('sequelize');
+const sequelize = require('../../../../../database/connection')
+
+module.exports = sequelize.define('tagme-engagement-trials', {
+    cognitiveCentivizerId: {
+      type: Sequelize.UUID,
+      references: {
+        model: 'tagme-engagement',
+        key: 'id'
+    },
+      primaryKey: true
+    },
+    trialNum: {
+      type: Sequelize.INTEGER,
+        primaryKey: true
+    },
+    startTime: {
+      type: Sequelize.DATE,
+      allowNull: true
+    },
+    holeIds: {
+      type: Sequelize.STRING,
+      allowNull: true
+    },
+    moleTypes: {
+      type: Sequelize.STRING,
+      allowNull: true
+    },
+    greaterNumber: {
+      type: Sequelize.INTEGER,
+      allowNull: true
+    },
+    holeId: {
+      type: Sequelize.INTEGER,
+      allowNull: true
+    },
+    reactionTime: {
+      type: Sequelize.INTEGER,
+      allowNull: true
+    },
+    moleType: {
+      type: Sequelize.STRING,
+      allowNull: true
+    },
+    interactionType: {
+      type: Sequelize.STRING,
+      allowNull: true
+    },
+    scoreChange: {
+      type: Sequelize.INTEGER,
+      allowNull: true
+    },
+    isCongruent: {
+      type: Sequelize.TINYINT,
+      allowNull: true
+    }
+  });
