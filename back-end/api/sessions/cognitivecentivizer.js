@@ -395,6 +395,58 @@ router.post('/braintagger', async function (req, res) {
     }
 })
 
+router.get('/braintagger/lastsession/:gameName/:pNum', async function (req, res) {
+    try {
+        const query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-\` + :gameName 
+        WHERE participantNumber = :pNum
+        ORDER BY updatedAt DESC
+        LIMIT 1 OFFSET 1;`
+        const lastScore = await sequelize.query(query,
+            {
+                replacements: { gameName: req.params.gameName,
+                                pNum: req.params.pNum },
+                type: sequelize.QueryTypes.SELECT
+            }
+        )
+
+        return res.status(201).json({
+            success: true,
+            body: lastScore
+        })
+    } catch (e) {
+        return res.status(500).json({ success: false, message: e.message })
+    }
+})
+
+router.get('/braintagger/leaderboard/:gameName/:pNum', async function (req, res) {
+    try {
+        const query = `SELECT JSON_ARRAYAGG(JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore)) FROM (
+            SELECT t1.participantNumber, t1.finalScore
+            FROM \`tagme-\`+ :gameName AS t1
+            LEFT JOIN \`tagme-\`+ :gameName AS t2
+            ON t1.participantNumber = t2.participantNumber
+            AND t1.updatedAt > t2.updatedAt
+            WHERE t2.id IS NULL
+            ORDER BY t1.finalScore DESC
+            LIMIT 10) AS tablename;`
+            
+        const lastTen = await sequelize.query(query,
+            {
+                replacements: { gameName: req.params.gameName,
+                                pNum: req.params.pNum },
+                type: sequelize.QueryTypes.SELECT
+            }
+        )
+
+        return res.status(201).json({
+            success: true,
+            body: lastTen
+        })
+    } catch (e) {
+        return res.status(500).json({ success: false, message: e.message })
+    }
+})
+
 function shuffle(array) {
     let counter = array.length;
 
