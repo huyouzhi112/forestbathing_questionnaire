@@ -17,14 +17,14 @@ $(document).ready(async function () {
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Mood Data") !== -1) {
                 study = "mood"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Engagement Study Data") !== -1) {
-                study = "engagement_study" 
+                study = "engagement" 
             }
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
             if ($('#participantNumText').length > 0) {
                 participantNum = document.getElementById('participantNumText').value
             }
-            const gameData = await fetchGameDataForStudy(studyId, participantNum, 1/*study == "engagement_study"*/)
+            const gameData = await fetchGameDataForStudy(studyId, participantNum, study == "engagement")
             createCSV(createTitles(global.cognitive_centivizer, study), gameData)
         } catch (e) {
             console.log(e)

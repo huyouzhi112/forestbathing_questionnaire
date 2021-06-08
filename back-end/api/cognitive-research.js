@@ -200,7 +200,7 @@ router.get('/study/:studyId', async function (req, res) {
                 ON data.cognitiveCentivizerId=game.id
                 ORDER BY cognitiveCentivizerId, trialNum, attemptNum;`
             break;
-            case "TODO: engagement study id here": // TAG-ME-ENGAGEMENT TODO
+            case "0b426c11-5bc5-4524-ade6-5ea365860dd2": // TAG-ME-ENGAGEMENT
             // Participant number, session number, start time, endtime, finalscore, isCongruent, holeIds, holeId, InteractionType, moleTypes, nBack,Name, Reaction time, point, block, reward condition, engagementQ, ratings
                 selectQuery = 
                     `WITH game as (SELECT  id, participantNumber, sessionNumber, studyId, nBack, blockNumber as block, name as gameName, rewardCondition
