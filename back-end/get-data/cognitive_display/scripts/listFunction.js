@@ -119,6 +119,22 @@ function createTitles(entity_type, study) {
                 isSameDistractorExpression: "Distractor Is Same Expression",
                 startTime: "Date Time"
             };
+        } else if (study == "Button Box") {
+            return {
+                participantNumber: "Participant Number",
+                age: "age",
+                buttonBoxType: "Button Box Type",
+                startTime: "StartTime",
+                endTime: "EndTime",
+                finalScore: "Final Score",
+                isCongruent: "isCongruent",
+                holeIds: "holeIds",
+                holeId: "holeId",
+                interactionType: "interactionType",
+                name: "name",
+                reactionTime: "reactionTime",
+                block: "block",
+            }
         }
         return {
             studyId: "studyId",
