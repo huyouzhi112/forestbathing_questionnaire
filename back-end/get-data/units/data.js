@@ -71,7 +71,18 @@ async function rentOutPhysicalUnit(unitId, renter_type, renterId){
     const res = await noBodyPostData(`physical-units/rent/${unitId}/${renter_type}/${renterId}`, "PUT");
     return res.message;
 }
-
+async function registerUnit(register_type, email, phone,unitId)
+{
+    let message = ""
+    try{
+        const res = await postData(`physical-units/register`, "POST",{ register_type, email, phone, unitId });
+        message = res.message
+    }catch(error){
+        message = String(error).split('/n')[0];
+    }
+    alert(message)
+    return message;
+}
 function postData(url = '', method, data = {}) {
     try{
         return fetch(API_PREFIX + url, {

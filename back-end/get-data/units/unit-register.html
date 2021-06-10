@@ -1,0 +1,30 @@
+<html>
+
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1,minimum-scale=1" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/downloadjs/1.4.8/download.js"></script>
+        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+        <script src="./moment-with-locales.js"></script>
+        <script src="./unit.js"></script>
+        <script src="./data.js"></script>
+
+    </head>
+
+    <body>
+        <h1>Register Your Unit</h1>
+        <form onsubmit="registerUnit(registertype.value, email.value, phone.value,unitid.value); return false">
+            <input type="email" placeholder="Email" id='email' name='email' required>
+            <input type="tel" id="phone" name="phone" placeholder="Phone: 123-456-7890" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" required>
+            <input type="text" placeholder="unit ID" id='unitid' name='unitid' required>
+            <select name="" id="registertype" class='input' name='registertype'>
+                <option value="EPAU">EPAU</option>
+                <option value="admin">Admin</option>
+            </select> <br> <br>
+            <input type="submit" value="Register" />
+        </form>
+    </body>
+
+</html>
