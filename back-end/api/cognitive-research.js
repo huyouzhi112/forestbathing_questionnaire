@@ -204,7 +204,7 @@ router.get('/study/:studyId', async function (req, res) {
             // Participant number, session number, start time, endtime, finalscore, isCongruent, holeIds, holeId, InteractionType, moleTypes, nBack,Name, Reaction time, point, block, reward condition, engagementQ, ratings
                 selectQuery = 
                     `WITH game as (SELECT  id, participantNumber, sessionNumber, studyId, nBack, blockNumber as block, name as gameName, rewardCondition
-                    FROM \`production_database\`.\`tagme-engagement\` WHERE studyId=:studyId)
+                    FROM \`production_database\`.\`tagme-engagement\`)
                     SELECT * FROM
                     (game
                     JOIN

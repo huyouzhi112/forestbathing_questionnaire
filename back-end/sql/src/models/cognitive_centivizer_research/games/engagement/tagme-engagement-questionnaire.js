@@ -62,13 +62,13 @@ module.exports = sequelize.define('tagme-engagement-questionnaire', {
       allowNull: true
     },
     engagementQ: {
-      type: Sequelize.STRING(36),
+      type: Sequelize.STRING,
       allowNull: true,
       primaryKey: true
     },
     // This stores a single rating for the given engagementQ
     ratings: {
-      type: Sequelize.INT,
+      type: Sequelize.INTEGER,
       allowNull: true
     }
   });

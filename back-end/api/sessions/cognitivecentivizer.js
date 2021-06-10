@@ -53,6 +53,10 @@ const tag_me_only_interactions = require("../../sql/src/models/cognitive_centivi
 const tag_me_only_misses = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-misses")
 const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
 
+const tag_me_engagement = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement")
+const tag_me_engagement_trials = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement-trials")
+const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement-questionnaire")
+
 
 router.post('/braintagger/participant', async function (req, res) {
     try {
@@ -199,6 +203,10 @@ router.post('/braintagger', async function (req, res) {
         //         message: "Already recorded"
         //     })
         // }
+        if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
+            DB = tag_me_engagement
+            trialDB = tag_me_engagement_trials
+        } 
         if (preData.name == "TagMeQuick") {
             DB = tag_me_quick
             trialDB = tag_me_quick_trials
@@ -420,7 +428,7 @@ router.get('/braintagger/lastsession/:gameName/:pNum', async function (req, res)
 
 router.get('/braintagger/leaderboard/:gameName/:pNum', async function (req, res) {
     try {
-        const query = `SELECT JSON_ARRAYAGG(JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore)) FROM (
+        const query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM (
             SELECT t1.participantNumber, t1.finalScore
             FROM \`production_database\`.\`tagme-`+req.params.gameName+`\` AS t1
             LEFT JOIN \`production_database\`.\`tagme-`+req.params.gameName+`\` AS t2
@@ -428,7 +436,7 @@ router.get('/braintagger/leaderboard/:gameName/:pNum', async function (req, res)
             AND t1.endTime > t2.endTime
             WHERE t2.id IS NULL
             ORDER BY t1.finalScore DESC
-            LIMIT 10) AS tablename;`
+            LIMIT 10) AS json;`
             
         const lastTen = await sequelize.query(query,
             {
@@ -440,7 +448,7 @@ router.get('/braintagger/leaderboard/:gameName/:pNum', async function (req, res)
 
         return res.status(201).json({
             success: true,
-            body: lastTen
+            body: lastTen[0]["JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore))"] //Not sure why it returns with this structure/name
         })
     } catch (e) {
         return res.status(500).json({ success: false, message: e.message })

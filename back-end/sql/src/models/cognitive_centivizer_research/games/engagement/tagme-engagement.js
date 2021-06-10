@@ -15,8 +15,7 @@ module.exports = sequelize.define('tagme-engagement', {
             model: 'cognitiveStudies',
             key: 'id'
         },
-        allowNull:false,
-        primaryKey: true
+        allowNull:false
     },
     sessionNumber: {
       type: Sequelize.INTEGER,
@@ -39,8 +38,7 @@ module.exports = sequelize.define('tagme-engagement', {
       references: {
             model: 'residents',
             key: 'id'
-        },
-      primaryKey:true
+        }
     },
     name: {
       type: Sequelize.STRING(255),
