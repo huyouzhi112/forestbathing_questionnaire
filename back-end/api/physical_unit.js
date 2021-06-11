@@ -186,34 +186,33 @@ router.route('/rent/:unitId/:renter_type/:renterId')
 )
 
 router.route('/register')
-.post(
-    checkAuth,
-    async function (req, res) {
-        try
-        {
-            //check the authority of the user
-            if (req.userData.user_type !== global.admin & req.userData.user_type !== global.EPAU){
-                return res.status(401).json({
-                    success: false,
-                    message: "Only an admin or EPAU can register a unit"
+    .post(
+        checkAuth,
+        async function (req, res) {
+            try {
+                //check the authority of the user
+                if (req.userData.user_type !== global.admin & req.userData.user_type !== global.EPAU) {
+                    return res.status(401).json({
+                        success: false,
+                        message: "Only an admin or EPAU can register a unit"
+                    })
+                }
+                let { email, phone, unitId } = req.body;
+                const createTableResponse = await PhysicalUnitManagerSQL.sync({ alter: true })
+                const response = await PhysicalUnitManagerSQL.create({
+                    id: unitId,
+                    managerType: req.userData.user_type,
+                    managerEmail: email,
+                    managerPhone: phone,
                 })
+                return res.status(200).json({
+                    success: true,
+                    message: "Unit registered successfully"
+                })
+            } catch (error) {
+                console.log(error);
+                return errors_list.general(res, error);
             }
-            let { register_type, email, phone, unitId } = req.body;
-            const createTableResponse = PhysicalUnitManagerSQL.sync({alter:true})
-            const response = await PhysicalUnitManagerSQL.create({
-                id: unitId,
-                managerType: register_type,
-                managerEmail: email,
-                managerPhone: phone,
-            })
-            return res.status(200).json({
-                success: true,
-                message: "Unit registered successfully"
-            })
-        } catch (error){
-            console.log(error);
-            return errors_list.general(res, error);
         }
-    }
-)
+    )
 module.exports = router;

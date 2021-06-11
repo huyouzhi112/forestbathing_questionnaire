@@ -74,10 +74,10 @@ async function rentOutPhysicalUnit(unitId, renter_type, renterId){
 async function postRegisterUnit(data) {
     return await postData(`physical-units/register`, "POST", data);
 }
-async function registerUnit(register_type, email, phone, unitId) {
+async function registerUnit(email, phone, unitId) {
     let message = ""
     try {
-        const res = postRegisterUnit({ register_type, email, phone, unitId })
+        const res = await postRegisterUnit({ email, phone, unitId })
         message = res.message
     } catch (error) {
         message = String(error).split('/n')[0];
@@ -97,7 +97,7 @@ async function signUp(username, password, first_name, last_name, email, phone, u
             await createAdmin(userData)
         }
         await login(user_type, username, password)
-        await postRegisterUnit({ user_type, email, phone, unitId })
+        await postRegisterUnit({ email, phone, unitId })
         message = "User created and unit linked successfully"
     }
     catch (error) {
