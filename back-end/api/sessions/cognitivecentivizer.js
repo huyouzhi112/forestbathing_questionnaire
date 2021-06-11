@@ -174,7 +174,7 @@ router.post('/braintagger', async function (req, res) {
     logger.debug(req)
     try {
         let data = req.body
-        let DB, trialDB, interactionDB, missDB;
+        let DB, trialDB, interactionDB, missDB, questionnaireDB;
         let preData = {
             totalTrials: data.totalTrials,
             studyId: data.studyId,
@@ -204,10 +204,16 @@ router.post('/braintagger', async function (req, res) {
         //     })
         // }
         if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
+            Data.blockNumber = data.isPractice ? "practice" : "full";
+            preData.rewardCondition = data.rewardCondition
+            if (preData.name.includes("TagMeAgain")) {
+                preData.nBack = data.nBack
+            }
+
             DB = tag_me_engagement
             trialDB = tag_me_engagement_trials
-        } 
-        if (preData.name == "TagMeQuick") {
+            questionnaireDB = tag_me_engagement_questionnaire
+        }else if (preData.name == "TagMeQuick") {
             DB = tag_me_quick
             trialDB = tag_me_quick_trials
             interactionDB = tag_me_quick_interactions
@@ -272,6 +278,7 @@ router.post('/braintagger', async function (req, res) {
             throw Error("Invalid name of cognitive centivizer")
         }
         const aggregateData = await DB.create(preData)
+
         let preTrials = []
         let countId = 0
         let prevTrial;
@@ -300,6 +307,11 @@ router.post('/braintagger', async function (req, res) {
             attemptNum++
             prevTrial = t.trialNum;
 
+            if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
+                if (preData.name == "TagMeBigger") {
+                    indTrial.isCongruent = t.isCongruent
+                }
+            } 
             if (preData.name == "TagMeQuick") {
 
             } else if (preData.name == "TagMeSame") {
@@ -378,11 +390,49 @@ router.post('/braintagger', async function (req, res) {
         })
         const trials = await trialDB.bulkCreate(preTrials)
 
+        if (typeof questionnaireDB !== 'undefined') {
+            let preQuestions = []
+            qNames = {a1 :"easyInstruction",
+                    a2: "enjoyment",
+                    a3: "frustration",
+                    a4: "concentrationDifficulty",
+                    a5: "wellPerformed",
+                    a6: "mentalStimulation",
+                    a7: "boredom",
+                    a8: "effort",
+                    a9: "repetitiveness",
+                    a10: "takeAgain",
+                    a11: "referral",
+                    a12: "taskFinishing"
+                }
+            
+            for (var key of Object.keys(data.survey)) {
+                let indQuestion = {
+                    engagementId: aggregateData.id,
+                    studyId: preData.studyId,
+                    sessionNumber: preData.sessionNumber,
+                    blockNumber: preData.blockNumber,
+                    orderNumber: preData.orderNumber,
+                    participantNumber: preData.participantNumber,
+                    participantId: NULL, // TODO
+                    name: preData.name,
+                    startTime: preData.startTime,
+                    endTime: preData.endTime,
+                    rewardCondition: preData.rewardCondition,
+                    engagementQ: qNames[key],
+                    ratings: data.survey[key]
+                }
+
+                preQuestions.push(indQuestion)
+            }
+            const questions = await questionnaireDB.bulkCreate(preQuestions)
+        }
         return res.status(200).json({
             success: true,
             message: "Successfully uploaded data",
             aggregateData: aggregateData,
             trials: trials
+
         })
     } catch (e) {
         if (e instanceof UniqueConstraintError) {
@@ -402,7 +452,8 @@ router.post('/braintagger', async function (req, res) {
         }
     }
 })
-const sequelize = require('../../sql/database/connection')
+const sequelize = require('../../sql/database/connection');
+const tagmeMood = require('../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood');
 router.get('/braintagger/lastsession/:gameName/:pNum', async function (req, res) {
     try {
         const query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-`+req.params.gameName+`\`

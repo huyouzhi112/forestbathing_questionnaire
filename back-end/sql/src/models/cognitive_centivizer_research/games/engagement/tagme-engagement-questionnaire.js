@@ -20,22 +20,15 @@ module.exports = sequelize.define('tagme-engagement-questionnaire', {
           key: 'id'
       },
       allowNull:false,
+      primaryKey: true
     },
     sessionNumber: {
       type: Sequelize.STRING(255),
-      allowNull: false
-    },
-    blockNumber: {
-      type: Sequelize.INTEGER,
-      allowNull: false
-    },
-    orderNumber: {
-      type: Sequelize.INTEGER,
-      allowNull: false
+      allowNull: true
     },
     participantNumber: {
       type: Sequelize.STRING(255),
-      allowNull: true
+      primaryKey: true
     },
     participantId: {
       type: Sequelize.UUID,
@@ -43,7 +36,7 @@ module.exports = sequelize.define('tagme-engagement-questionnaire', {
           model: 'residents',
           key: 'id'
       },
-      primaryKey: true
+      allowNull: true
     },
     name: {
       type: Sequelize.STRING(255),

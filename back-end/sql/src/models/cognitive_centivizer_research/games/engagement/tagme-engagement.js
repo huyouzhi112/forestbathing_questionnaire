@@ -22,12 +22,12 @@ module.exports = sequelize.define('tagme-engagement', {
       allowNull:false,
     },
     blockNumber: {
-      type: Sequelize.INTEGER,
-      allowNull: false
+      type: Sequelize.STRING(36),
+      allowNull: true
     },
     orderNumber: {
       type: Sequelize.INTEGER,
-      allowNull: false
+      allowNull: true
     },
     participantNumber: {
       type: Sequelize.STRING(255),
