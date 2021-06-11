@@ -71,17 +71,39 @@ async function rentOutPhysicalUnit(unitId, renter_type, renterId){
     const res = await noBodyPostData(`physical-units/rent/${unitId}/${renter_type}/${renterId}`, "PUT");
     return res.message;
 }
-async function registerUnit(register_type, email, phone,unitId)
-{
+async function postRegisterUnit(data) {
+    return await postData(`physical-units/register`, "POST", data);
+}
+async function registerUnit(register_type, email, phone, unitId) {
     let message = ""
-    try{
-        const res = await postData(`physical-units/register`, "POST",{ register_type, email, phone, unitId });
+    try {
+        const res = postRegisterUnit({ register_type, email, phone, unitId })
         message = res.message
-    }catch(error){
+    } catch (error) {
         message = String(error).split('/n')[0];
     }
     alert(message)
     return message;
+}
+async function signUp(username, password, first_name, last_name, email, phone, unitId, user_type) {
+    let message = ""
+    try {
+        const userData = { username, password, first_name, last_name, email }
+        console.log(userData)
+        if (user_type === "EPAU") {
+            await createEPAU(userData)
+        }
+        else if (user_type === "admin") {
+            await createAdmin(userData)
+        }
+        await login(user_type, username, password)
+        await postRegisterUnit({ user_type, email, phone, unitId })
+        message = "User created and unit linked successfully"
+    }
+    catch (error) {
+        message = String(error).split('/n')[0];
+    }
+    alert(message)
 }
 function postData(url = '', method, data = {}) {
     try{
