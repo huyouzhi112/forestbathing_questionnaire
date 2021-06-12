@@ -1,0 +1,79 @@
+<!-- 99.79.49:8081/friday.html?userid=ryan31404214 -->
+<html>
+    <h1>Cognitive Centivizer Data </h1>
+    <br>
+
+    <button id="but">Get Data</button>
+
+
+        </p> 
+         <br>
+         <br>
+         <br>
+         <br>
+         <br>
+         <p> If the current url doesn't contain your userid, enter your data and then press Get Data again:
+                <br>
+
+         <input type="text" style='width:50%' id='name' placeholder="Enter your name exactly as you did before">
+         <br>
+         <input type="text" style='width:50%' id='group' placeholder="Enter your group exactly as you did before">
+         <br>
+<!-- <button id="login">Group</button> -->
+<script>
+ const getData = async function () {
+        let userid=new URL(window.location.href).searchParams.get("userid");
+        if(!userid){
+
+            const name = document.getElementById('name').value
+            const group = document.getElementById('group').value
+            userid = name.split(' ').join('_').toLowerCase() + "-" + group.split(' ').join('_').toLowerCase() 
+
+        }
+        // let domain = 'http://localhost:8000/'
+        let domain =  'http://braintagger.com:80/'
+        fetch(domain + 'api/researchers/data/cognitive/'+userid, {
+            method: 'GET', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                // 'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+        })
+            .then(async(response) => {
+                const theresponse=await response.json()
+                console.log(theresponse.urlForData)
+                const url = theresponse.urlForData
+                alert("Visit this link or press okay: " + url)
+                location.href=url;
+                fetch(url, {
+                    method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                    mode: 'cors', // no-cors, cors, *same-origin
+                    cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                    credentials: 'same-origin', // include, *same-origin, omit
+                    headers: {
+                        'Content-Type': 'multipart/form-data'
+                        // 'Authorization': token
+                        // 'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    redirect: 'follow', // manual, *follow, error
+                    referrer: 'no-referrer', // no-referrer, *client
+                })
+
+            });
+
+    }
+
+    document.querySelector("#but").addEventListener('click', () => {
+        getData();
+    });
+    // document.querySelector("#login").addEventListener('click', group);
+
+</script>
+
+</html>

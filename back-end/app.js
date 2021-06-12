@@ -1,74 +1,211 @@
+"use strict";
+
 const express = require('express');
 const helmet = require('helmet');
 const bodyParser = require('body-parser');
 const logger = require('morgan');
 const session = require('cookie-session');
-const mongoose = require('mongoose');
 const cors = require('cors');
 // const https = require('https');
 // const fs = require('fs');
 const checkAuth = require('./middleware/check-auth');
-const isResearcher = require('./middleware/isResearcher')
 const path = require("path");
-
-// Declare api constiables
-const cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
-const experientialCentivizer = require('./api/sessions/experientialcentivizer');
-const virtualReality = require('./api/sessions/virtualreality')
-const personalTv = require('./api/sessions/personaltv');
-const travelVideo = require('./api/sessions/travelvideo');
-const physicalCentivizer = require('./api/sessions/physicalcentivizer');
-
-const system = require('./api/system')
-const admin = require('./api/admin')
-const groups = require('./api/groups');
-
-const user = require('./api/users');
-// const sessions = require('./back-end/api/sessions');
-const staffs = require('./api/staffs');
-const resident = require('./api/residents')
-// const scores = require('./back-end/api/scores');
-const residents = require('./api/residents');
-const researcher = require('./api/researcher')
-// const userType = require('./back-end/api/userTypes');
-const linked_accounts = require('./api/linkedAccount')
-const affiliations = require('./api/affiliation');
-
-const applications = require('./api/applications');
-const { errors } = require('celebrate');
 
 const port = process.env.PORT || 8000;
 const dbPort = process.env.DB_PORT || 27017;
 
 // Current AWS URL
-const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
+// const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer_newbrunswick';
+// // Connect to Database
+// mongoose.connect(dbURL);
+// const db = mongoose.connection;
+// db.on('error', console.error.bind(console, 'connection error:'));
+// db.once('open', function() {
+//     // we're connected!
+//     console.log('Connect to DB successfully');
+// });
+
+require("./sql/database/connection")
+require("./sql/database/relations")()
+// require("./sql/database/setupParanoid")()
+// require("./redis/connection")
+
+// Declare api constiables
+const cognitiveCentivizer = require('./api/sessions/cognitivecentivizer');
+
+const system = require('./api/system')
+const admin = require('./api/admin')
+const groups = require('./api/groups');
+
+const staffs = require('./api/staffs');
+const resident = require('./api/residents')
+const affiliations = require('./api/affiliation');
+const potentialFriendsList = require('./api/potentialFriendsList');
+const EPAUroutes = require('./api/EPAU')
+const ENPAUroutes = require('./api/ENPAU')
+const CentivizerPeopleRoutes = require('./api/centivizerpeople')
+const friendRoutes = require('./api/friend')
+const cognitveResearcherRoutes = require('./api/cognitive-research')
+const mediaRoutes = require('./api/media')
+const temporaryProfileLogin = require('./api/profile')
+const { errors } = require('celebrate');
+const AffiliationSQL = require('./sql/src/models/long_term_care_models/affiliation')
+const GroupSQL = require('./sql/src/models/long_term_care_models/group')
+const ResidentSQL = require('./sql/src/models/long_term_care_models/resident')
+const StaffSQL = require('./sql/src/models/long_term_care_models/staff')
+const AdminSQL = require('./sql/src/models/long_term_care_models/admin')
+// const ResearcherSQL = require('./sql/src/models/long_term_care_models/researcher')
+const SystemSQl = require('./sql/src/models/long_term_care_models/system')
+const EPAUSQL =require('./sql/src/models/external_paying_autonomous_user')
+const ENPAUSQL =require('./sql/src/models/external_non_paying_autonomous_user')
+
+
+const friend_ENPAU_ENPAU = require("./sql/src/models/friends/ENPAU_ENPAU_friend")
+const friend_EPAU_ENPAU = require("./sql/src/models/friends/EPAU_ENPAU_friend")
+const friend_EPAU_EPAU = require("./sql/src/models/friends/EPAU_EPAU_friend")
+const friend_EPAU_resident = require("./sql/src/models/friends/EPAU_resident_friend")
+const friend_resident_ENPAU = require("./sql/src/models/friends/resident_ENPAU_friend")
+const friend_resident_resident = require("./sql/src/models/friends/resident_resident_friend")
+
+
+const ENPAU_ENPAU_friend_request = require("./sql/src/models/friend_requests/ENPAU_ENPAU_friend_request")
+const EPAU_ENPAU_friend_request = require("./sql/src/models/friend_requests/EPAU_ENPAU_friend_request")
+const EPAU_EPAU_friend_request = require("./sql/src/models/friend_requests/EPAU_EPAU_friend_request")
+const EPAU_resident_friend_request = require("./sql/src/models/friend_requests/EPAU_resident_friend_request")
+const resident_ENPAU_friend_request = require("./sql/src/models/friend_requests/resident_ENPAU_friend_request")
+const resident_resident_friend_request = require("./sql/src/models/friend_requests/resident_resident_friend_request")
+
+
+const photoSQL = require("./sql/src/models/media/photo")
+const videoSQL = require("./sql/src/models/media/video")
+const photo_tag_relationSQL = require("./sql/src/models/media/photo_tag_relation")
+const tagSQL = require("./sql/src/models/media/tag")
+const video_tag_relationSQL = require("./sql/src/models/media/video_tag_relation")
+// const send_video_relationSQL = require("./sql/src/models/media/send_video_relation")
+// const send_photo_relationSQL = require("./sql/src/models/media/send_photo_relation")
+const notifications = require("./api/notification");
+const search = require('./api/search');
+
+const researcherCognitive = require('./sql/src/models/cognitive_centivizer_research/researcher')
+const researcherRoleCognitive = require('./sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
+
+// const again = require('./sql/src/models/cognitive_centivizer_research/games/tagme-again')
+// const bigger = require('./sql/src/models/cognitive_centivizer_research/games/tagme-bigger')
+// const only = require('./sql/src/models/cognitive_centivizer_research/games/tagme-only')
+// const same = require('./sql/src/models/cognitive_centivizer_research/games/tagme-same')
+// const where = require('./sql/src/models/cognitive_centivizer_research/games/tagme-where')
+// const tswitch = require('./sql/src/models/cognitive_centivizer_research/games/tagme-switch')
+// const quick = require('./sql/src/models/cognitive_centivizer_research/games/tagme-quick')
+const videoStreamingAPI = require('./api/videostreaming')
+const physicalUnitsAPI = require("./api/physical_unit")
+const game_videos = require('./api/gameVideos');
+const toRaceWithMeRoutes = require('./api/sessions/toRaceWithMe');
+const signupResidentRoutes = require('./api/signup-resident');
+// const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
+
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
 // const dbURL = 'mongodb://127.0.0.1:53771' + '/centivizer_newbrunswick';
 
-// Connect to Database
-mongoose.connect(dbURL);
-const db = mongoose.connection;
-db.on('error', console.error.bind(console, 'connection error:'));
-db.once('open', function() {
-    // we're connected!
-    console.log('Connect to DB successfully');
-});
 
 // Creat the server
 const app = express();
 const router = express.Router();
+app.set('trust proxy',true);
+// app.use (function (req, res, next) {
+//     console.log('wihiw')
+//     if (req.secure) {
+//             // request was via https, so do no special handling
+//             next();
+//     } else {
+//             // request was via http, so redirect to https
+//             res.redirect('https://' + req.headers.host + req.url);
+//     }
+// });
+// app.use(function(req, res, next) {
+//     if(!req.secure) {
+//       return res.redirect(['https://', req.get('Host'),":80/", req.url].join(''));
+//     }
+//     next();
+//   });
+
+// Remove powered-by header
+app.disable("x-powered-by");
+
+// Set up helmet
 app.use(helmet());
+
+// Prevent opening page in frame or iframe to protect from clickjacking
+app.use(helmet.frameguard({ action: 'deny' }))
+
+//NEED TO UNBLOCK ALL THE DATA SERVERS
+// Allow loading resources only from white-listed domains
+// app.use(helmet.contentSecurityPolicy({
+//     directives: {
+//       defaultSrc: ["'self'"],
+
+//       styleSrc: [   "'self'", 
+//                     'maxcdn.bootstrapcdn.com',
+//                     'use.fontawesome.com',
+//                     'stackpath.bootstrapcdn.com',
+//                 ],
+
+//       scriptSrc: [  "'self'", 
+//                     'ajax.googleapis.com', 
+//                     'maxcdn.bootstrapcdn.com',
+//                     'cdnjs.cloudflare.com',
+//                     'https://braintagger.com/',
+//                 ]
+//     }
+//   }))
+
+// Set up bodyParser
 app.use(bodyParser.json({limit:'10MB'}));
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use("/back-end/experiential-files", checkAuth);
-app.use("/back-end/experiential-files", isResearcher);
-app.use("/back-end/experiential-files", express.static(path.join("back-end/experiential-files")));
-app.use("/back-end/peddler-files", checkAuth);
-app.use("/back-end/peddler-files", isResearcher);
-app.use("/back-end/peddler-files", express.static(path.join("back-end/peddler-files")));
-app.use("/back-end/cognitive-files", checkAuth);
-app.use("/back-end/cognitive-files", isResearcher);
-app.use("/back-end/cognitive-files", express.static(path.join("back-end/cognitive-files")));
+
+
+app.use("/back-end/cognitivefriday-files", express.static(path.join("back-end/cognitivefriday-files")));
+
+app.use("/back-end/friday-lab-files", express.static(path.join("back-end/friday-lab-files")));
+app.use("/back-end/cognitivefmri-files", express.static(path.join("back-end/cognitivefmri-files")));
+app.use("/back-end/chinarural-files", express.static(path.join("back-end/chinarural-files")));
+// app.use("/back-end/forJapan-files", checkAuth);
+// // app.use("/back-end/forJapan-files", isResearcher);
+// app.use("/back-end/forJapan-files", express.static(path.join("back-end/forJapan-files")));
+// app.use("/back-end/japan-files", checkAuth);
+// app.use("/back-end/japan-files", isResearcher);
+// app.use("/back-end/japan-files", express.static(path.join("back-end/japan-files")));
+// app.use("/back-end/psy100-files", checkAuth);
+// app.use("/back-end/psy100-files", isResearcher);
+// app.use("/back-end/psy100-files", express.static(path.join("back-end/psy100-files")));
+app.use("/back-end/get-data", express.static(path.join("back-end/get-data")));
+// app.use("/back-end/bin/centivizer_newbrunswick", checkAuth);
+// app.use("/back-end/bin/centivizer_newbrunswick", isResearcher);
+app.use("/back-end/bin/centivizer_newbrunswick", express.static(path.join("back-end/bin/centivizer_newbrunswick")));
+app.use("/affiliation-dashboard", express.static(path.join("affiliation-dashboard")));
+app.use("/family-dashboard", express.static(path.join("family-dashboard")));
+app.use("/volunteer-dashboard", express.static(path.join("volunteer-dashboard")));
+app.use("/demo", express.static(path.join("cognitive-centivizer/build")));
+app.use("/mie242", express.static(path.join("cognitive-centivizer-mie/build")));
+app.use("/coda", express.static(path.join("cognitive-centivizer-coda/build")));
+app.use("/tune", express.static(path.join("cognitive-centivizer-tune/build")));
+app.use("/codav2", express.static(path.join("cognitive-centivizer-codav2/build")));
+app.use("/mood", express.static(path.join("cognitive-centivizer-mood/build")));
+app.use("/codav2b", express.static(path.join("cognitive-centivizer-codav2b/build")));
+app.use("/codav3", express.static(path.join("cognitive-centivizer-codav3/build")));
+
+//files
+// const canAccessFiles = require("./middleware/fileAccess")
+// app.use("/images", checkAuth);
+// app.use("/images", canAccessFiles.checkImageAccess);
+app.use("/images", express.static(path.join("images")));
+// app.use("/videos", checkAuth);
+// app.use("/videos", canAccessFiles.checkVideoAccess);
+app.use("/videos", express.static(path.join("videos")));
+app.use("/thumbnails", express.static(path.join("thumbnails")));
+
+
+
+
 // Log on server
 app.use(logger('tiny'));
 
@@ -78,7 +215,48 @@ app.use(session({
     keys: ['key1', 'key2']
 }))
 
+// Log any parsing errors
+// app.use(async function (error, req, res, next) {
+//     if (error) {
+//         try {
+//             console.log("Pre Service Error ERROR:", error)
+//             const log = await LogDB.create({
+//               activity: "Pre Service Error Handling" + req.originalUrl + req.method,
+//               recievedDateTime: Date.now(),
+//                 log: error,
+//               ip_address: getIpAddress.getIp(req) || "No where"
+//             })
+//             // return res.status(500).json({
+//             //     sucess:false,
+//             //     error:"Unable to parse through request body"
+//             // })
+//           } catch (err) {
+//             const log = await LogDB.create({
+//               activity: "Error catching pre service error handling",
+//               recievedDateTime: Date.now(),
+//               // log: { err: err }
+//             })
+//             console.log(err)
+//           }
+//     } else {
+//       next();
+//     }
+//   })
 app.use(cors());
+//disable for testing locally force http
+// // if(process.env.NODE_ENV==='production'){
+//     app.use(function(req, res, next){
+//         console.log('forcing https!!!!',req.headers['host'] , req.url)
+//         if(req.secure){
+//           // OK, continue
+//           console.log('bhttps://'+req.headers['host']+req.url)
+//           return next();
+//         }
+//         console.log('ahttps://'+req.headers['host']+req.url)
+
+//         res.redirect('https://'+req.headers['host']+req.url); // handle port numbers if non 443
+//       });
+// }
 
 // Middleware to use for all requests
 router.use(function(req, res, next) {
@@ -99,38 +277,58 @@ router.use(function(req, res, next) {
 // });
 
 // Accesss on http://localhost:8000/
+
 router.get('/', function(req, res) {
     return res.status(200).send('Welcome to Centivizer API!');
 });
-
+const global = require('./controllers/globals')
 // Set up the route
 // app.use('/', router);
-app.use('/api/applications', applications);
-app.use('/api/cognitive-centivizer', checkAuth, cognitiveCentivizer);
-app.use('/api/physical-centivizer', checkAuth, physicalCentivizer);
-app.use('/api/experiential-centivizer', checkAuth, experientialCentivizer);
-app.use('/api/experiential-centivizer-vr', checkAuth, virtualReality);
-app.use('/api/travel-video', checkAuth, travelVideo);
-app.use('/api/personal-tv', checkAuth, personalTv);
+function replaceEPWithResident(req, res, next) {
+    if(req.params.user_type == "EP"){
+        req.params.user_type = global.resident
+    }
+    next();
+}
+app.use('/api/cognitive-centivizer'/* , reqLogging ,checkAuth,*/, cognitiveCentivizer);
+// app.use('/api/physical-centivizer', reqLogging,checkAuth, physicalCentivizer);
+// app.use('/api/experiential-centivizer', reqLogging,checkAuth, experientialCentivizer);
+// app.use('/api/experiential-centivizer-vr', reqLogging,checkAuth, virtualReality);
+// app.use('/api/travel-video', checkAuth, travelVideo);
+// app.use('/api/personal-tv', checkAuth, personalTv);
+const physicalCentivizer = require("./api/sessions/physicalCentivizer")
+app.use(`/api/physical-centivizer`, physicalCentivizer);
+const email = require("./api/email")
+app.use(`/api/email`, email)
+app.use(`/api/${global.system}`, system);
+app.use(`/api/${global.EPAU}`, EPAUroutes);
+app.use(`/api/${global.ENPAU}`, ENPAUroutes);
+app.use(`/api/${global.centivizerpeople}`, CentivizerPeopleRoutes);
+app.use('/api/friends', friendRoutes);
+app.use('/api/physical-units',physicalUnitsAPI);
+app.use('/api/notifications', notifications);
+app.use('/api/search', checkAuth, search);
 
-app.use('/api/systems', checkAuth, system);
-app.use('/api/admins', admin);
-app.use('/api/staffs', staffs);
-app.use('/api/researchers', researcher);
-app.use('/api/users', user);
-app.use('/api/residents', resident);
-app.use('/api/linked_accounts', linked_accounts);
+app.use(`/api/${global.admin}`, admin);
+app.use(`/api/${global.staff}`, staffs);
+app.use(`/api/${global.resident}`, resident);
 
-app.use('/api/groups', checkAuth, groups);
-app.use('/api/affiliations', checkAuth, affiliations);
+app.use(`/api/signup-resident`, signupResidentRoutes);
+app.use(`/api/${global.group}`, checkAuth, groups);
+app.use(`/api/${global.affiliation}`, checkAuth, affiliations);
+app.use('/api/potentialFriendsList', checkAuth, potentialFriendsList);
+app.use('/api/cognitiveresearcher', checkAuth, cognitveResearcherRoutes);
+app.use('/api/media', mediaRoutes)
+app.use('/api/profile', replaceEPWithResident, temporaryProfileLogin)
+app.use('/api/video-streaming', replaceEPWithResident, videoStreamingAPI)
+app.use('/api/game-videos', game_videos);
+app.use('/api/to-race-with-me', replaceEPWithResident, toRaceWithMeRoutes);
+
+
 app.use(errors());
 
-// app.use('/api/scores', scores);
-// app.use('/api/userType', userType);
 
-// Set up static route
-// app.use('/web', express.static('./front-end'));
-// app.use('/app', express.static('./application'));
+
 
 // Handler for 404 - Resource Not Found
 router.use(function(req, res, next) {

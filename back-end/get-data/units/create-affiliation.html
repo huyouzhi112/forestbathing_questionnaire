@@ -1,0 +1,60 @@
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1,minimum-scale=1" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/downloadjs/1.4.8/download.js"></script>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="./moment-with-locales.js"></script>
+    <script src="./list.js"></script>
+    <script src="./globals.js"></script>
+    <script src="./data.js"></script>
+    <script src="./affiliation.js"></script>
+</head>
+
+<body>
+    <div id='modal-parent'></div>
+
+    <h1>Create New Affiliation </h1>
+    <br>
+    <h2>First Login as System</h2>
+    <input type="text" placeholder="username" id='username' name='username'>
+    <input type="password" placeholder="password" id='password' name='password'>
+    <button onclick="login(logintype.value, username.value, password.value)">Login</button>
+    <select name="" id="logintype" class='input' name='logintype'>
+        <option value="system">System</option>
+        <option value="admin">Admin</option>
+    </select>
+    <div id = 'body_pane'>
+        <h2>Second create admin</h2>
+        <input type="text" placeholder="Username" id='admin_username'>
+        <input type="text" placeholder="Password" id='admin_password'>
+        <input type="text" placeholder="First Name" id='admin_first_name'>
+        <input type="text" placeholder="Last Name" id='admin_last_name'>
+        <input type="email" placeholder="Email" id='admin_email'>
+        <button onclick="createAdminCall()">Create</button>
+        <h2>Next Login as Admin using login from above</h2>
+
+        <h2>Finally create affiliation</h2>
+        <input type="text" placeholder="Affiliation Name" id='affiliation_name'>
+        <input type="text" placeholder="Affiliation Address" id='affiliation_address'>
+        <button onclick="createAffiliationCall()">Create</button>
+    </div>
+</body>
+
+<style>
+    .scrollableDiv {
+        overflow-y: auto;
+        height: 100%;
+        width: 100%;
+    }
+
+    .modal-body {
+        height: 80vh;
+        /* overflow-y: scroll; */
+    }
+</style>
+
+</html>

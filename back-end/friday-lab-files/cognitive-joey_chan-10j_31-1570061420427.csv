@@ -1,0 +1,5 @@
+_id,guest_id,datetime,interactions.responseTime,interactions.correctHit,interactions.falseAlarm,interactions.miss
+5d953c2bfe60a11880a58d63,joey_chan-10j_31,2019-10-03T00:09:15.567Z,679,0,1,0
+5d953c2bfe60a11880a58d63,joey_chan-10j_31,2019-10-03T00:09:15.567Z,704,0,1,0
+5d953c2bfe60a11880a58d63,joey_chan-10j_31,2019-10-03T00:09:15.567Z,508,1,0,0
+5d953c2bfe60a11880a58d63,joey_chan-10j_31,2019-10-03T00:09:15.567Z,390,0,1,0

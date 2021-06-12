@@ -1,0 +1,86 @@
+/* sidebar collapsible features are from source https://www.w3schools.com/howto/howto_js_collapse_sidebar.asp */
+.side-bar-collapse{
+    width:15vw;
+    background-color:#FEFEFE;
+    text-align:center;
+    height:100vh;
+    /* float:left; */
+    margin: 0px;
+    visibility:visible;
+    -webkit-box-shadow: 1px 0px 5px 0px rgba(230,230,230,1);
+    -moz-box-shadow: 1px 0px 5px 0px rgba(230,230,230,1);
+    box-shadow: 1px 0px 5px 0px rgba(230,230,230,1);
+    padding-top:30px;
+    display: inline-block;
+    position: fixed;
+    overflow-x: hidden; /* Disable horizontal scroll */
+    transition: 0.5s; /* transition effect to slide in the sidebar */
+}
+
+/* .close-btn {
+    font-size: 0px;
+  }
+
+  .close-btn:hover {
+    color:  aquamarine;
+  }
+
+  .open-btn {
+    font-size: 20px;
+   
+    padding-left: 25px;
+    cursor: default;
+    border: none;
+  }
+
+
+  .open-btn:hover {
+    color:#31E79A;
+  } */
+
+  
+/*@media screen {
+    .side-bar{
+      visibility:visible;
+    }
+    .open-btn { 
+      visibility: hidden;
+    }
+  } */
+
+  /* bootstrap phone px width = 768
+  source: https://www.w3schools.com/bootstrap/bootstrap_grid_system.asp */
+  /* @media only screen and (max-width: 768px) {
+    .open-btn {
+      font-size: 17px;  
+      visibility: visible;
+    }
+    .side-bar{
+      padding-top: 6px;
+      visibility:hidden;
+    }
+    .close-btn {
+      position: absolute;
+      text-align:right;
+      top: 0px;
+      right: 15px;
+      font-size: 17px;
+      margin-left: 15vw;
+  
+    }
+    .main-section{
+      margin-left: 0vw;
+      width:100vw;
+    }
+    .menu-item{
+      font-size: 10;
+    }
+   
+  }
+
+ 
+   */
+
+
+ 
+  

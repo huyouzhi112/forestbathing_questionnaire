@@ -1,3 +1,5 @@
+"use strict";
+
 const crypto = require('crypto');
 
 module.exports = {
@@ -38,6 +40,7 @@ module.exports = {
      * @return {Boolean}
      */
     checkPassword: function(user, password) {
+        // console.log(user.dataValues.salt)
         let hash = crypto.createHmac('sha512', user.salt);
         hash.update(password);
         let value = hash.digest('base64');

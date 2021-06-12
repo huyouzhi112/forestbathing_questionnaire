@@ -1,208 +1,427 @@
+"use strict";
+
 const express = require('express');
 const router = express.Router();
-
+const logger = require('../../logger')
 // Connect to database
-const SessionDB = require('../../models/cognitivecentivizer');
-const ResidentDB = require('../../models/user_models/resident');
-const UserDB = require('../../models/user_models/user');
-const GroupDB = require('../../models/group');
-const session= require('../../controllers/session')
 // helper function
+const helper = require('../../functions/helper')
+const getIpAddress = require("../../controllers/getIPaddress")
+const { UniqueConstraintError } = require("sequelize");
+const tag_me_again = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again")
+const tag_me_again_trials = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-trials")
+const tag_me_again_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-interactions")
+const tag_me_again_misses = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-misses")
+
+const tag_me_coda = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda")
+const tag_me_coda_trials = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-trials")
+
+const tag_me_tune = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune")
+const tag_me_tune_trials = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune-trials")
+
+const tag_me_mood = require("../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood")
+const tag_me_mood_trials = require("../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood-trials")
+
+const tag_me_bigger = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger")
+const tag_me_bigger_trials = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-trials")
+const tag_me_bigger_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-interactions")
+const tag_me_bigger_misses = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-misses")
+
+const tag_me_switch = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme-switch")
+const tag_me_switch_trials = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme-switch-trials")
+const tag_me_switch_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme-switch-interactions")
+const tag_me_switch_misses = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme-switch-misses")
+
+const tag_me_where = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme-where")
+const tag_me_where_trials = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme-where-trials")
+const tag_me_where_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme-where-interactions")
+const tag_me_where_misses = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme-where-misses")
+
+const tag_me_quick = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick")
+const tag_me_quick_trials = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-trials")
+const tag_me_quick_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-interactions")
+const tag_me_quick_misses = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-misses")
+
+const tag_me_same = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme-same")
+const tag_me_same_trials = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme-same-trials")
+const tag_me_same_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme-same-interactions")
+const tag_me_same_misses = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme-same-misses")
+
+const tag_me_only = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only")
+const tag_me_only_trials = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-trials")
+const tag_me_only_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-interactions")
+const tag_me_only_misses = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-misses")
+const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
 
 
-// Routing
-router.route('/')
-    //get all sessions
-    .get(function(req,res){
-        session.getAllSessions(req,res,SessionDB);
-    })
-    // post a session
-    .post(async function(req, res){
-        console.log(req.body);
+router.post('/braintagger/participant', async function (req, res) {
+    try {
+        const participant = req.body.participant;
+        const session = req.body.session;
+        const studyId = req.body.studyId;
+        const games = req.body.games;
+        const pgs = await participant_game_state.findAll({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
+        let return_data = null;
 
-        if (req.userData.user_type === 'Resident'){
-            try{
-                const resident = await ResidentDB.findById(req.userData.userID)
-                if(!resident){
-                    return res.stauts(404).json({
-                        success:false,
-                        error:"Unable to fetch residentID" +req.userData.userID
-                    })
-                }
-                const session = await SessionDB.create({
-                    user_id: req.userData.userID,
-                    affiliation_id:resident.affiliation_id,
-                    group_ids:resident.group_ids,
-                    age:req.body.age,
-                    datetime: req.body.datetime||'',
-                    gameID: req.body.gameID,
-                    interactions:req.body.interactions,
-                    gameVersion:"Cognitive Centivizer",
-                    birth_date:resident.birth_date||'',
-                    gender:resident.gender||'',
-                    education:resident.education||'',
-                    country:resident.country||'',
-                    activity:'Cognitive Centivizer',
-
-                    finalScore:req.body.interactions[req.body.interactions.length-1]
+        if (pgs === undefined || pgs.length == 0) {
+            // Check to see that the games are found in the table
+            if (!games.every(game => game in participant_game_state.rawAttributes)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Some of the games are not found in the participant_game_state table"
                 })
-                await ResidentDB.findByIdAndUpdate(resident._id,{$push:{"session_ids.cognitive_centivizer":session._id}})
-                return res.status(201).json({
-                    success:true,
-                    message:"Sucessfully created and added session to resident account"
-                })
-            }catch(err){
-                console.log(err);
-                return res.status(err.status || 500).json({err:err.message});
             }
+            // Group games that need to be grouped
+            let groups = [
+              ["TagMeQuick600", "TagMeQuick800"],
+              ["TagMeWhere700", "TagMeWhere800"],
+              ["TagMeBigger800", "TagMeBigger1000"],
+              ["TagMeAgainEasyOne", "TagMeAgainMediumOne", "TagMeAgainHardOne"],
+              ["TagMeAgainEasyTwo", "TagMeAgainMediumTwo", "TagMeAgainHardTwo"],
+              ["TagMeAgainEasy", "TagMeAgainMedium", "TagMeAgainHard"],
+              ["TagMeAgainEasyTwoV2", "TagMeAgainMediumTwoV2", "TagMeAgainHardTwoV2"],
+              ["TagMeMoodBaseline", "TagMeMoodAll", "TagMeMoodNeutral", "TagMeMoodFearful", "TagMeMoodHappy"]
+            ];
+
+            // Remove items not in game array
+            groups = groups.filter(i=>{
+                let k = i.filter(j=> {
+                    let index = games.indexOf(j);
+                    if (index > -1){
+                        games.splice(index, 1);
+                        return true;
+                    }
+                    return false;
+                })
+                return k.length != 0;
+            })
+
+            // Combine the games and group(s)
+            games.push(...groups)
+            // Generate random order
+            let keys = shuffle(games)
+            keys = keys.flat()
+            let query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
+            query[keys[0]] = 1;
+            const user = await participant_game_state.create(query)
+
+            return_data = user.dataValues;
+        } else {
+            return_data = pgs[0].dataValues
+        }
+
+        delete return_data.createdAt
+        delete return_data.updatedAt
+
+        return res.status(200).json({
+            success: true,
+            data: JSON.stringify(return_data)
+        })
+    } catch (e) {
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+        })
+
+    }
+})
+
+async function recordGame(name, moleDuration, participant, session, studyId) {
+    try {
+        const pgs = await participant_game_state.findAll({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
+        let return_data = null;
+
+        if (pgs === undefined || pgs.length == 0) {
+            console.log("user does not exist in participant_game_state table")
+            return true;
+        } else {
+            return_data = pgs[0].dataValues
+            let order = JSON.parse(return_data.order);
+            let re = new RegExp(name + ".*" + moleDuration, 'i');
+            let keys = order.filter(item => item.match(re))
+            if (keys.length === 0 && name in return_data) {
+                keys = [name]
+            }
+            if (return_data[keys[0]] != 1){
+                return false;
+            }
+            let update = {}
+            // Lock the current game
+            update[keys[0]] = 2;
             
-            // let res_body = {};
-            // SessionDB.create({
-            //     user_id: req.userData.userID,
-            //     affiliation_id:null,
-            //     group_ids:[],
-            //     datetime: req.body.datetime||'',
-            //     gameID: req.body.gameID,
-            //     interactions:req.body.interactions
-            // })
-            // .then(session => {
-            //     res_body['message'] = 'Session created successfully';
-            //     res_body['session_id'] = session._id;
-            //     return (ResidentDB.findById(req.userData.userID) );
-            // })
-            // .then(resident => {
-            //     if(!resident){
-            //         const err = new Error('Unable to fetch residentID: ' + req.userData.userID);
-            //         err.status = 404;
-            //         throw err;
-            //     }
-            //     resident.session_ids.cognitive_centivizer.push(res_body['session_id']);
-            //     return resident.save();
-            // })
-            // .then(resident => {
-            //     if (!resident) {
-            //         res_body['resident'] = 'Unable to update new session to resident ID: ' + req.userData.userID;
-            //     } else {
-            //         res_body['resident'] = 'New session added successfully';
-            //     }
-            //     return res.status(201).json(res_body);
-            // })
-            // .catch(err => {
-            //     console.log(err);
-            //     return res.status(500).json({
-            //         error: err
-            //     });
-            // });
-        } else {
-            return res.status(401).json({ error: 'Unauthorized' });
+            // Unlock the next game
+            let i = order.indexOf(keys[0])
+            i++
+            if (i < order.length){
+                update[order[i]] = 1
+                console.log(update)
+            }
+            await participant_game_state.update(update, {
+                where: { participantNumber: participant, sessionNumber: session, studyId: studyId }
+            });
+            return true;
         }
-    })
-router.post('/braintagger',async function(req, res){
-        console.log(req.body);
+    } catch (e) {
+        console.log(e)
+    }
+}
+router.post('/braintagger', async function (req, res) {
+    logger.debug("POST /braintagger")
+    logger.debug(req)
+    try {
+        let data = req.body
+        let DB, trialDB, interactionDB, missDB;
+        let preData = {
+            totalTrials: data.totalTrials,
+            studyId: data.studyId,
+            sessionNumber: data.session,
+            blockNumber: data.blockNum,
+            orderNumber: data.orderNum,
+            name: data.name,
+            numHoles: data.numHoles,
+            numRows: data.numRows,
+            moleDuration: data.moleDuration,
+            moleInterval: data.moleInterval,
+            cryDuration: data.cryDuration,
+            holeLayout: JSON.stringify(data.holeLayout),
+            startTime: data.startTime,
+            endTime: data.endTime,
+            finalScore: data.finalScore,
+            participantNumber: data.participant,
+            language: data.language
+        }
 
-        if (req.userData.user_type === 'User'){
-            try{
-                const user = await UserDB.findById(req.userData.userID)
-                if(!user){
-                    return res.stauts(404).json({
-                        success:false,
-                        error:"Unable to fetch userID" +req.userData.userID
+        const recorded = await recordGame(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
+        // if(!recorded) {
+        //     console.log("Already recorded")
+        //     return res.status(500).json({
+        //         success: false,
+        //         message: "Already recorded"
+        //     })
+        // }
+        if (preData.name == "TagMeQuick") {
+            DB = tag_me_quick
+            trialDB = tag_me_quick_trials
+            interactionDB = tag_me_quick_interactions
+            missDB = tag_me_quick_misses
+        } else if (preData.name == "TagMeSame") {
+            DB = tag_me_same
+            trialDB = tag_me_same_trials
+            interactionDB = tag_me_same_interactions
+            missDB = tag_me_same_misses
+        } else if (preData.name == "TagMeOnly") {
+            preData.hatChance = data.hatChance
+
+            DB = tag_me_only
+            trialDB = tag_me_only_trials
+            interactionDB = tag_me_only_interactions
+            missDB = tag_me_only_misses
+        } else if (preData.name.includes("TagMeAgain")) {
+            preData.nBack = data.nBack
+            preData.maxMoleNum = data.maxMoleNum
+            preData.congruentChance = data.congruentChance
+
+            DB = tag_me_again
+            trialDB = tag_me_again_trials
+            interactionDB = tag_me_again_interactions
+            missDB = tag_me_again_misses
+        } else if (preData.name == "TagMeSwitch") {
+            preData.consecutiveCount = data.consecutiveCount
+
+            DB = tag_me_switch
+            trialDB = tag_me_switch_trials
+            interactionDB = tag_me_switch_interactions
+            missDB = tag_me_switch_misses
+        } else if (preData.name == "TagMeWhere") {
+            preData.highProbChance = data.highProbChance
+
+            DB = tag_me_where
+            trialDB = tag_me_where_trials
+            interactionDB = tag_me_where_interactions
+            missDB = tag_me_where_misses
+        } else if (preData.name == "TagMeBigger") {
+            preData.congruentChance = data.congruentChance
+            preData.maxMoleNum = data.maxMoleNum
+
+            DB = tag_me_bigger
+            trialDB = tag_me_bigger_trials
+            interactionDB = tag_me_bigger_interactions
+            missDB = tag_me_bigger_misses
+        } else if (preData.name == "TagMeCoda") {
+            preData.isPractice = data.isPractice
+
+            DB = tag_me_coda
+            trialDB = tag_me_coda_trials
+        } else if (preData.name == "TagMeTune") {
+            DB = tag_me_tune
+            trialDB = tag_me_tune_trials
+        } else if (preData.name.includes("TagMeMood")) {
+            preData.blockNumber = data.isPractice ? "practice" : "full";
+
+            DB = tag_me_mood
+            trialDB = tag_me_mood_trials
+        }else {
+            throw Error("Invalid name of cognitive centivizer")
+        }
+        const aggregateData = await DB.create(preData)
+        let preTrials = []
+        let countId = 0
+        let prevTrial;
+        let attemptNum = 0;
+        data.trials.forEach((t) => {
+            let indTrial = {
+                cognitiveCentivizerId: aggregateData.id,
+                trialNum: t.trialNum,
+                id: countId,
+                startTime: t.startTime,
+                holeIds: t.holeIds,
+                moleTypes: t.moleTypes,
+
+                holeId: t.holeId,
+                reactionTime: t.reactionTime,
+                moleType: t.moleType,
+                interactionType: t.interactionType,
+                scoreChange: t.scoreChange
+            }
+            countId++
+
+            // Calculate the attempt number
+            if (prevTrial != t.trialNum) {
+                attemptNum = 0;
+            }
+            attemptNum++
+            prevTrial = t.trialNum;
+
+            if (preData.name == "TagMeQuick") {
+
+            } else if (preData.name == "TagMeSame") {
+                indTrial.waitTime = t.waitTime
+                indTrial.targetColour = t.targetColour
+
+            } else if (preData.name == "TagMeOnly") {
+
+            } else if (preData.name.includes("TagMeAgain")) {
+
+            } else if (preData.name == "TagMeSwitch") {
+                indTrial.rule = t.rule
+                indTrial.ruleSwitch = t.ruleSwitch
+            } else if (preData.name == "TagMeWhere") {
+                indTrial.highProbHole = t.highProbHole
+                indTrial.holeProb = t.holeProb
+            } else if (preData.name == "TagMeBigger") {
+                indTrial.greaterNumber = t.greaterNumber
+            } else if (preData.name == "TagMeCoda") {
+                indTrial.correctResponse = t.correctResponse;
+                indTrial.responseKeys = t.responseKeys
+                indTrial.discCond = t.condition
+                indTrial.word = t.word
+                indTrial.picture = t.picture
+            } else if (preData.name == "TagMeTune") {
+                const trialScore = t.scoreChange + (t.correctResponse === t.responseKey ? 1 : -1)
+
+                indTrial.correctResponse = t.correctResponse;
+                indTrial.responseKeys = t.responseKey;
+                indTrial.accuracy = t.correctResponse === t.responseKey ? 1 : 0;
+                indTrial.trialScore = trialScore;
+                indTrial.target = t.target;
+                indTrial.tune = t.tune;
+                indTrial.blockNumber = t.blockNum;  // Each tune game has 4 blocks
+                indTrial.prime = t.prime;
+            } else if(preData.name.includes("TagMeMood")) {
+                if (t.distractorLocations.length !== t.distractorExpressions.length) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "distractors locations and distractor expressions must have the same length"
                     })
                 }
-                const session = await SessionDB.create({
-                    user_id: req.userData.userID,
-                    age:req.body.age,
-                    datetime: req.body.datetime||'',
-                    gameID: req.body.gameID,
-                    interactions:req.body.interactions,
-                    gameVersion:"Cognitive Centivizer",
-                    birth_date:user.birth_date||'',
-                    gender:user.gender||'',
-                    education:user.education||'',
-                    country:user.country||'',
-                    activity:'Cognitive Centivizer',
+                const accuracy = t.interactionType.includes("correct")
 
-                    finalScore:req.body.interactions[req.body.interactions.length-1]
-                })
-                await UserDB.findByIdAndUpdate(user._id,{$push:{"session_ids.cognitive_centivizer":session._id}})
-                return res.status(201).json({
-                    success:true,
-                    message:"Sucessfully created and added session to resident account"
-                })
-            }catch(err){
-                console.log(err);
-                return res.status(err.status || 500).json({err:err.message});
+                const trialScore = t.scoreChange + (accuracy ? 1 : -1)
+                
+                indTrial.accuracy = accuracy;
+                indTrial.trialScore = trialScore;
+                indTrial.target = t.target;
+
+                // make sure these match frontend 
+                indTrial.responseLocation = t.holeId
+                indTrial.isSameTargetExpression = t.isSameTargetExpression
+                indTrial.isSameTargetLocation = t.isSameTargetLocation
+                indTrial.isSameDistractorExpression = t.isSameDistractorExpression
+
+                // Targets
+                indTrial.firstTargetExpression = t.targetExpressions.length > 0 ? t.targetExpressions[0]: null
+                indTrial.firstTargetLocation = t.targetLocations.length > 0 ? t.targetLocations[0]: null
+                indTrial.secondTargetExpression = t.targetExpressions.length > 1 ? t.targetExpressions[1]: null
+                indTrial.secondTargetLocation = t.targetLocations.length > 1 ? t.targetLocations[1]: null
+
+                // Distractors
+                indTrial.firstDistractorLocation = t.distractorLocations.length > 0 ? t.distractorLocations[0] : null
+                indTrial.secondDistractorLocation = t.distractorLocations.length > 1 ? t.distractorLocations[1] : null
+                indTrial.firstDistractorExpression = t.distractorExpressions.length > 0 ? t.distractorExpressions[0]: null
+                indTrial.secondDistractorExpression = t.distractorExpressions.length > 1 ? t.distractorExpressions[1]: null
+                indTrial.isDistractorTrial = t.hasDistractor
+                indTrial.isDistractorHit = t.distractorLocations.includes(t.holeId);
+                indTrial.targetThere = t.hasTarget
+                indTrial.attemptNum = attemptNum
+            } else {
+                throw Error("Invalid name of cognitive centivizer")
             }
+            preTrials.push(indTrial)
+        })
+        const trials = await trialDB.bulkCreate(preTrials)
 
-        } else if (req.userData.user_type === 'Unauthorized'){
-            // if(req.body.gameVersion=='Cognitive Centivzer'||req.body.gameVersion=='Braintagger'){
-
-            // }else{
-            //     return res.status(400).json({
-            //         sucess:false,
-            //         error:"gameVersion should be either 'Cognitive Centivizer' or 'Braintagger'"
-            //     })
-            // }
-            console.log('unauthorized')
-            // Guest accounts do not need to verify
-            // year education country 
-            SessionDB.create({
-                guest_id: req.body.guest_id,
-                // affiliation_id:null,
-                // group_ids:[],
-                age:req.body.age||'',
-                datetime: req.body.datetime||'',
-                gameID: req.body.gameID,
-                interactions:req.body.interactions,
-                gameVersion:req.body.gameVersion,
-                birth_date:req.body.birth_date||'',
-                gender:req.body.gender||'',
-                education:req.body.education||'',
-                country:req.body.country||'',
-                activity:'Cognitive Centivizer',
-
-                finalScore:req.body.interactions[req.body.interactions.length-1].responseTime
+        return res.status(200).json({
+            success: true,
+            message: "Successfully uploaded data",
+            aggregateData: aggregateData,
+            trials: trials
+        })
+    } catch (e) {
+        if (e instanceof UniqueConstraintError) {
+            logger.debug("Duplicate data")
+            return res.status(409).json({
+                success: false,
+                message: "Duplicate game data"
             })
-            .then(session => {
-                console.log('created')
-                return res.status(201).json({
-                    message: 'Session created successfully',
-                    session_id: session._id
-                });
-            })
-            .catch(err => {
-                console.log(err)
-                return res.status(500).json({
-                    error: err
-                });
-            });
         } else {
-            return res.status(401).json({ error: 'Unauthorized' });
+            logger.debug('@@@@@@@@@@@@', e)
+            console.log(e)
+            return res.status(500).json({
+                success: false,
+                message: e.message
+            })
+
         }
-    })
-// Get all sessions from a user
-router.get('/user/:userID', function(req,res){
-    session.getOneUserAllSessions(req,res,SessionDB);
+    }
 })
 
-// get all sessions from a resident
-router.get('/resident/:residentID', function(req,res){
-    session.getOneResidentAllSessions(req,res,SessionDB);
-})
+function shuffle(array) {
+    let counter = array.length;
 
-// get all sessions from a group
-router.get('/group/:groupID', function(req,res){
-    session.getOneGroupAllSessions(req,res,SessionDB);
-})
+    // While there are elements in the array
+    while (counter > 0) {
+        // Pick a random index
+        let index = Math.floor(Math.random() * counter);
 
-// get all sessions from a affliation
-router.get('/affiliation/:affiliationID', function(req,res){
-    session.getOneAffiliationAllSessions(req,res,SessionDB);
-})
+        // Decrease counter by 1
+        counter--;
 
-// get a specific session
-router.get('/:sessionID', function(req,res){
-    session.getOneSession(req,res,SessionDB);
-})
+        // And swap the last element with it
+        let temp = array[counter];
+        array[counter] = array[index];
+        array[index] = temp;
+    }
+
+    return array;
+}
+
+// Incase flat is not implemented
+Object.defineProperty(Array.prototype, 'flat', {
+    value: function(depth = 1) {
+      return this.reduce(function (flat, toFlatten) {
+        return flat.concat((Array.isArray(toFlatten) && (depth>1)) ? toFlatten.flat(depth-1) : toFlatten);
+      }, []);
+    }
+});
 
 module.exports = router;

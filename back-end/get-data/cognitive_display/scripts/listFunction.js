@@ -1,0 +1,234 @@
+function sortData(data, title) {
+    try {
+        if (["participantNumber", "name"].includes(title)) {
+            data.sort((a, b) => {
+                // console.log(a,b)
+                let first = valueFromTitles(title, a)
+                let second = valueFromTitles(title, b)
+                if (first && second) {
+
+                } else if (first && !second) {
+                    return 2
+                } else if (!first && second) {
+                    return -1
+                } else {
+                    return 1
+                }
+                if (first.toLowerCase() > second.toLowerCase()) {
+                    return 2
+                } else if (first.toLowerCase() == second.toLowerCase()) {
+                    return 1
+                } else {
+                    return -1
+                }
+            })
+        } else {
+
+            data.sort((a, b) => {
+                let first = valueFromTitles(title, a)
+                let second = valueFromTitles(title, b)
+                if (first && second) {
+
+                } else if (first && !second) {
+                    return 2
+                } else if (!first && second) {
+                    return -1
+                } else {
+                    return 1
+                }
+                if (first > second) {
+                    return 2
+                } else if (first == second) {
+                    return 1
+                } else {
+                    return -1
+                }
+            })
+        }
+
+    } catch (e) {
+        console.log(e)
+    }
+
+}
+function createTitles(entity_type, study) {
+    if (entity_type == global.cognitive_centivizer) {
+        if (study === "coda") {
+            return {
+                gameID: "Game ID",
+                participantNumber: "Participant Number",
+                sessionNumber: "Session Number",
+                isDemo: "Is Demo",
+                trialNum: "Trial Num",
+                attemptNum: "Attempt Num",
+                picture: "Picture",
+                word: "Word",
+                responseKeys: "Response Keys",
+                responseTime: "Response Time",
+                discCond: "Dis Cond",
+                correctResponse: "Correct Response",
+                accuracy: "Accuracy",
+                scoreChange: "RTScore",
+                trialScore: "Trial Score",
+                dateTime: "Date Time"
+            };
+        } else if (study === "tune") {
+            return {
+                cognitiveCentivizerId: "Game ID",
+                participantNumber: "Participant Number",
+                sessionNumber: "Session Number",
+                tune: "Tune",
+                responseKeys: "Response",
+                reactionTime: "Response Time",
+                correctResponse: "Correct Response",
+                target: "Target",
+                prime: "Prime",
+                blockNumber: "Block Number",
+                accuracy: "Accuracy",
+                scoreChange: "RTScore",
+                trialScore: "Trial Score",
+                startTime: "Date Time"
+            };
+        } else if (study === "mood") {
+            return {
+                cognitiveCentivizerId: "Game ID",
+                participantNumber: "Participant Number",
+                sessionNumber: "Session Number",
+                reactionTime: "Response Time",
+                blockNumber: "Block Number",
+                gameName: "Game",
+                trialNum: "Trial Number",
+                attemptNum: "Attempt Number",
+                accuracy: "Accuracy",
+                scoreChange: "RTScore",
+                trialScore: "Trial Score",
+                responseLocation: "Response Location",
+                targetThere: "Target There",
+                firstTargetLocation: "First Target Location",
+                secondTargetLocation: "Second Target Location",
+                isSameTargetLocation: "Target Is Same Location",
+                firstTargetExpression: "First Target Expression",
+                secondTargetExpression: "Second Target Expression",
+                isSameTargetExpression: "Target Is Same Expression",
+                isDistractorTrial: "Is Distractor Trial",
+                isDistractorHit: "Distractor is Hit",
+                firstDistractorLocation: "First Distractor Location",
+                firstDistractorExpression: "First Distractor Expression",
+                secondDistractorLocation: "Second Distractor Location",
+                secondDistractorExpression: "Second Distractor Expression",
+                isSameDistractorExpression: "Distractor Is Same Expression",
+                startTime: "Date Time"
+            };
+        }
+        return {
+            studyId: "studyId",
+            cognitiveCentivizerId: "cognitiveCentivizerId",
+            sessionNumber: "sessionNumber",
+            participantNumber: "participantNumber",
+            language: "language",
+            congruentChance: "probability",
+            consecutiveCount: "consecutiveCount",
+            createdAt: "createdAt",
+            endTime: "endTime",
+            finalScore: "finalScore",
+            greaterNumber: "isCongruent",
+            hatChange: "hatChange",
+            highProbHole: "highProbHole",
+            holeProb: "holeProb",
+            holeIds: "holeIds",
+            holeId: "holeId",
+            holeLayout: "holeLayout",
+            interactionType: "interactionType",
+            maxMoleNum: "maxMoleNum",
+            moleDuration: "moleDuration",
+            moleInterval: "moleInterval",
+            moleTypes: "moleTypes",
+            nBack: "nBack",
+            name: "name",
+            numHoles: "numHoles",
+            numRows: "numRows",
+            reactionTime: "reactionTime",
+            rule: "rule",
+            ruleSwitch: "ruleSwitch",
+            scoreChange: "scoreChange",
+            startTime: "startTime",
+            targetColour: "targetColour",
+            totalTrials: "totalTrials",
+            trialNum: "trialNum",
+            updatedAt: "updatedAt",
+            waitTime: "waitTime",
+        };
+    } else if (entity_type == global.interactions) {
+        return {
+            cognitiveCentivizerId: "Game ID",
+            id: "Interaction #",
+            trialNum: "Trial Number",
+            time: "Time",
+            reactionTime: "RT",
+            interactionType: "Type of Interaction",
+            scoreChange: "Score Change",
+            moleType: "Mole Type",
+        };
+    } else if (entity_type == global.misses) {
+        return {
+            cognitiveCentivizerId: "Game ID",
+            id: "Miss #",
+            trialNum: "Trial Number",
+            time: "Time",
+            interactionType: "Type of Interaction",
+            scoreChange: "Score Change",
+        };
+    } else if (entity_type == global.trials) {
+        return {
+            cognitiveCentivizerId: "Game ID",
+            id: "Trial #",
+            startTime: "Start Time",
+            holeIds: "Hole Ids",
+            moleTypes: "Mole Types",
+            greaterNumber: "Greater Number",
+            waitTime: "Wait Time",
+            targetColour: "Target Colour",
+            rule: "Rule",
+            highProbHole: "High Prob Hole",
+        };
+    }
+}
+function valueFromTitles(title, entity) {
+    // console.log(title,entity)
+    if (title == "startTime" || title == "endTime") {
+        if(entity['session']){
+            return moment(entity['session'][title]).format('MM/DD/YY');
+        }
+        return moment(entity[title]).format('MM/DD/YY');
+    } else if (title == 'misses' || title == 'trials' || title == 'interactions') {
+        return entity[title].length
+    } else if(entity['session']){
+        return entity['session'][title]
+    }else {
+        return entity[title]
+    }
+}
+let search_terms = ['sessionNumber', 'name', 'startTime']
+function searchThroughData(inputData, data) {
+    if (inputData == '') {
+        return data
+    }
+    let matchingData = []
+    let indexes = []
+    inputData = inputData.toLowerCase()
+    data.forEach((datapoint, index) => {
+        for (let key in datapoint['session']) {
+            // console.log(key)
+            if (datapoint['session'][key] && search_terms.includes(key)) {
+                if (datapoint['session'][key].toString().toLowerCase().includes(inputData)) {
+                    if (!indexes.includes(index)) {
+                        matchingData.push(datapoint)
+                        indexes.push(index)
+                    }
+                }
+            }
+
+        }
+    })
+    return matchingData
+}
