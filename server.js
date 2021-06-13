@@ -76,7 +76,7 @@ const onListening = () => {
   debug("Listening on " + bind);
 };
 
-const port = normalizePort(process.env.PORT || "3000");
+const port = normalizePort(process.env.PORT || "3001");
 // app.set("port", port);
 //comodo certificate
 let options = {
@@ -213,7 +213,7 @@ require('socketio-auth')(io, {
 });
 server.on("error", onError);
 server.on("listening", onListening);
-server.listen(3001);
+server.listen(port);
 server.on("error", onError);
 server.on("listening", onListening);
 // http.createServer(app).listen(80);
