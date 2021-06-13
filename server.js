@@ -87,7 +87,16 @@ let options = {
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
 }
-const server = https.createServer(options,app)
+
+//if amazon certificate manager is available, AWS_ACM_AVAILABLE is set as an environment variable for production
+//if so ACM certificate would be used instead of the pem files
+if (process.env.AWS_ACM_AVAILABLE) {
+  //if ACM certificate is available do not encrypt data as it will taken care of by ACM
+  const server = http.createServer(app);
+}
+else {
+  const server = https.createServer(options,app);
+}
 
 const io = require('socket.io')(server, {
   // path: '/test',
