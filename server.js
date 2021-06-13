@@ -18,6 +18,7 @@ if (process.env.NODE_ENV !== 'production') {
 const express = require('express');
 
 const app = require("./back-end/app");
+let server;
 // const httpApp = require("./back-end/app");
 //force https
 function forceHttps(req, res, next){
@@ -78,6 +79,16 @@ const onListening = () => {
 
 const port = normalizePort(process.env.PORT || "3001");
 // app.set("port", port);
+
+//if amazon certificate manager is available, AWS_ACM_AVAILABLE is set as an environment variable for production
+//if so ACM certificate would be used instead of the pem files
+if (process.env.AWS_ACM_AVAILABLE) {
+  //if ACM certificate is available do not encrypt data as it will taken care of by ACM
+  server = http.createServer(app);
+}
+
+else {
+
 //comodo certificate
 let options = {
   key: fs.readFileSync('../key/STAR_braintagger.com.key.pem')
@@ -87,15 +98,7 @@ let options = {
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
 }
-
-//if amazon certificate manager is available, AWS_ACM_AVAILABLE is set as an environment variable for production
-//if so ACM certificate would be used instead of the pem files
-if (process.env.AWS_ACM_AVAILABLE) {
-  //if ACM certificate is available do not encrypt data as it will taken care of by ACM
-  const server = http.createServer(app);
-}
-else {
-  const server = https.createServer(options,app);
+  server = https.createServer(options,app);
 }
 
 const io = require('socket.io')(server, {
