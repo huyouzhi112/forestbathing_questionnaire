@@ -127,7 +127,6 @@ function createTitles(entity_type, study) {
                 startTime: "StartTime",
                 endTime: "EndTime",
                 finalScore: "Final Score",
-                isCongruent: "isCongruent",
                 holeIds: "holeIds",
                 holeId: "holeId",
                 interactionType: "interactionType",
