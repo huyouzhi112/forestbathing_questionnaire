@@ -269,11 +269,11 @@ router.post('/braintagger', async function (req, res) {
         if (preData.studyId == "a0541493-092f-4f68-928d-e648d4d37048") { // Study data
             let studyData = {
                 cognitiveCentivizerId: aggregateData.id,
-                block = data.isPractice ? "practice" : "full",
-                age = data.age,
-                buttonBoxType = data.buttonBoxType,
+                block: data.isPractice ? "practice" : "full",
+                age: data.age,
+                buttonBoxType: data.buttonBoxType,
             }
-            const aggregateData = await tag_me_quick_buttonbox.create(studyData)
+            const studyDataResponse = await tag_me_quick_buttonbox.create(studyData)
         }
 
         let preTrials = []
