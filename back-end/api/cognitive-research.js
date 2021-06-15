@@ -210,7 +210,7 @@ router.get('/study/:studyId', async function (req, res) {
                     cognitiveCentivizerId, trialNum, reactionTime, interactionType, scoreChange, holeId, holeIds
                     FROM \`production_database\`.\`tagme-quick-trials\`) as trial 
                     ON trial.cognitiveCentivizerId = game.id
-                    JOIN (SELECT * FROM \`production_database\`.\`tagme-quick-buttonbox\`) AS buttonBox
+                    JOIN (SELECT * FROM \`production_database\`.\`tagme-quick-buttonboxes\`) AS buttonBox
                     ON buttonBox.cognitiveCentivizerId = game.id
                     ORDER BY id, trialNum;`
             break;

@@ -15,6 +15,8 @@ module.exports = sequelize.define("tagme-quick-buttonbox", {
     age: Sequelize.INTEGER,
     buttonBoxType: Sequelize.INTEGER,
     block: Sequelize.STRING,
+    createdAt: Sequelize.DATE,
+    updatedAt: Sequelize.DATE,
 })
 
 

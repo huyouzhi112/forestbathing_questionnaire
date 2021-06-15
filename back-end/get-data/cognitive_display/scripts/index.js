@@ -24,7 +24,7 @@ $(document).ready(async function () {
             if ($('#participantNumText').length > 0) {
                 participantNum = document.getElementById('participantNumText').value
             }
-            const gameData = await fetchGameDataForStudy(studyId, participantNum, study == "Button Box")
+            const gameData = await fetchGameDataForStudy(studyId, participantNum, /*isCoda aka*/ study == "coda")
             createCSV(createTitles(global.cognitive_centivizer, study), gameData)
         } catch (e) {
             console.log(e)
