@@ -28,7 +28,10 @@ function forceHttps(req, res, next){
   };
   res.redirect('https://'+req.hostname+req.url); // handle port numbers if non 443
 };
-app.use(forceHttps);
+
+if (process.env.NODE_ENV == 'production') {
+  app.use(forceHttps);
+}
 // httpApp.use(forceHttps)
 const debug = require("debug");
 const http = require("http");
