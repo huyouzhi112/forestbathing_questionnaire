@@ -1,53 +1,50 @@
+"use strict";
+
 // Connect to database
 // const AdminDB = require('../models/user_models/admin');
 // const ResearcherDB = require('../models/user_models/researcher')
 // const AffiliationDB = require('../models/affiliation');
 const helper = require('../functions/helper')
-exports.change_password = async function(req, res, DB) {
-    if (!req.body.current_password||!req.body.new_password) {
+exports.change_password = async function(userId, current_password, new_password, res, DB) {
+    if (!current_password||!new_password) {
         return res.status(400).json({
             success: false,
-            error: 'Password(s) is missing from request'
+            message: 'Password(s) is missing from request'
         });
     }
-    if(req.body.current_password===req.body.new_password){
+    if(current_password===new_password){
         return res.status(400).json({
             success:false,
-            error:'Current Password is same as new password '
+            message:'Current Password is same as new password '
         })
     }
     const strongRegex= new RegExp(process.env.STRONG_REGEX);
-    if(!strongRegex.test(req.body.new_password)){
+    if(!strongRegex.test(new_password)){
         console.log('fail regex test')
         return res.status(400).json({
             success: false,
-            error: 'New password is not strong enough'
+            message: 'New password is not strong enough'
         });
     }
     try {
-        const user = await DB.findById(req.userData.userID);
-        console.log(DB.modelName)
+        const user = await DB.findByPk(userId);
         if (!user) {
             return res.status(404).json({
                 success: false,
-                error: 'User missing from database'
+                message: 'User missing from database'
             });
         }
-        if (!helper.checkPassword(user, req.body.current_password)) {
+        if (!helper.checkPassword(user, current_password)) {
             return res.status(401).json({
                 success: false,
-                error: 'Username and password do not match'
+                message: 'Username and password do not match'
             });
         } else {
             // Change password here
-            newUser = helper.encryptUserPassword(req.body.new_password);
+            let newUser = helper.encryptUserPassword(new_password);
 
-            await DB.findByIdAndUpdate(user._id,{salt:newUser.salt})
-            await DB.findByIdAndUpdate(user._id,{saltedHash:newUser.saltedHash})
+            await user.update({salt:newUser.salt,saltedHash:newUser.saltedHash})
 
-            // user.salt=newUser.salt;
-            // user.saltedHash=newUser.saltedHash;
-            // await user.save();
             return res.status(200).json({
               success:true,
               message:"Password successfully updated"
@@ -57,7 +54,7 @@ exports.change_password = async function(req, res, DB) {
         console.log(error)
         return res.status(500).json({
             success: false,
-            error: error.message
+            message: error.message
         });
     }
 }

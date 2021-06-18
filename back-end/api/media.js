@@ -1,0 +1,563 @@
+"use strict";
+
+const express = require('express');
+const router = express.Router();
+
+const crypto = require('crypto');
+const jwt = require("jsonwebtoken");
+const checkAuth = require('../middleware/check-auth');
+const friendHelper = require('../controllers/friend')
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
+const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
+const GroupSQL = require('../sql/src/models/long_term_care_models/group')
+const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
+const SystemSQL = require('../sql/src/models/long_term_care_models/system')
+const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
+const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
+const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
+const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
+// Import helper function
+const helper = require('../functions/helper');
+const login = require('../controllers/login')
+const edit_account = require('../controllers/edit_account')
+const { Joi, celebrate } = require('celebrate');
+const AuthenticateValidation = require("../request-schemas/accounts/authenticate")
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit')
+const errors_list = require('../controllers/errors');
+const extractFile = require("../middleware/file");
+const mediaHelper = require("../controllers/media")
+const global = require("../controllers/globals")
+const permissionChecker = require('../controllers/permissionChecker')
+const videoSQL = require("../sql/src/models/media/video")
+const photoSQL = require("../sql/src/models/media/photo")
+function onlyAllowSystem(req, res, next) {
+    try {
+        console.log(req.userData)
+        if (req.userData.user_type != global.system) {
+            return res.status(401).json({ success: false, message: "Unauthorized" })
+        }
+        next()
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            message: e.message
+        })
+    }
+
+}
+async function getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType(req, res, callbackFunction) {
+    try {
+        let user_type = req.params.user_type
+        let receiver_type = req.params.receiver_type
+        let userID = req.params.userID
+        let receiverID = req.params.receiverID
+        // Check both users exist
+        let user
+        if (user_type == global.EPAU) {
+            user = await EPAUSQL.findByPk(req.params.userID)
+
+        } else if (user_type == global.ENPAU) {
+            user = await ENPAUSQL.findByPk(req.params.userID)
+
+        } else if (user_type == global.resident) {
+            user = await ResidentSQL.findByPk(req.params.userID)
+        } else {
+            throw Error("Invalid user type")
+            // return res.status(400).json({
+            // success: false,
+            // message: "Invalid user type"
+            // })
+        }
+        if (!user) {
+            throw Error("Unable to fetch userID: " + userID)
+        }
+        let receiver
+        if (receiver_type == global.EPAU) {
+            receiver = await EPAUSQL.findByPk(req.params.receiverID)
+
+        } else if (receiver_type == global.ENPAU) {
+            receiver = await ENPAUSQL.findByPk(req.params.receiverID)
+
+        } else if (receiver_type == global.resident) {
+            receiver = await ResidentSQL.findByPk(req.params.receiverID)
+
+        } else {
+            throw Error("Invalid receiver type")
+            // return res.status(400).json({
+            //     success: false,
+            //     message: "Invalid friend type"
+            // })
+        }
+        if (!receiver) {
+            throw Error("Unable to fetch receiverID: " + receiverID)
+        }
+        // These requests are done by yourself
+        if (req.userData.user_type == user_type && req.userData.userID == userID) {
+            await callbackFunction(user, receiver)
+        }
+        // If for resident, check that you are in charge of that person
+        // These requests are done by person in charge
+        else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
+            // console.log(user.ResidentControllerId, req.userData.userID)
+            if (user.ResidentControllerId != req.userData.userID) {
+                // return errors_list.unauthorized(res)
+                throw Error("Unauthorized")
+            }
+            await callbackFunction(user, receiver)
+        }
+        else {
+            // return errors_list.unauthorized(res)
+            throw Error("Unauthorized")
+        }
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+
+
+}
+async function getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, callbackFunction) {
+    try {
+        let user_type = req.params.user_type
+        let userID = req.params.userID
+        // Check both users exist
+        let user
+        if (user_type == global.EPAU) {
+            user = await EPAUSQL.findByPk(req.params.userID)
+
+        } else if (user_type == global.centivizerpeople) {
+            user = await CentivizerPeopleSQL.findByPk(req.params.userID)
+
+        } else if (user_type == global.ENPAU) {
+            user = await ENPAUSQL.findByPk(req.params.userID)
+
+        } else if (user_type == global.resident) {
+            user = await ResidentSQL.findByPk(req.params.userID)
+        } else {
+            throw Error("Invalid user type")
+            // return res.status(400).json({
+            // success: false,
+            // message: "Invalid user type"
+            // })
+        }
+        if (!user) {
+            throw Error("Unable to fetch userID: " + userID)
+        }
+
+        // These requests are done by yourself
+        if (req.userData.user_type == user_type && req.userData.userID == userID) {
+            await callbackFunction(user)
+        }
+        // If for resident , check that you are in charge of that person
+        // These requests are done by person in charge
+        else if (user_type == global.resident && req.userData.user_type == global.EPAU) {
+            console.log(user.ResidentControllerId, req.userData.userID)
+            if (user.ResidentControllerId != req.userData.userID) {
+                // return errors_list.unauthorized(res)
+                throw Error("Unauthorized")
+            }
+            await callbackFunction(user)
+        }
+        else {
+            console.log(req.userData.user_type)
+            // return errors_list.unauthorized(res)
+            throw Error("Unauthorized")
+        }
+    } catch (error) {
+        console.log(error)
+        throw error
+    }
+
+
+}
+router.route('/send-media/:user_type/:userID/:receiver_type/:receiverID/:media_type/:mediaId/')
+    .post(checkAuth, async function (req, res) {
+        try {
+            if (req.params.media_type === 'video') {
+
+            } else if (req.params.media_type === 'photo') {
+
+            } else {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid media_type"
+                })
+            }
+            await getUserFromParamsIfYouAreUserOrIfYouControlUserAndCheckFriendType(req, res, async (user, receiver) => {
+                let relation
+                if (req.params.media_type === 'video') {
+                    relation = await mediaHelper.sendVideoToFriend(user, receiver, req.params.mediaId, req.body.message)
+
+                } else if (req.params.media_type === 'photo') {
+                    relation = await mediaHelper.sendPhotoToFriend(user, receiver, req.params.mediaId, req.body.message)
+
+                }
+                return res.status(200).json({
+                    success: true,
+                    message: `Successfully sent ${req.params.media_type} to ${req.params.receiver_type}ID: ${req.params.receiverID}`,
+                    relation: relation
+                })
+
+            })
+
+        } catch (error) {
+            return errors_list.general(res, error);
+        }
+
+    })
+
+router.route('/tag-media/:tag_name/:media_type/:mediaId/')
+    .post(checkAuth, async function (req, res) {
+        try {
+            if (req.params.media_type === 'video') {
+
+            } else if (req.params.media_type === 'photo') {
+
+            } else {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid media_type"
+                })
+            }
+            let tag_name = req.params.tag_name.toLowerCase().trim()
+            let relation
+            if (req.params.media_type === 'video') {
+                relation = await mediaHelper.attachTagToVideo(req.params.mediaId, tag_name, req.userData.userID, req.userData.user_type)
+
+            } else if (req.params.media_type === 'photo') {
+                relation = await mediaHelper.attachTagToPhoto(req.params.mediaId, tag_name, req.userData.userID, req.userData.user_type)
+
+            }
+            return res.status(200).json({
+                success: true,
+                message: `Successfully added tag: ${tag_name} to ${req.params.media_type}ID: ${req.params.mediaId}`,
+                relation: relation
+            })
+
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+
+    })
+router.route('/upload-media/:user_type/:userID')
+    .post(checkAuth, async function (req, res, next) {
+        try {
+
+            await getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, async (user) => {
+                req.user = user
+                next()
+            })
+
+        } catch (error) {
+            return errors_list.general(res, error);
+        }
+
+    }, extractFile, async function (req, res) {
+        try {
+            if (req.body.newPrivacyPolicy === global.privacy_policy_private ||
+                req.body.newPrivacyPolicy === global.privacy_policy_friends ||
+                req.body.newPrivacyPolicy === global.privacy_policy_family ||
+                req.body.newPrivacyPolicy === global.privacy_policy_friends_and_family ||
+                req.body.newPrivacyPolicy === global.privacy_policy_public) {
+
+            } else {
+                req.body.newPrivacyPolicy = global.privacy_policy_private
+            }
+
+            let media
+            // console.log(req.file)
+            if (req.file.mimetype == 'video/mp4' || req.file.mimetype == 'video/quicktime') {
+                media = await mediaHelper.uploadVideo(req.user, req.body, req.file)
+
+            } else {
+                media = await mediaHelper.uploadPhoto(req.user, req.body, req.file)
+            }
+            return res.status(201).json({
+                success: true,
+                message: `Successfully uploaded ${req.file.mimetype} file onto account for ${req.params.userID}`,
+                mediaId: media.id
+            })
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+    })
+router.route('/upload-unnamed-media')
+    .post(checkAuth, onlyAllowSystem, extractFile, async function (req, res) {
+        try {
+            if (req.body.newPrivacyPolicy === global.privacy_policy_private ||
+                req.body.newPrivacyPolicy === global.privacy_policy_friends ||
+                req.body.newPrivacyPolicy === global.privacy_policy_family ||
+                req.body.newPrivacyPolicy === global.privacy_policy_friends_and_family ||
+                req.body.newPrivacyPolicy === global.privacy_policy_public) {
+
+            } else {
+                req.body.newPrivacyPolicy = global.privacy_policy_private
+            }
+
+            let media
+            let nullUser = {
+                id: null,
+                user_type: null
+            }
+            req.body.affiliationId  = req.params.affiliationId,
+            req.body.physicalUnitId = req.params.unitId
+            if (req.file.mimetype == 'video/mp4' || req.file.mimetype == 'video/quicktime') {
+                media = await mediaHelper.uploadVideo(nullUser, req.body, req.file)
+
+            } else {
+                media = await mediaHelper.uploadPhoto(nullUser, req.body, req.file)
+            }
+            return res.status(201).json({
+                success: true,
+                message: `Successfully uploaded ${req.file.mimetype} file. It is unnamed.`,
+                mediaId: media.id
+            })
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+    })
+
+router.route('/update-profile-picture/:user_type/:userID/:mediaId/')
+    .put(checkAuth, async function (req, res) {
+        try {
+            await getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, async (user) => {
+                await mediaHelper.updateProfilePicture(user, req.params.mediaId)
+                return res.status(200).json({
+                    success: true,
+                    message: `Successfully updated profile picture to ${user.profilePicture}`,
+                    profilePictureID: user.profilePicture
+                })
+
+            })
+
+        } catch (error) {
+            return errors_list.general(res, error);
+        }
+
+    })
+
+router.put('/update-media-privacy/:media_type/:mediaId', checkAuth, async function (req, res) {
+    try {
+        // check privacy policies
+        if (!req.body.newPrivacyPolicy) {
+            return res.status(400).json({
+                success: false,
+                message: "Missing new privacy policy."
+            })
+        }
+        if (req.body.newPrivacyPolicy === "private" ||
+            req.body.newPrivacyPolicy === "shown to friends" ||
+            req.body.newPrivacyPolicy === "shown to family" ||
+            req.body.newPrivacyPolicy === "shown to friends and family" ||
+            req.body.newPrivacyPolicy === "public") {
+
+        } else {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid new privacy policy."
+            })
+        }
+        let media
+        if (req.params.media_type === 'video') {
+            media = await mediaHelper.changePrivacyForVideo(req.userData.userID, req.userData.user_type, req.params.mediaId, req.body.newPrivacyPolicy)
+
+        } else if (req.params.media_type === 'photo') {
+            media = await mediaHelper.changePrivacyForPhoto(req.userData.userID, req.userData.user_type, req.params.mediaId, req.body.newPrivacyPolicy)
+        } else {
+            throw Error("Invalid Media Type")
+        }
+        return res.status(200).json({
+            success: true,
+            message: `Successfully added tag: ${tag_name} to ${req.params.media_type}ID: ${req.params.mediaId}`,
+            media: media
+        })
+
+    } catch (error) {
+        console.log(error)
+        return errors_list.general(res, error);
+    }
+})
+
+// Privacy not used here because its impossible to guess photoID, this returns the photo meta data
+router.route('/photos/:photoID')
+    .get(checkAuth, async function (req, res) {
+        try {
+            const imageMeta = await photoSQL.findByPk(req.params.photoID)
+            if (!imageMeta) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Unable to fetch photoID: " + req.params.photoID
+                })
+            }
+            return res.status(200).json({
+                sucess: true,
+                imageMeta: imageMeta
+            })
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+    })
+
+
+router.get('/get-all-media-uploaded-by/:user_type/:userID/', checkAuth, async function (req, res) {
+    try {
+        const photos = await mediaHelper.getAllPhotosMetaDataUploadedByUserBasedOnRequestorPermission(req.params.userID, req.params.user_type, req.userData.userID, req.userData.user_type)
+        const videos = await mediaHelper.getAllVideosMetaDataUploadedByUserBasedOnRequestorPermission(req.params.userID, req.params.user_type, req.userData.userID, req.userData.user_type)
+        return res.status(200).json({
+            success: true,
+            photos: photos,
+            videos: videos
+        })
+
+    } catch (error) {
+        console.log(error)
+        return errors_list.general(res, error);
+    }
+})+
+
+router.get('/get-all-media-sent-to/:user_type/:userID/', checkAuth, async function (req, res) {
+    try {
+        await getUserFromParamsIfYouAreUserOrIfYouControlUser(req, res, async (user) => {
+            const media = await mediaHelper.getAllMediaSentToUser(user)
+            return res.status(200).json({
+                success: true,
+                photos: media.photos,
+                videos: media.videos
+            })
+        })
+    } catch (error) {
+        console.log(error)
+        return errors_list.general(res, error);
+    }
+})
+router.get('/photos', checkAuth, async function (req, res) {
+    try {
+        if(req.userData.user_type === global.system){
+        
+        }else{
+            return res.status(401).json({
+                success:false,
+                message:"Unauthorized"
+            })
+        }
+
+        let photos = await photoSQL.findAll()
+        return res.status(200).json({
+            success: true,
+            photos: photos,
+        });
+
+    } catch (error) {
+        console.log(error);
+        return errors_list.general(error);
+    }
+})
+router.get('/get-photos-sorted-by-user', checkAuth, async function (req, res) {
+    try {
+        if(req.userData.user_type === global.system){
+        
+        }else{
+            return res.status(401).json({
+                success:false,
+                message:"Unauthorized"
+            })
+        }
+        const USER_TABLES = global.DATABASE_USER_TABLES
+        usertype_userIds = {
+        }
+        let promises = []
+        USER_TABLES.forEach((table)=>{
+            promises.push(table.findAll({attributes:['id']}))
+        })
+        await Promise.all(promises)
+        promises.forEach((listOfUserIds)=>{
+            let key = table.getTableName()
+            usertype_userIds[key] = listOfUserIds.map(id => ({[id]: []}));
+        })
+        
+        let photos = await photoSQL.findAll()
+        photos.forEach((photo)=>{
+            if(photo.userId && photo.user_type){
+                usertype_userIds[photo.user_type][photo.userId].push(photo)
+            }
+        })
+        return res.status(200).json({
+            success: true,
+            photosSortedByUserTypeAndID: usertype_userIds,
+        });
+
+    } catch (error) {
+        console.log(error);
+        return errors_list.general(error);
+    }
+})
+
+async function fetchUser(userType,userId) {
+    try {
+        let user
+        if (userType === global.EPAU) {
+            user = await EPAUSQL.findByPk(userId);
+
+        } else if (userType === global.ENPAU) {
+            user = await ENPAUSQL.findByPk(userId);
+
+        } else if (userType === global.resident) {
+            user = await ResidentSQL.findByPk(userId);
+
+        } else if (userType === global.admin) {
+            user = await AdminSQL.findByPk(userId);
+
+        } else if (userType === global.staff) {
+            user = await StaffSQL.findByPk(userId);
+
+        } else {
+            throw Error("Invalid user type")
+        }
+        if (!user) {
+            throw Error("Unable to fetch userID: " + userId)
+        }
+        return user
+    } catch (e) {
+        throw e
+    }
+
+}
+router.post('/tag-photo-with-user/:photoID/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
+    try {
+        if(![global.resident, global.EP, global.EPAU, global.ENPAU].includes(req.params.user_type)){
+            return res.status(400).json({
+                success:false,
+                message:"Invalid user type provided"
+            })
+        }
+        const user = await fetchUser(req.params.user_type, req.params.userId)
+        let photo = await photoSQL.findByPk(req.params.photoID);
+        if (!photo) { return errors_list.photo_not_found(res, req.params.photoID); }
+        if(resident.affiliationId != photo.affiliationId){
+            return res.status(401).json({
+                success:false,
+                message: "Photo was not taken at the affiliation of the resident"
+            })
+        }
+        photo.user_type = req.params.user_type;
+        photo.userId = req.params.userId;
+        photo[req.params.user_type+"Id"] = req.params.userId;
+
+        await photo.save();
+
+        return res.status(200).json({
+            success: true,
+            photo: photo,
+        });
+
+    } catch (error) {
+        console.log(error);
+        return errors_list.general(error);
+    }
+})
+module.exports = router;

@@ -1,4 +1,5 @@
-'use strict'
+'use strict';
+
 const COG_SPEED_THRESHOLD = 2000;
 const RES_INHIBIT_THRESHOLD = 2500;
 const WORK_MEM_THRESHOLD = 100;

@@ -1,17 +1,26 @@
+"use strict";
+
 const { Joi } = require('celebrate');
 // Fields 
-const username = Joi.string().alphanum().min(4).max(30).required();
-const password = Joi.string().min(4).max(30);
-const first_name = Joi.string().min(1).max(30);
-const middle_name =Joi.string().min(1).max(30);
-const last_name = Joi.string().min(1).max(30);
+const username = Joi.string().trim().min(4).max(30).alphanum().required();
+const password = Joi.string().trim().min(4).max(30);
+const first_name = Joi.string().trim().min(1).max(30).alphanum();
+const middle_name = [Joi.string().trim().max(30).alphanum().optional(), Joi.allow(null)]
+const last_name = Joi.string().trim().min(1).max(30).alphanum();
 const birth_date = Joi.string().isoDate();
+const date_received = Joi.string().isoDate();
+const date_returned = Joi.string().isoDate();
 const age = Joi.number().min(0).max(150);
-const gender =  Joi.string().min(1).max(30);
-const email = Joi.string().email();
-const country = Joi.string().min(1).max(30);
-const session_id_cognitive_centivizer = Joi.array().items(Joi.string().alphanum().length(24));
-const status = Joi.string().max(2000);
+const gender =  Joi.string().trim().alphanum();
+const email = Joi.string().trim().email();
+const street_address = [Joi.string().trim().max(30).optional(), Joi.allow(null)]
+const city = [Joi.string().trim().max(30).optional(), Joi.allow(null)]
+const province = [Joi.string().trim().max(30).optional(), Joi.allow(null)]
+const country = [Joi.string().trim().max(30).optional(), Joi.allow(null)]
+const postal_code = [Joi.string().trim().max(10).optional(), Joi.allow(null)]
+const session_id_cognitive_centivizer = Joi.array().items(Joi.string().length(36));
+const status = Joi.string().trim().max(2000);
+const unit_status = Joi.string().trim().max(2000);
 const subscription_status = Joi.boolean();
 // Objects
 const account = Joi.object().keys({ 
@@ -24,7 +33,11 @@ const account = Joi.object().keys({
     age: age,
     gender:gender,
     email:email,
+    street_address: street_address,
+    city: city,
+    province: province,
     country:country,
+    postal_code: postal_code,
     // session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     // status: status,
     subscription_status: subscription_status
@@ -38,7 +51,7 @@ const put_account = Joi.object().keys({
     birth_date:birth_date,
     age: age,
     gender:gender,
-    // email:email,
+    email:email,
     country:country ,
     // session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     // status: status,
@@ -59,7 +72,7 @@ exports.staffs_POST_schema = Joi.object().keys({
     gender:gender,
     email:email,
     country:country,
-    group_ids:Joi.array().items(Joi.string().alphanum().length(24)),
+    group_ids:Joi.array().items(Joi.string().length(36)),
     // session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     // status: status,
     subscription_status: subscription_status
@@ -80,6 +93,17 @@ exports.users_POST_schema = Joi.object().keys({
     status: status,
     subscription_status: subscription_status
 });
+//Linked
+exports.linked_POST_schema=Joi.object().keys({ 
+    username: username,
+    password: password,
+    first_name: first_name.required(),
+    middle_name: middle_name,
+    last_name: last_name.required(),
+    birth_date:birth_date,
+    email:email,
+    linked_account_ids:Joi.array().items(Joi.string().length(36)),
+});
 // Resident
 exports.residents_POST_schema=Joi.object().keys({ 
     username: username,
@@ -87,16 +111,16 @@ exports.residents_POST_schema=Joi.object().keys({
     first_name: first_name.required(),
     middle_name: middle_name,
     last_name: last_name.required(),
-    birth_date:birth_date,
+    birth_date:birth_date.required(),
     age: age,
     gender:gender,
     email:email,
     country:country ,
-    group_ids:Joi.array().items(Joi.string().alphanum().length(24)),
-    linked_account_ids:Joi.array().items(Joi.string().alphanum().length(24)),
+    group_ids:Joi.array().items(Joi.string().length(36)),
+    //linked_account_ids:Joi.array().items(Joi.string().length(36)),
 
-    status: status,
-    subscription_status: subscription_status
+    // status: status,
+    // subscription_status: subscription_status
 });
 exports.residents_PUT_schema = Joi.object().keys({ 
     // username: username,
@@ -108,7 +132,11 @@ exports.residents_PUT_schema = Joi.object().keys({
     age: age,
     gender:gender,
     // email:email,
-    country:country ,
+    street_address: street_address,
+    city: city,
+    province: province,
+    country:country,
+    postal_code: postal_code,
     // session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     // status: status,
     // subscription_status: subscription_status
@@ -121,7 +149,7 @@ exports.researchers_POST_schema = Joi.object().keys({
     middle_name: middle_name,
     last_name: last_name.required(),
     email:email,
-    description:Joi.string().max(2000)
+    description:Joi.string().max(2000),
     // subscription_status: subscription_status
 });
 exports.researchers_PUT_schema = Joi.object().keys({ 
@@ -131,6 +159,74 @@ exports.researchers_PUT_schema = Joi.object().keys({
     middle_name: middle_name,
     last_name: last_name,
     birth_date:birth_date,
-    description:Joi.string().max(2000)
+    description:Joi.string().max(2000),
     // subscription_status: subscription_status
 });
+//ENPAU
+exports.enpau_POST_schema = Joi.object().keys({ 
+    username: username,
+    password: password,
+    first_name: first_name.required(),
+    middle_name: middle_name,
+    last_name: last_name.required(),
+    email:email,
+    streaming_code:Joi.string().length(36)
+    // subscription_status: subscription_status
+});
+exports.enpau_PUT_schema = Joi.object().keys({ 
+    // username: username,
+    // password: password,
+    first_name: first_name,
+    middle_name: middle_name,
+    last_name: last_name,
+    birth_date:birth_date,
+    // subscription_status: subscription_status
+});
+
+//Unit Schemas
+//////////////////////////////////////////////////
+//external unit POST schema
+exports.externalunit_subscribe_POST_schema = Joi.object().keys({
+    unitID: Joi.string().length(36).required(),
+    unitMaintainer: Joi.string().length(36),
+    dateReceived: date_received,
+    //bought: Joi.boolean(),
+    rented: Joi.boolean(),
+    status: unit_status 
+});
+
+//external unit subscribe PUT schema 
+//use when the subscriber is registering an used unit
+exports.externalunit_subscribe_PUT_schema = Joi.object().keys({
+    unitID: Joi.string().length(36).required(),
+    unitMaintainer: Joi.string().length(36),
+    dateReceived: date_received,
+    //bought: Joi.boolean(),
+    rented: Joi.boolean(),
+    status: unit_status 
+
+});
+
+exports.externalunit_PUT_schema = Joi.object().keys({
+    dateReceived: date_received,
+    dateReturned: date_returned,
+    status: unit_status 
+});
+
+//affiliation unit 
+//schema is used for both new and used affiliation unit subscriptions
+exports.affiliationunit_subscribe_schema = Joi.object().keys({
+    unitID: Joi.string().length(36).required(),
+    dateReceived: date_received,
+    //bought: Joi.boolean(),
+    rented: Joi.boolean(),
+    status: unit_status
+});
+
+//upload game videos
+exports.game_videos_POST_schema = Joi.object().keys({
+    name: Joi.string(),
+    dateCreated: Joi.date(),
+    videoLength: Joi.number(),
+})
+

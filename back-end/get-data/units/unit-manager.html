@@ -1,0 +1,50 @@
+<!-- 99.79.49:8081/friday.html?userid=ryan31404214 -->
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1,minimum-scale=1" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/downloadjs/1.4.8/download.js"></script>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="./moment-with-locales.js"></script>
+    <script src="./list.js"></script>
+    <script src="./globals.js"></script>
+    <script src="./data.js"></script>
+    <script src="./unit.js"></script>
+    <script src="./affiliation.js"></script>
+</head>
+
+<body>
+    <div id='modal-parent'></div>
+
+    <h1>Cognitive Centivizer Data </h1>
+    <br>
+    <input type="text" placeholder="username" id='username'>
+    <input type="password" placeholder="password" id='password'>
+    <button onclick="login(logintype.value, username.value, password.value)">Login</button>
+    <select name="" id="logintype" class='input' name='logintype'>
+        <option value="system">System</option>
+    </select>
+    <button onclick="displayAffiliations()">Display List of Affiliations</button>
+    <button onclick="displayUnits()">Display List of Units</button>
+    <div id = 'body_pane'>
+
+    </div>
+</body>
+
+<style>
+    .scrollableDiv {
+        overflow-y: auto;
+        height: 100%;
+        width: 100%;
+    }
+
+    .modal-body {
+        height: 80vh;
+        /* overflow-y: scroll; */
+    }
+</style>
+
+</html>

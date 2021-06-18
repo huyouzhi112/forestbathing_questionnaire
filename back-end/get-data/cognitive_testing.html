@@ -1,0 +1,231 @@
+<!-- 99.79.49:8081/friday.html?userid=ryan31404214 -->
+<html>
+
+<head>
+    <script src="./units/moment-with-locales.js"></script>
+    <script src="./units/globals.js"></script>
+    <script src="./units/list.js"></script>
+</head>
+<h1>Cognitive Centivizer Data </h1>
+<br>
+<input type="text" placeholder="username" id='loginusername'>
+<input type="text" placeholder="password" id='loginpassword'>
+<button id='login'>Login</button>
+LOGIN TYPE
+<select name="" id="logintype">
+    <option value="system">System</option>
+    <option value="cognitiveresearcher">Researcher</option>
+</select>
+<br>
+<input type="text" placeholder="Study name" id='study_name'>
+<input type="text" placeholder="Location" id='Location'>
+<input type="text" placeholder="Ethics_Protocol_Number" id='Ethics_Protocol_Number'>
+<input type="text" placeholder="description" id='description'>
+<button id='createStudyButton'>Create Study</button>
+<br>
+<input type="text" placeholder="username" id='username'>
+<input type="text" placeholder="password" id='password'>
+<input type="text" placeholder="First name" id='first_name'>
+<input type="text" placeholder="Last name" id='last_name'>
+<input type="text" placeholder="email" id='email'>
+<button id='createResearcherButton'>Create Researcher</button>
+<br>
+<button id="displayStudies" onclick="displayAllStudies()">Display Studies</button>
+<button id="displayStudies" onclick="displayAllResearchers()">Display Researchers</button>
+<div id='body_pane'></div>
+<div id='body_pane_2'></div>
+<script>
+    "use strict";
+    // let domain = 'http://localhost:8000/'
+    let domain = 'https://braintagger.com:3001/'
+    let token
+    if(!localStorage.getItem('researchToken')){
+        alert("Please login")
+    }else{
+        token = localStorage.getItem('researchToken')
+        alert("You are already logged in. Remember to re-log every 100 hours!")
+    }
+    const login = async function (username, path) {
+        let response = await fetch(domain + `api/${path}/login`, {
+            method: 'POST', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                // 'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client,
+            body: JSON.stringify({
+                username: username,
+                password: document.getElementById('loginpassword').value
+            })
+        })
+        const theresponse = await response.json()
+        console.log(theresponse);
+        if (theresponse.success) {
+            token = "Bearer " + theresponse.token
+            localStorage.setItem("researchToken",token)
+            alert("You have logged in.")
+
+        } else {
+
+            alert("Try again")
+        }
+
+    }
+
+    function getRandomInt(min, max) {
+        min = Math.ceil(min);
+        max = Math.floor(max);
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    const displayAllStudies = async function(){
+        try{
+            let response = await fetch(domain + `api/cognitiveresearcher/study`, {
+                method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client,
+            })
+            const theresponse = await response.json()
+            console.log(theresponse);
+            let studies 
+            if (theresponse.success) {
+                studies = theresponse.studies
+                const table =await createListForEntity(global.list_id_main_units, global.study, studies, false, true, null)
+           
+                let body_pane = document.getElementById('body_pane');
+                body_pane.innerHTML = '';
+                body_pane.appendChild(table);
+            } else {
+
+                alert("Try again. Login as system")
+            }
+
+        }catch(e){
+            console.log(e)
+            alert("Error has occurred")
+        }
+    }
+    const displayAllResearchers = async function(){
+        try{
+            let response = await fetch(domain + `api/cognitiveresearcher/researcher`, {
+                method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client,
+            })
+            const theresponse = await response.json()
+            console.log(theresponse);
+            let researchers 
+            if (theresponse.success) {
+                researchers = theresponse.researchers
+                const table =await createListForEntity(global.list_id_main_units, global.researcher, researchers, false, true, null)
+           
+                let body_pane = document.getElementById('body_pane_2');
+                body_pane.innerHTML = '';
+                body_pane.appendChild(table);
+            } else {
+
+                alert("Try again. Login as system")
+            }
+
+        }catch(e){
+            console.log(e)
+            alert("Error has occurred")
+        }
+    }
+    document.querySelector("#login").addEventListener('click', () => {
+        login(document.getElementById('loginusername').value, document.getElementById('logintype').value);
+    });
+    document.getElementById("createResearcherButton").addEventListener('click', async() => {
+        try {
+            let response = await fetch(domain + `api/cognitiveresearcher/researcher`, {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client,
+                body: JSON.stringify({
+                    username: document.getElementById('username').value,
+                    password: document.getElementById('password').value,
+                    first_name: document.getElementById('first_name').value,
+                    last_name: document.getElementById('last_name').value,
+                    email: document.getElementById('email').value,
+                })
+            })
+            const theresponse = await response.json()
+            console.log(theresponse);
+            if (theresponse.success) {
+                alert("You have created a new researcherId: " + theresponse.id)
+
+            } else {
+
+                alert("Try again. Login as system")
+            }
+        } catch (e) {
+            console.log(e)
+            alert(e)
+        }
+    })
+    document.getElementById("createStudyButton").addEventListener('click',async () => {
+        try {
+            let response = await fetch(domain + `api/cognitiveresearcher/study`, {
+                method: 'POST', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client,
+                body: JSON.stringify({
+                    study_name: document.getElementById('study_name').value,
+                    Location_IRB:document.getElementById('Location').value,
+                    Ethics_Protocol_Number: document.getElementById('Ethics_Protocol_Number').value,
+                    description: document.getElementById('description').value,
+                })
+            })
+            const theresponse = await response.json()
+            console.log(theresponse);
+            if (theresponse.success) {
+                alert("You have created a new studyId: " + theresponse.id)
+
+            } else {
+
+                alert("Try again. Login as researcher you'd like this study to be under.")
+            }
+        } catch (e) {
+            console.log(e)
+            alert(e)
+        }
+    })
+</script>
+
+</html>

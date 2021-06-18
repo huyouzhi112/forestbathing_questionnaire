@@ -1,0 +1,187 @@
+"use strict";
+const { Op } = require('sequelize');
+const express = require('express');
+const router = express.Router();
+const checkAuth = require('../middleware/check-auth');
+
+//connections to database
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin');
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation');
+const ResidentSQL = require('../sql/src/models/long_term_care_models/resident');
+const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
+const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
+const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
+const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
+
+
+const PhysicalUnitSQL = require('../sql/src/models/physical_unit');
+
+const helper = require('../functions/helper');
+const { Joi, celebrate } = require('celebrate');
+const errors_list = require('../controllers/errors');
+const SignupEditValidation = require('../request-schemas/accounts/signup_edit');
+const global = require('../controllers/globals');
+
+//routes
+router.route('/')
+//gets all the units recorded in Centivizer database (external and affiliation)
+.get(
+    checkAuth,
+    async function (req, res) {
+        try{
+            //check the authority of the user
+            if (req.userData.user_type === global.system){
+
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    message: 'Unauthorized'
+                })
+            }
+
+            //get all affiliation unit histories
+            const physicalUnits = await PhysicalUnitSQL.findAll({
+                attributes:{exclude:['createdAt', 'updatedAt']},
+                include:[{ model: EPAUSQL, attributes: ['id','first_name','last_name','email']}, { model: AffiliationSQL}],
+            });
+
+
+            return res.status(200).json({
+                success: true,
+                units: physicalUnits,
+            })
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    }
+)
+.post(
+    checkAuth,
+    async function (req, res) {
+        try{
+            //check the authority of the user
+            if (req.userData.user_type === global.system){
+
+            }
+            else{
+                return res.status(401).json({
+                    success: false,
+                    message: 'Unauthorized'
+                })
+            }
+
+            //get all affiliation unit histories
+            const newUnit = await PhysicalUnitSQL.create()
+
+
+            return res.status(200).json({
+                success: true,
+                unit: newUnit,
+            })
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    } 
+)
+router.route('/:unitId')
+.delete(
+    checkAuth,
+    async function (req, res) {
+        try{
+            const unit = await PhysicalUnitSQL.findByPk(req.params.unitId)
+            if(!unit){
+                return res.status(404).json({
+                    success:false,
+                    message:"Unable to fetch unitId: " + req.params.unitId
+                })
+            }
+            //check the authority of the user
+            if (req.userData.user_type === global.system){
+            } else{
+                return res.status(401).json({
+                    success: false,
+                    message: 'Unauthorized'
+                })
+            }
+
+            await unit.destroy()
+            return res.status(200).json({
+                success: true,
+                message:"Unit successfully deleted"
+            })
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    }
+)
+router.route('/rent/:unitId/:renter_type/:renterId')
+.put(
+    checkAuth,
+    async function (req, res) {
+        try{
+            //check the authority of the user
+            if (req.userData.user_type === global.system){
+
+            } else{
+                return res.status(401).json({
+                    success: false,
+                    message: 'Unauthorized'
+                })
+            }
+            if(!["affiliation","EPAU"].includes(req.params.renter_type)){
+                return res.status(404).json({
+                    success:false,
+                    message:"Invalid renter_type"
+                })
+            }
+            let renter
+            if(req.params.renter_type == "affiliation"){
+                renter = await AffiliationSQL.findByPk(req.params.renterId)
+
+            }else{
+                renter = await EPAUSQL.findByPk(req.params.renterId)
+
+            }
+            if(!renter){
+                return res.status(404).json({
+                    success:false,
+                    message:"Unable to fetch renter"
+                })
+            }
+            //get all affiliation unit histories
+            const physicalUnit = await PhysicalUnitSQL.findByPk(req.params.unitId);
+            if(!physicalUnit){
+                return res.status(404).json({
+                    success:false,
+                    message:"Unable to fetch physical unit ID: " + req.params.unitId
+                })
+            }
+            if(!physicalUnit.affiliationId && !physicalUnit.EPAUId ){
+
+            }else{
+                return res.status(400).json({
+                    success:false,
+                    message:"The unit is currently not available to be rented"
+                })
+            }
+            if(req.params.renter_type == "affiliation"){
+                await renter.addPhysicalUnit(physicalUnit)
+            }else{
+                await renter.addPhysicalUnit(physicalUnit)
+            }
+            return res.status(200).json({
+                success: true,
+                unit: physicalUnit,
+            })
+        } catch (error){
+            console.log(error);
+            return errors_list.general(res, error);
+        }
+    }
+)
+
+module.exports = router;
