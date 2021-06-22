@@ -201,7 +201,7 @@ router.get('/study/:studyId', async function (req, res) {
                 ORDER BY cognitiveCentivizerId, trialNum, attemptNum;`
             break;
         case "a0541493-092f-4f68-928d-e648d4d37048": // TAG-ME-BUTTON BOX 
-            selectQuery = `WITH game as (SELECT  id, participantNumber, sessionNumber, studyId, startTime, endTime, name as gameName
+            selectQuery = `WITH game as (SELECT  id, participantNumber, sessionNumber, studyId, startTime, endTime, name, finalScore
                     FROM \`production_database\`.\`tagme-quicks\`
                     WHERE studyId='a0541493-092f-4f68-928d-e648d4d37048')
                 SELECT * FROM 
