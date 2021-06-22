@@ -122,6 +122,7 @@ function createTitles(entity_type, study) {
         } else if (study == "Button Box") {
             return {
                 participantNumber: "Participant Number",
+                sessionNumber: "Session Number",
                 age: "age",
                 buttonBoxType: "Button Box Type",
                 startTime: "StartTime",
