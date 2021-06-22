@@ -215,4 +215,35 @@ router.route('/register')
             }
         }
     )
+
+router.route('/manager')
+    .get(
+        checkAuth,
+        async function (req, res) {
+            try {
+                console.log("Inside")
+                if (!req.body.unitId) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "UnitId is a mandatory parameter."
+                    })
+                }
+                const createTableResponse = await PhysicalUnitManagerSQL.sync({ alter: true })
+                const unit = await PhysicalUnitManagerSQL.findByPk(req.body.unitId)
+                if (!unit || unit.managerType !== global.EPAU) {
+                    return res.status(500).json({
+                        success: false,
+                        message: "Unable to fetch deatils of unitId: " + req.params.unitId
+                    })
+                }
+                return res.status(200).json({
+                    success: true,
+                    unit: unit
+                })
+            } catch (error) {
+                console.log(error);
+                return errors_list.general(res, error);
+            }
+        }
+    )
 module.exports = router;
