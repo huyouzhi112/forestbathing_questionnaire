@@ -41,6 +41,7 @@ const tag_me_quick = require("../../sql/src/models/cognitive_centivizer_research
 const tag_me_quick_trials = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-trials")
 const tag_me_quick_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-interactions")
 const tag_me_quick_misses = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-misses")
+const tag_me_quick_buttonbox = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-buttonbox")
 
 const tag_me_same = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme-same")
 const tag_me_same_trials = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme-same-trials")
@@ -264,6 +265,17 @@ router.post('/braintagger', async function (req, res) {
             throw Error("Invalid name of cognitive centivizer")
         }
         const aggregateData = await DB.create(preData)
+
+        if (preData.studyId == "a0541493-092f-4f68-928d-e648d4d37048") { // Study data
+            let studyData = {
+                cognitiveCentivizerId: aggregateData.id,
+                block: data.isPractice ? "practice" : "full",
+                age: data.age,
+                buttonBoxType: data.buttonBoxType,
+            }
+            const studyDataResponse = await tag_me_quick_buttonbox.create(studyData)
+        }
+
         let preTrials = []
         let countId = 0
         let prevTrial;
