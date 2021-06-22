@@ -18,6 +18,7 @@ if (process.env.NODE_ENV !== 'production') {
 const express = require('express');
 
 const app = require("./back-end/app");
+let server;
 // const httpApp = require("./back-end/app");
 //force https
 function forceHttps(req, res, next){
@@ -27,7 +28,10 @@ function forceHttps(req, res, next){
   };
   res.redirect('https://'+req.hostname+req.url); // handle port numbers if non 443
 };
-app.use(forceHttps);
+
+if (process.env.NODE_ENV == 'production') {
+  app.use(forceHttps);
+}
 // httpApp.use(forceHttps)
 const debug = require("debug");
 const http = require("http");
@@ -76,8 +80,18 @@ const onListening = () => {
   debug("Listening on " + bind);
 };
 
-const port = normalizePort(process.env.PORT || "3000");
+const port = normalizePort(process.env.PORT || "3001");
 // app.set("port", port);
+
+//if amazon certificate manager is available, AWS_ACM_AVAILABLE is set as an environment variable for production
+//if so ACM certificate would be used instead of the pem files
+if (process.env.AWS_ACM_AVAILABLE) {
+  //if ACM certificate is available do not encrypt data as it will taken care of by ACM
+  server = http.createServer(app);
+}
+
+else {
+
 //comodo certificate
 let options = {
   key: fs.readFileSync('../key/STAR_braintagger.com.key.pem')
@@ -87,7 +101,8 @@ let options = {
 , rejectUnauthorized: false
 ,passphrase: 'chignell'
 }
-const server = https.createServer(options,app)
+  server = https.createServer(options,app);
+}
 
 const io = require('socket.io')(server, {
   // path: '/test',
@@ -213,7 +228,7 @@ require('socketio-auth')(io, {
 });
 server.on("error", onError);
 server.on("listening", onListening);
-server.listen(3001);
+server.listen(port);
 server.on("error", onError);
 server.on("listening", onListening);
 // http.createServer(app).listen(80);
