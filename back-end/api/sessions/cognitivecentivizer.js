@@ -487,7 +487,7 @@ router.get('/braintagger/leaderboard/:gameName/:pNum', async function (req, res)
             AND t1.endTime > t2.endTime
             WHERE t2.id IS NULL
             ORDER BY t1.finalScore DESC
-            LIMIT 10) AS json;`
+            LIMIT 8) AS json;`
             
         const lastTen = await sequelize.query(query,
             {
