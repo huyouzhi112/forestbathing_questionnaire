@@ -1,0 +1,134 @@
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1,minimum-scale=1" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/downloadjs/1.4.8/download.js"></script>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="./units/data.js"></script>
+    <script src="./units/globals.js"></script>
+</head>
+
+<body>
+    <h6>Please <button id="system_login_btn">login</button> as system to sign up a Admin. </h6>
+    <h1>Sign Up</h1>
+    <form
+        onsubmit="signUp(username.value,password.value,first_name.value,last_name.value, email.value, phone.value,unitid.value,user_type.value); return false"
+        id="signup_form">
+        <table>
+            <tr>
+                <td>
+                    Username:
+                </td>
+                <td>
+                    <input type="text" id='username' required>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    Password:
+                </td>
+                <td>
+                    <input type="password" id='password' required>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    First Name:
+                </td>
+                <td>
+                    <input type="text" id='first_name' required>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    Last Name:
+                </td>
+                <td>
+                    <input type="text" id='last_name' required>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    Email:
+                </td>
+                <td>
+                    <input type="email" id='email' required>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    Phone Number:
+                </td>
+                <td>
+                    <input type="tel" id="phone" name="phone" placeholder="123-456-7890"
+                        pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" required>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    Unit ID:
+                </td>
+                <td>
+                    <input type="text" id='unitid' name='unitid' required>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    SignUp As:
+                </td>
+                <td>
+                    <select id="user_type" class='input' name='user_type'>
+                        <option value="EPAU">EPAU</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </td>
+            </tr>
+        </table> <br>
+        <input type="submit" value="SignUp" />
+    </form>
+    <dialog id="favDialog">
+        <h4>System Login</h4>
+        <form onsubmit="login(global.system,system_username.value,system_password.value); closeDialog();return false"
+            id="system_login">
+            <table>
+                <tr>
+                    <td>
+                        Username:
+                    </td>
+                    <td>
+                        <input type="text" id='system_username' required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        Password:
+                    </td>
+                    <td>
+                        <input type="password" id='system_password' required>
+                    </td>
+                </tr>
+            </table>
+            <input type="submit" value="Login" />
+            <button type="button" id="CancelBtn" onclick="closeDialog()">Cancel</button>
+        </form>
+    </dialog>
+</body>
+<script src="./signup.js"></script>
+<style>
+    body {
+        margin: 8px;
+    }
+
+    form {
+        margin: 16px;
+    }
+
+    td {
+        padding: 4px;
+    }
+</style>
+
+</html>

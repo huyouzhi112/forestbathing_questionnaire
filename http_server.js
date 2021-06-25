@@ -87,6 +87,13 @@ const io = require('socket.io')(server, {
 });
 const friendHelper = require('./back-end/controllers/friend')
 const jwt = require('jsonwebtoken')
+//Dummy token for testing logins:
+/*process.env.JWT_KEY = {
+  "kty": "RSA",
+  "e": "AQAB",
+  "n": "uIEYzU69yDWnMyFQhYvJ8nhcpojCznXj6dg7JciaCOlMF9Caelpo_XV9PyRLYwUy3ffS4nCpMYGsBG02ZFWVf3-KrD___aTrWDpNbrHnxkxfYDtmUkL40dzQnRT7KJREgpK_Hfp5u3iDKMyXZiO-WAggTJHX5Z91rGxOwj_j6vIkIJOSnHYU3Pgc-CxYkM0lB2INYLTgEmMzJynx2NFdIZXxCdlY9_m67dn7SuYGWp52Td709Ueh5GQTuJxZbQxbX0GXInz5LTGgYEQdKK6rOLjJSU8v-mQ_Q0yE333aygwTW2VEjC9BQ6b3sTpyRKpMZrfvF2b7dkTf-F8PTa-7Nw"
+};*/
+
 const NotificationSQL = require('./back-end/sql/src/models/notification')
 io.on('check',()=>{
   console.log(socket_clients)

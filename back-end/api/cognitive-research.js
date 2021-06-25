@@ -201,18 +201,16 @@ router.get('/study/:studyId', async function (req, res) {
                 ORDER BY cognitiveCentivizerId, trialNum, attemptNum;`
             break;
         case "a0541493-092f-4f68-928d-e648d4d37048": // TAG-ME-BUTTON BOX 
-            selectQuery = `WITH game as (SELECT  id, participantNumber, sessionNumber, studyId, startTime, endTime, name as gameName
-                    FROM \`production_database\`.\`tagme-quicks\`
-                    WHERE studyId='a0541493-092f-4f68-928d-e648d4d37048')
-                SELECT * FROM 
-                    game
-                    JOIN (SELECT 
-                    cognitiveCentivizerId, trialNum, reactionTime, interactionType, scoreChange, holeId, holeIds
-                    FROM \`production_database\`.\`tagme-quick-trials\`) as trial 
-                    ON trial.cognitiveCentivizerId = game.id
-                    JOIN (SELECT * FROM \`production_database\`.\`tagme-quick-buttonboxes\`) AS buttonBox
-                    ON buttonBox.cognitiveCentivizerId = game.id
-                    ORDER BY id, trialNum;`
+            selectQuery = `SELECT * FROM (SELECT id, participantNumber, sessionNumber, studyId, startTime, endTime, name, finalScore
+                FROM \`production_database\`.\`tagme-quicks\`
+                WHERE studyId='a0541493-092f-4f68-928d-e648d4d37048') as game
+                JOIN (SELECT 
+                cognitiveCentivizerId, trialNum, reactionTime, interactionType, scoreChange, holeId, holeIds
+                FROM \`production_database\`.\`tagme-quick-trials\`) as trial 
+                ON trial.cognitiveCentivizerId = game.id
+                JOIN (SELECT * FROM \`production_database\`.\`tagme-quick-buttonboxes\`) AS buttonBox
+                ON buttonBox.cognitiveCentivizerId = game.id
+                ORDER BY id, trialNum;`
             break;
         default:
             selectQuery = query;
