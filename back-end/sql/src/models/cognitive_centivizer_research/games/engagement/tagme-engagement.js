@@ -103,5 +103,7 @@ module.exports = sequelize.define('tagme-engagement', {
     nBack: {
       type: Sequelize.INTEGER,
       allowNull: true
-    }
+    },
+    createdAt: Sequelize.DATE,
+    updatedAt: Sequelize.DATE,
   });

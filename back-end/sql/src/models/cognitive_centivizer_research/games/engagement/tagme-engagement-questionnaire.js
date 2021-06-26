@@ -63,6 +63,8 @@ module.exports = sequelize.define('tagme-engagement-questionnaire', {
     ratings: {
       type: Sequelize.INTEGER,
       allowNull: true
-    }
+    },
+    createdAt: Sequelize.DATE,
+    updatedAt: Sequelize.DATE,
   });
 

@@ -204,7 +204,7 @@ router.post('/braintagger', async function (req, res) {
         //     })
         // }
         if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
-            Data.blockNumber = data.isPractice ? "practice" : "full";
+            preData.blockNumber = data.isPractice ? "practice" : "full";
             preData.rewardCondition = data.rewardCondition
             if (preData.name.includes("TagMeAgain")) {
                 preData.nBack = data.nBack
@@ -277,6 +277,7 @@ router.post('/braintagger', async function (req, res) {
         }else {
             throw Error("Invalid name of cognitive centivizer")
         }
+        //console.log(preData);
         const aggregateData = await DB.create(preData)
 
         let preTrials = []
@@ -388,11 +389,12 @@ router.post('/braintagger', async function (req, res) {
             }
             preTrials.push(indTrial)
         })
+        //console.log(preTrials);
         const trials = await trialDB.bulkCreate(preTrials)
 
         if (typeof questionnaireDB !== 'undefined') {
             let preQuestions = []
-            qNames = {a1 :"easyInstruction",
+            let qNames = {a1 :"easyInstruction",
                     a2: "enjoyment",
                     a3: "frustration",
                     a4: "concentrationDifficulty",
@@ -407,6 +409,9 @@ router.post('/braintagger', async function (req, res) {
                 }
             
             for (var key of Object.keys(data.survey)) {
+                if (key == 'step') {
+                    continue;
+                }
                 let indQuestion = {
                     engagementId: aggregateData.id,
                     studyId: preData.studyId,
@@ -414,7 +419,7 @@ router.post('/braintagger', async function (req, res) {
                     blockNumber: preData.blockNumber,
                     orderNumber: preData.orderNumber,
                     participantNumber: preData.participantNumber,
-                    participantId: NULL, // TODO
+                    //participantId: NULL, // TODO
                     name: preData.name,
                     startTime: preData.startTime,
                     endTime: preData.endTime,
@@ -425,6 +430,7 @@ router.post('/braintagger', async function (req, res) {
 
                 preQuestions.push(indQuestion)
             }
+            //console.log(preQuestions);
             const questions = await questionnaireDB.bulkCreate(preQuestions)
         }
         return res.status(200).json({

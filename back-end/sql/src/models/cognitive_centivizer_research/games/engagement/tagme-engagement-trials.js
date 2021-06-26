@@ -55,5 +55,7 @@ module.exports = sequelize.define('tagme-engagement-trial', {
     isCongruent: {
       type: Sequelize.TINYINT,
       allowNull: true
-    }
+    },
+    createdAt: Sequelize.DATE,
+    updatedAt: Sequelize.DATE,
   });
