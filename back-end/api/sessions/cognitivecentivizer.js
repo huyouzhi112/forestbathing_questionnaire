@@ -169,6 +169,7 @@ async function recordGame(name, moleDuration, participant, session, studyId) {
         console.log(e)
     }
 }
+
 router.post('/braintagger', async function (req, res) {
     logger.debug("POST /braintagger")
     logger.debug(req)
@@ -462,7 +463,8 @@ const sequelize = require('../../sql/database/connection');
 const tagmeMood = require('../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood');
 router.get('/braintagger/lastsession/:gameName/:pNum', async function (req, res) {
     try {
-        const query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-`+req.params.gameName+`\`
+        // Since table names are plural this will break for anything that doesn't just add an 's'.
+        const query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-`+req.params.gameName+`s\`
         WHERE participantNumber = :pNum
         ORDER BY endTime DESC
         LIMIT 1 OFFSET 1;`
@@ -483,17 +485,26 @@ router.get('/braintagger/lastsession/:gameName/:pNum', async function (req, res)
     }
 })
 
-router.get('/braintagger/leaderboard/:gameName/:pNum', async function (req, res) {
+router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum', async function (req, res) {
     try {
-        const query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM (
-            SELECT t1.participantNumber, t1.finalScore
-            FROM \`production_database\`.\`tagme-`+req.params.gameName+`\` AS t1
-            LEFT JOIN \`production_database\`.\`tagme-`+req.params.gameName+`\` AS t2
-            ON t1.participantNumber = t2.participantNumber
-            AND t1.endTime > t2.endTime
-            WHERE t2.id IS NULL
-            ORDER BY t1.finalScore DESC
-            LIMIT 8) AS json;`
+        let query = '';
+        if(req.params.studyID == 'engagement') {
+            // Since table names are plural this will break for anything that doesn't just add an 's'.
+            query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM (
+                SELECT t1.participantNumber, t1.finalScore
+                FROM (SELECT * FROM \`production_database\`.\`tagme-`+req.params.studyID+`s\` 
+                WHERE name = '`+req.params.gameName+`' AND participantNumber != `+req.params.pNum+`) AS t1
+                LEFT JOIN \`production_database\`.\`tagme-`+req.params.studyID+`s\` AS t2
+                ON t1.participantNumber = t2.participantNumber
+                AND t1.endTime < t2.endTime
+                WHERE t2.id IS NULL
+                ORDER BY t1.finalScore DESC
+                LIMIT 8) AS json;`;
+        } else {
+            //Not implemented for others
+            return res.status(422).json({ success: false, message: "Study not supported." })
+        }
+        
             
         const lastTen = await sequelize.query(query,
             {
