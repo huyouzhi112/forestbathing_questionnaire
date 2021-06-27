@@ -461,16 +461,25 @@ router.post('/braintagger', async function (req, res) {
 })
 const sequelize = require('../../sql/database/connection');
 const tagmeMood = require('../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood');
-router.get('/braintagger/lastsession/:gameName/:pNum', async function (req, res) {
+router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (req, res) {
     try {
-        // Since table names are plural this will break for anything that doesn't just add an 's'.
-        const query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-`+req.params.gameName+`s\`
-        WHERE participantNumber = :pNum
-        ORDER BY endTime DESC
-        LIMIT 1 OFFSET 1;`
+        let query = '';
+        if(req.params.studyID == 'engagement') {
+            // Since table names are plural this will break for anything that doesn't just add an 's'.
+            query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-`+req.params.studyID+`s\`
+            WHERE name = :gameName AND participantNumber = :pNum
+            ORDER BY endTime DESC
+            LIMIT 1;`;
+        } else {
+            //Not implemented for others
+            return res.status(422).json({ success: false, message: "Study not supported." })
+        }
+
         const lastScore = await sequelize.query(query,
             {
-                replacements: { gameName: req.params.gameName,
+                replacements: { 
+                                studyID: req.params.studyID,
+                                gameName: req.params.gameName,
                                 pNum: req.params.pNum },
                 type: sequelize.QueryTypes.SELECT
             }
@@ -478,7 +487,7 @@ router.get('/braintagger/lastsession/:gameName/:pNum', async function (req, res)
 
         return res.status(201).json({
             success: true,
-            body: lastScore
+            body: (lastScore.length==0 ? lastScore : lastScore[0]["JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore)"])
         })
     } catch (e) {
         return res.status(500).json({ success: false, message: e.message })
@@ -508,15 +517,19 @@ router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum', async function (
             
         const lastTen = await sequelize.query(query,
             {
-                replacements: { gameName: req.params.gameName,
-                                pNum: req.params.pNum },
+                replacements: { 
+                                studyID: req.params.studyID, //replacements not used
+                                gameName: req.params.gameName,
+                                pNum: req.params.pNum }, 
                 type: sequelize.QueryTypes.SELECT
             }
         )
 
+        let result = lastTen[0]["JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore))"]; //Not sure why it returns with this structure/name
+
         return res.status(201).json({
             success: true,
-            body: lastTen[0]["JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore))"] //Not sure why it returns with this structure/name
+            body: (result ? result : [])
         })
     } catch (e) {
         return res.status(500).json({ success: false, message: e.message })
