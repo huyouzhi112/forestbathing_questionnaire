@@ -204,7 +204,7 @@ router.get('/study/:studyId', async function (req, res) {
             // Participant number, session number, start time, endtime, finalscore, isCongruent, holeIds, holeId, InteractionType, moleTypes, nBack,Name, Reaction time, point, block, reward condition, engagementQ, ratings
                 selectQuery = 
                     `WITH game as (SELECT  id, participantNumber, sessionNumber, studyId, nBack, blockNumber as block, name as gameName, rewardCondition
-                    FROM \`production_database\`.\`tagme-engagement\`)
+                    FROM \`production_database\`.\`tagme-engagements\`)
                     SELECT * FROM
                     (game
                     JOIN
@@ -216,7 +216,7 @@ router.get('/study/:studyId', async function (req, res) {
                     (SELECT * FROM game
                     JOIN 
                     (SELECT  engagementId, engagementQ, ratings, NULL as startTime, NULL as trialNum, NULL as reactionTime, NULL as point, NULL as holeIds, NULL as holeId, NULL as isCongruent, NULL as moleTypes
-                    FROM \`production_database\`.\`tagme-engagement-questionnaire\`) as questionnaire
+                    FROM \`production_database\`.\`tagme-engagement-questionnaires\`) as questionnaire
                     ON questionnaire.engagementId=game.id)
                     ORDER BY cognitiveCentivizerId;`
             break;
