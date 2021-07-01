@@ -54,6 +54,10 @@ const tag_me_only_interactions = require("../../sql/src/models/cognitive_centivi
 const tag_me_only_misses = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-misses")
 const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
 
+const tag_me_engagement = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement")
+const tag_me_engagement_trials = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement-trials")
+const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement-questionnaire")
+
 
 router.post('/braintagger/participant', async function (req, res) {
     try {
@@ -166,12 +170,13 @@ async function recordGame(name, moleDuration, participant, session, studyId) {
         console.log(e)
     }
 }
+
 router.post('/braintagger', async function (req, res) {
     logger.debug("POST /braintagger")
     logger.debug(req)
     try {
         let data = req.body
-        let DB, trialDB, interactionDB, missDB;
+        let DB, trialDB, interactionDB, missDB, questionnaireDB;
         let preData = {
             totalTrials: data.totalTrials,
             studyId: data.studyId,
@@ -200,7 +205,17 @@ router.post('/braintagger', async function (req, res) {
         //         message: "Already recorded"
         //     })
         // }
-        if (preData.name == "TagMeQuick") {
+        if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
+            preData.blockNumber = data.isPractice ? "practice" : "full";
+            preData.rewardCondition = data.rewardCondition
+            if (preData.name.includes("TagMeAgain")) {
+                preData.nBack = data.nBack
+            }
+
+            DB = tag_me_engagement
+            trialDB = tag_me_engagement_trials
+            questionnaireDB = tag_me_engagement_questionnaire
+        }else if (preData.name == "TagMeQuick") {
             DB = tag_me_quick
             trialDB = tag_me_quick_trials
             interactionDB = tag_me_quick_interactions
@@ -304,6 +319,11 @@ router.post('/braintagger', async function (req, res) {
             attemptNum++
             prevTrial = t.trialNum;
 
+            if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
+                if (preData.name == "TagMeBigger") {
+                    indTrial.isCongruent = t.isCongruent
+                }
+            } 
             if (preData.name == "TagMeQuick") {
 
             } else if (preData.name == "TagMeSame") {
@@ -380,13 +400,56 @@ router.post('/braintagger', async function (req, res) {
             }
             preTrials.push(indTrial)
         })
+        //console.log(preTrials);
         const trials = await trialDB.bulkCreate(preTrials)
 
+        if (typeof questionnaireDB !== 'undefined') {
+            let preQuestions = []
+            let qNames = {a1 :"easyInstruction",
+                    a2: "enjoyment",
+                    a3: "frustration",
+                    a4: "concentrationDifficulty",
+                    a5: "wellPerformed",
+                    a6: "mentalStimulation",
+                    a7: "boredom",
+                    a8: "effort",
+                    a9: "repetitiveness",
+                    a10: "takeAgain",
+                    a11: "referral",
+                    a12: "taskFinishing"
+                }
+            
+            for (var key of Object.keys(data.survey)) {
+                if (key == 'step') {
+                    continue;
+                }
+                let indQuestion = {
+                    engagementId: aggregateData.id,
+                    studyId: preData.studyId,
+                    sessionNumber: preData.sessionNumber,
+                    blockNumber: preData.blockNumber,
+                    orderNumber: preData.orderNumber,
+                    participantNumber: preData.participantNumber,
+                    //participantId: NULL, // TODO
+                    name: preData.name,
+                    startTime: preData.startTime,
+                    endTime: preData.endTime,
+                    rewardCondition: preData.rewardCondition,
+                    engagementQ: qNames[key],
+                    ratings: data.survey[key]
+                }
+
+                preQuestions.push(indQuestion)
+            }
+            //console.log(preQuestions);
+            const questions = await questionnaireDB.bulkCreate(preQuestions)
+        }
         return res.status(200).json({
             success: true,
             message: "Successfully uploaded data",
             aggregateData: aggregateData,
             trials: trials
+
         })
     } catch (e) {
         if (e instanceof UniqueConstraintError) {
@@ -404,6 +467,82 @@ router.post('/braintagger', async function (req, res) {
             })
 
         }
+    }
+})
+const sequelize = require('../../sql/database/connection');
+const tagmeMood = require('../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood');
+router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (req, res) {
+    try {
+        let query = '';
+        if(req.params.studyID == 'engagement') {
+            // Since table names are plural this will break for anything that doesn't just add an 's'.
+            query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-`+req.params.studyID+`s\`
+            WHERE name = :gameName AND participantNumber = :pNum
+            ORDER BY endTime DESC
+            LIMIT 1;`;
+        } else {
+            //Not implemented for others
+            return res.status(422).json({ success: false, message: "Study not supported." })
+        }
+
+        const lastScore = await sequelize.query(query,
+            {
+                replacements: { 
+                                studyID: req.params.studyID,
+                                gameName: req.params.gameName,
+                                pNum: req.params.pNum },
+                type: sequelize.QueryTypes.SELECT
+            }
+        )
+
+        return res.status(201).json({
+            success: true,
+            body: (lastScore.length==0 ? lastScore : lastScore[0]["JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore)"])
+        })
+    } catch (e) {
+        return res.status(500).json({ success: false, message: e.message })
+    }
+})
+
+router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum', async function (req, res) {
+    try {
+        let query = '';
+        if(req.params.studyID == 'engagement') {
+            // Since table names are plural this will break for anything that doesn't just add an 's'.
+            query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM (
+                SELECT t1.participantNumber, t1.finalScore
+                FROM (SELECT * FROM \`production_database\`.\`tagme-`+req.params.studyID+`s\` 
+                WHERE name = '`+req.params.gameName+`' AND participantNumber != `+req.params.pNum+`) AS t1
+                LEFT JOIN \`production_database\`.\`tagme-`+req.params.studyID+`s\` AS t2
+                ON t1.participantNumber = t2.participantNumber
+                AND t1.endTime < t2.endTime
+                WHERE t2.id IS NULL
+                ORDER BY t1.finalScore DESC
+                LIMIT 8) AS json;`;
+        } else {
+            //Not implemented for others
+            return res.status(422).json({ success: false, message: "Study not supported." })
+        }
+        
+            
+        const lastTen = await sequelize.query(query,
+            {
+                replacements: { 
+                                studyID: req.params.studyID, //replacements not used
+                                gameName: req.params.gameName,
+                                pNum: req.params.pNum }, 
+                type: sequelize.QueryTypes.SELECT
+            }
+        )
+
+        let result = lastTen[0]["JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore))"]; //Not sure why it returns with this structure/name
+
+        return res.status(201).json({
+            success: true,
+            body: (result ? result : [])
+        })
+    } catch (e) {
+        return res.status(500).json({ success: false, message: e.message })
     }
 })
 

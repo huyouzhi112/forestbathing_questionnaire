@@ -1,5 +1,6 @@
-//  const API_PREFIX = 'http://localhost:8000/api/'
-//  const BACKEND_URL = "http//localhost:8000"
+// Can't use .env variables here I don't think
+//  const API_PREFIX = 'http://localhost:3001/api/'
+//  const BACKEND_URL = "http//localhost:3001"
  const API_PREFIX = 'https://braintagger.com:3001/api/'
  const BACKEND_URL = "https://braintagger.com:3001"
  let global = {
@@ -22,10 +23,10 @@ if(!localStorage.getItem('researchToken')){
 async function fetchGameDataForStudy(studyId, participantNum, isCoda){
     try{
         var response;
-        if (isCoda) {
+        if (isCoda) { //The route for coda
             response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/coda`,"GET")
         }
-        else if (participantNum == "") {
+        else if (participantNum == "") { //The route for all other studies
             response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET")
         } else {
             response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/participant/${participantNum}`,"GET")

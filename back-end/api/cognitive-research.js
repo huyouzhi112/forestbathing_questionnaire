@@ -212,6 +212,25 @@ router.get('/study/:studyId', async function (req, res) {
                 ON buttonBox.cognitiveCentivizerId = game.id
                 ORDER BY id, trialNum;`
             break;
+        case "0b426c11-5bc5-4524-ade6-5ea365860dd2": // TAG-ME-ENGAGEMENT
+            selectQuery = 
+                `WITH game as (SELECT  id, participantNumber, sessionNumber, studyId, nBack, blockNumber as block, name as gameName, rewardCondition
+                FROM \`production_database\`.\`tagme-engagements\`)
+                SELECT * FROM
+                (game
+                JOIN
+                (SELECT 
+                cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange as point, holeIds, holeId, isCongruent, moleTypes, NULL as engagementQ, NULL as ratings
+                FROM \`production_database\`.\`tagme-engagement-trials\`) as data 
+                ON data.cognitiveCentivizerId=game.id)
+                UNION
+                (SELECT * FROM game
+                JOIN 
+                (SELECT  engagementId, engagementQ, ratings, NULL as startTime, NULL as trialNum, NULL as reactionTime, NULL as point, NULL as holeIds, NULL as holeId, NULL as isCongruent, NULL as moleTypes
+                FROM \`production_database\`.\`tagme-engagement-questionnaires\`) as questionnaire
+                ON questionnaire.engagementId=game.id)
+                ORDER BY cognitiveCentivizerId;`
+            break;
         default:
             selectQuery = query;
     }
@@ -312,6 +331,7 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
 
 // Get tagme-coda specific data
 // TODO: combine with /study/:studyID endpoint
+/*
 router.get('/study/:studyId/coda', async function (req, res) {
     const codaQuery = `SELECT * FROM (
         SELECT 
@@ -355,6 +375,7 @@ router.get('/study/:studyId/coda', async function (req, res) {
                 message: "You must be a researcher of this study to fetch the data"
             })
         }
+        
         const fetchAllDataCombined = await sequelize.query(codaQuery,
             {
                 replacements: { studyId: req.params.studyId},
@@ -413,5 +434,5 @@ router.get('/study/:studyId/coda', async function (req, res) {
         })
     }
 })
-
+*/
 module.exports = router;

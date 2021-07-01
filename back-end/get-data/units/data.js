@@ -1,9 +1,8 @@
 // API url
-// const API_PREFIX = 'http://localhost:8000/api/'
-
-// const BACKEND_URL = "http://localhost:8000"
-const API_PREFIX = 'https://braintagger.com:3001/api/'
-const BACKEND_URL = "https://braintagger.com:3001"
+// const API_PREFIX = 'http://localhost:3001/api/'
+// const BACKEND_URL = "http//localhost:3001"
+ const API_PREFIX = 'https://braintagger.com:3001/api/'
+ const BACKEND_URL = "https://braintagger.com:3001"
 
 let token = localStorage.getItem('token')
 if (!token) {
@@ -12,7 +11,7 @@ if (!token) {
     alert("You are already logged in. ")
 }
 async function login(user_type, username, password) {
-    try{
+    try {
         const data = {
             username: username,
             password: password
@@ -21,53 +20,53 @@ async function login(user_type, username, password) {
         if (resp.token) {
             token = 'Bearer ' + resp.token;
             localStorage.setItem('token', token);
-    
+
         }
         alert("Successfully logged in!")
         return resp
-    }catch(e){
+    } catch (e) {
         alert(e.message)
     }
 
 }
-async function getEPAUs(){
+async function getEPAUs() {
     const res = await noBodyPostData(`system/get-all-epaus`, "GET");
     console.log(res)
     return res.EPAUs;
-} 
-async function getAffiliations(){
+}
+async function getAffiliations() {
     const res = await noBodyPostData(`system/get-all-affiliations`, "GET");
     return res.affiliations;
 }
-async function createAffiliation(affiliation){
+async function createAffiliation(affiliation) {
     const res = await postData(`affiliation`, "POST", affiliation);
     return res.message;
 }
-async function createAdmin(admin){
+async function createAdmin(admin) {
     const res = await postData(`admin/signup`, "POST", admin);
     return res.message;
 }
-async function createResident(resident){
+async function createResident(resident) {
     const res = await postData(`signup-resident/signup`, "POST", resident);
     return res.message;
 }
-async function createEPAU(epau){
+async function createEPAU(epau) {
     const res = await postData(`EPAU/signup`, "POST", epau);
     return res.message;
 }
-async function getPhysicalUnits(){
+async function getPhysicalUnits() {
     const res = await noBodyPostData(`physical-units`, "GET");
     return res.units;
 }
-async function createPhysicalUnit(){
+async function createPhysicalUnit() {
     const res = await noBodyPostData(`physical-units`, "POST");
     return res.unit;
 }
-async function deletePhysicalUnit(physicalUnitId){
+async function deletePhysicalUnit(physicalUnitId) {
     const res = await noBodyPostData(`physical-units/${physicalUnitId}`, "DELETE");
     return res.message;
 }
-async function rentOutPhysicalUnit(unitId, renter_type, renterId){
+async function rentOutPhysicalUnit(unitId, renter_type, renterId) {
     const res = await noBodyPostData(`physical-units/rent/${unitId}/${renter_type}/${renterId}`, "PUT");
     return res.message;
 }
@@ -105,8 +104,28 @@ async function signUp(username, password, first_name, last_name, email, phone, u
     }
     alert(message)
 }
+
+async function downloadData() {
+    try {
+        const response = await noBodyPostData('physical-centivizer/game-data', "GET")
+        const gameData = response.gameData
+        console.log("data :", response)
+        if (gameData.length != 0) {
+            let titles = {}
+            Object.keys(gameData[0]).forEach((title) => titles[title] = title)
+            createCSV(titles, gameData)
+        }
+        else {
+            alert("No related data found!")
+        }
+    }
+    catch (error) {
+        console.log("error :", error)
+    }
+}
+
 function postData(url = '', method, data = {}) {
-    try{
+    try {
         return fetch(API_PREFIX + url, {
             method: method, // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -121,24 +140,24 @@ function postData(url = '', method, data = {}) {
             referrer: 'no-referrer', // no-referrer, *client
             body: JSON.stringify(data), // body data type must match "Content-Type" header
         })
-        .then(handleErrors)
+            .then(handleErrors)
 
-        .then(response => {
-            ////console.log(response)
-            return response.json()
-        })
-        .catch(err => {
-            ////console.log(err, 'saodfj');
-            throw err;
-        })  // parses JSON response into native JavaScript objects 
-    }catch(e){
+            .then(response => {
+                ////console.log(response)
+                return response.json()
+            })
+            .catch(err => {
+                ////console.log(err, 'saodfj');
+                throw err;
+            })  // parses JSON response into native JavaScript objects 
+    } catch (e) {
         // console.log(e)
         throw e
     }
 
 }
 function noBodyPostData(url = '', method) {
-    try{
+    try {
         return fetch(API_PREFIX + url, {
             method: method, // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -147,14 +166,14 @@ function noBodyPostData(url = '', method) {
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': token
-    
+
                 // 'Content-Type': 'application/x-www-form-urlencoded',
             },
             redirect: 'follow', // manual, *follow, error
             referrer: 'no-referrer', // no-referrer, *client
             //   body: JSON.stringify(data), // body data type must match "Content-Type" header
         }).then(handleErrors)
-    
+
             .then(response => {
                 ////console.log(response)
                 return response.json()
@@ -162,18 +181,18 @@ function noBodyPostData(url = '', method) {
             .catch(err => {
                 throw err;
             })  // parses JSON response into native JavaScript objects 
-    }catch(e){
+    } catch (e) {
         throw e
     }
 
 }
 function handleErrors(response) {
-    try{
+    try {
         if (!response.ok) {
             throw Error(response.statusText);
         }
         return response;
-    }catch(e){
+    } catch (e) {
         throw e
     }
 
