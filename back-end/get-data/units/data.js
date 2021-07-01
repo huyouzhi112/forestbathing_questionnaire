@@ -1,9 +1,9 @@
 // API url
-const API_PREFIX = 'http://localhost:8001/api/'
+//const API_PREFIX = 'http://localhost:8000/api/'
 
-const BACKEND_URL = "http://localhost:8001"
-//const API_PREFIX = 'https://braintagger.com:3001/api/'
-//const BACKEND_URL = "https://braintagger.com:3001"
+//const BACKEND_URL = "http://localhost:8000"
+const API_PREFIX = 'https://braintagger.com:3001/api/'
+const BACKEND_URL = "https://braintagger.com:3001"
 
 let token = localStorage.getItem('token')
 if (!token) {
@@ -70,6 +70,59 @@ async function deletePhysicalUnit(physicalUnitId) {
 async function rentOutPhysicalUnit(unitId, renter_type, renterId) {
     const res = await noBodyPostData(`physical-units/rent/${unitId}/${renter_type}/${renterId}`, "PUT");
     return res.message;
+}
+async function postRegisterUnit(data) {
+    return await postData(`physical-units/register`, "POST", data);
+}
+async function registerUnit(email, phone, unitId) {
+    let message = ""
+    try {
+        const res = await postRegisterUnit({ email, phone, unitId })
+        message = res.message
+    } catch (error) {
+        message = String(error).split('/n')[0];
+    }
+    alert(message)
+    return message;
+}
+async function signUp(username, password, first_name, last_name, email, phone, unitId, user_type) {
+    let message = ""
+    try {
+        const userData = { username, password, first_name, last_name, email }
+        console.log(userData)
+        if (user_type === "EPAU") {
+            await createEPAU(userData)
+        }
+        else if (user_type === "admin") {
+            await createAdmin(userData)
+        }
+        await login(user_type, username, password)
+        await postRegisterUnit({ email, phone, unitId })
+        message = "User created and unit linked successfully"
+    }
+    catch (error) {
+        message = String(error).split('/n')[0];
+    }
+    alert(message)
+}
+
+async function downloadData() {
+    try {
+        const response = await noBodyPostData('physical-centivizer/game-data', "GET")
+        const gameData = response.gameData
+        console.log("data :", response)
+        if (gameData.length != 0) {
+            let titles = {}
+            Object.keys(gameData[0]).forEach((title) => titles[title] = title)
+            createCSV(titles, gameData)
+        }
+        else {
+            alert("No related data found!")
+        }
+    }
+    catch (error) {
+        console.log("error :", error)
+    }
 }
 
 function postData(url = '', method, data = {}) {

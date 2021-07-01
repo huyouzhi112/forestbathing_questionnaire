@@ -18,7 +18,6 @@ router.route('/')
     .post(async (req, res) => {
         try {
             const game_data = req.body
-            const createSessionTable = await race_with_me_session.sync({ alter: true })
             const session_data = await race_with_me_session.create({
                 ip_address: getipaddress.getIp(req),
                 user_id: game_data.userID,
@@ -36,7 +35,6 @@ router.route('/')
                     elapsedTime: event.elapsedTime
                 })
             })
-            const createEventTable = await race_with_me_events.sync({ alter: true })
             const events_data = await race_with_me_events.bulkCreate(events);
             return res.status(201).json({
                 success: true,
