@@ -245,7 +245,7 @@ if (userid && userid.length > 0) {
 const output = fs.createWriteStream(outputPath, { encoding: 'utf8', flags: 'a' });
 output.on('finish', function () {
   //console.log('output ended')
-  process.send({ newFile: process.env.domain + outputPath });
+  process.send({ newFile: process.env.DOMAIN + outputPath });
   process.send('killme')
 })
 

@@ -8,11 +8,11 @@ const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
 const util = require('util');
 
-/* Values are hard-coded for this example, it's usually best to bring these in via file or environment variable for production */
-let client = redis.createClient(/* {
-    port: 6379,               // replace with your port
-    host: '127.0.0.1',        // replace with your hostanme or IP address
-    password: process.env.REDIS_PASS,    // replace with your password
+let client = redis.createClient( {
+    port: process.env.REDIS_PORT,               // replace with your port
+    host: process.env.REDIS_HOST        // replace with your hostanme or IP address
+    //host: '127.0.0.1',        // replace with your hostanme or IP address
+    //password: process.env.REDIS_PASS,    // replace with your password
     //  // optional, if using SSL
     // // use `fs.readFile[Sync]` or another method to bring these values in
     // tls       : {
@@ -20,7 +20,9 @@ let client = redis.createClient(/* {
     //   cert : stringValueOfCertFile,
     //   ca   : [ stringValueOfCaCertFile ]
     // }
-} */);
+} );
+  
+
 const redis_hmset = util.promisify(client.hmset).bind(client);
 const redis_hgetall = util.promisify(client.hgetall).bind(client);
 const redis_exists = util.promisify(client.exists).bind(client);

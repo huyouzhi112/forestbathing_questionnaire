@@ -2,8 +2,8 @@
 
 const Sequelize = require("sequelize")
 const paranoid = require('../../controllers/paranoid-delete-cascade')
-const sequelize = new Sequelize(process.env.SQLdatabase, process.env.databaseUser,process.env.sqlPass,{
-    host:'localhost',
+const sequelize = new Sequelize(process.env.SQL_DATABASE, process.env.DATABASE_USER,process.env.SQL_PASS,{
+    host:process.env.DATABASE_URL,
     dialect:'mysql',
     logging: false,
 
