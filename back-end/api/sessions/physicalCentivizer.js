@@ -27,13 +27,27 @@ router.route('/')
             });
             let events = [];
             game_data.eventList.forEach(event => {
-                events.push({
+                event_json = {
                     session_id: session_data.dataValues.session_id,
                     interaction: event.interaction,
                     timestamp: event.timestamp,
                     typeOfInteraction: event.typeOfInteraction,
                     elapsedTime: event.elapsedTime
-                })
+                }
+                if(event.typeOfInteraction == 'buttonPress'){
+                    event_json.buttonPress = interaction;
+                }else if(event.typeOfInteraction == 'gameMode'){
+                    event_json.gameMode = interaction;
+                }else if(event.typeOfInteraction.substring(0,6) == 'vidSta'){
+                    var date = new Date(0); 
+                    d.setUTCSeconds(interaction); //Converting the UTC epoch string to datetime
+                    event_json.vidStart = date;
+                }else if(event.typeOfInteraction.substring(0,6) == 'vidEnd'){
+                    ar date = new Date(0); 
+                    d.setUTCSeconds(interaction); //Converting the UTC epoch string to datetime
+                    event_json.vidSEnd = date;
+                }
+                events.push(event_json)
             })
             const events_data = await race_with_me_events.bulkCreate(events);
             return res.status(201).json({
