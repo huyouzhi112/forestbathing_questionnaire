@@ -135,7 +135,7 @@ function createTitles(entity_type, study) {
                 reactionTime: "reactionTime",
                 block: "block",
             }
-        } else if (study == "engagement_study") {
+        } else if (study == "engagement") {
             return { // data fields for engagement study new games
                 participantNumber: "Participant Number",
                 sessionNumber: "Session Number",

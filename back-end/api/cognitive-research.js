@@ -214,22 +214,70 @@ router.get('/study/:studyId', async function (req, res) {
             break;
         case "0b426c11-5bc5-4524-ade6-5ea365860dd2": // TAG-ME-ENGAGEMENT
             selectQuery = 
-                `SELECT * FROM
-                ((SELECT  id, participantNumber, sessionNumber, studyId, nBack, blockNumber as block, name as gameName, rewardCondition
-                FROM \`production_database\`.\`tagme-engagements\`) as game
-                JOIN
-                (SELECT 
-                cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange as point, holeIds, holeId, isCongruent, moleTypes, NULL as engagementQ, NULL as ratings
-                FROM \`production_database\`.\`tagme-engagement-trials\`) as data 
-                ON data.cognitiveCentivizerId=game.id)
-                UNION
-                SELECT * FROM ((SELECT  id, participantNumber, sessionNumber, studyId, nBack, blockNumber as block, name as gameName, rewardCondition
-                FROM \`production_database\`.\`tagme-engagements\`) as game
-                JOIN 
-                (SELECT engagementId, NULL as startTime, NULL as trialNum, NULL as reactionTime, NULL as point, NULL as holeIds, NULL as holeId, NULL as isCongruent, NULL as moleTypes, engagementQ, ratings
-                FROM \`production_database\`.\`tagme-engagement-questionnaires\`) as questionnaire
-                ON questionnaire.engagementId=game.id)
-                ORDER BY cognitiveCentivizerId desc, startTime;`
+                `SELECT participantNumber,sessionNumber,startTime,endTime,finalScore,isCongruent,holeIds,holeId,interactionType,moleTypes,nBack,name,reactionTime,point,block,rewardCondition,engagementQ, ratings
+                FROM
+                (SELECT *
+                FROM
+                    ((SELECT 
+                        id,
+                            participantNumber,
+                            sessionNumber,
+                            studyId,
+                            nBack,
+                            blockNumber AS block,
+                            name,
+                            rewardCondition,
+                            startTime,
+                            endTime,
+                            finalScore
+                    FROM
+                        \`production_database\`.\`tagme-engagements\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            trialNum,
+                            reactionTime,
+                            scoreChange AS point,
+                            holeIds,
+                            holeId,
+                            isCongruent,
+                            moleTypes,
+                            interactionType,
+                            NULL AS engagementQ,
+                            NULL AS ratings
+                    FROM
+                        \`production_database\`.\`tagme-engagement-trials\`) AS data ON data.gameID = game.id) 
+                UNION SELECT 
+                    *
+                FROM
+                    ((SELECT 
+                        id,
+                            participantNumber,
+                            sessionNumber,
+                            studyId,
+                            nBack,
+                            blockNumber AS block,
+                            name,
+                            rewardCondition,
+                            startTime,
+                            endTime,
+                            finalScore
+                    FROM
+                        \`production_database\`.\`tagme-engagements\`) AS game
+                    JOIN (SELECT 
+                        engagementId AS gameID,
+                            NULL AS trialNum,
+                            NULL AS reactionTime,
+                            NULL AS point,
+                            NULL AS holeIds,
+                            NULL AS holeId,
+                            NULL AS isCongruent,
+                            NULL AS moleTypes,
+                            NULL AS interactionType,
+                            engagementQ,
+                            ratings
+                    FROM
+                        \`production_database\`.\`tagme-engagement-questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
+                ORDER BY startTime desc) as final;`
             break;
         default:
             selectQuery = query;
