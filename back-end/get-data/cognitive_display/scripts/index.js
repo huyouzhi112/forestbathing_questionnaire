@@ -18,13 +18,15 @@ $(document).ready(async function () {
                 study = "mood"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Button Box Data") !== -1) {
                 study = "Button Box"
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Engagement Study Data") !== -1) {
+                study = "engagement" 
             }
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
             if ($('#participantNumText').length > 0) {
                 participantNum = document.getElementById('participantNumText').value
             }
-            const gameData = await fetchGameDataForStudy(studyId, participantNum, /*isCoda aka*/ study == "coda")
+            const gameData = await fetchGameDataForStudy(studyId, participantNum, study == "coda" /*aka isCoda*/)
             createCSV(createTitles(global.cognitive_centivizer, study), gameData)
         } catch (e) {
             console.log(e)

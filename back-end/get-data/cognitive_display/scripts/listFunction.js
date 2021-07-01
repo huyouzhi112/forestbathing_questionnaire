@@ -135,6 +135,27 @@ function createTitles(entity_type, study) {
                 reactionTime: "reactionTime",
                 block: "block",
             }
+        } else if (study == "engagement_study") {
+            return { // data fields for engagement study new games
+                participantNumber: "Participant Number",
+                sessionNumber: "Session Number",
+                startTime: "StartTime",
+                endTime: "EndTime",
+                finalScore: "Final Score",
+                isCongruent: "isCongruent",
+                holeIds: "holeIds",
+                holeId: "holeId",
+                interactionType: "interactionType",
+                moleTypes: "moleTypes",
+                nBack: "nBack",
+                name: "name",
+                reactionTime: "reactionTime",
+                point: "point",
+                block: "block",
+                rewardCondition: "rewardCondition",
+                engagementQ: "engagementQ",
+                ratings: "ratings"
+            };
         }
         return {
             studyId: "studyId",
