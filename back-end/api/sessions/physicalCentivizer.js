@@ -27,7 +27,7 @@ router.route('/')
             });
             let events = [];
             game_data.eventList.forEach(event => {
-                event_json = {
+                let event_json = {
                     session_id: session_data.dataValues.session_id,
                     interaction: event.interaction,
                     timestamp: event.timestamp,
@@ -35,16 +35,16 @@ router.route('/')
                     elapsedTime: event.elapsedTime
                 }
                 if(event.typeOfInteraction == 'buttonPress'){
-                    event_json.buttonPress = interaction;
+                    event_json.buttonPress = event.interaction;
                 }else if(event.typeOfInteraction == 'gameMode'){
-                    event_json.gameMode = interaction;
+                    event_json.gameMode = event.interaction;
                 }else if(event.typeOfInteraction.substring(0,6) == 'vidSta'){
                     var date = new Date(0); 
-                    d.setUTCSeconds(interaction); //Converting the UTC epoch string to datetime
+                    date.setUTCSeconds(event.interaction); //Converting the UTC epoch string to datetime
                     event_json.vidStart = date;
                 }else if(event.typeOfInteraction.substring(0,6) == 'vidEnd'){
-                    ar date = new Date(0); 
-                    d.setUTCSeconds(interaction); //Converting the UTC epoch string to datetime
+                    var date = new Date(0); 
+                    date.setUTCSeconds(event.interaction); //Converting the UTC epoch string to datetime
                     event_json.vidSEnd = date;
                 }
                 events.push(event_json)
