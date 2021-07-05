@@ -379,7 +379,7 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
 
 // Get tagme-coda specific data
 // TODO: combine with /study/:studyID endpoint
-/*
+
 router.get('/study/:studyId/coda', async function (req, res) {
     const codaQuery = `SELECT * FROM (
         SELECT 
@@ -482,5 +482,5 @@ router.get('/study/:studyId/coda', async function (req, res) {
         })
     }
 })
-*/
+
 module.exports = router;
