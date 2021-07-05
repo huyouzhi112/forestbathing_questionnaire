@@ -277,7 +277,7 @@ router.get('/study/:studyId', async function (req, res) {
                             ratings
                     FROM
                         \`production_database\`.\`tagme-engagement-questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
-                ORDER BY startTime desc) as final;`
+                ORDER BY startTime desc, trialNum) as final;`
             break;
         default:
             selectQuery = query;
