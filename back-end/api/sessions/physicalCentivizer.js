@@ -18,9 +18,11 @@ router.route('/')
     .post(async (req, res) => {
         try {
             const game_data = req.body
+            const syncTableStructure = await race_with_me_session.sync({alter:true})
             const session_data = await race_with_me_session.create({
                 ip_address: getipaddress.getIp(req),
                 user_id: game_data.userID,
+                unit_id: game_data.unitID,
                 start_time: game_data.start_time,
                 end_time: game_data.end_time,
                 video: game_data.videoPlayed.videoName
