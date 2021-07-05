@@ -279,6 +279,69 @@ router.get('/study/:studyId', async function (req, res) {
                         \`production_database\`.\`tagme-engagement-questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
                 ORDER BY startTime desc) as final;`
             break;
+        case "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8": // UWO Clinical study
+            selectQuery = 
+                `SELECT participantNumber,probability,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
+                FROM
+                (SELECT *
+                FROM
+                    ((SELECT 
+                        id,
+                            participantNumber,
+                            probability,
+                            consecutiveCount,
+                            studyId,
+                            name,
+                            startTime,
+                            endTime,
+                            finalScore
+                    FROM
+                        query) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            reactionTime,
+                            holeProb,
+                            holeIds,
+                            holeId,
+                            isCongruent,
+                            moleTypes,
+                            interactionType,
+                            rule,
+                            ruleSwitch,
+                            NULL AS ratings
+                    FROM
+                        query) AS data ON data.gameID = game.id) 
+                UNION SELECT 
+                    *
+                FROM
+                    ((SELECT 
+                        id,
+                            participantNumber,
+                            probability,
+                            consecutiveCount,
+                            studyId,
+                            name,
+                            startTime,
+                            endTime,
+                            finalScore
+                    FROM
+                        query) AS game
+                    JOIN (SELECT 
+                        engagementId AS gameID,
+                            NULL AS reactionTime,
+                            NULL AS holeProb,
+                            NULL AS holeIds,
+                            NULL AS holeId,
+                            NULL AS isCongruent,
+                            NULL AS moleTypes,
+                            NULL AS interactionType,
+                            NULL AS rule,
+                            NULL AS ruleSwitch,
+                            ratings
+                    FROM
+                        query) AS questionnaire ON questionnaire.gameID = game.id)
+                ORDER BY startTime desc) as final;`
+            break;
         default:
             selectQuery = query;
     }
