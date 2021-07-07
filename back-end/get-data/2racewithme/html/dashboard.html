@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    <!-- <link rel="stylesheet" type="text/css" href="../styles/styles.css"> -->
+    <link rel="stylesheet" href="../styles/styles.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
+    <link rel="stylesheet" type="text/css" href="../styles/karen.css">
+    <link rel="stylesheet" type="text/css" href="../styles/bootstrap.css">
+    <link rel="stylesheet" type="text/css" href="../styles/ryan.css">
+    <link rel="stylesheet" type="text/css" href="../styles/annie.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="https://kit.fontawesome.com/0e82f7c742.js" crossorigin="anonymous"></script>
+    <!-- START new bootstrap classes to try out-->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <!--END new bootstrap classes to try out-->
+    <!-- <script src="../scripts/data.js"></script> -->
+    <script src="../../units/data.js"></script>
+    <script src="../scripts/helpers.js"></script>
+    <script async src="../scripts/friends.js"></script>
+    <script async src="../scripts/friend-requests.js"></script>
+    <script async src="../scripts/profiles.js"></script>
+    <script src="../scripts/header.js"></script> 
+    <script async src="../scripts/notifications.js"></script>
+    <script src="../scripts/user-bar.js"></script>
+    <title>Centivizer</title>
+
+</head>
+<body>
+    <div id='modal-parent'></div>
+    <nav class="nav flex-column">
+        <div class="container-fluid" style="padding-left:0">
+             <div class="side-bar-collapse"> 
+                <div class="navbar-header menu"> 
+                    <button type="button" id="open-side-bar" class="open-btn navbar-toggle" data-toggle="collapse" data-target="#main-side-bar">
+                        <span class="fas fa-bars"></span>
+                    </button> <!-- NEW div element for the open sidebar button-->
+                </div>
+                <!-- when integrating, change class side-bar-collapse to side-bar-->
+                <div class="collapse navbar-collapse" id="main-side-bar" style="padding-left:0"> 
+                    <!--<img class="menu" src="../assets/logo.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img> --> 
+                    <div class="menu nav navbar-nav ">
+                        <img src="../../../../uploads/logo-1562170203062.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img>
+                        <div class="menu-item active-menu-item">
+                            <i class="fas fa-home " aria-hidden="true"></i>
+                            <p>Home</p>
+                        </div>
+                        <div class="menu-item non-active-menu-item">
+                            <i class="fas fa-user" aria-hidden="true"></i>
+                            <p>Profiles</p>
+                        </div>
+                        <div class="menu-item non-active-menu-item">
+                            <i class="fas fa-user-friends" aria-hidden="true"></i>
+                            <p>Friends</p>
+                        </div>
+                        <div class="menu-item non-active-menu-item">
+                            <i class="fas fa-video" aria-hidden="true"></i>
+                            <p>Video Call</p>
+                        </div>
+                    </div>
+                </div> 
+           </div>
+        </div>
+        <!--</div>-->        
+    </nav>
+    <div class="main-section" id="page-main-section">
+    
+    <div class="header" id="page-header"></div> 
+    <h1 class="main">Centivizer Dashboard</h1>
+    <h3 class="sub-header">2RaceWithMe</h2>
+
+    <div class="body" id="body_pane">
+
+            <!-- <div class="row colors" id="friend-cards-container">
+                
+                    <div class="new-stuff  col-lg-4">
+                    <div class="basic-container">
+                        <h4 style="display:inline">Karen Zhao</h4>
+                        <button class="basic" style="float:right;display:inline">+ Add Friend</button>
+                    </div>
+                </div>
+                <div class="new-stuff col-lg-4">
+                    <div class="basic-container">
+                        <h4>Karen Zhao</h4>
+                    </div>
+                </div>
+
+               
+
+
+            </div> -->
+        </div>
+    </div>
+    <!--<script src="../scripts/sidebar-bootstrapTest.js"> </script> -->
+    <script async src="../scripts/index.js"></script>
+    
+</body>
+</html>
