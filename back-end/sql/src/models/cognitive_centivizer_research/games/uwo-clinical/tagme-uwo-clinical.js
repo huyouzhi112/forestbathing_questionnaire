@@ -3,7 +3,7 @@
 const Sequelize = require('sequelize');
 const sequelize = require('../../../../../database/connection')
 
-module.exports = sequelize.define('uwo-clinical', {
+module.exports = sequelize.define('tagme-uwo-clinical', {
     id: {
         type:Sequelize.UUID,
         defaultValue:Sequelize.UUIDV4,
