@@ -58,6 +58,9 @@ const tag_me_engagement = require("../../sql/src/models/cognitive_centivizer_res
 const tag_me_engagement_trials = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement-trials")
 const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement-questionnaire")
 
+const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/uwo-clinical")
+const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/uwo-clinical-trials")
+const uwo_clinical_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/uwo-clinical-questionnaire")
 
 router.post('/braintagger/participant', async function (req, res) {
     try {
@@ -215,7 +218,17 @@ router.post('/braintagger', async function (req, res) {
             DB = tag_me_engagement
             trialDB = tag_me_engagement_trials
             questionnaireDB = tag_me_engagement_questionnaire
-        }else if (preData.name == "TagMeQuick") {
+        } else if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO-Clinical Study
+            preData.blockNumber = data.isPractice ? "practice" : "full";
+            preData.rewardCondition = data.rewardCondition
+            if (preData.name.includes("TagMeAgain")) {
+                preData.nBack = data.nBack
+            }
+
+            DB = uwo_clinical
+            trialDB = uwo_clinical_trials
+            questionnaireDB = uwo_clinical_questionnaire
+        } else if (preData.name == "TagMeQuick") {
             DB = tag_me_quick
             trialDB = tag_me_quick_trials
             interactionDB = tag_me_quick_interactions
@@ -320,6 +333,11 @@ router.post('/braintagger', async function (req, res) {
             prevTrial = t.trialNum;
 
             if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
+                if (preData.name == "TagMeBigger") {
+                    indTrial.isCongruent = t.isCongruent
+                }
+            } 
+            if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO Clinical Study
                 if (preData.name == "TagMeBigger") {
                     indTrial.isCongruent = t.isCongruent
                 }
