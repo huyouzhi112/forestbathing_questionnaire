@@ -7,10 +7,10 @@
     <!-- <link rel="stylesheet" type="text/css" href="../styles/styles.css"> -->
     <link rel="stylesheet" href="../styles/styles.css">
     <link rel="stylesheet" href="../styles/dashboard.css">
-    <link rel="stylesheet" type="text/css" href="../styles/karen.css">
+    <!-- <link rel="stylesheet" type="text/css" href="../styles/karen.css"> -->
     <link rel="stylesheet" type="text/css" href="../styles/bootstrap.css">
-    <link rel="stylesheet" type="text/css" href="../styles/ryan.css">
-    <link rel="stylesheet" type="text/css" href="../styles/annie.css">
+    <!-- <link rel="stylesheet" type="text/css" href="../styles/ryan.css"> -->
+    <!-- <link rel="stylesheet" type="text/css" href="../styles/annie.css"> -->
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
@@ -23,14 +23,15 @@
     <!--END new bootstrap classes to try out-->
     <!-- <script src="../scripts/data.js"></script> -->
     <script src="../../units/data.js"></script>
-    <script src="../scripts/helpers.js"></script>
-    <script async src="../scripts/friends.js"></script>
-    <script async src="../scripts/friend-requests.js"></script>
-    <script async src="../scripts/profiles.js"></script>
-    <script src="../scripts/header.js"></script> 
-    <script async src="../scripts/notifications.js"></script>
-    <script src="../scripts/user-bar.js"></script>
-    <title>Centivizer</title>
+    <!-- <script src="../scripts/helpers.js"></script> -->
+    <!-- <script async src="../scripts/friends.js"></script> -->
+    <!-- <script async src="../scripts/friend-requests.js"></script> -->
+    <!-- <script async src="../scripts/profiles.js"></script> -->
+    <!-- <script src="../scripts/header.js"></script>  -->
+    <!-- <script async src="../scripts/notifications.js"></script> -->
+    <!-- <script src="../scripts/user-bar.js"></script> -->
+    <script src="../scripts/dashboard.js"></script>
+    <title>Centivizer Dashboard</title>
 
 </head>
 <body>
@@ -52,10 +53,12 @@
                             <i class="fas fa-home " aria-hidden="true"></i>
                             <p>Home</p>
                         </div>
-                        <div class="menu-item non-active-menu-item">
-                            <i class="fas fa-user" aria-hidden="true"></i>
-                            <p>Profiles</p>
-                        </div>
+                        <a href="profiles.html">
+                            <div class="menu-item non-active-menu-item">
+                                <i class="fas fa-user" aria-hidden="true"></i>
+                                <p>Profiles</p>
+                            </div>
+                        </a>
                         <div class="menu-item non-active-menu-item">
                             <i class="fas fa-user-friends" aria-hidden="true"></i>
                             <p>Friends</p>
@@ -83,7 +86,8 @@
                 <div class="profile-dropdown">
                     <!-- to be replaced with correct image below -->
                     <img src="C:\Users\Jeff\Documents\tempAvatar.png" alt="Profile picture" width="20" height="20" class="profile-dropdown"/>
-                Brianna Nejati</div>
+                    <div id="username"></div>
+                </div>
             </smart-button>
             <smart-button id="normalBtn">
                 <i class="material-icons">person</i>
@@ -147,4 +151,5 @@
     <script async src="../scripts/index.js"></script>
     
 </body>
+<script>document.getElementById("username").innerHTML = localStorage.getItem("username");</script>
 </html>
