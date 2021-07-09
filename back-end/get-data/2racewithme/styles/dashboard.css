@@ -1,112 +1,191 @@
-/*
- * Base structure
- */
+/* Note: A large number of styles are not used */
 
-/* Move down content because we have a fixed navbar that is 50px tall */
 body {
-    padding-top: 50px;
+    padding-top: 0;
   }
   
-  
-  /*
-   * Global add-ons
-   */
-  
-  .sub-header {
-    color: #60b4b8;
+.sub-header {
+  color: #60b4b8;
+  padding-right: 40px;
+  padding-left: 40px;
+  padding-top: 0;
+  border-bottom: 1px solid #eee;
+}
+
+.main {
+  padding: 20px;
+  padding-top: 0;
+  padding-bottom: 0;
+  display: inline-block;
+}
+@media (min-width: 768px) {
+  .main {
+    font-weight: bold;
     padding-right: 40px;
     padding-left: 40px;
-    border-bottom: 1px solid #eee;
+    padding-top: 0;
+    padding-bottom: 0;
   }
-  
-  /*
-   * Top navigation
-   * Hide default border to remove 1px line.
-   */
-  .navbar-fixed-top {
-    border: 0;
-  }
-  
-  /*
-   * Sidebar
-   */
-  
-  /* Hide for mobile, show later */
-  .sidebar {
-    display: none;
-  }
-  @media (min-width: 768px) {
-    .sidebar {
-      position: fixed;
-      top: 51px;
-      bottom: 0;
-      left: 0;
-      z-index: 1000;
-      display: block;
-      padding: 20px;
-      overflow-x: hidden;
-      overflow-y: auto; /* Scrollable contents if viewport is shorter than content. */
-      background-color: #f5f5f5;
-      border-right: 1px solid #eee;
-    }
-  }
-  
-  /* Sidebar navigation */
-  .nav-sidebar {
-    margin-right: -21px; /* 20px padding + 1px border */
-    margin-bottom: 20px;
-    margin-left: -20px;
-  }
-  .nav-sidebar > li > a {
-    padding-right: 20px;
-    padding-left: 20px;
-  }
-  .nav-sidebar > .active > a,
-  .nav-sidebar > .active > a:hover,
-  .nav-sidebar > .active > a:focus {
-    color: #fff;
-    background-color: #428bca;
-  }
-  
-  
-  /*
-   * Main content
-   */
-  
-  .main {
-    padding: 20px;
-  }
-  @media (min-width: 768px) {
-    .main {
-        font-weight: bold;
-      padding-right: 40px;
-      padding-left: 40px;
-      padding-bottom: 0;
-    }
-  }
-  .main .page-header {
-    margin-top: 0;
-  }
+}
+.main .page-header {
+  margin-top: 0;
+}
 
-  .
-  
-  
-  /*
-   * Placeholder dashboard ideas
-   */
-  
-  .placeholders {
-    margin-bottom: 30px;
-    text-align: center;
-  }
-  .placeholders h4 {
-    margin-bottom: 0;
-  }
-  .placeholder {
-    margin-bottom: 20px;
-  }
-  .placeholder img {
-    display: inline-block;
-    border-radius: 50%;
-  }
-  
+.dashboard-header {
+  /* box-shadow: -3px 1px 9px #6e6464; */
+  padding: 10px;
+  padding-bottom: 0;
+  color: rgb(85,85,85);
+  font-size: 20px;
+  height: 65px;
+}
+
+#rightPanel .dashboard-header {
+  padding-left: 20px;
+}
+
+div.floating smart-button {
+    border-radius: 50% !important;
+    margin-left: 5px;
+}
+
+#rightPanel .dashboard-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dashboard-header smart-button {
+  width: 46px;
+  height: 46px;
+}
+
+#dashboard[expanded] #leftPanel .dashboard-header {
+  box-shadow: none;
+}
+
+.material-icons {
+  margin-right: 30px;
+  text-align: right;
+  align-items: right;
+  float: right;
+  padding-bottom: 0;
+}
+
+.profile-dropdown {
+  margin-right: 10px;
+  margin-left: 10px;
+  text-align: right;
+  float: right;
+  align-items: right;
+  padding-bottom: 0;
+  display: inline-flex;
+}
+
+smart-card {
+  overflow: inherit;
+  margin-bottom: 20px;
+}
+
+.smart-tabs-header-items {
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0,.14), 0 7px 10px -5px rgba(156, 39, 176,.4)
+}
+
+.smart-grid-layout p.header {
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0,.14), 0 7px 10px -5px rgba(255, 152, 0,.4);
+  background: linear-gradient(60deg, #ffa726, #fb8c00);
+  color: white;
+  padding: 10px 20px 10px 20px;
+  margin: 0;
+}
+
+.smart-grid-layout p.header .title  {
+  display: block;
+  font-size: 19px;
+}
+
+smart-card.basic-card a {
+  transition: color .3s ease;
+  text-transform: uppercase;
+  border-bottom: none;
+  text-decoration: none;
+  margin-right: 20px;
+  font-size: 15px;
+}
+
+smart-card.basic-card {
+  width: 100%;
+  /*width: 350px;*/
+  /*min-width: 300px;*/
+}
+
+smart-card.basic-card .card-content {
+  box-sizing: border-box;
+  padding: 20px;
+  color: white;
+  background-color: #fff;
+  border-bottom: 1px solid rgba(160,160,160,0.2);
+  /* border-radius: 2px 2px 2px 2px; */
+  border-radius: 20px;
+}
+
+smart-card.basic-card .card-title {
+  font-size: 20px;
+  font-weight: bold;
+  float: left;
+  color: black;
+}
+
+smart-card.basic-card .card-content p {
+  font-size: 25px;
+  margin: 0;
+  color: black;
+  text-align: left;
+  clear: both;
+}
+
+smart-card.basic-card:not(.with-chart) .card-content .material-icons {
+  font-size: 40px !important;
+}
+
+smart-card.basic-card a {
+  transition: color .3s ease;
+  text-transform: uppercase;
+  border-bottom: none;
+  text-decoration: none;
+  margin-right: 20px;
+  font-size: 15px;
+}
+
+element.style {
+  min-width: 86px;
+}
+
+.wrapper {
+  text-align: center;
+}
+
+.btn-group>.btn-group:not(:last-child)>.btn, .btn-group>.btn:not(:last-child):not(.dropdown-toggle) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.btn-group-vertical>.btn, .btn-group-vertical>.btn-group, .btn-group>.btn, .btn-group>.btn-group {
+  -webkit-box-shadow: none;
+  box-shadow: none;
+}
+.btn-group-lg>.btn, .btn-lg {
+  padding: .75rem 1.6875rem .6875rem;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+.btn-group-vertical>.btn, .btn-group>.btn {
+  position: relative;
+  -webkit-box-flex: 1;
+  -ms-flex: 1 1 auto;
+  flex: 1 1 auto;
+}
+.btn-group-lg>.btn, .btn-lg {
+  padding: .5rem 1rem;
+  border-radius: .3rem;
+}
