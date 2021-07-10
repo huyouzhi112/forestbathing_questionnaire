@@ -30,6 +30,12 @@ async function login(user_type, username, password) {
     }
 
 }
+async function getResidentsOfEPAU() {
+    const res = await noBodyPostData(`EPAU/${localStorage.getItem("userID")}`, "GET")
+    console.log(res)
+    // const generatedHtml = await Object.keys(res).reduce((accum, currKey) => accum + `<div><div>${currKey}</div><div>${res[currKey]}</div></div>`, '')
+    // return generatedHtml;
+}
 async function getEPAUs(){
     const res = await noBodyPostData(`system/get-all-epaus`, "GET");
     console.log(res)

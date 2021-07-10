@@ -49,11 +49,11 @@
                     <!--<img class="menu" src="../assets/logo.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img> --> 
                     <div class="menu nav navbar-nav ">
                         <img src="../../../../uploads/logo-1562170203062.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img>
-                        <div class="menu-item active-menu-item">
+                        <div class="menu-item non-active-menu-item">
                             <i class="fas fa-home " aria-hidden="true"></i>
                             <p>Home</p>
                         </div>
-                        <div class="menu-item non-active-menu-item">
+                        <div class="menu-item active-menu-item">
                             <i class="fas fa-user" aria-hidden="true"></i>
                             <p>Profiles</p>
                         </div>
@@ -83,7 +83,7 @@
             <smart-button id="name">
                 <div class="profile-dropdown">
                     <!-- to be replaced with correct image below -->
-                    <img src="C:\Users\Jeff\Documents\tempAvatar.png" alt="Profile picture" width="20" height="20" class="profile-dropdown"/>
+                    <img src="C:\Users\Jeff\Documents\tempAvatar.png" alt="Profile picture" width="20" height="20" class="profile-pic"/>
                     <div id="username"></div>
                 </div>
             </smart-button>
@@ -107,8 +107,10 @@
                 <div class="col-sm-48 col-md-24 col-lg-16 col-xl-12">
                     <smart-card class="basic-card storage">
                         <div class="card-content">
-                            <span class="card-title">People</span>
+                            <span class="card-title" id="residentList">People</span>
                         </div>
+                        <!-- <button id="resident">Get Residents</button> -->
+                        <div id="resident"></div>
                     </smart-card>
                 </div>
             </div>
@@ -120,5 +122,10 @@
     <script async src="../scripts/index.js"></script>
     
 </body>
+<!-- <script src="../scripts/dashboard.js"></script> -->
 <script>document.getElementById("username").innerHTML = localStorage.getItem("username");</script>
+<!-- <script>document.getElementById("resident").innerHTML = localStorage.getItem("userID").residentProfiles[0].id;</script> -->
+<script>document.getElementById("resident").innerHTML = getResidentsOfEPAU();</script>
+<!-- <script>document.getElementById("resident").innerHTML = getResidentsOfEPAU().residentProfiles;</script> -->
+<!-- <script>document.getElementById("resident").onclick = getResidentsOfEPAU();</script> -->
 </html>
