@@ -1,9 +1,9 @@
 // API url
-// const API_PREFIX = 'http://localhost:8000/api/'
+const API_PREFIX = 'http://localhost:8001/api/'
 
-// const BACKEND_URL = "http://localhost:8000"
-const API_PREFIX = 'https://braintagger.com:3001/api/'
-const BACKEND_URL = "https://braintagger.com:3001"
+const BACKEND_URL = "http://localhost:8001"
+// const API_PREFIX = 'https://braintagger.com:3001/api/'
+// const BACKEND_URL = "https://braintagger.com:3001"
 
 let token = localStorage.getItem('token')
 if (!token) {
@@ -31,10 +31,14 @@ async function login(user_type, username, password) {
 
 }
 async function getResidentsOfEPAU() {
-    const res = await noBodyPostData(`EPAU/${localStorage.getItem("userID")}`, "GET")
-    console.log(res)
-    // const generatedHtml = await Object.keys(res).reduce((accum, currKey) => accum + `<div><div>${currKey}</div><div>${res[currKey]}</div></div>`, '')
-    // return generatedHtml;
+    try{
+        const res = await noBodyPostData(`EPAU/${localStorage.getItem("userID")}`, "GET")
+        console.log(res)
+        return res.residentProfiles;
+    }catch(e){
+        alert(e.message)
+        return [];
+    }
 }
 async function getEPAUs(){
     const res = await noBodyPostData(`system/get-all-epaus`, "GET");

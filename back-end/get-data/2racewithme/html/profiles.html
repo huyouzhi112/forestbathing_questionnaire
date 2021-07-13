@@ -31,6 +31,11 @@
     <!-- <script async src="../scripts/notifications.js"></script> -->
     <!-- <script src="../scripts/user-bar.js"></script> -->
     <script src="../scripts/dashboard.js"></script>
+    <script src="../scripts/profiles.js"></script>
+    <script src="../../../../back-end/get-data/units/list.js"></script>
+    <script src="../../../../back-end/get-data/units/globals.js"></script>
+    <script src="../../../../back-end/get-data/cognitive_display/scripts/helpers.js"></script>
+
     <title>Centivizer Profile</title>
 
 </head>
@@ -106,8 +111,11 @@
             <div class="row">
                 <div class="col-sm-48 col-md-24 col-lg-16 col-xl-12">
                     <smart-card class="basic-card storage">
-                        <div class="card-content">
+                        <div id = 'body_pane'>
                             <span class="card-title" id="residentList">People</span>
+                            <ul>
+                                <li></li>
+                            </ul>
                         </div>
                         <!-- <button id="resident">Get Residents</button> -->
                         <div id="resident"></div>
@@ -119,7 +127,7 @@
         </div>
     </div>
     <!--<script src="../scripts/sidebar-bootstrapTest.js"> </script> -->
-    <script async src="../scripts/index.js"></script>
+    <!-- <script async src="../scripts/index.js"></script> -->
     
 </body>
 <!-- <script src="../scripts/dashboard.js"></script> -->

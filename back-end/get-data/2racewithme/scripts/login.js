@@ -10,7 +10,7 @@ $(document).ready(function () {
             localStorage.setItem('username', response.user.first_name + " " + response.user.last_name)
             localStorage.setItem('userID', response.user.id)           
             // localStorage.setItem('userinfo', response.user.getResidentsOfEPAU())
-            await getResidentsOfEPAU() 
+            // await getResidentsOfEPAU() 
         }catch(e){
             alert(e.message)
         }
