@@ -217,12 +217,11 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunc
 
         if (buttonClickFunctionCreator) {
             // Add your view buttons here
-            let buttonClickFunction = buttonClickFunctionCreator(entity);
-
+            let buttonClickFunction = buttonClickFunctionCreator;
             let view_button = createButton('View', 'btn btn-outline-info');
             view_button.addEventListener('click', async function (event) {
                 event.stopPropagation();
-                await buttonClickFunction();
+                await buttonClickFunction(entity);
             });
 
             let button_cell = document.createElement('td');
