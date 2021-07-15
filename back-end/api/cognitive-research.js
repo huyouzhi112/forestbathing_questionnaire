@@ -287,17 +287,17 @@ router.get('/study/:studyId', async function (req, res) {
                 FROM
                     ((SELECT 
                         id,
-                            participantNumber,
-                            probability,
-                            consecutiveCount,
-                            holeProb,
-                            rule,
-                            ruleSwitch,
-                            studyId,
-                            name,
-                            startTime,
-                            endTime,
-                            finalScore
+                        participantNumber,
+                        probability,
+                        consecutiveCount,
+                        holeProb,
+                        rule,
+                        ruleSwitch,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
                     FROM
                         \`production_database\`.\`tagme-uwo-clinicals\`) AS game
                     JOIN (SELECT 
@@ -316,17 +316,17 @@ router.get('/study/:studyId', async function (req, res) {
                 FROM
                     ((SELECT 
                         id,
-                            participantNumber,
-                            studyId,
-                            probability,
-                            consecutiveCount,
-                            holeProb,
-                            rule,
-                            ruleSwitch,
-                            name,
-                            startTime,
-                            endTime,
-                            finalScore
+                        participantNumber,
+                        probability,
+                        consecutiveCount,
+                        holeProb,
+                        rule,
+                        ruleSwitch,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
                     FROM
                         \`production_database\`.\`tagme-uwo-clinicals\`) AS game
                     JOIN (SELECT 
@@ -340,7 +340,7 @@ router.get('/study/:studyId', async function (req, res) {
                             ratings
                     FROM
                         \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
-                ORDER BY startTime desc) as final;`
+                ORDER BY startTime desc, trialNum) as final;`
             break;
         default:
             selectQuery = query;
