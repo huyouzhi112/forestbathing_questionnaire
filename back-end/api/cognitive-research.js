@@ -277,7 +277,7 @@ router.get('/study/:studyId', async function (req, res) {
                             ratings
                     FROM
                         \`production_database\`.\`tagme-engagement-questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
-                ORDER BY startTime desc) as final;`
+                ORDER BY startTime desc, trialNum) as final;`
             break;
         case "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8": // UWO Clinical study
             selectQuery = 
