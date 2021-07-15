@@ -60,7 +60,7 @@ const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_
 
 const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical")
 const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-trials")
-const uwo_clinical_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-questionnaire")
+const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-survey")
 
 router.post('/braintagger/participant', async function (req, res) {
     try {
@@ -179,7 +179,7 @@ router.post('/braintagger', async function (req, res) {
     logger.debug(req)
     try {
         let data = req.body
-        let DB, trialDB, interactionDB, missDB, questionnaireDB;
+        let DB, trialDB, interactionDB, missDB, surveyDB;
         let preData = {
             totalTrials: data.totalTrials,
             studyId: data.studyId,
@@ -217,7 +217,7 @@ router.post('/braintagger', async function (req, res) {
 
             DB = tag_me_engagement
             trialDB = tag_me_engagement_trials
-            questionnaireDB = tag_me_engagement_questionnaire
+            surveyDB = tag_me_engagement_questionnaire
         } else if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO-Clinical Study
             preData.blockNumber = data.isPractice ? "practice" : "full";
             preData.rewardCondition = data.rewardCondition
@@ -227,7 +227,7 @@ router.post('/braintagger', async function (req, res) {
 
             DB = uwo_clinical
             trialDB = uwo_clinical_trials
-            questionnaireDB = uwo_clinical_questionnaire
+            surveyDB = uwo_clinical_survey
         } else if (preData.name == "TagMeQuick") {
             DB = tag_me_quick
             trialDB = tag_me_quick_trials
@@ -421,9 +421,12 @@ router.post('/braintagger', async function (req, res) {
         //console.log(preTrials);
         const trials = await trialDB.bulkCreate(preTrials)
 
-        if (typeof questionnaireDB !== 'undefined') {
+        if (typeof surveyDB !== 'undefined') {
             let preQuestions = []
-            let qNames = {a1 :"easyInstruction",
+            
+            if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
+                let qNames = {
+                    a1 :"easyInstruction",
                     a2: "enjoyment",
                     a3: "frustration",
                     a4: "concentrationDifficulty",
@@ -436,31 +439,42 @@ router.post('/braintagger', async function (req, res) {
                     a11: "referral",
                     a12: "taskFinishing"
                 }
-            
-            for (var key of Object.keys(data.survey)) {
-                if (key == 'step') {
-                    continue;
+                
+                for (var key of Object.keys(data.survey)) {
+                    if (key == 'step') {
+                        continue;
+                    }
+                    let indQuestion = {
+                        engagementId: aggregateData.id,
+                        studyId: preData.studyId,
+                        sessionNumber: preData.sessionNumber,
+                        blockNumber: preData.blockNumber,
+                        orderNumber: preData.orderNumber,
+                        participantNumber: preData.participantNumber,
+                        //participantId: NULL, // TODO
+                        name: preData.name,
+                        startTime: preData.startTime,
+                        endTime: preData.endTime,
+                        rewardCondition: preData.rewardCondition,
+                        engagementQ: qNames[key],
+                        ratings: data.survey[key]
+                    }
+
+                    preQuestions.push(indQuestion)
                 }
+            } 
+            if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO Clinical Study
                 let indQuestion = {
-                    engagementId: aggregateData.id,
+                    cognitiveCentivizerId: aggregateData.id,
                     studyId: preData.studyId,
-                    sessionNumber: preData.sessionNumber,
-                    blockNumber: preData.blockNumber,
-                    orderNumber: preData.orderNumber,
-                    participantNumber: preData.participantNumber,
-                    //participantId: NULL, // TODO
-                    name: preData.name,
-                    startTime: preData.startTime,
-                    endTime: preData.endTime,
-                    rewardCondition: preData.rewardCondition,
-                    engagementQ: qNames[key],
-                    ratings: data.survey[key]
+                    ratings: data.survey
                 }
 
                 preQuestions.push(indQuestion)
             }
+            
             //console.log(preQuestions);
-            const questions = await questionnaireDB.bulkCreate(preQuestions)
+            const questions = await surveyDB.bulkCreate(preQuestions)
         }
         return res.status(200).json({
             success: true,

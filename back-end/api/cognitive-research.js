@@ -296,7 +296,7 @@ router.get('/study/:studyId', async function (req, res) {
                             endTime,
                             finalScore
                     FROM
-                        query) AS game
+                        \`production_database\`.\`tagme-uwo-clinicals\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             reactionTime,
@@ -310,7 +310,7 @@ router.get('/study/:studyId', async function (req, res) {
                             ruleSwitch,
                             NULL AS ratings
                     FROM
-                        query) AS data ON data.gameID = game.id) 
+                        \`production_database\`.\`tagme-uwo-clinical-trials\`) AS data ON data.gameID = game.id) 
                 UNION SELECT 
                     *
                 FROM
@@ -325,9 +325,9 @@ router.get('/study/:studyId', async function (req, res) {
                             endTime,
                             finalScore
                     FROM
-                        query) AS game
+                        \`production_database\`.\`tagme-uwo-clinicals\`) AS game
                     JOIN (SELECT 
-                        engagementId AS gameID,
+                        cognitiveCentivizerId AS gameID,
                             NULL AS reactionTime,
                             NULL AS holeProb,
                             NULL AS holeIds,
@@ -339,7 +339,7 @@ router.get('/study/:studyId', async function (req, res) {
                             NULL AS ruleSwitch,
                             ratings
                     FROM
-                        query) AS questionnaire ON questionnaire.gameID = game.id)
+                        \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
                 ORDER BY startTime desc) as final;`
             break;
         default:
@@ -442,7 +442,7 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
 
 // Get tagme-coda specific data
 // TODO: combine with /study/:studyID endpoint
-/*
+
 router.get('/study/:studyId/coda', async function (req, res) {
     const codaQuery = `SELECT * FROM (
         SELECT 
@@ -545,5 +545,5 @@ router.get('/study/:studyId/coda', async function (req, res) {
         })
     }
 })
-*/
+
 module.exports = router;
