@@ -290,6 +290,9 @@ router.get('/study/:studyId', async function (req, res) {
                             participantNumber,
                             probability,
                             consecutiveCount,
+                            holeProb,
+                            rule,
+                            ruleSwitch,
                             studyId,
                             name,
                             startTime,
@@ -300,14 +303,11 @@ router.get('/study/:studyId', async function (req, res) {
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             reactionTime,
-                            holeProb,
                             holeIds,
                             holeId,
                             isCongruent,
                             moleTypes,
                             interactionType,
-                            rule,
-                            ruleSwitch,
                             NULL AS ratings
                     FROM
                         \`production_database\`.\`tagme-uwo-clinical-trials\`) AS data ON data.gameID = game.id) 
@@ -317,9 +317,12 @@ router.get('/study/:studyId', async function (req, res) {
                     ((SELECT 
                         id,
                             participantNumber,
+                            studyId,
                             probability,
                             consecutiveCount,
-                            studyId,
+                            holeProb,
+                            rule,
+                            ruleSwitch,
                             name,
                             startTime,
                             endTime,
@@ -329,14 +332,11 @@ router.get('/study/:studyId', async function (req, res) {
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             NULL AS reactionTime,
-                            NULL AS holeProb,
                             NULL AS holeIds,
                             NULL AS holeId,
                             NULL AS isCongruent,
                             NULL AS moleTypes,
                             NULL AS interactionType,
-                            NULL AS rule,
-                            NULL AS ruleSwitch,
                             ratings
                     FROM
                         \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
