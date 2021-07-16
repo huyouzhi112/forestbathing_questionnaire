@@ -13,6 +13,7 @@ const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
+const UnitSQL = require('../sql/src/models/physical_unit_manager');
 
 const friendHelper = require('../controllers/friend')
 
@@ -66,7 +67,6 @@ async function determineIfUserIsOnline(userId,user_type){
     }catch(e){
         throw e
     }
-
 }
 async function fetchUser(userType,userId) {
     try {
@@ -110,8 +110,9 @@ router.put('/online-status/:user_type/:userId', checkAuth, async function (req, 
                 success: false,
                 message: `Unable to fetch UserID: ${req.params.userId}`
             })
-        }
-        await redis_hset(`session_${req.params.user_type}_${req.params.userId}`, ["last_seen", Date.now()])
+			}
+			await redis_hset(`session_${req.params.user_type}_${req.params.userId}`, ["last_seen", Date.now()])
+			
         return res.status(200).json({
             success: true,
             message: "Successfully updated online-status"
@@ -220,20 +221,41 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, async function(req,
             })
         }
         let user = await fetchUser(req.params.user_type, req.params.userId)
-        let friends = await friendHelper.getAllFriends(user)
-        let onlineFriends = []
-        let onlineController = null
-        let onlineProfiles = []
-        let promises = [] 
+				let friends = await friendHelper.getAllFriends(user)
+				let onlineUnits = [];
+				let promises = [] 
+				let onlineFriends = []
+			let onlineController = null
+			console.log({ user });
+			if (req.params.user_type === "admin" || req.params.user_type === "EPAU") {
+				console.log("epau here");
+				let units = await UnitSQL.findAll({ where: { managerEmail: user.email } })
+				console.log({ unitsfound: units });
+				units.forEach(async (unit) => {
+					promises.push(determineIfUserIsOnline(unit.id, "unit"));
+				});
+				let up = await Promise.all(promises)
+				up.forEach((tf, i)=>{
+						if(tf){
+								onlineUnits.push({...units[i].dataValues, user_type: "unit"})
+						}
+				})
+			}
+			console.log({onlineUnits});
+			promises = [];
+			console.log({ friends });
 		friends.forEach(async (f)=>{
-            promises.push(determineIfUserIsOnline(f.friend.id,f.friend.user_type))
-        })
-        let fp = await Promise.all(promises)
-        fp.forEach((tf, i)=>{
-            if(tf){
-                onlineFriends.push(friends[i].friend)
-            }
-        })
+					promises.push(determineIfUserIsOnline(f.friend.id,f.friend.user_type))
+		})
+			
+		let fp = await Promise.all(promises)
+		
+		fp.forEach((tf, i)=>{
+				if(tf){
+						onlineFriends.push(friends[i].friend)
+				}
+		})
+		
 		if (req.params.user_type == global.EPAU){
             const residentProfiles = await user.getResidents();
             promises = []
@@ -259,7 +281,8 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, async function(req,
             success: true,
             onlineFriends: onlineFriends,
             onlineController: onlineController,
-            onlineProfiles: onlineProfiles,
+            onlineUnits: onlineUnits,
+						
         })
     } catch (e) {
         console.log(e.message)

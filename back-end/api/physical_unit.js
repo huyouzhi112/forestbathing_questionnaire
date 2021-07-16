@@ -245,5 +245,43 @@ router.route('/manager')
                 return errors_list.general(res, error);
             }
         }
-    )
+)
+
+router.route('/set-user/:usertype/:unitid/:userid').post(checkAuth, async function (req, res) {
+	try {
+		console.log("setting user for unit")
+		await PhysicalUnitManagerSQL.sync({ alter: true })
+		await PhysicalUnitManagerSQL.update(
+			{ 'currentUserId': req.params.userid, 'currentUserType': req.params.usertype }, { where: { id: req.params.unitid } })
+		return res.status(200).json({
+			success: true,
+			message: 'Current user set successfully'
+		});
+	} catch (err) {
+		console.log(err);
+		return errors_list.general(res, err);
+	}
+});
+
+router.route('/get-user/:unitid').get(checkAuth, async function (req, res) {
+	try {
+		await PhysicalUnitManagerSQL.sync({ alter: true })
+		const unit = await PhysicalUnitManagerSQL.findByPk(req.params.unitid);
+		if (unit === null) {
+			return res.status(404).json({
+				success: false,
+				message: 'Unit not found'
+			});
+		} else {
+			return res.status(200).json({
+				unit: unit,
+				success: true,
+			});
+		}
+	} catch (err) {
+		console.log(err);
+		return errors_list.general(res, err);
+	}
+});
+
 module.exports = router;
