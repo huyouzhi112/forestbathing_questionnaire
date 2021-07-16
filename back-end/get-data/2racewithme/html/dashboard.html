@@ -12,6 +12,7 @@
     <!-- <link rel="stylesheet" type="text/css" href="../styles/ryan.css"> -->
     <!-- <link rel="stylesheet" type="text/css" href="../styles/annie.css"> -->
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
@@ -106,6 +107,62 @@
 
         <div class="smart-grid-layout">
             <div class="row">
+                <div class="col-sm-48 col-md-24 col-lg-16 col-xl-12">
+                    <smart-card class="basic-card storage">
+                        <div class="card-content">
+                            <div class="summary">
+                                <span class="card-title">Profile for&nbsp;</span>
+                                <span class="card-title" id="welcome"></span>
+                                <!-- <br> -->
+                                <!-- <div class="small-card">Total Distance Travelled</div> -->
+                                <div class="container">
+                                    <div class="row">
+                                        <div class="col-md-4 col-xl-3">
+                                            <div class="card bg-c-blue order-card">
+                                                <div class="card-block">
+                                                    <h6 class="m-b-20"><i class="fa fa-cart-plus f-left"></i></h6>
+                                                    <h2 class="text-right"><span>486</span></h2>
+                                                    <p class="m-b-0">total distance travelled</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-4 col-xl-3">
+                                            <div class="card bg-c-green order-card">
+                                                <div class="card-block">
+                                                    <h6 class="m-b-20"><i class="fa fa-rocket f-left"></i></h6>
+                                                    <h2 class="text-right"><span>486</span></h2>
+                                                    <p class="m-b-0">total times played</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-4 col-xl-3">
+                                            <div class="card bg-c-yellow order-card">
+                                                <div class="card-block">
+                                                    <h6 class="m-b-20"><i class="fa fa-refresh f-left"></i></h6>
+                                                    <h2 class="text-right"><span>486</span></h2>
+                                                    <p class="m-b-0">total hours played</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-4 col-xl-3">
+                                            <div class="card bg-c-pink order-card">
+                                                <div class="card-block">
+                                                    <h6 class="m-b-20"><i class="fa fa-credit-card f-left"></i></h6>
+                                                    <h2 class="text-right"><span>486</span></h2>
+                                                    <p class="m-b-0">maps discovered</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </smart-card>
+                </div>
                 <div class="col-sm-24 col-md-12 col-lg-8 col-xl-6">
                     <smart-card class="basic-card storage">
                         <div class="card-content">
@@ -157,4 +214,5 @@
     
 </body>
 <script>document.getElementById("username").innerHTML = localStorage.getItem("username");</script>
+<script>document.getElementById("welcome").innerHTML = localStorage.getItem("usernameID");</script>
 </html>
