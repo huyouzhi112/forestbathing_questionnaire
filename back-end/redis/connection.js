@@ -6,6 +6,7 @@ const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
+const UnitSQL = require("../sql/src/models/physical_unit_manager");
 const util = require('util');
 
 let client = redis.createClient( {
@@ -34,21 +35,26 @@ client.on('connect',async function() {
         // Create session for everyone at the beginning
         const epaus = await EPAUSQL.findAll()
         const residents = await ResidentSQL.findAll()
-        const enpaus = await ENPAUSQL.findAll()
+				const enpaus = await ENPAUSQL.findAll();
+				await UnitSQL.sync({ alter: true });
+				const units = await UnitSQL.findAll();
         const centivizerPeoples = await CentivizerPeopleSQL.findAll()
-        epaus.forEach((e)=>{
-            startSession(e.id,e.user_type)
-        })
-
+        epaus.forEach((e) => {
+          startSession(e.id, e.user_type);
+        });
         residents.forEach((e)=>{
             startSession(e.id,e.user_type)
         })
         enpaus.forEach((e)=>{
             startSession(e.id,e.user_type)
         })
-        centivizerPeoples.forEach((e)=>{
-            startSession(e.id,e.user_type)
-        })
+        centivizerPeoples.forEach((e) => {
+          startSession(e.id, e.user_type);
+        });
+			units.forEach((e) => {
+        // console.log("creating unit session for " + e.id);
+        startSession(e.id, "unit");
+      });
     }catch(e){
         console.log(e)
     }
