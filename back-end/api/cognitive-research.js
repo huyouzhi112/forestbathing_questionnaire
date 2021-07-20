@@ -302,6 +302,7 @@ router.get('/study/:studyId', async function (req, res) {
                         \`production_database\`.\`tagme-uwo-clinicals\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
+                            trialNum,
                             reactionTime,
                             holeIds,
                             holeId,
@@ -331,6 +332,7 @@ router.get('/study/:studyId', async function (req, res) {
                         \`production_database\`.\`tagme-uwo-clinicals\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
+                            NULL AS trialNum,
                             NULL AS reactionTime,
                             NULL AS holeIds,
                             NULL AS holeId,
