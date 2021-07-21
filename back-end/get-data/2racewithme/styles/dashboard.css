@@ -201,3 +201,18 @@ smart-card.basic-card .card-content .summary {
 canvas{
   margin: 0 auto;
 }
+
+.myButton {
+	background-color:white;
+	border-radius:28px;
+	border:1px solid #ffd391;
+	display:inline-block;
+	color:black;
+	text-decoration:none;
+}
+
+.myButton:focus {
+	position:relative;
+	top:1px;
+  background-color:#ffd391;
+}
