@@ -31,6 +31,7 @@
     <!-- <script src="../scripts/header.js"></script>  -->
     <!-- <script async src="../scripts/notifications.js"></script> -->
     <!-- <script src="../scripts/user-bar.js"></script> -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.4.1/chart.min.js"></script>
     <script src="../scripts/dashboard.js"></script>
     <title>Centivizer Dashboard</title>
 
@@ -107,74 +108,106 @@
 
     <div class="body" id="body_pane">
 
-        <div class="smart-grid-layout">
-            <div class="row">
-                <!-- <div class="col-sm-48 col-md-24 col-lg-16 col-xl-12"> -->
-                    <smart-card class="basic-card">
-                        <div class="card-content">
-                            <div class="summary">
-                                <div class="row">
-                                    <div class="col-md-3 col-xl-3">
-                                        <div class="card order-card">
-                                            <div class="card-block">
-                                                <h6 class="summary-icon"><i class="fa fa-road"></i></h6>
-                                                <h2 class="summary-value"><span>486 km</span></h2>
-                                                <h4 class="summary-name">total distance travelled</p>
-                                            </div>
+        <!-- <div class="row"> -->
+            <!-- <div class="col-sm-48 col-md-24 col-lg-16 col-xl-12"> -->
+                <smart-card class="basic-card">
+                    <div class="card-content">
+                        <div class="summary">
+                            <div class="row">
+                                <div class="col-md-3 col-xl-3">
+                                    <div class="card order-card">
+                                        <div class="card-block">
+                                            <h6 class="summary-icon"><i class="fa fa-road"></i></h6>
+                                            <h2 class="summary-value"><span>486 km</span></h2>
+                                            <h5 class="summary-name">total distance travelled</h5>
                                         </div>
                                     </div>
-                                    
-                                    <div class="col-md-4 col-xl-3">
-                                        <div class="card order-card">
-                                            <div class="card-block">
-                                                <h6 class="summary-icon"><i class="fa fa-bicycle"></i></h6>
-                                                <h2 class="summary-value"><span>486</span></h2>
-                                                <h4 class="summary-name">total times played</p>
-                                            </div>
+                                </div>
+                                
+                                <div class="col-md-4 col-xl-3">
+                                    <div class="card order-card">
+                                        <div class="card-block">
+                                            <h6 class="summary-icon"><i class="fa fa-bicycle"></i></h6>
+                                            <h2 class="summary-value"><span>486</span></h2>
+                                            <h5 class="summary-name">total times played</h5>
                                         </div>
                                     </div>
-                                    
-                                    <div class="col-md-4 col-xl-3">
-                                        <div class="card order-card">
-                                            <div class="card-block">
-                                                <h6 class="summary-icon"><i class="fa fa-clock"></i></h6>
-                                                <h2 class="summary-value"><span>486</span></h2>
-                                                <h4 class="summary-name">total hours played</p>
-                                            </div>
+                                </div>
+                                
+                                <div class="col-md-4 col-xl-3">
+                                    <div class="card order-card">
+                                        <div class="card-block">
+                                            <h6 class="summary-icon"><i class="fa fa-clock"></i></h6>
+                                            <h2 class="summary-value"><span>486</span></h2>
+                                            <h5 class="summary-name">total hours played</h5>
                                         </div>
                                     </div>
-                                    
-                                    <div class="col-md-4 col-xl-3">
-                                        <div class="card order-card">
-                                            <div class="card-block">
-                                                <h6 class="summary-icon"><i class="fa fa-map-marker"></i></h6>
-                                                <h2 class="summary-value"><span>486</span></h2>
-                                                <h4 class="summary-name">maps discovered</p>
-                                            </div>
+                                </div>
+                                
+                                <div class="col-md-4 col-xl-3">
+                                    <div class="card order-card">
+                                        <div class="card-block">
+                                            <h6 class="summary-icon"><i class="fa fa-map-marker"></i></h6>
+                                            <h2 class="summary-value"><span>486</span></h2>
+                                            <h5 class="summary-name">maps discovered</h5>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
-                    </smart-card>
-                <!-- </div> -->
-                <div class="col-sm-24 col-md-12 col-lg-8 col-xl-6">
-                    <smart-card class="basic-card storage">
+                    </div>
+                </smart-card>
+            <!-- </div> -->
+
+            <br>
+
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
                         <div class="card-content">
                             <span class="card-title">Distance Pedalled</span>
-                            <p>
-                                [graph here]
-                            </p>
+                            <div class="chart-container">
+                                <canvas id="distanceChart" width="250" height="250"></canvas>
+                            </div>
+                            <script>
+                                let distanceChart = document.getElementById('distanceChart').getContext('2d');
+                                let distanceBarChart = new Chart(distanceChart, {
+                                    type:'bar',
+                                    data:{
+                                        labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+                                        datasets:[{
+                                            label:'Distance',
+                                            data:[
+                                                0.7,
+                                                0.5,
+                                                0.3,
+                                                0.6,
+                                                0.9,
+                                                0.5,
+                                                0.4
+                                            ],
+                                            backgroundColor:"#3eb4ba"
+                                        }]
+                                    },
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false
+                                        // title:{
+                                        //     display:false,
+                                        //     text:'Distanced pedalled'
+                                        // },
+                                    }
+                                });
+                            </script>
                             <br>
                             <div class="wrapper">
                                 <div class="btn-group shadow-0" role="group">
                                     <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" checked>
                                     <label class="btn btn-outline-primary" for="btnradio1">week</label>
-                                  
+                                
                                     <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off">
                                     <label class="btn btn-outline-primary" for="btnradio2">month</label>
-                                  
+                                
                                     <input type="radio" class="btn-check" name="btnradio" id="btnradio3" autocomplete="off">
                                     <label class="btn btn-outline-primary" for="btnradio3">year</label>
                                 </div>
@@ -182,13 +215,43 @@
                         </div>
                     </smart-card>
                 </div>
-                <div class="col-sm-24 col-md-12 col-lg-8 col-xl-6">
-                    <smart-card class="basic-card revenue">
+                <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
                         <div class="card-content">
                             <span class="card-title">Minutes Played</span>
-                            <p>
-                                [graph here]
-                            </p>
+                            <div class="chart-container">
+                                <canvas id="minutesChart" width="250" height="250"></canvas>
+                            </div>
+                            <script>
+                                let minutesChart = document.getElementById('minutesChart').getContext('2d');
+                                let minutesBarChart = new Chart(minutesChart, {
+                                    type:'bar',
+                                    data:{
+                                        labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+                                        datasets:[{
+                                            label:'Minutes',
+                                            data:[
+                                                0.7,
+                                                0.5,
+                                                0.3,
+                                                0.6,
+                                                0.9,
+                                                0.5,
+                                                0.4
+                                            ],
+                                            backgroundColor:"#3eb4ba"
+                                        }]
+                                    },
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false
+                                        // title:{
+                                        //     display:false,
+                                        //     text:'Minutes played'
+                                        // },
+                                    }
+                                });
+                            </script>
                             <br>
                             <div class="wrapper">
                                 <div class="btn-group shadow-0" role="group">
@@ -201,12 +264,11 @@
                     </smart-card>
                 </div>
             </div>
-        </div>
-
-        </div>
+        <!-- </div> -->
     </div>
     <!--<script src="../scripts/sidebar-bootstrapTest.js"> </script> -->
     <script async src="../scripts/index.js"></script>
+    <script async src="../scripts/dashboard.js"></script>
     
 </body>
 <script>document.getElementById("username").innerHTML = localStorage.getItem("username");</script>
