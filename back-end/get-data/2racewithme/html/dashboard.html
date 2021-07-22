@@ -107,7 +107,6 @@
     <span class="resident" id="welcome">Profile for</span>
 
     <div class="body" id="body_pane">
-
         <!-- <div class="row"> -->
             <!-- <div class="col-sm-48 col-md-24 col-lg-16 col-xl-12"> -->
                 <smart-card class="basic-card">
@@ -170,11 +169,17 @@
                                 <canvas id="distanceChart" width="250" height="250"></canvas>
                             </div>
                             <div class="wrapper">
+                                <p class="time-frame" id="timeFrame"></p>
                                 <button id="weekButton" class="myButton" autofocus>week</button>
                                 <button id="monthButton" class="myButton">month</button>
                                 <button id="yearButton" class="myButton">year</button>
                             </div>
                             <script>
+                                let weekName = "07/19 - 07/25";
+                                let monthName = "July 2021";
+                                let yearName = "2021";
+                                document.getElementById("timeFrame").innerHTML = weekName;
+                                
                                 const week = document.getElementById('weekButton');
                                 const month = document.getElementById('monthButton');
                                 const year = document.getElementById('yearButton');
@@ -214,7 +219,12 @@
                                     data:weekData,
                                     options:{
                                         maintainAspectRatio: false,
-                                        responsive: false
+                                        responsive: false,
+                                        plugins: {
+                                            legend: {
+                                                display: false,
+                                            }
+                                        }
                                         // title:{
                                         //     display:false,
                                         //     text:'Distanced pedalled'
@@ -225,14 +235,17 @@
                                 function changeWeek() {
                                     distanceBarChart.config.data = weekData;
                                     distanceBarChart.update();
+                                    document.getElementById("timeFrame").innerHTML = weekName;
                                 }
                                 function changeMonth() {
                                     distanceBarChart.config.data = monthData;
                                     distanceBarChart.update();
+                                    document.getElementById("timeFrame").innerHTML = monthName;
                                 }
                                 function changeYear() {
                                     distanceBarChart.config.data = yearData;
                                     distanceBarChart.update();
+                                    document.getElementById("timeFrame").innerHTML = yearName;
                                 }
                             </script>
                         </div>
@@ -243,6 +256,48 @@
                     <smart-card class="basic-card">
                         <div class="card-content">
                             <span class="card-title">Minutes Played</span>
+                        </div>
+                    </smart-card>
+                </div>
+
+                <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
+                            <span class="card-title">Favourite Maps</span>
+                            <div class="chart-container">
+                                <canvas id="favMapsChart" width="250" height="250"></canvas>
+                            </div>
+                            <script>
+                                let favMapsData = {
+                                    labels:['Toronto Harbourfront', 'London Sunset', 'Tokyo Night', 'Other'],
+                                    datasets:[{
+                                        label:'Favourite Maps',
+                                        data:[60, 20, 15, 5],
+                                        backgroundColor: [
+                                            'rgb(107,212,219)',
+                                            'rgb(246,127,119)',
+                                            'rgb(255,211,145)',
+                                            'rgb(172,172,172)'
+                                        ],
+                                    }],
+                                }
+
+                                let favMapsChart = document.getElementById('favMapsChart').getContext('2d');
+                                let favMapsDonutChart = new Chart(favMapsChart, {
+                                    type:'doughnut',
+                                    data:favMapsData,
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false,
+                                        plugins: {
+                                            legend: {
+                                                display: true,
+                                                position: 'bottom',
+                                            }
+                                        }
+                                    }
+                                });
+                            </script>
                         </div>
                     </smart-card>
                 </div>
