@@ -18,7 +18,7 @@ router.route('/')
     .post(async (req, res) => {
         try {
             const game_data = req.body
-            const syncTableStructure = await race_with_me_session.sync({alter:true})
+            const syncTableStructure = await race_with_me_session.sync({ alter: true })
             const session_data = await race_with_me_session.create({
                 ip_address: getipaddress.getIp(req),
                 user_id: game_data.userID,
@@ -69,6 +69,15 @@ router.route('/game-data')
                         });
                     const residentIds = residents.map(resident => resident.id)
                     query += ` WHERE user_id IN (${residentIds.map(resident => `"${resident}"`).join(',')})`
+                    break;
+                case global.EPAU:
+                    const epau = await EPAUSQL.findByPk(req.userData.userID,
+                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    );
+                    const residentProfiles = await epau.getResidents();
+                    const residentProfileIds = residentProfiles.map(resident => resident.id)
+                    query += ` WHERE user_id IN (${residentProfileIds.map(resident => `"${resident}"`).join(',')})`
+                    break;
                 case global.system:
                 default:
                     break
