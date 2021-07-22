@@ -164,12 +164,60 @@
                 <div class="col-lg-6 mb-4">
                     <smart-card class="basic-card">
                         <div class="card-content">
+                            <span class="card-title">Friend Activity</span>
+                            <br>
+                            <div id="leaderboard-container">
+                                <div class="leaderboard-entry">
+                                    <div class="rank">1</div>
+                                    <div class="name">Player1</div>
+                                    <div class="score">930 min</div>
+                                </div>
+                                
+                                <div class="leaderboard-entry">
+                                    <div class="rank">2</div>
+                                    <div class="name">Player2</div>
+                                    <div class="score">580 min</div>
+                                </div>
+                                
+                                <div class="leaderboard-entry">
+                                    <div class="rank">3</div>
+                                    <div class="name">Player3</div>
+                                    <div class="score">310 min</div>
+                                </div>
+                                
+                                <div class="leaderboard-entry">
+                                    <div class="rank">4</div>
+                                    <div class="name">Player4</div>
+                                    <div class="score">240 min</div>
+                                </div>
+                                
+                                <div class="leaderboard-entry">
+                                    <div class="rank">5</div>
+                                    <div class="name">Player5</div>
+                                    <div class="score">195 min</div>
+                                </div>
+                            </div>
+                        </div>
+                    </smart-card>
+                </div>
+
+                <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
+                            <span class="card-title">Minutes Played</span>
+                        </div>
+                    </smart-card>
+                </div>
+
+                <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
                             <span class="card-title">Distance Pedalled</span>
                             <div class="chart-container">
                                 <canvas id="distanceChart" width="250" height="250"></canvas>
                             </div>
                             <div class="wrapper">
-                                <p class="time-frame" id="timeFrame"></p>
+                                <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="time-frame" id="timeFrame"></span> <i class="fa fa-caret-right"></i></div>
                                 <button id="weekButton" class="myButton" autofocus>week</button>
                                 <button id="monthButton" class="myButton">month</button>
                                 <button id="yearButton" class="myButton">year</button>
@@ -248,14 +296,6 @@
                                     document.getElementById("timeFrame").innerHTML = yearName;
                                 }
                             </script>
-                        </div>
-                    </smart-card>
-                </div>
-
-                <div class="col-lg-6 mb-4">
-                    <smart-card class="basic-card">
-                        <div class="card-content">
-                            <span class="card-title">Minutes Played</span>
                         </div>
                     </smart-card>
                 </div>
