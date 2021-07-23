@@ -32,9 +32,9 @@
     <!-- <script async src="../scripts/notifications.js"></script> -->
     <!-- <script src="../scripts/user-bar.js"></script> -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.4.1/chart.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <script src="../scripts/dashboard.js"></script>
     <title>Centivizer Dashboard</title>
-    <!-- <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script> -->
 </head>
 <body>
     <div id='modal-parent'></div>
@@ -79,15 +79,13 @@
     
     <div class="header" id="page-header"></div> 
     <div class="dashboard-header">
-        <!-- Header (this section needs some work)-->
         <div class="floating">
             <smart-button id="dropdownBtn">
                 <i class="material-icons">keyboard_arrow_down</i>
             </smart-button>
             <smart-button id="name">
                 <div class="profile-dropdown">
-                    <!-- to be replaced with correct image below -->
-                    <img src="C:\Users\Jeff\Documents\tempAvatar.png" alt="Profile picture" width="20" height="20" class="profile-pic"/>
+                    <div class="avatar" id="initial"></div>
                     <div id="username"></div>
                 </div>
             </smart-button>
@@ -103,8 +101,17 @@
 
     <h1 class="main">Centivizer Dashboard</h1>
     <h3 class="sub-header">2RaceWithMe</h2>
-    <!-- <span class="resident">Profile for</span> -->
     <span class="resident" id="welcome">Profile for</span>
+
+    <!-- <div class="body" id="body_pane">
+    <div class="col-lg-6 mb-4">
+        <smart-card class="basic-card">
+            <div class="card-content">
+                <span class="card-title">Online Friends & Family</span>
+            </div>
+        </smart-card>
+    </div>
+    </div> -->
 
     <div class="body" id="body_pane">
         <!-- <div class="row"> -->
@@ -160,6 +167,7 @@
 
             <br>
 
+            <!-- Friend Activity Card -->
             <div class="row">
                 <div class="col-lg-6 mb-4">
                     <smart-card class="basic-card">
@@ -201,14 +209,73 @@
                     </smart-card>
                 </div>
 
+                <!-- Speed Analysis Card (NEW, COULD BE INCORPORATED) -->
                 <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
+                            <span class="card-title">Speed Analysis</span>
+                            <div class="chart-container">
+                                <canvas id="speedChart" width="250" height="250"></canvas>
+                            </div>
+                            <script>
+                                let speedData = {
+                                    labels:[0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195],
+                                    datasets:[{
+                                        label:'Speed',
+                                        data:[2, 1, 0, 5, 3, 1, 2, 20, 10, 22, 17, 9, 19, 3, 12, 11, 8, 15, 18, 18, 7, 15, 23, 11, 16, 10, 14, 7, 23, 22, 21, 16, 3, 19, 12, 5, 25, 20, 22, 24],
+                                        backgroundColor: "#3eb4ba",
+                                    }],
+                                }
+
+                                let speedChart = document.getElementById('speedChart').getContext('2d');
+                                let speedLineChart = new Chart(speedChart, {
+                                    type:'line',
+                                    data:speedData,
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false,
+                                        plugins: {
+                                            legend: {
+                                                display: false,
+                                            },
+                                            title:{
+                                                display:true,
+                                                text:'Toronto Harbourfront', // name of video
+                                            },
+                                        },
+                                        scales: {
+                                            // x: {
+                                            //     ticks: {
+                                            //         callback: function(value, index, values) {
+                                            //             return value + 's';
+                                            //         }
+                                            //     }
+                                            // },
+                                            y: {
+                                                ticks: {
+                                                    callback: function(value, index, values) {
+                                                        return value + 'km/h';
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+                            </script>
+                        </div>
+                    </smart-card>
+                </div>
+
+                <!-- Minutes Played Card -->
+                <!-- <div class="col-lg-6 mb-4">
                     <smart-card class="basic-card">
                         <div class="card-content">
                             <span class="card-title">Minutes Played</span>
                         </div>
                     </smart-card>
-                </div>
+                </div> -->
 
+                <!-- Distance Pedalled Card -->
                 <div class="col-lg-6 mb-4">
                     <smart-card class="basic-card">
                         <div class="card-content">
@@ -218,10 +285,21 @@
                             </div>
                             <div class="wrapper">
                                 <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="time-frame" id="timeFrame"></span> <i class="fa fa-caret-right"></i></div>
-                                <button id="weekButton" class="myButton" autofocus>week</button>
+                                <button id="weekButton" class="myButton">week</button>
                                 <button id="monthButton" class="myButton">month</button>
                                 <button id="yearButton" class="myButton">year</button>
                             </div>
+                            <script>
+                                $('button').on('click', function(){
+                                    $('button').removeClass('active_button');
+                                    $(this).addClass('active_button');
+                                });
+
+                                //Home button active on page load
+                                $(document).ready(function(){
+                                    $('#weekButton').addClass('active_button');
+                                });
+                            </script>
                             <script>
                                 let weekName = "07/19 - 07/25";
                                 let monthName = "July 2021";
@@ -272,11 +350,16 @@
                                             legend: {
                                                 display: false,
                                             }
+                                        },
+                                        scales: {
+                                            y: {
+                                                ticks: {
+                                                    callback: function(value, index, values) {
+                                                        return value + 'km';
+                                                    }
+                                                }
+                                            }
                                         }
-                                        // title:{
-                                        //     display:false,
-                                        //     text:'Distanced pedalled'
-                                        // },
                                     }
                                 });
 
@@ -300,6 +383,7 @@
                     </smart-card>
                 </div>
 
+                <!-- Favourite Maps Card -->
                 <div class="col-lg-6 mb-4">
                     <smart-card class="basic-card">
                         <div class="card-content">
@@ -351,4 +435,9 @@
 </body>
 <script>document.getElementById("username").innerHTML = localStorage.getItem("username");</script>
 <script>document.getElementById("welcome").innerHTML = localStorage.getItem("usernameID");</script>
+<script>
+let firstInitial = localStorage.getItem("username").substr(0, 1);
+let lastInitial = localStorage.getItem("lastName").substr(0, 1);
+document.getElementById("initial").innerHTML = firstInitial.concat(lastInitial);
+</script>
 </html>

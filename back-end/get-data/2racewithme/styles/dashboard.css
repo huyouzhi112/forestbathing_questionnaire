@@ -96,12 +96,19 @@ div.floating smart-button {
   display: inline-flex;
 }
 
-.profile-pic {
-  vertical-align: middle;
-  width: 25px;
-  height: 25px;
-  border-radius: 50%;
+.avatar {
   margin-right: 10px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #3eb4ba;
+  border-radius: 50%;
+  font-family: sans-serif;
+  color: #fff;
+  font-weight: bold;
+  font-size: 16px;
 }
 
 smart-card {
@@ -209,10 +216,14 @@ canvas{
 	text-decoration:none;
 }
 
-.myButton:focus {
+/* .myButton:focus {
 	position:relative;
 	top:1px;
   background-color:#ffd391;
+} */
+
+.active_button{
+  background-color: #ffd391;
 }
 
 .time-frame {
