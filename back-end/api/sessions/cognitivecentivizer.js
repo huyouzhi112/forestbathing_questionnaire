@@ -536,7 +536,7 @@ router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (
     }
 })
 
-router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum', async function (req, res) {
+router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total', async function (req, res) {
     try {
         let query = '';
         if(req.params.studyID == 'engagement') {
@@ -550,7 +550,7 @@ router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum', async function (
                 AND t1.endTime < t2.endTime
                 WHERE t2.id IS NULL
                 ORDER BY t1.finalScore DESC
-                LIMIT 8) AS json;`;
+                LIMIT `+req.params.total+`) AS json;`;
         } else {
             //Not implemented for others
             return res.status(422).json({ success: false, message: "Study not supported." })
