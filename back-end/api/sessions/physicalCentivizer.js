@@ -52,7 +52,7 @@ router.route('/')
 
 router.route('/game-data')
     .get(checkAuth, async (req, res) => {
-        let query = "SELECT * FROM race_with_me_events JOIN race_with_me_session ON race_with_me_session.session_id = race_with_me_events.session_id"
+        let query = "SELECT * FROM race_with_me_data"
         try {
             switch (req.userData.user_type) {
 
