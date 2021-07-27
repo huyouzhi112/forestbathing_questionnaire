@@ -216,13 +216,11 @@ canvas{
 	text-decoration:none;
 }
 
-/* .myButton:focus {
-	position:relative;
-	top:1px;
-  background-color:#ffd391;
-} */
+.active_button_distance{
+  background-color: #ffd391;
+}
 
-.active_button{
+.active_button_minutes{
   background-color: #ffd391;
 }
 

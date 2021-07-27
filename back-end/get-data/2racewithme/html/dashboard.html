@@ -167,9 +167,9 @@
 
             <br>
 
-            <!-- Friend Activity Card -->
             <div class="row">
-                <div class="col-lg-6 mb-4">
+                <!-- Friend Activity Card -->
+                <!-- <div class="col-lg-6 mb-4">
                     <smart-card class="basic-card">
                         <div class="card-content">
                             <span class="card-title">Friend Activity</span>
@@ -207,7 +207,7 @@
                             </div>
                         </div>
                     </smart-card>
-                </div>
+                </div> -->
 
                 <!-- Speed Analysis Card (NEW, COULD BE INCORPORATED) -->
                 <div class="col-lg-6 mb-4">
@@ -267,13 +267,141 @@
                 </div>
 
                 <!-- Minutes Played Card -->
-                <!-- <div class="col-lg-6 mb-4">
+                <div class="col-lg-6 mb-4">
                     <smart-card class="basic-card">
                         <div class="card-content">
                             <span class="card-title">Minutes Played</span>
+                            <div class="chart-container">
+                                <canvas id="minutesChart" width="250" height="250"></canvas>
+                            </div>
+                            <div class="wrapper">
+                                <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="time-frame" id="timeFrameMinutes"></span> <i class="fa fa-caret-right"></i></div>
+                                <button id="weekButtonMinutes" class="myButton">week</button>
+                                <button id="monthButtonMinutes" class="myButton">month</button>
+                                <button id="yearButtonMinutes" class="myButton">year</button>
+                            </div>
+                            <script>
+                                // $('button').on('click', function(){
+                                $('#weekButtonMinutes').on('click', function(){
+                                    $('button').removeClass('active_button_minutes');
+                                    $(this).addClass('active_button_minutes');
+                                });
+                                $('#monthButtonMinutes').on('click', function(){
+                                    $('button').removeClass('active_button_minutes');
+                                    $(this).addClass('active_button_minutes');
+                                });
+                                $('#yearButtonMinutes').on('click', function(){
+                                    $('button').removeClass('active_button_minutes');
+                                    $(this).addClass('active_button_minutes');
+                                });
+
+                                //Week button active on page load
+                                $(document).ready(function(){
+                                    $('#weekButtonMinutes').addClass('active_button_minutes');
+                                });
+                            </script>
+                            <script>
+                                let weekNameMinutes = "07/19 - 07/25";
+                                let monthNameMinutes = "July 2021";
+                                let yearNameMinutes = "2021";
+                                document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
+                                
+                                const weekMinutes = document.getElementById('weekButtonMinutes');
+                                const monthMinutes = document.getElementById('monthButtonMinutes');
+                                const yearMinutes = document.getElementById('yearButtonMinutes');
+
+                                weekMinutes.addEventListener('click', changeWeekMinutes);
+                                monthMinutes.addEventListener('click', changeMonthMinutes);
+                                yearMinutes.addEventListener('click', changeYearMinutes);
+
+                                let weekDataMinutes = {
+                                    labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+                                    datasets:[{
+                                        label:'solo',
+                                        data:[44,10,30,46,20,20,31],
+                                        backgroundColor:"#60b4b8"
+                                    },
+                                    {
+                                        label:'with family',
+                                        data:[13,37,6,10,34,13,16],
+                                        backgroundColor:"#6bd4db"
+                                    }
+                                ]}
+                                let monthDataMinutes = {
+                                    labels:['week 1', 'week 2', 'week 3', 'week 4'],
+                                    datasets:[{
+                                        label:'solo',
+                                        data:[22,90,53,18],
+                                        backgroundColor:"#60b4b8"
+                                    },
+                                    {
+                                        label:'with family',
+                                        data:[30,12,4,71],
+                                        backgroundColor:"#6bd4db"
+                                    }
+                                ]}
+                                let yearDataMinutes = {
+                                    labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
+                                    datasets:[{
+                                        label:'solo',
+                                        data:[66,147,76,113,194,192,51,79,168,32,140,163],
+                                        backgroundColor:"#60b4b8"
+                                    },
+                                    {
+                                        label:'with family',
+                                        data:[78,198,54,68,15,98,152,193,181,26,77,97],
+                                        backgroundColor:"#6bd4db"
+                                    }
+                                ]}
+
+                                let minutesChart = document.getElementById('minutesChart').getContext('2d');
+                                let minutesBarChart = new Chart(minutesChart, {
+                                    type:'bar',
+                                    data:weekDataMinutes,
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false,
+                                        plugins: {
+                                            legend: {
+                                                display: true,
+                                                position: 'bottom'
+                                            }
+                                        },
+                                        scales: {
+                                            x: {
+                                                stacked: true,
+                                            },
+                                            y: {
+                                                stacked: true,
+                                                ticks: {
+                                                    callback: function(value, index, values) {
+                                                        return value + 'min';
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+
+                                function changeWeekMinutes() {
+                                    minutesBarChart.config.data = weekDataMinutes;
+                                    minutesBarChart.update();
+                                    document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
+                                }
+                                function changeMonthMinutes() {
+                                    minutesBarChart.config.data = monthDataMinutes;
+                                    minutesBarChart.update();
+                                    document.getElementById("timeFrameMinutes").innerHTML = monthNameMinutes;
+                                }
+                                function changeYearMinutes() {
+                                    minutesBarChart.config.data = yearDataMinutes;
+                                    minutesBarChart.update();
+                                    document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
+                                }
+                            </script>
                         </div>
                     </smart-card>
-                </div> -->
+                </div>
 
                 <!-- Distance Pedalled Card -->
                 <div class="col-lg-6 mb-4">
@@ -284,37 +412,46 @@
                                 <canvas id="distanceChart" width="250" height="250"></canvas>
                             </div>
                             <div class="wrapper">
-                                <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="time-frame" id="timeFrame"></span> <i class="fa fa-caret-right"></i></div>
-                                <button id="weekButton" class="myButton">week</button>
-                                <button id="monthButton" class="myButton">month</button>
-                                <button id="yearButton" class="myButton">year</button>
+                                <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="time-frame" id="timeFrameDistance"></span> <i class="fa fa-caret-right"></i></div>
+                                <button id="weekButtonDistance" class="myButton">week</button>
+                                <button id="monthButtonDistance" class="myButton">month</button>
+                                <button id="yearButtonDistance" class="myButton">year</button>
                             </div>
                             <script>
-                                $('button').on('click', function(){
-                                    $('button').removeClass('active_button');
-                                    $(this).addClass('active_button');
+                                // $('button').on('click', function(){
+                                $('#weekButtonDistance').on('click', function(){
+                                    $('button').removeClass('active_button_distance');
+                                    $(this).addClass('active_button_distance');
+                                });
+                                $('#monthButtonDistance').on('click', function(){
+                                    $('button').removeClass('active_button_distance');
+                                    $(this).addClass('active_button_distance');
+                                });
+                                $('#yearButtonDistance').on('click', function(){
+                                    $('button').removeClass('active_button_distance');
+                                    $(this).addClass('active_button_distance');
                                 });
 
-                                //Home button active on page load
+                                //Week button active on page load
                                 $(document).ready(function(){
-                                    $('#weekButton').addClass('active_button');
+                                    $('#weekButtonDistance').addClass('active_button_distance');
                                 });
                             </script>
                             <script>
-                                let weekName = "07/19 - 07/25";
-                                let monthName = "July 2021";
-                                let yearName = "2021";
-                                document.getElementById("timeFrame").innerHTML = weekName;
+                                let weekNameDistance = "07/19 - 07/25";
+                                let monthNameDistance = "July 2021";
+                                let yearNameDistance = "2021";
+                                document.getElementById("timeFrameDistance").innerHTML = weekNameDistance;
                                 
-                                const week = document.getElementById('weekButton');
-                                const month = document.getElementById('monthButton');
-                                const year = document.getElementById('yearButton');
+                                const weekDistance = document.getElementById('weekButtonDistance');
+                                const monthDistance = document.getElementById('monthButtonDistance');
+                                const yearDistance = document.getElementById('yearButtonDistance');
 
-                                week.addEventListener('click', changeWeek);
-                                month.addEventListener('click', changeMonth);
-                                year.addEventListener('click', changeYear);
+                                weekDistance.addEventListener('click', changeWeekDistance);
+                                monthDistance.addEventListener('click', changeMonthDistance);
+                                yearDistance.addEventListener('click', changeYearDistance);
 
-                                let weekData = {
+                                let weekDataDistance = {
                                     labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
                                     datasets:[{
                                         label:'Distance',
@@ -322,7 +459,7 @@
                                         backgroundColor:"#3eb4ba"
                                     }]
                                 }
-                                let monthData = {
+                                let monthDataDistance = {
                                     labels:['week 1', 'week 2', 'week 3', 'week 4'],
                                     datasets:[{
                                         label:'Distance',
@@ -330,7 +467,7 @@
                                         backgroundColor:"#3eb4ba"
                                     }]
                                 }
-                                let yearData = {
+                                let yearDataDistance = {
                                     labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
                                     datasets:[{
                                         label:'Distance',
@@ -342,7 +479,7 @@
                                 let distanceChart = document.getElementById('distanceChart').getContext('2d');
                                 let distanceBarChart = new Chart(distanceChart, {
                                     type:'bar',
-                                    data:weekData,
+                                    data:weekDataDistance,
                                     options:{
                                         maintainAspectRatio: false,
                                         responsive: false,
@@ -363,20 +500,20 @@
                                     }
                                 });
 
-                                function changeWeek() {
-                                    distanceBarChart.config.data = weekData;
+                                function changeWeekDistance() {
+                                    distanceBarChart.config.data = weekDataDistance;
                                     distanceBarChart.update();
-                                    document.getElementById("timeFrame").innerHTML = weekName;
+                                    document.getElementById("timeFrameDistance").innerHTML = weekNameDistance;
                                 }
-                                function changeMonth() {
-                                    distanceBarChart.config.data = monthData;
+                                function changeMonthDistance() {
+                                    distanceBarChart.config.data = monthDataDistance;
                                     distanceBarChart.update();
-                                    document.getElementById("timeFrame").innerHTML = monthName;
+                                    document.getElementById("timeFrameDistance").innerHTML = monthNameDistance;
                                 }
-                                function changeYear() {
-                                    distanceBarChart.config.data = yearData;
+                                function changeYearDistance() {
+                                    distanceBarChart.config.data = yearDataDistance;
                                     distanceBarChart.update();
-                                    document.getElementById("timeFrame").innerHTML = yearName;
+                                    document.getElementById("timeFrameDistance").innerHTML = yearNameDistance;
                                 }
                             </script>
                         </div>
