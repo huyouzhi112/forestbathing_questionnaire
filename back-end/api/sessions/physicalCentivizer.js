@@ -1,11 +1,29 @@
 "use strict";
+// Not sure if JSdoc works. Based on https://stackoverflow.com/questions/31818538/jsdocs-documenting-node-js-express-routes/41515805#41515805
+/**
+ * Express router providing data related routes
+ * @module routers/data
+ * @requires express
+ */
 
+/**
+ * express module
+ * @const
+ */
 const express = require('express');
+
+/**
+ * Express router provides physical centivizer data logging at `/api/physical-centivizer`.
+ * @type {object}
+ * @const
+ * @namespace dataRouter
+ */
 const router = express.Router();
 
 const getipaddress = require('../../controllers/getIPaddress');
-const race_with_me_session = require('../../sql/src/models/physical_centivizer/race_with_me_session')
-const race_with_me_events = require('../../sql/src/models/physical_centivizer/race_with_me_events')
+//const race_with_me_session = require('../../sql/src/models/physical_centivizer/race_with_me_session')
+//const race_with_me_events = require('../../sql/src/models/physical_centivizer/race_with_me_events')
+const race_with_me_data = require('../../sql/src/models/physical_centivizer/race_with_me_data')
 const global = require('../../controllers/globals');
 const checkAuth = require('../../middleware/check-auth');
 const sequelize = require('../../sql/database/connection')
@@ -14,7 +32,7 @@ const AffiliationSQL = require('../../sql/src/models/long_term_care_models/affil
 const GroupSQL = require('../../sql/src/models/long_term_care_models/group')
 const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user');
 
-router.route('/')
+/*router.route('/')
     .post(async (req, res) => {
         try {
             const game_data = req.body
@@ -29,13 +47,27 @@ router.route('/')
             });
             let events = [];
             game_data.eventList.forEach(event => {
-                events.push({
+                let event_json = {
                     session_id: session_data.dataValues.session_id,
                     interaction: event.interaction,
                     timestamp: event.timestamp,
                     typeOfInteraction: event.typeOfInteraction,
                     elapsedTime: event.elapsedTime
-                })
+                }
+                if(event.typeOfInteraction == 'buttonPress'){
+                    event_json.buttonPress = event.interaction;
+                }else if(event.typeOfInteraction == 'gameMode'){
+                    event_json.gameMode = event.interaction;
+                }else if(event.typeOfInteraction.substring(0,6) == 'vidSta'){
+                    var date = new Date(0); 
+                    date.setUTCSeconds(event.interaction); //Converting the UTC epoch string to datetime
+                    event_json.vidStart = date;
+                }else if(event.typeOfInteraction.substring(0,6) == 'vidEnd'){
+                    var date = new Date(0); 
+                    date.setUTCSeconds(event.interaction); //Converting the UTC epoch string to datetime
+                    event_json.vidSEnd = date;
+                }
+                events.push(event_json)
             })
             const events_data = await race_with_me_events.bulkCreate(events);
             return res.status(201).json({
@@ -48,10 +80,48 @@ router.route('/')
                 success: false,
             })
         }
+    })*/
+
+/**
+ * Route recieving 2RaceWithMe data.
+ * @name post/data
+ * @function
+ * @memberof module:routers/data~dataRouter
+ * @inner
+ * @param {string} path - Path added to this router's URL
+ * @param {callback} dataInserter - Express middleware.
+ */
+router.post('/', async function(req, res) {
+        try {
+            const game_data = req.body
+            game_data.dataList.forEach(row => {
+                row.ip_address = getipaddress.getIp(req)
+            })
+            const data_response = await race_with_me_data.bulkCreate(game_data.dataList);
+            return res.status(201).json({
+                success: true,
+                message: "Data received successfully"
+            })
+        } catch (err) {
+            console.log(err)
+            return res.status(500).json({
+                success: false,
+                message: err
+            })
+        }
     })
 
-router.route('/game-data')
-    .get(checkAuth, async (req, res) => {
+/**
+ * Route sending 2RaceWithMe data.
+ * @name get/data
+ * @function
+ * @memberof module:routers/data~dataRouter
+ * @inner
+ * @param {string} path - Path added to this router's URL
+ * @param {module} authMiddleware - Authorization middleware.
+ * @param {callback} dataFormatter - Data formatting middleware.
+ */
+router.get('/game-data',checkAuth, async function(req, res)  {
         let query = "SELECT * FROM race_with_me_data"
         try {
             switch (req.userData.user_type) {
