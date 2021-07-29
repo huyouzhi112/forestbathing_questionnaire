@@ -20,7 +20,9 @@ $(document).ready(async function () {
                 study = "Button Box"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Engagement Study Data") !== -1) {
                 study = "engagement" 
-            }
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Clinical Study Data") !== -1) {
+                study = "UWO Clinical" 
+            } 
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
             if ($('#participantNumText').length > 0) {

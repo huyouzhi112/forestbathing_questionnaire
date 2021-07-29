@@ -13,6 +13,7 @@ const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
+const UnitSQL = require('../sql/src/models/physical_unit_manager');
 
 const friendHelper = require('../controllers/friend')
 
@@ -39,6 +40,7 @@ function onlyAllowSystem(req, res, next) {
     try {
         console.log(req.userData)
         if (req.userData.user_type != global.system) {
+						console.log("only allow system failed");
             return res.status(401).json({ success: false, message: "Unauthorized" })
         }
         next()
@@ -65,7 +67,6 @@ async function determineIfUserIsOnline(userId,user_type){
     }catch(e){
         throw e
     }
-
 }
 async function fetchUser(userType,userId) {
     try {
@@ -101,7 +102,7 @@ async function fetchUser(userType,userId) {
 }
 
 // Change status    
-router.put('/online-status/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
+router.put('/online-status/:user_type/:userId', checkAuth, async function (req, res) {
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
         if (!session) {
@@ -109,8 +110,9 @@ router.put('/online-status/:user_type/:userId', checkAuth, onlyAllowSystem, asyn
                 success: false,
                 message: `Unable to fetch UserID: ${req.params.userId}`
             })
-        }
-        await redis_hset(`session_${req.params.user_type}_${req.params.userId}`, ["last_seen", Date.now()])
+			}
+			await redis_hset(`session_${req.params.user_type}_${req.params.userId}`, ["last_seen", Date.now()])
+			
         return res.status(200).json({
             success: true,
             message: "Successfully updated online-status"
@@ -125,7 +127,7 @@ router.put('/online-status/:user_type/:userId', checkAuth, onlyAllowSystem, asyn
 })
 
 // Change socket    
-router.put('/update-socketId/:socketId/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
+router.put('/update-socketId/:socketId/:user_type/:userId', checkAuth, async function (req, res) {
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
         if (!session) {
@@ -148,7 +150,7 @@ router.put('/update-socketId/:socketId/:user_type/:userId', checkAuth, onlyAllow
         })
     }
 })
-router.put('/disconnect-socketId/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
+router.put('/disconnect-socketId/:user_type/:userId', checkAuth, async function (req, res) {
     try {
         await videoStreamingHelper.clearSession(req.params.userId, req.params.user_type)
         return res.status(200).json({
@@ -174,7 +176,7 @@ function convertCallRequestsToObject(callRequests) {
     }
     return final
 }
-router.get('/profiles-online', checkAuth, onlyAllowSystem, async function(req,res){
+router.get('/profiles-online', checkAuth, async function(req,res){
     try {
         const residents = await ResidentSQL.findAll({attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } })
         let rpromises = []
@@ -209,7 +211,7 @@ router.get('/profiles-online', checkAuth, onlyAllowSystem, async function(req,re
         })
     }
 })
-router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, async function(req,res){
+router.get('/contacts-online/:user_type/:userId', checkAuth, async function(req,res){
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
         if (!session) {
@@ -219,20 +221,41 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
             })
         }
         let user = await fetchUser(req.params.user_type, req.params.userId)
-        let friends = await friendHelper.getAllFriends(user)
-        let onlineFriends = []
-        let onlineController = null
-        let onlineProfiles = []
-        let promises = [] 
+				let friends = await friendHelper.getAllFriends(user)
+				let onlineUnits = [];
+				let promises = [] 
+				let onlineFriends = []
+			let onlineController = null
+			console.log({ user });
+			if (req.params.user_type === "admin" || req.params.user_type === "EPAU") {
+				console.log("epau here");
+				let units = await UnitSQL.findAll({ where: { managerEmail: user.email } })
+				console.log({ unitsfound: units });
+				units.forEach(async (unit) => {
+					promises.push(determineIfUserIsOnline(unit.id, "unit"));
+				});
+				let up = await Promise.all(promises)
+				up.forEach((tf, i)=>{
+						if(tf){
+								onlineUnits.push({...units[i].dataValues, user_type: "unit"})
+						}
+				})
+			}
+			console.log({onlineUnits});
+			promises = [];
+			console.log({ friends });
 		friends.forEach(async (f)=>{
-            promises.push(determineIfUserIsOnline(f.friend.id,f.friend.user_type))
-        })
-        let fp = await Promise.all(promises)
-        fp.forEach((tf, i)=>{
-            if(tf){
-                onlineFriends.push(friends[i].friend)
-            }
-        })
+					promises.push(determineIfUserIsOnline(f.friend.id,f.friend.user_type))
+		})
+			
+		let fp = await Promise.all(promises)
+		
+		fp.forEach((tf, i)=>{
+				if(tf){
+						onlineFriends.push(friends[i].friend)
+				}
+		})
+		
 		if (req.params.user_type == global.EPAU){
             const residentProfiles = await user.getResidents();
             promises = []
@@ -258,7 +281,8 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
             success: true,
             onlineFriends: onlineFriends,
             onlineController: onlineController,
-            onlineProfiles: onlineProfiles,
+            onlineUnits: onlineUnits,
+						
         })
     } catch (e) {
         console.log(e.message)
@@ -268,7 +292,7 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, onlyAllowSystem, as
         })
     }
 })
-router.get('/session/:user_type/:userId', checkAuth, onlyAllowSystem, async function (req, res) {
+router.get('/session/:user_type/:userId', checkAuth, async function (req, res) {
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
         if (!session) {
@@ -324,7 +348,7 @@ router.get('/online-status/:user_type/:userId', checkAuth, async function (req, 
 })
 
 // Send a call request
-router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
+router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, async function (req, res) {
     try {
         // Check if session exists for both people 
         const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
@@ -401,7 +425,7 @@ router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:re
 })
 
 // Revoke call request
-router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
+router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, async function (req, res) {
     try {
         // Check if session exists for both people 
         const receiver_suffix = `${req.params.receiver_type}_${req.params.receiver_id}`
@@ -470,7 +494,7 @@ router.delete('/revoke-call-request/:requestor_type/:requestor_id/:receiver_type
     }
 })
 
-router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
+router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, async function (req, res) {
     try {
         //check that both users have sessions
         const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
@@ -542,7 +566,7 @@ router.put('/accept-call-request/:requestor_type/:requestor_id/:receiver_type/:r
     }
 });
 
-router.put('/reject-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
+router.put('/reject-call-request/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, async function (req, res) {
     try {
         //check that both users have sessions
         const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`
@@ -593,7 +617,7 @@ router.put('/reject-call-request/:requestor_type/:requestor_id/:receiver_type/:r
     }
 });
 
-router.put('/end-call/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, onlyAllowSystem, async function (req, res) {
+router.put('/end-call/:requestor_type/:requestor_id/:receiver_type/:receiver_id', checkAuth, async function (req, res) {
     try {
         //check that both users have sessions
         const requestor_suffix = `${req.params.requestor_type}_${req.params.requestor_id}`

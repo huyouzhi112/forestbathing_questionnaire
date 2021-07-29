@@ -277,7 +277,72 @@ router.get('/study/:studyId', async function (req, res) {
                             ratings
                     FROM
                         \`production_database\`.\`tagme-engagement-questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
-                ORDER BY startTime desc) as final;`
+                ORDER BY startTime desc, trialNum) as final;`
+            break;
+        case "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8": // UWO Clinical study
+            selectQuery = 
+                `SELECT participantNumber,probability,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
+                FROM
+                (SELECT *
+                FROM
+                    ((SELECT 
+                        id,
+                        participantNumber,
+                        probability,
+                        consecutiveCount,
+                        holeProb,
+                        rule,
+                        ruleSwitch,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinicals\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            trialNum,
+                            reactionTime,
+                            holeIds,
+                            holeId,
+                            isCongruent,
+                            moleTypes,
+                            interactionType,
+                            NULL AS ratings
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinical-trials\`) AS data ON data.gameID = game.id) 
+                UNION SELECT 
+                    *
+                FROM
+                    ((SELECT 
+                        id,
+                        participantNumber,
+                        probability,
+                        consecutiveCount,
+                        holeProb,
+                        rule,
+                        ruleSwitch,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinicals\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            NULL AS trialNum,
+                            NULL AS reactionTime,
+                            NULL AS holeIds,
+                            NULL AS holeId,
+                            NULL AS isCongruent,
+                            NULL AS moleTypes,
+                            NULL AS interactionType,
+                            ratings
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
+                ORDER BY startTime desc, trialNum) as final;`
             break;
         default:
             selectQuery = query;
@@ -379,7 +444,7 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
 
 // Get tagme-coda specific data
 // TODO: combine with /study/:studyID endpoint
-/*
+
 router.get('/study/:studyId/coda', async function (req, res) {
     const codaQuery = `SELECT * FROM (
         SELECT 
@@ -482,5 +547,5 @@ router.get('/study/:studyId/coda', async function (req, res) {
         })
     }
 })
-*/
+
 module.exports = router;

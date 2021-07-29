@@ -156,6 +156,26 @@ function createTitles(entity_type, study) {
                 engagementQ: "engagementQ",
                 ratings: "ratings"
             };
+        } else if (study == "UWO Clinical") {
+            return { // data fields for UWO Clinical Study
+                participantNumber: "Participant Number",
+                probability: "probability",
+                consecutiveCount: "consecutiveCount",
+                startTime: "StartTime",
+                endTime: "EndTime",
+                finalScore: "Final Score",
+                isCongruent: "isCongruent",
+                holeProb: "holeProb",
+                holeIds: "holeIds",
+                holeId: "holeId",
+                interactionType: "interactionType",
+                moleTypes: "moleTypes",
+                name: "name",
+                reactionTime: "reactionTime",
+                rule: "rule",
+                ruleSwitch: "ruleSwitch",
+                ratings: "ratings"
+            };
         }
         return {
             studyId: "studyId",
