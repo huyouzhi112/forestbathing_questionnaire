@@ -217,12 +217,11 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunc
 
         if (buttonClickFunctionCreator) {
             // Add your view buttons here
-            let buttonClickFunction = buttonClickFunctionCreator(entity);
-
+            let buttonClickFunction = buttonClickFunctionCreator;
             let view_button = createButton('View', 'btn btn-outline-info');
             view_button.addEventListener('click', async function (event) {
                 event.stopPropagation();
-                await buttonClickFunction();
+                await changeToProfileBoard(entity);
             });
 
             let button_cell = document.createElement('td');
@@ -237,18 +236,24 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunc
             checkbox.click();
         });
 
-        /*         // if resident, add link to profile board
+                 // if resident, add link to profile board
                 if (entity.user_type === global.resident) {
                     data_row.addEventListener('click', async function (event) {
                         await changeToProfileBoard(entity);
                     });
                 }
         
-                // appentChild */
+                // appendChild
         table_body.appendChild(data_row);
     });
 
     return table_body;
+}
+
+function changeToProfileBoard(entity) {
+    console.log(entity.username);
+    localStorage.setItem("usernameID", entity.username);
+    window.location.replace("dashboard.html");
 }
 
 function valueFromTitles(title, entity) {
