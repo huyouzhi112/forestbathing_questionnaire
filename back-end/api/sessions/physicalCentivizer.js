@@ -169,4 +169,41 @@ router.get('/game-data',checkAuth, async function(req, res)  {
             })
         }
     })
+
+router.get('/user-data/:userId',checkAuth, async function(req, res)  {
+    try {
+        if  (req.userData.user_type !== global.admin || req.userData.user_type !== global.EPAU ) {
+            return res.status(403).json({
+                success: false,
+                message:"Unauthorized"
+            })
+        }
+        const userData = await race_with_me_data.findAll({
+            where:{
+                user_id:req.params.userId
+            }
+        })
+        if(userData.length >=1)
+        {
+            const videosCount = Array.from(new Set(userData.map(data=>data.video_title))).length
+            const distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0) 
+            return res.status(200).json({
+                success: true,
+                userData:{videosCount,distanceCovered}
+            })
+        }else{
+            return res.status(200).json({
+                success: true,
+                message:"User does not have any data"
+            })
+        }
+    }
+    catch(e){
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+        })
+    }
+})
+
 module.exports = router;
