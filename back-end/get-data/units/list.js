@@ -253,6 +253,7 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunc
 function changeToProfileBoard(entity) {
     console.log(entity.username);
     localStorage.setItem("usernameID", entity.username);
+    localStorage.setItem("longUserID", entity.id);
     window.location.replace("dashboard.html");
 }
 
