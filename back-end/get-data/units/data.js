@@ -10,6 +10,18 @@ if (!token) {
 } else {
     alert("You are already logged in. ")
 }
+async function getResidentData () {
+    const userID = localStorage.getItem("longUserID");
+    try {
+        const longID = await noBodyPostData(`physical-centivizer/user-data/${userID}`);
+        console.log(longID);
+        localStorage.setItem('distanceCovered', longID.userData.distanceCovered);
+        localStorage.setItem('videosCount', longID.userData.videosCount);
+    } catch (e) {
+        alert(e.message)
+    }
+}
+
 async function login(user_type, username, password) {
     try {
         const data = {
