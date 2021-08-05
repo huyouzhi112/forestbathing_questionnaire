@@ -17,7 +17,7 @@ module.exports = sequelize.define('race_with_me_data', {
     primaryKey: true
   },
   ip_address: {
-    type: Sequelize.STRING(36),
+    type: Sequelize.STRING(255),
     allowNull: true
   },
   session_starts: {

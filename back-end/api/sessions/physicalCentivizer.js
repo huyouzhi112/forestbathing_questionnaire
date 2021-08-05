@@ -21,8 +21,8 @@ const express = require('express');
 const router = express.Router();
 
 const getipaddress = require('../../controllers/getIPaddress');
-//const race_with_me_session = require('../../sql/src/models/physical_centivizer/race_with_me_session')
-//const race_with_me_events = require('../../sql/src/models/physical_centivizer/race_with_me_events')
+const race_with_me_session = require('../../sql/src/models/physical_centivizer/race_with_me_session')
+const race_with_me_events = require('../../sql/src/models/physical_centivizer/race_with_me_events')
 const race_with_me_data = require('../../sql/src/models/physical_centivizer/race_with_me_data')
 const global = require('../../controllers/globals');
 const checkAuth = require('../../middleware/check-auth');
@@ -32,7 +32,16 @@ const AffiliationSQL = require('../../sql/src/models/long_term_care_models/affil
 const GroupSQL = require('../../sql/src/models/long_term_care_models/group')
 const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user');
 
-/*router.route('/')
+/**
+ * Old route for recieving 2RaceWithMe event data.
+ * @name post/data/old
+ * @function
+ * @memberof module:routers/data~dataRouter
+ * @inner
+ * @param {string} path - Path added to this router's URL
+ * @param {callback} dataInserter - Express middleware.
+ */
+router.route('/')
     .post(async (req, res) => {
         try {
             const game_data = req.body
@@ -80,7 +89,7 @@ const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user');
                 success: false,
             })
         }
-    })*/
+    })
 
 /**
  * Route recieving 2RaceWithMe data.
@@ -91,7 +100,7 @@ const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user');
  * @param {string} path - Path added to this router's URL
  * @param {callback} dataInserter - Express middleware.
  */
-router.post('/', async function(req, res) {
+router.post('/data', async function(req, res) {
         try {
             const game_data = req.body
             game_data.dataList.forEach(row => {
