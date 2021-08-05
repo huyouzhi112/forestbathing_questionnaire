@@ -195,11 +195,34 @@ router.get('/user-data/:userId', async function(req, res)  {
         })
         if(userData.length >=1)
         {
-            const videosCount = Array.from(new Set(userData.map(data=>data.video_title))).length
-            const distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0) 
+            const timesPlayed = Array.from(userData.map(data=>data.video_title)).length
+            const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).length
+            const distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0)
+            let startTime = 0
+            let video = ""
+            let totalTime = 0
+            let speed = {}
+            let speedArray=[]
+            userData.forEach(data=>{
+                if(video === "" && data.video_starts === 1){
+                    video = data.video_title
+                    startTime = data.timestamp
+
+                }
+                if(video !== ""){
+                    speedArray.append(data.pedals)
+                }
+                if(video === data.video_title && data.video_ends === 1){
+                    speed[video] = speedArray
+                    totalTime += data.timestamp - startTime 
+                    startTime = 0
+                    video = ""
+                    speedArray=[]
+                }
+            })
             return res.status(200).json({
                 success: true,
-                userData:{videosCount,distanceCovered}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed}
             })
         }else{
             return res.status(200).json({
