@@ -21,8 +21,8 @@ const express = require('express');
 const router = express.Router();
 
 const getipaddress = require('../../controllers/getIPaddress');
-//const race_with_me_session = require('../../sql/src/models/physical_centivizer/race_with_me_session')
-//const race_with_me_events = require('../../sql/src/models/physical_centivizer/race_with_me_events')
+const race_with_me_session = require('../../sql/src/models/physical_centivizer/race_with_me_session')
+const race_with_me_events = require('../../sql/src/models/physical_centivizer/race_with_me_events')
 const race_with_me_data = require('../../sql/src/models/physical_centivizer/race_with_me_data')
 const global = require('../../controllers/globals');
 const checkAuth = require('../../middleware/check-auth');
