@@ -503,13 +503,14 @@ router.post('/braintagger', async function (req, res) {
 })
 const sequelize = require('../../sql/database/connection');
 const tagmeMood = require('../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood');
-router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (req, res) {
+router.get('/braintagger/lastsession/:studyID/:gameName/:pNum/:sessionNum/:isPractice', async function (req, res) {
     try {
         let query = '';
         if(req.params.studyID == 'engagement') {
+            const blockNumberFilter = req.params.isPractice == "true" ? "practice" : "full";
             // Since table names are plural this will break for anything that doesn't just add an 's'.
             query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-`+req.params.studyID+`s\`
-            WHERE name = :gameName AND participantNumber = :pNum
+            WHERE name = :gameName AND participantNumber = :pNum AND sessionNumber != :sessionNum AND blockNumber = '` + blockNumberFilter + `'
             ORDER BY endTime DESC
             LIMIT 1;`;
         } else {
@@ -522,7 +523,8 @@ router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (
                 replacements: { 
                                 studyID: req.params.studyID,
                                 gameName: req.params.gameName,
-                                pNum: req.params.pNum },
+                                pNum: req.params.pNum,
+                                sessionNum: req.params.sessionNum },
                 type: sequelize.QueryTypes.SELECT
             }
         )
