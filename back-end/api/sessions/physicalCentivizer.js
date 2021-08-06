@@ -195,14 +195,15 @@ router.get('/user-data/:userId', async function(req, res)  {
         })
         if(userData.length >=1)
         {
-            const timesPlayed = Array.from(userData.map(data=>data.video_title)).length
-            const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).length
+            let timesPlayed = 0 //Array.from(userData.filter(data=>data.video_ends === 1)).length
+            const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).filter(item=>item != null).length
             const distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0)
             let startTime = 0
             let video = ""
             let totalTime = 0
             let speed = {}
             let speedArray=[]
+            let videos = {}
             userData.forEach(data=>{
                 if(video === "" && data.video_starts === 1){
                     video = data.video_title
@@ -210,19 +211,28 @@ router.get('/user-data/:userId', async function(req, res)  {
 
                 }
                 if(video !== ""){
-                    speedArray.append(data.pedals)
+                    speedArray.push(data.pedals)
                 }
                 if(video === data.video_title && data.video_ends === 1){
                     speed[video] = speedArray
                     totalTime += data.timestamp - startTime 
+                    console.log(totalTime)
                     startTime = 0
-                    video = ""
                     speedArray=[]
+                    timesPlayed++
+                    if (Object.keys(videos).includes(video)) {
+                        videos[video] += 1
+                    }
+                    else {
+                        videos[video] = 1
+                    }
+                    video = ""
                 }
             })
+            totalTime = 0.001*totalTime
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos}
             })
         }else{
             return res.status(200).json({

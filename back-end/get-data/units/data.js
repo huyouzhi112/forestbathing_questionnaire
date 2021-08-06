@@ -10,13 +10,16 @@ if (!token) {
 } else {
     alert("You are already logged in. ")
 }
-async function getResidentData () {
-    const userID = localStorage.getItem("longUserID");
+async function getResidentData() {
     try {
-        const longID = await noBodyPostData(`physical-centivizer/user-data/${userID}`);
+        const longID = await noBodyPostData(`physical-centivizer/user-data/${localStorage.getItem("longUserID")}`, "GET");
         console.log(longID);
         localStorage.setItem('distanceCovered', longID.userData.distanceCovered);
-        localStorage.setItem('videosCount', longID.userData.videosCount);
+        localStorage.setItem('timesPlayed', longID.userData.timesPlayed);
+        localStorage.setItem('totalMapsDiscovered', longID.userData.totalMapsDiscovered);
+        localStorage.setItem('totalTime', longID.userData.totalTime);
+        localStorage.setItem('speed', JSON.stringify(longID.userData.speed));
+        localStorage.setItem('videos', JSON.stringify(longID.userData.videos));
     } catch (e) {
         alert(e.message)
     }

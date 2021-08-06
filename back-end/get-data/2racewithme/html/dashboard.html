@@ -38,7 +38,6 @@
     <title>Centivizer Dashboard</title>
     <script>
     getResidentData();
-    // document.getElementById("distance_summary").innerHTML = localStorage.getItem("distanceCovered");
     </script>
 </head>
 <body>
@@ -130,7 +129,8 @@
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-road"></i></h6>
                                             <h2 class="summary-value" id="distance_summary"><span></span></h2>
-                                            <h5 class="summary-name">total distance travelled</h5>
+                                            <h5 class="summary-name">total metres travelled</h5>
+                                            <!-- originally total distance travelled above -->
                                         </div>
                                     </div>
                                 </div>
@@ -149,8 +149,9 @@
                                     <div class="card order-card">
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-clock"></i></h6>
-                                            <h2 class="summary-value"><span></span>486</h2>
-                                            <h5 class="summary-name">total hours played</h5>
+                                            <h2 class="summary-value" id="hours_summary"><span></span></h2>
+                                            <h5 class="summary-name">total seconds played</h5>
+                                            <!-- originally total hours played -->
                                         </div>
                                     </div>
                                 </div>
@@ -159,7 +160,7 @@
                                     <div class="card order-card">
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-map-marker"></i></h6>
-                                            <h2 class="summary-value"><span>486</span></h2>
+                                            <h2 class="summary-value" id="maps_summary"><span></span></h2>
                                             <h5 class="summary-name">maps discovered</h5>
                                         </div>
                                     </div>
@@ -220,14 +221,28 @@
                         <div class="card-content">
                             <span class="card-title">Speed Analysis</span>
                             <div class="chart-container">
+                                <select id="speedSelector" class='summary-name' onchange="changeSpeedChart()">
+                                </select>
                                 <canvas id="speedChart" width="250" height="250"></canvas>
                             </div>
                             <script>
+                                let speedBlock = document.getElementById("speedSelector")
+                                let speed = JSON.parse(localStorage.getItem("speed")) || [];
+                                Object.keys(speed).map((item, index)=>{
+                                    var option = document.createElement("option");
+                                    option.value = item;
+                                    option.text  = item;
+                                    if (index == 0) {
+                                        option.selected = true;
+                                    }
+                                    speedBlock.appendChild(option)
+                                })
+
                                 let speedData = {
-                                    labels:[0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195],
+                                    labels: Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5), //[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195],
                                     datasets:[{
                                         label:'Speed',
-                                        data:[2, 1, 0, 5, 3, 1, 2, 20, 10, 22, 17, 9, 19, 3, 12, 11, 8, 15, 18, 18, 7, 15, 23, 11, 16, 10, 14, 7, 23, 22, 21, 16, 3, 19, 12, 5, 25, 20, 22, 24],
+                                        data: speed[document.getElementById("speedSelector").value], //[2, 1, 0, 5, 3, 1, 2, 20, 10, 22, 17, 9, 19, 3, 12, 11, 8, 15, 18, 18, 7, 15, 23, 11, 16, 10, 14, 7, 23, 22, 21, 16, 3, 19, 12, 5, 25, 20, 22, 24],
                                         backgroundColor: "#3eb4ba",
                                     }],
                                 }
@@ -244,24 +259,90 @@
                                                 display: false,
                                             },
                                             title:{
-                                                display:true,
+                                                display:false,
                                                 text:'Toronto Harbourfront', // name of video
                                             },
                                         },
                                         scales: {
-                                            // x: {
-                                            //     ticks: {
-                                            //         callback: function(value, index, values) {
-                                            //             return value + 's';
-                                            //         }
-                                            //     }
-                                            // },
+                                            x: {
+                                                // type: 'time',
+                                                // time: {
+                                                //     unit: 'second',
+                                                // },
+                                                // suggestedMin: 0,
+                                                // ticks: {
+                                                // beginAtZero: true,
+                                                    // callback: function(value, index, values) {
+                                                    //     return value + 's';
+                                                    // }
+                                                // }
+                                            },
                                             y: {
+                                                suggestedMin: 0,
                                                 ticks: {
+                                                    beginAtZero: true,
                                                     callback: function(value, index, values) {
                                                         return value + 'km/h';
                                                     }
                                                 }
+                                            }
+                                        }
+                                    }
+                                });
+
+                                function changeSpeedChart() {
+                                    let newSpeedData = {
+                                    labels:Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5),
+                                    datasets:[{
+                                        label:'Speed',
+                                        data: speed[document.getElementById("speedSelector").value],
+                                        backgroundColor: "#3eb4ba",
+                                    }],
+                                    }
+                                    // console.log(newSpeedData)
+                                    speedLineChart.config.data = newSpeedData
+                                    speedLineChart.update();
+                                }
+                            </script>
+                        </div>
+                    </smart-card>
+                </div>
+
+                <!-- Favourite Maps Card -->
+                <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
+                            <span class="card-title">Favourite Maps</span>
+                            <div class="chart-container">
+                                <canvas id="favMapsChart" width="250" height="250"></canvas>
+                            </div>
+                            <script>
+                                let favMaps = JSON.parse(localStorage.getItem("videos")) || [];
+                                let favMapsData = {
+                                    labels: Object.keys(favMaps), //['Toronto Harbourfront', 'London Sunset', 'Tokyo Night', 'Other'],
+                                    datasets:[{
+                                        label:'Favourite Maps',
+                                        data: Object.values(favMaps), //[60, 20, 15, 5],
+                                        backgroundColor: [
+                                            'rgb(107,212,219)',
+                                            'rgb(246,127,119)',
+                                            'rgb(255,211,145)',
+                                            'rgb(172,172,172)'
+                                        ],
+                                    }],
+                                }
+
+                                let favMapsChart = document.getElementById('favMapsChart').getContext('2d');
+                                let favMapsDonutChart = new Chart(favMapsChart, {
+                                    type:'doughnut',
+                                    data:favMapsData,
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false,
+                                        plugins: {
+                                            legend: {
+                                                display: true,
+                                                position: 'bottom',
                                             }
                                         }
                                     }
@@ -394,6 +475,7 @@
                                     document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
                                 }
                                 function changeMonthMinutes() {
+                                    // console.log(monthDataMinutes)
                                     minutesBarChart.config.data = monthDataMinutes;
                                     minutesBarChart.update();
                                     document.getElementById("timeFrameMinutes").innerHTML = monthNameMinutes;
@@ -525,53 +607,11 @@
                     </smart-card>
                 </div>
 
-                <!-- Favourite Maps Card -->
-                <div class="col-lg-6 mb-4">
-                    <smart-card class="basic-card">
-                        <div class="card-content">
-                            <span class="card-title">Favourite Maps</span>
-                            <div class="chart-container">
-                                <canvas id="favMapsChart" width="250" height="250"></canvas>
-                            </div>
-                            <script>
-                                let favMapsData = {
-                                    labels:['Toronto Harbourfront', 'London Sunset', 'Tokyo Night', 'Other'],
-                                    datasets:[{
-                                        label:'Favourite Maps',
-                                        data:[60, 20, 15, 5],
-                                        backgroundColor: [
-                                            'rgb(107,212,219)',
-                                            'rgb(246,127,119)',
-                                            'rgb(255,211,145)',
-                                            'rgb(172,172,172)'
-                                        ],
-                                    }],
-                                }
 
-                                let favMapsChart = document.getElementById('favMapsChart').getContext('2d');
-                                let favMapsDonutChart = new Chart(favMapsChart, {
-                                    type:'doughnut',
-                                    data:favMapsData,
-                                    options:{
-                                        maintainAspectRatio: false,
-                                        responsive: false,
-                                        plugins: {
-                                            legend: {
-                                                display: true,
-                                                position: 'bottom',
-                                            }
-                                        }
-                                    }
-                                });
-                            </script>
-                        </div>
-                    </smart-card>
-                </div>
             </div>
         <!-- </div> -->
     </div>
     <!--<script src="../scripts/sidebar-bootstrapTest.js"> </script> -->
-    <script async src="../scripts/index.js"></script>
     <script async src="../scripts/dashboard.js"></script>
     
 </body>
@@ -584,6 +624,9 @@ document.getElementById("initial").innerHTML = firstInitial.concat(lastInitial);
 </script>
 <script>
     document.getElementById("distance_summary").innerHTML = localStorage.getItem("distanceCovered");
-    document.getElementById("video_summary").innerHTML = localStorage.getItem("videosCount");
+    document.getElementById("video_summary").innerHTML = localStorage.getItem("timesPlayed");
+    document.getElementById("hours_summary").innerHTML = localStorage.getItem("totalTime");
+    document.getElementById("maps_summary").innerHTML = localStorage.getItem("totalMapsDiscovered");
+
 </script>
 </html>
