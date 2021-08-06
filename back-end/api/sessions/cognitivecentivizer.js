@@ -421,7 +421,7 @@ router.post('/braintagger', async function (req, res) {
         //console.log(preTrials);
         const trials = await trialDB.bulkCreate(preTrials)
 
-        if (typeof surveyDB !== 'undefined') {
+        if (typeof surveyDB !== 'undefined' && data.survey) {
             let preQuestions = []
             
             if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
@@ -536,16 +536,17 @@ router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (
     }
 })
 
-router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total', async function (req, res) {
+router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice', async function (req, res) {
     try {
         let query = '';
-        if(req.params.studyID == 'engagement') {
+        if (req.params.studyID == 'engagement') {
+            const blockNumberFilter = req.params.isPractice == "true" ? "practice" : "full";
             // Since table names are plural this will break for anything that doesn't just add an 's'.
             query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM (
                 SELECT t1.participantNumber, t1.finalScore
-                FROM (SELECT * FROM \`production_database\`.\`tagme-`+req.params.studyID+`s\` 
-                WHERE name = '`+req.params.gameName+`' AND participantNumber != `+req.params.pNum+`) AS t1
-                LEFT JOIN \`production_database\`.\`tagme-`+req.params.studyID+`s\` AS t2
+                FROM (SELECT * FROM \`tagme-`+ req.params.studyID + `s\` 
+                WHERE name = '`+ req.params.gameName + `' AND participantNumber != ` + req.params.pNum + ` AND blockNumber = '` + blockNumberFilter + `') AS t1
+                LEFT JOIN \`tagme-`+ req.params.studyID + `s\` AS t2
                 ON t1.participantNumber = t2.participantNumber
                 AND t1.endTime < t2.endTime
                 WHERE t2.id IS NULL

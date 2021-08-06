@@ -7,7 +7,7 @@ module.exports = sequelize.define('tagme-engagement-questionnaire', {
     engagementId: {
       type: Sequelize.UUID,
       references: {
-        model: 'tagme-engagement',
+        model: 'tagme-engagements',
         key: 'id'
       },
       allowNull:false,
