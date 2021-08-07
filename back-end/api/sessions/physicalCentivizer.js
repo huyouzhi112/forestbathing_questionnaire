@@ -197,7 +197,7 @@ router.get('/user-data/:userId', async function(req, res)  {
         {
             let timesPlayed = 0 //Array.from(userData.filter(data=>data.video_ends === 1)).length
             const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).filter(item=>item != null).length
-            const distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0)
+            let distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0)
             let startTime = 0
             let video = ""
             let totalTime = 0
@@ -229,7 +229,8 @@ router.get('/user-data/:userId', async function(req, res)  {
                     video = ""
                 }
             })
-            totalTime = 0.001*totalTime
+            totalTime = 0.001*totalTime/60
+            distanceCovered = 0.001*distanceCovered
             return res.status(200).json({
                 success: true,
                 userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos}
