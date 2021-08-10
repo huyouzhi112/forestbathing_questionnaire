@@ -17,10 +17,6 @@ module.exports = sequelize.define('tagme-uwo-clinical', {
         },
         allowNull:false
     },
-    sessionNumber: {
-      type: Sequelize.INTEGER,
-      allowNull:false,
-    },
     blockNumber: {
       type: Sequelize.STRING(36),
       allowNull: true

@@ -490,7 +490,8 @@ router.post('/braintagger', async function (req, res) {
                 let indQuestion = {
                     cognitiveCentivizerId: aggregateData.id,
                     studyId: preData.studyId,
-                    ratings: data.survey
+                    ratings: data.survey,
+                    participantNumber: preData.participantNumber,
                 }
 
                 preQuestions.push(indQuestion)
