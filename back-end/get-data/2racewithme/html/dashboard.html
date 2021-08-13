@@ -82,21 +82,21 @@
     <div class="header" id="page-header"></div> 
     <div class="dashboard-header">
         <div class="floating">
-            <smart-button id="dropdownBtn">
+            <!-- <smart-button id="dropdownBtn">
                 <i class="material-icons">keyboard_arrow_down</i>
-            </smart-button>
+            </smart-button> -->
             <smart-button id="name">
                 <div class="profile-dropdown">
                     <div class="avatar" id="initial"></div>
                     <div id="username"></div>
                 </div>
             </smart-button>
-            <smart-button id="normalBtn">
+            <!-- <smart-button id="normalBtn">
                 <i class="material-icons">person</i>
             </smart-button>
             <smart-button id="notifficationBtn">
                 <i class="material-icons">notifications</i>
-            </smart-button>
+            </smart-button> -->
 
         </div>
     </div>
@@ -159,7 +159,7 @@
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-map-marker"></i></h6>
                                             <h2 class="summary-value" id="maps_summary"><span></span></h2>
-                                            <h5 class="summary-name">unique videos discovered</h5>
+                                            <h5 class="summary-name">unique videos played</h5>
                                         </div>
                                     </div>
                                 </div>
@@ -396,47 +396,48 @@
                                 <canvas id="minutesChart" width="250" height="250"></canvas>
                             </div>
                             <div class="wrapper">
-                                <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="time-frame" id="timeFrameMinutes"></span> <i class="fa fa-caret-right"></i></div>
+                                <div class="middle-black" id="timeFrameMinutes"></div>
+                                <!-- <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameMinutes"></span> <i class="fa fa-caret-right"></i></div>
                                 <button id="weekButtonMinutes" class="myButton">week</button>
                                 <button id="monthButtonMinutes" class="myButton">month</button>
-                                <button id="yearButtonMinutes" class="myButton">year</button>
+                                <button id="yearButtonMinutes" class="myButton">year</button> -->
                             </div>
                             <script>
                                 // $('button').on('click', function(){
-                                $('#weekButtonMinutes').on('click', function(){
-                                    $('button').removeClass('active_button_minutes');
-                                    $(this).addClass('active_button_minutes');
-                                });
-                                $('#monthButtonMinutes').on('click', function(){
-                                    $('button').removeClass('active_button_minutes');
-                                    $(this).addClass('active_button_minutes');
-                                });
-                                $('#yearButtonMinutes').on('click', function(){
-                                    $('button').removeClass('active_button_minutes');
-                                    $(this).addClass('active_button_minutes');
-                                });
+                                // $('#weekButtonMinutes').on('click', function(){
+                                //     $('button').removeClass('active_button_minutes');
+                                //     $(this).addClass('active_button_minutes');
+                                // });
+                                // $('#monthButtonMinutes').on('click', function(){
+                                //     $('button').removeClass('active_button_minutes');
+                                //     $(this).addClass('active_button_minutes');
+                                // });
+                                // $('#yearButtonMinutes').on('click', function(){
+                                //     $('button').removeClass('active_button_minutes');
+                                //     $(this).addClass('active_button_minutes');
+                                // });
 
-                                //Week button active on page load
-                                $(document).ready(function(){
-                                    $('#yearButtonMinutes').addClass('active_button_minutes');
-                                });
+                                // //Week button active on page load
+                                // $(document).ready(function(){
+                                //     $('#yearButtonMinutes').addClass('active_button_minutes');
+                                // });
                             </script>
                             <script>
                                 let yearData = JSON.parse(localStorage.getItem("minutesInYear")) || []
                                 let yearArray = Object.values(yearData)
 
-                                let weekNameMinutes = "07/19 - 07/25";
-                                let monthNameMinutes = "July 2021";
+                                // let weekNameMinutes = "07/19 - 07/25";
+                                // let monthNameMinutes = "July 2021";
                                 let yearNameMinutes = "2021";
-                                document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
+                                document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
                                 
-                                const weekMinutes = document.getElementById('weekButtonMinutes');
-                                const monthMinutes = document.getElementById('monthButtonMinutes');
-                                const yearMinutes = document.getElementById('yearButtonMinutes');
+                                // const weekMinutes = document.getElementById('weekButtonMinutes');
+                                // const monthMinutes = document.getElementById('monthButtonMinutes');
+                                // const yearMinutes = document.getElementById('yearButtonMinutes');
 
-                                weekMinutes.addEventListener('click', changeWeekMinutes);
-                                monthMinutes.addEventListener('click', changeMonthMinutes);
-                                yearMinutes.addEventListener('click', changeYearMinutes);
+                                // weekMinutes.addEventListener('click', changeWeekMinutes);
+                                // monthMinutes.addEventListener('click', changeMonthMinutes);
+                                // yearMinutes.addEventListener('click', changeYearMinutes);
 
                                 let weekDataMinutes = {
                                     labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
@@ -481,7 +482,7 @@
                                 let minutesChart = document.getElementById('minutesChart').getContext('2d');
                                 let minutesBarChart = new Chart(minutesChart, {
                                     type:'bar',
-                                    data:weekDataMinutes,
+                                    data:yearDataMinutes,
                                     options:{
                                         maintainAspectRatio: false,
                                         responsive: false,
@@ -507,28 +508,28 @@
                                     }
                                 });
 
-                                function changeWeekMinutes() {
-                                    minutesBarChart.config.data = weekDataMinutes;
-                                    minutesBarChart.update();
-                                    document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
-                                }
-                                function changeMonthMinutes() {
-                                    minutesBarChart.config.data = monthDataMinutes;
-                                    minutesBarChart.update();
-                                    document.getElementById("timeFrameMinutes").innerHTML = monthNameMinutes;
-                                }
-                                function changeYearMinutes() {
-                                    minutesBarChart.config.data = yearDataMinutes;
-                                    minutesBarChart.update();
-                                    document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
-                                }
+                                // function changeWeekMinutes() {
+                                //     minutesBarChart.config.data = weekDataMinutes;
+                                //     minutesBarChart.update();
+                                //     document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
+                                // }
+                                // function changeMonthMinutes() {
+                                //     minutesBarChart.config.data = monthDataMinutes;
+                                //     minutesBarChart.update();
+                                //     document.getElementById("timeFrameMinutes").innerHTML = monthNameMinutes;
+                                // }
+                                // function changeYearMinutes() {
+                                //     minutesBarChart.config.data = yearDataMinutes;
+                                //     minutesBarChart.update();
+                                //     document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
+                                // }
                             </script>
                         </div>
                     </smart-card>
                 </div>
 
                 <!-- Distance Pedalled Card -->
-                <div class="col-lg-6 mb-4">
+                <!-- <div class="col-lg-6 mb-4">
                     <smart-card class="basic-card">
                         <div class="card-content">
                             <span class="card-title">Distance Pedalled</span>
@@ -536,7 +537,7 @@
                                 <canvas id="distanceChart" width="250" height="250"></canvas>
                             </div>
                             <div class="wrapper">
-                                <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="time-frame" id="timeFrameDistance"></span> <i class="fa fa-caret-right"></i></div>
+                                <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameDistance"></span> <i class="fa fa-caret-right"></i></div>
                                 <button id="weekButtonDistance" class="myButton">week</button>
                                 <button id="monthButtonDistance" class="myButton">month</button>
                                 <button id="yearButtonDistance" class="myButton">year</button>
@@ -642,7 +643,7 @@
                             </script>
                         </div>
                     </smart-card>
-                </div>
+                </div> -->
 
                 <!-- Average Speed Card -->
                 <div class="col-lg-6 mb-4">
@@ -653,65 +654,66 @@
                                 <canvas id="averageSpeedChart" width="250" height="250"></canvas>
                             </div>
                             <div class="wrapper">
-                                <!-- <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="time-frame" id="timeFrameMinutes"></span> <i class="fa fa-caret-right"></i></div>
-                                <button id="weekButtonMinutes" class="myButton">week</button>
-                                <button id="monthButtonMinutes" class="myButton">month</button>
-                                <button id="yearButtonMinutes" class="myButton">year</button> -->
+                                <div class="middle-black" id="timeFrameAverageSpeed"></div>
+                                <!-- <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameAverageSpeed"></span> <i class="fa fa-caret-right"></i></div>
+                                <button id="weekButtonAverageSpeed" class="myButton">week</button>
+                                <button id="monthButtonAverageSpeed" class="myButton">month</button>
+                                <button id="yearButtonAverageSpeed" class="myButton">year</button> -->
                             </div>
                             <script>
                                 // $('button').on('click', function(){
-                                // $('#weekButtonMinutes').on('click', function(){
-                                //     $('button').removeClass('active_button_minutes');
-                                //     $(this).addClass('active_button_minutes');
+                                // $('#weekButtonAverageSpeed').on('click', function(){
+                                //     $('button').removeClass('active_button_AverageSpeed');
+                                //     $(this).addClass('active_button_AverageSpeed');
                                 // });
-                                // $('#monthButtonMinutes').on('click', function(){
-                                //     $('button').removeClass('active_button_minutes');
-                                //     $(this).addClass('active_button_minutes');
+                                // $('#monthButtonAverageSpeed').on('click', function(){
+                                //     $('button').removeClass('active_button_AverageSpeed');
+                                //     $(this).addClass('active_button_AverageSpeed');
                                 // });
-                                // $('#yearButtonMinutes').on('click', function(){
-                                //     $('button').removeClass('active_button_minutes');
-                                //     $(this).addClass('active_button_minutes');
+                                // $('#yearButtonAverageSpeed').on('click', function(){
+                                //     $('button').removeClass('active_button_AverageSpeed');
+                                //     $(this).addClass('active_button_AverageSpeed');
                                 // });
 
                                 //Week button active on page load
                                 // $(document).ready(function(){
-                                //     $('#weekButtonMinutes').addClass('active_button_minutes');
+                                //     $('#weekButtonAverageSpeed').addClass('active_button_AverageSpeed');
                                 // });
                             </script>
                             <script>
                                 let averageSpeedInYear = JSON.parse(localStorage.getItem("averageSpeedInYear")) || []
                                 let averageSpeedInYearArray = Object.values(averageSpeedInYear)
 
-                                // let weekNameMinutes = "07/19 - 07/25";
-                                // let monthNameMinutes = "July 2021";
-                                // let yearNameMinutes = "2021";
-                                // document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
+                                // let weekNameAverageSpeed = "07/19 - 07/25";
+                                // let monthNameAverageSpeed = "July 2021";
+                                let yearNameAverageSpeed = "2021";
+                                document.getElementById("timeFrameAverageSpeed").innerHTML = yearNameAverageSpeed;
                                 
-                                // const weekMinutes = document.getElementById('weekButtonMinutes');
-                                // const monthMinutes = document.getElementById('monthButtonMinutes');
-                                // const yearMinutes = document.getElementById('yearButtonMinutes');
+                                // const weekAverageSpeed = document.getElementById('weekButtonAverageSpeed');
+                                // const monthAverageSpeed = document.getElementById('monthButtonAverageSpeed');
+                                // const yearAverageSpeed = document.getElementById('yearButtonAverageSpeed');
 
-                                // weekMinutes.addEventListener('click', changeWeekMinutes);
-                                // monthMinutes.addEventListener('click', changeMonthMinutes);
-                                // yearMinutes.addEventListener('click', changeYearMinutes);
+                                // weekAverageSpeed.addEventListener('click', changeWeekAverageSpeed);
+                                // monthAverageSpeed.addEventListener('click', changeMonthAverageSpeed);
+                                // yearAverageSpeed.addEventListener('click', changeYearAverageSpeed);
 
-                                // let weekDataDistance = {
+                                // let weekDataAverageSpeed = {
                                 //     labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
                                 //     datasets:[{
-                                //         label:'Distance',
+                                //         label:'Average Speed',
                                 //         data:[0.7, 0.5, 0.3, 0.6, 0.9, 0.5, 0.4],
                                 //         backgroundColor:"#3eb4ba"
                                 //     }]
                                 // }
-                                // let monthDataDistance = {
+                                // let monthDataAverageSpeed = {
                                 //     labels:['week 1', 'week 2', 'week 3', 'week 4'],
                                 //     datasets:[{
-                                //         label:'Distance',
+                                //         label:'Average Speed',
                                 //         data:[3.7, 4.5, 2.3, 5.6],
                                 //         backgroundColor:"#3eb4ba"
                                 //     }]
                                 // }
-                                let yearDataSpeed = {
+                                let yearDataAverageSpeed = {
                                     labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
                                     datasets:[{
                                         label:'Average Speed',
@@ -723,13 +725,13 @@
                                 let averageSpeedChart = document.getElementById('averageSpeedChart').getContext('2d');
                                 let averageSpeedBarChart = new Chart(averageSpeedChart, {
                                     type:'bar',
-                                    data:yearDataSpeed,
+                                    data:yearDataAverageSpeed,
                                     options:{
                                         maintainAspectRatio: false,
                                         responsive: false,
                                         plugins: {
                                             legend: {
-                                                display: true,
+                                                display: false,
                                                 position: 'bottom'
                                             }
                                         },
@@ -749,20 +751,20 @@
                                     }
                                 });
 
-                                // function changeWeekMinutes() {
-                                //     minutesBarChart.config.data = weekDataMinutes;
-                                //     minutesBarChart.update();
-                                //     document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
+                                // function changeWeekAverageSpeed() {
+                                //     averageSpeedBarChart.config.data = weekDataAverageSpeed;
+                                //     averageSpeedBarChart.update();
+                                //     document.getElementById("timeFrameAverageSpeed").innerHTML = weekNameAverageSpeed;
                                 // }
-                                // function changeMonthMinutes() {
-                                //     minutesBarChart.config.data = monthDataMinutes;
-                                //     minutesBarChart.update();
-                                //     document.getElementById("timeFrameMinutes").innerHTML = monthNameMinutes;
+                                // function changeMonthAverageSpeed() {
+                                //     averageSpeedBarChart.config.data = monthDataAverageSpeed;
+                                //     averageSpeedBarChart.update();
+                                //     document.getElementById("timeFrameAverageSpeed").innerHTML = monthNameAverageSpeed;
                                 // }
-                                // function changeYearMinutes() {
-                                //     minutesBarChart.config.data = yearDataMinutes;
-                                //     minutesBarChart.update();
-                                //     document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
+                                // function changeYearAverageSpeed() {
+                                //     averageSpeedBarChart.config.data = yearDataAverageSpeed;
+                                //     averageSpeedBarChart.update();
+                                //     document.getElementById("timeFrameAverageSpeed").innerHTML = yearNameAverageSpeed;
                                 // }
                             </script>
                         </div>

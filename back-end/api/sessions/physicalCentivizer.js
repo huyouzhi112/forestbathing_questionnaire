@@ -106,7 +106,7 @@ router.post('/data', async function(req, res) {
             game_data.dataList.forEach(row => {
                 row.ip_address = getipaddress.getIp(req)
             })
-            await race_with_me_data.sync({alter:true});
+            // await race_with_me_data.sync({alter:true});
             const data_response = await race_with_me_data.bulkCreate(game_data.dataList);
             return res.status(201).json({
                 success: true,
@@ -182,12 +182,12 @@ router.get('/game-data',checkAuth, async function(req, res)  {
 
 router.get('/user-data/:userId', async function(req, res)  {
     try {
-        // if  (req.userData.user_type !== global.admin || req.userData.user_type !== global.EPAU ) {
-        //     return res.status(403).json({
-        //         success: false,
-        //         message:"Unauthorized"
-        //     })
-        // }
+        if  (req.userData.user_type !== global.admin || req.userData.user_type !== global.EPAU ) {
+            return res.status(403).json({
+                success: false,
+                message:"Unauthorized"
+            })
+        }
         const userData = await race_with_me_data.findAll({
             where:{
                 user_id:req.params.userId
