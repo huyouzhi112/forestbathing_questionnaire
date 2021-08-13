@@ -204,19 +204,38 @@ router.get('/user-data/:userId', async function(req, res)  {
             let speed = {}
             let speedArray=[]
             let videos = {}
+            let minutesInYear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            let averageSpeedInYear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            let time = 0
+            let counter = 0
+            let prevMonth = -1
             userData.forEach(data=>{
                 if(video === "" && data.video_starts === 1){
                     video = data.video_title
                     startTime = data.timestamp
-
                 }
                 if(video !== ""){
                     speedArray.push(data.pedals)
                 }
                 if(video === data.video_title && data.video_ends === 1){
                     speed[video] = speedArray
+                    let averageSpeed = 0;
+                    if (speedArray.length != 0) {
+                        for (var i = 0; i < speedArray.length; i++) {
+                            averageSpeed += speedArray[i]
+                        }
+                        averageSpeed = averageSpeed / speedArray.length
+                    }
+                    time = data.timestamp
+                    minutesInYear[time.getMonth()] += data.timestamp - startTime
+                    averageSpeedInYear[time.getMonth()] += averageSpeed
+                    if (time.getMonth() != prevMonth && prevMonth != -1) {
+                        averageSpeedInYear[prevMonth] = averageSpeedInYear[prevMonth]/counter
+                        counter = 0;
+                    }
+                    prevMonth = time.getMonth()
+                    counter++
                     totalTime += data.timestamp - startTime 
-                    console.log(totalTime)
                     startTime = 0
                     speedArray=[]
                     timesPlayed++
@@ -229,11 +248,17 @@ router.get('/user-data/:userId', async function(req, res)  {
                     video = ""
                 }
             })
+            for (var i = 0; i < minutesInYear.length; i++) {
+                minutesInYear[i] = 0.001*minutesInYear[i]/60
+            }
+            averageSpeedInYear[prevMonth] = averageSpeedInYear[prevMonth]/counter
+            // temporary solution
+            // Math.round(averageSpeedInYear[prevMonth] + "e+2")  + "e-2";
             totalTime = 0.001*totalTime/60
             distanceCovered = 0.001*distanceCovered
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, averageSpeedInYear}
             })
         }else{
             return res.status(200).json({
