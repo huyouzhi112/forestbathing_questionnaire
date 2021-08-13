@@ -68,10 +68,11 @@ router.post('/braintagger/participant', async function (req, res) {
         const session = req.body.session;
         const studyId = req.body.studyId;
         const games = req.body.games;
-        const pgs = await participant_game_state.findAll({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
+        const game = req.body.game;
+        const pgs = await participant_game_state.findOne({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
         let return_data = null;
 
-        if (pgs === undefined || pgs.length == 0) {
+        if (pgs === undefined || pgs === null) { // The row hasn't been created yet
             // Check to see that the games are found in the table
             if (!games.every(game => game in participant_game_state.rawAttributes)) {
                 return res.status(400).json({
@@ -106,16 +107,38 @@ router.post('/braintagger/participant', async function (req, res) {
 
             // Combine the games and group(s)
             games.push(...groups)
-            // Generate random order
-            let keys = shuffle(games)
+            let keys = games
+            let query;
+            if (studyId != "4eba0483-8b6b-470f-9d9a-29bb9a22ccc6") {
+                // Generate random order
+                keys = shuffle(games)
+            }
             keys = keys.flat()
-            let query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
+            query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
             query[keys[0]] = 1;
+            
             const user = await participant_game_state.create(query)
 
             return_data = user.dataValues;
-        } else {
-            return_data = pgs[0].dataValues
+        } else { // The row has been created already
+            let keys = games
+            let data = pgs.dataValues
+                // 1 game available at a time order:
+                if(game != null){
+                    for(let i = 0; i < keys.length-1; i++) {
+                        if(data[keys[i]] == 1){
+                            data[keys[i]] = 2
+                            data[keys[i+1]] = 1
+                            break;
+                        }
+                    }
+                }
+            
+            participant_game_state.update(data, { where: { participantNumber: participant, sessionNumber: session, studyId: studyId } }).then((result) => {
+                // here your result is simply an array with number of affected rows
+                //console.log(data[keys[0]] ,data[keys[0]] == 1);
+            });
+            return_data = data;
         }
 
         delete return_data.createdAt
@@ -467,7 +490,8 @@ router.post('/braintagger', async function (req, res) {
                 let indQuestion = {
                     cognitiveCentivizerId: aggregateData.id,
                     studyId: preData.studyId,
-                    ratings: data.survey
+                    ratings: data.survey,
+                    participantNumber: preData.participantNumber,
                 }
 
                 preQuestions.push(indQuestion)
