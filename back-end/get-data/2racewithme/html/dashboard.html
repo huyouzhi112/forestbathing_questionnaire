@@ -221,7 +221,7 @@
                             <div class="chart-container">
                                 <select id="speedSelector" class='summary-name' onchange="changeSpeedChart()">
                                 </select>
-                                <canvas id="speedChart" width="250" height="250"></canvas>
+                                <canvas id="speedChart" width="300" height="300"></canvas>
                             </div>
                             <script>
                                 let speedBlock = document.getElementById("speedSelector")
@@ -236,8 +236,16 @@
                                     speedBlock.appendChild(option)
                                 })
 
+                                let speedLabels = []
+                                if (speed[document.getElementById("speedSelector").value] === undefined) {
+                                    speedLabels = []
+                                }
+                                else {
+                                    speedLabels = Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5)
+                                }
+
                                 let speedData = {
-                                    labels: Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5), //[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195],
+                                    labels: Array.from(Array(speedLabels.length)).map((_, i) => 5 + i * 5), //[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195],
                                     datasets:[{
                                         label:'Speed',
                                         data: speed[document.getElementById("speedSelector").value], //[2, 1, 0, 5, 3, 1, 2, 20, 10, 22, 17, 9, 19, 3, 12, 11, 8, 15, 18, 18, 7, 15, 23, 11, 16, 10, 14, 7, 23, 22, 21, 16, 3, 19, 12, 5, 25, 20, 22, 24],
@@ -245,7 +253,13 @@
                                     }],
                                 }
 
-                                let seconds = Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5)
+                                let seconds = []
+                                if (speed[document.getElementById("speedSelector").value] === undefined) {
+                                    seconds = []
+                                }
+                                else {
+                                    seconds = Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5)
+                                }
 
                                 let speedChart = document.getElementById('speedChart').getContext('2d');
                                 let speedLineChart = new Chart(speedChart, {
@@ -313,7 +327,7 @@
                         <div class="card-content">
                             <span class="card-title">Favourite Videos</span>
                             <div class="chart-container">
-                                <canvas id="favMapsChart" width="250" height="250"></canvas>
+                                <canvas id="favMapsChart" width="300" height="300"></canvas>
                             </div>
                             <script>
                                 let favMaps = JSON.parse(localStorage.getItem("videos")) || [];
@@ -321,7 +335,7 @@
                                 // grouping smalls slices method obtained from https://stackoverflow.com/questions/61212912/how-to-group-smaller-pie-chart-slices-together-to-improve-readability-in-chartjs
                                 const values = Object.values(favMaps).map(v => Number(v));
                                 const valueSum = values.reduce((a, b) => a + b, 0);
-                                const thresholdPercent = 10;
+                                const thresholdPercent = 5;
                                 const slices = values.map((v, i) => ({ label: labels[i], value: v }))
                                 .reduce((accumulator, currObj) => {
                                     const percent = 100 * currObj.value / valueSum;
@@ -338,17 +352,27 @@
                                 }, []);
 
                                 let colors = [
-                                            'rgb(107,212,219)',
-                                            'rgb(246,127,119)',
-                                            'rgb(255,211,145)',
-                                            'rgb(96,153,45)',
-                                            'rgb(25,11,40)',
-                                            'rgb(156,13,56)',
-                                            'rgb(12,10,62)',
-                                            'rgb(149,147,217)',
-                                            'rgb(98,88,52)',
-                                            'rgb(172,172,172)'
-                                        ];
+                                    'rgb(107,212,219)',
+                                    'rgb(246,127,119)',
+                                    'rgb(255,211,145)',
+                                    'rgb(96,153,45)',
+                                    'rgb(217,187,249)',
+                                    'rgb(7,59,76)',
+                                    'rgb(156,13,56)',
+                                    'rgb(214,219,178)',
+                                    'rgb(149,147,217)',
+                                    'rgb(98,88,52)',
+                                    'rgb(204,89,210)',
+                                    'rgb(172,172,172)',
+                                    'rgb(77,104,90)',
+                                    'rgb(3,26,107)',
+                                    'rgb(0,175,84)',
+                                    'rgb(252,236,82)',
+                                    'rgb(165,190,0)',
+                                    'rgb(175,210,233)',
+                                    'rgb(249,194,46)',
+                                    'rgb(12,10,62)'
+                                ];
 
                                 // let favMaps = JSON.parse(localStorage.getItem("videos")) || [];
                                 // let favMapsData = {
@@ -393,7 +417,7 @@
                         <div class="card-content">
                             <span class="card-title">Minutes Played</span>
                             <div class="chart-container">
-                                <canvas id="minutesChart" width="250" height="250"></canvas>
+                                <canvas id="minutesChart" width="300" height="300"></canvas>
                             </div>
                             <div class="wrapper">
                                 <div class="middle-black" id="timeFrameMinutes"></div>
@@ -534,7 +558,7 @@
                         <div class="card-content">
                             <span class="card-title">Distance Pedalled</span>
                             <div class="chart-container">
-                                <canvas id="distanceChart" width="250" height="250"></canvas>
+                                <canvas id="distanceChart" width="300" height="300"></canvas>
                             </div>
                             <div class="wrapper">
                                 <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameDistance"></span> <i class="fa fa-caret-right"></i></div>
@@ -651,7 +675,7 @@
                         <div class="card-content">
                             <span class="card-title">Average Speed</span>
                             <div class="chart-container">
-                                <canvas id="averageSpeedChart" width="250" height="250"></canvas>
+                                <canvas id="averageSpeedChart" width="300" height="300"></canvas>
                             </div>
                             <div class="wrapper">
                                 <div class="middle-black" id="timeFrameAverageSpeed"></div>
