@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <!-- <link rel="stylesheet" type="text/css" href="../styles/styles.css"> -->
+    <link rel="stylesheet" href="../styles/styles.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
+    <!-- <link rel="stylesheet" type="text/css" href="../styles/karen.css"> -->
+    <link rel="stylesheet" type="text/css" href="../styles/bootstrap.css">
+    <!-- <link rel="stylesheet" type="text/css" href="../styles/ryan.css"> -->
+    <!-- <link rel="stylesheet" type="text/css" href="../styles/annie.css"> -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.3.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="https://kit.fontawesome.com/0e82f7c742.js" crossorigin="anonymous"></script>
+    <!-- START new bootstrap classes to try out-->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <!--END new bootstrap classes to try out-->
+    <!-- <script src="../scripts/data.js"></script> -->
+    <script src="../../units/data.js"></script>
+    <!-- <script src="../scripts/helpers.js"></script> -->
+    <!-- <script async src="../scripts/friends.js"></script> -->
+    <!-- <script async src="../scripts/friend-requests.js"></script> -->
+    <!-- <script async src="../scripts/profiles.js"></script> -->
+    <!-- <script src="../scripts/header.js"></script>  -->
+    <!-- <script async src="../scripts/notifications.js"></script> -->
+    <!-- <script src="../scripts/user-bar.js"></script> -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.5.0/chart.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="../scripts/dashboard.js"></script>
+    <script src="../../cognitive_display/scripts/index.js"></script>
+    <title>Centivizer Dashboard</title>
+    <script>getResidentData();</script>
+</head>
+<body>
+    <div id='modal-parent'></div>
+    <nav class="nav flex-column">
+        <div class="container-fluid" style="padding-left:0">
+             <div class="side-bar-collapse"> 
+                <div class="navbar-header menu"> 
+                    <button type="button" id="open-side-bar" class="open-btn navbar-toggle" data-toggle="collapse" data-target="#main-side-bar">
+                        <span class="fas fa-bars"></span>
+                    </button> <!-- NEW div element for the open sidebar button-->
+                </div>
+                <!-- when integrating, change class side-bar-collapse to side-bar-->
+                <div class="collapse navbar-collapse" id="main-side-bar" style="padding-left:0"> 
+                    <!--<img class="menu" src="../assets/logo.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img> --> 
+                    <div class="menu nav navbar-nav ">
+                        <img src="../../../../uploads/logo-1562170203062.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img>
+                        <div class="menu-item active-menu-item">
+                            <i class="fas fa-home " aria-hidden="true"></i>
+                            <p>Home</p>
+                        </div>
+                        <a href="profiles.html">
+                            <div class="menu-item non-active-menu-item">
+                                <i class="fas fa-user" aria-hidden="true"></i>
+                                <p>Profiles</p>
+                            </div>
+                        </a>
+                        <div class="menu-item non-active-menu-item">
+                            <i class="fas fa-user-friends" aria-hidden="true"></i>
+                            <p>Friends</p>
+                        </div>
+                        <div class="menu-item non-active-menu-item">
+                            <i class="fas fa-video" aria-hidden="true"></i>
+                            <p>Video Call</p>
+                        </div>
+                    </div>
+                </div> 
+           </div>
+        </div>
+        <!--</div>-->        
+    </nav>
+    <div class="main-section" id="page-main-section">
+    
+    <div class="header" id="page-header"></div> 
+    <div class="dashboard-header">
+        <div class="floating">
+            <!-- <smart-button id="dropdownBtn">
+                <i class="material-icons">keyboard_arrow_down</i>
+            </smart-button> -->
+            <smart-button id="name">
+                <div class="profile-dropdown">
+                    <div class="avatar" id="initial"></div>
+                    <div id="username"></div>
+                </div>
+            </smart-button>
+            <!-- <smart-button id="normalBtn">
+                <i class="material-icons">person</i>
+            </smart-button>
+            <smart-button id="notifficationBtn">
+                <i class="material-icons">notifications</i>
+            </smart-button> -->
+
+        </div>
+    </div>
+
+    <h1 class="main">Centivizer Dashboard</h1>
+    <h3 class="sub-header">2RaceWithMe</h2>
+    <span class="resident" id="welcome">Profile for</span>
+
+    <!-- <div class="body" id="body_pane">
+    <div class="col-lg-6 mb-4">
+        <smart-card class="basic-card">
+            <div class="card-content">
+                <span class="card-title">Online Friends & Family</span>
+            </div>
+        </smart-card>
+    </div>
+    </div> -->
+
+    <div class="body" id="body_pane">
+        <!-- <div class="row"> -->
+            <!-- <div class="col-sm-48 col-md-24 col-lg-16 col-xl-12"> -->
+                <smart-card class="basic-card">
+                    <div class="card-content">
+                        <div class="summary">
+                            <div class="row">
+                                <div class="col-md-3 col-xl-3">
+                                    <div class="card order-card">
+                                        <div class="card-block">
+                                            <h6 class="summary-icon"><i class="fa fa-road"></i></h6>
+                                            <h2 class="summary-value" id="distance_summary"><span></span></h2>
+                                            <h5 class="summary-name">total km travelled</h5>
+                                            <!-- originally total distance travelled above -->
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 col-xl-3">
+                                    <div class="card order-card">
+                                        <div class="card-block">
+                                            <h6 class="summary-icon"><i class="fa fa-bicycle"></i></h6>
+                                            <h2 class="summary-value" id="video_summary"><span></span></h2>
+                                            <h5 class="summary-name">total times played</h5>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 col-xl-3">
+                                    <div class="card order-card">
+                                        <div class="card-block">
+                                            <h6 class="summary-icon"><i class="fa fa-clock"></i></h6>
+                                            <h2 class="summary-value" id="hours_summary"><span></span></h2>
+                                            <h5 class="summary-name">total minutes played</h5>
+                                            <!-- originally total hours played -->
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 col-xl-3">
+                                    <div class="card order-card">
+                                        <div class="card-block">
+                                            <h6 class="summary-icon"><i class="fa fa-map-marker"></i></h6>
+                                            <h2 class="summary-value" id="maps_summary"><span></span></h2>
+                                            <h5 class="summary-name">unique videos played</h5>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </smart-card>
+            <!-- </div> -->
+
+            <br>
+
+            <div class="row">
+                <!-- Friend Activity Card -->
+                <!-- <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
+                            <span class="card-title">Friend Activity</span>
+                            <br>
+                            <div id="leaderboard-container">
+                                <div class="leaderboard-entry">
+                                    <div class="rank">1</div>
+                                    <div class="name">Player1</div>
+                                    <div class="score">930 min</div>
+                                </div>
+                                
+                                <div class="leaderboard-entry">
+                                    <div class="rank">2</div>
+                                    <div class="name">Player2</div>
+                                    <div class="score">580 min</div>
+                                </div>
+                                
+                                <div class="leaderboard-entry">
+                                    <div class="rank">3</div>
+                                    <div class="name">Player3</div>
+                                    <div class="score">310 min</div>
+                                </div>
+                                
+                                <div class="leaderboard-entry">
+                                    <div class="rank">4</div>
+                                    <div class="name">Player4</div>
+                                    <div class="score">240 min</div>
+                                </div>
+                                
+                                <div class="leaderboard-entry">
+                                    <div class="rank">5</div>
+                                    <div class="name">Player5</div>
+                                    <div class="score">195 min</div>
+                                </div>
+                            </div>
+                        </div>
+                    </smart-card>
+                </div> -->
+
+                <!-- Speed Analysis Card (NEW, COULD BE INCORPORATED) -->
+                <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
+                            <span class="card-title">Speed Analysis</span>
+                            <div class="chart-container">
+                                <select id="speedSelector" class='summary-name' onchange="changeSpeedChart()">
+                                </select>
+                                <canvas id="speedChart" width="250" height="250"></canvas>
+                            </div>
+                            <script>
+                                let speedBlock = document.getElementById("speedSelector")
+                                let speed = JSON.parse(localStorage.getItem("speed")) || [];
+                                Object.keys(speed).map((item, index)=>{
+                                    var option = document.createElement("option");
+                                    option.value = item;
+                                    option.text  = item;
+                                    if (index == 0) {
+                                        option.selected = true;
+                                    }
+                                    speedBlock.appendChild(option)
+                                })
+
+                                let speedData = {
+                                    labels: Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5), //[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195],
+                                    datasets:[{
+                                        label:'Speed',
+                                        data: speed[document.getElementById("speedSelector").value], //[2, 1, 0, 5, 3, 1, 2, 20, 10, 22, 17, 9, 19, 3, 12, 11, 8, 15, 18, 18, 7, 15, 23, 11, 16, 10, 14, 7, 23, 22, 21, 16, 3, 19, 12, 5, 25, 20, 22, 24],
+                                        backgroundColor: "#3eb4ba",
+                                    }],
+                                }
+
+                                let seconds = Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5)
+
+                                let speedChart = document.getElementById('speedChart').getContext('2d');
+                                let speedLineChart = new Chart(speedChart, {
+                                    type:'line',
+                                    data:speedData,
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false,
+                                        plugins: {
+                                            legend: {
+                                                display: false,
+                                            },
+                                            title:{
+                                                display:false,
+                                                text:'Toronto Harbourfront', // name of video
+                                            },
+                                        },
+                                        scales: {
+                                            x: {
+                                                // title: {
+                                                //     display: true,
+                                                //     text: 'seconds'
+                                                // },
+                                                // suggestedMin: 0,
+                                                ticks: {
+                                                // beginAtZero: true,
+                                                    callback: function(value, index, seconds) {
+                                                        return 5*value + 's';
+                                                    }
+                                                }
+                                            },
+                                            y: {
+                                                suggestedMin: 0,
+                                                ticks: {
+                                                    beginAtZero: true,
+                                                    callback: function(value, index, values) {
+                                                        return value + 'km/h';
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+
+                                function changeSpeedChart() {
+                                    let newSpeedData = {
+                                    labels:Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5),
+                                    datasets:[{
+                                        label:'Speed',
+                                        data: speed[document.getElementById("speedSelector").value],
+                                        backgroundColor: "#3eb4ba",
+                                    }],
+                                    }
+                                    speedLineChart.config.data = newSpeedData
+                                    speedLineChart.update();
+                                }
+                            </script>
+                        </div>
+                    </smart-card>
+                </div>
+
+                <!-- Favourite Videos Card -->
+                <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
+                            <span class="card-title">Favourite Videos</span>
+                            <div class="chart-container">
+                                <canvas id="favMapsChart" width="250" height="250"></canvas>
+                            </div>
+                            <script>
+                                let favMaps = JSON.parse(localStorage.getItem("videos")) || [];
+                                let labels = Object.keys(favMaps);
+                                // grouping smalls slices method obtained from https://stackoverflow.com/questions/61212912/how-to-group-smaller-pie-chart-slices-together-to-improve-readability-in-chartjs
+                                const values = Object.values(favMaps).map(v => Number(v));
+                                const valueSum = values.reduce((a, b) => a + b, 0);
+                                const thresholdPercent = 10;
+                                const slices = values.map((v, i) => ({ label: labels[i], value: v }))
+                                .reduce((accumulator, currObj) => {
+                                    const percent = 100 * currObj.value / valueSum;
+                                    if (percent < thresholdPercent) {
+                                    const others = accumulator.find(o => o.label == 'Others');
+                                    if (!others) {
+                                        return accumulator.concat({ label: 'Others', value: currObj.value });
+                                    }
+                                    others.value += currObj.value;
+                                    } else {
+                                    accumulator.push(currObj);
+                                    }
+                                    return accumulator;
+                                }, []);
+
+                                let colors = [
+                                            'rgb(107,212,219)',
+                                            'rgb(246,127,119)',
+                                            'rgb(255,211,145)',
+                                            'rgb(96,153,45)',
+                                            'rgb(25,11,40)',
+                                            'rgb(156,13,56)',
+                                            'rgb(12,10,62)',
+                                            'rgb(149,147,217)',
+                                            'rgb(98,88,52)',
+                                            'rgb(172,172,172)'
+                                        ];
+
+                                // let favMaps = JSON.parse(localStorage.getItem("videos")) || [];
+                                // let favMapsData = {
+                                //     labels: Object.keys(favMaps), //['Toronto Harbourfront', 'London Sunset', 'Tokyo Night', 'Other'],
+                                //     datasets:[{
+                                //         label:'Favourite Maps',
+                                //         data: Object.values(favMaps), //[60, 20, 15, 5],
+                                //         backgroundColor: colors,
+                                //     }],
+                                // }
+
+                                let favMapsChart = document.getElementById('favMapsChart').getContext('2d');
+                                let favMapsDonutChart = new Chart(favMapsChart, {
+                                    type:'doughnut',
+                                    data: {
+                                        labels: slices.map(o => o.label),
+                                        datasets: [{
+                                            data: slices.map(o => o.value),
+                                            backgroundColor: colors,
+                                            borderWidth: 1
+                                        }]
+                                    },
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false,
+                                        plugins: {
+                                            legend: {
+                                                display: true,
+                                                position: 'bottom',
+                                            }
+                                        }
+                                    }
+                                });
+                            </script>
+                        </div>
+                    </smart-card>
+                </div>
+
+                <!-- Minutes Played Card -->
+                <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
+                            <span class="card-title">Minutes Played</span>
+                            <div class="chart-container">
+                                <canvas id="minutesChart" width="250" height="250"></canvas>
+                            </div>
+                            <div class="wrapper">
+                                <div class="middle-black" id="timeFrameMinutes"></div>
+                                <!-- <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameMinutes"></span> <i class="fa fa-caret-right"></i></div>
+                                <button id="weekButtonMinutes" class="myButton">week</button>
+                                <button id="monthButtonMinutes" class="myButton">month</button>
+                                <button id="yearButtonMinutes" class="myButton">year</button> -->
+                            </div>
+                            <script>
+                                // $('button').on('click', function(){
+                                // $('#weekButtonMinutes').on('click', function(){
+                                //     $('button').removeClass('active_button_minutes');
+                                //     $(this).addClass('active_button_minutes');
+                                // });
+                                // $('#monthButtonMinutes').on('click', function(){
+                                //     $('button').removeClass('active_button_minutes');
+                                //     $(this).addClass('active_button_minutes');
+                                // });
+                                // $('#yearButtonMinutes').on('click', function(){
+                                //     $('button').removeClass('active_button_minutes');
+                                //     $(this).addClass('active_button_minutes');
+                                // });
+
+                                // //Week button active on page load
+                                // $(document).ready(function(){
+                                //     $('#yearButtonMinutes').addClass('active_button_minutes');
+                                // });
+                            </script>
+                            <script>
+                                let yearData = JSON.parse(localStorage.getItem("minutesInYear")) || []
+                                let yearArray = Object.values(yearData)
+
+                                // let weekNameMinutes = "07/19 - 07/25";
+                                // let monthNameMinutes = "July 2021";
+                                let yearNameMinutes = "2021";
+                                document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
+                                
+                                // const weekMinutes = document.getElementById('weekButtonMinutes');
+                                // const monthMinutes = document.getElementById('monthButtonMinutes');
+                                // const yearMinutes = document.getElementById('yearButtonMinutes');
+
+                                // weekMinutes.addEventListener('click', changeWeekMinutes);
+                                // monthMinutes.addEventListener('click', changeMonthMinutes);
+                                // yearMinutes.addEventListener('click', changeYearMinutes);
+
+                                let weekDataMinutes = {
+                                    labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+                                    datasets:[{
+                                        label:'solo',
+                                        data:[44,10,30,46,20,20,31],
+                                        backgroundColor:"#60b4b8"
+                                    },
+                                    {
+                                        label:'with family',
+                                        data:[13,37,6,10,34,13,16],
+                                        backgroundColor:"#6bd4db"
+                                    }
+                                ]}
+                                let monthDataMinutes = {
+                                    labels:['week 1', 'week 2', 'week 3', 'week 4'],
+                                    datasets:[{
+                                        label:'solo',
+                                        data:[22,90,53,18],
+                                        backgroundColor:"#60b4b8"
+                                    },
+                                    {
+                                        label:'with family',
+                                        data:[30,12,4,71],
+                                        backgroundColor:"#6bd4db"
+                                    }
+                                ]}
+                                let yearDataMinutes = {
+                                    labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
+                                    datasets:[{
+                                        label:'solo',
+                                        data: yearData, //[66,147,76,113,194,192,51,79,168,32,140,163],
+                                        backgroundColor:"#60b4b8"
+                                    },
+                                    {
+                                        label:'with family',
+                                        data: [], //[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], //[78,198,54,68,15,98,152,193,181,26,77,97],
+                                        backgroundColor:"#6bd4db"
+                                    }
+                                ]}
+
+                                let minutesChart = document.getElementById('minutesChart').getContext('2d');
+                                let minutesBarChart = new Chart(minutesChart, {
+                                    type:'bar',
+                                    data:yearDataMinutes,
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false,
+                                        plugins: {
+                                            legend: {
+                                                display: true,
+                                                position: 'bottom'
+                                            }
+                                        },
+                                        scales: {
+                                            x: {
+                                                stacked: true,
+                                            },
+                                            y: {
+                                                stacked: true,
+                                                ticks: {
+                                                    callback: function(value, index, values) {
+                                                        return value + 'min';
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+
+                                // function changeWeekMinutes() {
+                                //     minutesBarChart.config.data = weekDataMinutes;
+                                //     minutesBarChart.update();
+                                //     document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
+                                // }
+                                // function changeMonthMinutes() {
+                                //     minutesBarChart.config.data = monthDataMinutes;
+                                //     minutesBarChart.update();
+                                //     document.getElementById("timeFrameMinutes").innerHTML = monthNameMinutes;
+                                // }
+                                // function changeYearMinutes() {
+                                //     minutesBarChart.config.data = yearDataMinutes;
+                                //     minutesBarChart.update();
+                                //     document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
+                                // }
+                            </script>
+                        </div>
+                    </smart-card>
+                </div>
+
+                <!-- Distance Pedalled Card -->
+                <!-- <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
+                            <span class="card-title">Distance Pedalled</span>
+                            <div class="chart-container">
+                                <canvas id="distanceChart" width="250" height="250"></canvas>
+                            </div>
+                            <div class="wrapper">
+                                <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameDistance"></span> <i class="fa fa-caret-right"></i></div>
+                                <button id="weekButtonDistance" class="myButton">week</button>
+                                <button id="monthButtonDistance" class="myButton">month</button>
+                                <button id="yearButtonDistance" class="myButton">year</button>
+                            </div>
+                            <script>
+                                // $('button').on('click', function(){
+                                $('#weekButtonDistance').on('click', function(){
+                                    $('button').removeClass('active_button_distance');
+                                    $(this).addClass('active_button_distance');
+                                });
+                                $('#monthButtonDistance').on('click', function(){
+                                    $('button').removeClass('active_button_distance');
+                                    $(this).addClass('active_button_distance');
+                                });
+                                $('#yearButtonDistance').on('click', function(){
+                                    $('button').removeClass('active_button_distance');
+                                    $(this).addClass('active_button_distance');
+                                });
+
+                                //Week button active on page load
+                                $(document).ready(function(){
+                                    $('#weekButtonDistance').addClass('active_button_distance');
+                                });
+                            </script>
+                            <script>
+                                let weekNameDistance = "07/19 - 07/25";
+                                let monthNameDistance = "July 2021";
+                                let yearNameDistance = "2021";
+                                document.getElementById("timeFrameDistance").innerHTML = weekNameDistance;
+                                
+                                const weekDistance = document.getElementById('weekButtonDistance');
+                                const monthDistance = document.getElementById('monthButtonDistance');
+                                const yearDistance = document.getElementById('yearButtonDistance');
+
+                                weekDistance.addEventListener('click', changeWeekDistance);
+                                monthDistance.addEventListener('click', changeMonthDistance);
+                                yearDistance.addEventListener('click', changeYearDistance);
+
+                                let weekDataDistance = {
+                                    labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+                                    datasets:[{
+                                        label:'Distance',
+                                        data:[0.7, 0.5, 0.3, 0.6, 0.9, 0.5, 0.4],
+                                        backgroundColor:"#3eb4ba"
+                                    }]
+                                }
+                                let monthDataDistance = {
+                                    labels:['week 1', 'week 2', 'week 3', 'week 4'],
+                                    datasets:[{
+                                        label:'Distance',
+                                        data:[3.7, 4.5, 2.3, 5.6],
+                                        backgroundColor:"#3eb4ba"
+                                    }]
+                                }
+                                let yearDataDistance = {
+                                    labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
+                                    datasets:[{
+                                        label:'Distance',
+                                        data:[2, 4, 2.5, 4.6, 1, 3.2, 7, 1, 3.5, 1.4, 3, 7.4],
+                                        backgroundColor:"#3eb4ba"
+                                    }]
+                                }
+
+                                let distanceChart = document.getElementById('distanceChart').getContext('2d');
+                                let distanceBarChart = new Chart(distanceChart, {
+                                    type:'bar',
+                                    data:weekDataDistance,
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false,
+                                        plugins: {
+                                            legend: {
+                                                display: false,
+                                            }
+                                        },
+                                        scales: {
+                                            y: {
+                                                ticks: {
+                                                    callback: function(value, index, values) {
+                                                        return value + 'km';
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+
+                                function changeWeekDistance() {
+                                    distanceBarChart.config.data = weekDataDistance;
+                                    distanceBarChart.update();
+                                    document.getElementById("timeFrameDistance").innerHTML = weekNameDistance;
+                                }
+                                function changeMonthDistance() {
+                                    distanceBarChart.config.data = monthDataDistance;
+                                    distanceBarChart.update();
+                                    document.getElementById("timeFrameDistance").innerHTML = monthNameDistance;
+                                }
+                                function changeYearDistance() {
+                                    distanceBarChart.config.data = yearDataDistance;
+                                    distanceBarChart.update();
+                                    document.getElementById("timeFrameDistance").innerHTML = yearNameDistance;
+                                }
+                            </script>
+                        </div>
+                    </smart-card>
+                </div> -->
+
+                <!-- Average Speed Card -->
+                <div class="col-lg-6 mb-4">
+                    <smart-card class="basic-card">
+                        <div class="card-content">
+                            <span class="card-title">Average Speed</span>
+                            <div class="chart-container">
+                                <canvas id="averageSpeedChart" width="250" height="250"></canvas>
+                            </div>
+                            <div class="wrapper">
+                                <div class="middle-black" id="timeFrameAverageSpeed"></div>
+                                <!-- <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameAverageSpeed"></span> <i class="fa fa-caret-right"></i></div>
+                                <button id="weekButtonAverageSpeed" class="myButton">week</button>
+                                <button id="monthButtonAverageSpeed" class="myButton">month</button>
+                                <button id="yearButtonAverageSpeed" class="myButton">year</button> -->
+                            </div>
+                            <script>
+                                // $('button').on('click', function(){
+                                // $('#weekButtonAverageSpeed').on('click', function(){
+                                //     $('button').removeClass('active_button_AverageSpeed');
+                                //     $(this).addClass('active_button_AverageSpeed');
+                                // });
+                                // $('#monthButtonAverageSpeed').on('click', function(){
+                                //     $('button').removeClass('active_button_AverageSpeed');
+                                //     $(this).addClass('active_button_AverageSpeed');
+                                // });
+                                // $('#yearButtonAverageSpeed').on('click', function(){
+                                //     $('button').removeClass('active_button_AverageSpeed');
+                                //     $(this).addClass('active_button_AverageSpeed');
+                                // });
+
+                                //Week button active on page load
+                                // $(document).ready(function(){
+                                //     $('#weekButtonAverageSpeed').addClass('active_button_AverageSpeed');
+                                // });
+                            </script>
+                            <script>
+                                let averageSpeedInYear = JSON.parse(localStorage.getItem("averageSpeedInYear")) || []
+                                let averageSpeedInYearArray = Object.values(averageSpeedInYear)
+
+                                // let weekNameAverageSpeed = "07/19 - 07/25";
+                                // let monthNameAverageSpeed = "July 2021";
+                                let yearNameAverageSpeed = "2021";
+                                document.getElementById("timeFrameAverageSpeed").innerHTML = yearNameAverageSpeed;
+                                
+                                // const weekAverageSpeed = document.getElementById('weekButtonAverageSpeed');
+                                // const monthAverageSpeed = document.getElementById('monthButtonAverageSpeed');
+                                // const yearAverageSpeed = document.getElementById('yearButtonAverageSpeed');
+
+                                // weekAverageSpeed.addEventListener('click', changeWeekAverageSpeed);
+                                // monthAverageSpeed.addEventListener('click', changeMonthAverageSpeed);
+                                // yearAverageSpeed.addEventListener('click', changeYearAverageSpeed);
+
+                                // let weekDataAverageSpeed = {
+                                //     labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+                                //     datasets:[{
+                                //         label:'Average Speed',
+                                //         data:[0.7, 0.5, 0.3, 0.6, 0.9, 0.5, 0.4],
+                                //         backgroundColor:"#3eb4ba"
+                                //     }]
+                                // }
+                                // let monthDataAverageSpeed = {
+                                //     labels:['week 1', 'week 2', 'week 3', 'week 4'],
+                                //     datasets:[{
+                                //         label:'Average Speed',
+                                //         data:[3.7, 4.5, 2.3, 5.6],
+                                //         backgroundColor:"#3eb4ba"
+                                //     }]
+                                // }
+                                let yearDataAverageSpeed = {
+                                    labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
+                                    datasets:[{
+                                        label:'Average Speed',
+                                        data: averageSpeedInYearArray, //[2, 4, 2.5, 4.6, 1, 3.2, 7, 1, 3.5, 1.4, 3, 7.4],
+                                        backgroundColor:"#3eb4ba"
+                                    }]
+                                }
+
+                                let averageSpeedChart = document.getElementById('averageSpeedChart').getContext('2d');
+                                let averageSpeedBarChart = new Chart(averageSpeedChart, {
+                                    type:'bar',
+                                    data:yearDataAverageSpeed,
+                                    options:{
+                                        maintainAspectRatio: false,
+                                        responsive: false,
+                                        plugins: {
+                                            legend: {
+                                                display: false,
+                                                position: 'bottom'
+                                            }
+                                        },
+                                        scales: {
+                                            x: {
+                                                stacked: true,
+                                            },
+                                            y: {
+                                                stacked: true,
+                                                ticks: {
+                                                    callback: function(value, index, values) {
+                                                        return value + 'm/s';
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                });
+
+                                // function changeWeekAverageSpeed() {
+                                //     averageSpeedBarChart.config.data = weekDataAverageSpeed;
+                                //     averageSpeedBarChart.update();
+                                //     document.getElementById("timeFrameAverageSpeed").innerHTML = weekNameAverageSpeed;
+                                // }
+                                // function changeMonthAverageSpeed() {
+                                //     averageSpeedBarChart.config.data = monthDataAverageSpeed;
+                                //     averageSpeedBarChart.update();
+                                //     document.getElementById("timeFrameAverageSpeed").innerHTML = monthNameAverageSpeed;
+                                // }
+                                // function changeYearAverageSpeed() {
+                                //     averageSpeedBarChart.config.data = yearDataAverageSpeed;
+                                //     averageSpeedBarChart.update();
+                                //     document.getElementById("timeFrameAverageSpeed").innerHTML = yearNameAverageSpeed;
+                                // }
+                            </script>
+                        </div>
+                    </smart-card>
+                </div>
+
+
+            </div>
+        <!-- </div> -->
+    </div>
+    <!--<script src="../scripts/sidebar-bootstrapTest.js"> </script> -->
+    <script async src="../scripts/dashboard.js"></script>
+    
+</body>
+<script>document.getElementById("username").innerHTML = localStorage.getItem("username");</script>
+<script>document.getElementById("welcome").innerHTML = localStorage.getItem("usernameID");</script>
+<script>
+let firstInitial = localStorage.getItem("username").substr(0, 1);
+let lastInitial = localStorage.getItem("lastName").substr(0, 1);
+document.getElementById("initial").innerHTML = firstInitial.concat(lastInitial);
+</script>
+<script>
+    document.getElementById("distance_summary").innerHTML = localStorage.getItem("distanceCovered");
+    document.getElementById("video_summary").innerHTML = localStorage.getItem("timesPlayed");
+    document.getElementById("hours_summary").innerHTML = localStorage.getItem("totalTime");
+    document.getElementById("maps_summary").innerHTML = localStorage.getItem("totalMapsDiscovered");
+</script>
+</html>
