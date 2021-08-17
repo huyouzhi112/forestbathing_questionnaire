@@ -568,15 +568,18 @@ router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice
         if (req.params.studyID == 'engagement') {
             const blockNumberFilter = req.params.isPractice == "true" ? "practice" : "full";
             // Since table names are plural this will break for anything that doesn't just add an 's'.
-            query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM (
-                SELECT t1.participantNumber, t1.finalScore
-                FROM (SELECT * FROM \`tagme-`+ req.params.studyID + `s\` 
+            // This query finds the most recent time each player has played in the relevant game/practise type and returns their values for the req.params.total most recent players. The resulting JSON array is unordered.
+            query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM 
+                (SELECT t1.participantNumber, t1.finalScore FROM 
+                (SELECT * FROM \`tagme-`+ req.params.studyID + `s\` 
                 WHERE name = '`+ req.params.gameName + `' AND participantNumber != ` + req.params.pNum + ` AND blockNumber = '` + blockNumberFilter + `') AS t1
-                LEFT JOIN \`tagme-`+ req.params.studyID + `s\` AS t2
+                LEFT JOIN 
+                (SELECT * FROM \`tagme-`+ req.params.studyID + `s\` 
+                WHERE name = '`+ req.params.gameName + `' AND participantNumber != ` + req.params.pNum + ` AND blockNumber = '` + blockNumberFilter + `') AS t2
                 ON t1.participantNumber = t2.participantNumber
                 AND t1.endTime < t2.endTime
                 WHERE t2.id IS NULL
-                ORDER BY t1.finalScore DESC
+                ORDER BY t1.endTime DESC
                 LIMIT `+req.params.total+`) AS json;`;
         } else {
             //Not implemented for others
@@ -595,6 +598,7 @@ router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice
         )
 
         let result = lastTen[0]["JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore))"]; //Not sure why it returns with this structure/name
+        result.sort((a, b) => b.finalScore - a.finalScore);
 
         return res.status(201).json({
             success: true,
