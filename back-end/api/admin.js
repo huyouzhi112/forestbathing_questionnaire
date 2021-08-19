@@ -298,4 +298,34 @@ router.put('/edit/change_password/:userId',checkAuth,celebrate({body:Authenticat
     }
 })
 
+router.get('/:adminID/residents',checkAuth,async (req,res)=>{
+    try{
+        const adminID = req.params.adminID;
+        if(req.userData.user_type != global.admin){
+            return res.status(403).json({
+                success:false,
+                message:'Unauthorized'
+            })
+        }
+        const adminDetails = await AdminSQL.findByPk(adminID)
+        let residentProfiles = []
+        if(adminDetails.affiliationId){
+            residentProfiles = await ResidentSQL.findAll({
+                where:{TemporaryAffiliationControllerId:adminDetails.affiliationId},
+                attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
+            })
+        }
+        return res.status(200).json({
+            success:true,
+            residentProfiles
+        })
+    }
+    catch(error){
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+
+})
 module.exports = router;
