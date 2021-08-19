@@ -54,7 +54,7 @@ async function login(user_type, username, password) {
 }
 async function getResidentsOfAdmin() {
     try{
-        const res = await noBodyPostData(`admin/${localStorage.getItem("userID")}`, "GET")
+        const res = await noBodyPostData(`admin/${localStorage.getItem("userID")}/residents`, "GET")
         console.log(res)
         return res.residentProfiles;
     }catch(e){

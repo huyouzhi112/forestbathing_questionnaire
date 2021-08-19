@@ -6,6 +6,7 @@ $(document).ready(function () {
             document.getElementById('password').value)
             console.log(response)
             if(response.user){
+                localStorage.setItem('userType',document.getElementById('logintype').value)
                 localStorage.setItem('username', response.user.first_name + " " + response.user.last_name)
                 localStorage.setItem('lastName', response.user.last_name);
                 localStorage.setItem('userID', response.user.id)  
