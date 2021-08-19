@@ -68,10 +68,11 @@ router.post('/braintagger/participant', async function (req, res) {
         const session = req.body.session;
         const studyId = req.body.studyId;
         const games = req.body.games;
-        const pgs = await participant_game_state.findAll({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
+        const game = req.body.game;
+        const pgs = await participant_game_state.findOne({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
         let return_data = null;
 
-        if (pgs === undefined || pgs.length == 0) {
+        if (pgs === undefined || pgs === null) { // The row hasn't been created yet
             // Check to see that the games are found in the table
             if (!games.every(game => game in participant_game_state.rawAttributes)) {
                 return res.status(400).json({
@@ -106,16 +107,38 @@ router.post('/braintagger/participant', async function (req, res) {
 
             // Combine the games and group(s)
             games.push(...groups)
-            // Generate random order
-            let keys = shuffle(games)
+            let keys = games
+            let query;
+            if (studyId != "4eba0483-8b6b-470f-9d9a-29bb9a22ccc6") {
+                // Generate random order
+                keys = shuffle(games)
+            }
             keys = keys.flat()
-            let query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
+            query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
             query[keys[0]] = 1;
+            
             const user = await participant_game_state.create(query)
 
             return_data = user.dataValues;
-        } else {
-            return_data = pgs[0].dataValues
+        } else { // The row has been created already
+            let keys = games
+            let data = pgs.dataValues
+                // 1 game available at a time order:
+                if(game != null){
+                    for(let i = 0; i < keys.length-1; i++) {
+                        if(data[keys[i]] == 1){
+                            data[keys[i]] = 2
+                            data[keys[i+1]] = 1
+                            break;
+                        }
+                    }
+                }
+            
+            participant_game_state.update(data, { where: { participantNumber: participant, sessionNumber: session, studyId: studyId } }).then((result) => {
+                // here your result is simply an array with number of affected rows
+                //console.log(data[keys[0]] ,data[keys[0]] == 1);
+            });
+            return_data = data;
         }
 
         delete return_data.createdAt
@@ -467,7 +490,8 @@ router.post('/braintagger', async function (req, res) {
                 let indQuestion = {
                     cognitiveCentivizerId: aggregateData.id,
                     studyId: preData.studyId,
-                    ratings: data.survey
+                    ratings: data.survey,
+                    participantNumber: preData.participantNumber,
                 }
 
                 preQuestions.push(indQuestion)
@@ -503,13 +527,14 @@ router.post('/braintagger', async function (req, res) {
 })
 const sequelize = require('../../sql/database/connection');
 const tagmeMood = require('../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood');
-router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (req, res) {
+router.get('/braintagger/lastsession/:studyID/:gameName/:pNum/:sessionNum/:isPractice', async function (req, res) {
     try {
         let query = '';
         if(req.params.studyID == 'engagement') {
+            const blockNumberFilter = req.params.isPractice == "true" ? "practice" : "full";
             // Since table names are plural this will break for anything that doesn't just add an 's'.
             query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-`+req.params.studyID+`s\`
-            WHERE name = :gameName AND participantNumber = :pNum
+            WHERE name = :gameName AND participantNumber = :pNum AND sessionNumber != :sessionNum AND blockNumber = '` + blockNumberFilter + `'
             ORDER BY endTime DESC
             LIMIT 1;`;
         } else {
@@ -522,7 +547,8 @@ router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (
                 replacements: { 
                                 studyID: req.params.studyID,
                                 gameName: req.params.gameName,
-                                pNum: req.params.pNum },
+                                pNum: req.params.pNum,
+                                sessionNum: req.params.sessionNum },
                 type: sequelize.QueryTypes.SELECT
             }
         )
@@ -536,22 +562,25 @@ router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (
     }
 })
 
-router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:isPractice', async function (req, res) {
+router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice', async function (req, res) {
     try {
         let query = '';
         if (req.params.studyID == 'engagement') {
             const blockNumberFilter = req.params.isPractice == "true" ? "practice" : "full";
             // Since table names are plural this will break for anything that doesn't just add an 's'.
-            query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM (
-                SELECT t1.participantNumber, t1.finalScore
-                FROM (SELECT * FROM \`tagme-`+ req.params.studyID + `s\` 
+            // This query finds the most recent time each player has played in the relevant game/practise type and returns their values for the req.params.total most recent players. The resulting JSON array is unordered.
+            query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM 
+                (SELECT t1.participantNumber, t1.finalScore FROM 
+                (SELECT * FROM \`tagme-`+ req.params.studyID + `s\` 
                 WHERE name = '`+ req.params.gameName + `' AND participantNumber != ` + req.params.pNum + ` AND blockNumber = '` + blockNumberFilter + `') AS t1
-                LEFT JOIN \`tagme-`+ req.params.studyID + `s\` AS t2
+                LEFT JOIN 
+                (SELECT * FROM \`tagme-`+ req.params.studyID + `s\` 
+                WHERE name = '`+ req.params.gameName + `' AND participantNumber != ` + req.params.pNum + ` AND blockNumber = '` + blockNumberFilter + `') AS t2
                 ON t1.participantNumber = t2.participantNumber
                 AND t1.endTime < t2.endTime
                 WHERE t2.id IS NULL
-                ORDER BY t1.finalScore DESC
-                LIMIT 8) AS json;`;
+                ORDER BY t1.endTime DESC
+                LIMIT `+req.params.total+`) AS json;`;
         } else {
             //Not implemented for others
             return res.status(422).json({ success: false, message: "Study not supported." })
@@ -569,6 +598,7 @@ router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:isPractice', asyn
         )
 
         let result = lastTen[0]["JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore))"]; //Not sure why it returns with this structure/name
+        result.sort((a, b) => b.finalScore - a.finalScore);
 
         return res.status(201).json({
             success: true,
