@@ -158,12 +158,12 @@ function createTitles(entity_type, study) {
             };
         } else if (study == "UWO Clinical") {
             return { // data fields for UWO Clinical Study
-                participantNumber: "Participant Number",
-                probability: "probability",
-                consecutiveCount: "consecutiveCount",
-                startTime: "StartTime",
-                endTime: "EndTime",
-                finalScore: "Final Score",
+                participantNumber: "participantNumber",
+                consecutiveChance: "probability",
+                consecutiveCount: "consecutive count",
+                startTime: "start time",
+                endTime: "end time",
+                finalScore: "finalScore",
                 isCongruent: "isCongruent",
                 holeProb: "holeProb",
                 holeIds: "holeIds",
