@@ -180,9 +180,9 @@ router.get('/game-data',checkAuth, async function(req, res)  {
         }
     })
 
-router.get('/user-data/:userId', async function(req, res)  {
+router.get('/user-data/:userId',checkAuth, async function(req, res)  {
     try {
-        if  (req.userData.user_type !== global.admin || req.userData.user_type !== global.EPAU ) {
+        if  (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU ) {
             return res.status(403).json({
                 success: false,
                 message:"Unauthorized"
