@@ -1,8 +1,8 @@
 // API url
-// const API_PREFIX = 'http://localhost:8001/api/'
-// const BACKEND_URL = "http//localhost:8001"
-const API_PREFIX = 'https://braintagger.com:3001/api/'
-const BACKEND_URL = "https://braintagger.com:3001"
+const API_PREFIX = 'http://localhost:8001/api/'
+const BACKEND_URL = "http//localhost:8001"
+// const API_PREFIX = 'https://braintagger.com:3001/api/'
+// const BACKEND_URL = "https://braintagger.com:3001"
 
 let token = localStorage.getItem('token')
 if (!token) {
@@ -14,7 +14,13 @@ if (!token) {
 
 async function getResidentData() {
     try {
-        const longID = await noBodyPostData(`physical-centivizer/user-data/${localStorage.getItem("longUserID")}`, "GET");
+        let pathname = ""
+        if(localStorage.getItem('entityType') == 'unit'){
+            pathname = "unit-data"
+        }else{
+            pathname = "user-data"
+        }
+        const longID = await noBodyPostData(`physical-centivizer/${pathname}/${localStorage.getItem("longUserID")}`, "GET");
         if(!longID.userData){
             alert("User Does not have any data")
         }
@@ -56,7 +62,9 @@ async function getResidentsOfAdmin() {
     try{
         const res = await noBodyPostData(`admin/${localStorage.getItem("userID")}/residents`, "GET")
         console.log(res)
-        return res.residentProfiles;
+        return { residentProfiles : res.residentProfiles,
+            unitDetails : res.unitDetails
+        };
     }catch(e){
         alert(e.message)
         return [];
@@ -66,7 +74,7 @@ async function getResidentsOfEPAU() {
     try{
         const res = await noBodyPostData(`EPAU/${localStorage.getItem("userID")}`, "GET")
         console.log(res)
-        return res.residentProfiles;
+        return {residentProfiles : res.residentProfiles};
     }catch(e){
         alert(e.message)
         return [];

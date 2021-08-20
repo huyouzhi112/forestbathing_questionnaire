@@ -180,7 +180,7 @@ router.get('/game-data',checkAuth, async function(req, res)  {
         }
     })
 
-router.get('/user-data/:userId',checkAuth, async function(req, res)  {
+router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
     try {
         if  (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU ) {
             return res.status(403).json({
@@ -188,11 +188,22 @@ router.get('/user-data/:userId',checkAuth, async function(req, res)  {
                 message:"Unauthorized"
             })
         }
-        const userData = await race_with_me_data.findAll({
+        let userData = []
+        const dataType = req.params.dataType
+        if (dataType == 'user-data'){
+            userData = await race_with_me_data.findAll({
             where:{
                 user_id:req.params.userId
             }
         })
+        } else if (dataType == 'unit-data'){
+            userData = await race_with_me_data.findAll({
+                where:{
+                    unit_id : req.params.userId
+                }
+        })
+        }
+        const distancePerPedal =  0.00675
         if(userData.length >=1)
         {
             let timesPlayed = 0 //Array.from(userData.filter(data=>data.video_ends === 1)).length
@@ -215,7 +226,7 @@ router.get('/user-data/:userId',checkAuth, async function(req, res)  {
                     startTime = data.timestamp
                 }
                 if(video !== ""){
-                    speedArray.push(data.pedals)
+                    speedArray.push(data.pedals*distancePerPedal/(3600*5))
                 }
                 if(video === data.video_title && data.video_ends === 1){
                     speed[video] = speedArray
@@ -255,7 +266,7 @@ router.get('/user-data/:userId',checkAuth, async function(req, res)  {
             // temporary solution
             // Math.round(averageSpeedInYear[prevMonth] + "e+2")  + "e-2";
             totalTime = 0.001*totalTime/60
-            distanceCovered = 0.001*distanceCovered
+            distanceCovered = distancePerPedal * distanceCovered
             return res.status(200).json({
                 success: true,
                 userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, averageSpeedInYear}

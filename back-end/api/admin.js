@@ -11,6 +11,7 @@ const checkAuth = require('../middleware/check-auth');
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
+const PhysicalUnitManagerSQL = require('../sql/src/models/physical_unit_manager')
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -315,9 +316,15 @@ router.get('/:adminID/residents',checkAuth,async (req,res)=>{
                 attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
             })
         }
+        let unitDetails=[]
+        unitDetails = await PhysicalUnitManagerSQL.findAll({
+            where:{managerEmail:adminDetails.email},
+            attributes:{exclude:['createdAt', 'updatedAt']}
+        })
         return res.status(200).json({
             success:true,
-            residentProfiles
+            residentProfiles,
+            unitDetails
         })
     }
     catch(error){

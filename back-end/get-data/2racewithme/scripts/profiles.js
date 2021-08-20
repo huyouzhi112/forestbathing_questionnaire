@@ -1,9 +1,25 @@
 document.addEventListener('DOMContentLoaded', async function() {
     console.log("userType:",localStorage.getItem('userType'))
-    const residentProfiles = localStorage.getItem('userType') == 'Admin'? await getResidentsOfAdmin():  await getResidentsOfEPAU()
-    const table =await createListForEntity("resident", global.resident, residentProfiles, true, true, async (item) => {console.log(item)} )
+    const response = localStorage.getItem('userType') == 'Admin'? await getResidentsOfAdmin():  await getResidentsOfEPAU()
+    const table =await createListForEntity("resident", global.resident, response.residentProfiles, true, true,  async (entity) =>{
+        localStorage.setItem("usernameID", entity.username);
+        localStorage.setItem("entityType","resident")
+        localStorage.setItem("longUserID", entity.id);
+        window.location.replace("dashboard.html");
+    } )
         
     let body_pane = document.getElementById('body_pane');
     body_pane.innerHTML = '';
     body_pane.appendChild(table);
+    if(response.unitDetails){
+        const table_2 =await createListForEntity("unit", global.units, response.unitDetails, true, true, async (entity) =>{
+            localStorage.setItem("usernameID", "");
+            localStorage.setItem("entityType","unit")
+            localStorage.setItem("longUserID", entity.id);
+            window.location.replace("dashboard.html");
+        })
+        let body_pane_2 = document.getElementById('body_pane_2');
+        body_pane_2.innerHTML = '';
+        body_pane_2.appendChild(table_2);
+    }
  }, false)
