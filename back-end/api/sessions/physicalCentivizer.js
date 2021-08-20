@@ -106,7 +106,7 @@ router.post('/data', async function(req, res) {
             game_data.dataList.forEach(row => {
                 row.ip_address = getipaddress.getIp(req)
             })
-            // await race_with_me_data.sync({alter:true});
+            await race_with_me_data.sync({alter:true});
             const data_response = await race_with_me_data.bulkCreate(game_data.dataList);
             return res.status(201).json({
                 success: true,
@@ -203,7 +203,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 }
         })
         }
-        const distancePerPedal =  0.00675
+        const distancePerPedal =  0.00675 // in km
         if(userData.length >=1)
         {
             let timesPlayed = 0 //Array.from(userData.filter(data=>data.video_ends === 1)).length
@@ -216,17 +216,22 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let speedArray=[]
             let videos = {}
             let minutesInYear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            let weekMinutesInYear = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+            let thisWeekMinutes = [0, 0, 0, 0, 0, 0, 0]
             let averageSpeedInYear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            let weekSpeedInYear = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
             let time = 0
-            let counter = 0
+            let numInstances = 0
+            let numInstancesWeek = 0
             let prevMonth = -1
+            let prevWeek = -1
             userData.forEach(data=>{
                 if(video === "" && data.video_starts === 1){
                     video = data.video_title
                     startTime = data.timestamp
                 }
                 if(video !== ""){
-                    speedArray.push(data.pedals*distancePerPedal/(3600*5))
+                    speedArray.push(data.pedals*distancePerPedal*3600/5)
                 }
                 if(video === data.video_title && data.video_ends === 1){
                     speed[video] = speedArray
@@ -238,14 +243,25 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                         averageSpeed = averageSpeed / speedArray.length
                     }
                     time = data.timestamp
-                    minutesInYear[time.getMonth()] += data.timestamp - startTime
+                    minutesInYear[time.getMonth()] += time - startTime
+                    weekMinutesInYear[time.getMonth()][Math.floor(time.getDate()/7)] += time - startTime
+                    var today = new Date();
+                    if (time.getMonth() == today.getMonth() && (today.getDate() - time.getDate() < 7) && (today.getDay() - time.getDay() >= 0))
                     averageSpeedInYear[time.getMonth()] += averageSpeed
                     if (time.getMonth() != prevMonth && prevMonth != -1) {
-                        averageSpeedInYear[prevMonth] = averageSpeedInYear[prevMonth]/counter
-                        counter = 0;
+                        weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)] += averageSpeed
+                        if (Math.floor(time.getDate()/7) != prevWeek && prevWeek != -1) {
+                            weekSpeedInYear[prevMonth][prevWeek] = weekSpeedInYear[prevMonth][prevWeek]/numInstancesWeek
+                            numInstancesWeek = 0;
+                        }
+                        prevWeek = Math.floor(time.getDate()/7)
+                        numInstancesWeek++
+
+                        averageSpeedInYear[prevMonth] = averageSpeedInYear[prevMonth]/numInstances
+                        numInstances = 0;
                     }
                     prevMonth = time.getMonth()
-                    counter++
+                    numInstances++
                     totalTime += data.timestamp - startTime 
                     startTime = 0
                     speedArray=[]
@@ -261,15 +277,18 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             })
             for (var i = 0; i < minutesInYear.length; i++) {
                 minutesInYear[i] = 0.001*minutesInYear[i]/60
+                for (var j = 0; j < weekMinutesInYear[0].length; j++) {
+                    weekMinutesInYear[i][j] = 0.001*weekMinutesInYear[i][j]/60
+                }
             }
-            averageSpeedInYear[prevMonth] = averageSpeedInYear[prevMonth]/counter
+            averageSpeedInYear[prevMonth] = averageSpeedInYear[prevMonth]/numInstances
             // temporary solution
             // Math.round(averageSpeedInYear[prevMonth] + "e+2")  + "e-2";
             totalTime = 0.001*totalTime/60
             distanceCovered = distancePerPedal * distanceCovered
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, averageSpeedInYear}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, thisWeekMinutes, averageSpeedInYear, weekSpeedInYear}
             })
         }else{
             return res.status(200).json({
