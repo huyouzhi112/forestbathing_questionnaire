@@ -122,7 +122,9 @@ function createTitlesForEntity(entity_type, minimized) {
             return { first_name: "First Name", last_name: "Last Name" }
         }
         return { id:'researcherId', first_name: "First Name", last_name: "Last Name", email: "Email" }
-    } 
+    } else if (entity_type == global.units) {
+        return{ id:"Unit ID" }
+    }
 }
 function createListHTML(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunctionCreator, rowClickFunctionCreator) {
     let scrollableDiv = document.createElement('div')
@@ -220,8 +222,8 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunc
             let buttonClickFunction = buttonClickFunctionCreator;
             let view_button = createButton('View', 'btn btn-outline-info');
             view_button.addEventListener('click', async function (event) {
+                await buttonClickFunctionCreator(entity);
                 event.stopPropagation();
-                await changeToProfileBoard(entity);
             });
 
             let button_cell = document.createElement('td');
@@ -237,9 +239,9 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunc
         });
 
                  // if resident, add link to profile board
-                if (entity.user_type === global.resident) {
+                if (entity.user_type === global.resident ) {
                     data_row.addEventListener('click', async function (event) {
-                        await changeToProfileBoard(entity);
+                        await buttonClickFunctionCreator(entity);
                     });
                 }
         
@@ -248,13 +250,6 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunc
     });
 
     return table_body;
-}
-
-function changeToProfileBoard(entity) {
-    console.log(entity.username);
-    localStorage.setItem("usernameID", entity.username);
-    localStorage.setItem("longUserID", entity.id);
-    window.location.replace("dashboard.html");
 }
 
 function valueFromTitles(title, entity) {

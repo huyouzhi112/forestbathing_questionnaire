@@ -14,19 +14,18 @@ if (!token) {
 
 async function getResidentData() {
     try {
-        const longID = await noBodyPostData(`physical-centivizer/user-data/${localStorage.getItem("longUserID")}`, "GET");
+        let pathname = ""
+        if(localStorage.getItem('entityType') == 'unit'){
+            pathname = "unit-data"
+        }else{
+            pathname = "user-data"
+        }
+        const longID = await noBodyPostData(`physical-centivizer/${pathname}/${localStorage.getItem("longUserID")}`, "GET");
         if(!longID.userData){
             alert("User Does not have any data")
         }
         else{
-            localStorage.setItem('distanceCovered', longID.userData.distanceCovered);
-            localStorage.setItem('timesPlayed', longID.userData.timesPlayed);
-            localStorage.setItem('totalMapsDiscovered', longID.userData.totalMapsDiscovered);
-            localStorage.setItem('totalTime', longID.userData.totalTime);
-            localStorage.setItem('speed', JSON.stringify(longID.userData.speed));
-            localStorage.setItem('videos', JSON.stringify(longID.userData.videos));
-            localStorage.setItem('minutesInYear', JSON.stringify(longID.userData.minutesInYear));
-            localStorage.setItem('averageSpeedInYear', JSON.stringify(longID.userData.averageSpeedInYear));
+            return longID.userData;
         }
     } catch (e) {
         alert(e.message)
@@ -56,7 +55,9 @@ async function getResidentsOfAdmin() {
     try{
         const res = await noBodyPostData(`admin/${localStorage.getItem("userID")}/residents`, "GET")
         console.log(res)
-        return res.residentProfiles;
+        return { residentProfiles : res.residentProfiles,
+            unitDetails : res.unitDetails
+        };
     }catch(e){
         alert(e.message)
         return [];
@@ -66,7 +67,7 @@ async function getResidentsOfEPAU() {
     try{
         const res = await noBodyPostData(`EPAU/${localStorage.getItem("userID")}`, "GET")
         console.log(res)
-        return res.residentProfiles;
+        return {residentProfiles : res.residentProfiles};
     }catch(e){
         alert(e.message)
         return [];
