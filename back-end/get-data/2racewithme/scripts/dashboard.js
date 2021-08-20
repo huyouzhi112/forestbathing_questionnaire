@@ -30,7 +30,7 @@ async function main(){
             labels: Array.from(Array(speedLabels.length)).map((_, i) => 5 + i * 5), //[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195],
             datasets:[{
                 label:'Speed',
-                data: speed[document.getElementById("speedSelector").value], //[2, 1, 0, 5, 3, 1, 2, 20, 10, 22, 17, 9, 19, 3, 12, 11, 8, 15, 18, 18, 7, 15, 23, 11, 16, 10, 14, 7, 23, 22, 21, 16, 3, 19, 12, 5, 25, 20, 22, 24],
+                data: speed[document.getElementById("speedSelector").value],
                 backgroundColor: "#3eb4ba",
             }],
         }
@@ -144,10 +144,10 @@ async function main(){
 
         // let favMaps = JSON.parse(localStorage.getItem("videos")) || [];
         // let favMapsData = {
-        //     labels: Object.keys(favMaps), //['Toronto Harbourfront', 'London Sunset', 'Tokyo Night', 'Other'],
+        //     labels: Object.keys(favMaps),
         //     datasets:[{
         //         label:'Favourite Maps',
-        //         data: Object.values(favMaps), //[60, 20, 15, 5],
+        //         data: Object.values(favMaps),
         //         backgroundColor: colors,
         //     }],
         // }
@@ -177,10 +177,11 @@ async function main(){
 
         var today = new Date();
 
+        // MINUTES CARD
+
         let weekData = userData.thisWeekMinutes || []
         let monthData = userData.weekMinutesInYear || []
         let yearData = userData.minutesInYear || []
-        // let yearArray = Object.values(yearData)
 
         // ignore following two lines for now
         // var currMonthMinutes = today.getMonth()
@@ -190,8 +191,8 @@ async function main(){
         const days2021 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
         let weekNameMinutes = monthNames[today.getMonth()] + " " + (today.getDate()-today.getDay()+1) + " - " + (today.getDate()-today.getDay()+7); //"08/16" + " - " + "08/22";
-        let monthNameMinutes = monthNames[today.getMonth()]; //"August 2021";
-        let yearNameMinutes = today.getFullYear(); //"2021";
+        let monthNameMinutes = monthNames[today.getMonth()];
+        let yearNameMinutes = today.getFullYear();
         document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
         
         const weekMinutes = document.getElementById('weekButtonMinutes');
@@ -206,12 +207,12 @@ async function main(){
             labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
             datasets:[{
                 label:'solo',
-                data: weekData, //[44,10,30,46,20,20,31],
+                data: weekData,
                 backgroundColor:"#60b4b8"
             },
             {
                 label:'with family',
-                data: [], //[13,37,6,10,34,13,16],
+                data: [],
                 backgroundColor:"#6bd4db"
             }
         ]}
@@ -219,12 +220,12 @@ async function main(){
             labels:['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
             datasets:[{
                 label:'solo',
-                data: monthData[today.getMonth()], //[22,90,53,18],
+                data: monthData[today.getMonth()],
                 backgroundColor:"#60b4b8"
             },
             {
                 label:'with family',
-                data: [], //[30,12,4,71,2],
+                data: [],
                 backgroundColor:"#6bd4db"
             }
         ]}
@@ -232,12 +233,12 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'solo',
-                data: yearData, //[66,147,76,113,194,192,51,79,168,32,140,163],
+                data: yearData,
                 backgroundColor:"#60b4b8"
             },
             {
                 label:'with family',
-                data: [], //[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], //[78,198,54,68,15,98,152,193,181,26,77,97],
+                data: [],
                 backgroundColor:"#6bd4db"
             }
         ]}
@@ -287,12 +288,13 @@ async function main(){
             document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
         }
 
+        // AVERAGE SPEED CARD
 
         let averageSpeedInYear = userData.speedInYear || []
         let averageSpeedInYearArray = Object.values(averageSpeedInYear)
         let averageSpeedMonth = userData.weekSpeedInYear || []
 
-        // let weekNameAverageSpeed = "07/19 - 07/25";
+        // let weekNameAverageSpeed = "";
         let monthNameAverageSpeed = monthNames[today.getMonth()];
         let yearNameAverageSpeed = today.getFullYear();
         document.getElementById("timeFrameAverageSpeed").innerHTML = yearNameAverageSpeed;
@@ -309,7 +311,7 @@ async function main(){
         //     labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
         //     datasets:[{
         //         label:'Average Speed',
-        //         data:[0.7, 0.5, 0.3, 0.6, 0.9, 0.5, 0.4],
+        //         data: [],
         //         backgroundColor:"#3eb4ba"
         //     }]
         // }
@@ -317,7 +319,7 @@ async function main(){
             labels:['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
             datasets:[{
                 label:'Average Speed',
-                data: averageSpeedMonth[today.getMonth()], //[3.7, 4.5, 2.3, 5.6],
+                data: averageSpeedMonth[today.getMonth()],
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -325,7 +327,7 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'Average Speed',
-                data: averageSpeedInYearArray, //[2, 4, 2.5, 4.6, 1, 3.2, 7, 1, 3.5, 1.4, 3, 7.4],
+                data: averageSpeedInYearArray,
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -373,6 +375,89 @@ async function main(){
             averageSpeedBarChart.config.data = yearDataAverageSpeed;
             averageSpeedBarChart.update();
             document.getElementById("timeFrameAverageSpeed").innerHTML = yearNameAverageSpeed;
+        }
+
+        // DISTANCE CARD
+
+        let distanceInYear = userData.distanceInYear || []
+        let weekDistanceInYear = userData.weekDistanceInYear || []
+
+        // let weekNameDistance = "";
+        let monthNameDistance = monthNames[today.getMonth()];
+        let yearNameDistance = today.getFullYear();
+        document.getElementById("timeFrameDistance").innerHTML = yearNameDistance;
+        
+        // const weekDistance = document.getElementById('weekButtonDistance');
+        const monthDistance = document.getElementById('monthButtonDistance');
+        const yearDistance = document.getElementById('yearButtonDistance');
+
+        // weekDistance.addEventListener('click', changeWeekDistance);
+        monthDistance.addEventListener('click', changeMonthDistance);
+        yearDistance.addEventListener('click', changeYearDistance);
+
+        let weekDataDistance = {
+            labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+            datasets:[{
+                label:'Distance',
+                data: [],
+                backgroundColor:"#3eb4ba"
+            }]
+        }
+        let monthDataDistance = {
+            labels:['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
+            datasets:[{
+                label:'Distance',
+                data: weekDistanceInYear[today.getMonth()],
+                backgroundColor:"#3eb4ba"
+            }]
+        }
+        let yearDataDistance = {
+            labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
+            datasets:[{
+                label:'Distance',
+                data: distanceInYear,
+                backgroundColor:"#3eb4ba"
+            }]
+        }
+
+        let distanceChart = document.getElementById('distanceChart').getContext('2d');
+        let distanceBarChart = new Chart(distanceChart, {
+            type:'bar',
+            data:yearDataDistance,
+            options:{
+                maintainAspectRatio: false,
+                responsive: false,
+                plugins: {
+                    legend: {
+                        display: false,
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: {
+                            callback: function(value, index, values) {
+                                return value + 'km';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // function changeWeekDistance() {
+        //     distanceBarChart.config.data = weekDataDistance;
+        //     distanceBarChart.update();
+        //     document.getElementById("timeFrameDistance").innerHTML = weekNameDistance;
+        // }
+        function changeMonthDistance() {
+            distanceBarChart.config.data = monthDataDistance;
+            distanceBarChart.update();
+            document.getElementById("timeFrameDistance").innerHTML = monthNameDistance;
+        }
+        function changeYearDistance() {
+            distanceBarChart.config.data = yearDataDistance;
+            distanceBarChart.update();
+            document.getElementById("timeFrameDistance").innerHTML = yearNameDistance;
         }
     }
 }

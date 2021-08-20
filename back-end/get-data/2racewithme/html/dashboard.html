@@ -242,7 +242,6 @@
                                 <button id="yearButtonMinutes" class="myButton">year</button>
                             </div>
                             <script>
-                                // $('button').on('click', function(){
                                 $('#weekButtonMinutes').on('click', function(){
                                     $('button').removeClass('active_button_minutes');
                                     $(this).addClass('active_button_minutes');
@@ -269,7 +268,7 @@
                 </div>
 
                 <!-- Distance Pedalled Card -->
-                <!-- <div class="col-lg-6 mb-4">
+                <div class="col-lg-6 mb-4">
                     <smart-card class="basic-card">
                         <div class="card-content">
                             <span class="card-title">Distance Pedalled</span>
@@ -277,17 +276,17 @@
                                 <canvas id="distanceChart" width="300" height="300"></canvas>
                             </div>
                             <div class="wrapper">
-                                <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameDistance"></span> <i class="fa fa-caret-right"></i></div>
-                                <button id="weekButtonDistance" class="myButton">week</button>
+                                <div class="middle-black" id="timeFrameDistance"></div>
+                                <!-- <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameDistance"></span> <i class="fa fa-caret-right"></i></div> -->
+                                <!-- <button id="weekButtonDistance" class="myButton">week</button> -->
                                 <button id="monthButtonDistance" class="myButton">month</button>
                                 <button id="yearButtonDistance" class="myButton">year</button>
                             </div>
                             <script>
-                                // $('button').on('click', function(){
-                                $('#weekButtonDistance').on('click', function(){
-                                    $('button').removeClass('active_button_distance');
-                                    $(this).addClass('active_button_distance');
-                                });
+                                // $('#weekButtonDistance').on('click', function(){
+                                //     $('button').removeClass('active_button_distance');
+                                //     $(this).addClass('active_button_distance');
+                                // });
                                 $('#monthButtonDistance').on('click', function(){
                                     $('button').removeClass('active_button_distance');
                                     $(this).addClass('active_button_distance');
@@ -299,91 +298,12 @@
 
                                 //Week button active on page load
                                 $(document).ready(function(){
-                                    $('#weekButtonDistance').addClass('active_button_distance');
+                                    $('#yearButtonDistance').addClass('active_button_distance');
                                 });
-                            </script>
-                            <script>
-                                let weekNameDistance = "07/19 - 07/25";
-                                let monthNameDistance = "July 2021";
-                                let yearNameDistance = "2021";
-                                document.getElementById("timeFrameDistance").innerHTML = weekNameDistance;
-                                
-                                const weekDistance = document.getElementById('weekButtonDistance');
-                                const monthDistance = document.getElementById('monthButtonDistance');
-                                const yearDistance = document.getElementById('yearButtonDistance');
-
-                                weekDistance.addEventListener('click', changeWeekDistance);
-                                monthDistance.addEventListener('click', changeMonthDistance);
-                                yearDistance.addEventListener('click', changeYearDistance);
-
-                                let weekDataDistance = {
-                                    labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
-                                    datasets:[{
-                                        label:'Distance',
-                                        data:[0.7, 0.5, 0.3, 0.6, 0.9, 0.5, 0.4],
-                                        backgroundColor:"#3eb4ba"
-                                    }]
-                                }
-                                let monthDataDistance = {
-                                    labels:['week 1', 'week 2', 'week 3', 'week 4'],
-                                    datasets:[{
-                                        label:'Distance',
-                                        data:[3.7, 4.5, 2.3, 5.6],
-                                        backgroundColor:"#3eb4ba"
-                                    }]
-                                }
-                                let yearDataDistance = {
-                                    labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
-                                    datasets:[{
-                                        label:'Distance',
-                                        data:[2, 4, 2.5, 4.6, 1, 3.2, 7, 1, 3.5, 1.4, 3, 7.4],
-                                        backgroundColor:"#3eb4ba"
-                                    }]
-                                }
-
-                                let distanceChart = document.getElementById('distanceChart').getContext('2d');
-                                let distanceBarChart = new Chart(distanceChart, {
-                                    type:'bar',
-                                    data:weekDataDistance,
-                                    options:{
-                                        maintainAspectRatio: false,
-                                        responsive: false,
-                                        plugins: {
-                                            legend: {
-                                                display: false,
-                                            }
-                                        },
-                                        scales: {
-                                            y: {
-                                                ticks: {
-                                                    callback: function(value, index, values) {
-                                                        return value + 'km';
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                });
-
-                                function changeWeekDistance() {
-                                    distanceBarChart.config.data = weekDataDistance;
-                                    distanceBarChart.update();
-                                    document.getElementById("timeFrameDistance").innerHTML = weekNameDistance;
-                                }
-                                function changeMonthDistance() {
-                                    distanceBarChart.config.data = monthDataDistance;
-                                    distanceBarChart.update();
-                                    document.getElementById("timeFrameDistance").innerHTML = monthNameDistance;
-                                }
-                                function changeYearDistance() {
-                                    distanceBarChart.config.data = yearDataDistance;
-                                    distanceBarChart.update();
-                                    document.getElementById("timeFrameDistance").innerHTML = yearNameDistance;
-                                }
                             </script>
                         </div>
                     </smart-card>
-                </div> -->
+                </div>
 
                 <!-- Average Speed Card -->
                 <div class="col-lg-6 mb-4">
@@ -401,7 +321,6 @@
                                 <button id="yearButtonAverageSpeed" class="myButton">year</button>
                             </div>
                             <script>
-                                // $('button').on('click', function(){
                                 // $('#weekButtonAverageSpeed').on('click', function(){
                                 //     $('button').removeClass('active_button_AverageSpeed');
                                 //     $(this).addClass('active_button_AverageSpeed');
