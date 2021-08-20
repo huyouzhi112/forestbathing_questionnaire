@@ -25,14 +25,7 @@ async function getResidentData() {
             alert("User Does not have any data")
         }
         else{
-            localStorage.setItem('distanceCovered', longID.userData.distanceCovered);
-            localStorage.setItem('timesPlayed', longID.userData.timesPlayed);
-            localStorage.setItem('totalMapsDiscovered', longID.userData.totalMapsDiscovered);
-            localStorage.setItem('totalTime', longID.userData.totalTime);
-            localStorage.setItem('speed', JSON.stringify(longID.userData.speed));
-            localStorage.setItem('videos', JSON.stringify(longID.userData.videos));
-            localStorage.setItem('minutesInYear', JSON.stringify(longID.userData.minutesInYear));
-            localStorage.setItem('averageSpeedInYear', JSON.stringify(longID.userData.averageSpeedInYear));
+            return longID.userData;
         }
     } catch (e) {
         alert(e.message)
