@@ -288,7 +288,7 @@ async function main(){
         }
 
 
-        let averageSpeedInYear = userData.averageSpeedInYear || []
+        let averageSpeedInYear = userData.speedInYear || []
         let averageSpeedInYearArray = Object.values(averageSpeedInYear)
         let averageSpeedMonth = userData.weekSpeedInYear || []
 
@@ -314,10 +314,10 @@ async function main(){
         //     }]
         // }
         let monthDataAverageSpeed = {
-            labels:['week 1', 'week 2', 'week 3', 'week 4'],
+            labels:['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
             datasets:[{
                 label:'Average Speed',
-                data: averageSpeedMonth, //[3.7, 4.5, 2.3, 5.6],
+                data: averageSpeedMonth[today.getMonth()], //[3.7, 4.5, 2.3, 5.6],
                 backgroundColor:"#3eb4ba"
             }]
         }
