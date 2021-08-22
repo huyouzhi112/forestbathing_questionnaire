@@ -373,15 +373,7 @@ router.post('/braintagger', async function (req, res) {
             if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO Clinical Study
                 if (preData.name == "TagMeBigger") {
                     indTrial.isCongruent = t.isCongruent
-                } else if (preData.name == "TagMeWhere") {
-                    indTrial.holeProb = t.holeProb
-                }
-                
-                
-                /*else if (preData.name.includes("TagMeAgain")) {
-                    
-                    
-                }*/
+                } 
             } 
             if (preData.name == "TagMeQuick") {
 

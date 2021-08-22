@@ -96,10 +96,6 @@ module.exports = sequelize.define('tagme-uwo-clinical', {
       type: Sequelize.INTEGER,
       allowNull: true
     },
-    holeProb: {
-        type: Sequelize.FLOAT,
-        allowNull: true
-    },
     rewardCondition: {
       type: Sequelize.STRING(36),
       allowNull: true
