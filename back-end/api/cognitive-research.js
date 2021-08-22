@@ -281,13 +281,14 @@ router.get('/study/:studyId', async function (req, res) {
             break;
         case "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8": // UWO Clinical study
             selectQuery = 
-                `SELECT participantNumber,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
+                `SELECT participantNumber,block,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
                 FROM
                 (SELECT *
                 FROM
                     ((SELECT 
                         id,
                         participantNumber,
+                        blockNumber AS block,
                         congruentChance,
                         consecutiveCount,
                         studyId,
@@ -318,6 +319,7 @@ router.get('/study/:studyId', async function (req, res) {
                     ((SELECT 
                         id,
                         participantNumber,
+                        blockNumber AS block,
                         NULL AS congruentChance,
                         NULL AS consecutiveCount,
                         studyId,
