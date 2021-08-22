@@ -242,6 +242,7 @@ router.post('/braintagger', async function (req, res) {
             trialDB = tag_me_engagement_trials
             surveyDB = tag_me_engagement_questionnaire
         } else if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO-Clinical Study
+            delete preData.sessionNumber;
             preData.blockNumber = data.isPractice ? "practice" : "full";
             preData.rewardCondition = data.rewardCondition
             if (preData.name.includes("TagMeAgain")) {
@@ -374,9 +375,6 @@ router.post('/braintagger', async function (req, res) {
                     indTrial.isCongruent = t.isCongruent
                 } else if (preData.name == "TagMeWhere") {
                     indTrial.holeProb = t.holeProb
-                } else if (preData.name == "TagMeSwitch") {
-                    indTrial.rule = t.rule
-                    indTrial.ruleSwitch = t.ruleSwitch
                 }
                 
                 
@@ -510,7 +508,7 @@ router.post('/braintagger', async function (req, res) {
                 let indQuestion = {
                     cognitiveCentivizerId: aggregateData.id,
                     studyId: preData.studyId,
-                    ratings: data.survey['a1'],
+                    ratings: data.survey,
                     participantNumber: preData.participantNumber,
                 }
 
