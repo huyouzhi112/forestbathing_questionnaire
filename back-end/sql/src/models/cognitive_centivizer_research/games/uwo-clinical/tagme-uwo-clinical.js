@@ -40,10 +40,6 @@ module.exports = sequelize.define('tagme-uwo-clinical', {
       type: Sequelize.STRING(255),
       allowNull: true
     },
-    probability: {
-        type: Sequelize.FLOAT,
-        allowNull: true
-    },
     consecutiveCount: {
         type: Sequelize.INTEGER,
         allowNull: true
