@@ -318,9 +318,9 @@ router.get('/study/:studyId', async function (req, res) {
                     ((SELECT 
                         id,
                         participantNumber,
-                        congruentChance,
-                        consecutiveCount,
-                        holeProb,
+                        NULL AS congruentChance,
+                        NULL AS consecutiveCount,
+                        NULL AS holeProb,
                         studyId,
                         name,
                         startTime,
