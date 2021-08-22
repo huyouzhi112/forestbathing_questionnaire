@@ -17,6 +17,7 @@ const SystemSQL = require('../sql/src/models/long_term_care_models/system')
 const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
+const PhysicalUnitManager = require('../sql/src/models/physical_unit_manager')
 const LoginSQL = require('../sql/src/models/session_models/Physical_Centivizerv3/logins')
 
 // Import helper function
@@ -40,6 +41,8 @@ router.post('/login/:user_type/:userId', async function (req, res) {
         let user
         if (req.params.user_type == global.resident || req.params.user_type == 'EP' ) {
             user = await ResidentSQL.findByPk(req.params.userId)
+        } else if (req.params.user_type == "unit") {
+            user = await PhysicalUnitManager.findByPk(req.params.userId)
         } else {
             return res.status(400).json({
                 success: false,
@@ -52,17 +55,22 @@ router.post('/login/:user_type/:userId', async function (req, res) {
                 message: "Unable to fetch userID" + req.params.userId
             })
         }
-        const token = jwt.sign(
-            { email: user.username, userId: user.id, user_type: user.user_type, first_name:user.first_name, last_name:user.last_name },
-            process.env.JWT_KEY,
-            { expiresIn: "100h" }
-        );
+        let token;
+        if (req.params.user_type === "unit") {
+            token = jwt.sign({...user.dataValues}, process.env.JWT_KEY, {expiresIn: "100h"});
+        } else {
+            token = jwt.sign(
+                { email: user.username, userId: user.id, user_type: user.user_type, first_name:user.first_name, last_name:user.last_name },
+                process.env.JWT_KEY,
+                { expiresIn: "100h" });
+        }
+
         user['salt'] = ''
         user['saltedHash'] = ''
 
         //add to login table
         let loginValue 
-        if(req.params.user_type === global.resident|| req.params.user_type == 'EP'){
+        if(req.params.user_type === global.resident|| req.params.user_type == 'EP' || req.params.user_type === "unit"){
             loginValue = await LoginSQL.create({
                 isExternal: false,
                 residentId: req.params.userId,
