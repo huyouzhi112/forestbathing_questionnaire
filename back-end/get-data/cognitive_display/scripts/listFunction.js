@@ -159,6 +159,7 @@ function createTitles(entity_type, study) {
         } else if (study == "UWO Clinical") {
             return { // data fields for UWO Clinical Study
                 participantNumber: "participantNumber",
+                block: "block",
                 congruentChance: "probability",
                 consecutiveCount: "consecutive count",
                 startTime: "start time",
