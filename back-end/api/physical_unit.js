@@ -248,11 +248,24 @@ router.route('/manager')
 )
 
 router.route('/set-user/:usertype/:unitid/:userid').post(checkAuth, async function (req, res) {
+    /*
+        If nobody is using the unit then currentUserId = null and currentUserType = null
+        If a resident without a userid is using the unit then currentUserId = null and currentUserType = "unit"
+        If a standard resident is using the unit then currentUserId = the resident's id and currentUserType = "resident"
+    */
 	try {
 		console.log("setting user for unit")
+        let id = req.params.userid;
+        let type = req.params.usertype;
+        if (id === "null" || !id) {
+            id = null;
+        }
+        if (type === "null" || !type) {
+            type = null;
+        }
 		await PhysicalUnitManagerSQL.sync({ alter: true })
 		await PhysicalUnitManagerSQL.update(
-			{ 'currentUserId': req.params.userid, 'currentUserType': req.params.usertype }, { where: { id: req.params.unitid } })
+			{ 'currentUserId': id , 'currentUserType': type }, { where: { id: req.params.unitid }, omitNull: false })
 		return res.status(200).json({
 			success: true,
 			message: 'Current user set successfully'
