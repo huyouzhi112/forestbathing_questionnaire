@@ -1,8 +1,8 @@
 // API url
-const API_PREFIX = 'http://localhost:8000/api/'
-const BACKEND_URL = "http//localhost:8000"
-//  const API_PREFIX = 'https://braintagger.com:3001/api/'
-//  const BACKEND_URL = "https://braintagger.com:3001"
+// const API_PREFIX = 'http://localhost:8001/api/'
+// const BACKEND_URL = "http//localhost:8001"
+const API_PREFIX = 'https://braintagger.com:3001/api/'
+const BACKEND_URL = "https://braintagger.com:3001"
 
 let token = localStorage.getItem('token')
 if (!token) {
@@ -73,10 +73,10 @@ async function rentOutPhysicalUnit(unitId, renter_type, renterId) {
 async function postRegisterUnit(data) {
     return await postData(`physical-units/register`, "POST", data);
 }
-async function registerUnit(email, phone, unitId) {
+async function registerUnit(email, phone, unitId, userId) {
     let message = ""
     try {
-        const res = await postRegisterUnit({ email, phone, unitId })
+        const res = await postRegisterUnit({ email, phone, unitId, userId })
         message = res.message
     } catch (error) {
         message = String(error).split('/n')[0];
@@ -95,8 +95,8 @@ async function signUp(username, password, first_name, last_name, email, phone, u
         else if (user_type === "admin") {
             await createAdmin(userData)
         }
-        await login(user_type, username, password)
-        await postRegisterUnit({ email, phone, unitId })
+        const userDetails = await login(user_type, username, password)
+        await postRegisterUnit({ email, phone, unitId, userId: userDetails.user.id })
         message = "User created and unit linked successfully"
     }
     catch (error) {
