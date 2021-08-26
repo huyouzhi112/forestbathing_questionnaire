@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     let body_pane = document.getElementById('body_pane');
     body_pane.innerHTML = '';
     body_pane.appendChild(table);
-    if(response.unitDetails){
+    if(response.unitDetails && response.unitDetails.length > 0){
         const table_2 =await createListForEntity("unit", global.units, response.unitDetails, true, true, async (entity) =>{
             localStorage.setItem("usernameID", "");
             localStorage.setItem("entityType","unit")
@@ -21,5 +21,8 @@ document.addEventListener('DOMContentLoaded', async function() {
         let body_pane_2 = document.getElementById('body_pane_2');
         body_pane_2.innerHTML = '';
         body_pane_2.appendChild(table_2);
+    }
+    else{
+        document.getElementById('body_pane_2').hidden = true;
     }
  }, false)
