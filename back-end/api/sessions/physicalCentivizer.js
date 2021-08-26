@@ -234,7 +234,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 if(video !== ""){
                     speedArray.push(data.pedals*distancePerPedal*3600/5)
                 }
-                if(video === data.video_title && data.video_ends === 1){
+                if(video === data.video_title && data.video_ends !== 0){
                     speed[video] = speedArray
                     let averageSpeed = 0;
                     if (speedArray.length != 0) {

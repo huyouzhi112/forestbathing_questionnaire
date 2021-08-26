@@ -237,15 +237,16 @@
                             <div class="wrapper">
                                 <div class="middle-black" id="timeFrameMinutes"></div>
                                 <!-- <div class="time-icon"><i class="fa fa-caret-left" id="leftMinutes"></i> <span class="middle-black" id="timeFrameMinutes"></span> <i class="fa fa-caret-right"></i></div> -->
-                                <button id="weekButtonMinutes" class="myButton">week</button>
+                                <div class="time-icon"><i class="fa fa-caret-left" id="leftMinutes"></i> <i class="fa fa-caret-right" id="rightMinutes"></i></div>
+                                <!-- <button id="weekButtonMinutes" class="myButton">week</button> -->
                                 <button id="monthButtonMinutes" class="myButton">month</button>
                                 <button id="yearButtonMinutes" class="myButton">year</button>
                             </div>
                             <script>
-                                $('#weekButtonMinutes').on('click', function(){
-                                    $('button').removeClass('active_button_minutes');
-                                    $(this).addClass('active_button_minutes');
-                                });
+                                // $('#weekButtonMinutes').on('click', function(){
+                                //     $('button').removeClass('active_button_minutes');
+                                //     $(this).addClass('active_button_minutes');
+                                // });
                                 $('#monthButtonMinutes').on('click', function(){
                                     $('button').removeClass('active_button_minutes');
                                     $(this).addClass('active_button_minutes');
@@ -259,9 +260,6 @@
                                 $(document).ready(function(){
                                     $('#yearButtonMinutes').addClass('active_button_minutes');
                                 });
-                            </script>
-                            <script>
-                                
                             </script>
                         </div>
                     </smart-card>
@@ -342,7 +340,6 @@
                         </div>
                     </smart-card>
                 </div>
-
 
             </div>
         <!-- </div> -->

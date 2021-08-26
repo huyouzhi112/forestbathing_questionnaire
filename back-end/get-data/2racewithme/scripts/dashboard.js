@@ -181,25 +181,46 @@ async function main(){
 
         let weekData = userData.thisWeekMinutes || []
         let monthData = userData.weekMinutesInYear || []
+        monthData = Object.values(monthData)
+        var tempArray = [] // tempArray necessary for avoiding undefined array values for some reason
+        var total = 0
+        for (var i = 0; i < 12; i++) {
+            var tempNestedArray = []
+            for (var j = 0; j < 5; j++) {
+                tempNestedArray.push(monthData[i][j])
+                total += monthData[i][j]
+            }
+            tempArray.push(tempNestedArray)
+        }
         let yearData = userData.minutesInYear || []
 
-        // ignore following two lines for now
-        // var currMonthMinutes = today.getMonth()
-        // document.getElementById("leftMinutes") = currMonthMinutes
-
         const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        const days2021 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        const days2021 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] // to be used at a later time
 
-        let weekNameMinutes = monthNames[today.getMonth()] + " " + (today.getDate()-today.getDay()+1) + " - " + (today.getDate()-today.getDay()+7); //"08/16" + " - " + "08/22";
-        let monthNameMinutes = monthNames[today.getMonth()];
+        var visited = false; // to record current/first month to be displayed
+        var currMonthMinutes
+        if (!visited) {
+            currMonthMinutes = today.getMonth()
+            visited = true
+        }
+
+        var on_minutes_chart = false;
+
+        // let weekNameMinutes = monthNames[today.getMonth()] + " " + (today.getDate()-today.getDay()+1) + " - " + (today.getDate()-today.getDay()+7); // this method does not work for weeks in two months
+        let monthNameMinutes = monthNames[currMonthMinutes]
         let yearNameMinutes = today.getFullYear();
         document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
         
-        const weekMinutes = document.getElementById('weekButtonMinutes');
+        // const weekMinutes = document.getElementById('weekButtonMinutes');
         const monthMinutes = document.getElementById('monthButtonMinutes');
         const yearMinutes = document.getElementById('yearButtonMinutes');
 
-        weekMinutes.addEventListener('click', changeWeekMinutes);
+        let leftArrow = document.getElementById('leftMinutes');
+        leftArrow.addEventListener('click', prevMonth);
+        let rightArrow = document.getElementById('rightMinutes');
+        rightArrow.addEventListener('click', nextMonth);
+
+        // weekMinutes.addEventListener('click', changeWeekMinutes);
         monthMinutes.addEventListener('click', changeMonthMinutes);
         yearMinutes.addEventListener('click', changeYearMinutes);
 
@@ -220,7 +241,7 @@ async function main(){
             labels:['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
             datasets:[{
                 label:'solo',
-                data: monthData[today.getMonth()],
+                data: monthData[currMonthMinutes],
                 backgroundColor:"#60b4b8"
             },
             {
@@ -272,26 +293,63 @@ async function main(){
             }
         });
 
-        function changeWeekMinutes() {
-            minutesBarChart.config.data = weekDataMinutes;
-            minutesBarChart.update();
-            document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
-        }
+        // function changeWeekMinutes() {
+        //     minutesBarChart.config.data = weekDataMinutes;
+        //     minutesBarChart.update();
+        //     document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
+        // }
         function changeMonthMinutes() {
             minutesBarChart.config.data = monthDataMinutes;
             minutesBarChart.update();
             document.getElementById("timeFrameMinutes").innerHTML = monthNameMinutes;
+            on_minutes_chart = true;
         }
         function changeYearMinutes() {
             minutesBarChart.config.data = yearDataMinutes;
             minutesBarChart.update();
             document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
+            on_minutes_chart = false;
+        }
+
+        function prevMonth() {
+            if (!on_minutes_chart) return
+            if (currMonthMinutes > 0)
+                currMonthMinutes--;
+            for (var i = 0; i < 5; i++) {
+                minutesBarChart.data.datasets[0].data.pop()
+            }
+            for (var i = 0; i < 5; i++) {
+                minutesBarChart.data.datasets[0].data.push(tempArray[currMonthMinutes][i])
+            }
+            // console.log(monthData[currMonthMinutes])
+            // console.log(tempArray[currMonthMinutes])
+            // console.log(minutesBarChart.data.datasets[0])
+            monthNameMinutes = monthNames[currMonthMinutes]
+            document.getElementById('timeFrameMinutes').innerHTML = monthNames[currMonthMinutes]
+            minutesBarChart.update();
+        }
+
+        function nextMonth() {
+            if (!on_minutes_chart) return
+            if (currMonthMinutes < 11)
+                currMonthMinutes++;
+            for (var i = 0; i < 5; i++) {
+                minutesBarChart.data.datasets[0].data.pop()
+            }
+            for (var i = 0; i < 5; i++) {
+                minutesBarChart.data.datasets[0].data.push(tempArray[currMonthMinutes][i])
+            }
+            // console.log(monthData[currMonthMinutes])
+            // console.log(tempArray[currMonthMinutes])
+            // console.log(minutesBarChart.data.datasets[0])
+            monthNameMinutes = monthNames[currMonthMinutes]
+            document.getElementById('timeFrameMinutes').innerHTML = monthNames[currMonthMinutes]
+            minutesBarChart.update();
         }
 
         // AVERAGE SPEED CARD
 
         let averageSpeedInYear = userData.speedInYear || []
-        let averageSpeedInYearArray = Object.values(averageSpeedInYear)
         let averageSpeedMonth = userData.weekSpeedInYear || []
 
         // let weekNameAverageSpeed = "";
@@ -307,14 +365,14 @@ async function main(){
         monthAverageSpeed.addEventListener('click', changeMonthAverageSpeed);
         yearAverageSpeed.addEventListener('click', changeYearAverageSpeed);
 
-        // let weekDataAverageSpeed = {
-        //     labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
-        //     datasets:[{
-        //         label:'Average Speed',
-        //         data: [],
-        //         backgroundColor:"#3eb4ba"
-        //     }]
-        // }
+        let weekDataAverageSpeed = {
+            labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+            datasets:[{
+                label:'Average Speed',
+                data: [],
+                backgroundColor:"#3eb4ba"
+            }]
+        }
         let monthDataAverageSpeed = {
             labels:['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
             datasets:[{
@@ -327,7 +385,7 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'Average Speed',
-                data: averageSpeedInYearArray,
+                data: averageSpeedInYear,
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -342,15 +400,15 @@ async function main(){
                 plugins: {
                     legend: {
                         display: false,
-                        position: 'bottom'
+                        // position: 'bottom'
                     }
                 },
                 scales: {
                     x: {
-                        stacked: true,
+                        // stacked: true,
                     },
                     y: {
-                        stacked: true,
+                        // stacked: true,
                         ticks: {
                             callback: function(value, index, values) {
                                 return value + 'm/s';
