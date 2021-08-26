@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', async function() {
     console.log("userType:",localStorage.getItem('userType'))
-    const response = localStorage.getItem('userType') == 'Admin'? await getResidentsOfAdmin():  await getResidentsOfEPAU()
+    const response = localStorage.getItem('userType') == 'admin'? await getResidentsOfAdmin():  await getResidentsOfEPAU()
     const table =await createListForEntity("resident", global.resident, response.residentProfiles, true, true,  async (entity) =>{
         localStorage.setItem("usernameID", entity.username);
         localStorage.setItem("entityType","resident")

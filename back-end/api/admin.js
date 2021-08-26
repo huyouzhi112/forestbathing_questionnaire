@@ -317,8 +317,9 @@ router.get('/:adminID/residents',checkAuth,async (req,res)=>{
             })
         }
         let unitDetails=[]
+        await PhysicalUnitManagerSQL.sync({alter :true});
         unitDetails = await PhysicalUnitManagerSQL.findAll({
-            where:{managerEmail:adminDetails.email},
+            where:{managerId:adminDetails.id},
             attributes:{exclude:['createdAt', 'updatedAt']}
         })
         return res.status(200).json({
