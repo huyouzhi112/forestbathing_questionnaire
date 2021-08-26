@@ -224,6 +224,10 @@ canvas{
   background-color: #ffd391;
 }
 
+.active_button_AverageSpeed{
+  background-color: #ffd391;
+}
+
 .time-frame {
   color: black;
   font-size: 20px;
