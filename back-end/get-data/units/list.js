@@ -99,7 +99,7 @@ function createTitlesForEntity(entity_type, minimized) {
         return { id: "ID", name: "Name", length: "Length" }
     } else if (entity_type == global.units) {
         if (minimized) {
-            return { id: "ID" }
+            return { id: " Unit ID" }
         }
         return { id: "ID", affiliation_name:"Affiliation Name",EPAU_name:"EPAU's Name"}
     } else if (entity_type == global.affiliation) {

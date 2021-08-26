@@ -14,20 +14,70 @@
 </head>
 
 <body>
-    <h1>Register Your Unit</h1>
-    <h6>Only for Admins and EPAUs</h6>
-    <form onsubmit="registerUnit( email.value, phone.value,unitid.value); return false">
-        <input type="email" placeholder="Email" id='email' name='email' required>
-        <input type="tel" id="phone" name="phone" placeholder="Phone: 123-456-7890" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}"
-            required>
-        <input type="text" placeholder="unit ID" id='unitid' name='unitid' required>
+    <div id="loginBlock">
+        <h1>Login to register your unit</h1>
+        <h6>Only for Admins and EPAUs</h6>
+        <input type="text" placeholder="username" id='username'>
+        <input type="password" placeholder="password" id='password'>
+        <select name="" id="logintype" class='input' name='logintype'>
+            <option value="EPAU">EPAU</option>
+            <option value="admin">Admin</option>
+        </select>
+        <button  id="loginBtn" onclick="loginToRegister(logintype.value, username.value, password.value)">Login</button>
+    </div>
+    <form id="registerForm" onsubmit="registerUnit( email.value, phone.value,unitid.value, userid.value); return false" hidden>
+        <h1>Register Your Unit</h1>
+        <table>
+            <tr>
+                <th>
+                    User ID
+                </th>
+                <td>
+                    <input type="text" placeholder="User Id" id='userId' name='userid'>
+                </td>
+            </tr>
+            <tr>
+                <th>
+                    Email
+                </th>
+                <td>
+                    <input type="email" placeholder="Email" id='email' name='email' required> 
+                </td>
+            </tr>
+            <tr>
+                <th>
+                    Phone
+                </th>
+                <td>
+                    <input type="tel" id="phone" name="phone" placeholder="Phone: 123-456-7890" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" required>
+                </td>
+            </tr>
+            <tr>
+                <th>
+                    Unit ID
+                </th>
+                <td>
+                    <input type="text" placeholder="unit ID" id='unitid' name='unitid' required>
+                </td>
+            </tr>
+        </table>
         <br> <br>
         <input type="submit" value="Register" />
     </form>
 </body>
+<script src="./unit-register.js"></script>
 <style>
     form {
         margin: 20px;
+    }
+    div {
+        margin: 20px;
+    }
+    td{
+        padding:4px;
+    }
+    th{
+        padding: 4px;
     }
 </style>
 

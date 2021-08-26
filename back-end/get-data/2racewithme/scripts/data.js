@@ -60,17 +60,20 @@ async function getResidentsOfAdmin() {
         };
     }catch(e){
         alert(e.message)
-        return [];
+        return {};
     }
 }
 async function getResidentsOfEPAU() {
     try{
         const res = await noBodyPostData(`EPAU/${localStorage.getItem("userID")}`, "GET")
         console.log(res)
-        return {residentProfiles : res.residentProfiles};
+        const UnitDetailsResponse = await noBodyPostData(`EPAU/${localStorage.getItem("userID")}/units`, "GET")
+        return {residentProfiles : res.residentProfiles,
+            unitDetails : UnitDetailsResponse.unitDetails
+        };
     }catch(e){
         alert(e.message)
-        return [];
+        return {};
     }
 }
 async function getEPAUs(){
