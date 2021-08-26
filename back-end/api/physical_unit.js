@@ -197,13 +197,14 @@ router.route('/register')
                         message: "Only an admin or EPAU can register a unit"
                     })
                 }
-                let { email, phone, unitId } = req.body;
+                let { email, phone, unitId, userId } = req.body;
                 const createTableResponse = await PhysicalUnitManagerSQL.sync({ alter: true })
                 const response = await PhysicalUnitManagerSQL.create({
                     id: unitId,
                     managerType: req.userData.user_type,
                     managerEmail: email,
                     managerPhone: phone,
+                    managerId: userId,
                 })
                 return res.status(200).json({
                     success: true,
