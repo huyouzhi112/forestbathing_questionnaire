@@ -242,10 +242,20 @@ router.post('/braintagger', async function (req, res) {
             trialDB = tag_me_engagement_trials
             surveyDB = tag_me_engagement_questionnaire
         } else if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO-Clinical Study
+            delete preData.sessionNumber;
             preData.blockNumber = data.isPractice ? "practice" : "full";
             preData.rewardCondition = data.rewardCondition
             if (preData.name.includes("TagMeAgain")) {
                 preData.nBack = data.nBack
+                preData.maxMoleNum = data.maxMoleNum
+                preData.congruentChance = data.congruentChance
+            } else if (preData.name == "TagMeSwitch") {
+                preData.consecutiveCount = data.consecutiveCount
+            } else if (preData.name == "TagMeBigger") {
+                preData.congruentChance = data.congruentChance
+            } else if (preData.name == "TagMeWhere") {
+                preData.highProbChance = data.highProbChance
+                
             }
 
             DB = uwo_clinical
@@ -363,7 +373,7 @@ router.post('/braintagger', async function (req, res) {
             if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO Clinical Study
                 if (preData.name == "TagMeBigger") {
                     indTrial.isCongruent = t.isCongruent
-                }
+                } 
             } 
             if (preData.name == "TagMeQuick") {
 

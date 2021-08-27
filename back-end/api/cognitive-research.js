@@ -281,18 +281,16 @@ router.get('/study/:studyId', async function (req, res) {
             break;
         case "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8": // UWO Clinical study
             selectQuery = 
-                `SELECT participantNumber,probability,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
+                `SELECT participantNumber,block,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
                 FROM
                 (SELECT *
                 FROM
                     ((SELECT 
                         id,
                         participantNumber,
-                        probability,
+                        blockNumber AS block,
+                        congruentChance,
                         consecutiveCount,
-                        holeProb,
-                        rule,
-                        ruleSwitch,
                         studyId,
                         name,
                         startTime,
@@ -306,9 +304,12 @@ router.get('/study/:studyId', async function (req, res) {
                             reactionTime,
                             holeIds,
                             holeId,
+                            holeProb,
                             isCongruent,
                             moleTypes,
                             interactionType,
+                            rule,
+                            ruleSwitch,
                             NULL AS ratings
                     FROM
                         \`production_database\`.\`tagme-uwo-clinical-trials\`) AS data ON data.gameID = game.id) 
@@ -318,11 +319,9 @@ router.get('/study/:studyId', async function (req, res) {
                     ((SELECT 
                         id,
                         participantNumber,
-                        probability,
-                        consecutiveCount,
-                        holeProb,
-                        rule,
-                        ruleSwitch,
+                        blockNumber AS block,
+                        NULL AS congruentChance,
+                        NULL AS consecutiveCount,
                         studyId,
                         name,
                         startTime,
@@ -336,9 +335,12 @@ router.get('/study/:studyId', async function (req, res) {
                             NULL AS reactionTime,
                             NULL AS holeIds,
                             NULL AS holeId,
+                            NULL AS holeProb,
                             NULL AS isCongruent,
                             NULL AS moleTypes,
-                            NULL AS interactionType,
+                            NULL AS interactionType,   
+                            NULL AS rule,
+                            NULL AS ruleSwitch,
                             ratings
                     FROM
                         \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)

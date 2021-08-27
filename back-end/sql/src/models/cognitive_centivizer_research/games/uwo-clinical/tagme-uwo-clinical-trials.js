@@ -56,6 +56,18 @@ module.exports = sequelize.define('tagme-uwo-clinical-trial', {
       type: Sequelize.TINYINT,
       allowNull: true
     },
+    rule: {
+      type:Sequelize.STRING(255),
+      allowNull: true
+    },
+    ruleSwitch: {
+        type: Sequelize.BOOLEAN,
+        allowNull:true
+    },
+    holeProb: {
+      type:Sequelize.STRING(32),
+      allowNull: true
+    },
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
   });
