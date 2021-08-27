@@ -299,7 +299,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     speedInYear[i] = speedInYear[i]/speedInYearInstances[i]
                     distanceInYear[i] = distanceInYear[i]/speedInYearInstances[i]
                 }
-                for (var j = 0; j < weekSpeedInYear.length; j++) {
+                for (var j = 0; j < 5; j++) {
                     if (weekSpeedInYearInstances[i][j] != 0) {
                         weekSpeedInYear[i][j] = weekSpeedInYear[i][j]/weekSpeedInYearInstances[i][j]
                         weekDistanceInYear[i][j] = weekDistanceInYear[i][j]/weekSpeedInYearInstances[i][j]
