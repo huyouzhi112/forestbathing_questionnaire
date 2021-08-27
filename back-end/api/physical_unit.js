@@ -76,7 +76,6 @@ router.route('/')
             //get all affiliation unit histories
             const newUnit = await PhysicalUnitSQL.create()
 
-
             return res.status(200).json({
                 success: true,
                 unit: newUnit,
@@ -206,6 +205,9 @@ router.route('/register')
                     managerPhone: phone,
                     managerId: userId,
                 })
+                const videoSteamingController = require('../controllers/videostreaming');
+                await videoSteamingController.startSession(unitId, "unit");
+                console.log("check sessions");
                 return res.status(200).json({
                     success: true,
                     message: "Unit registered successfully"
