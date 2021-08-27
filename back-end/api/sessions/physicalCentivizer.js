@@ -31,6 +31,8 @@ const AdminSQL = require('../../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../../sql/src/models/long_term_care_models/affiliation')
 const GroupSQL = require('../../sql/src/models/long_term_care_models/group')
 const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user');
+const PhysicalUnitManagerSQL = require('../../sql/src/models/physical_unit_manager')
+
 
 /**
  * Old route for recieving 2RaceWithMe event data.
@@ -133,30 +135,53 @@ router.post('/data', async function(req, res) {
  */
 router.get('/game-data',checkAuth, async function(req, res)  {
         let query = "SELECT * FROM race_with_me_data"
+        let unitDetails = []
         try {
             switch (req.userData.user_type) {
 
                 case global.admin:
                     const admin = await AdminSQL.findByPk(req.userData.userID)
-                    const affiliation = await AffiliationSQL.findByPk(admin.affiliationId)
-                    const residents = await affiliation.getResident(
-                        {
-                            attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] },
-                            include: [
-                                { model: GroupSQL, as: global.group, through: { attributes: [] }, attributes: ['id'] },
-                                { model: EPAUSQL, foreignKey: 'ResidentControllerId', as: 'ResidentController', attributes: ['id', 'first_name', 'last_name', 'email'] },
-                            ],
-                        });
-                    const residentIds = residents.map(resident => resident.id)
-                    query += ` WHERE user_id IN (${residentIds.map(resident => `"${resident}"`).join(',')})`
+                    unitDetails = await PhysicalUnitManagerSQL.findAll({
+                        where:{managerId : admin.id},
+                        attributes:{exclude:['createdAt', 'updatedAt']}
+                    })
+                    if(admin.affiliationId){
+                        const affiliation = await AffiliationSQL.findByPk(admin.affiliationId)
+                        const residents = await affiliation.getResident(
+                            {
+                                attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] },
+                                include: [
+                                    { model: GroupSQL, as: global.group, through: { attributes: [] }, attributes: ['id'] },
+                                    { model: EPAUSQL, foreignKey: 'ResidentControllerId', as: 'ResidentController', attributes: ['id', 'first_name', 'last_name', 'email'] },
+                                ],
+                            });
+                        const residentIds = residents.map(resident => resident.id)
+                        query += ` WHERE user_id IN (${residentIds.map(resident => `"${resident}"`).join(',')})`
+                        if(unitDetails && unitDetails.length > 0)
+                            query += ` OR unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
+                        }
+                    else if(unitDetails && unitDetails.length > 0){
+                        query += ` WHERE unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
+                    }
                     break;
                 case global.EPAU:
                     const epau = await EPAUSQL.findByPk(req.userData.userID,
                         { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
                     );
+                    unitDetails = await PhysicalUnitManagerSQL.findAll({
+                        where:{managerId : epau.id},
+                        attributes:{exclude:['createdAt', 'updatedAt']}
+                    })
                     const residentProfiles = await epau.getResidents();
-                    const residentProfileIds = residentProfiles.map(resident => resident.id)
-                    query += ` WHERE user_id IN (${residentProfileIds.map(resident => `"${resident}"`).join(',')})`
+                    if(residentProfiles && residentProfiles.length > 0){
+                        const residentProfileIds = residentProfiles.map(resident => resident.id)
+                        query += ` WHERE user_id IN (${residentProfileIds.map(resident => `"${resident}"`).join(',')})`
+                        if(unitDetails && unitDetails.length > 0)
+                            query += ` OR unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
+                    }
+                    else if(unitDetails && unitDetails.length > 0)
+                        query += ` WHERE unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
+                    
                     break;
                 case global.system:
                 default:
