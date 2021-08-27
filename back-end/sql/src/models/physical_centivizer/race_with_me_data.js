@@ -16,6 +16,10 @@ module.exports = sequelize.define('race_with_me_data', {
     allowNull: false,
     primaryKey: true
   },
+  unit_timestamp: {
+    type: Sequelize.STRING(255),
+    allowNull: true
+  },
   ip_address: {
     type: Sequelize.STRING(255),
     allowNull: true
