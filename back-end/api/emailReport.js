@@ -106,18 +106,18 @@ async function usage_email(timestamp) {
         </html>`
         let usage_email = {
             from: 'centivizer.test@gmail.com',
-            to: 'gabriel.ken.bailey@gmail.com',
+            to: ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca'],
             subject: '2RaceWithMe Usage Report',
             html: email_html
         }
-        var transporter2 = nodemailer.createTransport({
+        var email_transporter = nodemailer.createTransport({
             service: 'Gmail',
             auth: {
-                user: 'centivizer.test@gmail.com',
-                pass: 'J#TUG?^96!_HA?dqzC]>Y&tM'
+                user: 'centivizer.labs@gmail.com',
+                pass: 'CentivizerPass1@'
             }
         });
-        await transporter2.sendMail(usage_email);
+        await email_transporter.sendMail(usage_email);
         console.log('Usage report sent.');
         
     } catch (e) {
