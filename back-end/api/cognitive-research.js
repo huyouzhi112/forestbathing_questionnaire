@@ -550,4 +550,39 @@ router.get('/study/:studyId/coda', async function (req, res) {
     }
 })
 
+const engagement_pnumSQL = require('../sql/src/models/cognitive_centivizer_research/engagement_pnum');
+router.route('/participantnumber/:studentNumber/:min/:max')
+    .get(async function (req, res) {
+        try {
+            let min = parseInt(req.params.min);
+            let max = parseInt(req.params.max);
+            let pnum = await engagement_pnumSQL.findByPk(req.params.studentNumber);
+            if (pnum === null) {
+                //Not found, must generate
+                const pnums = await engagement_pnumSQL.findAll({attributes: ['participantNumber']});
+                const nums = new Set(Array.from(pnums, x => x.participantNumber));
+                let temp;
+                while (pnum === null) {
+                    temp = Math.floor(Math.random() * (max-min)) + 1 + min;
+                    if (!(temp in nums)) {
+                        await engagement_pnumSQL.create({studentNumber: req.params.studentNumber, participantNumber: temp});
+                        pnum = temp;
+                    }
+                }
+            } else {
+                pnum = pnum.participantNumber;
+            }
+            return res.status(200).json({
+                success: true,
+                participantNumber: pnum
+            })
+            
+        } catch (e) {
+            return res.status(500).json({
+                success: false,
+                message: e.message
+            })
+        }
+    })
+
 module.exports = router;
