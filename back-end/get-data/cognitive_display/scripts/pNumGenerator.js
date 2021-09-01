@@ -10,8 +10,11 @@ $(document).ready(async function () {
             let study = document.getElementById('studyNameText').value;
             let studentNumber = document.getElementById('studentNumber').value;
 
-            if (isNaN(studentNumber) || studentNumber < 100000000 || studentNumber > 9999999999) {
-                document.getElementById("err_msg").innerHTML = "Not a valid student number.";
+            if (isNaN(studentNumber)) {
+               throw "Not a valid student number.";
+            } else if((studentNumber+'').length !== 10) {
+                // < 100000000 || studentNumber > 9999999999) {
+                throw "Must be 10 digits.";
             } else {
                 document.getElementById("err_msg").innerHTML = '';
             }
@@ -21,6 +24,7 @@ $(document).ready(async function () {
             document.getElementById("pnum").innerText = pnum;
             
         } catch (e) {
+            document.getElementById("err_msg").innerHTML = e;
             console.log(e)
         }
     })
