@@ -26,6 +26,11 @@ $(document).ready(async function () {
     })
 })
 
+/**
+ * Get's a student's participant number from the backend based on their student number.
+ * @param {string} studentNumber - Represents the student number.
+ * @returns {number|string} - Represents the participant number or an error message.
+ */
 async function fetchParticipantNumber(studentNumber){
     console.log('fetch')
     let min = 6000;
