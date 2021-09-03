@@ -580,7 +580,24 @@ async function getParticipantNumber(req, res) {
         let pnum = await engagement_pnumSQL.findByPk(req.params.studentNumber);
         if (pnum === null) {
             //Not found, must generate
-            const pnums = await engagement_pnumSQL.findAll({attributes: ['participantNumber']});
+            pnum = await engagement_pnumSQL.max('participantNumber');
+            //console.log(pnum)
+            
+            if  (!pnum) {
+                pnum = min;
+            } else {
+                pnum = pnum += 1;
+                if (pnum == max){
+                    return res.status(500).json({
+                        success: false,
+                        message: "Error: Maximum number of participants reached."
+                    })
+                }
+            }
+            await engagement_pnumSQL.create({studentNumber: req.params.studentNumber, participantNumber: pnum});
+
+            // Random generation method:
+            /*const pnums = await engagement_pnumSQL.findAll({attributes: ['participantNumber']});
             const nums = new Set(Array.from(pnums, x => x.participantNumber));
             if (nums.size > max-min){
                 return res.status(500).json({
@@ -595,7 +612,7 @@ async function getParticipantNumber(req, res) {
                     await engagement_pnumSQL.create({studentNumber: req.params.studentNumber, participantNumber: temp});
                     pnum = temp;
                 }
-            }
+            }*/
         } else {
             pnum = pnum.participantNumber;
         }
