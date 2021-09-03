@@ -17,7 +17,7 @@ $(document).ready(async function () {
 
             let pnum = await fetchParticipantNumber(studentNumber);
             console.log(pnum)
-            document.getElementById("pnum").innerText = pnum;
+            document.getElementById("pnum").innerText = 'Your participant number is '+pnum;
             
         } catch (e) {
             document.getElementById("err_msg").innerHTML = e;
