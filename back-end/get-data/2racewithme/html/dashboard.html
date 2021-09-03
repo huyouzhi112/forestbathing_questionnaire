@@ -234,9 +234,7 @@
                                 <canvas id="minutesChart" width="300" height="300"></canvas>
                             </div>
                             <div class="wrapper">
-                                <div class="middle-black" id="timeFrameMinutes"></div>
-                                <!-- <div class="time-icon"><i class="fa fa-caret-left" id="leftMinutes"></i> <span class="middle-black" id="timeFrameMinutes"></span> <i class="fa fa-caret-right"></i></div> -->
-                                <div class="time-icon"><i class="fa fa-caret-left" id="leftMinutes"></i> <i class="fa fa-caret-right" id="rightMinutes"></i></div>
+                                <div class="time-icon"><i class="fa fa-caret-left" id="leftMinutes"></i> <span class="middle-black" id="timeFrameMinutes"></span> <i class="fa fa-caret-right" id="rightMinutes"></i></div>
                                 <!-- <button id="weekButtonMinutes" class="myButton">week</button> -->
                                 <button id="monthButtonMinutes" class="myButton">month</button>
                                 <button id="yearButtonMinutes" class="myButton">year</button>
@@ -255,9 +253,9 @@
                                     $(this).addClass('active_button_minutes');
                                 });
 
-                                //Week button active on page load
+                                //Month button active on page load
                                 $(document).ready(function(){
-                                    $('#yearButtonMinutes').addClass('active_button_minutes');
+                                    $('#monthButtonMinutes').addClass('active_button_minutes');
                                 });
                             </script>
                         </div>
@@ -273,8 +271,7 @@
                                 <canvas id="distanceChart" width="300" height="300"></canvas>
                             </div>
                             <div class="wrapper">
-                                <div class="middle-black" id="timeFrameDistance"></div>
-                                <!-- <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameDistance"></span> <i class="fa fa-caret-right"></i></div> -->
+                                <div class="time-icon"><i class="fa fa-caret-left" id="leftDistance"></i> <span class="middle-black" id="timeFrameDistance"></span> <i class="fa fa-caret-right" id="rightDistance"></i></div>
                                 <!-- <button id="weekButtonDistance" class="myButton">week</button> -->
                                 <button id="monthButtonDistance" class="myButton">month</button>
                                 <button id="yearButtonDistance" class="myButton">year</button>
@@ -293,9 +290,9 @@
                                     $(this).addClass('active_button_distance');
                                 });
 
-                                //Week button active on page load
+                                //Month button active on page load
                                 $(document).ready(function(){
-                                    $('#yearButtonDistance').addClass('active_button_distance');
+                                    $('#monthButtonDistance').addClass('active_button_distance');
                                 });
                             </script>
                         </div>
@@ -311,8 +308,7 @@
                                 <canvas id="averageSpeedChart" width="300" height="300"></canvas>
                             </div>
                             <div class="wrapper">
-                                <div class="middle-black" id="timeFrameAverageSpeed"></div>
-                                <!-- <div class="time-icon"><i class="fa fa-caret-left"></i> <span class="middle-black" id="timeFrameAverageSpeed"></span> <i class="fa fa-caret-right"></i></div> -->
+                                <div class="time-icon"><i class="fa fa-caret-left" id="leftSpeed"></i> <span class="middle-black" id="timeFrameAverageSpeed"></span> <i class="fa fa-caret-right" id="rightSpeed"></i></div>
                                 <!-- <button id="weekButtonAverageSpeed" class="myButton">week</button> -->
                                 <button id="monthButtonAverageSpeed" class="myButton">month</button>
                                 <button id="yearButtonAverageSpeed" class="myButton">year</button>
@@ -331,9 +327,9 @@
                                     $(this).addClass('active_button_AverageSpeed');
                                 });
 
-                                //Week button active on page load
+                                //Month button active on page load
                                 $(document).ready(function(){
-                                    $('#yearButtonAverageSpeed').addClass('active_button_AverageSpeed');
+                                    $('#monthButtonAverageSpeed').addClass('active_button_AverageSpeed');
                                 });
                             </script>
                         </div>
