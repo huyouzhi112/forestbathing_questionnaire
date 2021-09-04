@@ -227,7 +227,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let thisWeekDistance = [0, 0, 0, 0, 0, 0, 0]
             let time = 0
             userData.forEach(data=>{
-                if(video === "" && data.video_starts === 1){
+                if(video === "" && data.video_starts !== 0){
                     video = data.video_title
                     startTime = data.timestamp
                 }
