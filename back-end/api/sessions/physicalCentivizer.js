@@ -108,7 +108,7 @@ router.post('/data', async function(req, res) {
             game_data.dataList.forEach(row => {
                 row.ip_address = getipaddress.getIp(req)
             })
-            //await race_with_me_data.sync({alter:true});
+            await race_with_me_data.sync({alter:true});
             const data_response = await race_with_me_data.bulkCreate(game_data.dataList);
             return res.status(201).json({
                 success: true,
