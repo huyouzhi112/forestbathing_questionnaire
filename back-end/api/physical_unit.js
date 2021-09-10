@@ -12,6 +12,7 @@ const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
+const redisServerConnection = require('../redis/connection')
 
 
 const PhysicalUnitSQL = require('../sql/src/models/physical_unit');
@@ -206,6 +207,7 @@ router.route('/register')
                     managerPhone: phone,
                     managerId: userId,
                 })
+                await redisServerConnection.startSession(unitId,"unit")
                 return res.status(200).json({
                     success: true,
                     message: "Unit registered successfully"

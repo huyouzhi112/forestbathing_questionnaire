@@ -65,7 +65,7 @@ client.on('error', function (err) {
 });
 
 // Called when account is made, or system start up
-async function startSession(userId, user_type){
+async export function startSession(userId, user_type){
     try{
         const session = await redis_exists(`session_${user_type}_${userId}`)
         if(session){
