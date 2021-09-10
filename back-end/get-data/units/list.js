@@ -67,7 +67,7 @@ function createSearchBar(entities, recreateListFunction){
 function createTitlesForEntity(entity_type, minimized) {
     if (entity_type == global.resident) {
         if (minimized) {
-            return { first_name: "First Name", last_name: "Last Name" }
+            return { id: "Resident ID", username: "Username" }
         }
         return { first_name: "First Name", last_name: "Last Name", age: "Age", group: "# of Groups", friends: "# of Friends", ResidentController: "Caregiver" }
     } else if (entity_type == global.staff) {
