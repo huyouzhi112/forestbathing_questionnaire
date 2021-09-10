@@ -142,16 +142,6 @@ async function main(){
             'rgb(12,10,62)'
         ];
 
-        // let favMaps = JSON.parse(localStorage.getItem("videos")) || [];
-        // let favMapsData = {
-        //     labels: Object.keys(favMaps),
-        //     datasets:[{
-        //         label:'Favourite Maps',
-        //         data: Object.values(favMaps),
-        //         backgroundColor: colors,
-        //     }],
-        // }
-
         let favMapsChart = document.getElementById('favMapsChart').getContext('2d');
         let favMapsDonutChart = new Chart(favMapsChart, {
             type:'doughnut',
