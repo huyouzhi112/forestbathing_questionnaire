@@ -9,6 +9,23 @@ const sequelize = require('../sql/database/connection')
 // This is not a very secure way to do this but with the other method (oauth)
 // there is a rate limit of 100 emails per token unless we publish the app
 
+//Emails which will receive the full report
+let full_report_reveivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca'];
+
+// Who will receive ip-specific reports. Has structure ip_address: array of emails, report type name, reciever(s) name or identifier. Last two are optional, only email(s) are needed. 
+let ip_specific = {
+    /* "::ffff:127.0.0.1::ffff:127.0.0.1": {
+        emails: ["gabriel.ken.bailey@gmail.com"],
+        type: "LOCAL TEST",
+        name: "Tester"
+    }, */ //For testing, local ip
+    "::ffff:142.166.42.222::ffff:142.166.42.222": {
+        emails: ["dbarton@ycc-cira.ca"],
+        type: "YCC",
+        name: "Debbie",
+    }
+} //Should eventually be stored in the db (though at that point these reports will have been replaced by the dashboard)
+
 /**
  * Sends a usage report email for 2RaceWithMe data for the last 24h.
  * @param {timestamp} timestamp - The timestamp from which the previous 24h is calculated from.
@@ -82,7 +99,7 @@ async function usage_email(timestamp) {
         let usage_email = {
             from: 'centivizer.labs@gmail.com',
             //to: ['gabriel.ken.bailey@gmail.com'], //For testing
-            to: ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca'],
+            to: full_report_reveivers,
             subject: '2RaceWithMe Usage Report',
             html: email_html
         }
@@ -98,18 +115,7 @@ async function usage_email(timestamp) {
         await email_transporter.sendMail(usage_email);
         console.log('Usage report sent.');
 
-        let ip_specific = {
-            /* "::ffff:127.0.0.1::ffff:127.0.0.1": {
-                emails: ["gabriel.ken.bailey@gmail.com"],
-                type: "LOCAL TEST",
-                name: "Tester"
-            }, */ //For testing, local ip
-            "::ffff:142.166.42.222::ffff:142.166.42.222": {
-                emails: ["dbarton@ycc-cira.ca"],
-                type: "YCC",
-                name: "Debbie",
-            }
-        }
+        
         for(const i in locations) {
             if (locations[i].loc in ip_specific){
                 let loc_videos = []
