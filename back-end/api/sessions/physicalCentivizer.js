@@ -219,15 +219,22 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             userData = await race_with_me_data.findAll({
             where:{
                 user_id:req.params.userId
-            }
+            },
+            order: [
+                ['timestamp', 'ASC']
+            ],
         })
         } else if (dataType == 'unit-data'){
             userData = await race_with_me_data.findAll({
                 where:{
                     unit_id : req.params.userId
-                }
+                },
+                order: [
+                    ['timestamp', 'ASC']
+                ],
         })
         }
+        console.log("user data count", userData.length)
         const distancePerPedal =  0.00675 // in km
         if(userData.length >=1)
         {
