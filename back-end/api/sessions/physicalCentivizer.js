@@ -219,15 +219,22 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             userData = await race_with_me_data.findAll({
             where:{
                 user_id:req.params.userId
-            }
+            },
+            order: [
+                ['timestamp', 'ASC']
+            ],
         })
         } else if (dataType == 'unit-data'){
             userData = await race_with_me_data.findAll({
                 where:{
                     unit_id : req.params.userId
-                }
+                },
+                order: [
+                    ['timestamp', 'ASC']
+                ],
         })
         }
+        console.log("user data count", userData.length)
         const distancePerPedal =  0.00675 // in km
         if(userData.length >=1)
         {
@@ -251,10 +258,12 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let weekDistanceInYear = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
             let thisWeekDistance = [0, 0, 0, 0, 0, 0, 0]
             let time = 0
+            let startedButNotEnded = false;
             userData.forEach(data=>{
                 if(video === "" && data.video_starts !== 0){
                     video = data.video_title
                     startTime = data.timestamp
+                    startedButNotEnded = true
                 }
                 if(video !== ""){
                     speedArray.push(data.pedals*distancePerPedal*3600/5)
@@ -292,6 +301,11 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                         videos[video] = 1
                     }
                     video = ""
+                    startedButNotEnded = false
+                }
+                if (startedButNotEnded === true && video !== data.video_title) {
+                    video = ""
+                    startedButNotEnded = false
                 }
             })
             for (var i = 0; i < speedInYear.length; i++) {
