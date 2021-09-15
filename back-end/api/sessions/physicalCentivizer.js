@@ -289,8 +289,8 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)] += averageSpeed
                     weekSpeedInYearInstances[time.getMonth()][Math.floor(time.getDate()/7)]++
                     totalTime += time - startTime
-                    distanceInYear[time.getMonth()] = distancePerPedal*speedInYear[time.getMonth()]*minutesInYear[time.getMonth()]/60000
-                    weekDistanceInYear[time.getMonth()][Math.floor(time.getDate()/7)] += distancePerPedal*weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)]*weekMinutesInYear[time.getMonth()][Math.floor(time.getDate()/7)]/60000
+                    // distanceInYear[time.getMonth()] = distancePerPedal*speedInYear[time.getMonth()]*minutesInYear[time.getMonth()]/60000
+                    // weekDistanceInYear[time.getMonth()][Math.floor(time.getDate()/7)] += distancePerPedal*weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)]*weekMinutesInYear[time.getMonth()][Math.floor(time.getDate()/7)]/60000
                     startTime = 0
                     speedArray=[]
                     timesPlayed++
@@ -311,12 +311,12 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             for (var i = 0; i < speedInYear.length; i++) {
                 if (speedInYearInstances[i] != 0) {
                     speedInYear[i] = speedInYear[i]/speedInYearInstances[i]
-                    distanceInYear[i] = distanceInYear[i]/speedInYearInstances[i]
+                    // distanceInYear[i] = distanceInYear[i]/speedInYearInstances[i]
                 }
                 for (var j = 0; j < 5; j++) {
                     if (weekSpeedInYearInstances[i][j] != 0) {
                         weekSpeedInYear[i][j] = weekSpeedInYear[i][j]/weekSpeedInYearInstances[i][j]
-                        weekDistanceInYear[i][j] = weekDistanceInYear[i][j]/weekSpeedInYearInstances[i][j]
+                        // weekDistanceInYear[i][j] = weekDistanceInYear[i][j]/weekSpeedInYearInstances[i][j]
                     }
                 }
             }
@@ -328,6 +328,12 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             }
             totalTime = 0.001*totalTime/60
             distanceCovered = distancePerPedal * distanceCovered
+            for (var i = 0; i < 12; i++) {
+                for (var j = 0; j < 5; j++) {
+                    weekDistanceInYear[i][j] += weekSpeedInYear[i][j]*weekMinutesInYear[i][j]/60
+                    distanceInYear[i] += weekSpeedInYear[i][j]*weekMinutesInYear[i][j]/60
+                }
+            }
             return res.status(200).json({
                 success: true,
                 userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, thisWeekMinutes, speedInYear, weekSpeedInYear, distanceInYear, weekDistanceInYear}
