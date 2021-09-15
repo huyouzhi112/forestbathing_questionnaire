@@ -305,6 +305,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 }
                 if (startedButNotEnded === true && video !== data.video_title) {
                     video = ""
+                    startedButNotEnded = false
                 }
             })
             for (var i = 0; i < speedInYear.length; i++) {
