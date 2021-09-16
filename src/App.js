@@ -1,0 +1,45 @@
+import React, { lazy, Suspense } from "react";
+import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
+import "./components/style.css"
+
+//Import all components
+import Navbar from "./components/Navbar";
+const Landing = lazy(() => import("./components/Landing"));
+const TextMessage = lazy(() => import("./components/TextMessage"));
+const Login = lazy(() => import("./components/Login"));
+const ResetPassword = lazy(() => import("./components/ResetPassword"));
+const Register = lazy(() => import("./components/Register"));
+const Imageupload = lazy(() => import("./components/Imageupload"));
+const Chat = lazy(() => import("./components/Chat"));
+
+const renderLoader = () => (
+    <div className="spinner-container">
+        <div className="spinner-border" role="status">
+            <span className="sr-only">Loading...</span>
+        </div>
+    </div>
+);
+
+const App = () => (
+    
+    <div className="container">
+        <Router>
+        
+            <Navbar />
+            <Suspense fallback={renderLoader()}>
+                <Switch>
+                    <Route path="/" exact component={Landing} />
+                    <Route path="/text/" exact component={TextMessage} />
+                    <Route path="/image/" exact component={Imageupload} />
+                    <Route path="/Login" component={Login} />
+                    <Route path="/ResetPassword" component={ResetPassword} />
+                    <Route path="/Register" component={Register} />
+                    <Route path="/Chat" component={Chat} />
+
+                </Switch>
+            </Suspense>
+        </Router>
+    </div>
+);
+
+export default App;

@@ -1,0 +1,1 @@
+{"version":3,"sources":["webpack://src/components/style.css"],"names":[],"mappings":"AAAA,yBACI,gBACJ","file":"main.b779e0d0.chunk.css","sourcesContent":[".rce-mbox-photo--img img{\r\n    max-height: 300px;\r\n}\r\n"]}
