@@ -103,7 +103,7 @@ async function main(){
         // grouping smalls slices method obtained from https://stackoverflow.com/questions/61212912/how-to-group-smaller-pie-chart-slices-together-to-improve-readability-in-chartjs
         const values = Object.values(favMaps).map(v => Number(v));
         const valueSum = values.reduce((a, b) => a + b, 0);
-        const thresholdPercent = 1;
+        const thresholdPercent = 1.5;
         const slices = values.map((v, i) => ({ label: labels[i], value: v }))
         .reduce((accumulator, currObj) => {
             const percent = 100 * currObj.value / valueSum;
