@@ -100,10 +100,11 @@ async function main(){
 
         let favMaps = userData.videos || [];
         let labels = Object.keys(favMaps);
+
         // grouping smalls slices method obtained from https://stackoverflow.com/questions/61212912/how-to-group-smaller-pie-chart-slices-together-to-improve-readability-in-chartjs
         const values = Object.values(favMaps).map(v => Number(v));
         const valueSum = values.reduce((a, b) => a + b, 0);
-        const thresholdPercent = 1.5;
+        const thresholdPercent = 0; // point at which entries should be grouped under "Other"
         const slices = values.map((v, i) => ({ label: labels[i], value: v }))
         .reduce((accumulator, currObj) => {
             const percent = 100 * currObj.value / valueSum;
@@ -119,6 +120,27 @@ async function main(){
             return accumulator;
         }, []);
 
+        let myLabels = slices.map(o => o.label);
+        let myData = slices.map(o => o.value);
+
+        arrayOfObj = myLabels.map(function(d, i) {
+            return {
+                label: d,
+                data: myData[i] || 0
+            };
+        });
+        sortedArrayOfObj = arrayOfObj.sort(function(a, b) {
+            return b.data - a.data;
+        });
+        
+        newArrayLabel = [];
+        newArrayData = [];
+        sortedArrayOfObj.forEach(function(d){
+        newArrayLabel.push(d.label);
+        newArrayData.push(d.data);
+        });
+
+        // colours repeat after 20 entries
         let colors = [
             'rgb(107,212,219)',
             'rgb(246,127,119)',
@@ -143,22 +165,44 @@ async function main(){
         ];
 
         let favMapsChart = document.getElementById('favMapsChart').getContext('2d');
-        let favMapsDonutChart = new Chart(favMapsChart, {
-            type:'doughnut',
+        // previously a donut chart, but not practical for large amount of data
+        // let favMapsDonutChart = new Chart(favMapsChart, {
+        //     type:'doughnut',
+        //     data: {
+        //         labels: slices.map(o => o.label),
+        //         datasets: [{
+        //             data: slices.map(o => o.value),
+        //             backgroundColor: colors,
+        //             borderWidth: 1
+        //         }]
+        //     },
+        //     options:{
+        //         maintainAspectRatio: false,
+        //         responsive: false,
+        //         plugins: {
+        //             legend: {
+        //                 display: true,
+        //                 position: 'bottom',
+        //             }
+        //         }
+        //     }
+        // });
+        let favMapsBarChart = new Chart (favMapsChart, {
+            type:'bar',
             data: {
-                labels: slices.map(o => o.label),
+                labels: newArrayLabel,
                 datasets: [{
-                    data: slices.map(o => o.value),
-                    backgroundColor: colors,
-                    borderWidth: 1
+                    data: newArrayData,
+                    backgroundColor: colors
                 }]
             },
             options:{
                 maintainAspectRatio: false,
                 responsive: false,
+                indexAxis: 'y',
                 plugins: {
                     legend: {
-                        display: true,
+                        display: false,
                         position: 'bottom',
                     }
                 }
