@@ -40,6 +40,13 @@ let email = {
     text: email_body
 }
 
+/**
+ * Route sending new resident email notifications.
+ * @name post/
+ * @function
+ * @inner
+ * @param {string} path - Path added to this router's URL
+ */
 router.route('/')
     .post(async (req, res) => {
         try {
@@ -60,4 +67,27 @@ router.route('/')
             })
         }
     })
+
+//For testing usage_email function using postman
+/*router.route('/usage')
+    .post(async (req, res) => {
+        try {
+            let date = new Date();
+            let timeStamp = date.getTime();
+            timeStamp -= timeStamp % (24 * 60 * 60 * 1000)+1;
+            usage_email(timeStamp);
+            //let d = new Date();
+            //usage_email(d.getTime());
+            return res.status(201).json({
+                success: true,
+                message: "Email sent successfully"
+            })
+        } catch (e) {
+            console.log(e)
+            return res.status(500).json({
+                success: false,
+            })
+        }
+    })*/
+
 module.exports = router;

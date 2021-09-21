@@ -163,7 +163,18 @@ router.put('/study/change_head_researcher/:studyId/:researcherId',async function
         })
     }
 })
-router.get('/study/:studyId', async function (req, res) {
+
+router.get('/study/:studyId', getStudy);
+ /**
+  * Retrieves all data for a given study.
+  * @param {object} req - has ~3 parameters under req.params :
+  * @param {string} req.params.studyID      - The sql id of the study.
+  * @param {string} req.userData.user_type  - The type of user making the request (researcher or system).
+  * @param {string} req.userData.userID     - The sql id of the researcher making the request.
+  * @param {object} res - ...
+  * @returns response object where 'sessions' has either [results,metadata] or an error message.
+  */
+async function getStudy(req, res) {
     var selectQuery;
     switch(req.params.studyId) {
         case "668ce7d1-5c58-48dc-99e1-625a5801f210":  // TAG-ME CODA -- currently not in use and will need to implement later
@@ -396,7 +407,7 @@ router.get('/study/:studyId', async function (req, res) {
             message: e.message
         })
     }
-})
+}
 
 router.get('/study/:studyId/participant/:pNum', async function (req, res) {
     try {
@@ -549,5 +560,73 @@ router.get('/study/:studyId/coda', async function (req, res) {
         })
     }
 })
+
+const engagement_pnumSQL = require('../sql/src/models/cognitive_centivizer_research/engagement_pnum');
+router.route('/participantnumber/:studentNumber/:min/:max')
+    .get(getParticipantNumber)
+ /**
+  * Retrieves particpant number given a student number and a min-max range for the participant numbers.
+  * @param {object} req - has 3 parameters under req.params :
+  * @param {string} req.params.studentNumber  - Represents the 10 digit student number.
+  * @param {string} req.params.min            - Represents the minimum participant number.
+  * @param {string} req.params.max            - Represents the maximum participant number.
+  * @param {object} res - ...
+  * @returns response object
+  */
+async function getParticipantNumber(req, res) {
+    try {
+        let min = parseInt(req.params.min);
+        let max = parseInt(req.params.max);
+        let pnum = await engagement_pnumSQL.findByPk(req.params.studentNumber);
+        if (pnum === null) {
+            //Not found, must generate
+            pnum = await engagement_pnumSQL.max('participantNumber');
+            //console.log(pnum)
+            
+            if  (!pnum) {
+                pnum = min;
+            } else {
+                pnum = pnum += 1;
+                if (pnum == max){
+                    return res.status(500).json({
+                        success: false,
+                        message: "Error: Maximum number of participants reached."
+                    })
+                }
+            }
+            await engagement_pnumSQL.create({studentNumber: req.params.studentNumber, participantNumber: pnum});
+
+            // Random generation method:
+            /*const pnums = await engagement_pnumSQL.findAll({attributes: ['participantNumber']});
+            const nums = new Set(Array.from(pnums, x => x.participantNumber));
+            if (nums.size > max-min){
+                return res.status(500).json({
+                    success: false,
+                    message: "Error: Maximum number of participants reached."
+                })
+            }
+            let temp;
+            while (pnum === null) {
+                temp = Math.floor(Math.random() * (max-min)) + 1 + min;
+                if (!(temp in nums)) {
+                    await engagement_pnumSQL.create({studentNumber: req.params.studentNumber, participantNumber: temp});
+                    pnum = temp;
+                }
+            }*/
+        } else {
+            pnum = pnum.participantNumber;
+        }
+        return res.status(200).json({
+            success: true,
+            participantNumber: pnum
+        })
+        
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            message: e.message
+        })
+    }
+}
 
 module.exports = router;

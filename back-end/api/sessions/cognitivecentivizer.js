@@ -572,7 +572,25 @@ router.get('/braintagger/lastsession/:studyID/:gameName/:pNum/:sessionNum/:isPra
     }
 })
 
-router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice', async function (req, res) {
+/**
+ * Route that retrieves leaderboard data.
+ * @name get/leaderboard
+ * @param {string} path - Path added to this router's URL
+ * @param {callback=getLeaderboard} dataInserter - Express middleware.
+ */
+router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice', getLeaderboard);
+/**
+ *Retrieves the most recent scores for a couple players for a given study, game, and block.
+ * @param {object} req - has 5 parameters under req.params :
+ * @param {string} req.params.studyID     - The id of the study to query.
+ * @param {string} req.params.gameName    - The name of the game to search for.
+ * @param {string} req.params.pNum        - Which player should be ignored as they are the active one.
+ * @param {string} req.params.total       - How many previous players should be in the returned list.
+ * @param {string} req.params.isPractice  - Whether it was a practice block ('true' or 'false').
+ * @param {object} res - ...
+ * @returns {status} - status object with an array in the body.
+ */
+async function getLeaderboard(req, res) {
     try {
         let query = '';
         if (req.params.studyID == 'engagement') {
@@ -608,7 +626,11 @@ router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice
         )
 
         let result = lastTen[0]["JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore))"]; //Not sure why it returns with this structure/name
-        result.sort((a, b) => b.finalScore - a.finalScore);
+        if (result === null) {
+            result = []
+        } else {
+            result.sort((a, b) => b.finalScore - a.finalScore);
+        }
 
         return res.status(201).json({
             success: true,
@@ -617,7 +639,7 @@ router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice
     } catch (e) {
         return res.status(500).json({ success: false, message: e.message })
     }
-})
+}
 
 function shuffle(array) {
     let counter = array.length;

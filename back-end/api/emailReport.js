@@ -1,0 +1,231 @@
+"use strict";
+
+var nodemailer = require('nodemailer');
+const sequelize = require('../sql/database/connection')
+
+// Reference 
+// https://stackoverflow.com/a/43487662
+// https://stackoverflow.com/a/26196619
+// This is not a very secure way to do this but with the other method (oauth)
+// there is a rate limit of 100 emails per token unless we publish the app
+
+//Emails which will receive the full report
+let full_report_reveivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca'];
+
+// Who will receive ip-specific reports. Has structure ip_address: array of emails, report type name, reciever(s) name or identifier. Last two are optional, only email(s) are needed. 
+let ip_specific = {
+    /* "::ffff:127.0.0.1::ffff:127.0.0.1": {
+        emails: ["gabriel.ken.bailey@gmail.com"],
+        type: "LOCAL TEST",
+        name: "Tester"
+    }, */ //For testing, local ip
+    "::ffff:142.166.42.222::ffff:142.166.42.222": {
+        emails: ["dbarton@ycc-cira.ca"],
+        type: "YCC",
+        name: "Debbie",
+    }
+} //Should eventually be stored in the db (though at that point these reports will have been replaced by the dashboard)
+
+/**
+ * Sends a usage report email for 2RaceWithMe data for the last 24h.
+ * @param {timestamp} timestamp - The timestamp from which the previous 24h is calculated from.
+ */
+async function usage_email(timestamp) {
+    try {
+        let date = new Date(timestamp)
+        let date1 = new Date(date);
+        date1.setDate(date1.getDate() - 1);
+        
+        //Old query for aggregate data:
+        /*let query = `SELECT ip_address, unit_id, user_id, SUM(session_starts) as session_starts, SUM(video_starts) as video_starts, SUM(pedals) as pedals 
+        FROM (SELECT * FROM production_database.race_with_me_data where timestamp  between :date1 and :date2) as today
+        group by ip_address, unit_id, user_id ;`;*/
+
+        let query = `SELECT ip_address, unit_id, video_title, timestamp, session_starts, video_starts, video_ends, pedals 
+        FROM production_database.race_with_me_data 
+        where timestamp between :date1 and :date2 order by ip_address, unit_id, user_id, timestamp;`
+
+        const data = await sequelize.query(query,
+            {
+                replacements: { 
+                                date1: date1.toISOString(),
+                                date2: date.toISOString()}, 
+                type: sequelize.QueryTypes.SELECT
+            }
+        )
+
+        //Process data:
+        let locations = []
+        if(data.length > 0){
+            locations.push({
+                loc: data[0].ip_address,
+                ind: 0
+            })
+        }
+        let videos = [];
+        let vid = 0;
+        for(let i=0; i<data.length;i++) {
+            if(data[i].ip_address != locations[locations.length-1].loc) {
+                locations.push({
+                    loc: data[i].ip_address,
+                    ind: i
+                })
+            }
+            if(data[i].video_starts > 0){
+                videos.push({
+                    ip_address: data[i].ip_address,
+                    unit_id: data[i].unit_id,
+                    title: data[i].video_title,
+                    start_time: data[i].timestamp,
+                    pedals: data[i].pedals,
+                });
+            }
+            
+            if (vid < videos.length) {
+                videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
+                if (data[i].video_ends > 0){
+                    videos[vid].duration = new Date((data[i].timestamp-videos[vid].start_time)+5000).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
+                    vid++;
+                }
+            }
+        }
+
+        //console.log(JSON.stringify(data));
+        let header = ['IP Address','Unit ID','Video Title','Start Time','Pedals','Duration'];
+        let data_string = makeTableHTML(videos,header);
+        
+        let email_html = createEmailHTML(date, data_string, "full", "all");
+        
+        let usage_email = {
+            from: 'centivizer.labs@gmail.com',
+            //to: ['gabriel.ken.bailey@gmail.com'], //For testing
+            to: full_report_reveivers,
+            subject: '2RaceWithMe Usage Report',
+            html: email_html
+        }
+        var email_transporter = nodemailer.createTransport({
+            service: 'Gmail',
+            auth: {
+                //user: 'centivizer.test@gmail.com', //Testing email, you might have to create your own because google might not give permission to your machine
+                //pass: 'J#TUG?^96!_HA?dqzC]>Y&tM'
+                user: 'centivizer.labs@gmail.com',
+                pass: 'CentivizerPass1@'
+            }
+        });
+        await email_transporter.sendMail(usage_email);
+        console.log('Usage report sent.');
+
+        
+        for(const i in locations) {
+            if (locations[i].loc in ip_specific){
+                let loc_videos = []
+                if (i == locations.length-1){
+                    loc_videos = videos.slice(locations[i].ind);
+                } else {
+                    loc_videos = videos.slice(locations[i].ind, locations[i+1].ind);
+                }
+                let loc_header = ['Video Title','Start Time','Pedals','Duration'];
+                let loc_data_string = makeTableHTML(loc_videos,loc_header,["ip_address","unit_id"])
+
+                let loc_email_html = createEmailHTML(date, loc_data_string, ip_specific[locations[i].loc].type, ip_specific[locations[i].loc].name)
+                let loc_usage_email = {
+                    from: 'centivizer.labs@gmail.com',
+                    to: ip_specific[locations[i].loc].emails,
+                    subject: '2RaceWithMe Usage Report',
+                    html: loc_email_html
+                }
+                await email_transporter.sendMail(loc_usage_email);
+                console.log(ip_specific[locations[i].loc].type+' usage report sent.');
+            }
+        }
+    } catch (e) {
+        console.log(e);
+    }
+}
+
+/**
+ * Returns an HTML formatted table given data and a list of column titles.
+ * @param {JSON[]} myJSON - List of JSONs that contain the data
+ * @param {string[]} header - List of titles for the columns
+ * @param {string[]} ignoreCols - List of which attributes in myJSON to ignore
+ * @returns {string} - The html string for a table
+ */
+ function makeTableHTML(myJson, header, ignoreCols=[]) {
+    // Change JSON to 2D array
+    // from https://stackoverflow.com/a/30825159
+    let myArray = [];
+    for(let i =0; i < myJson.length; i++){
+        myArray.push([])
+        for(let key in myJson[i]){
+            if(!(ignoreCols.includes(key))) {
+                myArray[myArray.length-1].push(myJson[i][key])
+            }	
+        }
+    }
+    // Create HTML table from 2D array
+    // from https://stackoverflow.com/a/15164796
+    let result_string = "<table border=1>";
+    // Create header
+    result_string += "<tr>";
+    for(let j=0; j<header.length; j++){
+        result_string += "<th>"+header[j]+"</th>";
+    }
+    result_string += "</tr>";
+    // Fill in data
+    for(let i=0; i<myArray.length; i++) {
+        result_string += "<tr>";
+        for(let j=0; j<myArray[i].length; j++){
+            result_string += "<td>"+myArray[i][j]+"</td>";
+        }
+        result_string += "</tr>";
+    }
+    result_string += "</table>";
+
+    return result_string;
+}
+
+/**
+ * @param {Date} date - The current date.
+ * @param {string} data_string - The string of the HTML data table.
+ * @param {string} type - The type of the report ("full", "YCC").
+ * @param {string} name - The name the reciever
+ * @returns {string} The full email's HTML text.
+ */
+function createEmailHTML(date, data_string, type, name = "") {
+    let email = `<!DOCTYPE html>
+    <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <title></title>
+    <style>
+    table {
+    border-collapse: collapse;
+    width: 100%;
+    }
+
+    th, td {
+    text-align: left;
+    padding: 8px;
+    }
+
+    tr:nth-child(even) {
+    background-color: #D6EEEE;
+    }
+    </style>
+    </head>
+    <body style="margin:0;padding:0;">
+    <p> Hello `+name+`,</p>
+    <p>This is the `+type+` 2RaceWithMe usage report for `+date.toISOString().slice(0,10)+`.</p>
+    `+data_string;
+    if(type != "full"){
+        email += `<p>No email will be sent on days where no data is recorded from your location.</p>`
+    }
+    email += `<p>Thank You.</p>
+    </body>
+    </html>`
+    return email;
+}
+
+module.exports.usage_email = usage_email;

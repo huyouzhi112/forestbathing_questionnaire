@@ -8,6 +8,7 @@ const session = require('cookie-session');
 const cors = require('cors');
 // const https = require('https');
 // const fs = require('fs');
+const cron = require('node-cron');
 const checkAuth = require('./middleware/check-auth');
 const path = require("path");
 
@@ -347,4 +348,17 @@ router.use(function(err, req, res, next) {
 // app.listen(port, function() {
 //     console.log('Magic happens on port ' + port);
 // });
+const emailReport = require("./api/emailReport");
+//cron Scheduler (currently just emails)
+cron.schedule('0 2 * * *', function() {
+    let date = new Date();
+    let timeStamp = date.getTime();
+    timeStamp -= timeStamp % (24 * 60 * 60 * 1000)+1;
+    emailReport.usage_email(timeStamp);
+  });
+// For testing email reports
+/* let date = new Date();
+let timeStamp = date.getTime();
+emailReport.usage_email(timeStamp); */
+
 module.exports = app;

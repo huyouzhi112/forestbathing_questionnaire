@@ -40,6 +40,10 @@ module.exports = sequelize.define('race_with_me_data', {
     type: Sequelize.INTEGER,
     defaultValue: 0
   },
+  video_finishes: {
+    type: Sequelize.INTEGER,
+    defaultValue: 0
+  },
   video_title: {
     type: Sequelize.STRING(64),
     allowNull: true
