@@ -201,6 +201,7 @@ html, body, #container {
 
 .chart-container {
   text-align: center;
+  overflow: auto;
 }
 
 canvas{
