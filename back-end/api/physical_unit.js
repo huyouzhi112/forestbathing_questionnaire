@@ -12,6 +12,7 @@ const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
 const StaffSQL = require('../sql/src/models/long_term_care_models/staff');
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople');
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user');
+const client = require('../redis/connection')
 
 
 const PhysicalUnitSQL = require('../sql/src/models/physical_unit');
@@ -186,7 +187,7 @@ router.route('/rent/:unitId/:renter_type/:renterId')
 )
 
 router.route('/register')
-    .post(
+.post(
         checkAuth,
         async function (req, res) {
             try {
@@ -206,6 +207,7 @@ router.route('/register')
                     managerPhone: phone,
                     managerId: userId,
                 })
+                await startSession(unitId,"unit");
                 return res.status(200).json({
                     success: true,
                     message: "Unit registered successfully"
@@ -216,6 +218,53 @@ router.route('/register')
             }
         }
     )
+
+const util = require('util');
+const redis_hmset = util.promisify(client.hmset).bind(client);
+const redis_exists = util.promisify(client.exists).bind(client);
+async function startSession(userId, user_type){
+    try{
+        const session = await redis_exists(`session_${user_type}_${userId}`)
+        if(session){
+            console.log("Session Exists for " + userId)
+            // 24 hours
+            if(session.last_seen> Date.now()-1000*60*60*24){
+                await redis_hmset(`session_${user_type}_${userId}`,
+                {
+                    userId:userId,
+                    user_type:user_type, 
+                    inCall:'false',
+                    personCallingId:'null',
+                    personCallingType:'null',
+                    start_time:Date.now(),
+                    last_seen:Date.now(),
+                    socketId:"null"
+                })
+            }
+
+        }else{
+            await redis_hmset(`session_${user_type}_${userId}`,
+            {
+                userId:userId,
+                user_type:user_type, 
+                inCall:'false',
+                personCallingId:'null',
+                personCallingType:'null',
+                start_time:Date.now(),
+                last_seen:Date.now(),
+                socketId:"null"
+            })
+        }
+
+    }catch(e){
+        throw e
+    }
+
+
+    // redis.hmget(`${user_type}_${userId}`,['userId', 'user_type','inCall'],function(err, object){
+    //     console.log(object,err)
+    // })
+}
 
 router.route('/manager')
     .get(
