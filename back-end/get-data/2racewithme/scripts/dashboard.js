@@ -649,6 +649,21 @@ async function main(){
             document.getElementById('timeFrameDistance').innerHTML = monthNames[currMonthDistance]
             distanceBarChart.update();
         }
+
+        document.getElementById("timeFilterSubmit").addEventListener('click', async () => {
+            // todo: need to vertify the input values
+            let startTime = document.getElementById("timeFilterStart").value;
+            let endTime = document.getElementById("timeFilterEnd").value;
+            // console.log(startTime, endTime)
+            const filterData = await getResidentDataWithTimeFilter(startTime, endTime);
+            if (filterData) {
+                document.getElementById("distance_summary").innerHTML = filterData.distanceCovered.toFixed(2)
+                document.getElementById("video_summary").innerHTML = filterData.timesPlayed
+                document.getElementById("hours_summary").innerHTML = filterData.totalTime.toFixed(0)
+                document.getElementById("maps_summary").innerHTML = filterData.totalMapsDiscovered
+            }
+
+        });
     }
 }
 main()
