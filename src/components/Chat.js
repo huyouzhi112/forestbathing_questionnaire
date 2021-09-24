@@ -54,6 +54,7 @@ export class Chat extends Component {
       isNameEntered: false,
       onlineUsers: [],
       subscriber: "",
+      recordBg: "black",
     };
     this.onDrop = this.onDrop.bind(this);
   }
@@ -158,6 +159,7 @@ export class Chat extends Component {
     try {
       this.setState({
         recordState: RecordState.START,
+        recordBg: "red",
       });
     } catch (error) {
       console.log(error);
@@ -173,6 +175,7 @@ export class Chat extends Component {
   stop = () => {
     this.setState({
       recordState: RecordState.STOP,
+      recordBg: "black",
     });
   };
 
@@ -194,6 +197,7 @@ export class Chat extends Component {
   };
 
   render() {
+    const { recordBg } = this.state;
     const { recordState } = this.state;
     const { name, path, preview } = this.state;
     return (
@@ -310,6 +314,7 @@ export class Chat extends Component {
                         onClick={this.start}
                         type="button"
                         class="chooseFileButton "
+                        style={{ background: recordBg }}
                       >
                         <AiFillAudio />
                       </button>
