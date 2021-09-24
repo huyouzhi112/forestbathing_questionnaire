@@ -260,25 +260,25 @@ export class Chat extends Component {
 
           <div className="container p-1">
             <div className="row">
+              <div className="col-md-12 p-2">
+                <textarea
+                  className="form-control"
+                  id="exampleFormControlTextarea1"
+                  placeholder="Type your message here"
+                  rows="2"
+                  onChange={this.onInputChange}
+                  value={this.state.inputMsg}
+                  style={{
+                    border: "1px solid black",
+                    width: "inherit",
+                    resize: "none",
+                  }}
+                ></textarea>
+              </div>
+            </div>
+            <div className="row">
               <table className="col-md-12 p-2">
                 <tr>
-                  <td>
-                    <div className="col-md-12 p-2">
-                      <textarea
-                        className="form-control"
-                        id="exampleFormControlTextarea1"
-                        placeholder="Type your message here"
-                        rows="2"
-                        onChange={this.onInputChange}
-                        value={this.state.inputMsg}
-                        style={{
-                          border: "1px solid black",
-                          width: "inherit",
-                          resize: "none",
-                        }}
-                      ></textarea>
-                    </div>
-                  </td>
                   <td>
                     {" "}
                     <ImageUploader
