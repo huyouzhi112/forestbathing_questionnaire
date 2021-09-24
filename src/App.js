@@ -1,11 +1,9 @@
 import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import "./components/style.css"
-import 'antd/dist/antd.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 //Import all components
-import { Container } from "react-bootstrap"
 import Navbar from "./components/Navbar";
 const Landing = lazy(() => import("./components/Landing"));
 const TextMessage = lazy(() => import("./components/TextMessage"));
