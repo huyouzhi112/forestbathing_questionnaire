@@ -332,8 +332,8 @@ export class Chat extends Component {
                   </td>
                   <td>
                     <AudioReactRecorder
-                      canvasWidth={200}
-                      canvasHeight={30}
+                      canvasWidth={0}
+                      canvasHeight={0}
                       state={recordState}
                       onStop={this.onStop}
                     />
