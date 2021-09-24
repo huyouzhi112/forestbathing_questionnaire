@@ -41,10 +41,6 @@ export default class ImageUpload extends React.PureComponent {
                                     className="btn btn-outline-primary btn-lg"
                                 />
                             </div>
-
-
-               
-
             </div>
         );
     }

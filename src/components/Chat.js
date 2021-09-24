@@ -74,11 +74,8 @@ export class Chat extends Component {
         text: pictureFiles,
         data: {
           uri: pictureDataURLs,
-
-
         }
       }]
-
     });
   }
   onDrop(pictureFiles, pictureDataURLs) {

@@ -1,8 +1,11 @@
 import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import "./components/style.css"
+import 'antd/dist/antd.css';
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 //Import all components
+import { Container } from "react-bootstrap"
 import Navbar from "./components/Navbar";
 const Landing = lazy(() => import("./components/Landing"));
 const TextMessage = lazy(() => import("./components/TextMessage"));
@@ -12,6 +15,7 @@ const Register = lazy(() => import("./components/Register"));
 const Imageupload = lazy(() => import("./components/Imageupload"));
 const Chat = lazy(() => import("./components/Chat"));
 
+//wait for render
 const renderLoader = () => (
     <div className="spinner-container">
         <div className="spinner-border" role="status">
@@ -21,10 +25,8 @@ const renderLoader = () => (
 );
 
 const App = () => (
-    
     <div className="container">
         <Router>
-        
             <Navbar />
             <Suspense fallback={renderLoader()}>
                 <Switch>
@@ -35,7 +37,6 @@ const App = () => (
                     <Route path="/ResetPassword" component={ResetPassword} />
                     <Route path="/Register" component={Register} />
                     <Route path="/Chat" component={Chat} />
-
                 </Switch>
             </Suspense>
         </Router>
