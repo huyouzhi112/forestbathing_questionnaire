@@ -271,7 +271,11 @@ export class Chat extends Component {
                         rows="2"
                         onChange={this.onInputChange}
                         value={this.state.inputMsg}
-                        style={{ border: "1px solid black", width: "inherit" }}
+                        style={{
+                          border: "1px solid black",
+                          width: "inherit",
+                          resize: "none",
+                        }}
                       ></textarea>
                     </div>
                   </td>
