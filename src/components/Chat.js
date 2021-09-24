@@ -55,6 +55,7 @@ export class Chat extends Component {
       onlineUsers: [],
       subscriber: "",
       recordBg: "black",
+      isRecording: false,
     };
     this.onDrop = this.onDrop.bind(this);
   }
@@ -160,6 +161,7 @@ export class Chat extends Component {
       this.setState({
         recordState: RecordState.START,
         recordBg: "red",
+        isRecording: true,
       });
     } catch (error) {
       console.log(error);
@@ -169,6 +171,7 @@ export class Chat extends Component {
   pause = () => {
     this.setState({
       recordState: RecordState.PAUSE,
+      isRecording: false,
     });
   };
 
@@ -176,6 +179,7 @@ export class Chat extends Component {
     this.setState({
       recordState: RecordState.STOP,
       recordBg: "black",
+      isRecording: false,
     });
   };
 
@@ -311,7 +315,9 @@ export class Chat extends Component {
                   <td>
                     <div class="fileContainer">
                       <button
-                        onClick={this.start}
+                        onClick={
+                          this.state.isRecording ? this.stop : this.start
+                        }
                         type="button"
                         class="chooseFileButton "
                         style={{ background: recordBg }}
@@ -327,17 +333,6 @@ export class Chat extends Component {
                       state={recordState}
                       onStop={this.onStop}
                     />
-                  </td>
-                  <td>
-                    <div class="fileContainer">
-                      <button
-                        onClick={this.stop}
-                        type="button"
-                        class="chooseFileButton "
-                      >
-                        <AiOutlineCheck />
-                      </button>
-                    </div>
                   </td>
                 </tr>
               </table>
