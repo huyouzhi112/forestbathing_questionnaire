@@ -8,6 +8,7 @@ import { MessageList } from "react-chat-elements";
 
 import { Navbar } from "react-chat-elements";
 import { ChatList } from "react-chat-elements";
+import { Avatar } from "react-chat-elements";
 import ImageUploader from "react-images-upload";
 import {
   AiFillCamera,
@@ -224,7 +225,16 @@ export class Chat extends Component {
           }}
         >
           <div style={{ marginBottom: "1rem" }}>
-            <Navbar left={<div>Test Chat BOT</div>} />
+            <Navbar
+              left={
+                <Avatar
+                  src={"./avatar.png"}
+                  size="large"
+                  type="circle flexible"
+                />
+              }
+              center={<div>Your Friend</div>}
+            />
           </div>
 
           <div className="container row p-0 m-0">
