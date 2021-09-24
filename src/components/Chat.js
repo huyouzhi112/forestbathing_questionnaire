@@ -247,7 +247,7 @@ export class Chat extends Component {
 
             <div
               className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12"
-              style={{ height: "350px", overflow: "auto" }}
+              style={{ height: "60vh", overflow: "auto" }}
             >
               <MessageList
                 className="message-list"
