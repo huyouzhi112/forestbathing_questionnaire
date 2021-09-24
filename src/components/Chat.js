@@ -8,7 +8,6 @@ import { MessageList } from "react-chat-elements";
 
 import { Navbar } from "react-chat-elements";
 import { ChatList } from "react-chat-elements";
-import { Popup } from "react-chat-elements";
 import ImageUploader from "react-images-upload";
 import {
   AiFillCamera,
@@ -55,7 +54,6 @@ export class Chat extends Component {
       isNameEntered: false,
       onlineUsers: [],
       subscriber: "",
-      showPopup: false,
     };
     this.onDrop = this.onDrop.bind(this);
   }
@@ -160,7 +158,6 @@ export class Chat extends Component {
     try {
       this.setState({
         recordState: RecordState.START,
-        showPopup: true,
       });
     } catch (error) {
       console.log(error);
@@ -317,33 +314,6 @@ export class Chat extends Component {
                         <AiFillAudio />
                       </button>
                     </div>
-                    <Popup
-                      show={this.state.showPopup}
-                      header="Lorem ipsum dolor sit amet."
-                      headerButtons={[
-                        {
-                          type: "transparent",
-                          color: "black",
-                          text: "close",
-                          onClick: () => {
-                            this.setState({ showPopup: false });
-                          },
-                        },
-                      ]}
-                      text="Lorem ipsum dolor sit amet, consectetur adipisicing elit. Voluptatem animi veniam voluptas eius!"
-                      footerButtons={[
-                        {
-                          color: "white",
-                          backgroundColor: "#ff5e3e",
-                          text: "Vazgeç",
-                        },
-                        {
-                          color: "white",
-                          backgroundColor: "lightgreen",
-                          text: "Tamam",
-                        },
-                      ]}
-                    />
                   </td>
                   <td>
                     <AudioReactRecorder
