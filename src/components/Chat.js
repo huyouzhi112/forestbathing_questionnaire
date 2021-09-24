@@ -218,7 +218,7 @@ export class Chat extends Component {
         <div
           className="container pt-2 pb-2 col-md-7"
           style={{
-            border: "1.2px solid black",
+            border: "2px solid #808080",
             borderRadius: "0.5rem",
             marginTop: "1rem",
             position: "relative",
