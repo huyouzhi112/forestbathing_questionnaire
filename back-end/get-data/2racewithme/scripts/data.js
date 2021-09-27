@@ -1,8 +1,8 @@
 // API url
-const API_PREFIX = 'http://localhost:8001/api/'
-const BACKEND_URL = "http//localhost:8001"
-// const API_PREFIX = 'https://braintagger.com:3001/api/'
-// const BACKEND_URL = "https://braintagger.com:3001"
+// const API_PREFIX = 'http://localhost:8001/api/'
+// const BACKEND_URL = "http//localhost:8001"
+const API_PREFIX = 'https://braintagger.com:3001/api/'
+const BACKEND_URL = "https://braintagger.com:3001"
 
 let token = localStorage.getItem('token')
 if (!token) {
@@ -15,7 +15,7 @@ if (!token) {
 async function getResidentDataWithTimeFilter(startTime='', endTime='') {
     try {
         const pathname = (localStorage.getItem('entityType') == 'unit') ? 'unit-data' : 'user-data';
-        const longID = await noBodyPostData(`physical-centivizer/timeFilter/${pathname}/${localStorage.getItem("userID")}?startTime=${startTime}&endTime=${endTime}`, "GET");
+        const longID = await noBodyPostData(`physical-centivizer/timeFilter/${pathname}/${localStorage.getItem("longUserID")}?startTime=${startTime}&endTime=${endTime}`, "GET");
         if (!longID.userData) {
             // Either no data or invalid date
             alert(longID.message);
@@ -35,7 +35,7 @@ async function getResidentData() {
         }else{
             pathname = "user-data"
         }
-        const longID = await noBodyPostData(`physical-centivizer/${pathname}/${localStorage.getItem("userID")}`, "GET");
+        const longID = await noBodyPostData(`physical-centivizer/${pathname}/${localStorage.getItem("longUserID")}`, "GET");
         if(!longID.userData){
             alert("User Does not have any data")
         }

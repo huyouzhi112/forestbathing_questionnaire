@@ -278,8 +278,8 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
                 ]
             });
         } else if (dataType == 'unit-data') {
-            const filterOptions = (timeFilterOptions === null) ? {unit_id: req.params.unitId} :
-                {unit_id: req.params.unitId, timestamp: timeFilterOptions};
+            const filterOptions = (timeFilterOptions === null) ? {unit_id: req.params.userId} :
+                {unit_id: req.params.userId, timestamp: timeFilterOptions};
             userData = await race_with_me_data.findAll({
                 where: filterOptions,
                 order: [
@@ -469,9 +469,13 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     distanceInYear[i] += weekSpeedInYear[i][j]*weekMinutesInYear[i][j]/60
                 }
             }
+            const dateDuration = {
+                startDate: userData[0].timestamp,
+                endDate: userData[userData.length - 1].timestamp
+            }
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, thisWeekMinutes, speedInYear, weekSpeedInYear, distanceInYear, weekDistanceInYear}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, thisWeekMinutes, speedInYear, weekSpeedInYear, distanceInYear, weekDistanceInYear,dateDuration}
             })
         }else{
             return res.status(200).json({
