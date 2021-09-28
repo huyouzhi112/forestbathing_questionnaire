@@ -409,7 +409,16 @@ async function getStudy(req, res) {
     }
 }
 
-router.get('/study/:studyId/participant/:pNum', async function (req, res) {
+router.get('/study/:studyId/participant/:pNum', 
+/**
+ * Old route for getting all data for a participant from all games (does not work with recent studies)
+ * @param {object} req - has 2 parameters under req.params :
+ * @param {string} req.params.studyID  - Represents the relevent studyID.
+ * @param {string} req.params.studyID  - Represents the participant number.
+ * @param {*} res 
+ * @returns response object where 'sessions' has either [results,metadata] or an error message.
+ */
+async function (req, res) {
     try {
         // Check to see if the person logged in is a researcher or the participant
         if (req.userData.user_type === global.researcher) {
@@ -565,7 +574,7 @@ const engagement_pnumSQL = require('../sql/src/models/cognitive_centivizer_resea
 router.route('/participantnumber/:studentNumber/:min/:max')
     .get(getParticipantNumber)
  /**
-  * Retrieves particpant number given a student number and a min-max range for the participant numbers.
+  * Retrieves participant number given a student number and a min-max range for the participant numbers.
   * @param {object} req - has 3 parameters under req.params :
   * @param {string} req.params.studentNumber  - Represents the 10 digit student number.
   * @param {string} req.params.min            - Represents the minimum participant number.
@@ -628,5 +637,117 @@ async function getParticipantNumber(req, res) {
         })
     }
 }
+
+router.route('/invitationcode/:studyId/:pNum')
+    .get(
+ /**
+  * Retrieves the SONA code given a participant number and study and a min-max range for the participant numbers.
+  * @param {object} req - has 2 parameters under req.params :
+  * @param {string} req.params.studyId  - Represents the relevent studyID.
+  * @param {string} req.params.pNum     - Represents the participant number.
+  * @param {object} res - ...
+  * @returns response object with the response string
+  */
+async function getInvitationCode(req, res) {
+    try {
+        let selectQuery = '';
+        switch(req.params.studyId) {
+            case "0b426c11-5bc5-4524-ade6-5ea365860dd2": // TAG-ME-ENGAGEMENT
+                selectQuery = 
+                    `SELECT name, max(sessionNumber), max(endTime)
+                    FROM \`production_database\`.\`tagme-engagements\`
+                    WHERE participantNumber = :pNum
+                    group by name;`
+                break;
+            default:
+            selectQuery = query;
+        }
+        
+        const latest = await sequelize.query(selectQuery,
+            {
+                replacements: { pNum: parseInt(req.params.pNum)},
+                type: sequelize.QueryTypes.SELECT
+            }
+        );
+        let returnString = ""
+        if(latest.length == 0) {
+            return res.status(201).json({
+                success: true,
+                responseString: "We can’t find any activity with that participant number."
+            }) 
+        }
+        let allFive = latest.length == 5;
+        if (!allFive) {
+            return res.status(201).json({
+                success: true,
+                responseString: "Please finish all the games before you can access the second session."
+            })
+        }
+        let maxSess = latest.reduce((a,b)=>a["max(sessionNumber)"]>b["max(sessionNumber)"]?a:b)["max(sessionNumber)"];
+        let minSess = latest.reduce((a,b)=>a["max(sessionNumber)"]<b["max(sessionNumber)"]?a:b)["max(sessionNumber)"];
+        let maxDate = new Date(latest.reduce((a,b)=>a["max(endTime)"]>b["max(endTime)"]?a:b)["max(endTime)"]);
+        let curDate = new Date()
+        // Need to convert into Toronto Time
+        maxDate = new Date(maxDate.toLocaleString('en', { timeZone: 'America/Toronto' }))
+        curDate = new Date(curDate.toLocaleString('en', { timeZone: 'America/Toronto' }))
+        // Then remove times to get date only
+        maxDate.setHours(0,0,0,0)
+
+        //From https://stackoverflow.com/a/19700358
+        function msToTime(duration) {
+            var seconds = Math.floor((duration / 1000) % 60),
+              minutes = Math.floor((duration / (1000 * 60)) % 60),
+              hours = Math.floor((duration / (1000 * 60 * 60)) % 24),
+              days = Math.floor((duration / (1000 * 60 * 60*24)));
+
+            hours = (hours < 10) ? "0" + hours : hours;
+            minutes = (minutes < 10) ? "0" + minutes : minutes;
+            seconds = (seconds < 10) ? "0" + seconds : seconds;
+            return days + " days " + hours + ":" + minutes + ":" + seconds ;
+        }
+        // Store how much time they still have to wait in string
+        let timeTo = msToTime(curDate-maxDate);
+
+        curDate.setHours(0,0,0,0)
+
+        
+        
+        /**
+         * @param {Date Object} date 
+         * @param {integer} days 
+         * @returns Date Object with days added to date
+         */
+        function addDays(date, days) {
+            var result = new Date(date);
+            result.setDate(result.getDate() + days);
+            return result;
+        }
+        
+        let pastSession = maxSess == 1 ? 'first': 'second';
+        let nextSession = maxSess == 1 ? 'second': 'third';
+        let invCode = maxSess == 1 ? 'eng2': '3eng3';
+
+        if (!allFive || maxSess != minSess) {
+            returnString = "Please finish all the games in this session before you can access the "+nextSession+" session."
+        } else if (curDate.getTime() < addDays(maxDate,4).getTime()) {
+            returnString = "Please come back later to get the Invitation Code. The "+nextSession+" session must be 3 to 4 days after the "+pastSession+" session. It will be available in "+timeTo+"."
+        } else if (curDate.getTime() > addDays(maxDate,6).getTime()) {
+            returnString = "Sorry, you cannot access the following session. Participants can access the "+nextSession+" session for a maximum of 4 days after the "+pastSession+" session."
+        } else {
+            returnString = "The Invitation Code is "+invCode+". Please do not share this invitation code to any other students."
+        }
+
+        return res.status(201).json({
+            success: true,
+            responseString: returnString
+        })
+        
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            message: e.message
+        })
+    }
+})
 
 module.exports = router;
