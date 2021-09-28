@@ -650,12 +650,27 @@ async function main(){
             distanceBarChart.update();
         }
 
+        const startTimeElement = document.getElementById("timeFilterStart");
+        const endTimeElement = document.getElementById("timeFilterEnd");
+        // console.log(userData.dateDuration);
+        let startDateDuration = userData.dateDuration.startDate;
+        let endDateDuration = userData.dateDuration.endDate;
+        if (startDateDuration && endDateDuration) {
+            // Get only the date
+            startDateDuration = startDateDuration.split('T')[0];
+            endDateDuration = endDateDuration.split('T')[0];
+
+            // Set the range
+            startTimeElement.setAttribute('min', startDateDuration);
+            startTimeElement.setAttribute('max', endDateDuration);
+            endTimeElement.setAttribute('min', startDateDuration);
+            endTimeElement.setAttribute('max', endDateDuration);
+            startTimeElement.value = startDateDuration;
+            endTimeElement.value = endDateDuration;
+        }
         document.getElementById("timeFilterSubmit").addEventListener('click', async () => {
-            // todo: need to vertify the input values
-            let startTime = document.getElementById("timeFilterStart").value;
-            let endTime = document.getElementById("timeFilterEnd").value;
             // console.log(startTime, endTime)
-            const filterData = await getResidentDataWithTimeFilter(startTime, endTime);
+            const filterData = await getResidentDataWithTimeFilter(startTimeElement.value, endTimeElement.value);
             if (filterData) {
                 document.getElementById("distance_summary").innerHTML = filterData.distanceCovered.toFixed(2)
                 document.getElementById("video_summary").innerHTML = filterData.timesPlayed

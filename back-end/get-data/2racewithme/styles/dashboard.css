@@ -10,11 +10,11 @@ body {
 }
 
 .time-filter-input input {
-  width: 200px; 
+  width: 180px; 
 }
 
 .time-filter-button button {
-  width: 200px;
+  width: 180px;
   margin-bottom: 20px;
   background-color: #61B7AD;
   border: none;
@@ -191,6 +191,7 @@ smart-card.basic-card .card-content .summary {
   border-radius: 50px;
   margin-bottom: 5px;
   color: #fff;
+  min-height: 200px;
 }
 
 .card .card-block {

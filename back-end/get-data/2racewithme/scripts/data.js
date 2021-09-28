@@ -6,7 +6,10 @@ const BACKEND_URL = "https://braintagger.com:3001"
 
 let token = localStorage.getItem('token')
 if (!token) {
-    if(!window.location.pathname.includes('dashboardLogin.html')){
+    if (window.location.pathname.includes('gameData.html')) {
+        alert("Please login");
+        // We don't want to redirect to the dashboardLogin page since we have the login option on the current page
+    } else if(!window.location.pathname.includes('dashboardLogin.html')){
         alert("Please login")
         location.href = '../html/dashboardLogin.html'
     }
@@ -182,6 +185,7 @@ async function downloadData() {
         }
     }
     catch (error) {
+        alert(error);
         console.log("error :", error)
     }
 }

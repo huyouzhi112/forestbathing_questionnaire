@@ -234,8 +234,14 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
                     message: "Invalid Time"
                 });
             }
-            timeFilterOptions = {
-                [Op.between]: [startTime, endTime]
+            // If valid, we increment the endTime by one day
+            endTime.setHours(0, 0, 0, 0);
+            endTime.setDate(endTime.getDate() + 1);   
+            // console.log(endTime);
+            timeFilterOptions = {
+                [Op.gte]: startTime, // lower bound, inclusive
+                [Op.lt]: endTime // upper bound, exclusive
+                // [Op.between]: [startTime, endTime]
             }
         // If we only have the startTime, so get all the data >= startTime
         } else if (req.query.startTime) {
@@ -258,8 +264,11 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
                     message: "Invalid Time"
                 });
             }
-            timeFilterOptions = {
-                [Op.lte]: endTime
+            // If valid, we increment the endTime by one day
+            endTime.setHours(0, 0, 0, 0);
+            endTime.setDate(endTime.getDate() + 1);   
+            timeFilterOptions = {
+                [Op.lt]: endTime
             }
         } else {
             timeFilterOptions = null;
