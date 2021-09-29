@@ -706,11 +706,9 @@ async function getInvitationCode(req, res) {
             return days + " days " + hours + ":" + minutes + ":" + seconds ;
         }
         // Store how much time they still have to wait in string
-        let timeTo = msToTime(curDate-maxDate);
+        let curDateTime = curDate.getTime()
 
         curDate.setHours(0,0,0,0)
-
-        
         
         /**
          * @param {Date Object} date 
@@ -722,6 +720,8 @@ async function getInvitationCode(req, res) {
             result.setDate(result.getDate() + days);
             return result;
         }
+
+        let timeTo = msToTime(addDays(maxDate,4)-curDateTime);
         
         let pastSession = maxSess == 1 ? 'first': 'second';
         let nextSession = maxSess == 1 ? 'second': 'third';
