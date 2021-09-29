@@ -7,7 +7,7 @@ module.exports = sequelize.define('tagme-uwo-clinical-trial', {
     cognitiveCentivizerId: {
       type: Sequelize.UUID,
       references: {
-        model: 'tagme-uwo-clinical',
+        model: 'tagme-uwo-clinicals',
         key: 'id'
     },
       primaryKey: true
