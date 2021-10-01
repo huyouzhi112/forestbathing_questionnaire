@@ -3,6 +3,7 @@ import TextInput from '../helpers/TextInput'
 import { Button } from 'react-native'
 
 import { emailValidator } from '../helpers/emailValidator'
+import './login.css'
 
 export default function ResetPassword({ navigation }) {
   const [email, setEmail] = useState({ value: '', error: '' })
@@ -17,7 +18,9 @@ export default function ResetPassword({ navigation }) {
   }
 
   return (
-    <div>
+    <div id = 'card'>
+      <img src="/asset/centivizer_logo.png" id='logo'/>
+        <h1>2RaceWithMe<br></br>PWA ResetPassword</h1>
       <TextInput
         label="E-mail address"
         returnKeyType="done"

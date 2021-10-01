@@ -1,0 +1,188 @@
+
+// API url
+// const API_PREFIX = 'http://localhost:8000/api/'
+const API_PREFIX = 'https://braintagger.com:3001/api/'
+const BACKEND_URL = "https://braintagger.com:3001"
+// const BACKEND_URL = "http://localhost:8000"
+
+let token = localStorage.getItem('token');
+
+export async function login(user_type, username, password) {
+    const data = {
+        username: username,
+        password: password
+    }
+    try {
+        const resp = await postData(`${user_type}/login`, "POST", data);
+        if (resp.token) {
+            ////console.log(res);
+            token = 'Bearer ' + resp.token;
+            localStorage.clear();
+            localStorage.setItem('token', token);
+            storeUserData(resp.user, user_type);
+            storeTokenExpiration(resp.expiresInSeconds)
+        // let affiliationID = localStorage.getItem('affiliation_id')
+         //    if (user_type == 'staffs') {
+         //        const res = await noBodyPostData(`affiliations/${affiliationID}`, "GET")
+         //        // Resident
+         //        STAFF_PERMISSIONS.editResident = res.affiliation.permission_staff_edit_resident
+         //        STAFF_PERMISSIONS.deleteResident = res.affiliation.permission_staff_delete_resident
+         //        STAFF_PERMISSIONS.createResident = res.affiliation.permission_staff_create_resident
+         //        // Staff
+         //        STAFF_PERMISSIONS.editStaff = res.affiliation.permission_staff_edit_staff
+         //        STAFF_PERMISSIONS.deleteStaff = res.affiliation.permission_staff_delete_staff
+         //        STAFF_PERMISSIONS.createStaff = res.affiliation.permission_staff_create_staff
+         //        // Group
+         //        // getDetailedProfileGroup= false,
+         //        STAFF_PERMISSIONS.editGroup = res.affiliation.permission_staff_edit_group
+         //        STAFF_PERMISSIONS.deleteGroup = res.affiliation.permission_staff_delete_group
+         //        STAFF_PERMISSIONS.createGroup = res.affiliation.permission_staff_create_group
+         //        STAFF_PERMISSIONS.addOrDeleteMembersFromGroup = res.affiliation.permission_staff_edit_group
+ 
+         //        // Linked Accounts
+         //        STAFF_PERMISSIONS.editCaregiver = res.affiliation.permission_staff_edit_linked
+         //        STAFF_PERMISSIONS.deleteCaregiver = res.affiliation.permission_staff_delete_linked
+         //        STAFF_PERMISSIONS.createLinked_account = res.affiliation.permission_staff_create_linked
+         //        STAFF_PERMISSIONS.linkOrUnlinkCaregivers = res.affiliation.permission_staff_edit_linked
+         //        //console.log(STAFF_PERMISSIONS)
+         //        localStorage.setItem('permissions', JSON.stringify(STAFF_PERMISSIONS))
+         //    }
+ 
+        }
+        ////console.log(res);
+        return resp
+    } catch (err) {
+        throw err;
+    }
+ }
+
+export async function signup(user_type, user) {
+    try {
+        const res = await postData(`${user_type}/signup`, "POST", user);
+        return res;
+    } catch (err) {
+        throw err
+    }
+ }
+
+export async function logout() {
+    let user_type = localStorage.getItem('user_type');
+    let user_id = localStorage.getItem('_id');
+    let data = {};
+ 
+    //check if there is user information in the local storage before sending a request with user_id
+    if (!(user_id === null)){
+        data = {
+            id: user_id
+        };
+    }
+ 
+    //if there is no user type, redirect to EPAU so that the appropriate error message can appear
+    if (user_type == null){
+        user_type = global.EPAU;
+    }
+    try {
+        const resp = await postData(`${user_type}/logout`, "POST", data);
+        
+        localStorage.clear();
+        
+        return resp
+    } catch (err) {
+        throw err;
+    }
+}
+
+/* Authentication helper */
+function storeUserData(user, user_type) {
+    ////console.log(user);
+    // General properties
+    localStorage.setItem('_id', user.id);
+    localStorage.setItem('user_type', user_type);
+    localStorage.setItem('first_name', user.first_name);
+    localStorage.setItem('last_name', user.last_name);
+    localStorage.setItem('email', user.email);
+    localStorage.setItem('affiliation_id', user.affiliationId);
+    localStorage.setItem('profilePictureURL', user.profilePicture)
+    if (user_type === global.admin) {
+        // localStorage.setItem('original_admin', user.original_admin);
+    }
+    else if (user_type === global.staff) {
+        localStorage.setItem('group_ids', JSON.stringify(user.group_ids))
+    }
+    else if (user_type === global.resident) {
+        localStorage.setItem('group_ids', JSON.stringify(user.group_ids))
+        localStorage.setItem('linked_account_ids', JSON.stringify(user.linked_account_ids))
+    }
+    else if (user_type === 'linked_accounts') {
+        localStorage.setItem('linked_account_ids', JSON.stringify(user.linked_account_ids))
+    }
+    else {
+        ////console.log('Error, did not sign in with normal account')
+    }
+}
+
+function storeTokenExpiration(seconds){
+    localStorage.setItem("token_expiration_datetime",new Date(Date.now() + seconds*1000) )
+ }
+
+/* send request helper */
+function postData(url = '', method, data = {}) {
+    return fetch(API_PREFIX + url, {
+        method: method, // *GET, POST, PUT, DELETE, etc.
+        mode: 'cors', // no-cors, cors, *same-origin
+        cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+        credentials: 'same-origin', // include, *same-origin, omit
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token
+            // 'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        redirect: 'follow', // manual, *follow, error
+        referrer: 'no-referrer', // no-referrer, *client
+        body: JSON.stringify(data), // body data type must match "Content-Type" header
+    })
+        .then(handleErrors)
+ 
+        .then(response => {
+            ////console.log(response)
+            return response.json()
+        })
+        .catch(err => {
+            ////console.log(err, 'saodfj');
+            throw err;
+        })  // parses JSON response into native JavaScript objects 
+ }
+ 
+ function noBodyPostData(url = '', method) {
+    return fetch(API_PREFIX + url, {
+        method: method, // *GET, POST, PUT, DELETE, etc.
+        mode: 'cors', // no-cors, cors, *same-origin
+        cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+        credentials: 'same-origin', // include, *same-origin, omit
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token
+ 
+            // 'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        redirect: 'follow', // manual, *follow, error
+        referrer: 'no-referrer', // no-referrer, *client
+        //   body: JSON.stringify(data), // body data type must match "Content-Type" header
+    }).then(handleErrors)
+ 
+        .then(response => {
+            ////console.log(response)
+            return response.json()
+        })
+        .catch(err => {
+            throw err;
+        })  // parses JSON response into native JavaScript objects 
+ }
+ 
+ function handleErrors(response) {
+    if (!response.ok) {
+        throw Error(response.statusText);
+    }
+    return response;
+ }
+  
