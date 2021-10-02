@@ -20,7 +20,7 @@ let ip_specific = {
         name: "Tester"
     }, */ //For testing, local ip
     "::ffff:142.166.42.222::ffff:142.166.42.222": {
-        emails: ["dbarton@ycc-cira.ca"],
+        emails: ['dbarton@ycc-cira.ca','gabriel.ken.bailey@gmail.com'],
         type: "YCC",
         name: "Debbie",
     }
