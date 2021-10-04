@@ -203,6 +203,7 @@ app.use("/images", express.static(path.join("images")));
 // app.use("/videos", checkAuth);
 // app.use("/videos", canAccessFiles.checkVideoAccess);
 app.use("/videos", express.static(path.join("videos")));
+app.use("/uploads", express.static(path.join("uploads")));
 app.use("/thumbnails", express.static(path.join("thumbnails")));
 
 
