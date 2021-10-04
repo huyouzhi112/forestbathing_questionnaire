@@ -656,7 +656,7 @@ async function getInvitationCode(req, res) {
                 selectQuery = 
                     `SELECT name, max(sessionNumber), max(endTime)
                     FROM \`production_database\`.\`tagme-engagements\`
-                    WHERE participantNumber = :pNum
+                    WHERE participantNumber = :pNum AND blockNumber = "full"
                     group by name;`
                 break;
             default:
