@@ -22,12 +22,18 @@ export default function Login(props) {
             setPassword({ ...password, error: passwordError })
             return
         }
-        console.log("login:", usertype, username, password)
 
-        /* TODO: handle login type in the web */
-        const data = await login('EPAU', username, password)
+        try {
+            const data = await login('EPAU', username.value, password.value)
+            if (data.user) {
+                alert("login successfully!")
+                console.log("login successfully!")
+              }
+        } catch {
+            alert("Error occur on login")
+            console.log("Error occur on login")
+        }
         /* TODO: redirect new page of friendslist*/
-        /* TODO: check login success or not */
         props.history.push('/')
     }
 
