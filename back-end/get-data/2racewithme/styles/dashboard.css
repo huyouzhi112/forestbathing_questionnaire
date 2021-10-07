@@ -228,6 +228,13 @@ html, body, #container {
   overflow-x: hidden;
 }
 
+.canvasDiv {
+  text-align: center;
+  height: 325px;
+  width: 100%;
+  overflow: auto;
+}
+
 .chart-container {
   text-align: center;
   overflow: auto;
