@@ -63,7 +63,7 @@ export async function signup(user_type, user) {
     } catch (err) {
         throw err
     }
- }
+}
 
 export async function logout() {
     let user_type = localStorage.getItem('user_type');
@@ -148,7 +148,6 @@ function postData(url = '', method, data = {}) {
             return response.json()
         })
         .catch(err => {
-            ////console.log(err, 'saodfj');
             throw err;
         })  // parses JSON response into native JavaScript objects 
  }
