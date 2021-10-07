@@ -165,6 +165,7 @@ async function main(){
         ];
 
         let favMapsChart = document.getElementById('favMapsChart').getContext('2d');
+
         // previously a donut chart, but not practical for large amount of data
         // let favMapsDonutChart = new Chart(favMapsChart, {
         //     type:'doughnut',
@@ -187,6 +188,7 @@ async function main(){
         //         }
         //     }
         // });
+
         let favMapsBarChart = new Chart (favMapsChart, {
             type:'bar',
             data: {
@@ -197,8 +199,8 @@ async function main(){
                 }]
             },
             options:{
-                maintainAspectRatio: false,
-                responsive: false,
+                // maintainAspectRatio: false,
+                reponsive: false,
                 indexAxis: 'y',
                 plugins: {
                     legend: {
@@ -208,6 +210,15 @@ async function main(){
                 }
             }
         });
+
+        const entriesToShow = 4
+        // 325/x = entriesToShow/total
+        var adjustedHeight = 325*(userData.totalMapsDiscovered)/entriesToShow
+        const heightText = `height:${adjustedHeight}px`
+        // console.log(JSON.stringify(heightText))
+        // alert(JSON.stringify(heightText))
+        document.getElementById('favMapsChart').setAttribute("style",JSON.stringify(heightText));
+
 
         var today = new Date();
         const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
