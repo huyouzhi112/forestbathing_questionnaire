@@ -30,7 +30,7 @@ export class Chat extends Component {
     super(props);
 
     this.state = {
-      response = null,
+      response: null,
       recordState: null,
       audioData: null,
       pictures: [],
