@@ -1,19 +1,31 @@
 import React, { useState } from 'react'
+import { Link } from "react-router-dom";
 
-export default function SearchChatRoom(props) {
-    const [chatNumber, setChatNumber] = useState('')
+export default function SearchChatRoom() {
+    const [chatRoomId, setChatRoomId] = useState('')
+    
+    const handleSetRoom = (event) => {
+        setChatRoomId(event.target.value)
+    }
 
-    const handleSearch = async (e) => {
+    const handleSearchRoom = async (e, num) => {
         e.preventDefault()
-        
-        props.history.push('/')
+        /* socket Io emit connection */
     }
 
     return (
-        <div>
-            <h1>Search chat room</h1>
+        <div className="screen-center">
+            <p>Search your chat room</p>
+            <input
+                type="text"
+                placeholder="Enter your room id"
+                value={chatRoomId}
+                onChange={handleSetRoom}
+                className="text-input-field"
+            />
+            <Link to={`/Chat/${chatRoomId}`} className="enter-room-button">
+                Join room
+            </Link>
         </div>
-    
-
     )
 }
