@@ -105,7 +105,8 @@ router.route('/:CPID')
                         first_name: req.body.first_name,
                         middle_name: req.body.middle_name,
                         last_name: req.body.last_name,
-                        email:req.body.email
+                        email:req.body.email,
+                        phone: req.body.phone
                     }
                     await cp.update(newChanges)
 
@@ -189,7 +190,8 @@ router.post('/signup',
                 last_name: req.body.last_name,
                 numberOfSubscriptions: 1,
                 email:req.body.email||null, 
-                user_type: global.centivizerpeople
+                user_type: global.centivizerpeople,
+                phone:req.body.phone||null,
             });
 
             await videoSteamingController.startSession(cp.id, cp.user_type)

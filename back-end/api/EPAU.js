@@ -188,6 +188,7 @@ router.route('/:EPAUID')
                         middle_name: req.body.middle_name,
                         last_name: req.body.last_name,
                         email:req.body.email,
+                        phone: req.body.phone
                     }
                     await epau.update(newChanges)
 
@@ -246,9 +247,7 @@ router.route('/:EPAUID')
         }
     )
 router.post('/signup',
-
     celebrate({ body: SignupEditValidation.accounts_POST_schema }),
-
     async function (req, res) {
         // Add this user to User Database
         if (!req.body.username || !req.body.password) {
@@ -273,6 +272,20 @@ router.post('/signup',
                 })
             }
         }
+        if(req.body.phone){
+            const existingPhone = await EPAUSQL.findAll({
+                where:{
+                    phone:req.body.phone
+                }
+            })
+            console.log(existingPhone)
+            if(existingPhone.length!=0){
+                return res.status(400).json({
+                    success:false,
+                    message:"Phone number already exists"
+                })
+            }
+        }
 
         const newUser = helper.encryptUserPassword(req.body.password);
         try {
@@ -285,7 +298,8 @@ router.post('/signup',
                 last_name: req.body.last_name,
                 numberOfSubscriptions: 1,
                 email:req.body.email||null, 
-                user_type: global.EPAU
+                user_type: global.EPAU,
+                phone: req.body.phone || null
             });
             let codes = []
             for (let i = 0; i < 5; i++) {
