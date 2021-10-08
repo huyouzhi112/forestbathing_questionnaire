@@ -199,8 +199,8 @@ async function main(){
                 }]
             },
             options:{
-                // maintainAspectRatio: false,
-                reponsive: false,
+                maintainAspectRatio: false,
+                responsive: true,
                 indexAxis: 'y',
                 plugins: {
                     legend: {
@@ -211,13 +211,12 @@ async function main(){
             }
         });
 
-        const entriesToShow = 4
+        const entriesToShow = 6
         // 325/x = entriesToShow/total
-        var adjustedHeight = 325*(userData.totalMapsDiscovered)/entriesToShow
-        const heightText = `height:${adjustedHeight}px`
-        // console.log(JSON.stringify(heightText))
-        // alert(JSON.stringify(heightText))
-        document.getElementById('favMapsChart').setAttribute("style",JSON.stringify(heightText));
+        console.log(typeof userData.totalMapsDiscovered);
+        var adjustedHeight = (325*(userData.totalMapsDiscovered)/entriesToShow).toFixed(0)
+        const heightText = `${adjustedHeight}px`
+        document.getElementById("subcontainer").style.height = heightText
 
 
         var today = new Date();
