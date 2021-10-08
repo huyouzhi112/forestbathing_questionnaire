@@ -22,6 +22,7 @@ const session_id_cognitive_centivizer = Joi.array().items(Joi.string().length(36
 const status = Joi.string().trim().max(2000);
 const unit_status = Joi.string().trim().max(2000);
 const subscription_status = Joi.boolean();
+const phone = Joi.string().trim().length(10).regex(/^[0-9]+$/).optional()
 // Objects
 const account = Joi.object().keys({ 
     username: username,
@@ -40,7 +41,8 @@ const account = Joi.object().keys({
     postal_code: postal_code,
     // session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     // status: status,
-    subscription_status: subscription_status
+    subscription_status: subscription_status,
+    phone: phone
 });
 const put_account = Joi.object().keys({ 
     // username: username,
@@ -53,6 +55,7 @@ const put_account = Joi.object().keys({
     gender:gender,
     email:email,
     country:country ,
+    phone: phone
     // session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     // status: status,
     // subscription_status: subscription_status
@@ -73,6 +76,7 @@ exports.staffs_POST_schema = Joi.object().keys({
     email:email,
     country:country,
     group_ids:Joi.array().items(Joi.string().length(36)),
+    phone: phone,
     // session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     // status: status,
     subscription_status: subscription_status
@@ -91,7 +95,8 @@ exports.users_POST_schema = Joi.object().keys({
     country:country ,
     session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     status: status,
-    subscription_status: subscription_status
+    subscription_status: subscription_status,
+    phone: phone
 });
 //Linked
 exports.linked_POST_schema=Joi.object().keys({ 
@@ -103,6 +108,7 @@ exports.linked_POST_schema=Joi.object().keys({
     birth_date:birth_date,
     email:email,
     linked_account_ids:Joi.array().items(Joi.string().length(36)),
+    phone: phone
 });
 // Resident
 exports.residents_POST_schema=Joi.object().keys({ 
@@ -117,6 +123,7 @@ exports.residents_POST_schema=Joi.object().keys({
     email:email,
     country:country ,
     group_ids:Joi.array().items(Joi.string().length(36)),
+    phone: phone
     //linked_account_ids:Joi.array().items(Joi.string().length(36)),
 
     // status: status,
@@ -137,6 +144,7 @@ exports.residents_PUT_schema = Joi.object().keys({
     province: province,
     country:country,
     postal_code: postal_code,
+    phone: phone
     // session_id_cognitive_centivizer:session_id_cognitive_centivizer,
     // status: status,
     // subscription_status: subscription_status
@@ -150,6 +158,7 @@ exports.researchers_POST_schema = Joi.object().keys({
     last_name: last_name.required(),
     email:email,
     description:Joi.string().max(2000),
+    phone: phone
     // subscription_status: subscription_status
 });
 exports.researchers_PUT_schema = Joi.object().keys({ 
@@ -170,7 +179,8 @@ exports.enpau_POST_schema = Joi.object().keys({
     middle_name: middle_name,
     last_name: last_name.required(),
     email:email,
-    streaming_code:Joi.string().length(36)
+    streaming_code:Joi.string().length(36),
+    phone: phone
     // subscription_status: subscription_status
 });
 exports.enpau_PUT_schema = Joi.object().keys({ 
