@@ -239,15 +239,15 @@
                             </div>
                             <div class="wrapper">
                                 <div class="time-icon"><i class="fa fa-caret-left" id="leftMinutes"></i> <span class="middle-black" id="timeFrameMinutes"></span> <i class="fa fa-caret-right" id="rightMinutes"></i></div>
-                                <!-- <button id="weekButtonMinutes" class="myButton">week</button> -->
+                                <button id="weekButtonMinutes" class="myButton">week</button>
                                 <button id="monthButtonMinutes" class="myButton">month</button>
                                 <button id="yearButtonMinutes" class="myButton">year</button>
                             </div>
                             <script>
-                                // $('#weekButtonMinutes').on('click', function(){
-                                //     $('button').removeClass('active_button_minutes');
-                                //     $(this).addClass('active_button_minutes');
-                                // });
+                                $('#weekButtonMinutes').on('click', function(){
+                                    $('button').removeClass('active_button_minutes');
+                                    $(this).addClass('active_button_minutes');
+                                });
                                 $('#monthButtonMinutes').on('click', function(){
                                     $('button').removeClass('active_button_minutes');
                                     $(this).addClass('active_button_minutes');
@@ -259,7 +259,7 @@
 
                                 //Month button active on page load
                                 $(document).ready(function(){
-                                    $('#monthButtonMinutes').addClass('active_button_minutes');
+                                    $('#weekButtonMinutes').addClass('active_button_minutes');
                                 });
                             </script>
                         </div>

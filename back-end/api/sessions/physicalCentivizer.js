@@ -249,16 +249,30 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let videos = {}
             let minutesInYear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             let weekMinutesInYear = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
-            let thisWeekMinutes = [0, 0, 0, 0, 0, 0, 0]
             let speedInYear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             let speedInYearInstances = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             let weekSpeedInYear = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
             let weekSpeedInYearInstances = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
             let distanceInYear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
             let weekDistanceInYear = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
-            let thisWeekDistance = [0, 0, 0, 0, 0, 0, 0]
             let time = 0
             let startedButNotEnded = false;
+            const days2021 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+            let dailyDistance = []
+            let dailyMinutes = []
+            let dailyMinutesByWeek = []
+            let weekStartDates = []
+            for (var i = 0; i < 12; i++) {
+                let array = new Array(days2021[i]).fill(0)
+                dailyDistance.push(array)
+                dailyMinutes.push(array)
+            }
+            for (var i = 0; i < 51; i++) {
+                let array7 = new Array(7).fill(0)
+                let array2 = new Array(2).fill(0)
+                dailyMinutesByWeek.push(array7)
+                weekStartDates.push(array2)
+            }
             userData.forEach(data=>{
                 if(video === "" && data.video_starts !== 0){
                     video = data.video_title
@@ -280,10 +294,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     time = data.timestamp
                     minutesInYear[time.getMonth()] += time - startTime
                     weekMinutesInYear[time.getMonth()][Math.floor(time.getDate()/7)] += time - startTime
-                    // var today = new Date();
-                    // if (time.getMonth() == today.getMonth() && (today.getDate() - time.getDate() < 7) && (today.getDay() - time.getDay() >= 0)) {
-                    //     thisWeekMinutes
-                    // }
+                    dailyMinutes[time.getMonth()][time.getDate()] += time - startTime
                     speedInYear[time.getMonth()] += averageSpeed
                     speedInYearInstances[time.getMonth()]++
                     weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)] += averageSpeed
@@ -325,6 +336,9 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 for (var j = 0; j < weekMinutesInYear[0].length; j++) {
                     weekMinutesInYear[i][j] = 0.001*weekMinutesInYear[i][j]/60
                 }
+                for (var k = 0; k < days2021[i]; k++) {
+                    dailyMinutes[i][k] = 0.001*dailyMinutes[i][k]/60
+                }
             }
             totalTime = 0.001*totalTime/60
             distanceCovered = distancePerPedal * distanceCovered
@@ -334,9 +348,37 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     distanceInYear[i] += weekSpeedInYear[i][j]*weekMinutesInYear[i][j]/60
                 }
             }
+            let dailyMinutesCounter = 0
+            let weekCounter = 0;
+            let currentWeek = 0;
+            let today = new Date()
+            for (var i = 0; i < 12; i++) {
+                for (var j = 0; j < dailyMinutes[i].length; j++) {
+                    if (today.getMonth() == i && today.getDate() == j+1)
+                        currentWeek = weekCounter
+                    let currDate = new Date(2021, i, j+1)
+                    if (currDate.getDay() == 0) { // Sunday start
+                        weekStartDates[weekCounter][0] = currDate.getMonth()
+                        weekStartDates[weekCounter][1] = currDate.getDate()
+                        dailyMinutesByWeek[weekCounter][dailyMinutesCounter] = dailyMinutes[i][j]
+                        dailyMinutesCounter++;
+                    }
+                    else {
+                        if (dailyMinutesCounter == 0) continue
+                        if (weekCounter > 49) break;
+                        dailyMinutesByWeek[weekCounter][dailyMinutesCounter] = dailyMinutes[i][j]
+                        dailyMinutesCounter++;
+                    }
+                    if (dailyMinutesCounter == 7) {
+                        weekCounter++
+                        dailyMinutesCounter = 0
+                    }
+                }
+            }
+            weekCounter = 0
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, thisWeekMinutes, speedInYear, weekSpeedInYear, distanceInYear, weekDistanceInYear}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, dailyMinutes, dailyMinutesByWeek, currentWeek, weekStartDates, speedInYear, weekSpeedInYear, distanceInYear, weekDistanceInYear}
             })
         }else{
             return res.status(200).json({
