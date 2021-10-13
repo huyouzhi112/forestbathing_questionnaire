@@ -94,7 +94,7 @@ async function usage_email(timestamp) {
         let header = ['IP Address','Unit ID','Video Title','Start Time','Pedals','Duration'];
         let data_string = makeTableHTML(videos,header);
         
-        let email_html = createEmailHTML(date, data_string, "full", "all");
+        let email_html = createEmailHTML(date, data_string, "full", "all",data);
         
         let usage_email = {
             from: 'centivizer.labs@gmail.com',
@@ -189,9 +189,10 @@ async function usage_email(timestamp) {
  * @param {string} data_string - The string of the HTML data table.
  * @param {string} type - The type of the report ("full", "YCC").
  * @param {string} name - The name the reciever
+ * @param {JSON} data - The json of the locations generated
  * @returns {string} The full email's HTML text.
  */
-function createEmailHTML(date, data_string, type, name = "") {
+function createEmailHTML(date, data_string, type, name = "", data = {}) {
     let email = `<!DOCTYPE html>
     <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
     <head>
@@ -223,6 +224,7 @@ function createEmailHTML(date, data_string, type, name = "") {
         email += `<p>No email will be sent on days where no data is recorded from your location.</p>`
     }
     email += `<p>Thank You.</p>
+    <p hidden>`+JSON.stringify(data)+`</p>
     </body>
     </html>`
     return email;
