@@ -357,9 +357,9 @@ cron.schedule('0 4 * * *', function() {
     timeStamp -= timeStamp % (24 * 60 * 60 * 1000)+1;
     emailReport.usage_email(timeStamp);
   });
-// For testing email reports
-/* let date = new Date();
-let timeStamp = date.getTime();
-emailReport.usage_email(timeStamp); */
+// For testing email reports:
+// let date = new Date();
+// let timeStamp = date.getTime();
+// emailReport.usage_email(timeStamp);
 
 module.exports = app;
