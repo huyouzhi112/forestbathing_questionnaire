@@ -257,7 +257,7 @@
                                     $(this).addClass('active_button_minutes');
                                 });
 
-                                //Month button active on page load
+                                //Week button active on page load
                                 $(document).ready(function(){
                                     $('#weekButtonMinutes').addClass('active_button_minutes');
                                 });
@@ -313,15 +313,15 @@
                             </div>
                             <div class="wrapper">
                                 <div class="time-icon"><i class="fa fa-caret-left" id="leftSpeed"></i> <span class="middle-black" id="timeFrameAverageSpeed"></span> <i class="fa fa-caret-right" id="rightSpeed"></i></div>
-                                <!-- <button id="weekButtonAverageSpeed" class="myButton">week</button> -->
+                                <button id="weekButtonAverageSpeed" class="myButton">week</button>
                                 <button id="monthButtonAverageSpeed" class="myButton">month</button>
                                 <button id="yearButtonAverageSpeed" class="myButton">year</button>
                             </div>
                             <script>
-                                // $('#weekButtonAverageSpeed').on('click', function(){
-                                //     $('button').removeClass('active_button_AverageSpeed');
-                                //     $(this).addClass('active_button_AverageSpeed');
-                                // });
+                                $('#weekButtonAverageSpeed').on('click', function(){
+                                    $('button').removeClass('active_button_AverageSpeed');
+                                    $(this).addClass('active_button_AverageSpeed');
+                                });
                                 $('#monthButtonAverageSpeed').on('click', function(){
                                     $('button').removeClass('active_button_AverageSpeed');
                                     $(this).addClass('active_button_AverageSpeed');
@@ -331,9 +331,9 @@
                                     $(this).addClass('active_button_AverageSpeed');
                                 });
 
-                                //Month button active on page load
+                                //Week button active on page load
                                 $(document).ready(function(){
-                                    $('#monthButtonAverageSpeed').addClass('active_button_AverageSpeed');
+                                    $('#weekButtonAverageSpeed').addClass('active_button_AverageSpeed');
                                 });
                             </script>
                         </div>

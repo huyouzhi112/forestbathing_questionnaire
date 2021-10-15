@@ -258,19 +258,25 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let time = 0
             let startedButNotEnded = false;
             const days2021 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-            let dailyDistance = []
             let dailyMinutes = []
             let dailyMinutesByWeek = []
+            let dailyDistance = []
+            let dailyDistanceByWeek = []
+            let dailyAverageSpeed = []
+            let dailyAverageSpeedByWeek = []
             let weekStartDates = []
             for (var i = 0; i < 12; i++) {
                 let array = new Array(days2021[i]).fill(0)
-                dailyDistance.push(array)
                 dailyMinutes.push(array)
+                dailyDistance.push(array)
+                dailyAverageSpeed.push(array)
             }
             for (var i = 0; i < 51; i++) {
                 let array7 = new Array(7).fill(0)
                 let array2 = new Array(2).fill(0)
                 dailyMinutesByWeek.push(array7)
+                dailyDistanceByWeek.push(array7)
+                dailyAverageSpeedByWeek.push(array7)
                 weekStartDates.push(array2)
             }
             userData.forEach(data=>{
@@ -299,6 +305,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     speedInYearInstances[time.getMonth()]++
                     weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)] += averageSpeed
                     weekSpeedInYearInstances[time.getMonth()][Math.floor(time.getDate()/7)]++
+                    dailyAverageSpeed[time.getMonth()][time.getDate()] += averageSpeed
                     totalTime += time - startTime
                     // distanceInYear[time.getMonth()] = distancePerPedal*speedInYear[time.getMonth()]*minutesInYear[time.getMonth()]/60000
                     // weekDistanceInYear[time.getMonth()][Math.floor(time.getDate()/7)] += distancePerPedal*weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)]*weekMinutesInYear[time.getMonth()][Math.floor(time.getDate()/7)]/60000
@@ -361,12 +368,14 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                         weekStartDates[weekCounter][0] = currDate.getMonth()
                         weekStartDates[weekCounter][1] = currDate.getDate()
                         dailyMinutesByWeek[weekCounter][dailyMinutesCounter] = dailyMinutes[i][j]
+                        dailyAverageSpeedByWeek[weekCounter][dailyMinutesCounter] = dailyAverageSpeed[i][j]
                         dailyMinutesCounter++;
                     }
                     else {
                         if (dailyMinutesCounter == 0) continue
                         if (weekCounter > 49) break;
                         dailyMinutesByWeek[weekCounter][dailyMinutesCounter] = dailyMinutes[i][j]
+                        dailyAverageSpeedByWeek[weekCounter][dailyMinutesCounter] = dailyAverageSpeed[i][j]
                         dailyMinutesCounter++;
                     }
                     if (dailyMinutesCounter == 7) {
@@ -378,7 +387,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             weekCounter = 0
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, dailyMinutes, dailyMinutesByWeek, currentWeek, weekStartDates, speedInYear, weekSpeedInYear, distanceInYear, weekDistanceInYear}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, dailyMinutes, dailyMinutesByWeek, dailyAverageSpeed, dailyAverageSpeedByWeek, currentWeek, weekStartDates, speedInYear, weekSpeedInYear, distanceInYear, weekDistanceInYear}
             })
         }else{
             return res.status(200).json({
