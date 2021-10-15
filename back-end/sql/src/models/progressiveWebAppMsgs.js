@@ -9,6 +9,8 @@ module.exports = sequelize.define("progressiveWebAppMsgs", {
     defaultValue: Sequelize.UUIDV4,
     primaryKey: true,
   },
+  createdAt: Sequelize.DATE,
+  updatedAt: Sequelize.DATE,
   userEmail: Sequelize.STRING,
   // username: Sequelize.STRING,
   userFirstName: Sequelize.STRING,
