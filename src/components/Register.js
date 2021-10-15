@@ -39,18 +39,18 @@ export default function RegisterScreen(props) {
         password: password.value
       }
       /* sign up account and redirect to login page */
-      try {
-        const data = signup('EPAU', user)
-        console.log("login res", data)
-        if (data.user) {
+      // try {
+      signup('EPAU', user)
+      .then(() => {
           alert("sign up successfully!")
-          console.log("sign up successfully!")
+          props.history.push('/Login')
         }
-      } catch {
+      )
+      .catch(() => {
         alert("Error occur on sign up new EPAU account!")
-        console.log("Error occur on sign up new EPAU account!")
       }
-      props.history.push('/Login')
+      )
+
     }
   }
 
