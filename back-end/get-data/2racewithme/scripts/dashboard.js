@@ -467,21 +467,21 @@ async function main(){
             visited_speed = true
         }
         // show week chart first
-        var on_weekly_speed_chart = true;
-        var on_monthly_speed_chart = false;
+        var on_weekly_speed_chart = false;
+        var on_monthly_speed_chart = true;
 
         let weekNameAverageSpeed = monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + weekStartDates[currWeekSpeed][1] + " - " + monthNames[Number(weekStartDates[currWeekSpeed+1][0])] + " " + (Number(weekStartDates[currWeekSpeed+1][1])-1);
         if ((Number(weekStartDates[currWeekSpeed+1][1])-1) == 0)
             weekNameAverageSpeed = monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + weekStartDates[currWeekSpeed][1] + " - " + monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + days2021[Number(weekStartDates[currWeekSpeed][0])];
         let monthNameAverageSpeed = monthNames[currMonthSpeed];
         let yearNameAverageSpeed = today.getFullYear();
-        document.getElementById("timeFrameAverageSpeed").innerHTML = weekNameAverageSpeed; // show week chart first
+        document.getElementById("timeFrameAverageSpeed").innerHTML = monthNameAverageSpeed; // show week chart first
         
-        const weekAverageSpeed = document.getElementById('weekButtonAverageSpeed');
+        // const weekAverageSpeed = document.getElementById('weekButtonAverageSpeed');
         const monthAverageSpeed = document.getElementById('monthButtonAverageSpeed');
         const yearAverageSpeed = document.getElementById('yearButtonAverageSpeed');
 
-        weekAverageSpeed.addEventListener('click', changeWeekAverageSpeed);
+        // weekAverageSpeed.addEventListener('click', changeWeekAverageSpeed);
         monthAverageSpeed.addEventListener('click', changeMonthAverageSpeed);
         yearAverageSpeed.addEventListener('click', changeYearAverageSpeed);
 
@@ -518,7 +518,7 @@ async function main(){
         let averageSpeedChart = document.getElementById('averageSpeedChart').getContext('2d');
         let averageSpeedBarChart = new Chart(averageSpeedChart, {
             type:'bar',
-            data:weekDataAverageSpeed, // show week chart first
+            data:monthDataAverageSpeed, // show week chart first
             options:{
                 maintainAspectRatio: false,
                 responsive: false,
