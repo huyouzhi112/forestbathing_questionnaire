@@ -20,7 +20,8 @@ router.post("/", async function (req, res) {
       // username: data.username,
       userFirstName: data.userFirstName,
       userLastName: data.userLastName,
-      messages: data.messages,
+      message: data.message,
+      date: data.date,
     };
     const aggregateData = await DB.create(preData);
 
