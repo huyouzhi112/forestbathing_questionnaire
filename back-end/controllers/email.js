@@ -1,12 +1,10 @@
 const nodemailer = require("nodemailer");
 
 let transporter = nodemailer.createTransport({
-	host: "smtp.gmail.com",
-	port: 465,
-	secure: true, // true for 465, false for other ports
+	service: 'Gmail',
 	auth: {
-		user: "centivizer.labs@gmail.com", // generated ethereal user
-		pass: "asdjkf9AJKL1jpAKj31lma@@", // generated ethereal password
+		user: 'centivizer.labs@gmail.com',
+        pass: 'CentivizerPass1@'
 	},
 });
 

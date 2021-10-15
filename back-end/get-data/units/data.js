@@ -97,6 +97,13 @@ async function signUp(username, password, first_name, last_name, email, phone, u
             await createAdmin(userData)
         }
         const userDetails = await login(user_type, username, password)
+        if (user_type == "admin"){
+            let affiliation = {
+                affiliation_name: `${username}_affiliation`,
+                address: email,
+            }
+            await createAffiliation(affiliation)
+        }
         await postRegisterUnit({ email, phone, unitId, userId: userDetails.user.id })
         message = "User created and unit linked successfully"
     }
