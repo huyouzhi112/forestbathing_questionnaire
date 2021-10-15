@@ -107,7 +107,9 @@ export class Chat extends Component {
       currentMsgs.push(this.state.inputMsg);
       localStorage.setItem("currentMsgs", JSON.stringify(currentMsgs));
     }
-    console.log(localStorage.getItem("currentMsgs"));
+
+    this.sendLocalData();
+
     this.setState({
       msgListComponentData: [
         ...this.state.msgListComponentData,
@@ -121,6 +123,40 @@ export class Chat extends Component {
       inputMsg: "",
     });
   };
+
+  sendLocalData() {
+    let BACKEND_URL = "http://localhost:3001/api/progressiveWebApp/";
+    let recentMsg = JSON.parse(localStorage.getItem("currentMsgs"))[
+      JSON.parse(localStorage.getItem("currentMsgs")).length - 1
+    ];
+    console.log(recentMsg);
+    let data = {
+      message: recentMsg,
+      userEmail: null,
+      // username: null,
+      userFirstName: null,
+      userLastName: null,
+      message: null,
+      date: null,
+    };
+    console.log(data);
+    fetch(BACKEND_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: data,
+    })
+      .then((res) => {
+        if (res.ok) {
+          console.log(`sent data ${data}`);
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+        console.log("bad connection");
+      });
+  }
 
   changePath = (e) => {
     const file = e.target.files[0];
