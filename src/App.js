@@ -4,7 +4,6 @@ import "./components/style.css"
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 //Import all components
-
 import Navbar from "./components/Navbar";
 const Landing = lazy(() => import("./components/Landing"));
 const TextMessage = lazy(() => import("./components/TextMessage"));
@@ -13,7 +12,7 @@ const ResetPassword = lazy(() => import("./components/ResetPassword"));
 const Register = lazy(() => import("./components/Register"));
 const Imageupload = lazy(() => import("./components/Imageupload"));
 const Chat = lazy(() => import("./components/Chat"));
-const Fileupload = lazy(() => import("./components/Fileupload"));
+const SearchChatRoom = lazy(() => import("./components/SearchChatRoom"));
 
 //wait for render
 const renderLoader = () => (
@@ -24,9 +23,8 @@ const renderLoader = () => (
     </div>
 );
 
-
-const App = function() {
-    return (<div className="container">
+const App = () => (
+    <div className="container">
         <Router>
             <Navbar />
             <Suspense fallback={renderLoader()}>
@@ -37,11 +35,12 @@ const App = function() {
                     <Route path="/Login" component={Login} />
                     <Route path="/ResetPassword" component={ResetPassword} />
                     <Route path="/Register" component={Register} />
-                    <Route path="/Fileupload" component={Fileupload}/>
+                    <Route path="/SearchChatRoom" component={SearchChatRoom} />
                     <Route path="/Chat/:chatRoomId" component={Chat} />
                 </Switch>
             </Suspense>
         </Router>
-    </div>)
-}
+    </div>
+);
+
 export default App;

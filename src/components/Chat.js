@@ -17,6 +17,9 @@ import {
   AiOutlineCheck,
 } from "react-icons/ai";
 
+// import socketIOClient from "socket.io-client";
+// const ENDPOINT = "http://127.0.0.1:8080";
+
 export class Chat extends Component {
   constructor(props) {
     window.addEventListener("beforeunload", (ev) => {
@@ -27,6 +30,7 @@ export class Chat extends Component {
     super(props);
 
     this.state = {
+      response = null,
       recordState: null,
       audioData: null,
       pictures: [],
@@ -59,6 +63,13 @@ export class Chat extends Component {
       isRecording: false,
     };
     this.onDrop = this.onDrop.bind(this);
+    console.log(this.props)
+  }
+  componentDidMount() {
+    const socket = socketIOClient(ENDPOINT);
+    socket.on("FromAPI", data => {
+      this.state.response = data;
+    });
   }
   onChange = (imageList, addUpdateIndex) => {
     // data for submit
@@ -202,11 +213,13 @@ export class Chat extends Component {
   };
 
   render() {
+    const { chatRoomId } = this.props.match.params
     const { recordBg } = this.state;
     const { recordState } = this.state;
     const { name, path, preview } = this.state;
     return (
       <div>
+        {/*  */}
         <input
           type="file"
           accept="video/*"
@@ -224,6 +237,7 @@ export class Chat extends Component {
             position: "relative",
           }}
         >
+          {/* chat room header */}
           <div style={{ marginBottom: "1rem" }}>
             <Navbar
               left={
@@ -233,10 +247,11 @@ export class Chat extends Component {
                   type="circle flexible"
                 />
               }
-              center={<div>Your Friend</div>}
+              center={<div>{chatRoomId}</div>}
             />
           </div>
 
+          {/*  chat room message */}
           <div className="container row p-0 m-0">
             <div className="container col-md-4 col-sm-12 col-xs-12 p-2">
               {this.state.onlineUsers.map((item) => (
@@ -268,6 +283,7 @@ export class Chat extends Component {
             </div>
           </div>
 
+          {/* bottom message input and file input */}
           <div className="container p-1">
             <div className="row">
               <table className="col-md-12 p-2">
