@@ -139,6 +139,7 @@ export class Chat extends Component {
       message: null,
       date: null,
     };
+    data = JSON.stringify(data);
     console.log(data);
     fetch(BACKEND_URL, {
       method: "POST",
