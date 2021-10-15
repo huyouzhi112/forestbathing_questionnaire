@@ -5,6 +5,34 @@ body {
     flex-wrap: wrap;
 }
   
+.nav a:hover {
+  text-decoration: none;
+}
+
+.time-filter-input input {
+  width: 180px; 
+}
+
+.time-filter-button button {
+  width: 180px;
+  margin-bottom: 20px;
+  background-color: #61B7AD;
+  border: none;
+  color: #fff;
+  border-radius: 5px;
+  font-size: 1em;
+  height: 2.5em;
+}
+
+.time-filter-button button:hover {
+  background-color: #61B7AD;
+}
+
+.float-right {
+  clear: both
+}
+
+  
 .sub-header {
   color: #60b4b8;
   font-weight: bold;
@@ -163,6 +191,7 @@ smart-card.basic-card .card-content .summary {
   border-radius: 50px;
   margin-bottom: 5px;
   color: #fff;
+  min-height: 200px;
 }
 
 .card .card-block {
@@ -201,6 +230,14 @@ html, body, #container {
 
 .chart-container {
   text-align: center;
+  height: 350px;
+  overflow: auto;
+}
+
+#subcontainer {
+  /* height: 500px; */
+  width: 100%;
+  position: relative;
 }
 
 canvas{

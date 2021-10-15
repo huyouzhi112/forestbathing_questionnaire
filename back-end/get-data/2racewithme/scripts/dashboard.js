@@ -100,10 +100,11 @@ async function main(){
 
         let favMaps = userData.videos || [];
         let labels = Object.keys(favMaps);
+
         // grouping smalls slices method obtained from https://stackoverflow.com/questions/61212912/how-to-group-smaller-pie-chart-slices-together-to-improve-readability-in-chartjs
         const values = Object.values(favMaps).map(v => Number(v));
         const valueSum = values.reduce((a, b) => a + b, 0);
-        const thresholdPercent = 3;
+        const thresholdPercent = 0; // point at which entries should be grouped under "Other"
         const slices = values.map((v, i) => ({ label: labels[i], value: v }))
         .reduce((accumulator, currObj) => {
             const percent = 100 * currObj.value / valueSum;
@@ -119,6 +120,27 @@ async function main(){
             return accumulator;
         }, []);
 
+        let myLabels = slices.map(o => o.label);
+        let myData = slices.map(o => o.value);
+
+        arrayOfObj = myLabels.map(function(d, i) {
+            return {
+                label: d,
+                data: myData[i] || 0
+            };
+        });
+        sortedArrayOfObj = arrayOfObj.sort(function(a, b) {
+            return b.data - a.data;
+        });
+        
+        newArrayLabel = [];
+        newArrayData = [];
+        sortedArrayOfObj.forEach(function(d){
+        newArrayLabel.push(d.label);
+        newArrayData.push(d.data);
+        });
+
+        // colours repeat after 20 entries
         let colors = [
             'rgb(107,212,219)',
             'rgb(246,127,119)',
@@ -143,27 +165,59 @@ async function main(){
         ];
 
         let favMapsChart = document.getElementById('favMapsChart').getContext('2d');
-        let favMapsDonutChart = new Chart(favMapsChart, {
-            type:'doughnut',
+
+        // previously a donut chart, but not practical for large amount of data
+        // let favMapsDonutChart = new Chart(favMapsChart, {
+        //     type:'doughnut',
+        //     data: {
+        //         labels: slices.map(o => o.label),
+        //         datasets: [{
+        //             data: slices.map(o => o.value),
+        //             backgroundColor: colors,
+        //             borderWidth: 1
+        //         }]
+        //     },
+        //     options:{
+        //         maintainAspectRatio: false,
+        //         responsive: false,
+        //         plugins: {
+        //             legend: {
+        //                 display: true,
+        //                 position: 'bottom',
+        //             }
+        //         }
+        //     }
+        // });
+
+        let favMapsBarChart = new Chart (favMapsChart, {
+            type:'bar',
             data: {
-                labels: slices.map(o => o.label),
+                labels: newArrayLabel,
                 datasets: [{
-                    data: slices.map(o => o.value),
-                    backgroundColor: colors,
-                    borderWidth: 1
+                    data: newArrayData,
+                    backgroundColor: colors
                 }]
             },
             options:{
                 maintainAspectRatio: false,
-                responsive: false,
+                responsive: true,
+                indexAxis: 'y',
                 plugins: {
                     legend: {
-                        display: true,
+                        display: false,
                         position: 'bottom',
                     }
                 }
             }
         });
+
+        const entriesToShow = 6
+        // 325/x = entriesToShow/total
+        console.log(typeof userData.totalMapsDiscovered);
+        var adjustedHeight = (325*(userData.totalMapsDiscovered)/entriesToShow).toFixed(0)
+        const heightText = `${adjustedHeight}px`
+        document.getElementById("subcontainer").style.height = heightText
+
 
         var today = new Date();
         const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -605,6 +659,36 @@ async function main(){
             document.getElementById('timeFrameDistance').innerHTML = monthNames[currMonthDistance]
             distanceBarChart.update();
         }
+
+        const startTimeElement = document.getElementById("timeFilterStart");
+        const endTimeElement = document.getElementById("timeFilterEnd");
+        // console.log(userData.dateDuration);
+        let startDateDuration = userData.dateDuration.startDate;
+        let endDateDuration = userData.dateDuration.endDate;
+        if (startDateDuration && endDateDuration) {
+            // Get only the date
+            startDateDuration = startDateDuration.split('T')[0];
+            endDateDuration = endDateDuration.split('T')[0];
+
+            // Set the range
+            startTimeElement.setAttribute('min', startDateDuration);
+            startTimeElement.setAttribute('max', endDateDuration);
+            endTimeElement.setAttribute('min', startDateDuration);
+            endTimeElement.setAttribute('max', endDateDuration);
+            startTimeElement.value = startDateDuration;
+            endTimeElement.value = endDateDuration;
+        }
+        document.getElementById("timeFilterSubmit").addEventListener('click', async () => {
+            // console.log(startTime, endTime)
+            const filterData = await getResidentDataWithTimeFilter(startTimeElement.value, endTimeElement.value);
+            if (filterData) {
+                document.getElementById("distance_summary").innerHTML = filterData.distanceCovered.toFixed(2)
+                document.getElementById("video_summary").innerHTML = filterData.timesPlayed
+                document.getElementById("hours_summary").innerHTML = filterData.totalTime.toFixed(0)
+                document.getElementById("maps_summary").innerHTML = filterData.totalMapsDiscovered
+            }
+
+        });
     }
 }
 main()

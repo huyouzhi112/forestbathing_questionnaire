@@ -31,6 +31,9 @@ const AdminSQL = require('../../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../../sql/src/models/long_term_care_models/affiliation')
 const GroupSQL = require('../../sql/src/models/long_term_care_models/group')
 const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user');
+const PhysicalUnitManagerSQL = require('../../sql/src/models/physical_unit_manager')
+const {Op} = require("sequelize");
+
 
 /**
  * Old route for recieving 2RaceWithMe event data.
@@ -106,7 +109,7 @@ router.post('/data', async function(req, res) {
             game_data.dataList.forEach(row => {
                 row.ip_address = getipaddress.getIp(req)
             })
-            //await race_with_me_data.sync({alter:true});
+            await race_with_me_data.sync({alter:true});
             const data_response = await race_with_me_data.bulkCreate(game_data.dataList);
             return res.status(201).json({
                 success: true,
@@ -133,30 +136,53 @@ router.post('/data', async function(req, res) {
  */
 router.get('/game-data',checkAuth, async function(req, res)  {
         let query = "SELECT * FROM race_with_me_data"
+        let unitDetails = []
         try {
             switch (req.userData.user_type) {
 
                 case global.admin:
                     const admin = await AdminSQL.findByPk(req.userData.userID)
-                    const affiliation = await AffiliationSQL.findByPk(admin.affiliationId)
-                    const residents = await affiliation.getResident(
-                        {
-                            attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] },
-                            include: [
-                                { model: GroupSQL, as: global.group, through: { attributes: [] }, attributes: ['id'] },
-                                { model: EPAUSQL, foreignKey: 'ResidentControllerId', as: 'ResidentController', attributes: ['id', 'first_name', 'last_name', 'email'] },
-                            ],
-                        });
-                    const residentIds = residents.map(resident => resident.id)
-                    query += ` WHERE user_id IN (${residentIds.map(resident => `"${resident}"`).join(',')})`
+                    unitDetails = await PhysicalUnitManagerSQL.findAll({
+                        where:{managerId : admin.id},
+                        attributes:{exclude:['createdAt', 'updatedAt']}
+                    })
+                    if(admin.affiliationId){
+                        const affiliation = await AffiliationSQL.findByPk(admin.affiliationId)
+                        const residents = await affiliation.getResident(
+                            {
+                                attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] },
+                                include: [
+                                    { model: GroupSQL, as: global.group, through: { attributes: [] }, attributes: ['id'] },
+                                    { model: EPAUSQL, foreignKey: 'ResidentControllerId', as: 'ResidentController', attributes: ['id', 'first_name', 'last_name', 'email'] },
+                                ],
+                            });
+                        const residentIds = residents.map(resident => resident.id)
+                        query += ` WHERE user_id IN (${residentIds.map(resident => `"${resident}"`).join(',')})`
+                        if(unitDetails && unitDetails.length > 0)
+                            query += ` OR unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
+                        }
+                    else if(unitDetails && unitDetails.length > 0){
+                        query += ` WHERE unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
+                    }
                     break;
                 case global.EPAU:
                     const epau = await EPAUSQL.findByPk(req.userData.userID,
                         { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
                     );
+                    unitDetails = await PhysicalUnitManagerSQL.findAll({
+                        where:{managerId : epau.id},
+                        attributes:{exclude:['createdAt', 'updatedAt']}
+                    })
                     const residentProfiles = await epau.getResidents();
-                    const residentProfileIds = residentProfiles.map(resident => resident.id)
-                    query += ` WHERE user_id IN (${residentProfileIds.map(resident => `"${resident}"`).join(',')})`
+                    if(residentProfiles && residentProfiles.length > 0){
+                        const residentProfileIds = residentProfiles.map(resident => resident.id)
+                        query += ` WHERE user_id IN (${residentProfileIds.map(resident => `"${resident}"`).join(',')})`
+                        if(unitDetails && unitDetails.length > 0)
+                            query += ` OR unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
+                    }
+                    else if(unitDetails && unitDetails.length > 0)
+                        query += ` WHERE unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
+                    
                     break;
                 case global.system:
                 default:
@@ -180,6 +206,150 @@ router.get('/game-data',checkAuth, async function(req, res)  {
         }
     })
 
+// For user to get the data filter by time
+router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) {
+    try {
+        if  (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU ) {
+            return res.status(403).json({
+                success: false,
+                message:"Unauthorized"
+            })
+        }
+
+        Date.prototype.isValid = function () {
+            // An invalid date object returns NaN for getTime() and NaN is the only
+            // object not strictly equal to itself.
+            return this.getTime() === this.getTime();
+        };  
+        
+        // console.log(req.query);
+        let timeFilterOptions;
+        // If we have both startTime and endTime
+        if (req.query.startTime && req.query.endTime) {
+            const startTime = new Date(req.query.startTime);
+            const endTime = new Date(req.query.endTime);
+            if (!startTime.isValid() || !endTime.isValid()) {
+                return res.status(200).json({
+                    success: true,
+                    message: "Invalid Time"
+                });
+            }
+            // If valid, we increment the endTime by one day
+            endTime.setHours(0, 0, 0, 0);
+            endTime.setDate(endTime.getDate() + 1);   
+            // console.log(endTime);
+            timeFilterOptions = {
+                [Op.gte]: startTime, // lower bound, inclusive
+                [Op.lt]: endTime // upper bound, exclusive
+                // [Op.between]: [startTime, endTime]
+            }
+        // If we only have the startTime, so get all the data >= startTime
+        } else if (req.query.startTime) {
+            const startTime = new Date(req.query.startTime);
+            if (!startTime.isValid()) {
+                return res.status(200).json({
+                    success: true,
+                    message: "Invalid Time"
+                })
+            }
+            timeFilterOptions = {
+                [Op.gte]: startTime
+            }
+        // If we only have the endTime, so get all the data <= endTime
+        } else if (req.query.endTime) {
+            const endTime = new Date(req.query.endTime);
+            if (!endTime.isValid()) {
+                return res.status(200).json({
+                    success: true,
+                    message: "Invalid Time"
+                });
+            }
+            // If valid, we increment the endTime by one day
+            endTime.setHours(0, 0, 0, 0);
+            endTime.setDate(endTime.getDate() + 1);   
+            timeFilterOptions = {
+                [Op.lt]: endTime
+            }
+        } else {
+            timeFilterOptions = null;
+        }
+        // console.log(timeFilterOptions);
+        let userData = [];
+        const dataType = req.params.dataType;
+        if (dataType == 'user-data') {
+            const filterOptions = (timeFilterOptions === null) ? {user_id: req.params.userId} : 
+                {user_id: req.params.userId, timestamp: timeFilterOptions};
+            // console.log(filterOptions);
+            userData = await race_with_me_data.findAll({
+                where: filterOptions,
+                order: [
+                    ['timestamp', 'ASC']
+                ]
+            });
+        } else if (dataType == 'unit-data') {
+            const filterOptions = (timeFilterOptions === null) ? {unit_id: req.params.userId} :
+                {unit_id: req.params.userId, timestamp: timeFilterOptions};
+            userData = await race_with_me_data.findAll({
+                where: filterOptions,
+                order: [
+                    ['timestamp', 'ASC']
+                ]
+            });
+        }
+        // Follow the same logic as for the "/:dataType/:userId" route
+        console.log("user data count", userData.length);
+        if (userData.length < 1) {
+            return res.status(200).json({
+                success: true,
+                message: "User does not have any data in this range."
+            });
+        } else {
+            // We need distanceCovered, timesPlayed, totalTime, and totalMapDiscovered
+            const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).filter(item=>item != null).length
+            const distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0) * distancePerPedal;
+            let startTime = 0;
+            let totalTime = 0;
+            let timesPlayed = 0;
+            let video = "";
+            let startedButNotEnded = false;
+            userData.forEach(data => {
+                // start the game
+                if (video === '' && data.video_starts !== 0) {
+                    video = data.video_title;
+                    startTime = data.timestamp;
+                    startedButNotEnded = true;
+                }
+                // end the game
+                if (video === data.video_title && data.video_ends !== 0) {
+                    totalTime += data.timestamp - startTime;
+                    startTime = 0;
+                    timesPlayed ++;
+                    video = '';
+                    startedButNotEnded = false;
+                }
+                if (startedButNotEnded === true && video !== data.video_title) {
+                    video = '';
+                    startedButNotEnded = false;
+                }
+            });
+            totalTime = 0.001 * totalTime / 60;
+            return res.status(200).json({
+                success: true,
+                userData: {timesPlayed, distanceCovered, totalMapsDiscovered, totalTime}
+            });
+        }
+
+    } catch(e){
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+        })
+    }
+});
+
+// So we can use it in two places
+const distancePerPedal =  0.00675 // in km
+
 router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
     try {
         if  (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU ) {
@@ -194,16 +364,22 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             userData = await race_with_me_data.findAll({
             where:{
                 user_id:req.params.userId
-            }
+            },
+            order: [
+                ['timestamp', 'ASC']
+            ],
         })
         } else if (dataType == 'unit-data'){
             userData = await race_with_me_data.findAll({
                 where:{
                     unit_id : req.params.userId
-                }
+                },
+                order: [
+                    ['timestamp', 'ASC']
+                ],
         })
         }
-        const distancePerPedal =  0.00675 // in km
+        console.log("user data count", userData.length)
         if(userData.length >=1)
         {
             let timesPlayed = 0 //Array.from(userData.filter(data=>data.video_ends === 1)).length
@@ -226,10 +402,12 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let weekDistanceInYear = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
             let thisWeekDistance = [0, 0, 0, 0, 0, 0, 0]
             let time = 0
+            let startedButNotEnded = false;
             userData.forEach(data=>{
                 if(video === "" && data.video_starts !== 0){
                     video = data.video_title
                     startTime = data.timestamp
+                    startedButNotEnded = true
                 }
                 if(video !== ""){
                     speedArray.push(data.pedals*distancePerPedal*3600/5)
@@ -255,8 +433,8 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)] += averageSpeed
                     weekSpeedInYearInstances[time.getMonth()][Math.floor(time.getDate()/7)]++
                     totalTime += time - startTime
-                    distanceInYear[time.getMonth()] = distancePerPedal*speedInYear[time.getMonth()]*minutesInYear[time.getMonth()]/60000
-                    weekDistanceInYear[time.getMonth()][Math.floor(time.getDate()/7)] += distancePerPedal*weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)]*weekMinutesInYear[time.getMonth()][Math.floor(time.getDate()/7)]/60000
+                    // distanceInYear[time.getMonth()] = distancePerPedal*speedInYear[time.getMonth()]*minutesInYear[time.getMonth()]/60000
+                    // weekDistanceInYear[time.getMonth()][Math.floor(time.getDate()/7)] += distancePerPedal*weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)]*weekMinutesInYear[time.getMonth()][Math.floor(time.getDate()/7)]/60000
                     startTime = 0
                     speedArray=[]
                     timesPlayed++
@@ -267,17 +445,22 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                         videos[video] = 1
                     }
                     video = ""
+                    startedButNotEnded = false
+                }
+                if (startedButNotEnded === true && video !== data.video_title) {
+                    video = ""
+                    startedButNotEnded = false
                 }
             })
             for (var i = 0; i < speedInYear.length; i++) {
                 if (speedInYearInstances[i] != 0) {
                     speedInYear[i] = speedInYear[i]/speedInYearInstances[i]
-                    distanceInYear[i] = distanceInYear[i]/speedInYearInstances[i]
+                    // distanceInYear[i] = distanceInYear[i]/speedInYearInstances[i]
                 }
-                for (var j = 0; j < weekSpeedInYear.length; j++) {
+                for (var j = 0; j < 5; j++) {
                     if (weekSpeedInYearInstances[i][j] != 0) {
                         weekSpeedInYear[i][j] = weekSpeedInYear[i][j]/weekSpeedInYearInstances[i][j]
-                        weekDistanceInYear[i][j] = weekDistanceInYear[i][j]/weekSpeedInYearInstances[i][j]
+                        // weekDistanceInYear[i][j] = weekDistanceInYear[i][j]/weekSpeedInYearInstances[i][j]
                     }
                 }
             }
@@ -289,9 +472,19 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             }
             totalTime = 0.001*totalTime/60
             distanceCovered = distancePerPedal * distanceCovered
+            for (var i = 0; i < 12; i++) {
+                for (var j = 0; j < 5; j++) {
+                    weekDistanceInYear[i][j] += weekSpeedInYear[i][j]*weekMinutesInYear[i][j]/60
+                    distanceInYear[i] += weekSpeedInYear[i][j]*weekMinutesInYear[i][j]/60
+                }
+            }
+            const dateDuration = {
+                startDate: userData[0].timestamp,
+                endDate: userData[userData.length - 1].timestamp
+            }
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, thisWeekMinutes, speedInYear, weekSpeedInYear, distanceInYear, weekDistanceInYear}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, thisWeekMinutes, speedInYear, weekSpeedInYear, distanceInYear, weekDistanceInYear,dateDuration}
             })
         }else{
             return res.status(200).json({

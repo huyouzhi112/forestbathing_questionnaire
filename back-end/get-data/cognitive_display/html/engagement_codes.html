@@ -14,27 +14,27 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
     <script src="https://kit.fontawesome.com/0e82f7c742.js" crossorigin="anonymous"></script>
+    <script src="../scripts/helpers.js"></script>
 
-    <script src="../scripts/data.js"></script>
+    <script src="../../globals.js"></script>
+    <script src="../scripts/invitationCodeRelease.js"></script>
+    <title>Invitation Code to Access SONA Game Engagement Study</title>
 
 </head>
 <body>
     <div id='modal-parent'></div>
 
-<div id='body_pane'><h1>2RaceWithMe Participant Data</h1>
+<div id='body_pane'><h1>Invitation Code to Access SONA Game Engagement Study</h1>
     <br>
-    <input type="text" placeholder="username" id='loginusername'>
-    <input type="password" placeholder="password" id='loginpassword'>
-    
-    LOGIN TYPE
-    <select name="" id="logintype">
-        <option value="system">System</option>
-        <option value="epau">EPAU</option>
-        <option value="admin">Admin</option>
-    </select>
-    <button id='loginButton' onclick="login(logintype.value,loginusername.value,loginpassword.value)">Login</button>
+    <p>Please enter your SONA ID/Participant Number (used in Session 1).</p>
+    <input type="text" placeholder="participant number" id='pNum'>
+    <button id='fetchButton'>Get Invitation Code</button>
+    <span id="err_msg"></span>
+    <input type="hidden" value="0b426c11-5bc5-4524-ade6-5ea365860dd2" style="width:430px"id="studyIdText"></input>
+    <input type="hidden" value="engagement" style="width:430px"id="studyNameText"></input>
+
+    <p id="response"  style="font-size:1.5em"></p>
     <br>
-    <button id='fetchDataButton'>Fetch 2RaceWithMe Data</button></div>
 </body>
 
 

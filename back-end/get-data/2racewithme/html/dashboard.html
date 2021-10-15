@@ -38,7 +38,7 @@
                 <div class="collapse navbar-collapse" id="main-side-bar" style="padding-left:0"> 
                     <!--<img class="menu" src="../assets/logo.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img> --> 
                     <div class="menu nav navbar-nav ">
-                        <img src="../../../../uploads/logo-1562170203062.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img>
+                        <img src="/uploads/logo-1562170203062.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img>
                         <div class="menu-item active-menu-item">
                             <i class="fas fa-home " aria-hidden="true"></i>
                             <p>Home</p>
@@ -108,7 +108,7 @@
                     <div class="card-content">
                         <div class="summary">
                             <div class="row">
-                                <div class="col-md-3 col-xl-3">
+                                <div class="col-sm-6 col-md-4 col-lg-3 col-xl">
                                     <div class="card order-card">
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-road"></i></h6>
@@ -119,7 +119,7 @@
                                     </div>
                                 </div>
                                 
-                                <div class="col-md-4 col-xl-3">
+                                <div class="col-sm-6 col-md-4 col-lg-3 col-xl">
                                     <div class="card order-card">
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-bicycle"></i></h6>
@@ -129,7 +129,7 @@
                                     </div>
                                 </div>
                                 
-                                <div class="col-md-4 col-xl-3">
+                                <div class="col-sm-6 col-md-4 col-lg-3 col-xl">
                                     <div class="card order-card">
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-clock"></i></h6>
@@ -140,13 +140,26 @@
                                     </div>
                                 </div>
                                 
-                                <div class="col-md-4 col-xl-3">
+                                <div class="col-sm-6 col-md-4 col-lg-3 col-xl">
                                     <div class="card order-card">
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-map-marker"></i></h6>
                                             <h2 class="summary-value" id="maps_summary"><span></span></h2>
                                             <h5 class="summary-name">unique videos played</h5>
                                         </div>
+                                    </div>
+                                </div>
+                                <div class="time-filter col-sm-12 col-md-8 col-lg-12 col-xl">
+                                    <div class="form-group time-filter-input float-right">
+                                        <label for="timeFilterStart">Start Time:</label>
+                                        <input type="date" class="form-control" id="timeFilterStart" name="timeFilterStart" placeholder="Enter start time:">
+                                    </div>
+                                    <div class="form-group time-filter-input float-right">
+                                        <label for="timeFilterEnd">End Time:</label>
+                                        <input type="date" class="form-control" id="timeFilterEnd" name="timeFilterEnd" placeholder="Enter end time:">
+                                    </div>
+                                    <div class="form-group time-filter-button">
+                                        <button type="button" id="timeFilterSubmit" class="btn btn-primary float-right">Filter</button>
                                     </div>
                                 </div>
                             </div>
@@ -208,7 +221,7 @@
                             <div class="chart-container">
                                 <select id="speedSelector" class='summary-name'>
                                 </select>
-                                <canvas id="speedChart" width="300" height="300"></canvas>
+                                <canvas id="speedChart" width="325" height="325"></canvas>
                             </div>
                         </div>
                     </smart-card>
@@ -220,7 +233,10 @@
                         <div class="card-content">
                             <span class="card-title">Favourite Videos</span>
                             <div class="chart-container">
-                                <canvas id="favMapsChart" width="300" height="300"></canvas>
+                                <div id="subcontainer">
+                                    <canvas id="favMapsChart" width="400"></canvas>
+                                </div>
+                                <!-- the height value should be adjustable via js -->
                             </div>
                         </div>
                     </smart-card>
@@ -232,7 +248,7 @@
                         <div class="card-content">
                             <span class="card-title">Minutes Played</span>
                             <div class="chart-container">
-                                <canvas id="minutesChart" width="300" height="300"></canvas>
+                                <canvas id="minutesChart" width="325" height="325"></canvas>
                             </div>
                             <div class="wrapper">
                                 <div class="time-icon"><i class="fa fa-caret-left" id="leftMinutes"></i> <span class="middle-black" id="timeFrameMinutes"></span> <i class="fa fa-caret-right" id="rightMinutes"></i></div>
@@ -269,7 +285,7 @@
                         <div class="card-content">
                             <span class="card-title">Distance Pedalled</span>
                             <div class="chart-container">
-                                <canvas id="distanceChart" width="300" height="300"></canvas>
+                                <canvas id="distanceChart" width="325" height="325"></canvas>
                             </div>
                             <div class="wrapper">
                                 <div class="time-icon"><i class="fa fa-caret-left" id="leftDistance"></i> <span class="middle-black" id="timeFrameDistance"></span> <i class="fa fa-caret-right" id="rightDistance"></i></div>
@@ -306,7 +322,7 @@
                         <div class="card-content">
                             <span class="card-title">Average Speed</span>
                             <div class="chart-container">
-                                <canvas id="averageSpeedChart" width="300" height="300"></canvas>
+                                <canvas id="averageSpeedChart" width="325" height="325"></canvas>
                             </div>
                             <div class="wrapper">
                                 <div class="time-icon"><i class="fa fa-caret-left" id="leftSpeed"></i> <span class="middle-black" id="timeFrameAverageSpeed"></span> <i class="fa fa-caret-right" id="rightSpeed"></i></div>

@@ -6,9 +6,27 @@ const BACKEND_URL = "https://braintagger.com:3001"
 
 let token = localStorage.getItem('token')
 if (!token) {
-    if(!window.location.pathname.includes('dashboardLogin.html')){
+    if (window.location.pathname.includes('gameData.html')) {
+        alert("Please login");
+        // We don't want to redirect to the dashboardLogin page since we have the login option on the current page
+    } else if(!window.location.pathname.includes('dashboardLogin.html')){
         alert("Please login")
         location.href = '../html/dashboardLogin.html'
+    }
+}
+
+async function getResidentDataWithTimeFilter(startTime='', endTime='') {
+    try {
+        const pathname = (localStorage.getItem('entityType') == 'unit') ? 'unit-data' : 'user-data';
+        const longID = await noBodyPostData(`physical-centivizer/timeFilter/${pathname}/${localStorage.getItem("longUserID")}?startTime=${startTime}&endTime=${endTime}`, "GET");
+        if (!longID.userData) {
+            // Either no data or invalid date
+            alert(longID.message);
+        } else {
+            return longID.userData;
+        }
+    } catch (e) {
+        alert(e.message);
     }
 }
 
@@ -167,6 +185,7 @@ async function downloadData() {
         }
     }
     catch (error) {
+        alert(error);
         console.log("error :", error)
     }
 }

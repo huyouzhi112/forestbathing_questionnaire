@@ -3,6 +3,10 @@ body {
     font-family: "Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
 }
 
+.nav a {
+    text-decoration: none;
+}
+
 #card {
     padding: 50px 10px 50px 10px;
     position: absolute;

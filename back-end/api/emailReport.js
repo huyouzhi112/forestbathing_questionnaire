@@ -9,6 +9,39 @@ const sequelize = require('../sql/database/connection')
 // This is not a very secure way to do this but with the other method (oauth)
 // there is a rate limit of 100 emails per token unless we publish the app
 
+// Email the report is from (this is pretty unsecure...)
+let from_email = 'centivizer.labs@gmail.com';
+let from_password = 'CentivizerPass1@';
+
+// Emails which will receive the full report
+let full_report_reveivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca'];
+
+// For Testing:
+// you might have to create your own email because google might not give permission to your machine
+// from_email = 'centivizer.test@gmail.com'; 
+// from_password = 'J#TUG?^96!_HA?dqzC]>Y&tM';
+// full_report_reveivers = ['gabriel.ken.bailey@gmail.com'];
+
+// Who will receive ip-specific reports. Has structure ip_address: array of emails, report type name, reciever(s) name or identifier. Last two are optional, only email(s) are needed. 
+let ip_specific = {
+    "::ffff:142.166.42.222::ffff:142.166.42.222": {
+        emails: ['dbarton@ycc-cira.ca','gabriel.ken.bailey@gmail.com'],
+        type: "YCC",
+        name: "Debbie",
+    },
+    //For testing, local ips
+    "::ffff:127.0.0.1::ffff:127.0.0.1": {
+        emails: ["gabriel.ken.bailey@gmail.com"],
+        type: "LOCAL TEST",
+        name: "Tester"
+    },
+    "::1::1": {
+        emails: ["gabriel.ken.bailey@gmail.com"],
+        type: "LOCAL TEST 1",
+        name: "Tester"
+    },
+} //Should eventually be stored in the db (though at that point these reports will have been replaced by the dashboard)
+
 /**
  * Sends a usage report email for 2RaceWithMe data for the last 24h.
  * @param {timestamp} timestamp - The timestamp from which the previous 24h is calculated from.
@@ -42,7 +75,7 @@ async function usage_email(timestamp) {
         if(data.length > 0){
             locations.push({
                 loc: data[0].ip_address,
-                ind: 0
+                start_index: 0
             })
         }
         let videos = [];
@@ -51,7 +84,7 @@ async function usage_email(timestamp) {
             if(data[i].ip_address != locations[locations.length-1].loc) {
                 locations.push({
                     loc: data[i].ip_address,
-                    ind: i
+                    start_index: i
                 })
             }
             if(data[i].video_starts > 0){
@@ -73,57 +106,50 @@ async function usage_email(timestamp) {
             }
         }
 
-        //console.log(JSON.stringify(data));
+        // Send main email:
         let header = ['IP Address','Unit ID','Video Title','Start Time','Pedals','Duration'];
         let data_string = makeTableHTML(videos,header);
         
-        let email_html = createEmailHTML(date, data_string, "full", "all");
+        let email_html = createEmailHTML(date, data_string, "full", "all", data, locations);
         
         let usage_email = {
-            from: 'centivizer.labs@gmail.com',
-            //to: ['gabriel.ken.bailey@gmail.com'], //For testing
-            to: ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca'],
+            from: from_email,
+            to: full_report_reveivers,
             subject: '2RaceWithMe Usage Report',
             html: email_html
         }
         var email_transporter = nodemailer.createTransport({
             service: 'Gmail',
             auth: {
-                //user: 'centivizer.test@gmail.com', //Testing email, you might have to create your own because google might not give permission to your machine
-                //pass: 'J#TUG?^96!_HA?dqzC]>Y&tM'
-                user: 'centivizer.labs@gmail.com',
-                pass: 'CentivizerPass1@'
+                user: from_email, 
+                pass: from_password
             }
         });
         await email_transporter.sendMail(usage_email);
         console.log('Usage report sent.');
 
-        let ip_specific = {
-            /* "::ffff:127.0.0.1::ffff:127.0.0.1": {
-                emails: ["gabriel.ken.bailey@gmail.com"],
-                type: "LOCAL TEST",
-                name: "Tester"
-            }, */ //For testing, local ip
-            "::ffff:142.166.42.222::ffff:142.166.42.222": {
-                emails: ["dbarton@ycc-cira.ca"],
-                type: "YCC",
-                name: "Debbie",
-            }
-        }
-        for(const i in locations) {
+        // Sent location-specific emails:
+        for(let i = 0; i < locations.length; i++) {
             if (locations[i].loc in ip_specific){
                 let loc_videos = []
-                if (i == locations.length-1){
-                    loc_videos = videos.slice(locations[i].ind);
-                } else {
-                    loc_videos = videos.slice(locations[i].ind, locations[i+1].ind);
+                // Brute force, consistent:
+                for(const video of videos){
+                    if(video.ip_address == locations[i].loc){
+                        loc_videos.push(video)
+                    }
                 }
+                // Uses the ordering of the rows, but seems buggy:
+                // if (i == locations.length-1){
+                //     loc_videos = videos.slice(locations[i].start_index);
+                // } else {
+                //     loc_videos = videos.slice(locations[i].start_index, locations[i+1].start_index);// locations[i+1] doesn't exist sometimes
+                // }
                 let loc_header = ['Video Title','Start Time','Pedals','Duration'];
                 let loc_data_string = makeTableHTML(loc_videos,loc_header,["ip_address","unit_id"])
 
                 let loc_email_html = createEmailHTML(date, loc_data_string, ip_specific[locations[i].loc].type, ip_specific[locations[i].loc].name)
                 let loc_usage_email = {
-                    from: 'centivizer.labs@gmail.com',
+                    from: from_email,
                     to: ip_specific[locations[i].loc].emails,
                     subject: '2RaceWithMe Usage Report',
                     html: loc_email_html
@@ -183,9 +209,10 @@ async function usage_email(timestamp) {
  * @param {string} data_string - The string of the HTML data table.
  * @param {string} type - The type of the report ("full", "YCC").
  * @param {string} name - The name the reciever
+ * @param {JSON} data - The json of the locations generated
  * @returns {string} The full email's HTML text.
  */
-function createEmailHTML(date, data_string, type, name = "") {
+function createEmailHTML(date, data_string, type, name = "", data = {}, locations = {}) {
     let email = `<!DOCTYPE html>
     <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
     <head>
@@ -217,6 +244,8 @@ function createEmailHTML(date, data_string, type, name = "") {
         email += `<p>No email will be sent on days where no data is recorded from your location.</p>`
     }
     email += `<p>Thank You.</p>
+    <!-- locations: `+JSON.stringify(locations)+` -->
+    <!-- data: `+JSON.stringify(data)+` -->
     </body>
     </html>`
     return email;
