@@ -142,12 +142,14 @@ function postData(url = '', method, data = {}) {
         body: JSON.stringify(data), // body data type must match "Content-Type" header
     })
         .then(handleErrors)
+ 
         .then(response => {
+            ////console.log(response)
             return response.json()
         })
         .catch(err => {
             throw err;
-        })
+        })  // parses JSON response into native JavaScript objects 
  }
  
  function noBodyPostData(url = '', method) {

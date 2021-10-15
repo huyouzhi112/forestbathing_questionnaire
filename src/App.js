@@ -12,7 +12,7 @@ const ResetPassword = lazy(() => import("./components/ResetPassword"));
 const Register = lazy(() => import("./components/Register"));
 const Imageupload = lazy(() => import("./components/Imageupload"));
 const Chat = lazy(() => import("./components/Chat"));
-const SearchChatRoom = lazy(() => import("./components/SearchChatRoom"));
+const SearchChatRoom = lazy(() => { import("./components/SearchChatRoom")})
 
 //wait for render
 const renderLoader = () => (
@@ -36,7 +36,7 @@ const App = () => (
                     <Route path="/ResetPassword" component={ResetPassword} />
                     <Route path="/Register" component={Register} />
                     <Route path="/SearchChatRoom" component={SearchChatRoom} />
-                    <Route path="/Chat/:chatRoomId" component={Chat} />
+                    <Route path="/Chat" component={Chat} />
                 </Switch>
             </Suspense>
         </Router>
