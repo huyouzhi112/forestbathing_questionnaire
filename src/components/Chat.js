@@ -95,6 +95,19 @@ export class Chat extends Component {
   };
 
   onSendClickPublish = () => {
+    // Store chat data in localStorage and update after publishing
+    let currentMsgs = JSON.parse(localStorage.getItem("currentMsgs"));
+    console.log(currentMsgs);
+    if (currentMsgs === null) {
+      localStorage.setItem(
+        "currentMsgs",
+        JSON.stringify([this.state.inputMsg])
+      );
+    } else {
+      currentMsgs.push(this.state.inputMsg);
+      localStorage.setItem("currentMsgs", JSON.stringify(currentMsgs));
+    }
+    console.log(localStorage.getItem("currentMsgs"));
     this.setState({
       msgListComponentData: [
         ...this.state.msgListComponentData,
