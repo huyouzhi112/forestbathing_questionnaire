@@ -126,18 +126,15 @@ export class Chat extends Component {
 
   sendLocalData() {
     let BACKEND_URL = "http://localhost:3001/api/progressiveWebApp/";
-    let recentMsg = JSON.parse(localStorage.getItem("currentMsgs"))[
-      JSON.parse(localStorage.getItem("currentMsgs")).length - 1
-    ];
-    console.log(recentMsg);
     let data = {
-      message: recentMsg,
-      userEmail: null,
-      // username: null,
-      userFirstName: null,
-      userLastName: null,
-      message: null,
-      date: null,
+      message: JSON.parse(localStorage.getItem("currentMsgs"))[
+        JSON.parse(localStorage.getItem("currentMsgs")).length - 1
+      ],
+      userEmail: localStorage.getItem("email"),
+      // username: JSON.parse(),
+      userFirstName: localStorage.getItem("first_name"),
+      userLastName: localStorage.getItem("last_name"),
+      date: new Date(),
     };
     data = JSON.stringify(data);
     console.log(data);
