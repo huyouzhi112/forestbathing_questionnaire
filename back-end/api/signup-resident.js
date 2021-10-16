@@ -270,7 +270,7 @@ router.route('/:residentID/request-for-ownership/:affiliationID')
                 process.env.JWT_KEY,
                 { expiresIn: EXPIRATION_TIME_TOKEN }
             );
-            let websiteLink = `${process.env.DOMAIN}family-dashboard/html/residentEPAU-signup.html?token=${token}`
+            let websiteLink = `https://braintagger.com:3001/family-dashboard/html/residentEPAU-signup.html?token=${token}`
             let message = `${affiliation.affiliation_name} has sent a request to you to make an account 
             to claim ownership over the 2RaceWithMe account your family member/friend has created. Please follow this link: ${websiteLink} to 
             create an account within the next 3 days. If you are unable to create an account within 3 days, please contact ${affiliation.name}
