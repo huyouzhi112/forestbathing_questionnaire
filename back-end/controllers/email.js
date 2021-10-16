@@ -13,7 +13,7 @@ exports.sendEmail = function (address, message, htmlMessage) {
 		from: '"Centivizer 🧠"', // sender address
 		to: address, // list of receivers
 		subject: "Get on Quick!", // Subject line
-		text: message,
+		//text: message,
 		html: htmlMessage
 	}).then((info) => {
 		console.log("Message sent: %s", info.messageId);

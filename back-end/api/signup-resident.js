@@ -275,10 +275,18 @@ router.route('/:residentID/request-for-ownership/:affiliationID')
             to claim ownership over the 2RaceWithMe account your family member/friend has created. Please follow this link: ${websiteLink} to 
             create an account within the next 3 days. If you are unable to create an account within 3 days, please contact ${affiliation.name}
             to have them resend this invitation.`
-            let htmlmessage = `${affiliation.affiliation_name} has sent a request to you to make an account 
-            to claim ownership over the 2RaceWithMe account your family member/friend has created. Please follow this <a href=${websiteLink}>link: ${websiteLink}</a> to 
-            create an account within the next 3 days. If you are unable to create an account within 3 days, please contact ${affiliation.name}
-            to have them resend this invitation.`
+            let htmlmessage =`<!DOCTYPE html>
+                <html>
+                <body style="margin:0;padding:0;">
+                <p> Hello,</p><br>
+                <p>  ${affiliation.affiliation_name} has sent a request to you to make an account 
+                to claim ownership over the 2RaceWithMe account your family member/friend has created. Please follow this <a href=${websiteLink}>link: ${websiteLink}</a> to 
+                create an account within the next 3 days. If you are unable to create an account within 3 days, please contact ${affiliation.name}
+                to have them resend this invitation.
+                </p>
+                </body>
+                </html>`
+                
             emailHelper.sendEmail(req.body.EPAUEmail, message, htmlmessage)
             return res.status(201).json({
                 success: true,
