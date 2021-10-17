@@ -49,10 +49,6 @@ module.exports = ENPAU.init({
     type: Sequelize.STRING,
     allowNull: false,
   },
-  phone: {
-    type: Sequelize.STRING,
-    allowNull:true
-  },
 
   // birth_date: {
   //   type: Sequelize.DATE,

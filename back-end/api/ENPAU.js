@@ -149,7 +149,6 @@ router.route('/:ENPAUID')
                         middle_name: req.body.middle_name,
                         last_name: req.body.last_name,
                         email:req.body.email,
-                        phone: req.body.phone
                     }
                     await enpau.update(newChanges)
                     
@@ -252,8 +251,7 @@ router.post('/signup', checkAuth,
                 middle_name: req.body.middle_name || '',
                 last_name: req.body.last_name,
                 email:req.body.email||null, 
-                user_type: global.ENPAU,
-                phone: req.body.phone || null
+                user_type: global.ENPAU
             });
             // Update streaming code
             await streaming_code.update({status:"Used"})

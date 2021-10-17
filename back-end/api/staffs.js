@@ -498,8 +498,8 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
-                    user_type:global.staff,
-                    phone: req.body.phone || '',
+                    user_type:global.staff
+
                 });
                 await affiliation.addStaffs(staff)
                 // Update affiliation Staff list
@@ -590,8 +590,8 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
-                    user_type:global.staff,
-                    phone: req.body.phone || '',
+                    user_type:global.staff
+
                 });
                 await affiliation.addStaffs(staff)
                 // Update affiliation Staff list
@@ -687,8 +687,7 @@ router.post('/signup', checkAuth, celebrate({ body: SignupEditValidation.staffs_
                     session_ids: [],
                     status: req.body.status || '',
                     subscription_status: true,
-                    user_type:global.staff,
-                    phone: req.body.phone || '',
+                    user_type:global.staff
                 });
                 await affiliation.addStaffs(staff)
                 // Update affiliation Staff list

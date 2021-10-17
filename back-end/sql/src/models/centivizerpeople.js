@@ -49,11 +49,7 @@ module.exports= sequelize.define("centivizerPeople",{
         model: 'photos',
         key: 'id'
     }
-  },
-  phone: {
-    type: Sequelize.STRING,
-    allowNull:true
-  },
+},
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,
 

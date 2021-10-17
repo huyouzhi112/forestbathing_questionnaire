@@ -50,10 +50,6 @@ const staff = sequelize.define("staff",{
     type: Sequelize.STRING,
     unique: true
   },
-  phone: {
-    type: Sequelize.STRING,
-    allowNull:true
-  },
   country: Sequelize.STRING,
   education: Sequelize.STRING,
   // affiliation_id: {

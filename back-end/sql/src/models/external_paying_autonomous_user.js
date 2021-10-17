@@ -49,15 +49,12 @@ module.exports = EPAU.init({
     type: Sequelize.STRING,
     allowNull: false,
     defaultValue: 'EPAU',
+
   },
   numberOfSubscriptions:{
     type:Sequelize.INTEGER,
     allowNull:false,
     defaultValue:0
-  },
-  phone: {
-    type: Sequelize.STRING,
-    allowNull:true
   },
   profilePicture: Sequelize.UUID,
   createdAt: Sequelize.DATE,
