@@ -100,6 +100,8 @@ const game_videos = require("./api/gameVideos");
 const toRaceWithMeRoutes = require("./api/sessions/toRaceWithMe");
 const signupResidentRoutes = require("./api/signup-resident");
 const progressiveWebApp = require("./api/sessions/progressiveWebApp");
+const braintaggerResearcher = require("./api/sessions/braintaggerResearcher");
+
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
@@ -355,6 +357,7 @@ app.use("/api/video-streaming", replaceEPWithResident, videoStreamingAPI);
 app.use("/api/game-videos", game_videos);
 app.use("/api/to-race-with-me", replaceEPWithResident, toRaceWithMeRoutes);
 app.use("/api/progressiveWebApp", progressiveWebApp);
+app.use("/api/braintaggerResearcher", braintaggerResearcher);
 
 app.use(errors());
 
