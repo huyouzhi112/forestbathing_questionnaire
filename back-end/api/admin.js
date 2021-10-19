@@ -256,6 +256,7 @@ router.post('/signup', checkAuth,
                     middle_name: req.body.middle_name || '',
                     last_name: req.body.last_name,
                     user_type: global.admin,
+                    phone: req.body.phone || null
                 });
                 return res.status(201).json({
                     success: true,
