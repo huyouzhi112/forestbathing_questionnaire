@@ -3,7 +3,7 @@
 const Sequelize = require("sequelize");
 const sequelize = require("../../database/connection");
 
-module.exports = sequelize.define("progressiveWebAppMsgs", {
+module.exports = sequelize.define("braintaggerResearcherProjects", {
   id: {
     type: Sequelize.UUID,
     defaultValue: Sequelize.UUIDV4,
