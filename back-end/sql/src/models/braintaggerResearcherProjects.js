@@ -30,4 +30,5 @@ module.exports = sequelize.define("braintaggerResearcherProjects", {
   projectDescriptionPage: Sequelize.STRING,
   projectDemographicInfo: Sequelize.STRING,
   projectInstituteLogo: Sequelize.STRING,
+  date: Sequelize.DATE,
 });

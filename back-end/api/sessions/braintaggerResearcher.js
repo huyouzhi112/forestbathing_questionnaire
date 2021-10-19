@@ -35,6 +35,7 @@ router.post("/", async function (req, res) {
       projectDescriptionPage: data.projectDescriptionPage,
       projectDemographicInfo: data.projectDemographicInfo,
       projectInstituteLogo: data.projectInstituteLogo,
+      date: data.date,
     };
     const aggregateData = await DB.create(preData);
 
