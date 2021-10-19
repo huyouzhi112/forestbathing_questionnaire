@@ -1,4 +1,9 @@
 let global = {}
+
+// global.API_PREFIX = 'http://localhost:3001/api/'
+// global.BACKEND_URL = "http//localhost:3001"
+global.API_PREFIX = 'https://braintagger.com:3001/api/'
+global.BACKEND_URL = "https://braintagger.com:3001"
 global.EPAU = "EPAU"
 global.ENPAU = "ENPAU"
 global.resident = "resident"

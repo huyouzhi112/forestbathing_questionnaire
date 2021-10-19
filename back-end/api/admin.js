@@ -265,7 +265,11 @@ router.post('/signup', checkAuth,
                 });
             } catch (error) {
                 console.log(error)
-                return errors_list.general(res, error);
+                if ('errors' in error){
+                    return errors_list.validation(res, error);
+                } else {
+                    return errors_list.general(res, error);
+                }
             }
         } else {
             return errors_list.unauthorized(res);

@@ -502,6 +502,18 @@ exports.general = function(res, error){
     });
 }
 
+exports.validation = function(res, error){
+    let message = ''
+    //console.log(error, error.errors[0].message)
+    for(let i = 0; i < error.errors.length; i++){
+        message += error.errors[0].message + '\n';
+    }
+    return res.status(400).json({
+        success: false,
+        message: message
+    });
+}
+
 exports.linkedAccount_not_part_of_affiliation = function(res){
     return res.status(404).json({
         success: false,
