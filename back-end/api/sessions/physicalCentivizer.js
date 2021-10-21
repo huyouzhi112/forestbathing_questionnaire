@@ -32,6 +32,7 @@ const AffiliationSQL = require('../../sql/src/models/long_term_care_models/affil
 const GroupSQL = require('../../sql/src/models/long_term_care_models/group')
 const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user');
 const PhysicalUnitManagerSQL = require('../../sql/src/models/physical_unit_manager')
+const {Op} = require("sequelize");
 
 
 /**
@@ -205,6 +206,150 @@ router.get('/game-data',checkAuth, async function(req, res)  {
         }
     })
 
+// For user to get the data filter by time
+router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) {
+    try {
+        if  (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU ) {
+            return res.status(403).json({
+                success: false,
+                message:"Unauthorized"
+            })
+        }
+
+        Date.prototype.isValid = function () {
+            // An invalid date object returns NaN for getTime() and NaN is the only
+            // object not strictly equal to itself.
+            return this.getTime() === this.getTime();
+        };  
+        
+        // console.log(req.query);
+        let timeFilterOptions;
+        // If we have both startTime and endTime
+        if (req.query.startTime && req.query.endTime) {
+            const startTime = new Date(req.query.startTime);
+            const endTime = new Date(req.query.endTime);
+            if (!startTime.isValid() || !endTime.isValid()) {
+                return res.status(200).json({
+                    success: true,
+                    message: "Invalid Time"
+                });
+            }
+            // If valid, we increment the endTime by one day
+            endTime.setHours(0, 0, 0, 0);
+            endTime.setDate(endTime.getDate() + 1);   
+            // console.log(endTime);
+            timeFilterOptions = {
+                [Op.gte]: startTime, // lower bound, inclusive
+                [Op.lt]: endTime // upper bound, exclusive
+                // [Op.between]: [startTime, endTime]
+            }
+        // If we only have the startTime, so get all the data >= startTime
+        } else if (req.query.startTime) {
+            const startTime = new Date(req.query.startTime);
+            if (!startTime.isValid()) {
+                return res.status(200).json({
+                    success: true,
+                    message: "Invalid Time"
+                })
+            }
+            timeFilterOptions = {
+                [Op.gte]: startTime
+            }
+        // If we only have the endTime, so get all the data <= endTime
+        } else if (req.query.endTime) {
+            const endTime = new Date(req.query.endTime);
+            if (!endTime.isValid()) {
+                return res.status(200).json({
+                    success: true,
+                    message: "Invalid Time"
+                });
+            }
+            // If valid, we increment the endTime by one day
+            endTime.setHours(0, 0, 0, 0);
+            endTime.setDate(endTime.getDate() + 1);   
+            timeFilterOptions = {
+                [Op.lt]: endTime
+            }
+        } else {
+            timeFilterOptions = null;
+        }
+        // console.log(timeFilterOptions);
+        let userData = [];
+        const dataType = req.params.dataType;
+        if (dataType == 'user-data') {
+            const filterOptions = (timeFilterOptions === null) ? {user_id: req.params.userId} : 
+                {user_id: req.params.userId, timestamp: timeFilterOptions};
+            // console.log(filterOptions);
+            userData = await race_with_me_data.findAll({
+                where: filterOptions,
+                order: [
+                    ['timestamp', 'ASC']
+                ]
+            });
+        } else if (dataType == 'unit-data') {
+            const filterOptions = (timeFilterOptions === null) ? {unit_id: req.params.userId} :
+                {unit_id: req.params.userId, timestamp: timeFilterOptions};
+            userData = await race_with_me_data.findAll({
+                where: filterOptions,
+                order: [
+                    ['timestamp', 'ASC']
+                ]
+            });
+        }
+        // Follow the same logic as for the "/:dataType/:userId" route
+        console.log("user data count", userData.length);
+        if (userData.length < 1) {
+            return res.status(200).json({
+                success: true,
+                message: "User does not have any data in this range."
+            });
+        } else {
+            // We need distanceCovered, timesPlayed, totalTime, and totalMapDiscovered
+            const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).filter(item=>item != null).length
+            const distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0) * distancePerPedal;
+            let startTime = 0;
+            let totalTime = 0;
+            let timesPlayed = 0;
+            let video = "";
+            let startedButNotEnded = false;
+            userData.forEach(data => {
+                // start the game
+                if (video === '' && data.video_starts !== 0) {
+                    video = data.video_title;
+                    startTime = data.timestamp;
+                    startedButNotEnded = true;
+                }
+                // end the game
+                if (video === data.video_title && data.video_ends !== 0) {
+                    totalTime += data.timestamp - startTime;
+                    startTime = 0;
+                    timesPlayed ++;
+                    video = '';
+                    startedButNotEnded = false;
+                }
+                if (startedButNotEnded === true && video !== data.video_title) {
+                    video = '';
+                    startedButNotEnded = false;
+                }
+            });
+            totalTime = 0.001 * totalTime / 60;
+            return res.status(200).json({
+                success: true,
+                userData: {timesPlayed, distanceCovered, totalMapsDiscovered, totalTime}
+            });
+        }
+
+    } catch(e){
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+        })
+    }
+});
+
+// So we can use it in two places
+const distancePerPedal =  0.00675 // in km
+
 router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
     try {
         if  (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU ) {
@@ -235,7 +380,6 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
         })
         }
         console.log("user data count", userData.length)
-        const distancePerPedal =  0.00675 // in km
         if(userData.length >=1)
         {
             let timesPlayed = 0 //Array.from(userData.filter(data=>data.video_ends === 1)).length

@@ -38,7 +38,7 @@
                 <div class="collapse navbar-collapse" id="main-side-bar" style="padding-left:0"> 
                     <!--<img class="menu" src="../assets/logo.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img> --> 
                     <div class="menu nav navbar-nav ">
-                        <img src="../../../../uploads/logo-1562170203062.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img>
+                        <img src="/uploads/logo-1562170203062.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img>
                         <div class="menu-item active-menu-item">
                             <i class="fas fa-home " aria-hidden="true"></i>
                             <p>Home</p>
@@ -108,7 +108,7 @@
                     <div class="card-content">
                         <div class="summary">
                             <div class="row">
-                                <div class="col-md-3 col-xl-3">
+                                <div class="col-sm-6 col-md-4 col-lg-3 col-xl">
                                     <div class="card order-card">
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-road"></i></h6>
@@ -119,7 +119,7 @@
                                     </div>
                                 </div>
                                 
-                                <div class="col-md-4 col-xl-3">
+                                <div class="col-sm-6 col-md-4 col-lg-3 col-xl">
                                     <div class="card order-card">
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-bicycle"></i></h6>
@@ -129,7 +129,7 @@
                                     </div>
                                 </div>
                                 
-                                <div class="col-md-4 col-xl-3">
+                                <div class="col-sm-6 col-md-4 col-lg-3 col-xl">
                                     <div class="card order-card">
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-clock"></i></h6>
@@ -140,13 +140,26 @@
                                     </div>
                                 </div>
                                 
-                                <div class="col-md-4 col-xl-3">
+                                <div class="col-sm-6 col-md-4 col-lg-3 col-xl">
                                     <div class="card order-card">
                                         <div class="card-block">
                                             <h6 class="summary-icon"><i class="fa fa-map-marker"></i></h6>
                                             <h2 class="summary-value" id="maps_summary"><span></span></h2>
                                             <h5 class="summary-name">unique videos played</h5>
                                         </div>
+                                    </div>
+                                </div>
+                                <div class="time-filter col-sm-12 col-md-8 col-lg-12 col-xl">
+                                    <div class="form-group time-filter-input float-right">
+                                        <label for="timeFilterStart">Start Time:</label>
+                                        <input type="date" class="form-control" id="timeFilterStart" name="timeFilterStart" placeholder="Enter start time:">
+                                    </div>
+                                    <div class="form-group time-filter-input float-right">
+                                        <label for="timeFilterEnd">End Time:</label>
+                                        <input type="date" class="form-control" id="timeFilterEnd" name="timeFilterEnd" placeholder="Enter end time:">
+                                    </div>
+                                    <div class="form-group time-filter-button">
+                                        <button type="button" id="timeFilterSubmit" class="btn btn-primary float-right">Filter</button>
                                     </div>
                                 </div>
                             </div>

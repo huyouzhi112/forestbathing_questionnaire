@@ -45,6 +45,10 @@ module.exports= sequelize.define("admin",{
     type: Sequelize.STRING,
     allowNull:false
   },
+  phone: {
+    type: Sequelize.STRING,
+    allowNull:true
+  },
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,
    // affiliation_id: {

@@ -1,8 +1,6 @@
 // API url
-// const API_PREFIX = 'http://localhost:8000/api/'
-// const BACKEND_URL = "http//localhost:8000"
-const API_PREFIX = 'https://braintagger.com:3001/api/'
-const BACKEND_URL = "https://braintagger.com:3001"
+const API_PREFIX = global.API_PREFIX;
+const BACKEND_URL = global.BACKEND_URL
 
 let token = localStorage.getItem('token')
 if (!token) {
@@ -85,6 +83,7 @@ async function registerUnit(email, phone, unitId, userId) {
     alert(message)
     return message;
 }
+
 async function signUp(username, password, first_name, last_name, email, phone, unitId, user_type) {
     let message = ""
     try {
@@ -97,10 +96,18 @@ async function signUp(username, password, first_name, last_name, email, phone, u
             await createAdmin(userData)
         }
         const userDetails = await login(user_type, username, password)
+        if (user_type == "admin"){
+            let affiliation = {
+                affiliation_name: `${username}_affiliation`,
+                address: email,
+            }
+            await createAffiliation(affiliation)
+        }
         await postRegisterUnit({ email, phone, unitId, userId: userDetails.user.id })
         message = "User created and unit linked successfully"
     }
     catch (error) {
+        console.log(error);
         message = String(error).split('/n')[0];
     }
     alert(message)
@@ -141,14 +148,15 @@ function postData(url = '', method, data = {}) {
             referrer: 'no-referrer', // no-referrer, *client
             body: JSON.stringify(data), // body data type must match "Content-Type" header
         })
-            .then(handleErrors)
-
             .then(response => {
                 ////console.log(response)
                 return response.json()
             })
+            .then(handleErrors)
+            .then(response => {
+                return response
+            })
             .catch(err => {
-                ////console.log(err, 'saodfj');
                 throw err;
             })  // parses JSON response into native JavaScript objects 
     } catch (e) {
@@ -173,11 +181,14 @@ function noBodyPostData(url = '', method) {
             redirect: 'follow', // manual, *follow, error
             referrer: 'no-referrer', // no-referrer, *client
             //   body: JSON.stringify(data), // body data type must match "Content-Type" header
-        }).then(handleErrors)
-
+        })
             .then(response => {
                 ////console.log(response)
                 return response.json()
+            })
+            .then(handleErrors)
+            .then(response => {
+                return response
             })
             .catch(err => {
                 throw err;
@@ -190,7 +201,7 @@ function noBodyPostData(url = '', method) {
 function handleErrors(response) {
     try {
         if (!response.ok) {
-            throw Error(response.statusText);
+            throw(Error(response.message));
         }
         return response;
     } catch (e) {

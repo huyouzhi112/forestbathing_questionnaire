@@ -203,6 +203,7 @@ app.use("/images", express.static(path.join("images")));
 // app.use("/videos", checkAuth);
 // app.use("/videos", canAccessFiles.checkVideoAccess);
 app.use("/videos", express.static(path.join("videos")));
+app.use("/uploads", express.static(path.join("uploads")));
 app.use("/thumbnails", express.static(path.join("thumbnails")));
 
 
@@ -350,15 +351,15 @@ router.use(function(err, req, res, next) {
 // });
 const emailReport = require("./api/emailReport");
 //cron Scheduler (currently just emails)
-cron.schedule('0 2 * * *', function() {
+cron.schedule('0 4 * * *', function() {
     let date = new Date();
     let timeStamp = date.getTime();
     timeStamp -= timeStamp % (24 * 60 * 60 * 1000)+1;
     emailReport.usage_email(timeStamp);
   });
-// For testing email reports
-/* let date = new Date();
-let timeStamp = date.getTime();
-emailReport.usage_email(timeStamp); */
+// For testing email reports:
+// let date = new Date();
+// let timeStamp = date.getTime();
+// emailReport.usage_email(timeStamp);
 
 module.exports = app;
