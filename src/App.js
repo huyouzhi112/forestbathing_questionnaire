@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from "react";
+import React, { lazy, Suspense, useState } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import "./components/style.css"
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -25,20 +25,23 @@ const renderLoader = () => (
 );
 
 
-const App = function() {
+const App = function () {
+    const [isLoggedIn, setIsLoggedIn] = useState(true)
+    const [usertype, setUsertype] = useState('')
+
     return (<div className="container">
         <Router>
-            <Navbar />
+            <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/>
             <Suspense fallback={renderLoader()}>
                 <Switch>
                     <Route path="/" exact component={Landing} />
                     <Route path="/text/" exact component={TextMessage} />
                     <Route path="/image/" exact component={Imageupload} />
-                    <Route path="/Login" component={Login} />
+                    <Route exact path='/Login' render={(routeProps) => <Login {...{ setIsLoggedIn, setUsertype, ...routeProps }} />} />
                     <Route path="/ResetPassword" component={ResetPassword} />
                     <Route path="/Register" component={Register} />
-                    <Route path="/Fileupload" component={Fileupload}/>
-                    <Route path="/Chat/:chatRoomId" component={Chat} />
+                    <Route path="/Fileupload" component={Fileupload} />
+                    <Route path="/Chat/" component={Chat} />
                 </Switch>
             </Suspense>
         </Router>

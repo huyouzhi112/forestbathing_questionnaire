@@ -40,3 +40,9 @@ body .landing-container .introduction{
     top: 40%;
     left: 40%;
 }
+
+.login-type-container label {
+    color: grey; 
+    margin: 0;
+    margin-right: 5px;
+}

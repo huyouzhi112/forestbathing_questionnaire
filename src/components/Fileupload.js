@@ -11,8 +11,11 @@ export default function Fileupload() {
 		setIsSelected(true);
 	};
 
-	const handleSubmission = () => {
+	const handleClickSubmit = () => {
+        console.log("selected file:", selectedFile)
         // s3 bucket name, key for stroing file, and file content 
+        // change the key name to specific folder 
+        // change the name rule
         const target = { Bucket: "files.braintagger.com", Key: selectedFile.name, Body: selectedFile };
         const credential = { accessKeyId: "s3bucketaccesskeyid", secretAccessKey: "s3bucketsecretaccesskey"}
         try {
@@ -27,6 +30,10 @@ export default function Fileupload() {
             });
 
             parallelUploads3.done();
+
+            // reset state
+            setSelectedFile(null)
+            setIsSelected(false)
         } catch (e) {
             console.log(e);
         }
@@ -49,7 +56,7 @@ export default function Fileupload() {
 				<p>Select a file to show details</p>
 			)}
 			<div>
-				<button onClick={handleSubmission}>Submit</button>
+				<button onClick={handleClickSubmit}>Submit</button>
 			</div>
 		</div>
     )
