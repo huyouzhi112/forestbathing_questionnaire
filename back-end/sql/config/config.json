@@ -1,26 +1,27 @@
 {
   "development": {
-    "username": "root",
-    "password": "",
+    "username": "yecyec",
+    "password": "1024274454",
     "database": "centivizer",
     "host": "127.0.0.1",
     "dialect": "mysql",
     "operatorsAliases": false
   },
   "test": {
-    "username": "root",
-    "password": "",
+    "username": "yecyec",
+    "password": "1024274454",
     "database": "centivizer",
     "host": "127.0.0.1",
     "dialect": "mysql",
     "operatorsAliases": false
   },
   "production": {
-    "username": "root",
-    "password": null,
+    "username": "yecyec",
+    "password": "1024274454",
     "database": "database_production",
     "host": "127.0.0.1",
     "dialect": "mysql",
     "operatorsAliases": false
   }
 }
+

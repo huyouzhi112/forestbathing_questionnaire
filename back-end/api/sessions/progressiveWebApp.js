@@ -16,7 +16,7 @@ AWS.config.update({
   region: process.env.REGION,
   accessKeyId: process.env.ACCESSKEYID,
   secretAccessKey: process.env.SECRETACCESSKEY})
-const s3 = new AWS.S3()
+
 const URL_EXPIRATION_SECONDS = 900
 
 require('dotenv').config({path:__dirname+'/./../../.env'})
@@ -60,13 +60,15 @@ router.get("/signedUrl", async function(req, res) {
     let data = req.body;
     console.log(data)
 
+    const s3 = new AWS.S3()
+
     // verify the user identity or maybe middleware in the future
     // unhandled
 
 
     // generate signed URL for upload and download object from s3 bucket
     const bucket_name = process.env.BUCKETNAME
-    if (data.method = "GET") {
+    if (data.urlType = "GET") {
       const url = await s3.getSignedUrlPromise('getObject', {
         Bucket: bucket_name,
         Key: data.key,
@@ -76,7 +78,7 @@ router.get("/signedUrl", async function(req, res) {
       console.log("pre-signed url generated:", url)
     }
 
-    if (data.method = "PUT") {
+    if (data.urlType = "PUT") {
       const url = await s3.getSignedUrlPromise('putObject', {
         Bucket: bucket_name,
         Key: data.key,
@@ -139,7 +141,6 @@ router.post("/fileUploadDbUpdate", async function(req, res) {
         let DB = progressiveWebAppFiles;
         let preData = {
           userEmail: data.userEmail,
-          username: data.username,
           userFirstName: data.userFirstName,
           userLastName: data.userLastName,
           filename: data.filename,
