@@ -452,7 +452,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)] += averageSpeed
                     weekSpeedInYearInstances[time.getMonth()][Math.floor(time.getDate()/7)]++
                     dailyAverageSpeed[time.getMonth()][time.getDate()] += averageSpeed
-                    dailyAverageSpeedInstances[time.getMonth()][time.getDate()]++
+                    // dailyAverageSpeedInstances[time.getMonth()][time.getDate()]++
                     totalTime += time - startTime
                     // distanceInYear[time.getMonth()] = distancePerPedal*speedInYear[time.getMonth()]*minutesInYear[time.getMonth()]/60000
                     // weekDistanceInYear[time.getMonth()][Math.floor(time.getDate()/7)] += distancePerPedal*weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)]*weekMinutesInYear[time.getMonth()][Math.floor(time.getDate()/7)]/60000
@@ -512,8 +512,8 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let today = new Date()
             for (var i = 0; i < 12; i++) {
                 for (var j = 0; j < dailyMinutes[i].length; j++) {
-                    if (dailyAverageSpeedInstances[i][j] != 0)
-                        dailyAverageSpeed[i][j] = dailyAverageSpeed[i][j]/dailyAverageSpeedInstances[i][j]
+                    // if (dailyAverageSpeedInstances[i][j] != 0)
+                    //     dailyAverageSpeed[i][j] = dailyAverageSpeed[i][j]/dailyAverageSpeedInstances[i][j]
                     if (today.getMonth() == i && today.getDate() == j+1)
                         currentWeek = weekCounter
                     let currDate = new Date(2021, i, j+1)
