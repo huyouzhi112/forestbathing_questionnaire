@@ -1,8 +1,5 @@
 // API url
-// const API_PREFIX = 'https://braintagger.com:3001/api/'
-// const BACKEND_URL = "https://braintagger.com:3001"
-const API_PREFIX = "http://localhost:3001/api/";
-const BACKEND_URL = "http://localhost:3001";
+const API_PREFIX = "http://localhost:8001/api/";
 
 let token = localStorage.getItem("token");
 
@@ -12,6 +9,7 @@ export async function login(user_type, username, password) {
     password: password,
   };
   try {
+    console.log(data)
     const resp = await postData(`${user_type}/login`, "POST", data);
     if (resp.token) {
       ////console.log(res);

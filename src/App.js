@@ -12,7 +12,7 @@ const ResetPassword = lazy(() => import("./components/ResetPassword"));
 const Register = lazy(() => import("./components/Register"));
 const Imageupload = lazy(() => import("./components/Imageupload"));
 const Chat = lazy(() => import("./components/Chat"));
-const SearchChatRoom = lazy(() => { import("./components/SearchChatRoom")})
+const Fileupload = lazy(() => import("./components/Fileupload"))
 
 //wait for render
 const renderLoader = () => (
@@ -25,7 +25,7 @@ const renderLoader = () => (
 
 
 const App = function () {
-    const [isLoggedIn, setIsLoggedIn] = useState(true)
+    const [isLoggedIn, setIsLoggedIn] = useState(false)
     const [usertype, setUsertype] = useState('')
 
     return (
@@ -47,5 +47,5 @@ const App = function () {
         </Router>
     </div>
 );
-
+}
 export default App;
