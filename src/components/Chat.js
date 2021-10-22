@@ -95,6 +95,21 @@ export class Chat extends Component {
   };
 
   onSendClickPublish = () => {
+    // Store chat data in localStorage and update after publishing
+    let currentMsgs = JSON.parse(localStorage.getItem("currentMsgs"));
+    console.log(currentMsgs);
+    if (currentMsgs === null) {
+      localStorage.setItem(
+        "currentMsgs",
+        JSON.stringify([this.state.inputMsg])
+      );
+    } else {
+      currentMsgs.push(this.state.inputMsg);
+      localStorage.setItem("currentMsgs", JSON.stringify(currentMsgs));
+    }
+
+    this.sendLocalData();
+
     this.setState({
       msgListComponentData: [
         ...this.state.msgListComponentData,
@@ -108,6 +123,38 @@ export class Chat extends Component {
       inputMsg: "",
     });
   };
+
+  sendLocalData() {
+    let BACKEND_URL = "http://localhost:3001/api/progressiveWebApp/";
+    let data = {
+      message: JSON.parse(localStorage.getItem("currentMsgs"))[
+        JSON.parse(localStorage.getItem("currentMsgs")).length - 1
+      ],
+      userEmail: localStorage.getItem("email"),
+      // username: JSON.parse(),
+      userFirstName: localStorage.getItem("first_name"),
+      userLastName: localStorage.getItem("last_name"),
+      date: new Date(),
+    };
+    data = JSON.stringify(data);
+    console.log(data);
+    fetch(BACKEND_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: data,
+    })
+      .then((res) => {
+        if (res.ok) {
+          console.log(`sent data ${data}`);
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+        console.log("bad connection");
+      });
+  }
 
   changePath = (e) => {
     const file = e.target.files[0];

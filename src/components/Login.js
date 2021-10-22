@@ -8,7 +8,7 @@ import { login } from '../api-calls/user-api-calls'
 import './login.css'
 
 export default function Login(props) {
-    const [usertype, setUsertype] = useState('')
+    const [usertype, setUsertype] = useState("EPAU")
     const [username, setUsername] = useState({ value: '', error: '' })
     const [password, setPassword] = useState({ value: '', error: '' })
 
@@ -16,30 +16,36 @@ export default function Login(props) {
         e.preventDefault()
         const usernameError = usernameValidator(username.value)
         const passwordError = passwordValidator(password.value)
-        /*TODO: validate the usertype */
         if (usernameError || passwordError) {
             setUsername({ ...username, error: usernameError })
             setPassword({ ...password, error: passwordError })
             return
         }
 
-        try {
-            const data = await login('EPAU', username.value, password.value)
-            if (data.user) {
+        login(usertype, username.value, password.value)
+            .then((data) => {
                 alert("login successfully!")
-                console.log("login successfully!")
-              }
-        } catch {
-            alert("Error occur on login")
-            console.log("Error occur on login")
-        }
-        /* TODO: redirect new page of friendslist*/
-        props.history.push('/')
+                console.log("data:", data)
+                props.setIsLoggedIn(true)
+                props.setUsertype(usertype)
+                props.history.push('/')
+            })
+            .catch(() => {
+                alert("Error occur on login")
+                console.log("Error occur on login")
+            }
+            )
+
+    }
+
+    const handleChange = (event) => {
+        console.log("value:", event.target.value)
+        setUsertype(event.target.value)
     }
 
     return (
         <div id='card'>
-            <img src="/asset/centivizer_logo.png" id='logo'/>
+            <img src="/asset/centivizer_logo.png" id='logo' />
             <h1>2RaceWithMe<br></br>PWA Login</h1>
             <TextInput
                 label="Username"
@@ -58,13 +64,23 @@ export default function Login(props) {
                 errorText={password.error}
                 secureTextEntry
             />
-            <View style={styles.forgotPassword}>
+            <div className="login-type-container">
+                <label>
+                    Login Type
+                </label>
+                <select value={usertype} onChange={handleChange}>
+                    <option value="EPAU">EPAU</option>
+                    <option value="resident">Resident</option>
+                </select>
+            </div>
+
+            {/* <View style={styles.forgotPassword}>
                 <TouchableOpacity
                     onPress={() => window.location = "/ResetPassword"}
                 >
                     <Text style={styles.forgot}>Forgot your password?</Text>
                 </TouchableOpacity>
-            </View>
+            </View> */}
             <Button
                 onPress={onLoginPressed}
                 title="Login"
