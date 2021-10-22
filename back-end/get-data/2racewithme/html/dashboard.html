@@ -289,15 +289,15 @@
                             </div>
                             <div class="wrapper">
                                 <div class="time-icon"><i class="fa fa-caret-left" id="leftDistance"></i> <span class="middle-black" id="timeFrameDistance"></span> <i class="fa fa-caret-right" id="rightDistance"></i></div>
-                                <!-- <button id="weekButtonDistance" class="myButton">week</button> -->
+                                <button id="weekButtonDistance" class="myButton">week</button>
                                 <button id="monthButtonDistance" class="myButton">month</button>
                                 <button id="yearButtonDistance" class="myButton">year</button>
                             </div>
                             <script>
-                                // $('#weekButtonDistance').on('click', function(){
-                                //     $('button').removeClass('active_button_distance');
-                                //     $(this).addClass('active_button_distance');
-                                // });
+                                $('#weekButtonDistance').on('click', function(){
+                                    $('button').removeClass('active_button_distance');
+                                    $(this).addClass('active_button_distance');
+                                });
                                 $('#monthButtonDistance').on('click', function(){
                                     $('button').removeClass('active_button_distance');
                                     $(this).addClass('active_button_distance');
@@ -307,9 +307,9 @@
                                     $(this).addClass('active_button_distance');
                                 });
 
-                                //Month button active on page load
+                                //Week button active on page load
                                 $(document).ready(function(){
-                                    $('#monthButtonDistance').addClass('active_button_distance');
+                                    $('#weekButtonDistance').addClass('active_button_distance');
                                 });
                             </script>
                         </div>
