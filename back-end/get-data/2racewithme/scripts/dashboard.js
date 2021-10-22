@@ -630,6 +630,8 @@ async function main(){
 
         // DISTANCE CARD
 
+        let dailyDistanceByWeek = userData.dailyDistanceByWeek || []
+
         let weekDistanceInYear = userData.weekDistanceInYear || []
         weekDistanceInYear = Object.values(weekDistanceInYear)
         var distanceArrayCopy = [] // necessary for avoiding undefined array values for some reason
@@ -640,39 +642,54 @@ async function main(){
             }
             distanceArrayCopy.push(distanceNestedArrayCopy)
         }
+        var weeklyDistanceArrayCopy = [] // necessary for avoiding undefined array values for some reason
+        for (var i = 0; i < 50; i++) {
+            var weeklyDistanceNestedArrayCopy = []
+            for (var j = 0; j < 7; j++) {
+                weeklyDistanceNestedArrayCopy.push(dailyDistanceByWeek[i][j])
+            }
+            weeklyDistanceArrayCopy.push(weeklyDistanceNestedArrayCopy)
+        }
         let distanceInYear = userData.distanceInYear || []
 
-        var visited_distance = false; // to record current/first month to be displayed
+        var currWeekDistance
         var currMonthDistance
+        var visited_distance = false; // to record current/first month to be displayed
         if (!visited_distance) {
+            currWeekDistance = currentWeek
             currMonthDistance = today.getMonth()
             visited_distance = true
         }
-        var on_monthly_distance_chart = true; // show month chart first
+        // show week chart first
+        var on_weekly_distance_chart = true;
+        var on_monthly_distance_chart = false;
 
         // let weekNameDistance = "";
+        let weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance+1][0])] + " " + (Number(weekStartDates[currWeekDistance+1][1])-1);
+        if ((Number(weekStartDates[currWeekDistance+1][1])-1) == 0)
+            weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + days2021[Number(weekStartDates[currWeekDistance][0])];
         let monthNameDistance = monthNames[currMonthDistance];
         let yearNameDistance = today.getFullYear();
-        document.getElementById("timeFrameDistance").innerHTML = monthNameDistance; // show month chart first
+        document.getElementById("timeFrameDistance").innerHTML = weekNameDistance; // show week chart first
         
-        // const weekDistance = document.getElementById('weekButtonDistance');
+        const weekDistance = document.getElementById('weekButtonDistance');
         const monthDistance = document.getElementById('monthButtonDistance');
         const yearDistance = document.getElementById('yearButtonDistance');
 
-        // weekDistance.addEventListener('click', changeWeekDistance);
+        weekDistance.addEventListener('click', changeWeekDistance);
         monthDistance.addEventListener('click', changeMonthDistance);
         yearDistance.addEventListener('click', changeYearDistance);
 
         let leftArrowDistance = document.getElementById('leftDistance');
-        leftArrowDistance.addEventListener('click', prevMonthDistance);
+        leftArrowDistance.addEventListener('click', prevDistance);
         let rightArrowDistance = document.getElementById('rightDistance');
-        rightArrowDistance.addEventListener('click', nextMonthDistance);
+        rightArrowDistance.addEventListener('click', nextDistance);
         
         let weekDataDistance = {
-            labels:['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+            labels:['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
             datasets:[{
                 label:'Distance',
-                data: [],
+                data: dailyDistanceByWeek[currWeekDistance],
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -696,7 +713,7 @@ async function main(){
         let distanceChart = document.getElementById('distanceChart').getContext('2d');
         let distanceBarChart = new Chart(distanceChart, {
             type:'bar',
-            data:monthDataDistance, // show month chart first
+            data:weekDataDistance, // show week chart first
             options:{
                 maintainAspectRatio: false,
                 responsive: false,
@@ -717,52 +734,88 @@ async function main(){
             }
         });
 
-        // function changeWeekDistance() {
-        //     distanceBarChart.config.data = weekDataDistance;
-        //     distanceBarChart.update();
-        //     document.getElementById("timeFrameDistance").innerHTML = weekNameDistance;
-        // }
+        function changeWeekDistance() {
+            distanceBarChart.config.data = weekDataDistance;
+            distanceBarChart.update();
+            document.getElementById("timeFrameDistance").innerHTML = weekNameDistance;
+            on_weekly_distance_chart = true;
+            on_monthly_distance_chart = false;
+        }
         function changeMonthDistance() {
             distanceBarChart.config.data = monthDataDistance;
             distanceBarChart.update();
             document.getElementById("timeFrameDistance").innerHTML = monthNameDistance;
+            on_weekly_distance_chart = false;
             on_monthly_distance_chart = true;
         }
         function changeYearDistance() {
             distanceBarChart.config.data = yearDataDistance;
             distanceBarChart.update();
             document.getElementById("timeFrameDistance").innerHTML = yearNameDistance;
+            on_weekly_distance_chart = false;
             on_monthly_distance_chart = false;
         }
 
-        function prevMonthDistance() {
-            if (!on_monthly_distance_chart) return
-            if (currMonthDistance > 0)
-                currMonthDistance--;
-            for (var i = 0; i < 5; i++) {
-                distanceBarChart.data.datasets[0].data.pop()
+        function prevDistance() {
+            if (on_monthly_distance_chart) {
+                if (currMonthDistance > 0)
+                    currMonthDistance--;
+                for (var i = 0; i < 5; i++) {
+                    distanceBarChart.data.datasets[0].data.pop()
+                }
+                for (var i = 0; i < 5; i++) {
+                    distanceBarChart.data.datasets[0].data.push(distanceArrayCopy[currMonthDistance][i])
+                }
+                monthNameDistance = monthNames[currMonthDistance]
+                document.getElementById('timeFrameDistance').innerHTML = monthNames[currMonthDistance]
+                distanceBarChart.update();
             }
-            for (var i = 0; i < 5; i++) {
-                distanceBarChart.data.datasets[0].data.push(distanceArrayCopy[currMonthDistance][i])
+            else if (on_weekly_distance_chart) {
+                if (currWeekDistance > 0)
+                currWeekDistance--;
+                for (var i = 0; i < 7; i++) {
+                    distanceBarChart.data.datasets[0].data.pop()
+                }
+                for (var i = 0; i < 7; i++) {
+                    distanceBarChart.data.datasets[0].data.push(weeklyDistanceArrayCopy[currWeekDistance][i])
+                }
+                weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance+1][0])] + " " + (Number(weekStartDates[currWeekDistance+1][1])-1);
+                if ((Number(weekStartDates[currWeekDistance+1][1])-1) == 0)
+                    weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + days2021[Number(weekStartDates[currWeekDistance][0])];
+                document.getElementById('timeFrameDistance').innerHTML = weekNameDistance
+                distanceBarChart.update();
             }
-            monthNameDistance = monthNames[currMonthDistance]
-            document.getElementById('timeFrameDistance').innerHTML = monthNames[currMonthDistance]
-            distanceBarChart.update();
         }
 
-        function nextMonthDistance() {
-            if (!on_monthly_distance_chart) return
-            if (currMonthDistance < 11)
-                currMonthDistance++;
-            for (var i = 0; i < 5; i++) {
-                distanceBarChart.data.datasets[0].data.pop()
+        function nextDistance() {
+            if (on_monthly_distance_chart) {
+                if (currMonthDistance < 11)
+                    currMonthDistance++;
+                for (var i = 0; i < 5; i++) {
+                    distanceBarChart.data.datasets[0].data.pop()
+                }
+                for (var i = 0; i < 5; i++) {
+                    distanceBarChart.data.datasets[0].data.push(distanceArrayCopy[currMonthDistance][i])
+                }
+                monthNameDistance = monthNames[currMonthDistance]
+                document.getElementById('timeFrameDistance').innerHTML = monthNames[currMonthDistance]
+                distanceBarChart.update();
             }
-            for (var i = 0; i < 5; i++) {
-                distanceBarChart.data.datasets[0].data.push(distanceArrayCopy[currMonthDistance][i])
+            else if (on_weekly_distance_chart) {
+                if (currWeekDistance < 49)
+                    currWeekDistance++;
+                for (var i = 0; i < 7; i++) {
+                    distanceBarChart.data.datasets[0].data.pop()
+                }
+                for (var i = 0; i < 7; i++) {
+                    distanceBarChart.data.datasets[0].data.push(weeklyDistanceArrayCopy[currWeekDistance][i])
+                }
+                weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance+1][0])] + " " + (Number(weekStartDates[currWeekDistance+1][1])-1);
+                if ((Number(weekStartDates[currWeekDistance+1][1])-1) == 0)
+                    weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + days2021[Number(weekStartDates[currWeekDistance][0])];
+                document.getElementById('timeFrameDistance').innerHTML = weekNameDistance
+                distanceBarChart.update();
             }
-            monthNameDistance = monthNames[currMonthDistance]
-            document.getElementById('timeFrameDistance').innerHTML = monthNames[currMonthDistance]
-            distanceBarChart.update();
         }
 
         const startTimeElement = document.getElementById("timeFilterStart");
