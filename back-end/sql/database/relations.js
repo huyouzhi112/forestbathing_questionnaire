@@ -77,8 +77,11 @@ module.exports = () => {
   const resident_EPAU_send_video = require('../src/models/media/send_video_relations/resident_EPAU_send_video')
   const resident_resident_send_video = require('../src/models/media/send_video_relations/resident_resident_send_video')
 
+  // const user = require('../src/models/user');
+  // const braintaggerResearcherUser = require('../src/models/braintagger_researcher_platform/braintaggerResearcherUser');
 
-
+  // // User releationships
+  // braintaggerResearcherUser.belongsTo(user, {onDelete: "CASCADE"});
 
 
 
