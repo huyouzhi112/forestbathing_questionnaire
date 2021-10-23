@@ -7,7 +7,12 @@ const logger = require("../../logger");
 // helper function
 const helper = require("../../functions/helper");
 const getIpAddress = require("../../controllers/getIPaddress");
-const braintaggerResearcherProjects = require("../../sql/src/models/braintaggerResearcherProjects");
+const braintaggerResearcherProjects = require("../../sql/src/models/braintagger_researcher_platform/braintaggerResearcherProjects");
+const { celebrate } = require('celebrate');
+const SignupEditValidation = require('../../request-schemas/accounts/signup_edit');
+const { createUser } = require('../user');
+const braintaggerResearcherUser = require('../../sql/src/models/braintagger_researcher_platform/braintaggerResearcherUser');
+const errors_list = require('../../controllers/errors');
 
 router.post("/", async function (req, res) {
   logger.debug("POST /");
@@ -54,5 +59,34 @@ router.post("/", async function (req, res) {
   }
 });
 const sequelize = require("../../sql/database/connection");
+
+// Post the data for creating the account
+/**
+ * Route to sign up an account for the Brain Tagger Researcher User
+ */
+router.post('/signup',
+  celebrate({ body: SignupEditValidation.braintagger_researcher_platform_user_POST_schema}),
+  async (req, res) => {
+    const newUserRes = await createUser(req, res);
+    if (typeof newUserRes === "string") {
+      
+      try {
+        const newBRUser = await braintaggerResearcherUser.create({
+          userId: newUserRes,
+          jobTitle: req.body.jobTitle,
+          organization: req.body.organization
+        });
+        return res.status(200).json({
+          success: true,
+          message: 'account created'
+        });
+      } catch(error) {
+        return errors_list.general(res, error);
+      }
+    } else {
+      return newUserRes
+    }
+  }
+)
 
 module.exports = router;
