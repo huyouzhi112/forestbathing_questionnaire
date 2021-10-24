@@ -14,7 +14,7 @@ let from_email = 'centivizer.labs@gmail.com';
 let from_password = 'CentivizerPass1@';
 
 // Emails which will receive the full report
-let full_report_reveivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca'];
+let full_report_reveivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca','foadnej@gmail.com'];
 
 // For Testing:
 // you might have to create your own email because google might not give permission to your machine
