@@ -13,7 +13,6 @@ const SignupEditValidation = require('../../request-schemas/accounts/signup_edit
 const { createUser } = require('../user');
 const braintaggerResearcherUser = require('../../sql/src/models/braintagger_researcher_platform/braintaggerResearcherUser');
 const errors_list = require('../../controllers/errors');
-const braintaggerResearcherProjectAccess = require('../../sql/src/models/braintagger_researcher_platform/braintaggerResearcherProjectAccess');
 
 router.post("/", async function (req, res) {
   logger.debug("POST /");
@@ -88,71 +87,6 @@ router.post('/signup',
       return newUserRes
     }
   }
-);
-
-/**
- * Route for add access of a user to a project
- */
-router.post('/project-access', async (req, res) => {
-  if (!req.body.userId || !req.body.projectId) {
-    return errors_list.user_id_or_project_id_missing(res);
-  }
-
-  const userAlreadyHasAccess = await braintaggerResearcherProjectAccess.findOne({
-    where: {
-      'userId': req.body.userId,
-      'projectId': req.body.projectId
-    }
-  });
-  if (userAlreadyHasAccess) {
-    return res.status(400).json({
-      success: false,
-      message: `The user with id ${req.body.userId} already has the access to the project ${req.body.projectId}`
-    })
-  } 
-  
-  const userExist = await braintaggerResearcherUser.findOne({
-    where: {
-      'userId': req.body.userId
-    }
-  });
-
-  if (!userExist) { 
-    return res.status(400).json({
-      success: false,
-      message: `The user with id ${req.body.userId} has not registered as a BrainTagger Research Platform user yet`
-    });
-  }
-
-  const projectExist = await braintaggerResearcherProjects.findOne({
-    where: {
-      'id': req.body.projectId
-    }
-  });
-
-  if (!projectExist) {
-    return errors_list.invalid_project_id(res);   
-  }
-
-  // Valid here, we should give access
-  try {
-    const newProjectAccess = await braintaggerResearcherProjectAccess.create({
-      userId: req.body.userId,
-      projectId: req.body.projectId,
-      accessType: req.body.accessType,
-      invitationStatus: req.body.invitationStatus,
-      permissionEditProject: req.body.permissionEditProject,
-      permissionEditGameConfig: req.body.permissionEditGameConfig,
-      permissionMemberManagement: req.body.permissionMemberManagement
-    });
-    return res.status(200).json({
-      success: true,
-      message: `Add project access with project id ${req.body.projectId} to user with id ${req.body.userId}`
-    });
-  } catch (err) {
-    return errors_list.general(res, err);
-  }
-
-})
+)
 
 module.exports = router;
