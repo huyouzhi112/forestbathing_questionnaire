@@ -639,3 +639,16 @@ exports.already_exist = function(fieldName, res) {
     });
 }
 
+exports.user_id_or_project_id_missing = function(res) {
+    return res.status(400).json({
+        success: false,
+        message: 'userId or projectId is missing from the request'
+    });
+}
+
+exports.invalid_project_id = function(res) {
+    return res.status(400).json({
+        success: false,
+        message: "Invalid project id"
+    });
+}
