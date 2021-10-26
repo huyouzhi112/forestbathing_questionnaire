@@ -617,25 +617,3 @@ exports.video_name_not_found = function(res, name){
         message: 'Unable to fetch video name: ' + name
     });
 }
-
-exports.password_missing = function(res) {
-    return res.status(400).json({
-        success: false,
-        message: 'Password is missing from the request'
-    });
-}
-
-exports.username_and_email_missing = function(res) {
-    return res.status(400).json({
-        success: false,
-        message: 'Email and Username are both missing from the request'
-    })
-}
-
-exports.already_exist = function(fieldName, res) {
-    return res.status(400).json({
-        success: false,
-        message: `${fieldName} is already exist`
-    });
-}
-

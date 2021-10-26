@@ -22,13 +22,6 @@ const session_id_cognitive_centivizer = Joi.array().items(Joi.string().length(36
 const status = Joi.string().trim().max(2000);
 const unit_status = Joi.string().trim().max(2000);
 const subscription_status = Joi.boolean();
-
-const phone = Joi.string().trim().length(10).regex(/^[0-9]+$/).optional();
-
-const job_title = Joi.string().trim().alphanum().optional();
-const organization = Joi.string().trim().optional();
-const optional_username = Joi.string().trim().min(4).max(30).alphanum().optional();
-
 // Objects
 const account = Joi.object().keys({ 
     username: username,
@@ -236,19 +229,4 @@ exports.game_videos_POST_schema = Joi.object().keys({
     dateCreated: Joi.date(),
     videoLength: Joi.number(),
 })
-
-// Braintagger researcher platform User table
-exports.braintagger_researcher_platform_user_POST_schema = Joi.object().keys({
-    username: optional_username,
-    password: password,
-    email: email.optional(),
-    first_name: first_name.required(),
-    middle_name: middle_name,
-    last_name: last_name.required(),
-    phone: phone,
-    jobTitle: job_title,
-    organization: organization
-});
-
-
 
