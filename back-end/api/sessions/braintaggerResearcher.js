@@ -8,6 +8,8 @@ const logger = require("../../logger");
 const helper = require("../../functions/helper");
 const getIpAddress = require("../../controllers/getIPaddress");
 const braintaggerResearcherProjects = require("../../sql/src/models/braintaggerResearcherProjects");
+const braintaggerResearcherUsers = require("../../sql/src/models/braintaggerResearcherUsers");
+const errors_list = require("../../controllers/errors");
 
 router.post("/", async function (req, res) {
   logger.debug("POST /");
@@ -53,6 +55,56 @@ router.post("/", async function (req, res) {
     });
   }
 });
-const sequelize = require("../../sql/database/connection");
+
+router.post("/signup", async function (req, res) {
+  if (!req.body.username || !req.body.password) {
+    return errors_list.username_or_password_missing(res);
+  }
+
+  // const strongRegex = new RegExp(process.env.STRONG_REGEX);
+  // if (!strongRegex.test(req.body.password)) {
+  //   return errors_list.password_too_weak(res);
+  // }
+
+  if (req.body.email) {
+    const existingEmail = await braintaggerResearcherUsers.findAll({
+      where: {
+        email: req.body.email,
+      },
+    });
+    console.log(existingEmail);
+    if (existingEmail.length != 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Email already exists",
+      });
+    }
+  }
+
+  const newUser = helper.encryptUserPassword(req.body.password);
+  try {
+    const user = await braintaggerResearcherUsers.create({
+      username: req.body.username,
+      salt: newUser.salt,
+      saltedHash: newUser.saltedHash,
+      email: req.body.email || null,
+    });
+    let codes = [];
+    for (let i = 0; i < 5; i++) {
+      codes[i] = {
+        status: "Unused",
+      };
+    }
+    return res.status(201).json({
+      success: true,
+      message: "User created successfully",
+      id: user.id,
+      username: user.username,
+    });
+  } catch (error) {
+    console.log(error);
+    return errors_list.general(res, error);
+  }
+});
 
 module.exports = router;
