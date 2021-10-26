@@ -3,6 +3,8 @@
 const express = require("express");
 const router = express.Router();
 const logger = require("../../logger");
+const jwt = require("jsonwebtoken");
+
 // Connect to database
 // helper function
 const helper = require("../../functions/helper");
@@ -16,7 +18,7 @@ router.post("/", async function (req, res) {
   logger.debug(req);
   try {
     let data = req.body;
-    let DB = braintaggerResearcherProjects;
+    let braintaggerResearcherUsers = braintaggerResearcherProjects;
     let preData = {
       projectName: data.projectName,
       projectResearchLocation: data.projectResearchLocation,
@@ -39,7 +41,7 @@ router.post("/", async function (req, res) {
       projectInstituteLogo: data.projectInstituteLogo,
       date: data.date,
     };
-    const aggregateData = await DB.create(preData);
+    const aggregateData = await braintaggerResearcherUsers.create(preData);
 
     return res.status(200).json({
       success: true,
@@ -104,6 +106,75 @@ router.post("/signup", async function (req, res) {
   } catch (error) {
     console.log(error);
     return errors_list.general(res, error);
+  }
+});
+
+router.post("/login", async function (req, res) {
+  console.log(req.body);
+  if (!req.body.username && !req.body.email) {
+    return res.status(400).json({
+      success: false,
+      message: "Username/Email is missing from request",
+    });
+  }
+  if (!req.body.password) {
+    return res.status(400).json({
+      success: false,
+      message: "Password is missing from request",
+    });
+  }
+
+  try {
+    let user;
+    if (!req.body.username.toString().includes("@")) {
+      user = await braintaggerResearcherUsers.findOne({
+        where: { username: req.body.username },
+        attributes: { exclude: ["createdAt", "updatedAt"] },
+      });
+    } else {
+      user = await braintaggerResearcherUsers.findOne({
+        where: { email: req.body.username },
+        attributes: { exclude: ["createdAt", "updatedAt"] },
+      });
+    }
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User does not exist in database",
+      });
+    }
+    if (!helper.checkPassword(user, req.body.password)) {
+      return res.status(401).json({
+        success: false,
+        message: "Username/Email and password do not match",
+      });
+    } else {
+      const EXPIRATION_TIME_TOKEN = 60 * 60 * 100;
+      const token = jwt.sign(
+        {
+          email: user.email,
+          userId: user.id,
+        },
+        process.env.JWT_KEY,
+        { expiresIn: EXPIRATION_TIME_TOKEN }
+      );
+      console.log(token);
+      user["salt"] = "";
+      user["saltedHash"] = "";
+
+      return res.status(200).json({
+        success: true,
+        token: token,
+        expiresInSeconds: EXPIRATION_TIME_TOKEN,
+        user: user,
+      });
+    }
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 });
 
