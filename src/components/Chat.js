@@ -62,7 +62,7 @@ export class Chat extends Component {
   }
   onChange = (imageList, addUpdateIndex) => {
     // data for submit
-    console.log(imageList, addUpdateIndex);
+    // console.log(imageList, addUpdateIndex);
   };
 
   onImageUpdate(pictureFiles, pictureDataURLs) {
@@ -92,12 +92,35 @@ export class Chat extends Component {
     this.setState({
       inputMsg: e.target.value,
     });
+    this.fetchMessages();
+  };
+
+  fetchMessages = () => {
+    fetch("/api/messages")
+      .then((res) => res.json())
+      .then((data) => {
+        let userEmail = localStorage.getItem("email");
+        let userMessages = data.filter((x) => x.userEmail == userEmail);
+        let messageList = [];
+        for (let i = 0; i < userMessages.length; i++) {
+          let message = {
+            position: "right",
+            type: "text",
+            text: userMessages[i].message,
+            date: new Date(userMessages[i].date),
+          };
+          messageList.push(message);
+        }
+        this.setState({
+          msgListComponentData: messageList,
+        });
+      });
   };
 
   onSendClickPublish = () => {
     // Store chat data in localStorage and update after publishing
     let currentMsgs = JSON.parse(localStorage.getItem("currentMsgs"));
-    console.log(currentMsgs);
+    // console.log(currentMsgs);
     if (currentMsgs === null) {
       localStorage.setItem(
         "currentMsgs",
@@ -137,7 +160,7 @@ export class Chat extends Component {
       date: new Date(),
     };
     data = JSON.stringify(data);
-    console.log(data);
+    // console.log(data);
     fetch(BACKEND_URL, {
       method: "POST",
       headers: {
@@ -147,12 +170,12 @@ export class Chat extends Component {
     })
       .then((res) => {
         if (res.ok) {
-          console.log(`sent data ${data}`);
+          // console.log(`sent data ${data}`);
         }
       })
       .catch((err) => {
-        console.log(err);
-        console.log("bad connection");
+        // console.log(err);
+        // console.log("bad connection");
       });
   }
 
@@ -200,7 +223,7 @@ export class Chat extends Component {
   //         method: 'POST',
   //         body: form
   //     }).then(res => {
-  //         console.log(res)
+  //         // console.log(res)
   //     })
   // }
 
@@ -212,7 +235,7 @@ export class Chat extends Component {
         isRecording: true,
       });
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
   };
 
@@ -233,7 +256,7 @@ export class Chat extends Component {
 
   //audioData contains blob and blobUrl
   onStop = (audioData) => {
-    console.log("audioData", audioData);
+    // console.log("audioData", audioData);
     this.setState({
       msgListComponentData: [
         ...this.state.msgListComponentData,
