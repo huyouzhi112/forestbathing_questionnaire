@@ -153,6 +153,7 @@ router.post("/login", async function (req, res) {
       const token = jwt.sign(
         {
           email: user.email,
+          username: user.username,
           userId: user.id,
         },
         process.env.JWT_KEY,
