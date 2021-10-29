@@ -1,0 +1,13 @@
+USE centivizer;
+DROP TABLE progressiveWebAppMsgs;
+CREATE TABLE progressiveWebAppMsgs(
+	id varchar(255),
+    createdAt date,
+    updatedAt date,
+    userEmail varchar(255),
+    userFirstName varchar(255),
+    userLastName varchar(255),
+    message varchar(255),
+    date date
+);
+SELECT * FROM centivizer.progressiveWebAppMsgs;
