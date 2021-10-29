@@ -35,22 +35,7 @@ export class Chat extends Component {
       receivedMsgBody: "aaa",
       receivedMsgTime: "12",
       receivedMsgSender: "asd",
-      msgListComponentData: [
-        {
-          position: "right",
-          type: "text",
-          text: "Lorem ipsum dolor sit amet, consectetur adipisicing elit",
-          date: new Date(),
-        },
-        {
-          position: "right",
-          type: "photo",
-          text: "react.svg",
-          data: {
-            uri: "./logo.webp_",
-          },
-        },
-      ],
+      msgListComponentData: [],
       userName: this.props.match.params.name,
       isNameEntered: false,
       onlineUsers: [],
@@ -92,7 +77,6 @@ export class Chat extends Component {
     this.setState({
       inputMsg: e.target.value,
     });
-    this.fetchMessages();
   };
 
   fetchMessages = () => {
@@ -272,6 +256,7 @@ export class Chat extends Component {
   };
 
   render() {
+    this.fetchMessages();
     const { recordBg } = this.state;
     const { recordState } = this.state;
     const { name, path, preview } = this.state;
