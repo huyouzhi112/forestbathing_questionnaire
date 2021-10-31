@@ -52,7 +52,7 @@ async function createResident(resident) {
 }
 async function createEPAU(epau) {
     const res = await postData(`EPAU/signup`, "POST", epau);
-    return res.message;
+    return {message: res.message, id: res.id};
 }
 async function getPhysicalUnits() {
     const res = await noBodyPostData(`physical-units`, "GET");
@@ -73,10 +73,10 @@ async function rentOutPhysicalUnit(unitId, renter_type, renterId) {
 async function postRegisterUnit(data) {
     return await postData(`physical-units/register`, "POST", data);
 }
-async function registerUnit(email, phone, unitId) {
+async function registerUnit(email, phone, unitId, managerId) {
     let message = ""
     try {
-        const res = await postRegisterUnit({ email, phone, unitId })
+        const res = await postRegisterUnit({ email, phone, unitId, managerId })
         message = res.message
     } catch (error) {
         message = String(error).split('/n')[0];
@@ -86,17 +86,18 @@ async function registerUnit(email, phone, unitId) {
 }
 async function signUp(username, password, first_name, last_name, email, phone, unitId, user_type) {
     let message = ""
+    let res = null
     try {
         const userData = { username, password, first_name, last_name, email }
         console.log(userData)
         if (user_type === "EPAU") {
-            await createEPAU(userData)
+            res = await createEPAU(userData)
         }
         else if (user_type === "admin") {
-            await createAdmin(userData)
+            res = await createAdmin(userData)
         }
         await login(user_type, username, password)
-        await postRegisterUnit({ email, phone, unitId })
+        await postRegisterUnit({ email, phone, unitId, managerId: res.id })
         message = "User created and unit linked successfully"
     }
     catch (error) {

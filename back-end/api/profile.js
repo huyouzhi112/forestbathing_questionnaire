@@ -18,6 +18,7 @@ const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user')
 const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user')
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 const LoginSQL = require('../sql/src/models/session_models/Physical_Centivizerv3/logins')
+const PhysicalUnitManagerSQL = require('../sql/src/models/physical_unit_manager')
 
 // Import helper function
 const helper = require('../functions/helper');
@@ -37,46 +38,63 @@ const videoStreamingController = require('../controllers/videostreaming')
 
 router.post('/login/:user_type/:userId', async function (req, res) {
     try {
-        let user
+        let user = null
+        let unit = null
         if (req.params.user_type == global.resident || req.params.user_type == 'EP' ) {
             user = await ResidentSQL.findByPk(req.params.userId)
+        } else if (req.params.user_type == 'unit') {
+            unit = await PhysicalUnitManagerSQL.findByPk(req.params.userId)
         } else {
             return res.status(400).json({
                 success: false,
                 message: "Invalid user type"
             })
         }
-        if (!user) {
+        if (user) {
+            const token = jwt.sign(
+                { email: user.username, userId: user.id, user_type: user.user_type, first_name:user.first_name, last_name:user.last_name },
+                process.env.JWT_KEY,
+                { expiresIn: "100h" }
+            );
+            user['salt'] = ''
+            user['saltedHash'] = ''
+
+            //add to login table
+            let loginValue 
+            if(req.params.user_type === global.resident|| req.params.user_type == 'EP'){
+                loginValue = await LoginSQL.create({
+                    isExternal: false,
+                    residentId: req.params.userId,
+                    time_stamp: Date.now(),
+                });
+            }
+
+            return res.status(200).json({
+                success: true,
+                token: token,
+                expiresIn: 60 * 60 * 100,
+                user: user,
+                loginId:loginValue.id
+            });
+        } else if (unit) {
+            const token = jwt.sign(
+                { managerEmail: unit.managerEmail, unitId: unit.id, managerType: unit.managerType, managerPhone:unit.managerPhone },
+                process.env.JWT_KEY,
+                { expiresIn: "100h" }
+            );
+
+            return res.status(200).json({
+                success: true,
+                token: token,
+                expiresIn: 60 * 60 * 100,
+                unit: unit,
+            });
+        } else {
             return res.status(404).json({
                 success: false,
                 message: "Unable to fetch userID" + req.params.userId
             })
         }
-        const token = jwt.sign(
-            { email: user.username, userId: user.id, user_type: user.user_type, first_name:user.first_name, last_name:user.last_name },
-            process.env.JWT_KEY,
-            { expiresIn: "100h" }
-        );
-        user['salt'] = ''
-        user['saltedHash'] = ''
-
-        //add to login table
-        let loginValue 
-        if(req.params.user_type === global.resident|| req.params.user_type == 'EP'){
-            loginValue = await LoginSQL.create({
-                isExternal: false,
-                residentId: req.params.userId,
-                time_stamp: Date.now(),
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            token: token,
-            expiresIn: 60 * 60 * 100,
-            user: user,
-            loginId:loginValue.id
-        });
     } catch (error) {
         console.log(error)
         return errors_list.general(res, error);

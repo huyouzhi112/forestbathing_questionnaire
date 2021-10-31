@@ -10,6 +10,7 @@ module.exports = sequelize.define("physicalUnitManager", {
   managerType: Sequelize.STRING,
   managerEmail: Sequelize.STRING,
   managerPhone: Sequelize.STRING,
+  managerId: Sequelize.STRING,
   createdAt: Sequelize.DATE,
   updatedAt: Sequelize.DATE,
   currentUserId: { type: Sequelize.STRING, allowNull: true },
