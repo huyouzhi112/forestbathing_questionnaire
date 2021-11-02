@@ -31,4 +31,20 @@ module.exports = sequelize.define("braintaggerResearcherProjects", {
   projectDemographicInfo: Sequelize.STRING,
   projectInstituteLogo: Sequelize.STRING,
   date: Sequelize.DATE,
+  owner: {
+    type: Sequelize.STRING,
+    defaultValue: ""
+  },
+  coOwner: {
+    type: Sequelize.STRING,
+    defaultValue: ""
+  },
+  admin: {
+    type: Sequelize.STRING,
+    defaultValue: ""
+  },
+  viewer: {
+    type: Sequelize.STRING,
+    defaultValue: ""
+  }
 });
