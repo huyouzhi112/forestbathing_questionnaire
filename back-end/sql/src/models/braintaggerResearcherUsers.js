@@ -34,6 +34,17 @@ module.exports = braintaggerResearcherUsers.init(
       type: Sequelize.STRING,
       unique: true,
     },
+    first_name: {
+      type: Sequelize.STRING,
+      allowNull: false
+    },
+    middle_name: Sequelize.STRING,
+    last_name: {
+      type: Sequelize.STRING,
+      allowNull: false
+    },
+    job_title: Sequelize.STRING,
+    organization: Sequelize.STRING,
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
   },

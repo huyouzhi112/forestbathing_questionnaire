@@ -22,6 +22,10 @@ const session_id_cognitive_centivizer = Joi.array().items(Joi.string().length(36
 const status = Joi.string().trim().max(2000);
 const unit_status = Joi.string().trim().max(2000);
 const subscription_status = Joi.boolean();
+
+const job_title = Joi.string().trim().optional();
+const organization = Joi.string().trim().optional();
+
 // Objects
 const account = Joi.object().keys({ 
     username: username,
@@ -230,3 +234,13 @@ exports.game_videos_POST_schema = Joi.object().keys({
     videoLength: Joi.number(),
 })
 
+exports.braintagger_researcher_platform_user_POST_schema = Joi.object().keys({
+    username: username,
+    password: password,
+    email: email.optional(),
+    first_name: first_name.required(),
+    middle_name: middle_name,
+    last_name: last_name.required(),
+    job_title: job_title,
+    organization: organization
+});
