@@ -1,4 +1,4 @@
-USE centivizer;
+USE production_database;
 DROP TABLE progressiveWebAppMsgs;
 CREATE TABLE progressiveWebAppMsgs(
 	id varchar(255),
@@ -10,4 +10,7 @@ CREATE TABLE progressiveWebAppMsgs(
     message varchar(255),
     date date
 );
-SELECT * FROM centivizer.progressiveWebAppMsgs;
+
+SELECT * FROM production_database.progressiveWebAppMsgs;
+SELECT * FROM production_database.residents;
+SELECT * FROM production_database.EPAUs;

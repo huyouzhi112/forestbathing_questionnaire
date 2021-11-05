@@ -9,7 +9,7 @@ var con = mysql.createConnection({
   host: "localhost",
   user: "user",
   password: "CN9k%RyQdzN_45jV",
-  database: "centivizer",
+  database: "production_database",
 });
 con.connect(function (err) {
   if (err) throw err;
@@ -17,7 +17,7 @@ con.connect(function (err) {
 
 app.get("/api/messages", (req, res) => {
   con.query(
-    "SELECT * FROM centivizer.progressiveWebAppMsgs;",
+    "SELECT * FROM production_database.progressiveWebAppMsgs;",
     function (err, result, fields) {
       if (err) throw err;
       res.json(result);
