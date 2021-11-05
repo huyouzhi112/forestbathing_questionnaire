@@ -14,3 +14,7 @@ CREATE TABLE progressiveWebAppMsgs(
 SELECT * FROM production_database.progressiveWebAppMsgs;
 SELECT * FROM production_database.residents;
 SELECT * FROM production_database.EPAUs;
+
+/*creates resident with username: resident and password: Password123!*/
+INSERT INTO residents (id, username, salt, saltedHash, first_name, last_name)
+VALUES ('f8c4d419-0205-43ef-81e8-bb45514d9dc0', 'resident', 'txreqekJ4RJ1cg5kU8cZSg==', 'PswXiRSa/WsLbYcYAbUeq4Wa+Ibs4m0y+kYiQ+9KRsphN9ZpD2DHzzkcGE0ZTNeiXhl0Yj8tNL+wO2tipPvJPg==', 'Frank', 'Fan');
