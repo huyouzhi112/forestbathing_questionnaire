@@ -15,6 +15,7 @@ module.exports = sequelize.define("progressiveWebAppMsgs", {
   // username: Sequelize.STRING,
   userFirstName: Sequelize.STRING,
   userLastName: Sequelize.STRING,
+  recipientUsername: Sequelize.STRING,
   message: Sequelize.STRING,
   date: Sequelize.DATE,
 });

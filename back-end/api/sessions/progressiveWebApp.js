@@ -20,6 +20,7 @@ router.post("/", async function (req, res) {
       // username: data.username,
       userFirstName: data.userFirstName,
       userLastName: data.userLastName,
+      recipientUsername: data.recipientUsername,
       message: data.message,
       date: data.date,
     };
