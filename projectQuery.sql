@@ -8,7 +8,7 @@ CREATE TABLE progressiveWebAppMsgs(
     userFirstName varchar(255),
     userLastName varchar(255),
     message varchar(255),
-    date date
+    date DATETIME
 );
 
 SELECT * FROM production_database.progressiveWebAppMsgs;
