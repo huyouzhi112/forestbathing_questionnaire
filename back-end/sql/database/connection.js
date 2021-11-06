@@ -9,9 +9,6 @@ const sequelize = new Sequelize(process.env.SQL_DATABASE, process.env.DATABASE_U
 
     operatorAliases:false
 })
-//sequelize.sync({alter:true}).then(() => console.log('Completed!'))
-
-
 
 module.exports= sequelize;
 

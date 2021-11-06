@@ -1,5 +1,5 @@
 /**
- * This File will create tables in the database for any new sequelize models in ./back-end/sql/src/models or its subfolders.
+ * This File will create tables in the database for any sequelize models in ./back-end/sql/src/models or its subfolders that do not already have tables.
  */
 
 const path = require("path");
@@ -31,7 +31,7 @@ function read_dir(dir,files) {
 }
 
 const dir = './back-end/sql/src/models' // path to a models' folder
-files = [];
+let files = [];
 read_dir(dir,files);
 
 files.filter(function (file) { //Only deals with js files
@@ -41,8 +41,12 @@ files.filter(function (file) { //Only deals with js files
         require(file);
     });
 
-
+// This will only add new tables:
 sequelize.sync().then(() => {console.log('Any new tables have been created!') ;process.exit();});
 
 // WARNING: Below can destroy columns and data!
-// sequelize.sync({alter:true}).then(() => console.log('Sync completed!'));
+
+// This will add new tables and update existing tables:
+// if (process.env.NODE_ENV !== 'production') {
+//     sequelize.sync({alter:true}).then(() => console.log('Sync completed!'));
+// }

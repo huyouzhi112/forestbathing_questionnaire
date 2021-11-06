@@ -24,8 +24,6 @@ async function login(user_type, username, password) {
         alert("Successfully logged in!")
         return resp
     } catch (e) {
-        console.log("login " + e)
-        console.log(JSON.stringify(e, Object.getOwnPropertyNames(e)))
         console.log(e)
         alert(e.message)
     }

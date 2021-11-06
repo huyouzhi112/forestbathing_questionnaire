@@ -1,7 +1,9 @@
 "use strict";
 
 const Sequelize = require('sequelize')
-const sequelize = require('../../../../database/connection')
+// Change to connection.js to make model active:
+const sequelize = require('../../../../database/noConnection')
+//const sequelize = require('../../../../database/connection')
 module.exports = sequelize.define("experientialCentivizerTimeStamp", {
   /// May want to add birthdate, age etc...
   // id: {
