@@ -357,7 +357,7 @@ async function getStudy(req, res) {
                         \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
                 ORDER BY startTime desc, trialNum) as final;`
             break;
-            case "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb": // UWO Validation study
+            case "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb": // UWO Reliability study
             selectQuery = 
                 `SELECT participantNumber,block,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
                 FROM
@@ -375,7 +375,7 @@ async function getStudy(req, res) {
                         endTime,
                         finalScore
                     FROM
-                        \`production_database\`.\`tagme-uwo-validations\`) AS game
+                        \`production_database\`.\`tagme-uwo-reliabilities\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             trialNum,
@@ -390,7 +390,7 @@ async function getStudy(req, res) {
                             ruleSwitch,
                             NULL AS ratings
                     FROM
-                        \`production_database\`.\`tagme-uwo-validation-trials\`) AS data ON data.gameID = game.id) 
+                        \`production_database\`.\`tagme-uwo-reliability-trials\`) AS data ON data.gameID = game.id) 
                 ORDER BY startTime desc, trialNum) as final;`
             break;
         default:
