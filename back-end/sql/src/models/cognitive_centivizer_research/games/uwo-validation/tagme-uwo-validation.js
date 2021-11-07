@@ -10,7 +10,7 @@ module.exports = sequelize.define('tagme-uwo-validation', {
         primaryKey:true
     },
     studyId: {
-      type: Sequelize.STRING(36),
+      type: Sequelize.UUID,
         references: {
             model: 'cognitiveStudies',
             key: 'id'
@@ -30,7 +30,7 @@ module.exports = sequelize.define('tagme-uwo-validation', {
       allowNull: false
     },
     participantId: {
-      type: Sequelize.STRING(36),
+      type: Sequelize.UUID,
       references: {
             model: 'residents',
             key: 'id'

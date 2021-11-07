@@ -62,8 +62,8 @@ const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research
 const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-trials")
 const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-survey")
 
-const uwo_validation = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-validation/tagme-uwo-clinical")
-const uwo_validation_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-validation/tagme-uwo-clinical-trials")
+const uwo_validation = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-validation/tagme-uwo-validation")
+const uwo_validation_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-validation/tagme-uwo-validation-trials")
 
 router.post('/braintagger/participant', async function (req, res) {
     try {
