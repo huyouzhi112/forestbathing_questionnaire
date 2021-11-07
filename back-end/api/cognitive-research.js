@@ -357,6 +357,42 @@ async function getStudy(req, res) {
                         \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
                 ORDER BY startTime desc, trialNum) as final;`
             break;
+            case "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb": // UWO Validation study
+            selectQuery = 
+                `SELECT participantNumber,block,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
+                FROM
+                (SELECT *
+                FROM
+                    ((SELECT 
+                        id,
+                        participantNumber,
+                        blockNumber AS block,
+                        congruentChance,
+                        consecutiveCount,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
+                    FROM
+                        \`production_database\`.\`tagme-uwo-validations\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            trialNum,
+                            reactionTime,
+                            holeIds,
+                            holeId,
+                            holeProb,
+                            isCongruent,
+                            moleTypes,
+                            interactionType,
+                            rule,
+                            ruleSwitch,
+                            NULL AS ratings
+                    FROM
+                        \`production_database\`.\`tagme-uwo-validation-trials\`) AS data ON data.gameID = game.id) 
+                ORDER BY startTime desc, trialNum) as final;`
+            break;
         default:
             selectQuery = query;
     }
