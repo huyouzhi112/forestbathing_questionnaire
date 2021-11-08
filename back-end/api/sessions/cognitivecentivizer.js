@@ -22,22 +22,25 @@ const participant = req.body.participant, req.body.session, req.body.studyId,req
 */
 router.post('/braintagger/participant', async function (req, res) {
     try {
-        let return_data = participantGameState.getGameState(req.body.participant, req.body.session, req.body.studyId,req.body.games, req.body.game)
+        let return_data = await participantGameState.getGameState(req.body.participant, req.body.session, req.body.studyId,req.body.games, req.body.game)
 
         return res.status(200).json({
             success: true,
             data: JSON.stringify(return_data)
         })
-    } catch (e) {
-        console.log(e)
-        return res.status(500).json({
+    } catch (err) {
+        if(!err.code){
+            err.code = 500;
+        }
+        logger.debug("Error: "+err.message)
+        return res.status(err.code).json({
             success: false,
+            message: err.message
         })
-
     }
 })
 
-const gameData = require("../../controllers/braintagger/gameData.js")
+const gameData = require("../../controllers/braintagger/studyData.js")
 /**
  * Route records study data. It takes in a game's worth of data.
  * @name post/gameData
@@ -48,7 +51,7 @@ router.post('/braintagger', async function (req, res) {
     logger.debug("POST /braintagger")
     logger.debug(req)
     try {
-        let aggregateData, trials = gameData.recordGameData();
+        let aggregateData, trials = await gameData.recordGameData(req.body);
         return res.status(200).json({
             success: true,
             message: "Successfully uploaded data",
@@ -82,7 +85,6 @@ router.post('/braintagger', async function (req, res) {
 })
 
 const comparativeData = require('../../controllers/braintagger/comparativeData.js');
-const e = require('express');
 
 /**
  * Route that retrieves score information on the user's previous session in the same study, game, and block type (practise or full).
@@ -92,10 +94,10 @@ const e = require('express');
  */
 router.get('/braintagger/lastsession/:studyID/:gameName/:pNum/:sessionNum/:isPractice', async function (req, res) {
     try {
-        let lastScore = comparativeData.getLastSession(req.params.studyID,req.params.gameName,req.params.pNum,req.params.isPractice,req.params.sessionNum);
+        let lastScore = await comparativeData.getLastSession(req.params.studyID,req.params.gameName,req.params.pNum,req.params.isPractice,req.params.sessionNum);
         return res.status(201).json({
             success: true,
-            body: (lastScore.length==0 ? lastScore : lastScore[0]["JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore)"])
+            body: lastScore
         })
     } catch (err) {
         if(!err.code){
@@ -117,7 +119,7 @@ router.get('/braintagger/lastsession/:studyID/:gameName/:pNum/:sessionNum/:isPra
  */
 router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice', async function (req, res) {
     try {
-        let leaderboard = comparativeData.getLastSession(req.params.studyID,req.params.gameName,req.params.pNum,req.params.isPractice,req.params.sessionNum);
+        let leaderboard = await comparativeData.getLeaderboard(req.params.studyID,req.params.gameName,req.params.pNum,req.params.total, req.params.isPractice);
         return res.status(201).json({
             success: true,
             body: leaderboard
