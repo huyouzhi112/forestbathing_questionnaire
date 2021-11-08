@@ -4,8 +4,17 @@
  */
 
 const logger = require('../../logger')
-const { DistractorLengthError } = require("./braintaggerErrors.js");
+//const { DistractorLengthError } = require("./braintaggerErrors.js");
 const { UniqueConstraintError } = require("sequelize");
+
+const query = require('./query');
+const ResearcherSQL = require('../../sql/src/models/cognitive_centivizer_research/researcher')
+const ResearcherRoleSQL = require('../../sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
+const StudySQL = require('../../sql/src/models/cognitive_centivizer_research/cognitiveStudy')
+const global = require('../globals')
+const errors_list = require('../errors')
+
+const sequelize = require('../../sql/database/connection')
 
 // Connect to database
 
@@ -66,13 +75,14 @@ const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_r
 const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-reliability/tagme-uwo-reliability")
 const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-reliability/tagme-uwo-reliability-trials")
 
+const participantGameState = require("./participantGameState.js")
 
 /**
  * Records the the data for a game in the database.
- * @param {JSON} data The data to be recorded.
+ * @param {JSON} data The data to be recorded, see below for format.
  * @returns aggregateData, trials, where aggregateData is the game info recorded and trials is the trial info recorded
  */
-async function recordData(data) {
+async function recordGameData(data) {
     let DB, trialDB, interactionDB, missDB, surveyDB;
     let preData = {
         totalTrials: data.totalTrials,
@@ -93,6 +103,15 @@ async function recordData(data) {
         participantNumber: data.participant,
         language: data.language
     }
+
+    const recorded = await participantGameState.setGameState(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
+        // if(!recorded) {
+        //     console.log("Already recorded")
+        //     return res.status(500).json({
+        //         success: false,
+        //         message: "Already recorded"
+        //     })
+        // }
 
     if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
         preData.blockNumber = data.isPractice ? "practice" : "full";
@@ -299,7 +318,9 @@ async function recordData(data) {
             indTrial.prime = t.prime;
         } else if(preData.name.includes("TagMeMood")) {
             if (t.distractorLocations.length !== t.distractorExpressions.length) {
-                throw new DistractorLengthError();
+                const err = new Error("distractor locations and distractor expressions must have the same length");
+                err.code = 422;
+                throw err;
             }
             const accuracy = t.interactionType.includes("correct")
 
@@ -396,3 +417,274 @@ async function recordData(data) {
     }
     return aggregateData, trials;
 }
+
+/**
+  * Retrieves all data for a given study.
+  * @param {object} req - has ~3 parameters under req.params :
+  * @param {string} studyId      - The sql id of the study.
+  * @param {string} user_type  - The type of user making the request (researcher or system).
+  * @param {string} userID     - The sql id of the researcher making the request.
+  * @param {object} res - ...
+  * @returns response object where 'sessions' has either [results,metadata] or an error message.
+  */
+async function getStudyData(studyId, user_type, userID) {
+    var selectQuery;
+    switch(studyId) {
+        case "668ce7d1-5c58-48dc-99e1-625a5801f210":  // TAG-ME CODA -- currently not in use and will need to implement later
+            break;
+        case "b75f7ccc-a320-4b8c-a36b-64c36c021300":
+            break;
+        case "c6c6e7ea-ab46-45b3-9d0b-63428322c17d":
+            break;
+        case "616b7eb0-ada4-4318-b63e-ca434750f018":
+            break;
+        case "be31b0fe-d9ff-4d85-aa91-a65f4c1747ce":  // TAG-ME TUNE
+            selectQuery = `SELECT * FROM (
+                SELECT 
+                cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, correctResponse, responseKeys, prime, accuracy, tune, trialScore, target, blockNumber
+                FROM \`production_database\`.\`tagme-tune-trials\`) as data 
+                JOIN (
+                SELECT  id, participantNumber, sessionNumber, studyId
+                FROM \`production_database\`.\`tagme-tunes\`
+                WHERE studyId=:studyId
+                ) AS game
+                ON data.cognitiveCentivizerId=game.id
+                ORDER BY cognitiveCentivizerId, trialNum, reactionTime;`
+            break;
+        case "41fbe28e-0def-4c9a-82d2-23a8e74a629b": // TAG-ME-MOOD
+            selectQuery = `SELECT * FROM (
+                SELECT 
+                cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, trialScore, responseLocation, accuracy, firstTargetLocation, secondTargetLocation, isSameTargetLocation, firstTargetExpression, secondTargetExpression, isSameTargetExpression, isDistractorTrial, firstDistractorLocation, firstDistractorExpression, secondDistractorLocation, secondDistractorExpression, isSameDistractorExpression, isDistractorHit, attemptNum, targetThere
+                FROM \`production_database\`.\`tagme-mood-trials\`) as data 
+                JOIN (
+                SELECT  id, participantNumber, sessionNumber, studyId, blockNumber, name as gameName
+                FROM \`production_database\`.\`tagme-moods\`
+                WHERE studyId=:studyId
+                ) AS game
+                ON data.cognitiveCentivizerId=game.id
+                ORDER BY cognitiveCentivizerId, trialNum, attemptNum;`
+            break;
+        case "a0541493-092f-4f68-928d-e648d4d37048": // TAG-ME-BUTTON BOX 
+            selectQuery = `SELECT * FROM (SELECT id, participantNumber, sessionNumber, studyId, startTime, endTime, name, finalScore
+                FROM \`production_database\`.\`tagme-quicks\`
+                WHERE studyId='a0541493-092f-4f68-928d-e648d4d37048') as game
+                JOIN (SELECT 
+                cognitiveCentivizerId, trialNum, reactionTime, interactionType, scoreChange, holeId, holeIds
+                FROM \`production_database\`.\`tagme-quick-trials\`) as trial 
+                ON trial.cognitiveCentivizerId = game.id
+                JOIN (SELECT * FROM \`production_database\`.\`tagme-quick-buttonboxes\`) AS buttonBox
+                ON buttonBox.cognitiveCentivizerId = game.id
+                ORDER BY id, trialNum;`
+            break;
+        case "0b426c11-5bc5-4524-ade6-5ea365860dd2": // TAG-ME-ENGAGEMENT
+            selectQuery = 
+                `SELECT participantNumber,sessionNumber,startTime,endTime,finalScore,isCongruent,holeIds,holeId,interactionType,moleTypes,nBack,name,reactionTime,point,block,rewardCondition,engagementQ, ratings
+                FROM
+                (SELECT *
+                FROM
+                    ((SELECT 
+                        id,
+                            participantNumber,
+                            sessionNumber,
+                            studyId,
+                            nBack,
+                            blockNumber AS block,
+                            name,
+                            rewardCondition,
+                            startTime,
+                            endTime,
+                            finalScore
+                    FROM
+                        \`production_database\`.\`tagme-engagements\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            trialNum,
+                            reactionTime,
+                            scoreChange AS point,
+                            holeIds,
+                            holeId,
+                            isCongruent,
+                            moleTypes,
+                            interactionType,
+                            NULL AS engagementQ,
+                            NULL AS ratings
+                    FROM
+                        \`production_database\`.\`tagme-engagement-trials\`) AS data ON data.gameID = game.id) 
+                UNION SELECT 
+                    *
+                FROM
+                    ((SELECT 
+                        id,
+                            participantNumber,
+                            sessionNumber,
+                            studyId,
+                            nBack,
+                            blockNumber AS block,
+                            name,
+                            rewardCondition,
+                            startTime,
+                            endTime,
+                            finalScore
+                    FROM
+                        \`production_database\`.\`tagme-engagements\`) AS game
+                    JOIN (SELECT 
+                        engagementId AS gameID,
+                            NULL AS trialNum,
+                            NULL AS reactionTime,
+                            NULL AS point,
+                            NULL AS holeIds,
+                            NULL AS holeId,
+                            NULL AS isCongruent,
+                            NULL AS moleTypes,
+                            NULL AS interactionType,
+                            engagementQ,
+                            ratings
+                    FROM
+                        \`production_database\`.\`tagme-engagement-questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
+                ORDER BY startTime desc, trialNum) as final;`
+            break;
+        case "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8": // UWO Clinical study
+            selectQuery = 
+                `SELECT participantNumber,block,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
+                FROM
+                (SELECT *
+                FROM
+                    ((SELECT 
+                        id,
+                        participantNumber,
+                        blockNumber AS block,
+                        congruentChance,
+                        consecutiveCount,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinicals\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            trialNum,
+                            reactionTime,
+                            holeIds,
+                            holeId,
+                            holeProb,
+                            isCongruent,
+                            moleTypes,
+                            interactionType,
+                            rule,
+                            ruleSwitch,
+                            NULL AS ratings
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinical-trials\`) AS data ON data.gameID = game.id) 
+                UNION SELECT 
+                    *
+                FROM
+                    ((SELECT 
+                        id,
+                        participantNumber,
+                        blockNumber AS block,
+                        NULL AS congruentChance,
+                        NULL AS consecutiveCount,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinicals\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            NULL AS trialNum,
+                            NULL AS reactionTime,
+                            NULL AS holeIds,
+                            NULL AS holeId,
+                            NULL AS holeProb,
+                            NULL AS isCongruent,
+                            NULL AS moleTypes,
+                            NULL AS interactionType,   
+                            NULL AS rule,
+                            NULL AS ruleSwitch,
+                            ratings
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
+                ORDER BY startTime desc, trialNum) as final;`
+            break;
+            case "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb": // UWO Reliability study
+            selectQuery = 
+                `SELECT participantNumber,block,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
+                FROM
+                (SELECT *
+                FROM
+                    ((SELECT 
+                        id,
+                        participantNumber,
+                        blockNumber AS block,
+                        congruentChance,
+                        consecutiveCount,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
+                    FROM
+                        \`production_database\`.\`tagme-uwo-reliabilities\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            trialNum,
+                            reactionTime,
+                            holeIds,
+                            holeId,
+                            holeProb,
+                            isCongruent,
+                            moleTypes,
+                            interactionType,
+                            rule,
+                            ruleSwitch,
+                            NULL AS ratings
+                    FROM
+                        \`production_database\`.\`tagme-uwo-reliability-trials\`) AS data ON data.gameID = game.id) 
+                ORDER BY startTime desc, trialNum) as final;`
+            break;
+        default:
+            selectQuery = query;
+    }
+
+    if (user_type == global.researcher) {
+        const researcher = await ResearcherSQL.findByPk(userID)
+        if (!researcher) {
+            const err = new Error("Unable to fetch researcherID: " + userID);
+            err.code = 404;
+            throw err;
+        }
+        const study = await StudySQL.findByPk(studyId)
+        if (!study) {
+            const err = new Error("Unable to fetch studyID: " + studyId);
+            err.code = 404;
+            throw err;
+        }
+        if(study.headResearcherId !=researcher.id){
+            const err = new Error("Unauthorized");
+            err.code = 401;
+            throw err;
+        }
+    } else if (user_type == global.system) {
+
+    } else {
+        const err = new Error("You must be a researcher of this study to fetch the data");
+        err.code = 401;
+        throw err;
+    }
+    const fetchAllDataCombined = await sequelize.query(selectQuery,
+        {
+            replacements: { studyId: studyId},
+            type: sequelize.QueryTypes.SELECT
+        }
+    );
+    return fetchAllDataCombined;
+    
+}
+
+
+exports.recordGameData = recordGameData;
+exports.getStudyData = getStudyData;

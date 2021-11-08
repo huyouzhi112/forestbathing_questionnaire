@@ -2,7 +2,7 @@
 
 const express = require('express');
 const router = express.Router();
-const query = require('./query');
+const query = require('../controllers/braintagger/query');
 const ResearcherSQL = require('../sql/src/models/cognitive_centivizer_research/researcher')
 const ResearcherRoleSQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
 const StudySQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveStudy')
