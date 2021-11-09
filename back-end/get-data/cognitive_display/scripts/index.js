@@ -22,7 +22,9 @@ $(document).ready(async function () {
                 study = "engagement" 
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Clinical Study Data") !== -1) {
                 study = "UWO Clinical" 
-            } 
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Reliability Study Data") !== -1) {
+                study = "UWO Reliability" 
+            }
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
             if ($('#participantNumText').length > 0) {
