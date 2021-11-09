@@ -4,6 +4,7 @@ const express = require("express");
 const router = express.Router();
 const logger = require("../../logger");
 const jwt = require("jsonwebtoken");
+const { celebrate } = require('celebrate');
 
 // Connect to database
 // helper function
@@ -12,6 +13,7 @@ const getIpAddress = require("../../controllers/getIPaddress");
 const braintaggerResearcherProjects = require("../../sql/src/models/braintaggerResearcherProjects");
 const braintaggerResearcherUsers = require("../../sql/src/models/braintaggerResearcherUsers");
 const errors_list = require("../../controllers/errors");
+const SignupEditValidation = require("../../request-schemas/accounts/signup_edit");
 
 router.post("/", async function (req, res) {
   logger.debug("POST /");
@@ -58,7 +60,78 @@ router.post("/", async function (req, res) {
   }
 });
 
-router.post("/signup", async function (req, res) {
+function returnError(res, messageBody) {
+  return res.status(400).json({
+    success: false,
+    message: messageBody
+  });
+}
+
+function checkUserHasAccess(access, username) {
+  return access.split(',').includes(username);
+}
+
+router.post("/project-access", async (req, res) => {
+  if (!req.body.username || !req.body.projectId) {
+    return returnError(res, "Username or project ID missing");
+  }
+
+  // Check if valid project id
+  const existingProject = await braintaggerResearcherProjects.findOne({
+    where: {
+      id: req.body.projectId
+    }
+  });
+  if (!existingProject) {
+    return returnError(res, "Project does not exist");
+  }
+
+  // Check if user is valid
+  const existingUser = await braintaggerResearcherUsers.findOne({
+    where: {
+      username: req.body.username
+    }
+  });
+  if (!existingUser) {
+    return returnError(res, "User does not exist");
+  }
+
+  // Check if user already have access
+  if (checkUserHasAccess(existingProject.owner, existingUser.username) || 
+      checkUserHasAccess(existingProject.coOwner, existingUser.username) ||
+      checkUserHasAccess(existingProject.admin, existingUser.username) ||
+      checkUserHasAccess(existingProject.viewer, existingUser.username)) {
+        return returnError(res, "User already has the access");
+  }
+
+  // Set the access
+  switch(req.body.accessType) {
+    case "owner":
+      existingProject.owner += (existingProject.owner) ? `,${existingUser.username}` : existingUser.username;
+      break;
+    case "coOwner":
+      existingProject.coOwner += (existingProject.coOwner) ? `,${existingUser.username}` : existingUser.username;
+      break;
+    case "admin":
+      existingProject.admin += (existingProject.admin) ? `,${existingUser.username}` : existingUser.username; 
+      break;
+    case "viewer":
+      existingProject.viewer += (existingProject.viewer) ? `,${existingUser.username}` : existingUser.username;
+      break;
+    default:
+      return returnError(res, "Access type can only be 'owner' or 'coOwner' or 'admin' or 'viewer'");
+  };
+
+  existingProject.save();
+  return res.status(200).json({
+    success: true,
+    message: "Add access successfully"
+  })
+})
+
+router.post("/signup", 
+  celebrate({ body: SignupEditValidation.braintagger_researcher_platform_user_POST_schema}),
+  async function (req, res) {
   if (!req.body.username || !req.body.password) {
     return errors_list.username_or_password_missing(res);
   }
@@ -67,6 +140,18 @@ router.post("/signup", async function (req, res) {
   // if (!strongRegex.test(req.body.password)) {
   //   return errors_list.password_too_weak(res);
   // }
+
+  const existingUser = await braintaggerResearcherUsers.findOne({
+    where: {
+      username: req.body.username
+    }
+  })
+  if (existingUser) {
+    return res.status(400).json({
+      success: false,
+      message: "Username already exsits"
+    });
+  }
 
   if (req.body.email) {
     const existingEmail = await braintaggerResearcherUsers.findAll({
@@ -90,6 +175,11 @@ router.post("/signup", async function (req, res) {
       salt: newUser.salt,
       saltedHash: newUser.saltedHash,
       email: req.body.email || null,
+      first_name: req.body.first_name,
+      middle_name: req.body.middle_name,
+      last_name: req.body.last_name,
+      job_title: req.body.job_title,
+      organization: req.body.organization
     });
     let codes = [];
     for (let i = 0; i < 5; i++) {
