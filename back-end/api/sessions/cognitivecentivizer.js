@@ -62,6 +62,9 @@ const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research
 const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-trials")
 const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-survey")
 
+const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-reliability/tagme-uwo-reliability")
+const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-reliability/tagme-uwo-reliability-trials")
+
 router.post('/braintagger/participant', async function (req, res) {
     try {
         const participant = req.body.participant;
@@ -197,6 +200,10 @@ async function recordGame(name, moleDuration, participant, session, studyId) {
     }
 }
 
+
+/**
+ * This is the main route to record study data. It takes in a game's worth of data.
+ */
 router.post('/braintagger', async function (req, res) {
     logger.debug("POST /braintagger")
     logger.debug(req)
@@ -261,6 +268,25 @@ router.post('/braintagger', async function (req, res) {
             DB = uwo_clinical
             trialDB = uwo_clinical_trials
             surveyDB = uwo_clinical_survey
+        }else if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // UWO-reliability Study
+            delete preData.sessionNumber;
+            preData.blockNumber = data.isPractice ? "practice" : "full";
+            preData.rewardCondition = data.rewardCondition
+            if (preData.name.includes("TagMeAgain")) {
+                preData.nBack = data.nBack
+                preData.maxMoleNum = data.maxMoleNum
+                preData.congruentChance = data.congruentChance
+            } else if (preData.name == "TagMeSwitch") {
+                preData.consecutiveCount = data.consecutiveCount
+            } else if (preData.name == "TagMeBigger") {
+                preData.congruentChance = data.congruentChance
+            } else if (preData.name == "TagMeWhere") {
+                preData.highProbChance = data.highProbChance
+                
+            }
+
+            DB = uwo_reliability
+            trialDB = uwo_reliability_trials
         } else if (preData.name == "TagMeQuick") {
             DB = tag_me_quick
             trialDB = tag_me_quick_trials
@@ -371,6 +397,11 @@ router.post('/braintagger', async function (req, res) {
                 }
             } 
             if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO Clinical Study
+                if (preData.name == "TagMeBigger") {
+                    indTrial.isCongruent = t.isCongruent
+                } 
+            } 
+            if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // UWO reliability Study
                 if (preData.name == "TagMeBigger") {
                     indTrial.isCongruent = t.isCongruent
                 } 
