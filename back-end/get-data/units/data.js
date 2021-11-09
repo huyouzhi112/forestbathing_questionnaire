@@ -85,10 +85,10 @@ async function registerUnit(email, phone, unitId, userId) {
     return message;
 }
 
-async function signUp(username, password, first_name, last_name, email, phone, unitId, user_type) {
+async function signUp(username, password, first_name, last_name, email, phone, unitId, user_type, afflication_name) {
     let message = ""
     try {
-        const userData = { username, password, first_name, last_name, email }
+        const userData = { username, password, first_name, last_name, email,phone }
         console.log(userData)
         if (user_type === "EPAU") {
             await createEPAU(userData)
@@ -99,7 +99,7 @@ async function signUp(username, password, first_name, last_name, email, phone, u
         const userDetails = await login(user_type, username, password)
         if (user_type == "admin"){
             let affiliation = {
-                affiliation_name: `${username}_affiliation`,
+                affiliation_name: afflication_name,
                 address: email,
             }
             await createAffiliation(affiliation)
