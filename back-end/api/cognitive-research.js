@@ -475,12 +475,6 @@ async function (req, res) {
                     message: "Unable to fetch study ID: " + req.params.studyId
                 })
             }
-            // if (req.params.pNum == "") {
-            //     return res.status(404).json({
-            //         success: false,
-            //         message: "Unable to fetch participant number: " + req.params.pNum
-            //     })
-            // }
             if (study.headResearcherId != researcher.id){
                 return res.status(401).json({
                     success:false,
@@ -495,8 +489,9 @@ async function (req, res) {
                 message: "You must be a participant or researcher of this study to fetch the data"
             })
         }
-        let selectQuery = query;
-        if (req.params.study == "be31b0fe-d9ff-4d85-aa91-a65f4c1747ce") {  // TAG-ME TUNE
+        let selectQuery;
+
+        if (req.params.studyId == "be31b0fe-d9ff-4d85-aa91-a65f4c1747ce") {  // TAG-ME TUNE
             if (tag_me_tune.count({where: {participantNumber: req.params.pNum}}) <= 0) {
                 return res.status(404).json({
                     success: false,
@@ -514,28 +509,26 @@ async function (req, res) {
                 ) AS game
                 ON data.cognitiveCentivizerId=game.id
                 ORDER BY cognitiveCentivizerId, trialNum, reactionTime;`
-        } else {
+        } else { //MIE I think
             if (req.params.pNum == "") {
                 return res.status(404).json({
                     success: false,
                     message: "Unable to fetch participant number: " + req.params.pNum
                 })
             }
+            selectQuery = query;
         }
+        
         const allGames = await sequelize.query(selectQuery,
             {
                 replacements: { studyId: req.params.studyId },
                 type: sequelize.QueryTypes.SELECT
             }
         )
-        let filteredGames;
-        if (req.params.pNum != "") {
-            filteredGames = allGames.filter(
-                trial => trial.participantNumber == req.params.pNum
-            );
-        }
+        const filteredGames = allGames.filter(
+            trial => trial.participantNumber == req.params.pNum
+        );
         
-
         return res.status(201).json({
             success: true,
             sessions: filteredGames
