@@ -64,19 +64,27 @@ const tag_me_only_interactions = require("../../sql/src/models/cognitive_centivi
 const tag_me_only_misses = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-misses")
 const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
 
-const tag_me_engagement = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement")
-const tag_me_engagement_trials = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement-trials")
-const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement-questionnaire")
+const tag_me_engagement = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme-engagement")
+const tag_me_engagement_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme-engagement-trials")
+const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme-engagement-questionnaire")
 
-const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical")
-const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-trials")
-const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-survey")
+const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme-uwo-clinical")
+const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme-uwo-clinical-trials")
+const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme-uwo-clinical-survey")
 
-const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-reliability/tagme-uwo-reliability")
-const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-reliability/tagme-uwo-reliability-trials")
+const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme-uwo-reliability")
+const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme-uwo-reliability-trials")
 
-const participantGameState = require("./participantGameState.js")
+const tag_me_ltc = require("../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc")
+const tag_me_ltc_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials")
 
+
+const tagme_ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
+const tagme_ltc_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
+require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/associations_ltc_');
+
+const participantGameState = require("./participantGameState.js");
+const { parseStream } = require('@fast-csv/parse');
 /**
  * Records the the data for a game in the database.
  * @param {JSON} data The data to be recorded, see below for format.
@@ -162,6 +170,20 @@ async function recordGameData(data) {
 
         DB = uwo_reliability
         trialDB = uwo_reliability_trials
+    } else if (preData.studyId == "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") { // LTC
+        delete preData.sessionNumber;
+        delete preData.blockNumber;
+        preData.rewardCondition = data.rewardCondition
+        if (preData.name.includes("TagMeAgain")) {
+            preData.nBack = data.nBack
+            preData.maxMoleNum = data.maxMoleNum
+            preData.congruentChance = data.congruentChance
+        } else if (preData.name == "TagMeWhere") {
+            preData.highProbChance = data.highProbChance 
+        }
+
+        DB = tagme_ltc;
+        trialDB = tagme_ltc_trials;
     } else if (preData.name == "TagMeQuick") {
         DB = tag_me_quick
         trialDB = tag_me_quick_trials
@@ -270,17 +292,19 @@ async function recordGameData(data) {
             if (preData.name == "TagMeBigger") {
                 indTrial.isCongruent = t.isCongruent
             }
-        } 
-        if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO Clinical Study
+        } else if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO Clinical Study
             if (preData.name == "TagMeBigger") {
                 indTrial.isCongruent = t.isCongruent
             } 
-        } 
-        if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // UWO reliability Study
+        } else if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // UWO reliability Study
             if (preData.name == "TagMeBigger") {
                 indTrial.isCongruent = t.isCongruent
             } 
-        } 
+        } else if (preData.studyId == "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") { // LTC
+            indTrial.moleDuration = t.moleDuration;
+        }
+
+
         if (preData.name == "TagMeQuick") {
 
         } else if (preData.name == "TagMeSame") {
@@ -610,7 +634,7 @@ async function getStudyData(studyId, user_type, userID) {
                         \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
                 ORDER BY startTime desc, trialNum) as final;`
             break;
-            case "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb": // UWO Reliability study
+        case "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb": // UWO Reliability study
             selectQuery = 
                 `SELECT participantNumber,block,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
                 FROM
@@ -646,6 +670,8 @@ async function getStudyData(studyId, user_type, userID) {
                         \`production_database\`.\`tagme-uwo-reliability-trials\`) AS data ON data.gameID = game.id) 
                 ORDER BY startTime desc, trialNum) as final;`
             break;
+        case "adb5fa0a-f7d8-4664-a756-af35bbc11ae5": //LTC
+            break;
         default:
             selectQuery = query;
     }
@@ -675,14 +701,51 @@ async function getStudyData(studyId, user_type, userID) {
         err.code = 401;
         throw err;
     }
-    const fetchAllDataCombined = await sequelize.query(selectQuery,
-        {
-            replacements: { studyId: studyId},
-            type: sequelize.QueryTypes.SELECT
+    let allDataCombined;
+    if (selectQuery) {
+        allDataCombined = await sequelize.query(selectQuery,
+            {
+                replacements: { studyId: studyId},
+                type: sequelize.QueryTypes.SELECT
+            }
+        );
+    } else {
+        if (studyId == 'adb5fa0a-f7d8-4664-a756-af35bbc11ae5') {
+            allDataCombined = await tagme_ltc_trials.findAll({
+                include: {
+                    model: tagme_ltc,
+                    as: 'Game',
+                    required: true,
+                },
+                order: [
+                    [{ model: tagme_ltc, as: 'Game' },'startTime', 'DESC'],
+                    ['trialNum', 'ASC']
+                ],
+                attribute: [
+                    'participantNumber',
+                    'block',
+                    'congruentChance',
+                    'consecutiveCount',
+                    'startTime',
+                    'endTime',
+                    'finalScore',
+                    'isCongruent',
+                    'holeProb',
+                    'holeIds',
+                    'holeId',
+                    'interactionType',
+                    'moleTypes',
+                    'name',
+                    'reactionTime',
+                    'rule',
+                    'ruleSwitch',
+                    'moleDuration'
+                    ],
+                }
+            );
         }
-    );
-    return fetchAllDataCombined;
-    
+    }
+    return allDataCombined;
 }
 
 
