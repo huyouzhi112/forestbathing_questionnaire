@@ -12,40 +12,12 @@ export async function login(user_type, username, password) {
     console.log(data)
     const resp = await postData(`${user_type}/login`, "POST", data);
     if (resp.token) {
-      ////console.log(res);
       token = "Bearer " + resp.token;
       localStorage.clear();
       localStorage.setItem("token", token);
       storeUserData(resp.user, user_type);
       storeTokenExpiration(resp.expiresInSeconds);
-      // let affiliationID = localStorage.getItem('affiliation_id')
-      //    if (user_type == 'staffs') {
-      //        const res = await noBodyPostData(`affiliations/${affiliationID}`, "GET")
-      //        // Resident
-      //        STAFF_PERMISSIONS.editResident = res.affiliation.permission_staff_edit_resident
-      //        STAFF_PERMISSIONS.deleteResident = res.affiliation.permission_staff_delete_resident
-      //        STAFF_PERMISSIONS.createResident = res.affiliation.permission_staff_create_resident
-      //        // Staff
-      //        STAFF_PERMISSIONS.editStaff = res.affiliation.permission_staff_edit_staff
-      //        STAFF_PERMISSIONS.deleteStaff = res.affiliation.permission_staff_delete_staff
-      //        STAFF_PERMISSIONS.createStaff = res.affiliation.permission_staff_create_staff
-      //        // Group
-      //        // getDetailedProfileGroup= false,
-      //        STAFF_PERMISSIONS.editGroup = res.affiliation.permission_staff_edit_group
-      //        STAFF_PERMISSIONS.deleteGroup = res.affiliation.permission_staff_delete_group
-      //        STAFF_PERMISSIONS.createGroup = res.affiliation.permission_staff_create_group
-      //        STAFF_PERMISSIONS.addOrDeleteMembersFromGroup = res.affiliation.permission_staff_edit_group
-
-      //        // Linked Accounts
-      //        STAFF_PERMISSIONS.editCaregiver = res.affiliation.permission_staff_edit_linked
-      //        STAFF_PERMISSIONS.deleteCaregiver = res.affiliation.permission_staff_delete_linked
-      //        STAFF_PERMISSIONS.createLinked_account = res.affiliation.permission_staff_create_linked
-      //        STAFF_PERMISSIONS.linkOrUnlinkCaregivers = res.affiliation.permission_staff_edit_linked
-      //        //console.log(STAFF_PERMISSIONS)
-      //        localStorage.setItem('permissions', JSON.stringify(STAFF_PERMISSIONS))
-      //    }
     }
-    ////console.log(res);
     return resp;
   } catch (err) {
     throw err;

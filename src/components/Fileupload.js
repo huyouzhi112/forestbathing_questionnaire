@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Upload } from "@aws-sdk/lib-storage";
-import { S3Client, S3 } from "@aws-sdk/client-s3";
+import { uploadFile } from '../api-calls/data-api-call'
 
 export default function Fileupload() {
     const [selectedFile, setSelectedFile] = useState();
@@ -11,37 +10,43 @@ export default function Fileupload() {
 		setIsSelected(true);
 	};
 
-	const handleClickSubmit = () => {
+	const handleClickSubmit = async () => {
         console.log("selected file:", selectedFile)
-        // s3 bucket name, key for stroing file, and file content 
-        // change the key name to specific folder 
-        // change the name rule
-        const target = { Bucket: "files.braintagger.com", Key: selectedFile.name, Body: selectedFile };
-        const credential = { accessKeyId: "s3bucketaccesskeyid", secretAccessKey: "s3bucketsecretaccesskey"}
-        try {
-            const parallelUploads3 = new Upload({
-            client: new S3Client({region: "us-east-1", credentials: credential}),
-            leavePartsOnError: false, // optional manually handle dropped parts
-            params: target,
-            });
+        
+        let user_id = localStorage.getItem("_id");
 
-            parallelUploads3.on("httpUploadProgress", (progress) => {
-            console.log(progress);
-            });
-
-            parallelUploads3.done();
-
-            // reset state
-            setSelectedFile(null)
-            setIsSelected(false)
-        } catch (e) {
-            console.log(e);
-        }
+        // upload video
+        console.log("submit video to s3 bucket")
+        if (selectedFile) {
+            try {
+                const upload_time = Date.now().toString()
+                const filename = selectedFile.name.split('.')[0] + '_' + upload_time + '.' + selectedFile.name.split('.')[1]
+                console.log(filename)
+                console.log(selectedFile)
+                const filepath = "2racewithmePWA/public/" + selectedFile.type.split('/')[0] + "s/" + user_id + "/"
+                const res = await uploadFile(selectedFile.type, filename, filepath, selectedFile);
+                console.log(res);
+                if (res) {
+                    alert("upload file success!")
+                }else{
+                    alert("upload file fail, please upload again!")
+                }
+            } catch (e) {
+                console.log(e);
+            }
+        } else {
+            alert("please upload file before submit")
+            return;
+        } 
 	};
 
     return (
-        <div className="fileupload-container">
-			<input type="file" name="file" onChange={changeHandler} />
+        <div className="file-upload-container">
+            <div className="fileupload-container" style={{ maxWidth: '500px', margin: "20px auto" }}>
+            <div>
+                <img src="/asset/upload-icon.svg" id='upload-icon' />   
+            </div>
+			<input type="file" name="file" accept="video/*, audio/*" onChange={changeHandler} />
 			{isSelected ? (
 				<div>
 					<p>Filename: {selectedFile.name}</p>
@@ -58,6 +63,7 @@ export default function Fileupload() {
 			<div>
 				<button onClick={handleClickSubmit}>Submit</button>
 			</div>
+            </div>
 		</div>
     )
 }

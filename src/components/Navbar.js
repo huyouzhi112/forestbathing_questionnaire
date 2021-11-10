@@ -42,18 +42,18 @@ export default function NavbarComponent(props) {
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="responsive-navbar-nav" />
         <Navbar.Collapse id="responsive-navbar-nav">
-          {!props.isLoggedIn ? (
+          {(!props.isLoggedIn) ? (
             <Nav className="ml-auto">
-              <Nav.Link href="/Login">Login</Nav.Link>
+              <Nav.Link as={Link} to="/Login">Login</Nav.Link>
             </Nav>
           ) : (
             <Nav className="ml-auto">
-              <Nav.Link href="/text">Text</Nav.Link>
-              <Nav.Link href="/image">Image upload</Nav.Link>
-              <Nav.Link href="/Fileupload">File upload</Nav.Link>
-              <Nav.Link href="/Chat">Chat</Nav.Link>
+              <Nav.Link as={Link} to="/text">Text</Nav.Link>
+              <Nav.Link as={Link} to="/image">Image upload</Nav.Link>
+              <Nav.Link as={Link} to="/Fileupload">File upload</Nav.Link>
+              <Nav.Link as={Link} to="/Chat">Chat</Nav.Link>
               <Nav.Link
-                href="/"
+                as={Link} to="/"
                 onClick={handleClickLogout}
               >
                 Logout

@@ -1,61 +1,67 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import ImageUploader from 'react-images-upload';
-import { Upload } from "@aws-sdk/lib-storage";
-import { S3Client, S3 } from "@aws-sdk/client-s3";
+import { uploadFile } from '../api-calls/data-api-call'
+
 
 export default function ImageUpload() {
     const [pictures, setPictures] = useState([]);
+    const imageUploaderElement = useRef(null);
 
     const onDrop = (picture) => {
-        setPictures([...pictures, picture])
+        setPictures(picture)
     };
 
-    const handleClickSubmit = (e) => {
-        // loop over all pictures[]
-        console.log(pictures[pictures.length - 1])
-        console.log("images", pictures)
+    function clearImage(){
+        imageUploaderElement.current.clearPictures()
+        imageUploaderElement.current.setState({files: []})
+        setPictures([])
+    }
 
-        // s3 bucket name, key for stroing file, and file content 
-        // change the key name to specific folder 
-        // change the name rule
+    const handleClickSubmit = async (e) => {
+        console.log("upload images to s3 bucket")
+        if (pictures.length <= 0) {
+            alert("please upload image before submit")
+            return;
+        }
 
-        const credential = { accessKeyId: "s3bucketaccesskeyid", secretAccessKey: "s3bucketsecretaccesskey" }
+        let user_id = localStorage.getItem("_id");
 
-        pictures[pictures.length - 1].forEach(picture => {
-            console.log(picture)
-            // modify the key to determine the specific folder
-            const target = { Bucket: "files.braintagger.com", Key: picture.name, Body: picture };
+        // upload images by loop over all pictures
+        let res = null
+        let picutures_copy = [...pictures]
+        for (const picture of picutures_copy) {
             try {
-                const parallelUploads3 = new Upload({
-                    client: new S3Client({ region: "us-east-1", credentials: credential }),
-                    leavePartsOnError: false, // optional manually handle dropped parts
-                    params: target,
-                });
+                console.log("each picture", picture)
 
-                parallelUploads3.on("httpUploadProgress", (progress) => {
-                    console.log(progress);
-                });
-
-                parallelUploads3.done();
-
-                // TODO: reset state and empty preview maybe refresh the page
-                setPictures([])
+                const upload_time = Date.now().toString()
+                const filename = picture.name.split('.')[0] + '_' + upload_time + '.' + picture.name.split('.')[1]
+                console.log("filename:", filename)
+                res = await uploadFile(picture.type, filename, "2racewithmePWA/public/images/" + user_id + "/", picture);
                 
+                // not get response here
+                console.log("res", res);
             } catch (e) {
                 console.log(e);
             }
-        });
+        }
+
+        // TODO: after for loop async, call some function e.g. ui reminder, clear data
+
+        // clear both uploader preview and picture list
+        clearImage()
     }
 
     return (
-        <div className="page">
+        <div className="image-upload-container">
             <ImageUploader style={{ maxWidth: '500px', margin: "20px auto" }}
+                ref={imageUploaderElement}
                 withIcon={true}
                 withPreview={true}
                 buttonText='Choose images'
                 onChange={onDrop}
-                imgExtension={['.jpg', '.gif', '.png', '.gif']}
-                maxFileSize={5242880} />
+                imgExtension={[".jpg", ".png", "jpeg", ".gif"]}
+                maxFileSize={5242880}
+                fileSizeError=" file size is too big" />
             <div className="form-group">
                 <input
                     type="submit"
