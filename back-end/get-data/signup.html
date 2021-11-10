@@ -15,7 +15,7 @@
     <h6>Please <button id="system_login_btn">login</button> as system to sign up a Admin. </h6>
     <h1>Sign Up</h1>
     <form
-        onsubmit="signUp(username.value,password.value,first_name.value,last_name.value, email.value, phone.value,unitid.value,user_type.value); return false"
+        onsubmit="signUp(username.value,password.value,first_name.value,last_name.value, email.value, phone.value,unitid.value,user_type.value,affiliation.value); return false"
         id="signup_form">
         <table>
             <tr>
@@ -63,8 +63,7 @@
                     Phone Number:
                 </td>
                 <td>
-                    <input type="tel" id="phone" name="phone" placeholder="123-456-7890"
-                        pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" required>
+                    <input type="tel" id="phone" name="phone" placeholder="1234567890" required>
                 </td>
             </tr>
             <tr>
@@ -84,6 +83,14 @@
                         <option value="EPAU">EPAU</option>
                         <option value="admin">Admin</option>
                     </select>
+                </td>
+            </tr>
+            <tr id="affiliationBox">
+                <td>
+                    Affiliation Name
+                </td>
+                <td>
+                    <input type="text" id='affiliation' name='affiliation' required>
                 </td>
             </tr>
         </table> <br>
