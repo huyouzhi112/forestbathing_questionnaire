@@ -24,6 +24,7 @@ async function login(user_type, username, password) {
         alert("Successfully logged in!")
         return resp
     } catch (e) {
+        console.log(e)
         alert(e.message)
     }
 
@@ -148,13 +149,10 @@ function postData(url = '', method, data = {}) {
             referrer: 'no-referrer', // no-referrer, *client
             body: JSON.stringify(data), // body data type must match "Content-Type" header
         })
+            .then(handleErrors)
             .then(response => {
                 ////console.log(response)
                 return response.json()
-            })
-            .then(handleErrors)
-            .then(response => {
-                return response
             })
             .catch(err => {
                 throw err;
@@ -182,13 +180,10 @@ function noBodyPostData(url = '', method) {
             referrer: 'no-referrer', // no-referrer, *client
             //   body: JSON.stringify(data), // body data type must match "Content-Type" header
         })
+            .then(handleErrors)
             .then(response => {
                 ////console.log(response)
                 return response.json()
-            })
-            .then(handleErrors)
-            .then(response => {
-                return response
             })
             .catch(err => {
                 throw err;
@@ -198,9 +193,11 @@ function noBodyPostData(url = '', method) {
     }
 
 }
-function handleErrors(response) {
+async function handleErrors(response) {
     try {
         if (!response.ok) {
+            console.log(response);
+            response = await response.json();
             throw(Error(response.message));
         }
         return response;

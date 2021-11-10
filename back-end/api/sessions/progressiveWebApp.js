@@ -31,14 +31,16 @@ router.post("/", async function (req, res) {
     let DB = progressiveWebAppMsgs;
     let preData = {
       userEmail: data.userEmail,
-      // username: data.username,
+      username: data.username,
       userFirstName: data.userFirstName,
       userLastName: data.userLastName,
+      user_type: data.user_type,
+      recipientUsername: data.recipientUsername,
       message: data.message,
       date: data.date,
     };
     const aggregateData = await DB.create(preData);
-
+    
     return res.status(200).json({
       success: true,
       message: "Successfully uploaded data",

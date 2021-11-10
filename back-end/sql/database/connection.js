@@ -10,8 +10,6 @@ const sequelize = new Sequelize(process.env.SQL_DATABASE, process.env.DATABASE_U
     operatorAliases:false
 })
 
-// sequelize.sync({alter:true}).then(() => console.log('Completed!'))
-
 module.exports= sequelize;
 
 //may want to switch out for something better instead of global, just to not require multiple times
