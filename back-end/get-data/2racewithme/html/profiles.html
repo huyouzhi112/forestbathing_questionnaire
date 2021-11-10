@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="../styles/styles.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
+    <link rel="stylesheet" type="text/css" href="../styles/bootstrap.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="https://kit.fontawesome.com/0e82f7c742.js" crossorigin="anonymous"></script>
+    <!-- START new bootstrap classes to try out-->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <!--END new bootstrap classes to try out-->
+    <script src="../scripts/data.js"></script>
+    <script src="../scripts/profiles.js"></script>
+    <script src="../../../../back-end/get-data/units/list.js"></script>
+    <script src="../../../../back-end/get-data/units/globals.js"></script>
+    <script src="../../../../back-end/get-data/cognitive_display/scripts/helpers.js"></script>
+
+    <title>Centivizer Profile</title>
+
+</head>
+<body>
+    <div id='modal-parent'></div>
+    <nav class="nav flex-column">
+        <div class="container-fluid" style="padding-left:0">
+             <div class="side-bar-collapse"> 
+                <div class="navbar-header menu"> 
+                    <button type="button" id="open-side-bar" class="open-btn navbar-toggle" data-toggle="collapse" data-target="#main-side-bar">
+                        <span class="fas fa-bars"></span>
+                    </button> <!-- NEW div element for the open sidebar button-->
+                </div>
+                <!-- when integrating, change class side-bar-collapse to side-bar-->
+                <div class="collapse navbar-collapse" id="main-side-bar" style="padding-left:0"> 
+                    <!--<img class="menu" src="../assets/logo.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img> --> 
+                    <div class="menu nav navbar-nav ">
+                        <img src="/uploads/logo-1562170203062.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img>
+                        <a href="dashboard.html">
+                            <div class="menu-item non-active-menu-item">
+                                <i class="fas fa-home " aria-hidden="true"></i>
+                                <p>Home</p>
+                            </div>
+                        </a> 
+                        <div class="menu-item active-menu-item">
+                            <i class="fas fa-user" aria-hidden="true"></i>
+                            <p>Profiles</p>
+                        </div>
+                        <div class="menu-item non-active-menu-item">
+                            <i class="fas fa-user-friends" aria-hidden="true"></i>
+                            <p>Friends</p>
+                        </div>
+                        <div class="menu-item non-active-menu-item">
+                            <i class="fas fa-video" aria-hidden="true"></i>
+                            <p>Video Call</p>
+                        </div>
+                    </div>
+                </div> 
+           </div>
+        </div>
+        <!--</div>-->        
+    </nav>
+    <div class="main-section" id="page-main-section">
+    
+    <div class="header" id="page-header"></div> 
+    <div class="dashboard-header">
+        <div class="floating">
+            <smart-button id="dropdownBtn">
+                <i class="material-icons">keyboard_arrow_down</i>
+            </smart-button>
+            <smart-button id="name">
+                <div class="profile-dropdown">
+                    <div class="avatar" id="initial"></div>
+                    <div id="username"></div>
+                </div>
+            </smart-button>
+            <smart-button id="normalBtn">
+                <i class="material-icons">person</i>
+            </smart-button>
+            <smart-button id="notifficationBtn">
+                <i class="material-icons">notifications</i>
+            </smart-button>
+
+        </div>
+    </div>
+
+    <h1 class="main">Centivizer Dashboard</h1>
+    <h3 class="sub-header">2RaceWithMe</h2>
+
+    <div class="body" id="body_pane" style="min-height: auto;">
+
+        <div class="smart-grid-layout">
+            <div class="row">
+                <div class="col-sm-48 col-md-24 col-lg-16 col-xl-12">
+                    <smart-card class="basic-card storage">
+                        <div id = 'body_pane'>
+                            <span class="card-title" id="residentList">People</span>
+                            <ul>
+                                <li></li>
+                            </ul>
+                        </div>
+                        <!-- <button id="resident">Get Residents</button> -->
+                        <div id="resident"></div>
+                    </smart-card>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div id="body_pane_2" style="padding: 20px;">
+
+        <div class="smart-grid-layout">
+            <div class="row">
+                <div class="col-sm-48 col-md-24 col-lg-16 col-xl-12">
+                    <smart-card class="basic-card storage">
+                        <div id = 'body_pane_2'>
+                            <span class="card-title" id="unitList">People</span>
+                            <ul>
+                                <li></li>
+                            </ul>
+                        </div>
+                        <!-- <button id="resident">Get Residents</button> -->
+                        <div id="unit"></div>
+                    </smart-card>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    </div>
+    
+</body>
+<script>document.getElementById("username").innerHTML = localStorage.getItem("username");</script>
+</html>

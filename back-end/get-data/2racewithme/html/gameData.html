@@ -9,7 +9,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
     <script src="https://kit.fontawesome.com/0e82f7c742.js" crossorigin="anonymous"></script>
-    <script src="../../units/data.js"></script>
+    <script src="../scripts/data.js"></script>
     <script src="../../cognitive_display/scripts/list.js"></script>
 
 </head>
@@ -26,6 +26,7 @@
         LOGIN TYPE
         <select name="" id="logintype">
             <option value="system">System</option>
+            <option value="epau">EPAU</option>
             <option value="admin">Admin</option>
         </select>
         <button id='loginButton' onclick=login(logintype.value,loginusername.value,loginpassword.value)>Login</button>

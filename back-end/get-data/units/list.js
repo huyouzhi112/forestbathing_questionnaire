@@ -67,7 +67,7 @@ function createSearchBar(entities, recreateListFunction){
 function createTitlesForEntity(entity_type, minimized) {
     if (entity_type == global.resident) {
         if (minimized) {
-            return { first_name: "First Name", last_name: "Last Name" }
+            return { id: "Resident ID", username: "Username" }
         }
         return { first_name: "First Name", last_name: "Last Name", age: "Age", group: "# of Groups", friends: "# of Friends", ResidentController: "Caregiver" }
     } else if (entity_type == global.staff) {
@@ -99,7 +99,7 @@ function createTitlesForEntity(entity_type, minimized) {
         return { id: "ID", name: "Name", length: "Length" }
     } else if (entity_type == global.units) {
         if (minimized) {
-            return { id: "ID" }
+            return { id: " Unit ID" }
         }
         return { id: "ID", affiliation_name:"Affiliation Name",EPAU_name:"EPAU's Name"}
     } else if (entity_type == global.affiliation) {
@@ -122,7 +122,9 @@ function createTitlesForEntity(entity_type, minimized) {
             return { first_name: "First Name", last_name: "Last Name" }
         }
         return { id:'researcherId', first_name: "First Name", last_name: "Last Name", email: "Email" }
-    } 
+    } else if (entity_type == global.units) {
+        return{ id:"Unit ID" }
+    }
 }
 function createListHTML(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunctionCreator, rowClickFunctionCreator) {
     let scrollableDiv = document.createElement('div')
@@ -217,12 +219,11 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunc
 
         if (buttonClickFunctionCreator) {
             // Add your view buttons here
-            let buttonClickFunction = buttonClickFunctionCreator(entity);
-
+            let buttonClickFunction = buttonClickFunctionCreator;
             let view_button = createButton('View', 'btn btn-outline-info');
             view_button.addEventListener('click', async function (event) {
+                await buttonClickFunctionCreator(entity);
                 event.stopPropagation();
-                await buttonClickFunction();
             });
 
             let button_cell = document.createElement('td');
@@ -237,14 +238,14 @@ function createBody(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunc
             checkbox.click();
         });
 
-        /*         // if resident, add link to profile board
-                if (entity.user_type === global.resident) {
+                 // if resident, add link to profile board
+                if (entity.user_type === global.resident ) {
                     data_row.addEventListener('click', async function (event) {
-                        await changeToProfileBoard(entity);
+                        await buttonClickFunctionCreator(entity);
                     });
                 }
         
-                // appentChild */
+                // appendChild
         table_body.appendChild(data_row);
     });
 

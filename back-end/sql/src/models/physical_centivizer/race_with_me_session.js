@@ -20,6 +20,9 @@ module.exports = sequelize.define('race_with_me_session', {
     allowNull: false,
     primaryKey: true
   },
+  unit_id :{
+    type: Sequelize.STRING(255),
+  },
   start_time: {
     type: Sequelize.DATE,
     allowNull: true

@@ -221,6 +221,22 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, async function(req,
                 message: `Unable to fetch UserID: ${req.params.userId}`
             })
         }
+        if (req.params.user_type === "unit") {
+            let unit = await UnitSQL.findByPk(req.params.userId);
+            console.log(req.params.userId, unit);
+            let epaus = await EPAUSQL.findAll({where: {email: unit.managerEmail}});
+            let onlineController;
+            for (let epau of epaus) {
+                onlineController = epau;
+            }
+            return res.status(200).json({
+                success: true,
+                onlineFriends: [],
+                onlineController: onlineController,
+                onlineUnits: [],
+                            
+            })
+        }
         let user = await fetchUser(req.params.user_type, req.params.userId)
         let friends = await friendHelper.getAllFriends(user)
         let onlineUnits = [];
@@ -233,13 +249,11 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, async function(req,
             let units = await UnitSQL.findAll({ where: { managerId: req.params.userId} })
             console.log({ unitsfound: units });
             units.forEach(async (unit) => {
-                console.log(unit)
                 promises.push(determineIfUserIsOnline(unit.id, "unit"));
             });
             let up = await Promise.all(promises)
             up.forEach((tf, i)=>{
                 if(tf){
-                    console.log(i, tf)
                     onlineUnits.push({...units[i].dataValues, user_type: "unit"})
                 }
             })

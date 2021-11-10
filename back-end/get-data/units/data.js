@@ -1,8 +1,6 @@
 // API url
-const API_PREFIX = 'http://localhost:8000/api/'
-const BACKEND_URL = "http//localhost:8000"
-//  const API_PREFIX = 'https://braintagger.com:3001/api/'
-//  const BACKEND_URL = "https://braintagger.com:3001"
+const API_PREFIX = global.API_PREFIX;
+const BACKEND_URL = global.BACKEND_URL
 
 let token = localStorage.getItem('token')
 if (!token) {
@@ -10,6 +8,7 @@ if (!token) {
 } else {
     alert("You are already logged in. ")
 }
+
 async function login(user_type, username, password) {
     try {
         const data = {
@@ -25,11 +24,12 @@ async function login(user_type, username, password) {
         alert("Successfully logged in!")
         return resp
     } catch (e) {
+        console.log(e)
         alert(e.message)
     }
 
 }
-async function getEPAUs() {
+async function getEPAUs(){
     const res = await noBodyPostData(`system/get-all-epaus`, "GET");
     console.log(res)
     return res.EPAUs;
@@ -84,11 +84,12 @@ async function registerUnit(email, phone, unitId, managerId) {
     alert(message)
     return message;
 }
-async function signUp(username, password, first_name, last_name, email, phone, unitId, user_type) {
+
+async function signUp(username, password, first_name, last_name, email, phone, unitId, user_type, afflication_name) {
     let message = ""
     let res = null
     try {
-        const userData = { username, password, first_name, last_name, email }
+        const userData = { username, password, first_name, last_name, email, phone }
         console.log(userData)
         if (user_type === "EPAU") {
             res = await createEPAU(userData)
@@ -96,11 +97,22 @@ async function signUp(username, password, first_name, last_name, email, phone, u
         else if (user_type === "admin") {
             res = await createAdmin(userData)
         }
+
         await login(user_type, username, password)
-        await postRegisterUnit({ email, phone, unitId, managerId: res.id })
+        if (user_type == "admin"){
+            let affiliation = {
+                affiliation_name: afflication_name,
+                address: email,
+            }
+            await createAffiliation(affiliation)
+        } else {
+            await postRegisterUnit({ email, phone, unitId, managerId: res.id })
+        }
+        // await postRegisterUnit({ email, phone, unitId, userId: userDetails.user.id })
         message = "User created and unit linked successfully"
     }
     catch (error) {
+        console.log(error);
         message = String(error).split('/n')[0];
     }
     alert(message)
@@ -142,13 +154,11 @@ function postData(url = '', method, data = {}) {
             body: JSON.stringify(data), // body data type must match "Content-Type" header
         })
             .then(handleErrors)
-
             .then(response => {
                 ////console.log(response)
                 return response.json()
             })
             .catch(err => {
-                ////console.log(err, 'saodfj');
                 throw err;
             })  // parses JSON response into native JavaScript objects 
     } catch (e) {
@@ -173,8 +183,8 @@ function noBodyPostData(url = '', method) {
             redirect: 'follow', // manual, *follow, error
             referrer: 'no-referrer', // no-referrer, *client
             //   body: JSON.stringify(data), // body data type must match "Content-Type" header
-        }).then(handleErrors)
-
+        })
+            .then(handleErrors)
             .then(response => {
                 ////console.log(response)
                 return response.json()
@@ -187,10 +197,12 @@ function noBodyPostData(url = '', method) {
     }
 
 }
-function handleErrors(response) {
+async function handleErrors(response) {
     try {
         if (!response.ok) {
-            throw Error(response.statusText);
+            console.log(response);
+            response = await response.json();
+            throw(Error(response.message));
         }
         return response;
     } catch (e) {

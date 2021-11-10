@@ -163,7 +163,18 @@ router.put('/study/change_head_researcher/:studyId/:researcherId',async function
         })
     }
 })
-router.get('/study/:studyId', async function (req, res) {
+
+router.get('/study/:studyId', getStudy);
+ /**
+  * Retrieves all data for a given study.
+  * @param {object} req - has ~3 parameters under req.params :
+  * @param {string} req.params.studyID      - The sql id of the study.
+  * @param {string} req.userData.user_type  - The type of user making the request (researcher or system).
+  * @param {string} req.userData.userID     - The sql id of the researcher making the request.
+  * @param {object} res - ...
+  * @returns response object where 'sessions' has either [results,metadata] or an error message.
+  */
+async function getStudy(req, res) {
     var selectQuery;
     switch(req.params.studyId) {
         case "668ce7d1-5c58-48dc-99e1-625a5801f210":  // TAG-ME CODA -- currently not in use and will need to implement later
@@ -277,7 +288,110 @@ router.get('/study/:studyId', async function (req, res) {
                             ratings
                     FROM
                         \`production_database\`.\`tagme-engagement-questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
-                ORDER BY startTime desc) as final;`
+                ORDER BY startTime desc, trialNum) as final;`
+            break;
+        case "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8": // UWO Clinical study
+            selectQuery = 
+                `SELECT participantNumber,block,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
+                FROM
+                (SELECT *
+                FROM
+                    ((SELECT 
+                        id,
+                        participantNumber,
+                        blockNumber AS block,
+                        congruentChance,
+                        consecutiveCount,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinicals\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            trialNum,
+                            reactionTime,
+                            holeIds,
+                            holeId,
+                            holeProb,
+                            isCongruent,
+                            moleTypes,
+                            interactionType,
+                            rule,
+                            ruleSwitch,
+                            NULL AS ratings
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinical-trials\`) AS data ON data.gameID = game.id) 
+                UNION SELECT 
+                    *
+                FROM
+                    ((SELECT 
+                        id,
+                        participantNumber,
+                        blockNumber AS block,
+                        NULL AS congruentChance,
+                        NULL AS consecutiveCount,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinicals\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            NULL AS trialNum,
+                            NULL AS reactionTime,
+                            NULL AS holeIds,
+                            NULL AS holeId,
+                            NULL AS holeProb,
+                            NULL AS isCongruent,
+                            NULL AS moleTypes,
+                            NULL AS interactionType,   
+                            NULL AS rule,
+                            NULL AS ruleSwitch,
+                            ratings
+                    FROM
+                        \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
+                ORDER BY startTime desc, trialNum) as final;`
+            break;
+            case "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb": // UWO Reliability study
+            selectQuery = 
+                `SELECT participantNumber,block,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
+                FROM
+                (SELECT *
+                FROM
+                    ((SELECT 
+                        id,
+                        participantNumber,
+                        blockNumber AS block,
+                        congruentChance,
+                        consecutiveCount,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
+                    FROM
+                        \`production_database\`.\`tagme-uwo-reliabilities\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            trialNum,
+                            reactionTime,
+                            holeIds,
+                            holeId,
+                            holeProb,
+                            isCongruent,
+                            moleTypes,
+                            interactionType,
+                            rule,
+                            ruleSwitch,
+                            NULL AS ratings
+                    FROM
+                        \`production_database\`.\`tagme-uwo-reliability-trials\`) AS data ON data.gameID = game.id) 
+                ORDER BY startTime desc, trialNum) as final;`
             break;
         default:
             selectQuery = query;
@@ -329,12 +443,31 @@ router.get('/study/:studyId', async function (req, res) {
             message: e.message
         })
     }
-})
+}
 
-router.get('/study/:studyId/participant/:pNum', async function (req, res) {
+const tag_me_tune = require("../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune")
+const tag_me_tune_trials = require("../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune-trials")
+
+router.get('/study/:studyId/participant/:pNum', 
+/**
+ * Old route for getting all data for a participant from all games (does not work with recent studies)
+ * @param {object} req - has 2 parameters under req.params :
+ * @param {string} req.params.studyId  - Represents the relevent studyID.
+ * @param {string} req.params.pNum     - Represents the participant number.
+ * @param {*} res 
+ * @returns response object where 'sessions' has either [results,metadata] or an error message.
+ */
+async function (req, res) {
     try {
         // Check to see if the person logged in is a researcher or the participant
         if (req.userData.user_type === global.researcher) {
+            const researcher = await ResearcherSQL.findByPk(req.userData.userID)
+            if (!researcher) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Unable to fetch researcherID: " + req.userData.userID
+                })
+            }
             const study = await StudySQL.findByPk(req.params.studyId)
             if (!study) {
                 return res.status(404).json({
@@ -342,10 +475,10 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
                     message: "Unable to fetch study ID: " + req.params.studyId
                 })
             }
-            if (req.params.pNum == "") {
-                return res.status(404).json({
-                    success: false,
-                    message: "Unable to fetch participant number: " + req.params.pNum
+            if (study.headResearcherId != researcher.id){
+                return res.status(401).json({
+                    success:false,
+                    message:"Unauthorized"
                 })
             }
         }
@@ -356,18 +489,46 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
                 message: "You must be a participant or researcher of this study to fetch the data"
             })
         }
+        let selectQuery;
 
-        const allGames = await sequelize.query(query,
+        if (req.params.studyId == "be31b0fe-d9ff-4d85-aa91-a65f4c1747ce") {  // TAG-ME TUNE
+            if (tag_me_tune.count({where: {participantNumber: req.params.pNum}}) <= 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Unable to fetch participant number: " + req.params.pNum
+                })
+            }
+            selectQuery = `SELECT * FROM (
+                SELECT 
+                cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, correctResponse, responseKeys, prime, accuracy, tune, trialScore, target, blockNumber
+                FROM \`production_database\`.\`tagme-tune-trials\`) as data 
+                JOIN (
+                SELECT  id, participantNumber, sessionNumber, studyId
+                FROM \`production_database\`.\`tagme-tunes\`
+                WHERE studyId=:studyId
+                ) AS game
+                ON data.cognitiveCentivizerId=game.id
+                ORDER BY cognitiveCentivizerId, trialNum, reactionTime;`
+        } else { //MIE I think
+            if (req.params.pNum == "") {
+                return res.status(404).json({
+                    success: false,
+                    message: "Unable to fetch participant number: " + req.params.pNum
+                })
+            }
+            selectQuery = query;
+        }
+        
+        const allGames = await sequelize.query(selectQuery,
             {
                 replacements: { studyId: req.params.studyId },
                 type: sequelize.QueryTypes.SELECT
             }
         )
-        
         const filteredGames = allGames.filter(
             trial => trial.participantNumber == req.params.pNum
         );
-
+        
         return res.status(201).json({
             success: true,
             sessions: filteredGames
@@ -379,7 +540,7 @@ router.get('/study/:studyId/participant/:pNum', async function (req, res) {
 
 // Get tagme-coda specific data
 // TODO: combine with /study/:studyID endpoint
-/*
+
 router.get('/study/:studyId/coda', async function (req, res) {
     const codaQuery = `SELECT * FROM (
         SELECT 
@@ -482,5 +643,185 @@ router.get('/study/:studyId/coda', async function (req, res) {
         })
     }
 })
-*/
+
+const engagement_pnumSQL = require('../sql/src/models/cognitive_centivizer_research/engagement_pnum');
+router.route('/participantnumber/:studentNumber/:min/:max')
+    .get(getParticipantNumber)
+ /**
+  * Retrieves participant number given a student number and a min-max range for the participant numbers.
+  * @param {object} req - has 3 parameters under req.params :
+  * @param {string} req.params.studentNumber  - Represents the 10 digit student number.
+  * @param {string} req.params.min            - Represents the minimum participant number.
+  * @param {string} req.params.max            - Represents the maximum participant number.
+  * @param {object} res - ...
+  * @returns response object
+  */
+async function getParticipantNumber(req, res) {
+    try {
+        let min = parseInt(req.params.min);
+        let max = parseInt(req.params.max);
+        let pnum = await engagement_pnumSQL.findByPk(req.params.studentNumber);
+        if (pnum === null) {
+            //Not found, must generate
+            pnum = await engagement_pnumSQL.max('participantNumber');
+            //console.log(pnum)
+            
+            if  (!pnum) {
+                pnum = min;
+            } else {
+                pnum = pnum += 1;
+                if (pnum == max){
+                    return res.status(500).json({
+                        success: false,
+                        message: "Error: Maximum number of participants reached."
+                    })
+                }
+            }
+            await engagement_pnumSQL.create({studentNumber: req.params.studentNumber, participantNumber: pnum});
+
+            // Random generation method:
+            /*const pnums = await engagement_pnumSQL.findAll({attributes: ['participantNumber']});
+            const nums = new Set(Array.from(pnums, x => x.participantNumber));
+            if (nums.size > max-min){
+                return res.status(500).json({
+                    success: false,
+                    message: "Error: Maximum number of participants reached."
+                })
+            }
+            let temp;
+            while (pnum === null) {
+                temp = Math.floor(Math.random() * (max-min)) + 1 + min;
+                if (!(temp in nums)) {
+                    await engagement_pnumSQL.create({studentNumber: req.params.studentNumber, participantNumber: temp});
+                    pnum = temp;
+                }
+            }*/
+        } else {
+            pnum = pnum.participantNumber;
+        }
+        return res.status(200).json({
+            success: true,
+            participantNumber: pnum
+        })
+        
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            message: e.message
+        })
+    }
+}
+
+router.route('/invitationcode/:studyId/:pNum')
+    .get(
+ /**
+  * Retrieves the SONA code given a participant number and study and a min-max range for the participant numbers.
+  * @param {object} req - has 2 parameters under req.params :
+  * @param {string} req.params.studyId  - Represents the relevent studyID.
+  * @param {string} req.params.pNum     - Represents the participant number.
+  * @param {object} res - ...
+  * @returns response object with the response string
+  */
+async function getInvitationCode(req, res) {
+    try {
+        let selectQuery = '';
+        switch(req.params.studyId) {
+            case "0b426c11-5bc5-4524-ade6-5ea365860dd2": // TAG-ME-ENGAGEMENT
+                selectQuery = 
+                    `SELECT name, max(sessionNumber), max(endTime)
+                    FROM \`production_database\`.\`tagme-engagements\`
+                    WHERE participantNumber = :pNum AND blockNumber = "full"
+                    group by name;`
+                break;
+            default:
+            selectQuery = query;
+        }
+        
+        const latest = await sequelize.query(selectQuery,
+            {
+                replacements: { pNum: parseInt(req.params.pNum)},
+                type: sequelize.QueryTypes.SELECT
+            }
+        );
+        let returnString = ""
+        if(latest.length == 0) {
+            return res.status(201).json({
+                success: true,
+                responseString: "We can’t find any activity with that participant number."
+            }) 
+        }
+        let allFive = latest.length == 5;
+        if (!allFive) {
+            return res.status(201).json({
+                success: true,
+                responseString: "Please finish all the games before you can access the second session."
+            })
+        }
+        let maxSess = latest.reduce((a,b)=>a["max(sessionNumber)"]>b["max(sessionNumber)"]?a:b)["max(sessionNumber)"];
+        let minSess = latest.reduce((a,b)=>a["max(sessionNumber)"]<b["max(sessionNumber)"]?a:b)["max(sessionNumber)"];
+        let maxDate = new Date(latest.reduce((a,b)=>a["max(endTime)"]>b["max(endTime)"]?a:b)["max(endTime)"]);
+        let curDate = new Date()
+        // Need to convert into Toronto Time
+        maxDate = new Date(maxDate.toLocaleString('en', { timeZone: 'America/Toronto' }))
+        curDate = new Date(curDate.toLocaleString('en', { timeZone: 'America/Toronto' }))
+        // Then remove times to get date only
+        maxDate.setHours(0,0,0,0)
+
+        //From https://stackoverflow.com/a/19700358
+        function msToTime(duration) {
+            var seconds = Math.floor((duration / 1000) % 60),
+              minutes = Math.floor((duration / (1000 * 60)) % 60),
+              hours = Math.floor((duration / (1000 * 60 * 60)) % 24),
+              days = Math.floor((duration / (1000 * 60 * 60*24)));
+
+            hours = (hours < 10) ? "0" + hours : hours;
+            minutes = (minutes < 10) ? "0" + minutes : minutes;
+            seconds = (seconds < 10) ? "0" + seconds : seconds;
+            return days + " days " + hours + ":" + minutes + ":" + seconds ;
+        }
+        // Store how much time they still have to wait in string
+        let curDateTime = curDate.getTime()
+
+        curDate.setHours(0,0,0,0)
+        
+        /**
+         * @param {Date Object} date 
+         * @param {integer} days 
+         * @returns Date Object with days added to date
+         */
+        function addDays(date, days) {
+            var result = new Date(date);
+            result.setDate(result.getDate() + days);
+            return result;
+        }
+
+        let timeTo = msToTime(addDays(maxDate,4)-curDateTime);
+        
+        let pastSession = maxSess == 1 ? 'first': 'second';
+        let nextSession = maxSess == 1 ? 'second': 'third';
+        let invCode = maxSess == 1 ? 'eng2': '3eng3';
+
+        if (!allFive || maxSess != minSess) {
+            returnString = "Please finish all the games in this session before you can access the "+nextSession+" session."
+        } else if (curDate.getTime() < addDays(maxDate,4).getTime()) {
+            returnString = "Please come back later to get the Invitation Code. The "+nextSession+" session must be 3 to 4 days after the "+pastSession+" session. It will be available in "+timeTo+"."
+        } else if (curDate.getTime() > addDays(maxDate,6).getTime()) {
+            returnString = "Sorry, you cannot access the following session. Participants can access the "+nextSession+" session for a maximum of 4 days after the "+pastSession+" session."
+        } else {
+            returnString = "The Invitation Code is "+invCode+". Please do not share this invitation code to any other students."
+        }
+
+        return res.status(201).json({
+            success: true,
+            responseString: returnString
+        })
+        
+    } catch (e) {
+        return res.status(500).json({
+            success: false,
+            message: e.message
+        })
+    }
+})
+
 module.exports = router;

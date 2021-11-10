@@ -58,6 +58,12 @@ const tag_me_engagement = require("../../sql/src/models/cognitive_centivizer_res
 const tag_me_engagement_trials = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement-trials")
 const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/games/engagement/tagme-engagement-questionnaire")
 
+const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical")
+const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-trials")
+const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-clinical/tagme-uwo-clinical-survey")
+
+const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-reliability/tagme-uwo-reliability")
+const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/games/uwo-reliability/tagme-uwo-reliability-trials")
 
 router.post('/braintagger/participant', async function (req, res) {
     try {
@@ -65,10 +71,11 @@ router.post('/braintagger/participant', async function (req, res) {
         const session = req.body.session;
         const studyId = req.body.studyId;
         const games = req.body.games;
-        const pgs = await participant_game_state.findAll({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
+        const game = req.body.game;
+        const pgs = await participant_game_state.findOne({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
         let return_data = null;
 
-        if (pgs === undefined || pgs.length == 0) {
+        if (pgs === undefined || pgs === null) { // The row hasn't been created yet
             // Check to see that the games are found in the table
             if (!games.every(game => game in participant_game_state.rawAttributes)) {
                 return res.status(400).json({
@@ -103,16 +110,38 @@ router.post('/braintagger/participant', async function (req, res) {
 
             // Combine the games and group(s)
             games.push(...groups)
-            // Generate random order
-            let keys = shuffle(games)
+            let keys = games
+            let query;
+            if (studyId != "4eba0483-8b6b-470f-9d9a-29bb9a22ccc6") {
+                // Generate random order
+                keys = shuffle(games)
+            }
             keys = keys.flat()
-            let query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
+            query = { participantNumber: participant, sessionNumber: session, studyId: studyId, order: JSON.stringify(keys) }
             query[keys[0]] = 1;
+            
             const user = await participant_game_state.create(query)
 
             return_data = user.dataValues;
-        } else {
-            return_data = pgs[0].dataValues
+        } else { // The row has been created already
+            let keys = games
+            let data = pgs.dataValues
+                // 1 game available at a time order:
+                if(game != null){
+                    for(let i = 0; i < keys.length-1; i++) {
+                        if(data[keys[i]] == 1){
+                            data[keys[i]] = 2
+                            data[keys[i+1]] = 1
+                            break;
+                        }
+                    }
+                }
+            
+            participant_game_state.update(data, { where: { participantNumber: participant, sessionNumber: session, studyId: studyId } }).then((result) => {
+                // here your result is simply an array with number of affected rows
+                //console.log(data[keys[0]] ,data[keys[0]] == 1);
+            });
+            return_data = data;
         }
 
         delete return_data.createdAt
@@ -171,12 +200,16 @@ async function recordGame(name, moleDuration, participant, session, studyId) {
     }
 }
 
+
+/**
+ * This is the main route to record study data. It takes in a game's worth of data.
+ */
 router.post('/braintagger', async function (req, res) {
     logger.debug("POST /braintagger")
     logger.debug(req)
     try {
         let data = req.body
-        let DB, trialDB, interactionDB, missDB, questionnaireDB;
+        let DB, trialDB, interactionDB, missDB, surveyDB;
         let preData = {
             totalTrials: data.totalTrials,
             studyId: data.studyId,
@@ -214,8 +247,47 @@ router.post('/braintagger', async function (req, res) {
 
             DB = tag_me_engagement
             trialDB = tag_me_engagement_trials
-            questionnaireDB = tag_me_engagement_questionnaire
-        }else if (preData.name == "TagMeQuick") {
+            surveyDB = tag_me_engagement_questionnaire
+        } else if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO-Clinical Study
+            delete preData.sessionNumber;
+            preData.blockNumber = data.isPractice ? "practice" : "full";
+            preData.rewardCondition = data.rewardCondition
+            if (preData.name.includes("TagMeAgain")) {
+                preData.nBack = data.nBack
+                preData.maxMoleNum = data.maxMoleNum
+                preData.congruentChance = data.congruentChance
+            } else if (preData.name == "TagMeSwitch") {
+                preData.consecutiveCount = data.consecutiveCount
+            } else if (preData.name == "TagMeBigger") {
+                preData.congruentChance = data.congruentChance
+            } else if (preData.name == "TagMeWhere") {
+                preData.highProbChance = data.highProbChance
+                
+            }
+
+            DB = uwo_clinical
+            trialDB = uwo_clinical_trials
+            surveyDB = uwo_clinical_survey
+        }else if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // UWO-reliability Study
+            delete preData.sessionNumber;
+            preData.blockNumber = data.isPractice ? "practice" : "full";
+            preData.rewardCondition = data.rewardCondition
+            if (preData.name.includes("TagMeAgain")) {
+                preData.nBack = data.nBack
+                preData.maxMoleNum = data.maxMoleNum
+                preData.congruentChance = data.congruentChance
+            } else if (preData.name == "TagMeSwitch") {
+                preData.consecutiveCount = data.consecutiveCount
+            } else if (preData.name == "TagMeBigger") {
+                preData.congruentChance = data.congruentChance
+            } else if (preData.name == "TagMeWhere") {
+                preData.highProbChance = data.highProbChance
+                
+            }
+
+            DB = uwo_reliability
+            trialDB = uwo_reliability_trials
+        } else if (preData.name == "TagMeQuick") {
             DB = tag_me_quick
             trialDB = tag_me_quick_trials
             interactionDB = tag_me_quick_interactions
@@ -324,6 +396,16 @@ router.post('/braintagger', async function (req, res) {
                     indTrial.isCongruent = t.isCongruent
                 }
             } 
+            if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO Clinical Study
+                if (preData.name == "TagMeBigger") {
+                    indTrial.isCongruent = t.isCongruent
+                } 
+            } 
+            if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // UWO reliability Study
+                if (preData.name == "TagMeBigger") {
+                    indTrial.isCongruent = t.isCongruent
+                } 
+            } 
             if (preData.name == "TagMeQuick") {
 
             } else if (preData.name == "TagMeSame") {
@@ -403,9 +485,12 @@ router.post('/braintagger', async function (req, res) {
         //console.log(preTrials);
         const trials = await trialDB.bulkCreate(preTrials)
 
-        if (typeof questionnaireDB !== 'undefined') {
+        if (typeof surveyDB !== 'undefined' && data.survey) {
             let preQuestions = []
-            let qNames = {a1 :"easyInstruction",
+            
+            if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
+                let qNames = {
+                    a1 :"easyInstruction",
                     a2: "enjoyment",
                     a3: "frustration",
                     a4: "concentrationDifficulty",
@@ -418,31 +503,43 @@ router.post('/braintagger', async function (req, res) {
                     a11: "referral",
                     a12: "taskFinishing"
                 }
-            
-            for (var key of Object.keys(data.survey)) {
-                if (key == 'step') {
-                    continue;
+                
+                for (var key of Object.keys(data.survey)) {
+                    if (key == 'step') {
+                        continue;
+                    }
+                    let indQuestion = {
+                        engagementId: aggregateData.id,
+                        studyId: preData.studyId,
+                        sessionNumber: preData.sessionNumber,
+                        blockNumber: preData.blockNumber,
+                        orderNumber: preData.orderNumber,
+                        participantNumber: preData.participantNumber,
+                        //participantId: NULL, // TODO
+                        name: preData.name,
+                        startTime: preData.startTime,
+                        endTime: preData.endTime,
+                        rewardCondition: preData.rewardCondition,
+                        engagementQ: qNames[key],
+                        ratings: data.survey[key]
+                    }
+
+                    preQuestions.push(indQuestion)
                 }
+            } 
+            if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO Clinical Study
                 let indQuestion = {
-                    engagementId: aggregateData.id,
+                    cognitiveCentivizerId: aggregateData.id,
                     studyId: preData.studyId,
-                    sessionNumber: preData.sessionNumber,
-                    blockNumber: preData.blockNumber,
-                    orderNumber: preData.orderNumber,
+                    ratings: data.survey,
                     participantNumber: preData.participantNumber,
-                    //participantId: NULL, // TODO
-                    name: preData.name,
-                    startTime: preData.startTime,
-                    endTime: preData.endTime,
-                    rewardCondition: preData.rewardCondition,
-                    engagementQ: qNames[key],
-                    ratings: data.survey[key]
                 }
 
                 preQuestions.push(indQuestion)
             }
+            
             //console.log(preQuestions);
-            const questions = await questionnaireDB.bulkCreate(preQuestions)
+            const questions = await surveyDB.bulkCreate(preQuestions)
         }
         return res.status(200).json({
             success: true,
@@ -471,13 +568,14 @@ router.post('/braintagger', async function (req, res) {
 })
 const sequelize = require('../../sql/database/connection');
 const tagmeMood = require('../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood');
-router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (req, res) {
+router.get('/braintagger/lastsession/:studyID/:gameName/:pNum/:sessionNum/:isPractice', async function (req, res) {
     try {
         let query = '';
         if(req.params.studyID == 'engagement') {
+            const blockNumberFilter = req.params.isPractice == "true" ? "practice" : "full";
             // Since table names are plural this will break for anything that doesn't just add an 's'.
             query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-`+req.params.studyID+`s\`
-            WHERE name = :gameName AND participantNumber = :pNum
+            WHERE name = :gameName AND participantNumber = :pNum AND sessionNumber != :sessionNum AND blockNumber = '` + blockNumberFilter + `'
             ORDER BY endTime DESC
             LIMIT 1;`;
         } else {
@@ -490,7 +588,8 @@ router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (
                 replacements: { 
                                 studyID: req.params.studyID,
                                 gameName: req.params.gameName,
-                                pNum: req.params.pNum },
+                                pNum: req.params.pNum,
+                                sessionNum: req.params.sessionNum },
                 type: sequelize.QueryTypes.SELECT
             }
         )
@@ -504,21 +603,43 @@ router.get('/braintagger/lastsession/:studyID/:gameName/:pNum', async function (
     }
 })
 
-router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum', async function (req, res) {
+/**
+ * Route that retrieves leaderboard data.
+ * @name get/leaderboard
+ * @param {string} path - Path added to this router's URL
+ * @param {callback=getLeaderboard} dataInserter - Express middleware.
+ */
+router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice', getLeaderboard);
+/**
+ *Retrieves the most recent scores for a couple players for a given study, game, and block.
+ * @param {object} req - has 5 parameters under req.params :
+ * @param {string} req.params.studyID     - The id of the study to query.
+ * @param {string} req.params.gameName    - The name of the game to search for.
+ * @param {string} req.params.pNum        - Which player should be ignored as they are the active one.
+ * @param {string} req.params.total       - How many previous players should be in the returned list.
+ * @param {string} req.params.isPractice  - Whether it was a practice block ('true' or 'false').
+ * @param {object} res - ...
+ * @returns {status} - status object with an array in the body.
+ */
+async function getLeaderboard(req, res) {
     try {
         let query = '';
-        if(req.params.studyID == 'engagement') {
+        if (req.params.studyID == 'engagement') {
+            const blockNumberFilter = req.params.isPractice == "true" ? "practice" : "full";
             // Since table names are plural this will break for anything that doesn't just add an 's'.
-            query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM (
-                SELECT t1.participantNumber, t1.finalScore
-                FROM (SELECT * FROM \`production_database\`.\`tagme-`+req.params.studyID+`s\` 
-                WHERE name = '`+req.params.gameName+`' AND participantNumber != `+req.params.pNum+`) AS t1
-                LEFT JOIN \`production_database\`.\`tagme-`+req.params.studyID+`s\` AS t2
+            // This query finds the most recent time each player has played in the relevant game/practise type and returns their values for the req.params.total most recent players. The resulting JSON array is unordered.
+            query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM 
+                (SELECT t1.participantNumber, t1.finalScore FROM 
+                (SELECT * FROM \`tagme-`+ req.params.studyID + `s\` 
+                WHERE name = '`+ req.params.gameName + `' AND participantNumber != ` + req.params.pNum + ` AND blockNumber = '` + blockNumberFilter + `') AS t1
+                LEFT JOIN 
+                (SELECT * FROM \`tagme-`+ req.params.studyID + `s\` 
+                WHERE name = '`+ req.params.gameName + `' AND participantNumber != ` + req.params.pNum + ` AND blockNumber = '` + blockNumberFilter + `') AS t2
                 ON t1.participantNumber = t2.participantNumber
                 AND t1.endTime < t2.endTime
                 WHERE t2.id IS NULL
-                ORDER BY t1.finalScore DESC
-                LIMIT 8) AS json;`;
+                ORDER BY t1.endTime DESC
+                LIMIT `+req.params.total+`) AS json;`;
         } else {
             //Not implemented for others
             return res.status(422).json({ success: false, message: "Study not supported." })
@@ -536,6 +657,11 @@ router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum', async function (
         )
 
         let result = lastTen[0]["JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore))"]; //Not sure why it returns with this structure/name
+        if (result === null) {
+            result = []
+        } else {
+            result.sort((a, b) => b.finalScore - a.finalScore);
+        }
 
         return res.status(201).json({
             success: true,
@@ -544,7 +670,7 @@ router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum', async function (
     } catch (e) {
         return res.status(500).json({ success: false, message: e.message })
     }
-})
+}
 
 function shuffle(array) {
     let counter = array.length;

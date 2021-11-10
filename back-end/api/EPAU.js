@@ -20,6 +20,7 @@ const ENPAUSQL = require('../sql/src/models/external_non_paying_autonomous_user'
 const CentivizerPeopleSQL = require('../sql/src/models/centivizerpeople')
 const StreamingCodesSQL = require('../sql/src/models/streaming_enpau_code')
 const NotificationSQL = require('../sql/src/models/notification');
+const PhysicalUnitManagerSQL = require('../sql/src/models/physical_unit_manager')
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -187,6 +188,7 @@ router.route('/:EPAUID')
                         middle_name: req.body.middle_name,
                         last_name: req.body.last_name,
                         email:req.body.email,
+                        phone: req.body.phone
                     }
                     await epau.update(newChanges)
 
@@ -245,9 +247,7 @@ router.route('/:EPAUID')
         }
     )
 router.post('/signup',
-
     celebrate({ body: SignupEditValidation.accounts_POST_schema }),
-
     async function (req, res) {
         // Add this user to User Database
         if (!req.body.username || !req.body.password) {
@@ -272,6 +272,20 @@ router.post('/signup',
                 })
             }
         }
+        if(req.body.phone){
+            const existingPhone = await EPAUSQL.findAll({
+                where:{
+                    phone:req.body.phone
+                }
+            })
+            console.log(existingPhone)
+            if(existingPhone.length!=0){
+                return res.status(400).json({
+                    success:false,
+                    message:"Phone number already exists"
+                })
+            }
+        }
 
         const newUser = helper.encryptUserPassword(req.body.password);
         try {
@@ -284,7 +298,8 @@ router.post('/signup',
                 last_name: req.body.last_name,
                 numberOfSubscriptions: 1,
                 email:req.body.email||null, 
-                user_type: global.EPAU
+                user_type: global.EPAU,
+                phone: req.body.phone || null
             });
             let codes = []
             for (let i = 0; i < 5; i++) {
@@ -303,7 +318,11 @@ router.post('/signup',
             });
         } catch (error) {
             console.log(error)
-            return errors_list.general(res, error);
+            if ('errors' in error){
+                return errors_list.validation(res, error);
+            } else {
+                return errors_list.general(res, error);
+            }
         }
 
 
@@ -353,4 +372,48 @@ router.put('/edit/change_password/:userId',checkAuth,celebrate({body:Authenticat
         })
     }
 })
+
+router.route('/:EPAUID/units')
+
+    //get admin by ID: only for systems or admin themself
+    .get(checkAuth,
+
+        //check formatting of adminID
+        celebrate({
+            params: Joi.object().keys({
+                EPAUID: Joi.string().length(36).required()
+            }),
+        }),
+
+        async function (req, res) {
+            // if (req.userData.user_type === global.system || (req.userData.user_type === global.EPAU && req.userData.userID === req.params.EPAUID)) {
+                try {
+                    const epau = await EPAUSQL.findByPk(
+                        req.params.EPAUID,
+                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                    );
+                    if (!epau) {
+                        return res.status(404).json({
+                            success: false,
+                            message: "Unable to fetch account"
+                        })
+                    }
+                    let unitDetails=[]
+                    await PhysicalUnitManagerSQL.sync({alter :true});
+                    unitDetails = await PhysicalUnitManagerSQL.findAll({
+                        where:{managerId : epau.id},
+                        attributes:{exclude:['createdAt', 'updatedAt']}
+                    })
+                    return res.status(200).json({
+                        success: true,
+                        unitDetails
+                    })
+                    
+                } catch (error) {
+                    console.log(error)
+                    return errors_list.general(res, error);
+                }
+        }
+    )
+
 module.exports = router;

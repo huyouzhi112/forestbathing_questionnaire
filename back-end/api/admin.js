@@ -11,6 +11,7 @@ const checkAuth = require('../middleware/check-auth');
 const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
 const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
 const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
+const PhysicalUnitManagerSQL = require('../sql/src/models/physical_unit_manager')
 // Import helper function
 const helper = require('../functions/helper');
 const login = require('../controllers/login')
@@ -255,6 +256,7 @@ router.post('/signup', checkAuth,
                     middle_name: req.body.middle_name || '',
                     last_name: req.body.last_name,
                     user_type: global.admin,
+                    phone: req.body.phone || null
                 });
                 return res.status(201).json({
                     success: true,
@@ -264,7 +266,11 @@ router.post('/signup', checkAuth,
                 });
             } catch (error) {
                 console.log(error)
-                return errors_list.general(res, error);
+                if ('errors' in error){
+                    return errors_list.validation(res, error);
+                } else {
+                    return errors_list.general(res, error);
+                }
             }
         } else {
             return errors_list.unauthorized(res);
@@ -298,4 +304,41 @@ router.put('/edit/change_password/:userId',checkAuth,celebrate({body:Authenticat
     }
 })
 
+router.get('/:adminID/residents',checkAuth,async (req,res)=>{
+    try{
+        const adminID = req.params.adminID;
+        if(req.userData.user_type != global.admin){
+            return res.status(403).json({
+                success:false,
+                message:'Unauthorized'
+            })
+        }
+        const adminDetails = await AdminSQL.findByPk(adminID)
+        let residentProfiles = []
+        if(adminDetails.affiliationId){
+            residentProfiles = await ResidentSQL.findAll({
+                where:{TemporaryAffiliationControllerId:adminDetails.affiliationId},
+                attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
+            })
+        }
+        let unitDetails=[]
+        await PhysicalUnitManagerSQL.sync({alter :true});
+        unitDetails = await PhysicalUnitManagerSQL.findAll({
+            where:{managerId:adminDetails.id},
+            attributes:{exclude:['createdAt', 'updatedAt']}
+        })
+        return res.status(200).json({
+            success:true,
+            residentProfiles,
+            unitDetails
+        })
+    }
+    catch(error){
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+
+})
 module.exports = router;

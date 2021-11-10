@@ -1,7 +1,9 @@
 "use strict";
 
 const Sequelize = require('sequelize')
-const sequelize = require('../../../../database/connection')
+// Change to connection.js to make model active:
+const sequelize = require('../../../../database/noConnection')
+//const sequelize = require('../../../../database/connection')
 // const uuid = require('uuid/v4');
 module.exports= sequelize.define("call",{
   receiverID: {
