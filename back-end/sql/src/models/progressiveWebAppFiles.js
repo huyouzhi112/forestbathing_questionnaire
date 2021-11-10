@@ -34,3 +34,5 @@ date: Sequelize.DATE,
 createdAt: Sequelize.DATE,
 updatedAt: Sequelize.DATE,
 });
+
+"use strict";
