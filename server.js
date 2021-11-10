@@ -80,7 +80,7 @@ const onListening = () => {
   debug("Listening on " + bind);
 };
 
-const port = normalizePort(process.env.PORT || "8000");
+const port = normalizePort(process.env.PORT || "3001");
 // app.set("port", port);
 
 //if amazon certificate manager is available, AWS_ACM_AVAILABLE is set as an environment variable for production
