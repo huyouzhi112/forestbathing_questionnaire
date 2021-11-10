@@ -198,14 +198,14 @@ router.route('/register')
                         message: "Only an admin or EPAU can register a unit"
                     })
                 }
-                let { email, phone, unitId, userId } = req.body;
+                let { email, phone, unitId, managerId } = req.body;
                 const createTableResponse = await PhysicalUnitManagerSQL.sync({ alter: true })
                 const response = await PhysicalUnitManagerSQL.create({
                     id: unitId,
                     managerType: req.userData.user_type,
                     managerEmail: email,
                     managerPhone: phone,
-                    managerId: userId,
+                    managerId: managerId
                 })
                 await startSession(unitId,"unit");
                 return res.status(200).json({
@@ -297,26 +297,13 @@ router.route('/manager')
         }
 )
 
-router.route('/set-user/:usertype/:unitid/:userid').post(checkAuth, async function (req, res) {
-    /*
-        If nobody is using the unit then currentUserId = null and currentUserType = null
-        If a resident without a userid is using the unit then currentUserId = null and currentUserType = "unit"
-        If a standard resident is using the unit then currentUserId = the resident's id and currentUserType = "resident"
-    */
+router.route('/set-user/:usertype/:unitid').post(checkAuth, async function (req, res) {
 	try {
-		console.log("setting user for unit")
-        let id = req.params.userid;
-        let type = req.params.usertype;
-        if (id === "null" || !id) {
-            id = null;
-        }
-        if (type === "null" || !type) {
-            type = null;
-        }
+		console.log("setting user for unit without user id")
 		await PhysicalUnitManagerSQL.sync({ alter: true })
 		await PhysicalUnitManagerSQL.update(
-			{ 'currentUserId': id , 'currentUserType': type }, { where: { id: req.params.unitid }, omitNull: false })
-		return res.status(200).json({
+			{ 'currentUserId': 1, 'currentUserType': "unit" }, { where: { id: req.params.unitid } })
+        return res.status(200).json({
 			success: true,
 			message: 'Current user set successfully'
 		});
@@ -325,6 +312,22 @@ router.route('/set-user/:usertype/:unitid/:userid').post(checkAuth, async functi
 		return errors_list.general(res, err);
 	}
 });
+
+// router.route('/set-user/:usertype/:unitid/:userid').post(checkAuth, async function (req, res) {
+// 	try {
+// 		console.log("setting user for unit")
+// 		// await PhysicalUnitManagerSQL.sync({ alter: true })
+// 		await PhysicalUnitManagerSQL.update(
+// 			{ 'currentUserId': req.params.userid, 'currentUserType': req.params.usertype }, { where: { id: req.params.unitid } })
+// 		return res.status(200).json({
+// 			success: true,
+// 			message: 'Current user set successfully'
+// 		});
+// 	} catch (err) {
+// 		console.log(err);
+// 		return errors_list.general(res, err);
+// 	}
+// });
 
 router.route('/get-user/:unitid').get(checkAuth, async function (req, res) {
 	try {

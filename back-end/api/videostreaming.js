@@ -211,6 +211,7 @@ router.get('/profiles-online', checkAuth, async function(req,res){
         })
     }
 })
+
 router.get('/contacts-online/:user_type/:userId', checkAuth, async function(req,res){
     try {
         const session = await redis_hgetall(`session_${req.params.user_type}_${req.params.userId}`)
@@ -237,29 +238,29 @@ router.get('/contacts-online/:user_type/:userId', checkAuth, async function(req,
             })
         }
         let user = await fetchUser(req.params.user_type, req.params.userId)
-				let friends = await friendHelper.getAllFriends(user)
-				let onlineUnits = [];
-				let promises = [] 
-				let onlineFriends = []
-			let onlineController = null
-			console.log({ user });
-			if (req.params.user_type === "admin" || req.params.user_type === "EPAU") {
-				console.log("epau here");
-				let units = await UnitSQL.findAll({ where: { managerEmail: user.email } })
-				console.log({ unitsfound: units });
-				units.forEach(async (unit) => {
-					promises.push(determineIfUserIsOnline(unit.id, "unit"));
-				});
-				let up = await Promise.all(promises)
-				up.forEach((tf, i)=>{
-						if(tf){
-								onlineUnits.push({...units[i].dataValues, user_type: "unit"})
-						}
-				})
-			}
-			console.log({onlineUnits});
-			promises = [];
-			console.log({ friends });
+        let friends = await friendHelper.getAllFriends(user)
+        let onlineUnits = [];
+        let promises = [] 
+        let onlineFriends = []
+        let onlineController = null
+        console.log({ user });
+        if (req.params.user_type === "admin" || req.params.user_type === "EPAU") {
+            console.log("epau here");
+            let units = await UnitSQL.findAll({ where: { managerId: req.params.userId} })
+            console.log({ unitsfound: units });
+            units.forEach(async (unit) => {
+                promises.push(determineIfUserIsOnline(unit.id, "unit"));
+            });
+            let up = await Promise.all(promises)
+            up.forEach((tf, i)=>{
+                if(tf){
+                    onlineUnits.push({...units[i].dataValues, user_type: "unit"})
+                }
+            })
+        }
+        console.log({onlineUnits});
+        promises = [];
+        console.log({ friends });
 		friends.forEach(async (f)=>{
 					promises.push(determineIfUserIsOnline(f.friend.id,f.friend.user_type))
 		})
@@ -426,7 +427,6 @@ router.post('/send-call-request/:requestor_type/:requestor_id/:receiver_type/:re
         await redis_zadd("received_call_requests_" + receiver_suffix, Date.now(), requestor_suffix)
         await redis_zadd("sent_call_requests_" + requestor_suffix, Date.now(), receiver_suffix)
         await redis_hset(`session_${requestor_suffix}`, ["last_seen", Date.now()])
-
         return res.status(200).json({
             success: true,
             message: "Successfully sent call request to userID: " + req.params.receiver_id
