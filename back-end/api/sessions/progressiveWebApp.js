@@ -9,6 +9,7 @@ const helper = require("../../functions/helper");
 const getIpAddress = require("../../controllers/getIPaddress");
 const progressiveWebAppMsgs = require("../../sql/src/models/progressiveWebAppMsgs");
 const progressiveWebAppFiles =  require("../../sql/src/models/progressiveWebAppFiles");
+const Sequelize = require("sequelize");
 
 // AWS set up
 const AWS = require('aws-sdk')
@@ -21,6 +22,63 @@ const URL_EXPIRATION_SECONDS = 900
 
 require('dotenv').config({path:__dirname+'/./../../.env'})
 console.log("env:", process.env)
+
+
+/**
+ * Get request for the frontend to fetch all the messages recived by userId
+ */
+router.get('/:userId', async (req, res) => {
+  console.log(req.params.userId);
+
+  const textData = await progressiveWebAppMsgs.findAll({
+    where: {
+      recipientUserId: req.params.userId
+    },
+    order: [
+      ['isNew', 'DESC'],
+      ['date', 'DESC']
+    ], 
+    attributes: {
+      include: [[Sequelize.literal(`"Text"`), "type"]]
+    }
+  });
+  return res.status(200).json({success: true, textData});
+});
+
+/**
+ * Update the isNew field for 
+ */
+router.post('/visited', async (req, res) => {
+  const type = req.body.type;
+  const id = req.body.id;
+  console.log(id);
+  if (type === 'Text') {
+    progressiveWebAppMsgs.update({
+      isNew: false
+    }, {
+      where: {
+        id: id 
+      }
+    })
+    .then(result => {
+      if (result[0] === 1) {
+        return res.status(200).json({success: true, message: "Updated successfully"});
+      } else {
+        return res.status(400).json({success: false, message: `Cannot find the file with id ${id}`})
+      }
+      
+    })
+    .catch(err => {
+      console.error(err);
+      return res.status(500).json({success: false, message: err})
+    });
+  } else {
+    // TODO: update the media table as well 
+    return res.status(400).json({success: false, message: `Cannot find the file with id ${id}`})
+  }
+
+  
+});
 
 
 router.post("/", async function (req, res) {
