@@ -2,6 +2,7 @@
  * This file contains methods for the partipant game state - Which games have been completed so far and which ones are locked off.
  */
 const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
+const participant_mole_duration = require('../../sql/src/models/cognitive_centivizer_research/participantMoleDuration');
 
 async function setGameState(name, moleDuration, participant, session, studyId) {
     try {
@@ -10,6 +11,9 @@ async function setGameState(name, moleDuration, participant, session, studyId) {
 
         if (pgs === undefined || pgs.length == 0) {
             console.log("user does not exist in participant_game_state table")
+            return true;
+        } else if (studyId === "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") {
+            // For LTC, we will unlock the game logic when user update the mole duration for TAG-ME Quick 
             return true;
         } else {
             return_data = pgs[0].dataValues
@@ -44,7 +48,41 @@ async function setGameState(name, moleDuration, participant, session, studyId) {
 }
 
 
+/**
+ * Get the game state for LTC version only
+ * The order of the game will be the same as for the games list
+ * Unlock TAG-ME Quick, lock all other games, hidden TAG-ME Again Medium
+ */
+async function getGameStateLtc(participant, studyId, games) {
+  let returnData;
+  const pgs = await participant_game_state.findOne({ where: {participantNumber: participant, studyId: studyId}});
+
+  if (pgs === undefined || pgs === null) {
+    // Check to see that the games are found in the table
+    if (!games.every(game => game in participant_game_state.rawAttributes)) {
+      return res.status(400).json({
+          success: false,
+          message: "Some of the games are not found in the participant_game_state table"
+      });
+    };
+    const user = await participant_game_state.create( { participantNumber: participant, studyId: studyId, TagMeQuick: 1, TagMeAgainMedium: -1, order: JSON.stringify(games) });
+    returnData = user.dataValues;
+    await participant_mole_duration.create({ participantNumber: participant, studyId: studyId});
+  } else {
+    returnData = pgs.dataValues; 
+  }
+
+  delete returnData.createdAt;
+  delete returnData.updatedAt;
+  return returnData;
+}
+
+
 async function getGameState(participant, session, studyId, games, game) {
+    // LTC  
+    if (studyId === "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") {
+      return await getGameStateLtc(participant, studyId, games);
+    }
     const pgs = await participant_game_state.findOne({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
     let return_data = null;
 
