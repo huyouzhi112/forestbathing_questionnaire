@@ -81,7 +81,7 @@ const tag_me_ltc_trials = require("../../sql/src/models/cognitive_centivizer_res
 
 const tagme_ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
 const tagme_ltc_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
-require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/associations_ltc_');
+// require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/associations_ltc_');
 
 const participantGameState = require("./participantGameState.js");
 const { parseStream } = require('@fast-csv/parse');
