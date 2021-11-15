@@ -1,7 +1,6 @@
 /**
  * This file contains methods for updating participant mole duration. Mainly used for LTC right now
  */
-const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
 const participant_mole_duration = require("../../sql/src/models/cognitive_centivizer_research/participantMoleDuration");
 
 
@@ -41,21 +40,6 @@ const postMoleDuration = async(participant, studyId, gameName, duration) => {
   // Update other mole duration, for LTC all games mole duration depend on TagMeQuick
   // So we will only post the mole duration for TagMeQuick
   if (gameName === 'TagMeQuick') {
-    // Unlock all the games
-    if (moleDurationData[gameName] === null) {
-      const pgs = await participant_game_state.findOne({ where: {participantNumber: participant, studyId: studyId}});
-      if (pgs) {
-        pgs['TagMeWhere'] = 1;
-        pgs['TagMeOnly'] = 1;
-        pgs['TagMeAgainEasy'] = 1;
-        pgs['TagMeAgainMedium'] = 1;
-        pgs.save();  
-      } else {
-        console.log('No user found');
-      }
-
-    };
-
     moleDurationData['TagMeWhere'] = duration;
     moleDurationData['TagMeOnly'] = duration + 200;
     moleDurationData['TagMeAgainEasy'] = duration + 500;

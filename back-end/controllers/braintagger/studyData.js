@@ -83,6 +83,8 @@ const tagme_ltc = require('../../sql/src/models/cognitive_centivizer_research/st
 const tagme_ltc_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
 // require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/associations_ltc_');
 
+const ltcController = require('./ltcController');
+
 const participantGameState = require("./participantGameState.js");
 const { parseStream } = require('@fast-csv/parse');
 /**
@@ -109,10 +111,17 @@ async function recordGameData(data) {
         endTime: data.endTime,
         finalScore: data.finalScore,
         participantNumber: data.participant,
-        language: data.language
+        language: data.language,
+        trials: data.trials,
     }
+    // console.log(preData.trials,preData.studyId, preData.name);
+    let recorded;
 
-    const recorded = await participantGameState.setGameState(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
+    // LTC
+    if (preData.studyId === "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") {
+      recorded = await ltcController.setGameState(preData.participantNumber, preData.studyId, preData.name, preData.trials, preData.moleDuration);
+    } else {
+      recorded = await participantGameState.setGameState(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
         // if(!recorded) {
         //     console.log("Already recorded")
         //     return res.status(500).json({
@@ -120,6 +129,7 @@ async function recordGameData(data) {
         //         message: "Already recorded"
         //     })
         // }
+    }
 
     if (preData.studyId == "0b426c11-5bc5-4524-ade6-5ea365860dd2") { // Engagement Study
         preData.blockNumber = data.isPractice ? "practice" : "full";

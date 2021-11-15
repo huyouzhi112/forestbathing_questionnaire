@@ -39,23 +39,6 @@ router.get('/braintagger/mole_duration/:pNum/:studyID', async (req, res) => {
   }
 });
 
-/**
- * Route that records the mole duration data
- */
-router.post('/braintagger/mole_duration', async (req, res) => {
-  try {
-    await participantMoleDuration.postMoleDuration(req.body.participant, req.body.studyId, req.body.gameName, req.body.duration);
-    return res.status(200).json({
-      success: true,
-      message: "Update duration successfully"
-    });
-  } catch(err) {
-    console.error(err);
-    return res.status(500).json({
-      success: false
-    });
-  }
-})
 
 /**
  * This route returns the participant's current game state so that forced games order may be enforced.
