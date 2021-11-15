@@ -61,7 +61,7 @@ async function setGameState(participant, studyId, gameName, trials, moleDuration
       let mismatch = 0;
   
       trials.forEach(trial => {
-        if (trial.interactionType === 'false alarm') {
+        if (trial.interactionType === 'false alarm') {
           mismatch += 1
         } else if (trial.interactionType === 'correct hit') {
           match += 1
