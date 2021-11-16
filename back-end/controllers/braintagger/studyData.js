@@ -721,7 +721,7 @@ async function getStudyData(studyId, user_type, userID) {
         );
     } else {
         if (studyId == 'adb5fa0a-f7d8-4664-a756-af35bbc11ae5') {
-            allDataCombined = await tagme_ltc_trials.findAll({
+            let seqResult = await tagme_ltc_trials.findAll({
                 include: {
                     model: tagme_ltc,
                     as: 'Game',
@@ -731,28 +731,52 @@ async function getStudyData(studyId, user_type, userID) {
                     [{ model: tagme_ltc, as: 'Game' },'startTime', 'DESC'],
                     ['trialNum', 'ASC']
                 ],
-                attribute: [
-                    'participantNumber',
-                    'block',
-                    'congruentChance',
-                    'consecutiveCount',
-                    'startTime',
-                    'endTime',
-                    'finalScore',
-                    'isCongruent',
-                    'holeProb',
-                    'holeIds',
-                    'holeId',
-                    'interactionType',
-                    'moleTypes',
-                    'name',
-                    'reactionTime',
-                    'rule',
-                    'ruleSwitch',
-                    'moleDuration'
-                    ],
+                // attribute: [
+                //     'participantNumber',
+                //     'block',
+                //     'congruentChance',
+                //     'consecutiveCount',
+                //     'startTime',
+                //     'endTime',
+                //     'finalScore',
+                //     'isCongruent',
+                //     'holeProb',
+                //     'holeIds',
+                //     'holeId',
+                //     'interactionType',
+                //     'moleTypes',
+                //     'name',
+                //     'reactionTime',
+                //     'rule',
+                //     'ruleSwitch',
+                //     'moleDuration'
+                //     ],
                 }
             );
+            // Unpack data:
+            allDataCombined = [];
+            for (let i = 0; i < seqResult.length; i++) {
+                allDataCombined.push({
+                    'participantNumber': seqResult[i].Game.participantNumber,
+                    'block': seqResult[i].Game.blockNumber,
+                    'congruentChance': seqResult[i].Game.congruentChance,
+                    'consecutiveCount': seqResult[i].Game.consecutiveCount,
+                    'startTime': seqResult[i].Game.startTime,
+                    'endTime': seqResult[i].Game.endTime,
+                    'finalScore': seqResult[i].Game.finalScore,
+                    'isCongruent': seqResult[i].isCongruent,
+                    'holeProb': seqResult[i].holeProb,
+                    'holeIds': seqResult[i].holeIds,
+                    'holeId': seqResult[i].holeId,
+                    'interactionType': seqResult[i].interactionType,
+                    'moleTypes': seqResult[i].moleTypes,
+                    'name': seqResult[i].Game.name,
+                    'reactionTime': seqResult[i].reactionTime,
+                    'rule': seqResult[i].rule,
+                    'ruleSwitch': seqResult[i].ruleSwitch,
+                    'moleDuration': seqResult[i].moleDuration
+                })
+            }
         }
     }
     return allDataCombined;
