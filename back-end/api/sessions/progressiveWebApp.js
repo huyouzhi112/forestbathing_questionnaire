@@ -31,14 +31,16 @@ router.post("/", async function (req, res) {
     let DB = progressiveWebAppMsgs;
     let preData = {
       userEmail: data.userEmail,
-      // username: data.username,
+      username: data.username,
       userFirstName: data.userFirstName,
       userLastName: data.userLastName,
+      user_type: data.user_type,
+      recipientUsername: data.recipientUsername,
       message: data.message,
       date: data.date,
     };
     const aggregateData = await DB.create(preData);
-
+    
     return res.status(200).json({
       success: true,
       message: "Successfully uploaded data",
@@ -55,41 +57,40 @@ router.post("/", async function (req, res) {
 });
 
 // get a signed url for uploading/downloading files
-router.get("/signedUrl", async function(req, res) {
+router.post("/signedUrl", async function(req, res) {
   try {
     let data = req.body;
     console.log(data)
 
     const s3 = new AWS.S3()
 
-    // verify the user identity or maybe middleware in the future
-    // unhandled
+    // TODO: check if the middleware test the user's token
 
-
+    let signed_url = null;
     // generate signed URL for upload and download object from s3 bucket
     const bucket_name = process.env.BUCKETNAME
-    if (data.urlType = "GET") {
-      const url = await s3.getSignedUrlPromise('getObject', {
+    if (data.urlType == "GET") {
+      signed_url = await s3.getSignedUrlPromise('getObject', {
         Bucket: bucket_name,
         Key: data.key,
         Expires: URL_EXPIRATION_SECONDS
       })
 
-      console.log("pre-signed url generated:", url)
+      console.log("pre-signed url type GET generated:", signed_url)
     }
 
-    if (data.urlType = "PUT") {
-      const url = await s3.getSignedUrlPromise('putObject', {
+    if (data.urlType == "PUT") {
+      signed_url = await s3.getSignedUrlPromise('putObject', {
         Bucket: bucket_name,
         Key: data.key,
         Expires: URL_EXPIRATION_SECONDS
       })
 
-      console.log("pre-signed url generated:", url)
+      console.log("pre-signed url type PUT generated:", signed_url)
     }
     
     // send back to client side
-    if (url) {
+    if (signed_url) {
       res.status(200).json({
         success: true,
         message: "Successfully send the signed url",
@@ -97,7 +98,6 @@ router.get("/signedUrl", async function(req, res) {
       });
     }
   } catch (e) {
-    console.log(e);
     // send error message to client side
     res.status(500).json({
       success: false,
@@ -120,9 +120,9 @@ router.get("/fileDownloadInfo", async function(req, res) {
                     success: true,
                     message: "Successfully get file data",
                     data: file,
-                })
+              })
             } else {
-                response.status(400).send('Error in get a file record');
+                res.status(400).send('Error in get a file record');
             }
         })
       } catch (e) {
@@ -139,28 +139,28 @@ router.post("/fileUploadDbUpdate", async function(req, res) {
     try {
         let data = req.body;
         let DB = progressiveWebAppFiles;
-        let preData = {
-          userEmail: data.userEmail,
-          userFirstName: data.userFirstName,
-          userLastName: data.userLastName,
-          filename: data.filename,
-          path: data.path,
-          date: data.date,
-        };
         
-        await DB.create(preData).then(file =>{
+        await DB.create(data).then(file =>{
+            console.log(file)
             if (file) {
                 res.status(200).json({
                     success: true,
-                    message: "Successfully uploaded data",
+                    message: "Successfully upload data to database",
                     data: file,
                 })
             } else {
-                response.status(400).send('Error in insert new file record');
+                res.status(400).json({
+                  success: false,
+                  message: "Fail to insert record to database"
+                });
             }
+        }).catch(e => {
+          res.status(400).json({
+            success: false,
+            message: e.message,
+          });
         })
       } catch (e) {
-        console.log(e);
         return res.status(500).json({
           success: false,
           message: e.message,

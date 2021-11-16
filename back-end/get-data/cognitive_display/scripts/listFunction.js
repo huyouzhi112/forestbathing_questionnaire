@@ -177,6 +177,26 @@ function createTitles(entity_type, study) {
                 ruleSwitch: "ruleSwitch",
                 ratings: "ratings"
             };
+        } else if (study == "UWO Reliability") {
+            return { // data fields for UWO Reliability Study
+                participantNumber: "participantNumber",
+                block: "block",
+                congruentChance: "probability",
+                consecutiveCount: "consecutive count",
+                startTime: "start time",
+                endTime: "end time",
+                finalScore: "finalScore",
+                isCongruent: "isCongruent",
+                holeProb: "holeProb",
+                holeIds: "holeIds",
+                holeId: "holeId",
+                interactionType: "interactionType",
+                moleTypes: "moleTypes",
+                name: "name",
+                reactionTime: "reactionTime",
+                rule: "rule",
+                ruleSwitch: "ruleSwitch",
+            };
         }
         return {
             studyId: "studyId",

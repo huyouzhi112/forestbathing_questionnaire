@@ -8,8 +8,8 @@ async function createEPAUCall(){
             username: document.getElementById('epau_username').value,
             password: document.getElementById('epau_password').value,
         }
-        let message = await createEPAU(epau)
-        alert(message)
+        let res = await createEPAU(epau)
+        alert(res.message)
     }catch(e){
         alert(e.message)
     }
