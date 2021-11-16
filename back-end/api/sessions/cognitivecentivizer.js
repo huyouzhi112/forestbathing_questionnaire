@@ -5,11 +5,40 @@ const router = express.Router();
 const logger = require('../../logger')
 // Connect to database
 // helper function
-const helper = require('../../functions/helper')
-const getIpAddress = require("../../controllers/getIPaddress")
+// const helper = require('../../functions/helper')
+// const getIpAddress = require("../../controllers/getIPaddress")
 const { UniqueConstraintError } = require("sequelize");
 
 const participantGameState = require("../../controllers/braintagger/participantGameState.js")
+const participantMoleDuration = require("../../controllers/braintagger/participantMoleDuration.js");
+
+/**
+ * Route that retrieves the mole duration data for all the game
+ */
+router.get('/braintagger/mole_duration/:pNum/:studyID', async (req, res) => {
+  try {
+    let data = await participantMoleDuration.getMoleDuration(req.params.pNum, req.params.studyID);
+    if (data) {
+      return res.status(200).json({
+        data: JSON.stringify(data.dataValues)
+      });
+    } else {
+      const newErr = new Error("No mole duration found");
+      newErr.code = 400;
+      throw newErr;
+    }
+  } catch (err) {
+    if(!err.code){
+      err.code = 500;
+    }
+    logger.debug("Error: " + err.message)
+    return res.status(err.code).json({
+        success: false,
+        message: err.message
+    });
+  }
+});
+
 
 /**
  * This route returns the participant's current game state so that forced games order may be enforced.
@@ -21,23 +50,23 @@ const participantGameState = require("../../controllers/braintagger/participantG
 const participant = req.body.participant, req.body.session, req.body.studyId,req.body.games,req.body.game;
 */
 router.post('/braintagger/participant', async function (req, res) {
-    try {
-        let return_data = await participantGameState.getGameState(req.body.participant, req.body.session, req.body.studyId,req.body.games, req.body.game)
+  try {
+      let return_data = await participantGameState.getGameState(req.body.participant, req.body.session, req.body.studyId,req.body.games, req.body.game)
 
-        return res.status(200).json({
-            success: true,
-            data: JSON.stringify(return_data)
-        })
-    } catch (err) {
-        if(!err.code){
-            err.code = 500;
-        }
-        logger.debug("Error: "+err.message)
-        return res.status(err.code).json({
-            success: false,
-            message: err.message
-        })
-    }
+      return res.status(200).json({
+          success: true,
+          data: JSON.stringify(return_data)
+      })
+  } catch (err) {
+      if(!err.code){
+          err.code = 500;
+      }
+      logger.debug("Error: "+err.message)
+      return res.status(err.code).json({
+          success: false,
+          message: err.message
+      })
+  }
 })
 
 const gameData = require("../../controllers/braintagger/studyData.js")

@@ -2,6 +2,7 @@
  * This file contains methods for the partipant game state - Which games have been completed so far and which ones are locked off.
  */
 const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
+const ltcController = require('./ltcController');
 
 async function setGameState(name, moleDuration, participant, session, studyId) {
     try {
@@ -44,7 +45,12 @@ async function setGameState(name, moleDuration, participant, session, studyId) {
 }
 
 
+
 async function getGameState(participant, session, studyId, games, game) {
+    // LTC  
+    if (studyId === "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") {
+      return await ltcController.getGameState(participant, studyId, games);
+    }
     const pgs = await participant_game_state.findOne({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
     let return_data = null;
 
