@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
-import { Button, View, StyleSheet, TouchableOpacity } from 'react-native'
+import { TouchableOpacity, TouchableWithoutFeedback, View, StyleSheet, TextInput } from 'react-native'
 import { Text } from 'react-native-paper'
 
-import TextInput from '../helpers/TextInput'
 import { usernameValidator } from '../helpers/usernameValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { nameValidator } from '../helpers/nameValidator'
@@ -13,23 +12,37 @@ import { emailValidator } from '../helpers/emailValidator'
 export default function RegisterScreen(props) {
   const [firstname, setFirstname] = useState({ value: '', error: '' })
   const [lastname, setLastname] = useState({ value: '', error: '' })
-  const [email, setEmail] = useState({value: '', error: '' })
+  const [email, setEmail] = useState({ value: '', error: '' })
   const [username, setUsername] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
 
   const onSignUpPressed = async (e) => {
+    console.log("signup")
     e.preventDefault()
     const firstNameError = nameValidator(firstname.value)
     const lastNameError = nameValidator(lastname.value)
     const emailError = emailValidator(email.value)
     const usernameError = usernameValidator(username.value)
     const passwordError = passwordValidator(password.value)
+    console.log(firstname, lastname, email.username, password)
     if (firstNameError || lastNameError || emailError || usernameError || passwordError) {
-      setFirstname({ ...firstname, error: firstNameError })
-      setLastname({ ...lastname, error: lastNameError })
-      setEmail({...email, error: emailError })
-      setUsername({ ...username, error: usernameError })
       setPassword({ ...password, error: passwordError })
+      if (firstNameError) {
+        setFirstname({ value: '', error: firstNameError })
+      }
+      if (lastNameError) {
+        setLastname({ value: '', error: lastNameError })
+      }
+      if (emailError) {
+        setEmail({ value: '', error: emailError })
+      }
+      if (usernameError) {
+        setUsername({ value: '', error: usernameError })
+      }
+      if (passwordError) {
+        setPassword({ value: '', error: passwordError })
+      }
+      return
     } else {
       let user = {
         first_name: firstname.value,
@@ -38,93 +51,184 @@ export default function RegisterScreen(props) {
         username: username.value,
         password: password.value
       }
-      /* sign up account and redirect to login page */
-      // try {
-      signup('EPAU', user)
-      .then(() => {
-          alert("sign up successfully!")
-          props.history.push('/Login')
-        }
-      )
-      .catch(() => {
-        alert("Error occur on sign up new EPAU account!")
-      }
-      )
 
+      signup('EPAU', user)
+        .then(() => {
+          alert("sign up successfully!")
+          props.history.push('/')
+        }
+        )
+        .catch(() => {
+          alert("Error occur on sign up new EPAU account!")
+        }
+        )
     }
   }
 
 
   return (
-    <div id='card'>
-      <img src="/asset/centivizer_logo.png" id='logo' />
-      <h1>2RaceWithMe<br></br>PWA Signup</h1>
-      <TextInput
-        label="First Name"
-        returnKeyType="next"
-        value={firstname.value}
-        onChangeText={(text) => setFirstname({ value: text, error: '' })}
-        error={!!firstname.error}
-        errorText={firstname.error}
+    <div className="landing-container">
+      <img
+        alt=""
+        src="/asset/centivizer_logo.png"
+        className="landing-logo"
       />
-      <TextInput
-        label="Last Name"
-        returnKeyType="next"
-        value={lastname.value}
-        onChangeText={(text) => setLastname({ value: text, error: '' })}
-        error={!!lastname.error}
-        errorText={lastname.error}
-      />
-      <TextInput
-        label="Email"
-        returnKeyType="next"
-        value={email.value}
-        onChangeText={(text) => setEmail({ value: text, error: '' })}
-        error={!!email.error}
-        errorText={email.error}
-      />
-      <TextInput
-        label="Username"
-        returnKeyType="next"
-        value={username.value}
-        onChangeText={(text) => setUsername({ value: text, error: '' })}
-        error={!!username.error}
-        errorText={username.error}
-      />
-      <TextInput
-        label="Password"
-        returnKeyType="done"
-        value={password.value}
-        onChangeText={(text) => setPassword({ value: text, error: '' })}
-        error={!!password.error}
-        errorText={password.error}
-        secureTextEntry
-      />
+      <div className="title">Centivizer</div>
+      <div className="introduction">2RaceWithMe Chat</div>
+  
+      <View style={styles.signup_container}>
+      <TouchableWithoutFeedback
+                onPress={() => setFirstname({value: firstname.value, error: ''})}
+            >
+        <View style={styles.inputView}>
+          <TextInput
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={styles.inputText}
+            placeholder={ firstname.error === '' ? "First Name" : firstname.error}
+            placeholderTextColor={ firstname.error === '' ? "#6C6C6C" : "#FF0000"}
+            autoCapitalize="none"
+            onChangeText={(val) => setFirstname({ value: val, error: '' })}
+            value={firstname.value}
+          />
+        </View>
+        </TouchableWithoutFeedback>
 
-      <Button
-        onPress={onSignUpPressed}
-        title="Sign Up"
+        <TouchableWithoutFeedback
+                onPress={() => setLastname({value: lastname.value, error: ''})}
+            >
+        <View style={styles.inputView}>
+          <TextInput
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={styles.inputText}
+            placeholder={ lastname.error === '' ? "Last Name" : lastname.error}
+            placeholderTextColor={ lastname.error === '' ? "#6C6C6C" : "#FF0000"}
+            autoCapitalize="none"
+            onChangeText={(val) => setLastname({ value: val, error: '' })}
+            value={lastname.value}
+          />
+        </View>
+        </TouchableWithoutFeedback>
 
-        accessibilityLabel="Login"
-      />
+        <TouchableWithoutFeedback
+                onPress={() => setEmail({value: email.value, error: ''})}
+            >
+        <View style={styles.inputView}>
+          <TextInput
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={styles.inputText}
+            placeholder={ email.error === '' ? "Email" : email.error}
+            placeholderTextColor={ email.error === '' ? "#6C6C6C" : "#FF0000"}
+            autoCapitalize="none"
+            onChangeText={(val) => setEmail({ value: val, error: '' })}
+            value={email.value}
+          />
+        </View>
+        </TouchableWithoutFeedback>
 
+        <TouchableWithoutFeedback
+                onPress={() => setUsername({value: username.value, error: ''})}
+            >
+        <View style={styles.inputView}>
+          <TextInput
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={styles.inputText}
+            placeholder={ username.error === '' ? "User ID" : username.error}
+            placeholderTextColor={ username.error === '' ? "#6C6C6C" : "#FF0000"}
+            autoCapitalize="none"
+            onChangeText={(val) => setUsername({ value: val, error: '' })}
+            value={username.value}
+          />
+        </View>
+        </TouchableWithoutFeedback>
 
-      <View style={styles.row}>
-        <Text>Already have an account? </Text>
-        <TouchableOpacity onPress={() => window.location = "/Login"}>
-          <Text style={styles.link}>Login</Text>
+        <TouchableWithoutFeedback
+                onPress={() => setPassword({value: password.value, error: ''})}
+            >
+        <View style={styles.inputView}>
+          <TextInput
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={styles.inputText}
+            placeholder={ password.error === '' ? "Password" : password.error}
+            placeholderTextColor={ password.error === '' ? "#6C6C6C" : "#FF0000"}
+            autoCapitalize="none"
+            secureTextEntry={true}
+            onChangeText={(val) => setPassword({ value: val, error: '' })}
+            value={password.value}
+          />
+        </View>
+        </TouchableWithoutFeedback>
+
+        <TouchableOpacity
+          style={styles.signupButton}
+          onPress={onSignUpPressed}
+        >
+          <Text style={styles.signupButtonText}>Sign up</Text>
         </TouchableOpacity>
+
+
+        <View style={styles.bottomLinkContainer}>
+          <Text>Already have an account? </Text>
+          <TouchableOpacity onPress={() => window.location = "/"}>
+            <Text style={styles.link}>Login instead</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </div>
   )
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    marginTop: 4,
+  signup_container: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  inputView: {
+    width: "80%",
+    borderRadius: 7,
+    borderWidth: 2,
+    borderColor: "#2B8D8D",
+    height: 35,
+    marginBottom: "3%",
+    justifyContent: "center",
+    alignItems: "center",
+    top: 30,
+  },
+  inputText: {
+    width: "90%",
+    color: "#2F2E2E",
+    outlineStyle: 'none'
+  },
+  signupButton: {
+    marginTop: "10%",
+    backgroundColor: "#2B8D8D",
+    borderRadius: 30,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    width: "35%",
+    alignItems: "center",
+    alignSelf: "center",
+    justifyContent: "center",
+  },
+  signupButtonText: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "white"
+  },
+  bottomLinkContainer: {
+    marginTop: "5vh",
+    alignItems: "center",
+    marginBottom: "5vh"
   },
   link: {
     fontWeight: 'bold',
-  },
+    color: "#2B8D8D",
+    textDecorationLine: 'underline',
+  }
 })

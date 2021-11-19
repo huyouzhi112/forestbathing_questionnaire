@@ -4,12 +4,13 @@ const API_PREFIX = "http://localhost:8001/api/";
 let token = localStorage.getItem("token");
 
 export async function login(user_type, username, password) {
+  console.log("login", user_type)
   const data = {
     username: username,
     password: password,
   };
   try {
-    console.log(data)
+    console.log(user_type, data)
     const resp = await postData(`${user_type}/login`, "POST", data);
     if (resp.token) {
       token = "Bearer " + resp.token;
@@ -20,6 +21,7 @@ export async function login(user_type, username, password) {
     }
     return resp;
   } catch (err) {
+    console.log(err)
     throw err;
   }
 }
@@ -100,6 +102,7 @@ function storeTokenExpiration(seconds) {
 
 /* send request helper */
 function postData(url = "", method, data = {}) {
+  console.log(API_PREFIX + url)
   return fetch(API_PREFIX + url, {
     method: method, // *GET, POST, PUT, DELETE, etc.
     mode: "cors", // no-cors, cors, *same-origin

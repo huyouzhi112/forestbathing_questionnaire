@@ -26,21 +26,20 @@ const renderLoader = () => (
 
 const App = function () {
     const [isLoggedIn, setIsLoggedIn] = useState(false)
-    const [usertype, setUsertype] = useState('')
 
     return (
     <div className="container">
         <Router>
-            <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/>
+            {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
             <Suspense fallback={renderLoader()}>
                 <Switch>
-                    <Route path="/" exact component={Landing} />
-                    <Route path="/text/" exact component={TextMessage} />
-                    <Route path="/image/" exact component={Imageupload} />
-                    <Route exact path='/Login' render={(routeProps) => <Login {...{ setIsLoggedIn, setUsertype, ...routeProps }} />} />
+                    <Route path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
+                    {/* <Route path="/text/" exact component={TextMessage} /> */}
+                    {/* <Route path="/image/" exact component={Imageupload} /> */}
+                    {/* <Route exact path='/Login' render={(routeProps) => <Login {...{ setIsLoggedIn, setUsertype, ...routeProps }} />} /> */}
                     <Route path="/ResetPassword" component={ResetPassword} />
                     <Route path="/Register" component={Register} />
-                    <Route path="/Fileupload" component={Fileupload} />
+                    {/* <Route path="/Fileupload" component={Fileupload} /> */}
                     <Route path="/Chat/" component={Chat} />
                 </Switch>
             </Suspense>
