@@ -42,6 +42,10 @@ async function createAffiliation(affiliation) {
     const res = await postData(`affiliation`, "POST", affiliation);
     return res.message;
 }
+async function setAffiliation(affiliation_id) {
+    const res = await postData(`admin/set-affiliation/${affiliation_id}`,"PUT")
+    return res.message;
+}
 async function createAdmin(admin) {
     const res = await postData(`admin/signup`, "POST", admin);
     return res.message;
@@ -85,7 +89,7 @@ async function registerUnit(email, phone, unitId, managerId) {
     return message;
 }
 
-async function signUp(username, password, first_name, last_name, email, phone, unitId, user_type, afflication_name) {
+async function signUp(username, password, first_name, last_name, email, phone, unitId, user_type, afflication_name, affiliation_address,affiliation_id) {
     let message = ""
     let res = null
     try {
@@ -100,11 +104,16 @@ async function signUp(username, password, first_name, last_name, email, phone, u
 
         await login(user_type, username, password)
         if (user_type == "admin"){
-            let affiliation = {
-                affiliation_name: afflication_name,
-                address: email,
+            if(!affiliation_id){
+                let affiliation = {
+                    affiliation_name: afflication_name || username,
+                    address: affiliation_address || email,
+                }
+                await createAffiliation(affiliation)
             }
-            await createAffiliation(affiliation)
+            else{
+                await setAffiliation(affiliation_id)
+            }
         } else {
             await postRegisterUnit({ email, phone, unitId, managerId: res.id })
         }

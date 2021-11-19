@@ -15,7 +15,7 @@
     <h6>Please <button id="system_login_btn">login</button> as system to sign up a Admin. </h6>
     <h1>Sign Up</h1>
     <form
-        onsubmit="signUp(username.value,password.value,first_name.value,last_name.value, email.value, phone.value,unitid.value,user_type.value,affiliation.value); return false"
+        onsubmit="signUpUser(username.value,password.value,first_name.value,last_name.value, email.value, phone.value,unitid.value,user_type.value,affiliation.value,affiliationAddress.value); return false"
         id="signup_form">
         <table>
             <tr>
@@ -87,10 +87,12 @@
             </tr>
             <tr id="affiliationBox">
                 <td>
-                    Affiliation Name
+                    Affiliation Details 
                 </td>
                 <td>
-                    <input type="text" id='affiliation' name='affiliation'>
+                    <input type="text" id='affiliation' name='affiliation' placeholder="Search for Affiliation names" onkeyup="showFilteredList()" autocomplete="off" style="margin-bottom: 4px;">
+                    <ul id="filteredList"></ul><br>
+                    <input type="text" id='affiliationAddress' name='affiliationAddress'placeholder="Address" autocomplete="off">
                 </td>
             </tr>
         </table> <br>
@@ -98,7 +100,7 @@
     </form>
     <dialog id="favDialog">
         <h4>System Login</h4>
-        <form onsubmit="login(global.system,system_username.value,system_password.value); closeDialog();return false"
+        <form onsubmit="systemlogin(global.system,system_username.value,system_password.value); closeDialog();return false"
             id="system_login">
             <table>
                 <tr>
@@ -135,6 +137,23 @@
 
     td {
         padding: 4px;
+    }
+
+    li {
+        border: 1px solid #ddd;
+        margin-top: -1px; /* Prevent double borders */
+        background-color: #f6f6f6;
+        padding: 4px;
+        text-decoration: none;
+        font-size: 18px;
+        color: black;
+        display: block;
+        cursor: pointer;
+    }
+    ul {
+        padding:0px;
+        max-height: 70px;
+        overflow-y: auto;
     }
 </style>
 

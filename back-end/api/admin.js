@@ -341,4 +341,40 @@ router.get('/:adminID/residents',checkAuth,async (req,res)=>{
     }
 
 })
+router.put('/set-affiliation/:affiliation_id', checkAuth,
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+    async function(req,res) {
+        if (req.userData.user_type === global.admin) {
+            try {
+                const affiliation = await AffiliationSQL.findByPk(req.params.affiliation_id)
+                if(!affiliation){
+                    return res.status(400).json({
+                        success: false,
+                        message: 'Affiliation not found'
+                    });
+                }
+                AdminSQL.update({ 'affiliationId': req.params.affiliation_id }, { where: { id: req.userData.userID } })
+                return res.status(200).json({
+                    success: true,
+                    message:'Affiliation Id updated'
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    message:'Error in linkng affiliation id with admin'
+                });
+            }
+        } else {
+            return res.status(403).json({
+                success: false,
+                message:'Unauthorized'
+            });
+        }
+    }
+);
+
 module.exports = router;
