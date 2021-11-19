@@ -2,7 +2,10 @@ import React, { Component } from "react";
 import "./style.css";
 import "react-chat-elements/dist/main.css";
 // @ts-ignore
+import { ReactMediaRecorder } from "react-media-recorder";
 import AudioReactRecorder, { RecordState } from "audio-react-recorder";
+
+import { uploadFile } from '../api-calls/data-api-call'
 
 import { MessageList } from "react-chat-elements";
 
@@ -16,6 +19,22 @@ import {
   AiFillAudio,
   AiOutlineCheck,
 } from "react-icons/ai";
+
+function renderVideo(recordBg, {status, startRecording, stopRecording, mediaBlob}) {
+  return (
+    <div class="fileContainer">
+      <button
+        onClick={
+          this.state.isRecording ? stopRecording : startRecording }
+        type="button"
+        class="chooseFileButton "
+        style={{ background: recordBg }}
+      >
+        <AiFillAudio />
+      </button>
+    </div>
+  );
+}
 
 export class Chat extends Component {
   constructor(props) {
@@ -46,11 +65,13 @@ export class Chat extends Component {
     this.onDrop = this.onDrop.bind(this);
   }
   onChange = (imageList, addUpdateIndex) => {
+    console.log("onchange")
     // data for submit
     // console.log(imageList, addUpdateIndex);
   };
 
   onImageUpdate(pictureFiles, pictureDataURLs) {
+    console.log("onImageUpdate")
     this.setState({
       pictures: pictureFiles,
     });
@@ -69,17 +90,20 @@ export class Chat extends Component {
     });
   }
   onDrop(pictureFiles, pictureDataURLs) {
+    console.log("ondrop")
     this.setState({
       pictures: pictureFiles,
     });
   }
   onInputChange = (e) => {
+    console.log("on image change")
     this.setState({
       inputMsg: e.target.value,
     });
   };
 
   fetchMessages = () => {
+    console.log("fetch message")
     fetch("/api/messages")
       .then((res) => res.json())
       .then((data) => {
@@ -162,13 +186,42 @@ export class Chat extends Component {
         // console.log("bad connection");
       });
   }
+  
+  // image uploading
+  changePath = async(e) => {
+    console.log("change file")
 
-  changePath = (e) => {
+    
     const file = e.target.files[0];
     if (!file) {
       return;
     }
+    // uploading to s3 bucket
+      
+    let user_id = localStorage.getItem("_id");
 
+    // upload video
+    console.log("submit video to s3 bucket")
+    try {
+        const upload_time = Date.now().toString()
+        const filename = file.name.split('.')[0] + '_' + upload_time + '.' + file.name.split('.')[1]
+        console.log(filename)
+        console.log(file)
+        const filepath = "2racewithmePWA/public/" + file.type.split('/')[0] + "s/" + user_id + "/"
+        const res = await uploadFile(file.type, filename, filepath, file);
+        console.log(res);
+        if (res) {
+            alert("upload file success!")
+        }else{
+            alert("upload file fail, please upload again!")
+        }
+    } catch (e) {
+        console.log(e);
+    }
+
+
+
+    // preview
     let src,
       preview,
       type = file.type;
@@ -240,7 +293,7 @@ export class Chat extends Component {
 
   //audioData contains blob and blobUrl
   onStop = (audioData) => {
-    // console.log("audioData", audioData);
+    console.log("audioData", audioData);
     this.setState({
       msgListComponentData: [
         ...this.state.msgListComponentData,
@@ -256,7 +309,6 @@ export class Chat extends Component {
   };
 
   render() {
-    this.fetchMessages();
     const { recordBg } = this.state;
     const { recordState } = this.state;
     const { name, path, preview } = this.state;
@@ -347,7 +399,33 @@ export class Chat extends Component {
                   <td>
                     {" "}
                     <ImageUploader
-                      onChange={(pictureFiles, pictureDataURLs) => {
+                      onChange={async (pictureFiles, pictureDataURLs) => {
+                        /* upload image to s3 bucket */
+                        console.log("upload images to s3 bucket")
+                        if (pictureFiles.length <= 0) {
+                            alert("please upload image before submit")
+                            return;
+                        }
+                        console.log(pictureFiles)
+                        let user_id = localStorage.getItem("_id");
+                
+                        // upload images by loop over all pictures
+                        let res = null
+                        try {
+                            const picture = pictureFiles[0]
+
+                            console.log("picture", picture)
+            
+                            const upload_time = Date.now().toString()
+                            const filename = picture.name.split('.')[0] + '_' + upload_time + '.' + picture.name.split('.')[1]
+                            console.log("filename:", filename)
+                            res = await uploadFile(picture.type, filename, "2racewithmePWA/public/images/" + user_id + "/", picture);
+                            
+                            console.log("res", res);
+                        } catch (e) {
+                            console.log(e);
+                        }
+
                         this.setState({
                           msgListComponentData: [
                             ...this.state.msgListComponentData,
@@ -397,11 +475,11 @@ export class Chat extends Component {
                   </td>
                   <td>
                     <AudioReactRecorder
-                      canvasWidth={0}
-                      canvasHeight={0}
-                      state={recordState}
-                      onStop={this.onStop}
-                    />
+                        canvasWidth={0}
+                        canvasHeight={0}
+                        state={recordState}
+                        onStop={this.onStop}
+                      />
                   </td>
                 </tr>
               </table>
