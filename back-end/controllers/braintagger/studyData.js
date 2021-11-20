@@ -75,10 +75,6 @@ const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_r
 const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme-uwo-reliability")
 const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme-uwo-reliability-trials")
 
-const tag_me_ltc = require("../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc")
-const tag_me_ltc_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials")
-
-
 const tagme_ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
 const tagme_ltc_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
 require('../../sql/src/associations/associations_ltc');
@@ -720,7 +716,7 @@ async function getStudyData(studyId, user_type, userID) {
             }
         );
     } else {
-        if (studyId == 'adb5fa0a-f7d8-4664-a756-af35bbc11ae5') {
+        if (studyId == 'adb5fa0a-f7d8-4664-a756-af35bbc11ae5') { // LTC
             let seqResult = await tagme_ltc_trials.findAll({
                 include: {
                     model: tagme_ltc,

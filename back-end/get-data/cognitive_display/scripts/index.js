@@ -24,6 +24,8 @@ $(document).ready(async function () {
                 study = "UWO Clinical" 
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Reliability Study Data") !== -1) {
                 study = "UWO Reliability" 
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch LTC Data") !== -1) {
+                study = "LTC" 
             }
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""

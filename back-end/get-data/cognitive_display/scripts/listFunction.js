@@ -197,6 +197,24 @@ function createTitles(entity_type, study) {
                 rule: "rule",
                 ruleSwitch: "ruleSwitch",
             };
+        } else if (study == "LTC") {
+            return { // data fields for LTC
+                participantNumber: "participantNumber",
+                congruentChance: "probability",
+                startTime: "start time",
+                endTime: "end time",
+                finalScore: "finalScore",
+                holeProb: "holeProb",
+                holeIds: "holeIds",
+                holeId: "holeId",
+                interactionType: "interactionType",
+                moleTypes: "moleTypes",
+                name: "name",
+                reactionTime: "reactionTime",
+                rule: "rule",
+                ruleSwitch: "ruleSwitch",
+                moleDuration: "moleDuration"
+            };
         }
         return {
             studyId: "studyId",
