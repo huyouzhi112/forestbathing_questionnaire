@@ -171,7 +171,6 @@ async function recordGameData(data) {
             preData.congruentChance = data.congruentChance
         } else if (preData.name == "TagMeWhere") {
             preData.highProbChance = data.highProbChance
-            
         }
 
         DB = uwo_reliability
@@ -717,61 +716,50 @@ async function getStudyData(studyId, user_type, userID) {
         );
     } else {
         if (studyId == 'adb5fa0a-f7d8-4664-a756-af35bbc11ae5') { // LTC
-            let seqResult = await tagme_ltc_trials.findAll({
+            // Putting association here for now, should be defined in a function in the model and then processed after all models are imported
+            tagme_ltc_trials.belongsTo(tagme_ltc, {foreignKey: 'cognitiveCentivizerId'});
+            // Query data
+            allDataCombined = await tagme_ltc_trials.findAll({
                 include: {
                     model: tagme_ltc,
-                    as: 'Game',
                     required: true,
+                    attributes: [
+                        'participantNumber',
+                        ['blockNumber', 'block'],
+                        'congruentChance',
+                        'startTime',
+                        'endTime',
+                        'finalScore',
+                        'name',
+                    ]
                 },
                 order: [
-                    [{ model: tagme_ltc, as: 'Game' },'startTime', 'DESC'],
+                    [tagme_ltc,'startTime', 'DESC'],
                     ['trialNum', 'ASC']
                 ],
-                // attribute: [
-                //     'participantNumber',
-                //     'block',
-                //     'congruentChance',
-                //     'consecutiveCount',
-                //     'startTime',
-                //     'endTime',
-                //     'finalScore',
-                //     'isCongruent',
-                //     'holeProb',
-                //     'holeIds',
-                //     'holeId',
-                //     'interactionType',
-                //     'moleTypes',
-                //     'name',
-                //     'reactionTime',
-                //     'rule',
-                //     'ruleSwitch',
-                //     'moleDuration'
-                //     ],
+                attributes: [
+                    'holeProb',
+                    'holeIds',
+                    'holeId',
+                    'interactionType',
+                    'moleTypes',
+                    'reactionTime',
+                    'rule',
+                    'ruleSwitch',
+                    'moleDuration'
+                    ],
                 }
-            );
-            // Unpack data:
-            allDataCombined = [];
-            for (let i = 0; i < seqResult.length; i++) {
-                allDataCombined.push({
-                    'participantNumber': seqResult[i].Game.participantNumber,
-                    'block': seqResult[i].Game.blockNumber,
-                    'congruentChance': seqResult[i].Game.congruentChance,
-                    'consecutiveCount': seqResult[i].Game.consecutiveCount,
-                    'startTime': seqResult[i].Game.startTime,
-                    'endTime': seqResult[i].Game.endTime,
-                    'finalScore': seqResult[i].Game.finalScore,
-                    'isCongruent': seqResult[i].isCongruent,
-                    'holeProb': seqResult[i].holeProb,
-                    'holeIds': seqResult[i].holeIds,
-                    'holeId': seqResult[i].holeId,
-                    'interactionType': seqResult[i].interactionType,
-                    'moleTypes': seqResult[i].moleTypes,
-                    'name': seqResult[i].Game.name,
-                    'reactionTime': seqResult[i].reactionTime,
-                    'rule': seqResult[i].rule,
-                    'ruleSwitch': seqResult[i].ruleSwitch,
-                    'moleDuration': seqResult[i].moleDuration
-                })
+            )
+            // Flatten data from game:
+            let game_table = 'tagme_ltc'
+            for (let i = 0; i < allDataCombined.length; i++) {
+                if (game_table in allDataCombined[i].dataValues) {
+                    for (let tag in allDataCombined[i].dataValues[game_table].dataValues){
+                        allDataCombined[i].dataValues[tag] = allDataCombined[i].dataValues[game_table].dataValues[tag] // This assumes there are no name collisions
+                    }
+                    delete allDataCombined[i].dataValues[game_table]
+                }
+                allDataCombined[i] = allDataCombined[i].dataValues;
             }
         }
     }
