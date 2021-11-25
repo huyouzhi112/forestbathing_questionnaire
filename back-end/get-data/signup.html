@@ -99,30 +99,56 @@
         <input type="submit" value="SignUp" />
     </form>
     <dialog id="favDialog">
-        <h4>System Login</h4>
-        <form onsubmit="systemlogin(global.system,system_username.value,system_password.value); closeDialog();return false"
-            id="system_login">
-            <table>
-                <tr>
-                    <td>
-                        Username:
-                    </td>
-                    <td>
-                        <input type="text" id='system_username' required>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        Password:
-                    </td>
-                    <td>
-                        <input type="password" id='system_password' required>
-                    </td>
-                </tr>
-            </table>
-            <input type="submit" value="Login" />
-            <button type="button" id="CancelBtn" onclick="closeDialog()">Cancel</button>
-        </form>
+        <div id="loginSection">
+            <h4>System Login</h4>
+            <form onsubmit="systemlogin(global.system,system_username.value,system_password.value);return false"
+                id="system_login">
+                <table>
+                    <tr>
+                        <td>
+                            Username:
+                        </td>
+                        <td>
+                            <input type="text" id='system_username' required>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            Password:
+                        </td>
+                        <td>
+                            <input type="password" id='system_password' required>
+                        </td>
+                    </tr>
+                </table>
+                <input type="submit" value="Login" />
+                <button type="button" id="CancelBtn" onclick="closeDialog()">Cancel</button>
+            </form>
+        </div>
+        <div id="affiliationList">
+            <button type="button" id="CloxeBtn" onclick="closeDialog()" style="float: right; margin-top: -25;margin-right: -10;background-color: none;border: none;">X</button>
+            <form onsubmit="addAffilication(affiliation_name.value,affiliation_address.value);return false" id="add_affiliation">
+                <table>
+                    <tr>
+                        <td>
+                            Affiliation Name:
+                        </td>
+                        <td>
+                            <input type="text" id='affiliation_name' required>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            Affiliation Address:
+                        </td>
+                        <td>
+                            <input type="text" id='affiliation_address' required>
+                        </td>
+                    </tr>
+                </table>
+                <input type="submit" value="Add Affiliation" />
+            </form>
+        </div>
     </dialog>
 </body>
 <script src="./signup.js"></script>

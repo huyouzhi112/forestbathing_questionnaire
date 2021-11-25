@@ -31,67 +31,77 @@ function deleteSaltAndHash(user){
 }
 
 
+async function createAffiliation(req){
+    return  await AffiliationSQL.create({
+
+        affiliation_name: req.body.affiliation_name,
+        address: req.body.address || '',
+        num_of_units: req.body.num_of_units || 0,
+        num_of_ppl_dementia: req.body.num_of_ppl_dementia || 0,
+
+        // original_admin_id:req.userData.userID,
+
+        permission_staff_create_group:req.body.permission_staff_create_group,
+        permission_staff_edit_group:req.body.permission_staff_edit_group,
+        permission_staff_delete_group:req.body.permission_staff_delete_group,
+
+        permission_staff_only_view_groups_and_residents_apart_of:req.body.permission_staff_only_view_groups_and_residents_apart_of,
+        
+        permission_staff_create_linked:req.body.permission_staff_create_linked,
+        permission_staff_edit_linked:req.body.permission_staff_edit_linked,
+        permission_staff_delete_linked:req.body.permission_staff_delete_linked,
+
+        permission_staff_create_resident:req.body.permission_staff_create_resident,
+        permission_staff_edit_resident:req.body.permission_staff_edit_resident,
+        permission_staff_delete_resident:req.body.permission_staff_delete_resident,
+        
+        permission_staff_create_staff:req.body.permission_staff_create_staff,
+        permission_staff_edit_staff:req.body.permission_staff_edit_staff,
+        permission_staff_delete_staff:req.body.permission_staff_delete_staff,
+    });
+}
 // Only System admin
 router.route('/')
     // Add new affiliation
     .post(celebrate({body:RequestValidation.affiliations_POST_schema}), async function(req, res) {
-        if (!req.body.affiliation_name) {
-            return errors_list.affiliation_name_missing(res);
-        }
-        if (req.userData.user_type === global.admin) {
-            try {
-                const admin = await AdminSQL.findByPk(req.userData.userID);
-                if(!admin){
-                    return res.status(404).json({
-                        success:false,
-                        message:"Unable to fetch adminID:" + req.userData.userID
-                    })
-                }
-                if (admin.affiliationId) {
-                    return errors_list.affiliation_already_assigned(res);
-                } 
-                const affiliation = await AffiliationSQL.create({
+        try {
+            if (!req.body.affiliation_name) {
+                return errors_list.affiliation_name_missing(res);
+            }
+            if (req.userData.user_type === global.admin) {
+                    const admin = await AdminSQL.findByPk(req.userData.userID);
+                    if(!admin){
+                        return res.status(404).json({
+                            success:false,
+                            message:"Unable to fetch adminID:" + req.userData.userID
+                        })
+                    }
+                    if (admin.affiliationId) {
+                        return errors_list.affiliation_already_assigned(res);
+                    } 
+                    const affiliation = await createAffiliation(req)
 
-                    affiliation_name: req.body.affiliation_name,
-                    address: req.body.address || '',
-                    num_of_units: req.body.num_of_units || 0,
-                    num_of_ppl_dementia: req.body.num_of_ppl_dementia || 0,
-
-                    // original_admin_id:req.userData.userID,
-
-                    permission_staff_create_group:req.body.permission_staff_create_group,
-                    permission_staff_edit_group:req.body.permission_staff_edit_group,
-                    permission_staff_delete_group:req.body.permission_staff_delete_group,
-
-                    permission_staff_only_view_groups_and_residents_apart_of:req.body.permission_staff_only_view_groups_and_residents_apart_of,
-                    
-                    permission_staff_create_linked:req.body.permission_staff_create_linked,
-                    permission_staff_edit_linked:req.body.permission_staff_edit_linked,
-                    permission_staff_delete_linked:req.body.permission_staff_delete_linked,
-
-                    permission_staff_create_resident:req.body.permission_staff_create_resident,
-                    permission_staff_edit_resident:req.body.permission_staff_edit_resident,
-                    permission_staff_delete_resident:req.body.permission_staff_delete_resident,
-                    
-                    permission_staff_create_staff:req.body.permission_staff_create_staff,
-                    permission_staff_edit_staff:req.body.permission_staff_edit_staff,
-                    permission_staff_delete_staff:req.body.permission_staff_delete_staff,
-                });
-
-                await affiliation.setAdmin(admin)
+                    await affiliation.setAdmin(admin)
+                    return res.status(200).json({
+                        success: true,
+                        message: 'Affiliation successfully created',
+                        id: affiliation.id,
+                        affiliation_name: affiliation.affiliation_name
+                    });
+            } else if (req.userData.user_type === global.system) {
+                const affiliation = await createAffiliation(req)
                 return res.status(200).json({
                     success: true,
                     message: 'Affiliation successfully created',
                     id: affiliation.id,
                     affiliation_name: affiliation.affiliation_name
                 });
-            
-            } catch (error) {
-                return errors_list.general(res, error);
-            }
 
-        } else {
-            return errors_list.unauthorized(res);
+            } else {
+                return errors_list.unauthorized(res);
+            }
+        } catch (error) {
+            return errors_list.general(res, error);
         }
     })
 
