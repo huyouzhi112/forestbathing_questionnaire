@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useState } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import "./components/style.css"
-import 'bootstrap/dist/css/bootstrap.min.css';
+
 
 //Import all components
 import Navbar from "./components/Navbar";
@@ -13,6 +13,9 @@ const Register = lazy(() => import("./components/Register"));
 const Imageupload = lazy(() => import("./components/Imageupload"));
 const Chat = lazy(() => import("./components/Chat"));
 const Fileupload = lazy(() => import("./components/Fileupload"))
+const ChatList = lazy(()=>import("./components/ChatList"))
+const UserProfile = lazy(()=>import("./components/UserProfile"))
+const ResidentProfile = lazy(()=>import("./components/ResidentProfile"))
 
 //wait for render
 const renderLoader = () => (
@@ -28,7 +31,7 @@ const App = function () {
     const [isLoggedIn, setIsLoggedIn] = useState(false)
 
     return (
-    <div className="container">
+    <div className='app-container'>
         <Router>
             {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
             <Suspense fallback={renderLoader()}>
@@ -40,6 +43,9 @@ const App = function () {
                     <Route path="/ResetPassword" component={ResetPassword} />
                     <Route path="/Register" component={Register} />
                     {/* <Route path="/Fileupload" component={Fileupload} /> */}
+                    <Route path="/UserProfile" component={UserProfile} />
+                    <Route path="/ResidentProfile" component={ResidentProfile} />
+                    <Route path="/ChatList" component={ChatList} />
                     <Route path="/Chat/" component={Chat} />
                 </Switch>
             </Suspense>

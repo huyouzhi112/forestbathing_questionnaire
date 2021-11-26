@@ -1,5 +1,3 @@
-import { S3Client, PutObjectCommand, ListObjectsCommand, DeleteObjectCommand, DeleteObjectsCommand } from "@aws-sdk/client-s3";
-
 const API_PREFIX = "http://localhost:8001/api/";
 
 let token = localStorage.getItem("token");
