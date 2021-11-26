@@ -94,7 +94,6 @@ async function signUp(username, password, first_name, last_name, email, phone, u
     let res = null
     try {
         const userData = { username, password, first_name, last_name, email, phone }
-        console.log(userData)
         if (user_type === "EPAU") {
             res = await createEPAU(userData)
         }
@@ -104,20 +103,9 @@ async function signUp(username, password, first_name, last_name, email, phone, u
 
         await login(user_type, username, password)
         if (user_type == "admin"){
-            if(!affiliation_id){
-                let affiliation = {
-                    affiliation_name: afflication_name || username,
-                    address: affiliation_address || email,
-                }
-                await createAffiliation(affiliation)
-            }
-            else{
-                await setAffiliation(affiliation_id)
-            }
-        } else {
-            await postRegisterUnit({ email, phone, unitId, managerId: res.id })
-        }
-        // await postRegisterUnit({ email, phone, unitId, userId: userDetails.user.id })
+             await setAffiliation(affiliation_id)
+        } 
+        await postRegisterUnit({ email, phone, unitId, managerId: res.id })
         message = "User created and unit linked successfully"
     }
     catch (error) {

@@ -3,21 +3,76 @@ var loginBtn = document.getElementById('system_login_btn');
 var user_type_selector = document.getElementById('user_type');
 document.getElementById('affiliationBox').hidden = true
 document.getElementById("filteredList").hidden = true
+let tableId = "affiliationTable"
 let affiliations;
 
 loginBtn.addEventListener('click', function onOpen() {
+    document.getElementById('affiliationList').hidden = true
     favDialog.showModal()
 });
 
 function closeDialog() {
     favDialog.close()
+    document.getElementById('loginSection').hidden = false
+    document.getElementById('affiliationList').hidden = true
     document.getElementById('system_login').reset()
 }
 
 async function systemlogin(login_type,system_username,system_password){
-    await login(login_type,system_username,system_password)
-    affiliations = await getAffiliations()
+    const response = await login(login_type,system_username,system_password)
+    if(response.success){
+        affiliations = await getAffiliations()
+        document.getElementById('loginSection').hidden = true
+        document.getElementById('affiliationList').hidden = false
+        tableCreation(affiliations)
+    }
+    
 }
+async function addAffilication(name, address){
+    let affiliation = {
+        affiliation_name: name,
+        address: address
+    }
+    await createAffiliation(affiliation)
+    affiliations = await getAffiliations()
+    tableCreation(affiliations)
+    document.getElementById('add_affiliation').reset()
+}
+function tableCreation(affiliations) {
+
+    var body = document.getElementById('affiliationList')
+    var remove_element = document.getElementById(tableId)
+    if(remove_element)
+        remove_element.parentElement.removeChild(remove_element)
+    var tbl = document.createElement("table");
+    tbl.id = tableId
+    tbl.style.width = '100%';
+    tbl.style.maxHeight = '200px'
+    tbl.style.display = 'block'
+    tbl.style.overflowY = 'auto'
+    tbl.setAttribute('border', '1');
+    var tblBody = document.createElement("tbody");
+    var header = document.createElement("tr");
+    header.appendChild(createTableElement("th","Affiliation Name"))
+    header.appendChild(createTableElement("th","Affiliation Address"))
+    tblBody.appendChild(header);
+    for (var j = 0; j < affiliations.length; j++) {
+        var row = document.createElement("tr");
+        row.appendChild(createTableElement("td",affiliations[j].affiliation_name))
+        row.appendChild(createTableElement("td",affiliations[j].address))
+        tblBody.appendChild(row);
+    }
+  
+    tbl.appendChild(tblBody);
+    body.appendChild(tbl);
+  }
+
+function createTableElement(cell_type,text){
+    var cell = document.createElement(cell_type);
+    cell.innerHTML = text
+    return cell
+}
+
 user_type_selector.addEventListener('change',function showHiddenBlock(){
     if (user_type_selector.value == "admin")
         document.getElementById('affiliationBox').hidden = false
@@ -58,5 +113,8 @@ async function signUpUser(username, password, first_name, last_name, email, phon
             affiliation_id = current_affiliastion[0].id
         }
     }
-    await signUp(username, password, first_name, last_name, email, phone, unitId, user_type, afflication_name, affiliation_address,affiliation_id)
+    if(!affiliation_id)
+        alert("Affiliation Does not exit")
+    else
+        await signUp(username, password, first_name, last_name, email, phone, unitId, user_type, afflication_name, affiliation_address,affiliation_id)
 }
