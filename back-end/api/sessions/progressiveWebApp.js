@@ -34,15 +34,23 @@ router.get('/:userId', async (req, res) => {
     where: {
       recipientUserId: req.params.userId
     },
-    order: [
-      ['isNew', 'DESC'],
-      ['date', 'DESC']
-    ], 
+    // We will do the sorting on frontend
+    // order: [
+    //   ['isNew', 'DESC'],
+    //   ['date', 'DESC']
+    // ], 
     attributes: {
       include: [[Sequelize.literal(`"Text"`), "type"]]
     }
   });
-  return res.status(200).json({success: true, textData});
+
+  const mediaData = await progressiveWebAppFiles.findAll({
+    where: {
+      recipientUserId: req.params.userId
+    },
+  });
+
+  return res.status(200).json({success: true, data: [...textData, ...mediaData]});
 });
 
 /**
@@ -52,32 +60,25 @@ router.post('/visited', async (req, res) => {
   const type = req.body.type;
   const id = req.body.id;
   console.log(id);
-  if (type === 'Text') {
-    progressiveWebAppMsgs.update({
-      isNew: false
-    }, {
-      where: {
-        id: id 
-      }
-    })
-    .then(result => {
-      if (result[0] === 1) {
-        return res.status(200).json({success: true, message: "Updated successfully"});
-      } else {
-        return res.status(400).json({success: false, message: `Cannot find the file with id ${id}`})
-      }
-      
-    })
-    .catch(err => {
-      console.error(err);
-      return res.status(500).json({success: false, message: err})
-    });
-  } else {
-    // TODO: update the media table as well 
-    return res.status(400).json({success: false, message: `Cannot find the file with id ${id}`})
-  }
-
-  
+  const db = type === 'Text' ? progressiveWebAppMsgs : progressiveWebAppFiles;
+  db.update({
+    isNew: false
+  }, {
+    where: {
+      id: id 
+    }
+  })
+  .then(result => {
+    if (result[0] === 1) {
+      return res.status(200).json({success: true, message: "Updated successfully"});
+    } else {
+      return res.status(400).json({success: false, message: `Cannot find the file with id ${id}`})
+    }
+  })
+  .catch(err => {
+    console.error(err);
+    return res.status(500).json({success: false, message: err})
+  });
 });
 
 
