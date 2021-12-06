@@ -47,7 +47,7 @@ async function setGameState(participant, studyId, gameName, trials, moleDuration
     participantNumber: participant,
     studyId: studyId
   }});
-  if (pgs === undefined || pgs.length === 0) {
+  if (pgs === null || pgs.length === 0) {
     return true;
   }
 

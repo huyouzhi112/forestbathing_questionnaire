@@ -179,6 +179,8 @@ async function recordGameData(data) {
         delete preData.sessionNumber;
         delete preData.blockNumber;
         preData.rewardCondition = data.rewardCondition
+        preData.LTCName = data.LTCName
+        preData.tabletID = data.tabletID
         if (preData.name.includes("TagMeAgain")) {
             preData.nBack = data.nBack
             preData.maxMoleNum = data.maxMoleNum
@@ -450,13 +452,12 @@ async function recordGameData(data) {
 /**
   * Retrieves all data for a given study.
   * @param {object} req - has ~3 parameters under req.params :
-  * @param {string} studyId      - The sql id of the study.
   * @param {string} user_type  - The type of user making the request (researcher or system).
   * @param {string} userID     - The sql id of the researcher making the request.
-  * @param {object} res - ...
-  * @returns response object where 'sessions' has either [results,metadata] or an error message.
+  * @param {string} studyId      - The sql id of the study.
+  * @returns json array with all trials and questions for the given study
   */
-async function getStudyData(studyId, user_type, userID) {
+async function getStudyData(user_type, userID, studyId, participant) {
     var selectQuery;
     switch(studyId) {
         case "668ce7d1-5c58-48dc-99e1-625a5801f210":  // TAG-ME CODA -- currently not in use and will need to implement later
@@ -724,6 +725,8 @@ async function getStudyData(studyId, user_type, userID) {
                     model: tagme_ltc,
                     required: true,
                     attributes: [
+                        'LTCName',
+                        'tabletID',
                         'participantNumber',
                         ['blockNumber', 'block'],
                         'congruentChance',

@@ -174,7 +174,7 @@ const gameData = require("../controllers/braintagger/studyData.js")
 
 router.get('/study/:studyId', async function (req, res) {
     try {
-        let fetchAllDataCombined = await gameData.getStudyData(req.params.studyId, req.userData.user_type, req.userData.userID);
+        let fetchAllDataCombined = await gameData.getStudyData(req.userData.user_type, req.userData.userID, req.params.studyId, null);
 
         return res.status(200).json({
             success: true,
