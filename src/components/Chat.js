@@ -512,7 +512,7 @@ export class Chat extends Component {
                       singleImage={true}
                       withLabel={false}
                       withIcon={false}
-                      buttonText={<AiFillCamera size={40} />}
+                      buttonText={<AiFillCamera size={40} color={"#2B8D8D"} />}
                       className="fileupload-container"
                       fileContainerStyle={{ all: "initial" }}
                       labelStyles={{ all: "initial" }}
@@ -530,7 +530,7 @@ export class Chat extends Component {
                         type="button"
                         class="fileupload-button "
                       >
-                        <AiFillVideoCamera size={40} />
+                        <AiFillVideoCamera size={40} color={"#2B8D8D"} />
                       </button>
                     </div>
                   </td>
@@ -544,7 +544,7 @@ export class Chat extends Component {
                         class="fileupload-button "
                         style={{ background: recordBg }}
                       >
-                        <AiFillAudio size={40} />
+                        <AiFillAudio size={40} color={"#2B8D8D"} />
                       </button>
                     </div>
                   </td>
@@ -565,9 +565,10 @@ export class Chat extends Component {
                         style={{
                           marginRight: "15px",
                           background: "green",
+                          padding: "5px",
                         }}
                       >
-                        <AiOutlineSend size={40} />
+                        <AiOutlineSend size={35} color={"white"} />
                       </button>
                     </div>
                   </td>
