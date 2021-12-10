@@ -1,4 +1,4 @@
-import React, { useState, useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import NotifyMe from "react-notification-timeline";
 import {
@@ -10,22 +10,21 @@ import {
   Button,
   Container,
 } from "react-bootstrap";
-import { logout } from '../api-calls/user-api-calls'
+import { logout } from "../api-calls/user-api-calls";
 
 export default function NavbarComponent(props) {
-
   const handleClickLogout = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
     logout()
-    .then((res)=>{
-      console.log("res:", res)
-      localStorage.clear()
-    })
-    .catch(()=>{
-      alert("Error occur on logout")
-      console.log("Error occur on login")
-    })
-  }
+      .then((res) => {
+        console.log("res:", res);
+        localStorage.clear();
+      })
+      .catch(() => {
+        alert("Error occur on logout");
+        console.log("Error occur on login");
+      });
+  };
 
   return (
     <Navbar collapseOnSelect expand="lg">
@@ -34,28 +33,35 @@ export default function NavbarComponent(props) {
           <img
             alt=""
             src="/asset/centivizer_logo.png"
-            width="30"
-            height="22"
+            width="40"
+            height="30"
             className="d-inline-block align-left"
           />{" "}
           2RaceWithMe
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="responsive-navbar-nav" />
         <Navbar.Collapse id="responsive-navbar-nav">
-          {(!props.isLoggedIn) ? (
+          {!props.isLoggedIn ? (
             <Nav className="ml-auto">
-              <Nav.Link as={Link} to="/Login">Login</Nav.Link>
+              <Nav.Link as={Link} to="/Login">
+                Login
+              </Nav.Link>
             </Nav>
           ) : (
             <Nav className="ml-auto">
-              <Nav.Link as={Link} to="/text">Text</Nav.Link>
-              <Nav.Link as={Link} to="/image">Image upload</Nav.Link>
-              <Nav.Link as={Link} to="/Fileupload">File upload</Nav.Link>
-              <Nav.Link as={Link} to="/Chat">Chat</Nav.Link>
-              <Nav.Link
-                as={Link} to="/"
-                onClick={handleClickLogout}
-              >
+              <Nav.Link as={Link} to="/text">
+                Text
+              </Nav.Link>
+              <Nav.Link as={Link} to="/image">
+                Image upload
+              </Nav.Link>
+              <Nav.Link as={Link} to="/Fileupload">
+                File upload
+              </Nav.Link>
+              <Nav.Link as={Link} to="/Chat">
+                Chat
+              </Nav.Link>
+              <Nav.Link as={Link} to="/" onClick={handleClickLogout}>
                 Logout
               </Nav.Link>
               <li>

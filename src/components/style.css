@@ -74,6 +74,7 @@ body .landing-container .introduction {
   background-color: white;
   border: none !important;
   font-size: 0;
+  border-radius: 25%;
 }
 
 .file-upload-container input {

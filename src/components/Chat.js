@@ -343,7 +343,6 @@ export class Chat extends Component {
           <div
             style={{
               height: "70px",
-              // border: "2px solid #808080"
             }}
           >
             <Navbar
@@ -354,7 +353,7 @@ export class Chat extends Component {
                   type="circle flexible"
                 />
               }
-              center={<div>Your Friend</div>}
+              center={<b style={{ fontSize: "2em" }}>2RaceWithMe Chat</b>}
             />
           </div>
 
@@ -533,6 +532,7 @@ export class Chat extends Component {
                         onClick={this.onSendClickPublish}
                         style={{
                           marginRight: "15px",
+                          background: "green",
                         }}
                       >
                         <AiOutlineSend size={40} />
