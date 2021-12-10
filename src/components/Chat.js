@@ -21,6 +21,8 @@ import {
   AiOutlineSend,
 } from "react-icons/ai";
 
+import { Image } from "react-native";
+
 function renderVideo(
   recordBg,
   { status, startRecording, stopRecording, mediaBlob }
@@ -358,9 +360,39 @@ export class Chat extends Component {
           </div>
 
           <div
+            class="fileupload-container"
+            style={{
+              height: "70px",
+              background: "#D2EAEA",
+              padding: "5px",
+              justifyContent: "left",
+            }}
+          >
+            <Image
+              style={{
+                width: "60px",
+                height: "60px",
+                borderRadius: "50%",
+              }}
+              source={{ uri: "/asset/resident.jpeg" }}
+            />
+            <div
+              style={{
+                width: "60px",
+                height: "60px",
+                padding: "12px",
+                marginLeft: "5px",
+              }}
+            >
+              {" "}
+              <b style={{ fontSize: "1.25em" }}>Resident</b>
+            </div>
+          </div>
+
+          <div
             style={{
               // border: "2px solid #808080",
-              height: "calc(100vh - 170px)",
+              height: "calc(100vh - 240px)",
               overflow: "auto",
             }}
           >
