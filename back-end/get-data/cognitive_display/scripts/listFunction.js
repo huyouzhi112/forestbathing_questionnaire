@@ -197,6 +197,26 @@ function createTitles(entity_type, study) {
                 rule: "rule",
                 ruleSwitch: "ruleSwitch",
             };
+        } else if (study == "UWO Adversity") {
+            return { // data fields for UWO Adversity Study
+                participantNumber: "participantNumber",
+                block: "block",
+                congruentChance: "probability",
+                consecutiveCount: "consecutive count",
+                startTime: "start time",
+                endTime: "end time",
+                finalScore: "finalScore",
+                isCongruent: "isCongruent",
+                holeProb: "holeProb",
+                holeIds: "holeIds",
+                holeId: "holeId",
+                interactionType: "interactionType",
+                moleTypes: "moleTypes",
+                name: "name",
+                reactionTime: "reactionTime",
+                rule: "rule",
+                ruleSwitch: "ruleSwitch",
+            };
         } else if (study == "LTC") {
             return { // data fields for LTC
                 participantNumber: "participantNumber",

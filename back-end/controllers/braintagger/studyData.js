@@ -75,6 +75,9 @@ const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_r
 const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme-uwo-reliability")
 const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme-uwo-reliability-trials")
 
+const uwo_adversity = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-adversity/tagme-uwo-adversity")
+const uwo_adversity_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-adversity/tagme-uwo-adversity-trials")
+
 const tagme_ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
 const tagme_ltc_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
 require('../../sql/src/associations/associations_ltc');
@@ -157,7 +160,7 @@ async function recordGameData(data) {
         DB = uwo_clinical
         trialDB = uwo_clinical_trials
         surveyDB = uwo_clinical_survey
-    }else if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // UWO-reliability Study
+    } else if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // UWO-reliability Study
         delete preData.sessionNumber;
         preData.blockNumber = data.isPractice ? "practice" : "full";
         preData.rewardCondition = data.rewardCondition
@@ -175,6 +178,24 @@ async function recordGameData(data) {
 
         DB = uwo_reliability
         trialDB = uwo_reliability_trials
+    } else if (preData.studyId == "7c191028-af78-45a7-8074-cbdd1561c33d") { // UWO-Adversity Study
+        delete preData.sessionNumber;
+        preData.blockNumber = data.isPractice ? "practice" : "full";
+        preData.rewardCondition = data.rewardCondition
+        if (preData.name.includes("TagMeAgain")) {
+            preData.nBack = data.nBack
+            preData.maxMoleNum = data.maxMoleNum
+            preData.congruentChance = data.congruentChance
+        } else if (preData.name == "TagMeSwitch") {
+            preData.consecutiveCount = data.consecutiveCount
+        } else if (preData.name == "TagMeBigger") {
+            preData.congruentChance = data.congruentChance
+        } else if (preData.name == "TagMeWhere") {
+            preData.highProbChance = data.highProbChance
+        }
+
+        DB = uwo_adversity
+        trialDB = uwo_adversity_trials
     } else if (preData.studyId == "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") { // LTC
         delete preData.sessionNumber;
         delete preData.blockNumber;
@@ -304,6 +325,10 @@ async function recordGameData(data) {
                 indTrial.isCongruent = t.isCongruent
             } 
         } else if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // UWO reliability Study
+            if (preData.name == "TagMeBigger") {
+                indTrial.isCongruent = t.isCongruent
+            } 
+        } else if (preData.studyId == "7c191028-af78-45a7-8074-cbdd1561c33d") { // UWO adversity Study
             if (preData.name == "TagMeBigger") {
                 indTrial.isCongruent = t.isCongruent
             } 
@@ -674,6 +699,42 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             NULL AS ratings
                     FROM
                         \`production_database\`.\`tagme-uwo-reliability-trials\`) AS data ON data.gameID = game.id) 
+                ORDER BY startTime desc, trialNum) as final;`
+            break;
+        case "7c191028-af78-45a7-8074-cbdd1561c33d": // UWO Adversity study
+            selectQuery = 
+                `SELECT participantNumber,block,congruentChance,consecutiveCount,startTime,endTime,finalScore,isCongruent,holeProb,holeIds,holeId,interactionType,moleTypes,name,reactionTime,rule,ruleSwitch,ratings
+                FROM
+                (SELECT *
+                FROM
+                    ((SELECT 
+                        id,
+                        participantNumber,
+                        blockNumber AS block,
+                        congruentChance,
+                        consecutiveCount,
+                        studyId,
+                        name,
+                        startTime,
+                        endTime,
+                        finalScore
+                    FROM
+                        \`production_database\`.\`tagme-uwo-adversities\`) AS game
+                    JOIN (SELECT 
+                        cognitiveCentivizerId AS gameID,
+                            trialNum,
+                            reactionTime,
+                            holeIds,
+                            holeId,
+                            holeProb,
+                            isCongruent,
+                            moleTypes,
+                            interactionType,
+                            rule,
+                            ruleSwitch,
+                            NULL AS ratings
+                    FROM
+                        \`production_database\`.\`tagme-uwo-adversity-trials\`) AS data ON data.gameID = game.id) 
                 ORDER BY startTime desc, trialNum) as final;`
             break;
         case "adb5fa0a-f7d8-4664-a756-af35bbc11ae5": //LTC

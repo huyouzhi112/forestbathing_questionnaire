@@ -42,7 +42,7 @@ files.filter(function (file) { //Only deals with js files
     });
 
 // This will only add new tables:
-sequelize.sync().then(() => {console.log('Any new tables have been created!') ;process.exit();});
+sequelize.sync().then(() => {console.log('Done. Any new tables have been created!') ;process.exit();});
 
 // WARNING: Below can destroy columns and data!
 
