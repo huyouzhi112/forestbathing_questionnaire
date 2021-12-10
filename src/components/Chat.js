@@ -333,15 +333,19 @@ export class Chat extends Component {
         />
 
         <div
-          className="container pt-2 pb-2 col-md-7"
+          // className="container pt-2 pb-2 col-md-7"
           style={{
-            border: "2px solid #808080",
-            borderRadius: "0.5rem",
-            marginTop: "1rem",
+            // border: "2px solid #808080",
             position: "relative",
+            height: "100vh",
           }}
         >
-          <div style={{ marginBottom: "1rem" }}>
+          <div
+            style={{
+              height: "70px",
+              // border: "2px solid #808080"
+            }}
+          >
             <Navbar
               left={
                 <Avatar
@@ -354,7 +358,13 @@ export class Chat extends Component {
             />
           </div>
 
-          <div className="container row p-0 m-0">
+          <div
+            style={{
+              // border: "2px solid #808080",
+              height: "calc(100vh - 170px)",
+              overflow: "auto",
+            }}
+          >
             <div className="container col-md-4 col-sm-12 col-xs-12 p-2">
               {this.state.onlineUsers.map((item) => (
                 <ChatList
@@ -372,10 +382,7 @@ export class Chat extends Component {
               ))}
             </div>
 
-            <div
-              className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12"
-              style={{ height: "60vh", overflow: "auto" }}
-            >
+            <div className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12">
               <MessageList
                 className="message-list"
                 lockable={true}
@@ -385,7 +392,16 @@ export class Chat extends Component {
             </div>
           </div>
 
-          <div className="container p-1">
+          <div
+            // className="container p-1"
+            style={{
+              height: "100px",
+              width: "100vw",
+              // border: "2px solid #808080",
+              position: "fixed",
+              bottom: 0,
+            }}
+          >
             <div className="row">
               <table className="col-md-12 p-2">
                 <tr>
