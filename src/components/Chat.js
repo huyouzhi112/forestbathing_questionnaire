@@ -26,11 +26,11 @@ function renderVideo(
   { status, startRecording, stopRecording, mediaBlob }
 ) {
   return (
-    <div class="fileContainer">
+    <div class="fileupload-container">
       <button
         onClick={this.state.isRecording ? stopRecording : startRecording}
         type="button"
-        class="chooseFileButton "
+        class="fileupload-button"
         style={{ background: recordBg }}
       >
         <AiFillAudio />
@@ -62,7 +62,7 @@ export class Chat extends Component {
       isNameEntered: false,
       onlineUsers: [],
       subscriber: "",
-      recordBg: "black",
+      recordBg: "white",
       isRecording: false,
     };
     this.onDrop = this.onDrop.bind(this);
@@ -296,7 +296,7 @@ export class Chat extends Component {
   stop = () => {
     this.setState({
       recordState: RecordState.STOP,
-      recordBg: "black",
+      recordBg: "white",
       isRecording: false,
     });
   };
@@ -395,7 +395,7 @@ export class Chat extends Component {
           <div
             // className="container p-1"
             style={{
-              height: "100px",
+              height: "auto",
               width: "100vw",
               // border: "2px solid #808080",
               position: "fixed",
@@ -411,12 +411,12 @@ export class Chat extends Component {
                         className="form-control"
                         id="exampleFormControlTextarea1"
                         placeholder="Type your message here"
-                        rows="2"
+                        rows="1"
                         onChange={this.onInputChange}
                         value={this.state.inputMsg}
                         style={{
                           border: "1px solid black",
-                          width: "inherit",
+                          width: "calc(100vw - 200px)",
                           resize: "none",
                         }}
                       ></textarea>
@@ -479,33 +479,39 @@ export class Chat extends Component {
                       singleImage={true}
                       withLabel={false}
                       withIcon={false}
-                      buttonText={<AiFillCamera />}
+                      buttonText={<AiFillCamera size={40} />}
+                      className="fileupload-container"
+                      fileContainerStyle={{ all: "initial" }}
+                      labelStyles={{ all: "initial" }}
+                      errorStyle={{ all: "initial" }}
+                      buttonStyles={{ all: "initial" }}
+                      buttonClassName="fileupload-button"
                     />
                   </td>
                   <td>
-                    <div class="fileContainer">
+                    <div class="fileupload-container">
                       <button
                         onClick={() => {
                           this.upload.click();
                         }}
                         type="button"
-                        class="chooseFileButton "
+                        class="fileupload-button "
                       >
-                        <AiFillVideoCamera />
+                        <AiFillVideoCamera size={40} />
                       </button>
                     </div>
                   </td>
                   <td>
-                    <div class="fileContainer">
+                    <div class="fileupload-container">
                       <button
                         onClick={
                           this.state.isRecording ? this.stop : this.start
                         }
                         type="button"
-                        class="chooseFileButton "
+                        class="fileupload-button "
                         style={{ background: recordBg }}
                       >
-                        <AiFillAudio />
+                        <AiFillAudio size={40} />
                       </button>
                     </div>
                   </td>
@@ -518,10 +524,10 @@ export class Chat extends Component {
                     />
                   </td>
                   <td>
-                    <div class="fileContainer" style={{ all: "initial" }}>
+                    <div class="fileupload-container">
                       <button
                         type="button"
-                        class="chooseFileButton"
+                        class="fileupload-button"
                         onClick={this.onSendClickPublish}
                         // style={{
                         //   display: "flex",
@@ -531,7 +537,7 @@ export class Chat extends Component {
                         //   height: "0px",
                         // }}
                       >
-                        <AiOutlineSend />
+                        <AiOutlineSend size={40} />
                       </button>
                     </div>
                   </td>
