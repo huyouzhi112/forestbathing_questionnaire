@@ -416,8 +416,10 @@ export class Chat extends Component {
                         value={this.state.inputMsg}
                         style={{
                           border: "1px solid black",
-                          width: "calc(100vw - 200px)",
+                          width: "calc(100vw - 225px)",
                           resize: "none",
+                          marginLeft: "15px",
+                          borderRadius: "20px",
                         }}
                       ></textarea>
                     </div>
@@ -529,13 +531,9 @@ export class Chat extends Component {
                         type="button"
                         class="fileupload-button"
                         onClick={this.onSendClickPublish}
-                        // style={{
-                        //   display: "flex",
-                        //   justifyContent: "center",
-                        //   alignItems: "center",
-                        //   width: "30px",
-                        //   height: "0px",
-                        // }}
+                        style={{
+                          marginRight: "15px",
+                        }}
                       >
                         <AiOutlineSend size={40} />
                       </button>
