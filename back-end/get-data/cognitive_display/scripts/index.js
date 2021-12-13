@@ -23,7 +23,9 @@ $(document).ready(async function () {
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Clinical Study Data") !== -1) {
                 study = "UWO Clinical" 
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Reliability Study Data") !== -1) {
-                study = "UWO Reliability" 
+                study = "UWO Reliability"
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Adversity Study Data") !== -1) {
+                study = "UWO Adversity"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch LTC Data") !== -1) {
                 study = "LTC" 
             }
