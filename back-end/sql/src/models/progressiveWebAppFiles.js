@@ -41,6 +41,10 @@ recipientUserId: {
   type: Sequelize.STRING,
   allowNull: false
 },
+profileImgSource: {
+  type: Sequelize.STRING,
+  allowNull: false
+},
 isNew: {
   type: Sequelize.BOOLEAN,
   allowNull: false,
