@@ -2,10 +2,10 @@ import React, { Component } from "react";
 import "./style.css";
 import "react-chat-elements/dist/main.css";
 // @ts-ignore
-import { ReactMediaRecorder } from "react-media-recorder";
+// import { ReactMediaRecorder } from "react-media-recorder";
 import AudioReactRecorder, { RecordState } from "audio-react-recorder";
 
-import { uploadFile } from '../api-calls/data-api-call'
+import { uploadFile } from "../api-calls/data-api-call";
 
 import { MessageList } from "react-chat-elements";
 
@@ -18,16 +18,21 @@ import {
   AiFillVideoCamera,
   AiFillAudio,
   AiOutlineCheck,
+  AiOutlineSend,
 } from "react-icons/ai";
 
-function renderVideo(recordBg, {status, startRecording, stopRecording, mediaBlob}) {
+import { Image } from "react-native";
+
+function renderVideo(
+  recordBg,
+  { status, startRecording, stopRecording, mediaBlob }
+) {
   return (
-    <div class="fileContainer">
+    <div class="fileupload-container">
       <button
-        onClick={
-          this.state.isRecording ? stopRecording : startRecording }
+        onClick={this.state.isRecording ? stopRecording : startRecording}
         type="button"
-        class="chooseFileButton "
+        class="fileupload-button"
         style={{ background: recordBg }}
       >
         <AiFillAudio />
@@ -59,19 +64,19 @@ export class Chat extends Component {
       isNameEntered: false,
       onlineUsers: [],
       subscriber: "",
-      recordBg: "black",
+      recordBg: "white",
       isRecording: false,
     };
     this.onDrop = this.onDrop.bind(this);
   }
   onChange = (imageList, addUpdateIndex) => {
-    console.log("onchange")
+    console.log("onchange");
     // data for submit
     // console.log(imageList, addUpdateIndex);
   };
 
   onImageUpdate(pictureFiles, pictureDataURLs) {
-    console.log("onImageUpdate")
+    console.log("onImageUpdate");
     this.setState({
       pictures: pictureFiles,
     });
@@ -90,20 +95,20 @@ export class Chat extends Component {
     });
   }
   onDrop(pictureFiles, pictureDataURLs) {
-    console.log("ondrop")
+    console.log("ondrop");
     this.setState({
       pictures: pictureFiles,
     });
   }
   onInputChange = (e) => {
-    console.log("on image change")
+    console.log("on image change");
     this.setState({
       inputMsg: e.target.value,
     });
   };
 
   fetchMessages = () => {
-    console.log("fetch message")
+    console.log("fetch message");
     fetch("/api/messages")
       .then((res) => res.json())
       .then((data) => {
@@ -186,40 +191,47 @@ export class Chat extends Component {
         // console.log("bad connection");
       });
   }
-  
-  // image uploading
-  changePath = async(e) => {
-    console.log("change file")
 
-    
+  // image uploading
+  changePath = async (e) => {
+    console.log("change file");
+
     const file = e.target.files[0];
     if (!file) {
       return;
     }
     // uploading to s3 bucket
-      
+
     let user_id = localStorage.getItem("_id");
 
     // upload video
-    console.log("submit video to s3 bucket")
+    console.log("submit video to s3 bucket");
     try {
-        const upload_time = Date.now().toString()
-        const filename = file.name.split('.')[0] + '_' + upload_time + '.' + file.name.split('.')[1]
-        console.log(filename)
-        console.log(file)
-        const filepath = "2racewithmePWA/public/" + file.type.split('/')[0] + "s/" + user_id + "/"
-        const res = await uploadFile(file.type, filename, filepath, file);
-        console.log(res);
-        if (res) {
-            alert("upload file success!")
-        }else{
-            alert("upload file fail, please upload again!")
-        }
+      const upload_time = Date.now().toString();
+      const filename =
+        file.name.split(".")[0] +
+        "_" +
+        upload_time +
+        "." +
+        file.name.split(".")[1];
+      console.log(filename);
+      console.log(file);
+      const filepath =
+        "2racewithmePWA/public/" +
+        file.type.split("/")[0] +
+        "s/" +
+        user_id +
+        "/";
+      const res = await uploadFile(file.type, filename, filepath, file);
+      console.log(res);
+      if (res) {
+        alert("upload file success!");
+      } else {
+        alert("upload file fail, please upload again!");
+      }
     } catch (e) {
-        console.log(e);
+      console.log(e);
     }
-
-
 
     // preview
     let src,
@@ -286,7 +298,7 @@ export class Chat extends Component {
   stop = () => {
     this.setState({
       recordState: RecordState.STOP,
-      recordBg: "black",
+      recordBg: "white",
       isRecording: false,
     });
   };
@@ -323,15 +335,18 @@ export class Chat extends Component {
         />
 
         <div
-          className="container pt-2 pb-2 col-md-7"
+          // className="container pt-2 pb-2 col-md-7"
           style={{
-            border: "2px solid #808080",
-            borderRadius: "0.5rem",
-            marginTop: "1rem",
+            // border: "2px solid #808080",
             position: "relative",
+            height: "100vh",
           }}
         >
-          <div style={{ marginBottom: "1rem" }}>
+          <div
+            style={{
+              height: "70px",
+            }}
+          >
             <Navbar
               left={
                 <Avatar
@@ -340,11 +355,47 @@ export class Chat extends Component {
                   type="circle flexible"
                 />
               }
-              center={<div>Your Friend</div>}
+              center={<b style={{ fontSize: "2em" }}>2RaceWithMe Chat</b>}
             />
           </div>
 
-          <div className="container row p-0 m-0">
+          <div
+            class="fileupload-container"
+            style={{
+              height: "70px",
+              background: "#D2EAEA",
+              padding: "5px",
+              justifyContent: "left",
+            }}
+          >
+            <Image
+              style={{
+                width: "60px",
+                height: "60px",
+                borderRadius: "50%",
+              }}
+              source={{ uri: "/asset/resident.jpeg" }}
+            />
+            <div
+              style={{
+                width: "60px",
+                height: "60px",
+                padding: "12px",
+                marginLeft: "5px",
+              }}
+            >
+              {" "}
+              <b style={{ fontSize: "1.25em" }}>Resident</b>
+            </div>
+          </div>
+
+          <div
+            style={{
+              // border: "2px solid #808080",
+              height: "calc(100vh - 240px)",
+              overflow: "auto",
+            }}
+          >
             <div className="container col-md-4 col-sm-12 col-xs-12 p-2">
               {this.state.onlineUsers.map((item) => (
                 <ChatList
@@ -362,10 +413,7 @@ export class Chat extends Component {
               ))}
             </div>
 
-            <div
-              className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12"
-              style={{ height: "60vh", overflow: "auto" }}
-            >
+            <div className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12">
               <MessageList
                 className="message-list"
                 lockable={true}
@@ -375,7 +423,16 @@ export class Chat extends Component {
             </div>
           </div>
 
-          <div className="container p-1">
+          <div
+            // className="container p-1"
+            style={{
+              height: "auto",
+              width: "100vw",
+              // border: "2px solid #808080",
+              position: "fixed",
+              bottom: 0,
+            }}
+          >
             <div className="row">
               <table className="col-md-12 p-2">
                 <tr>
@@ -385,13 +442,15 @@ export class Chat extends Component {
                         className="form-control"
                         id="exampleFormControlTextarea1"
                         placeholder="Type your message here"
-                        rows="2"
+                        rows="1"
                         onChange={this.onInputChange}
                         value={this.state.inputMsg}
                         style={{
                           border: "1px solid black",
-                          width: "inherit",
+                          width: "calc(100vw - 225px)",
                           resize: "none",
+                          marginLeft: "15px",
+                          borderRadius: "20px",
                         }}
                       ></textarea>
                     </div>
@@ -401,29 +460,39 @@ export class Chat extends Component {
                     <ImageUploader
                       onChange={async (pictureFiles, pictureDataURLs) => {
                         /* upload image to s3 bucket */
-                        console.log("upload images to s3 bucket")
+                        console.log("upload images to s3 bucket");
                         if (pictureFiles.length <= 0) {
-                            alert("please upload image before submit")
-                            return;
+                          alert("please upload image before submit");
+                          return;
                         }
-                        console.log(pictureFiles)
+                        console.log(pictureFiles);
                         let user_id = localStorage.getItem("_id");
-                
-                        // upload images by loop over all pictures
-                        let res = null
-                        try {
-                            const picture = pictureFiles[0]
 
-                            console.log("picture", picture)
-            
-                            const upload_time = Date.now().toString()
-                            const filename = picture.name.split('.')[0] + '_' + upload_time + '.' + picture.name.split('.')[1]
-                            console.log("filename:", filename)
-                            res = await uploadFile(picture.type, filename, "2racewithmePWA/public/images/" + user_id + "/", picture);
-                            
-                            console.log("res", res);
+                        // upload images by loop over all pictures
+                        let res = null;
+                        try {
+                          const picture = pictureFiles[0];
+
+                          console.log("picture", picture);
+
+                          const upload_time = Date.now().toString();
+                          const filename =
+                            picture.name.split(".")[0] +
+                            "_" +
+                            upload_time +
+                            "." +
+                            picture.name.split(".")[1];
+                          console.log("filename:", filename);
+                          res = await uploadFile(
+                            picture.type,
+                            filename,
+                            "2racewithmePWA/public/images/" + user_id + "/",
+                            picture
+                          );
+
+                          console.log("res", res);
                         } catch (e) {
-                            console.log(e);
+                          console.log(e);
                         }
 
                         this.setState({
@@ -443,59 +512,70 @@ export class Chat extends Component {
                       singleImage={true}
                       withLabel={false}
                       withIcon={false}
-                      buttonText={<AiFillCamera />}
+                      buttonText={<AiFillCamera size={40} color={"#2B8D8D"} />}
+                      className="fileupload-container"
+                      fileContainerStyle={{ all: "initial" }}
+                      labelStyles={{ all: "initial" }}
+                      errorStyle={{ all: "initial" }}
+                      buttonStyles={{ all: "initial" }}
+                      buttonClassName="fileupload-button"
                     />
                   </td>
                   <td>
-                    <div class="fileContainer">
+                    <div class="fileupload-container">
                       <button
                         onClick={() => {
                           this.upload.click();
                         }}
                         type="button"
-                        class="chooseFileButton "
+                        class="fileupload-button "
                       >
-                        <AiFillVideoCamera />
+                        <AiFillVideoCamera size={40} color={"#2B8D8D"} />
                       </button>
                     </div>
                   </td>
                   <td>
-                    <div class="fileContainer">
+                    <div class="fileupload-container">
                       <button
                         onClick={
                           this.state.isRecording ? this.stop : this.start
                         }
                         type="button"
-                        class="chooseFileButton "
+                        class="fileupload-button "
                         style={{ background: recordBg }}
                       >
-                        <AiFillAudio />
+                        <AiFillAudio size={40} color={"#2B8D8D"} />
                       </button>
                     </div>
                   </td>
                   <td>
                     <AudioReactRecorder
-                        canvasWidth={0}
-                        canvasHeight={0}
-                        state={recordState}
-                        onStop={this.onStop}
-                      />
+                      canvasWidth={0}
+                      canvasHeight={0}
+                      state={recordState}
+                      onStop={this.onStop}
+                    />
+                  </td>
+                  <td>
+                    <div class="fileupload-container">
+                      <button
+                        type="button"
+                        class="fileupload-button"
+                        onClick={this.onSendClickPublish}
+                        style={{
+                          marginRight: "15px",
+                          background: "green",
+                          padding: "5px",
+                        }}
+                      >
+                        <AiOutlineSend size={35} color={"white"} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               </table>
             </div>
-            <div className="row">
-              <div className="col pl-2 pr-2">
-                <button
-                  className="btn btn-success"
-                  onClick={this.onSendClickPublish}
-                  style={{ width: "100%", height: "3rem" }}
-                >
-                  Send
-                </button>
-              </div>
-              {preview}
-            </div>
+            {preview}
           </div>
         </div>
       </div>

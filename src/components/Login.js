@@ -31,12 +31,12 @@ export default function Login(props) {
 
         login(usertype, username.value, password.value)
             .then((data) => {
-                alert("login successfully!")
                 console.log("data:", data)
                 props.setIsLoggedIn(true)
                 setUsername({value: '', error: ''})
                 setPassword({value: '', error: ''})
-                props.history.push('/Chat')
+                const url = '/user/' + data.user.id + '/chatMenu'
+                props.history.push(url)
             })
             .catch((error) => {
                 alert("Error occur on login")

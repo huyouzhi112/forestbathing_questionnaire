@@ -53,7 +53,7 @@ export default function UserProfile(props) {
             <View style={styles.photo_container}>
                 <Image
                     style={styles.photo}
-                    source={{ uri: "/asset/resident.jpeg" }}
+                    source={{ uri: "/asset/user.png" }}
                 />
                 <TouchableOpacity
                     style={styles.circle}

@@ -2,20 +2,17 @@ import React, { lazy, Suspense, useState } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import "./components/style.css"
 
-
 //Import all components
-import Navbar from "./components/Navbar";
 const Landing = lazy(() => import("./components/Landing"));
-const TextMessage = lazy(() => import("./components/TextMessage"));
-const Login = lazy(() => import("./components/Login"));
 const ResetPassword = lazy(() => import("./components/ResetPassword"));
 const Register = lazy(() => import("./components/Register"));
-const Imageupload = lazy(() => import("./components/Imageupload"));
 const Chat = lazy(() => import("./components/Chat"));
-const Fileupload = lazy(() => import("./components/Fileupload"))
-const ChatList = lazy(()=>import("./components/ChatList"))
 const UserProfile = lazy(()=>import("./components/UserProfile"))
 const ResidentProfile = lazy(()=>import("./components/ResidentProfile"))
+const ChatNavigation = lazy(()=>import("./components/ChatNavigation"))
+const RecordAudio = lazy(()=>import("./components/RecordAudio"))
+const SendMedia = lazy(()=>import("./components/SendMedia"))
+const ChatMenu = lazy(() => import("./components/ChatMenu"));
 
 //wait for render
 const renderLoader = () => (
@@ -37,16 +34,16 @@ const App = function () {
             <Suspense fallback={renderLoader()}>
                 <Switch>
                     <Route path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
-                    {/* <Route path="/text/" exact component={TextMessage} /> */}
-                    {/* <Route path="/image/" exact component={Imageupload} /> */}
-                    {/* <Route exact path='/Login' render={(routeProps) => <Login {...{ setIsLoggedIn, setUsertype, ...routeProps }} />} /> */}
-                    <Route path="/ResetPassword" component={ResetPassword} />
-                    <Route path="/Register" component={Register} />
-                    {/* <Route path="/Fileupload" component={Fileupload} /> */}
-                    <Route path="/UserProfile" component={UserProfile} />
-                    <Route path="/ResidentProfile" component={ResidentProfile} />
-                    <Route path="/ChatList" component={ChatList} />
-                    <Route path="/Chat/" component={Chat} />
+                    <Route path="/resetPassword" component={ResetPassword} />
+                    <Route path="/register" component={Register} />
+                    <Route path="/user/:userId/userProfile" component={UserProfile} />
+                    <Route path="/user/:userId/residentProfile" component={ResidentProfile} />
+                    <Route path="/user/:userId/chat" component={Chat} />
+                    <Route path="/user/:userId/chatMenu" component={ChatMenu} />
+                    <Route path="/user/:userId/recordAudio" component={RecordAudio} />
+                    <Route path="/user/:userId/sendMediaImage" render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/sendMediaVideo" render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/sendMediaAudio" render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
                 </Switch>
             </Suspense>
         </Router>

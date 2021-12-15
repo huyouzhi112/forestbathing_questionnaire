@@ -48,7 +48,7 @@ export default function ResidentProfile(props) {
             <View style={styles.photo_container}>
                 <Image
                     style={styles.photo}
-                    source={{ uri: "/asset/resident.jpeg" }}
+                    source={{ uri: "/asset/resident.png" }}
                 />
                 <View style={styles.circle} />
             </View>
