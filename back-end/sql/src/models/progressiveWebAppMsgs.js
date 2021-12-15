@@ -32,10 +32,6 @@ module.exports = sequelize.define("progressiveWebAppMsgs", {
     type: Sequelize.STRING,
     allowNull: false
   },
-  userId: {
-    type: Sequelize.STRING,
-    allowNull: false
-  },
   recipientUserId: {
     type: Sequelize.STRING,
     allowNull: false

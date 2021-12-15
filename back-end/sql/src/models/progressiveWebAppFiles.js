@@ -33,10 +33,6 @@ path: {
 date: Sequelize.DATE,
 createdAt: Sequelize.DATE,
 updatedAt: Sequelize.DATE,
-userId: {
-  type: Sequelize.STRING,
-  allowNull: false
-},
 recipientUserId: {
   type: Sequelize.STRING,
   allowNull: false

@@ -97,6 +97,7 @@ router.post("/", async function (req, res) {
       recipientUsername: data.recipientUsername,
       message: data.message,
       date: data.date,
+      recipientUserId: data.recipientUserId
     };
     const aggregateData = await DB.create(preData);
     
