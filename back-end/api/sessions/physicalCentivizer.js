@@ -505,6 +505,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 [ 0, 0, 0, 0, 0, 0, 0], 
                 [ 0, 0, 0, 0, 0, 0, 0], 
                 [ 0, 0, 0, 0, 0, 0, 0], 
+                [ 0, 0, 0, 0, 0, 0, 0], 
                 [ 0, 0, 0, 0, 0, 0, 0]
             ];
             for (var i = 0; i < 12; i++) {
@@ -514,7 +515,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 // dailyAverageSpeed.push(array)
                 // dailyAverageSpeedInstances.push(array)
             }
-            for (var i = 0; i < 51; i++) {
+            for (var i = 0; i < 52; i++) {
                 let array7 = new Array(7).fill(0)
                 let array2 = new Array(2).fill(0)
                 // dailyMinutesByWeek.push(array7)
@@ -623,7 +624,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     }
                     else {
                         if (dailyMinutesCounter == 0) continue
-                        if (weekCounter > 49) break;
+                        if (weekCounter > 50) break;
                         dailyMinutesByWeek[weekCounter][dailyMinutesCounter] = dailyMinutes[i][j]
                         dailyAverageSpeedByWeek[weekCounter][dailyMinutesCounter] = dailyAverageSpeed[i][j]
                         dailyMinutesCounter++;

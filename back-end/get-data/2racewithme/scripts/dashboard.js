@@ -241,7 +241,7 @@ async function main(){
             minutesArrayCopy.push(minutesNestedArrayCopy)
         }
         var weeklyMinutesArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (var i = 0; i < 50; i++) {
+        for (var i = 0; i < 51; i++) {
             var weeklyMinutesNestedArrayCopy = []
             for (var j = 0; j < 7; j++) {
                 weeklyMinutesNestedArrayCopy.push(dailyMinutesByWeek[i][j])
@@ -419,7 +419,7 @@ async function main(){
                 minutesBarChart.update();
             }
             else if (on_weekly_minutes_chart) {
-                if (currWeekMinutes < 49)
+                if (currWeekMinutes < 50)
                     currWeekMinutes++;
                 for (var i = 0; i < 7; i++) {
                     minutesBarChart.data.datasets[0].data.pop()
@@ -449,7 +449,7 @@ async function main(){
             speedArrayCopy.push(speedNestedArrayCopy)
         }
         var weeklyAverageSpeedArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (var i = 0; i < 50; i++) {
+        for (var i = 0; i < 51; i++) {
             var weeklyAverageSpeedNestedArrayCopy = []
             for (var j = 0; j < 7; j++) {
                 weeklyAverageSpeedNestedArrayCopy.push(dailyAverageSpeedByWeek[i][j])
@@ -612,7 +612,7 @@ async function main(){
                 averageSpeedBarChart.update();
             }
             else if (on_weekly_speed_chart) {
-                if (currWeekSpeed < 49)
+                if (currWeekSpeed < 50)
                     currWeekSpeed++;
                 for (var i = 0; i < 7; i++) {
                     averageSpeedBarChart.data.datasets[0].data.pop()
@@ -643,12 +643,18 @@ async function main(){
             distanceArrayCopy.push(distanceNestedArrayCopy)
         }
         var weeklyDistanceArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (var i = 0; i < 50; i++) {
+        for (var i = 0; i < 51; i++) {
             var weeklyDistanceNestedArrayCopy = []
             for (var j = 0; j < 7; j++) {
                 weeklyDistanceNestedArrayCopy.push(dailyMinutesByWeek[i][j]*dailyAverageSpeedByWeek[i][j]/60)
             }
             weeklyDistanceArrayCopy.push(weeklyDistanceNestedArrayCopy)
+        }
+        let week51 = []
+        if (week51.length == 0) {
+            for (var j = 0; j < 7; j++) {
+                week51.push(dailyMinutesByWeek[50][j]*dailyAverageSpeedByWeek[50][j]/60)
+            }
         }
         let distanceInYear = userData.distanceInYear || []
 
@@ -802,13 +808,16 @@ async function main(){
                 distanceBarChart.update();
             }
             else if (on_weekly_distance_chart) {
-                if (currWeekDistance < 49)
+                if (currWeekDistance < 50)
                     currWeekDistance++;
                 for (var i = 0; i < 7; i++) {
                     distanceBarChart.data.datasets[0].data.pop()
                 }
                 for (var i = 0; i < 7; i++) {
-                    distanceBarChart.data.datasets[0].data.push(weeklyDistanceArrayCopy[currWeekDistance][i])
+                    if (currWeekDistance == 50)
+                        distanceBarChart.data.datasets[0].data.push(week51[i])
+                    else
+                        distanceBarChart.data.datasets[0].data.push(weeklyDistanceArrayCopy[currWeekDistance][i])
                 }
                 weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance+1][0])] + " " + (Number(weekStartDates[currWeekDistance+1][1])-1);
                 if ((Number(weekStartDates[currWeekDistance+1][1])-1) == 0)
