@@ -109,7 +109,6 @@ router.post('/data', async function(req, res) {
             game_data.dataList.forEach(row => {
                 row.ip_address = getipaddress.getIp(req)
             })
-            await race_with_me_data.sync({alter:true});
             const data_response = await race_with_me_data.bulkCreate(game_data.dataList);
             return res.status(201).json({
                 success: true,
@@ -224,6 +223,8 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
         
         // console.log(req.query);
         let timeFilterOptions;
+        let residentProfiles = []
+        let unitDetails = []
         // If we have both startTime and endTime
         if (req.query.startTime && req.query.endTime) {
             const startTime = new Date(req.query.startTime);
@@ -295,7 +296,39 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
                     ['timestamp', 'ASC']
                 ]
             });
+        } else if (dataType == 'epau-data'){
+            const epau = await EPAUSQL.findByPk(
+                req.params.userId,
+                { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+            );
+            if (!epau) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Unable to fetch account"
+                })
+            }
+            residentProfiles = await epau.getResidents();
+            unitDetails = await PhysicalUnitManagerSQL.findAll({
+                where:{managerId:epau.id},
+                attributes:{exclude:['createdAt', 'updatedAt']}
+            })
+            userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions)
+            
+        } else if (dataType == "admin-data"){
+            const adminDetails = await AdminSQL.findByPk(req.params.userId)
+            if(adminDetails.affiliationId){
+                residentProfiles = await ResidentSQL.findAll({
+                    where:{TemporaryAffiliationControllerId:adminDetails.affiliationId},
+                    attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
+                })
+            }
+            unitDetails = await PhysicalUnitManagerSQL.findAll({
+                where:{managerId:adminDetails.id},
+                attributes:{exclude:['createdAt', 'updatedAt']}
+            })
+            userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions)
         }
+
         // Follow the same logic as for the "/:dataType/:userId" route
         console.log("user data count", userData.length);
         if (userData.length < 1) {
@@ -349,6 +382,49 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
 
 // So we can use it in two places
 const distancePerPedal =  0.00675 // in km
+async function getUserData(residentProfiles,unitDetails,timeFilterOptions = null){
+    if( residentProfiles && residentProfiles.length > 0 && unitDetails && unitDetails.length > 0)
+    {
+        return await race_with_me_data.findAll({
+            where:{
+                $or: [
+                    {
+                        user_id: residentProfiles.map(resident => resident.id),
+                        ...(timeFilterOptions && {timestamp:timeFilterOptions})
+                    }, 
+                    {
+                        unit_id: unitDetails.map(unit => unit.id),
+                        ...(timeFilterOptions && {timestamp:timeFilterOptions})
+                    }
+                ]
+            },
+            order: [
+                ['timestamp', 'ASC']
+            ],
+        })
+    }else if (residentProfiles && residentProfiles.length > 0){
+        return await race_with_me_data.findAll({
+            where:{
+                    user_id: residentProfiles.map(resident => resident.id),
+                    ...(timeFilterOptions && {timestamp:timeFilterOptions})
+            },
+            order: [
+                ['timestamp', 'ASC']
+            ],
+        })
+    }else if (unitDetails && unitDetails.length > 0){
+        return await race_with_me_data.findAll({
+            where:{
+                unit_id: unitDetails.map(unit => unit.id),
+                ...(timeFilterOptions && {timestamp:timeFilterOptions})
+            },
+            order: [
+                ['timestamp', 'ASC']
+            ],
+        })
+    }
+    return [];
+}
 
 router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
     try {
@@ -358,6 +434,8 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 message:"Unauthorized"
             })
         }
+        let residentProfiles = []
+        let unitDetails = []
         let userData = []
         const dataType = req.params.dataType
         if (dataType == 'user-data'){
@@ -378,6 +456,37 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     ['timestamp', 'ASC']
                 ],
         })
+        } else if (dataType == 'epau-data'){
+            const epau = await EPAUSQL.findByPk(
+                req.params.userId,
+                { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+            );
+            if (!epau) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Unable to fetch account"
+                })
+            }
+            residentProfiles = await epau.getResidents();
+            unitDetails = await PhysicalUnitManagerSQL.findAll({
+                where:{managerId:epau.id},
+                attributes:{exclude:['createdAt', 'updatedAt']}
+            })
+            userData = await getUserData(residentProfiles,unitDetails)
+            
+        } else if (dataType == "admin-data"){
+            const adminDetails = await AdminSQL.findByPk(req.params.userId)
+            if(adminDetails.affiliationId){
+                residentProfiles = await ResidentSQL.findAll({
+                    where:{TemporaryAffiliationControllerId:adminDetails.affiliationId},
+                    attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
+                })
+            }
+            unitDetails = await PhysicalUnitManagerSQL.findAll({
+                where:{managerId:adminDetails.id},
+                attributes:{exclude:['createdAt', 'updatedAt']}
+            })
+            userData = await getUserData(residentProfiles,unitDetails)
         }
         if(userData.length >=1)
         {

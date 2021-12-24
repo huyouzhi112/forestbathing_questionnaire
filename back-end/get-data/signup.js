@@ -113,7 +113,7 @@ async function signUpUser(username, password, first_name, last_name, email, phon
             affiliation_id = current_affiliastion[0].id
         }
     }
-    if(!affiliation_id)
+    if(!affiliation_id && user_type === global.admin)
         alert("Affiliation Does not exit")
     else
         await signUp(username, password, first_name, last_name, email, phone, unitId, user_type, afflication_name, affiliation_address,affiliation_id)
