@@ -37,6 +37,10 @@ recipientUserId: {
   type: Sequelize.STRING,
   allowNull: false
 },
+recipientUnitId: {
+  type: Sequelize.STRING,
+  allowNull: false
+},
 profileImgSource: {
   type: Sequelize.STRING,
   allowNull: true

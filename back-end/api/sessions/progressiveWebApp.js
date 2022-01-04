@@ -27,12 +27,14 @@ console.log("env:", process.env)
 /**
  * Get request for the frontend to fetch all the messages recived by userId
  */
-router.get('/:userId', async (req, res) => {
-  console.log(req.params.userId);
-
+router.get('/:unitId', async (req, res) => {
+  // console.log(req.params.userId);
+  const unitId = req.params.unitId;
+  const userId = req.query.userId;
   const textData = await progressiveWebAppMsgs.findAll({
     where: {
-      recipientUserId: req.params.userId
+      recipientUnitId: unitId,
+      recipientUserId: userId
     },
     // We will do the sorting on frontend
     // order: [
@@ -46,7 +48,8 @@ router.get('/:userId', async (req, res) => {
 
   const mediaData = await progressiveWebAppFiles.findAll({
     where: {
-      recipientUserId: req.params.userId
+      recipientUnitId: unitId,
+      recipientUserId: userId
     },
   });
 
