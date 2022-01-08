@@ -21,11 +21,12 @@ const getUserData = async (participantNumber) => {
 }
 
 /**
- * Get the data for the leaderboard
+ * Get the top 8 player data for the given gameName and also data with given participant number
  * @param {string} gameName The game name
- * @returns Return a list of top 8 players with given game name
+ * @param {string} participantNumber The participant number
+ * @returns An object containing scoreData of top 8 players and userData for the data played by given participant number
  */
-const getScoreData = async (gameName) => {
+const getScoreData = async (gameName, participantNumber) => {
   const scoreData = await dbLtc.findAll({
     where: {
       name: gameName
@@ -38,12 +39,15 @@ const getScoreData = async (gameName) => {
     order: [
       [sequelize.col('finalScore'), 'DESC']
     ],
-    limit: 8
+
   });
 
-
-  // console.log(scoreData);
-  return scoreData
+  const returnData = {
+    userData: scoreData.find(d => d.participantNumber === participantNumber), // will be undefined if no such user
+    scoreData: scoreData.slice(0, Math.min(scoreData.length, 8))
+  }
+  // console.log(returnData);
+  return returnData;
 }
 
 module.exports = { 

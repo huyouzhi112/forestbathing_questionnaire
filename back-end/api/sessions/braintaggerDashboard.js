@@ -32,15 +32,16 @@ router.get('/user-game-data/:participantNumber', async (req, res) => {
 /**
  * Get score data
  */
-router.get('/game-score-data/:gameName', async (req, res) => {
+router.get('/game-score-data/:participantNumber/:gameName', async (req, res) => {
   const {
-    gameName
+    gameName,
+    participantNumber
   } = req.params;
 
   try {
     return res.status(200).json({
       success: true,
-      data: await getScoreData(gameName)
+      data: await getScoreData(gameName, participantNumber)
     })
   } catch (err) {
     console.error(err);
