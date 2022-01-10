@@ -1,6 +1,6 @@
 const dbLtc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
 const dbLtcTrials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
-const { Op, Sequelize } = require('sequelize');
+const { Sequelize } = require('sequelize');
 const sequelize = require('sequelize');
 
 
@@ -14,7 +14,7 @@ const getUserData = async (participantNumber) => {
     where: { 
       participantNumber: participantNumber,
     },
-    attributes: ['name', 'startTime', 'endTime', 'createdAt']
+    attributes: ['name', 'startTime', 'endTime', 'createdAt', 'finalScore']
   });
   // console.log(userData)
   return userData
@@ -50,7 +50,67 @@ const getScoreData = async (gameName, participantNumber) => {
   return returnData;
 }
 
+
+/**
+ * A helper function getting the data for accuracy and reactionTime with given trials data
+ *  - accuracy = (correct hit + correct rejection) / (correct hit + correct rejection + false alarm + miss)
+ *  - reaction time = median of reaction times for all trials
+ * @param {List} data A list of objects with fields reactionTime, interactionType
+ * @return An object with fields accuracy and reactionTime
+ */
+const getAccuracyAndReactionTimeDataFromGame = (data) => {
+  let numCorrect = 0;
+  const reactionTimes = [];
+  data.forEach(d => {
+    if (d.interactionType === 'correct hit' || d.interactionType === 'correct rejection') {
+      numCorrect ++;
+    }
+    reactionTimes.push(d.reactionTime)
+  });
+  reactionTimes.sort();
+  console.log(reactionTimes)
+  return {
+    accuracy: numCorrect / data.length,
+    reactionTime: reactionTimes.length === 0 ? 0 : reactionTimes[Math.floor(reactionTimes.length / 2)]
+  }
+}
+
+
+/**
+ * Get all accuracy and reaction time data with given game name
+ * @param {string} gameName The name of a game
+ * @returns A list of objects with fields id, participantNumber, finalScore, reactionTime, and accuracy
+ */
+const getAccuracyAndReactionTimeData = async (gameName) => {
+  const gameData = await dbLtc.findAll({
+    where: {
+      name: gameName
+    },
+    attributes: ['id', 'participantNumber', 'finalScore', 'createdAt']
+  });
+
+  const data = [];
+  for (let i = 0; i < gameData.length; i ++) {
+    const trialData = await dbLtcTrials.findAll({
+      where: {
+        cognitiveCentivizerId: gameData[i].id,
+      },
+      attributes: ['reactionTime', 'interactionType']
+    });
+    data.push({
+      participantNumber: gameData[i].participantNumber,
+      finalScore: gameData[i].finalScore,
+      createdAt: gameData[i].createdAt,
+      ...getAccuracyAndReactionTimeDataFromGame(trialData)
+    })
+  }
+
+  return data;
+};
+
+
 module.exports = { 
   getUserData,
-  getScoreData
+  getScoreData,
+  getAccuracyAndReactionTimeData
 }
