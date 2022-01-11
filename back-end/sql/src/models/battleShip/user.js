@@ -1,0 +1,37 @@
+"use strict";
+
+const Sequelize = require('sequelize')
+const sequelize = require('../../../database/connection')
+
+module.exports= sequelize.define("battleShipUser",{
+  id: {
+    type: Sequelize.UUID,
+    defaultValue:Sequelize.UUIDV4,
+    primaryKey: true,
+  },
+  email: {
+    type: Sequelize.STRING,
+    unique: true,
+    allowNull: false
+  },
+  birth_date: {
+    type: Sequelize.DATE,
+    allowNull: true
+  },
+  salt: {
+    type: Sequelize.STRING,
+    allowNull: false
+  },
+  saltedHash: {
+    type: Sequelize.STRING,
+    allowNull: false
+  },
+  deviceId: {
+    type: Sequelize.STRING,
+    unique: true
+  },
+ createdAt:Sequelize.DATE,
+ updatedAt:Sequelize.DATE,
+})
+
+

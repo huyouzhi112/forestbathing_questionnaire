@@ -265,3 +265,10 @@ exports.braintagger_researcher_platform_user_POST_schema = Joi.object().keys({
   job_title: job_title,
   organization: organization,
 });
+
+exports.battleShipUser_POST_schema = Joi.object().keys({
+  username: email,
+  password: password,
+  birth_date: birth_date,
+  deviceId: Joi.string().min(1).max(30).alphanum().required(),
+});

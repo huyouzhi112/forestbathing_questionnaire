@@ -62,7 +62,10 @@ exports.login = async function(req, res, DB) {
                 user_type = global.centivizerpeople
             }else if(user_type=="cognitiveresearchers"){
                 user_type = global.researcher
-            }else{
+            }else if(user_type=="battleshipusers"){
+                user_type = global.battle_ship.user
+            }
+            else{
                 console.log(user_type)
                 throw Error("Invalid user type for login")
             }
