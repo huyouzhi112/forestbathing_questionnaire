@@ -14,6 +14,14 @@ module.exports= sequelize.define("battleShipUser",{
     unique: true,
     allowNull: false
   },
+  username: {
+    type: Sequelize.STRING,
+    validate: {
+      len: [4, 30]
+    },
+    unique: true,
+    allowNull: false
+  },
   birth_date: {
     type: Sequelize.DATE,
     allowNull: true

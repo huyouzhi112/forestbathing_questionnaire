@@ -267,8 +267,9 @@ exports.braintagger_researcher_platform_user_POST_schema = Joi.object().keys({
 });
 
 exports.battleShipUser_POST_schema = Joi.object().keys({
-  username: email,
-  password: password,
+  username: username,
+  email: email.required(),
+  password: password.required(),
   birth_date: birth_date,
   deviceId: Joi.string().min(1).max(30).alphanum().required(),
 });

@@ -32,7 +32,8 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
         try {
             await UserSQL.sync({alter:true})
             const user = await UserSQL.create({
-                email: req.body.username,
+                username: req.body.username,
+                email: req.body.email,
                 salt: newUser.salt,
                 saltedHash: newUser.saltedHash,
                 deviceId: req.body.deviceId,
@@ -42,7 +43,7 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
                 success: true,
                 message: 'User created successfully',
                 id: user.id,
-                username: user.email
+                username: user.username
             });
         } catch (error) {
             if ('errors' in error){
@@ -55,7 +56,7 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
     }
 );
 
-router.post('/login', celebrate({ body: AuthenticateValidation.login_with_email }), 
+router.post('/login', celebrate({ body: AuthenticateValidation.login }), 
     function (req, res) {
         login.login(req, res, UserSQL);
     }
