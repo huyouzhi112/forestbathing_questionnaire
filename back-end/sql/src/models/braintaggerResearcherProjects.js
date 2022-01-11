@@ -16,21 +16,21 @@ module.exports = sequelize.define("braintaggerResearcherProjects", {
   projectResearchLocation: Sequelize.STRING,
   projectResearchPurpose: Sequelize.STRING,
   // Project Timeline
-  projectStartDate: null,
-  projectEndDate: null,
+  projectStartDate: Sequelize.STRING,
+  projectEndDate: Sequelize.STRING,
   // Privacy Settings
   projectVisibility: Sequelize.STRING,
   projectEmailVisibility: Sequelize.STRING,
   // ----- Members Page ------
-  inviteMembers: {},
+  inviteMembers: Sequelize.STRING,
   inviteMemberEmail: Sequelize.STRING,
   inviteMembersAccountType: Sequelize.STRING,
   // ----- Game Design Page ------
   // Initial Setup
   projectLanguage: Sequelize.STRING,
   projectOnlineOffline: Sequelize.STRING,
-  randomGameOrder: "random",
-  games: [],
+  randomGameOrder: Sequelize.STRING,
+  games: Sequelize.STRING,
   // Game Customization
   // Game Setup Questions
   tagMeGameParams: Sequelize.STRING,
@@ -119,9 +119,9 @@ module.exports = sequelize.define("braintaggerResearcherProjects", {
   gameBiggerHolesBottom: Sequelize.STRING,
   gameBiggerCongruentTrials: Sequelize.STRING,
   // Experiment Process
-  participantID: [],
+  participantID: Sequelize.STRING,
   projectDescriptionPage: Sequelize.STRING,
-  projectDemographicInfo: [],
+  projectDemographicInfo: Sequelize.STRING,
   projectInstituteLogo: Sequelize.STRING,
   // Data
   projectAccessData: Sequelize.STRING,
