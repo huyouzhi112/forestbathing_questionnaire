@@ -20,7 +20,7 @@ router.post("/", async function (req, res) {
   logger.debug(req);
   try {
     let data = req.body;
-    let braintaggerResearcherUsers = braintaggerResearcherProjects;
+    let db = braintaggerResearcherProjects;
     let preData = {
       projectName: data.projectName,
       projectResearchLocation: data.projectResearchLocation,
@@ -122,7 +122,8 @@ router.post("/", async function (req, res) {
       submissionNotes: data.submissionNotes,
       date: data.date,
     };
-    const aggregateData = await braintaggerResearcherProjects.create(preData);
+    const aggregateData = await db.create(preData);
+    // console.log(aggregateData);
 
     return res.status(200).json({
       success: true,
