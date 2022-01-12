@@ -15,6 +15,9 @@ const braintaggerResearcherUsers = require("../../sql/src/models/braintaggerRese
 const errors_list = require("../../controllers/errors");
 const SignupEditValidation = require("../../request-schemas/accounts/signup_edit");
 
+//NEW: Logout
+const logout = require('../../controllers/logout')
+
 router.post("/", async function (req, res) {
   logger.debug("POST /");
   logger.debug(req);
@@ -228,7 +231,8 @@ router.post(
     body: SignupEditValidation.braintagger_researcher_platform_user_POST_schema,
   }),
   async function (req, res) {
-    if (!req.body.username || !req.body.password) {
+    const reqFields = [req.body.email, req.body.username, req.body.password, req.body.first_name, req.body.last_name];
+    if (reqFields.every((field)=>{field})) {
       return errors_list.username_or_password_missing(res);
     }
 
@@ -298,10 +302,10 @@ router.post(
 
 router.post("/login", async function (req, res) {
   console.log(req.body);
-  if (!req.body.username && !req.body.email) {
+  if (!req.body.email) {
     return res.status(400).json({
       success: false,
-      message: "Username/Email is missing from request",
+      message: "Email is missing from request",
     });
   }
   if (!req.body.password) {
@@ -313,17 +317,17 @@ router.post("/login", async function (req, res) {
 
   try {
     let user;
-    if (!req.body.username.toString().includes("@")) {
+    // if (!req.body.username.toString().includes("@")) {
+    //   user = await braintaggerResearcherUsers.findOne({
+    //     where: { username: req.body.username },
+    //     attributes: { exclude: ["createdAt", "updatedAt"] },
+    //   });
+    // } else {
       user = await braintaggerResearcherUsers.findOne({
-        where: { username: req.body.username },
+        where: { email: req.body.email },
         attributes: { exclude: ["createdAt", "updatedAt"] },
       });
-    } else {
-      user = await braintaggerResearcherUsers.findOne({
-        where: { email: req.body.username },
-        attributes: { exclude: ["createdAt", "updatedAt"] },
-      });
-    }
+    // }
     if (!user) {
       return res.status(404).json({
         success: false,
@@ -364,6 +368,11 @@ router.post("/login", async function (req, res) {
       message: error.message,
     });
   }
+});
+
+router.post('/logout',
+     function (req, res) {
+    logout.logout(req, res, braintaggerResearcherUsers);
 });
 
 module.exports = router;
