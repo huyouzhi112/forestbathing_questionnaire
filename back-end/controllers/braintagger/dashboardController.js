@@ -1,3 +1,5 @@
+// This is used for BrainTagger Dashboard fetching the nessary data (currently all used for LTC)
+
 const dbLtc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
 const dbLtcTrials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
 const { Sequelize } = require('sequelize');
@@ -109,8 +111,50 @@ const getAccuracyAndReactionTimeData = async (gameName) => {
 };
 
 
+/**
+ * Get all LTC home names
+ * @returns A list of strings represeting the LTC home names
+ */
+const getLTCHomeNames= async () => {
+  const nameData = await dbLtc.findAll({
+    attributes: [
+      [Sequelize.fn('DISTINCT', Sequelize.col('LTCName')), 'LTCName']
+    ]
+  });
+  // console.log('names', nameData);
+  const returnData = [];
+  nameData.forEach(d => {
+    returnData.push(d.LTCName);
+  })
+  return returnData;
+}
+
+/**
+ * Get all the participant numbers with given LTC home name
+ * @param {string} ltcName The LTC home name
+ * @returns A list of strings representing the participant numbers of this LTC home 
+ */
+const getLTCHomeParticipantNumbers = async (ltcName) => {
+  const participantData = await dbLtc.findAll({
+    where: {
+      LTCName: ltcName
+    },
+    attributes: [
+      [Sequelize.fn('DISTINCT', Sequelize.col('participantNumber')), 'participantNumber']
+    ]
+  });
+  const returnData = [];
+  participantData.forEach(d => {
+    returnData.push(d.participantNumber);
+  });
+  return returnData;
+};
+
+
 module.exports = { 
   getUserData,
   getScoreData,
-  getAccuracyAndReactionTimeData
+  getAccuracyAndReactionTimeData,
+  getLTCHomeNames,
+  getLTCHomeParticipantNumbers
 }

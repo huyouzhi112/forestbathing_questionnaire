@@ -1,8 +1,10 @@
+// This is used for BrainTagger Dashboard fetching the nessary data (currently all used for LTC)
+
 "use strict";
 
 const express = require('express');
 const router = express.Router();
-const { getUserData, getScoreData, getAccuracyAndReactionTimeData } = require('../../controllers/braintagger/dashboardController');
+const { getUserData, getScoreData, getAccuracyAndReactionTimeData, getLTCHomeNames, getLTCHomeParticipantNumbers } = require('../../controllers/braintagger/dashboardController');
 
 // TODO: when authentication is done, add authentication middleware
 
@@ -73,5 +75,46 @@ router.get('/game-accuracy-reaction-data/:gameName', async (req, res) => {
     })
   }
 })
+
+/**
+ * Get all the LTC home name
+ */
+router.get('/home-names', async (req, res) => {
+  try {
+    return res.status(200).json({
+      success: true,
+      data: await getLTCHomeNames()
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({
+      success: false,
+      message: "Interior Server Error"
+    });
+  }
+});
+
+
+/**
+ * Get all the participant number with given LTC home name
+ */
+router.get('/participant-numbers/:ltcName', async (req, res) => {
+  const { 
+    ltcName
+  } = req.params;
+  try {
+    return res.status(200).json({
+      success: true,
+      data: await getLTCHomeParticipantNumbers(ltcName)
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({
+      success: false,
+      message: "Interior Server Error"
+    });
+  }
+});
+
 
 module.exports = router;
