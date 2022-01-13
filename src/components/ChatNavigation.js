@@ -1,15 +1,24 @@
 import React, { useState, useRef, useCallback } from 'react'
 import { TouchableOpacity, StyleSheet, View, Text, Image, TextInput, SafeAreaView } from 'react-native'
-
+import { useParams, useHistory } from "react-router-dom"
+  
 
 export default function ChatNavigation(props) {
+    let params = useParams()
+    let history = useHistory()
+
+    const handleClickUserPhoto = () => {
+        console.log("click user photo")
+        let url = "/user/" + params.userId + "/userProfile"
+        history.push(url)
+    }
     
     return (
         <View style={styles.header_container}>
             <View style={styles.photo_container}>
                 <TouchableOpacity
                     style={styles.circle}
-                    onPress={()=>console.log("image clicked")}
+                    onPress={handleClickUserPhoto}
                 >   
                     <Image
                     style={styles.photo}

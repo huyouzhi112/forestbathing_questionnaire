@@ -38,12 +38,12 @@ const App = function () {
                     <Route path="/register" component={Register} />
                     <Route path="/user/:userId/userProfile" component={UserProfile} />
                     <Route path="/user/:userId/residentProfile" component={ResidentProfile} />
-                    <Route path="/user/:userId/chat" component={Chat} />
+                    <Route path="/user/:userId/chat/:residentId" exact component={Chat} />
                     <Route path="/user/:userId/chatMenu" component={ChatMenu} />
-                    <Route path="/user/:userId/recordAudio" component={RecordAudio} />
-                    <Route path="/user/:userId/sendMediaImage" render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
-                    <Route path="/user/:userId/sendMediaVideo" render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
-                    <Route path="/user/:userId/sendMediaAudio" render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:residentId/sendMediaImage" render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:residentId/sendMediaVideo" render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:residentId/recordAudio/" component={RecordAudio} />
+                    <Route path="/user/:userId/chat/:residentId/sendMediaAudio" render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
                 </Switch>
             </Suspense>
         </Router>

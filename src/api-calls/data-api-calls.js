@@ -22,8 +22,9 @@ export async function getSignedUrl(type, key) {
 }
 
 // upload 
-export async function uploadFile(fileType, fileName, filePath, fileContent) {
+export async function uploadFile(fileType, fileName, filePath, fileContent, title, recipientUserId) {
     console.log("upload file function called")
+    console.log(fileType)
 
     // get a signed url for upload data
     const current_time = Date.now()
@@ -33,18 +34,15 @@ export async function uploadFile(fileType, fileName, filePath, fileContent) {
     if (signedURL) {
         console.log("signed url: ", signedURL)
 
-    // upload file by the url
-    // let blobData = new Blob([new Uint8Array(array)], {type: 'image/jpeg'})
-
-        let fileData = new FormData();
-        fileData.append('file', fileContent);
+      // upload file by the url
+        let blobData = new Blob([fileContent], {type: fileType})
 
         const res = await fetch(signedURL, {
             method: 'PUT',
-            body: fileData,
+            body: blobData,
         })
 
-        console.log("file data:", fileData)
+        // console.log("file data:", fileData)
 
         console.log("res api:", res)
 
@@ -53,13 +51,14 @@ export async function uploadFile(fileType, fileName, filePath, fileContent) {
             // update the database after the file upload successfully to s3
             const db_data = {
                 userEmail: localStorage.getItem("email"),
+                userId:  localStorage.getItem("_id"),
                 userFirstName: localStorage.getItem("first_name"),
                 userLastName: localStorage.getItem("last_name"),
                 filename: fileName,
                 path: filePath,
+                title: title,
+                recipientUserId: recipientUserId,
                 date: current_time,
-                createdAt: current_time,
-                updatedAt: current_time,
             }
             const response = await postData("progressiveWebApp/fileUploadDbUpdate", "POST", db_data);
 
@@ -125,11 +124,10 @@ function postData(url = "", method, data = {}) {
 }
 
 // get residents of EPAU
-async function getResidentsOfEPAU() {
+export async function getResidentsOfEPAU() {
     try{
-        const res = await noBodyPostData(`EPAU/${localStorage.getItem("userID")}`, "GET")
-        console.log(res)
-        const UnitDetailsResponse = await noBodyPostData(`EPAU/${localStorage.getItem("userID")}/units`, "GET")
+        const res = await noBodyPostData(`EPAU/${localStorage.getItem("_id")}`, "GET")
+        const UnitDetailsResponse = await noBodyPostData(`EPAU/${localStorage.getItem("_id")}/units`, "GET")
         return {residentProfiles : res.residentProfiles,
             unitDetails : UnitDetailsResponse.unitDetails
         };

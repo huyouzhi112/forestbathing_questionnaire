@@ -5,7 +5,7 @@ import "react-chat-elements/dist/main.css";
 // import { ReactMediaRecorder } from "react-media-recorder";
 import AudioReactRecorder, { RecordState } from "audio-react-recorder";
 
-import { uploadFile } from "../api-calls/data-api-call";
+import { uploadFile } from "../api-calls/data-api-calls";
 
 import { MessageList } from "react-chat-elements";
 
@@ -14,12 +14,19 @@ import { ChatList } from "react-chat-elements";
 import { Avatar } from "react-chat-elements";
 import ImageUploader from "react-images-upload";
 import {
+  AiOutlineSmile,
   AiFillCamera,
   AiFillVideoCamera,
   AiFillAudio,
   AiOutlineCheck,
   AiOutlineSend,
 } from "react-icons/ai";
+
+import { 
+  FaSmile,
+  FaMicrophone,
+  FaCamera,
+  FaPhotoVideo } from "react-icons/fa";
 
 import { Image } from "react-native";
 
@@ -28,11 +35,11 @@ function renderVideo(
   { status, startRecording, stopRecording, mediaBlob }
 ) {
   return (
-    <div class="fileupload-container">
+    <div className="fileupload-container">
       <button
         onClick={this.state.isRecording ? stopRecording : startRecording}
         type="button"
-        class="fileupload-button"
+        className="fileupload-button"
         style={{ background: recordBg }}
       >
         <AiFillAudio />
@@ -161,19 +168,21 @@ export class Chat extends Component {
   };
 
   sendLocalData() {
-    let BACKEND_URL = "http://localhost:3001/api/progressiveWebApp/";
+    let BACKEND_URL = "http://localhost:8001/api/progressiveWebApp/";
     let data = {
       message: JSON.parse(localStorage.getItem("currentMsgs"))[
         JSON.parse(localStorage.getItem("currentMsgs")).length - 1
       ],
       userEmail: localStorage.getItem("email"),
-      // username: JSON.parse(),
+      userId:  localStorage.getItem("_id"),
       userFirstName: localStorage.getItem("first_name"),
       userLastName: localStorage.getItem("last_name"),
+      user_type: 'EPAU',
       date: new Date(),
+      recipientUserId: this.props.match.params.residentId,
     };
     data = JSON.stringify(data);
-    // console.log(data);
+    console.log(data);
     fetch(BACKEND_URL, {
       method: "POST",
       headers: {
@@ -192,75 +201,6 @@ export class Chat extends Component {
       });
   }
 
-  // image uploading
-  changePath = async (e) => {
-    console.log("change file");
-
-    const file = e.target.files[0];
-    if (!file) {
-      return;
-    }
-    // uploading to s3 bucket
-
-    let user_id = localStorage.getItem("_id");
-
-    // upload video
-    console.log("submit video to s3 bucket");
-    try {
-      const upload_time = Date.now().toString();
-      const filename =
-        file.name.split(".")[0] +
-        "_" +
-        upload_time +
-        "." +
-        file.name.split(".")[1];
-      console.log(filename);
-      console.log(file);
-      const filepath =
-        "2racewithmePWA/public/" +
-        file.type.split("/")[0] +
-        "s/" +
-        user_id +
-        "/";
-      const res = await uploadFile(file.type, filename, filepath, file);
-      console.log(res);
-      if (res) {
-        alert("upload file success!");
-      } else {
-        alert("upload file fail, please upload again!");
-      }
-    } catch (e) {
-      console.log(e);
-    }
-
-    // preview
-    let src,
-      preview,
-      type = file.type;
-
-    src = URL.createObjectURL(file);
-    preview = <video src={src} autoPlay loop controls />;
-    this.setState({
-      msgListComponentData: [
-        ...this.state.msgListComponentData,
-        {
-          position: "right",
-          type: "video",
-          text: 1,
-          data: {
-            videoURL: src,
-
-            status: {
-              click: false,
-              loading: 100,
-              download: true,
-            },
-          },
-        },
-      ],
-    });
-  };
-
   // upload = () => {
 
   //     const url = 'http://localhost:3000/api/upload';
@@ -275,6 +215,76 @@ export class Chat extends Component {
   //         // console.log(res)
   //     })
   // }
+  
+  // handle upload image
+  handleUploadImage = (picture) => {
+    console.log("handleUploadImage")
+
+    const file = picture;
+    if (!file) {
+      return;
+    }
+
+    const url = '/user/' + this.props.match.params.userId + '/chat/' + this.props.match.params.residentId + '/sendMediaImage'
+    console.log(url)
+
+    this.props.history.push({
+      pathname: url,
+      state: { data: file}
+    })
+  }
+
+  // handle upload video
+  handleUploadVideo = (e) => {
+    console.log("handleUploadVideo");
+
+    const file = e.target.files[0];
+    console.log(e.target)
+    if (!file) {
+      return;
+    }
+    const url = '/user/' + this.props.match.params.userId + '/chat/' + this.props.match.params.residentId + '/sendMediaVideo'
+    console.log(url)
+    this.props.history.push({
+      pathname: url,
+      state: { data: file}
+    })
+
+    // // preview
+    // let src,
+    //   preview,
+    //   type = file.type;
+
+    // src = URL.createObjectURL(file);
+    // preview = <video src={src} autoPlay loop controls />;
+    // this.setState({
+    //   msgListComponentData: [
+    //     ...this.state.msgListComponentData,
+    //     {
+    //       position: "right",
+    //       type: "video",
+    //       text: 1,
+    //       data: {
+    //         videoURL: src,
+
+    //         status: {
+    //           click: false,
+    //           loading: 100,
+    //           download: true,
+    //         },
+    //       },
+    //     },
+    //   ],
+    // });
+    
+  }
+
+  // handle upload audio
+  handleUploadAudio = () => {
+    const url = '/user/' + this.props.match.params.userId + '/chat/' + this.props.match.params.residentId + '/recordAudio'
+    console.log(url)
+    this.props.history.push(url)
+  }
 
   start = () => {
     try {
@@ -284,7 +294,7 @@ export class Chat extends Component {
         isRecording: true,
       });
     } catch (error) {
-      // console.log(error);
+      console.log(error)
     }
   };
 
@@ -320,6 +330,7 @@ export class Chat extends Component {
     });
   };
 
+
   render() {
     const { recordBg } = this.state;
     const { recordState } = this.state;
@@ -329,15 +340,13 @@ export class Chat extends Component {
         <input
           type="file"
           accept="video/*"
-          onChange={this.changePath}
+          onChange={this.handleUploadVideo}
           ref={(ref) => (this.upload = ref)}
           style={{ display: "none" }}
         />
 
         <div
-          // className="container pt-2 pb-2 col-md-7"
           style={{
-            // border: "2px solid #808080",
             position: "relative",
             height: "100vh",
           }}
@@ -359,8 +368,9 @@ export class Chat extends Component {
             />
           </div>
 
+
           <div
-            class="fileupload-container"
+            className="fileupload-container"
             style={{
               height: "70px",
               background: "#D2EAEA",
@@ -374,7 +384,7 @@ export class Chat extends Component {
                 height: "60px",
                 borderRadius: "50%",
               }}
-              source={{ uri: "/asset/resident.jpeg" }}
+              source={{ uri: "/asset/user.png" }}
             />
             <div
               style={{
@@ -389,9 +399,9 @@ export class Chat extends Component {
             </div>
           </div>
 
+
           <div
             style={{
-              // border: "2px solid #808080",
               height: "calc(100vh - 240px)",
               overflow: "auto",
             }}
@@ -424,18 +434,28 @@ export class Chat extends Component {
           </div>
 
           <div
-            // className="container p-1"
             style={{
               height: "auto",
               width: "100vw",
-              // border: "2px solid #808080",
               position: "fixed",
               bottom: 0,
             }}
           >
             <div className="row">
-              <table className="col-md-12 p-2">
+              <table className="col-md-12 ml-2 mr-2">
+                <tbody>
                 <tr>
+                  <td>
+                    <div className="fileupload-container">
+                      <button
+                        type="button"
+                        className="fileupload-button"
+                        onClick={()=>{console.log("click face button")}}
+                      >
+                        <AiOutlineSmile size={30} color={'#2B8D8D'} />
+                      </button>
+                    </div>
+                  </td>
                   <td>
                     <div className="col-md-12 p-2">
                       <textarea
@@ -446,73 +466,39 @@ export class Chat extends Component {
                         onChange={this.onInputChange}
                         value={this.state.inputMsg}
                         style={{
-                          border: "1px solid black",
-                          width: "calc(100vw - 225px)",
+                          border: "2px solid #2B8D8D",
                           resize: "none",
-                          marginLeft: "15px",
                           borderRadius: "20px",
                         }}
                       ></textarea>
                     </div>
                   </td>
                   <td>
+                    <div className="fileupload-container">
+                      <button
+                        onClick={
+                          // this.state.isRecording ? this.stop : this.start;
+                          this.handleUploadAudio
+                        }
+                        type="button"
+                        className="fileupload-button "
+                        style={{ background: recordBg }}
+                      >
+                        <FaMicrophone size={25} color={"#2B8D8D"} />
+                      </button>
+                    </div>
+                  </td>
+                  <td>
                     {" "}
                     <ImageUploader
-                      onChange={async (pictureFiles, pictureDataURLs) => {
-                        /* upload image to s3 bucket */
-                        console.log("upload images to s3 bucket");
-                        if (pictureFiles.length <= 0) {
-                          alert("please upload image before submit");
-                          return;
-                        }
-                        console.log(pictureFiles);
-                        let user_id = localStorage.getItem("_id");
-
-                        // upload images by loop over all pictures
-                        let res = null;
-                        try {
-                          const picture = pictureFiles[0];
-
-                          console.log("picture", picture);
-
-                          const upload_time = Date.now().toString();
-                          const filename =
-                            picture.name.split(".")[0] +
-                            "_" +
-                            upload_time +
-                            "." +
-                            picture.name.split(".")[1];
-                          console.log("filename:", filename);
-                          res = await uploadFile(
-                            picture.type,
-                            filename,
-                            "2racewithmePWA/public/images/" + user_id + "/",
-                            picture
-                          );
-
-                          console.log("res", res);
-                        } catch (e) {
-                          console.log(e);
-                        }
-
-                        this.setState({
-                          msgListComponentData: [
-                            ...this.state.msgListComponentData,
-                            {
-                              position: "right",
-                              type: "photo",
-                              text: 1,
-                              data: {
-                                uri: pictureDataURLs,
-                              },
-                            },
-                          ],
-                        });
+                      // onChange={this.handleUploadImage}
+                      onChange={async (pictureFiles) => {
+                        this.handleUploadImage(pictureFiles[0])
                       }}
                       singleImage={true}
                       withLabel={false}
                       withIcon={false}
-                      buttonText={<AiFillCamera size={40} color={"#2B8D8D"} />}
+                      buttonText={<FaCamera size={25} color={"#2B8D8D"} />}
                       className="fileupload-container"
                       fileContainerStyle={{ all: "initial" }}
                       labelStyles={{ all: "initial" }}
@@ -522,57 +508,44 @@ export class Chat extends Component {
                     />
                   </td>
                   <td>
-                    <div class="fileupload-container">
+                    <div className="fileupload-container">
                       <button
                         onClick={() => {
                           this.upload.click();
                         }}
                         type="button"
-                        class="fileupload-button "
+                        className="fileupload-button "
                       >
-                        <AiFillVideoCamera size={40} color={"#2B8D8D"} />
+                        <FaPhotoVideo size={25} color={"#2B8D8D"} />
                       </button>
                     </div>
                   </td>
-                  <td>
-                    <div class="fileupload-container">
-                      <button
-                        onClick={
-                          this.state.isRecording ? this.stop : this.start
-                        }
-                        type="button"
-                        class="fileupload-button "
-                        style={{ background: recordBg }}
-                      >
-                        <AiFillAudio size={40} color={"#2B8D8D"} />
-                      </button>
-                    </div>
-                  </td>
-                  <td>
+                  {/* <td>
                     <AudioReactRecorder
                       canvasWidth={0}
                       canvasHeight={0}
                       state={recordState}
                       onStop={this.onStop}
                     />
-                  </td>
-                  <td>
-                    <div class="fileupload-container">
+                  </td> */}
+                  {/* <td>
+                    <div className="fileupload-container">
                       <button
                         type="button"
-                        class="fileupload-button"
+                        className="fileupload-button"
                         onClick={this.onSendClickPublish}
                         style={{
                           marginRight: "15px",
-                          background: "green",
+                          // background: "green",
                           padding: "5px",
                         }}
                       >
-                        <AiOutlineSend size={35} color={"white"} />
+                        <AiOutlineSend size={30} color={'#2B8D8D'} />
                       </button>
                     </div>
-                  </td>
+                  </td> */}
                 </tr>
+                </tbody>
               </table>
             </div>
             {preview}

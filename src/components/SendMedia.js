@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react'
 import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
 import { AiOutlineLeft, AiOutlineSmile, AiTwotoneAudio, AiFillCaretRight, AiFillPlayCircle, AiFillPauseCircle } from "react-icons/ai";
 import ChatNavigation from "./ChatNavigation"
+import { useLocation, useHistory } from "react-router-dom";
+import { uploadFile } from "../api-calls/data-api-calls";
 
-export default function RecordAudio(props) {
+export default function SendMedia(props) {
     const [title, setTitle] = useState("")
     const [mediaType, setMediaType] = useState("audio")
     const [isPlaying, setIsPlaying] = useState(false)
@@ -23,12 +25,126 @@ export default function RecordAudio(props) {
         setIsPlaying(false)
     }
 
+    const location = useLocation();
+    const history = useHistory();
+
+    useEffect(() => {
+
+    }, [])
+
+    const getUrl = () => {
+        var URL = window.URL || window.webkitURL;
+        var src = URL.createObjectURL(location.state.data);
+        return src
+    }
+
+    const handleUploadFile = () => {
+        console.log('handle upload file')
+        if (props.type === 'image') {
+            console.log('upload image')
+            handleUploadImage()
+        } else if (props.type === 'video') {
+            console.log('upload video')
+            handleUploadVideo()
+        } else if (props.type === 'audio') {
+            console.log('upload audio')
+
+        }
+    }
+
+    const handleUploadImage = async() => {
+        /* upload image to s3 bucket */
+        let file = location.state.data
+
+        if (!file) {
+            alert("please upload image before submit");
+            return;
+        }
+
+        console.log("upload images to s3 bucket");
+
+        // uploading to s3 bucket
+        let user_id = localStorage.getItem("_id");
+
+
+        // upload images by loop over all pictures
+        try {
+
+            const upload_time = Date.now().toString();
+            const filename =
+                file.name.split(".")[0] +
+                "_" +
+                upload_time +
+                "." +
+                file.name.split(".")[1];
+            console.log("filename:", filename);
+            const receiverId = props.match.params.residentId;
+            const res = await uploadFile(
+              file.type,
+              filename,
+              "2racewithmePWA/public/images/" + user_id + "/",
+              file,
+              title,
+              receiverId,
+            );
+
+            // console.log("res", res);
+            history.goBack();
+        } catch (e) {
+            console.log(e);
+        }
+
+    }
+
+    const handleUploadVideo = async () => {
+        let file = location.state.data
+        console.log('file data', file)
+        // uploading to s3 bucket
+        let user_id = localStorage.getItem("_id");
+
+        // upload video
+        console.log("submit video to s3 bucket");
+        try {
+            const upload_time = Date.now().toString();
+            const filename =
+                file.name.split(".")[0] +
+                "_" +
+                upload_time +
+                "." +
+                file.name.split(".")[1];
+            console.log(filename);
+            console.log(file);
+            const filepath =
+                "2racewithmePWA/public/" +
+                file.type.split("/")[0] +
+                "s/" +
+                user_id +
+                "/";
+            const receiverId = props.match.params.residentId;
+            const res = await uploadFile(file.type, filename, filepath, file, title, receiverId);
+            console.log(res);
+            if (res) {
+                alert("upload file success!");
+            } else {
+                alert("upload file fail, please upload again!");
+            }
+            history.goBack();
+        } catch (e) {
+            console.log(e);
+        }
+    }
+
+    const handleUploadAudio = () => {
+
+    }
+
+
     return (
         <View style={styles.profile_container}>
             <ChatNavigation></ChatNavigation>
             <TouchableOpacity
                 style={styles.back_button}
-                onPress={() => { console.log("go back") }}
+                onPress={() => history.goBack()}
             >
                 <AiOutlineLeft size={30} color={'#2B8D8D'}></AiOutlineLeft>
             </TouchableOpacity>
@@ -45,22 +161,21 @@ export default function RecordAudio(props) {
                 <Text>0:00/0:53</Text> */}
                 {
                     props.type === "audio" && <audio controls>
-                    {/* <source src="horse.ogg" type="audio/ogg"> */}
+                        {/* <source src={getUrl()} type="audio/ogg"> */}
                     </audio>
                 }
-                
-                { props.type === "video" && <video width="70%" height="100%" controls>
-                    {/* <source src="movie.mp4" type="video/mp4"> */}
-                </video>
+
+                {
+                    props.type === "video" &&
+                    <video width="70%" height="100%" controls>
+                        <source src={getUrl()} type="video/mp4"></source>
+                    </video>
                 }
 
-                { props.type === "image" && <Image
+                {props.type === "image" && <Image
                     style={styles.image}
-                    source={{ uri: "/asset/user.png" }}
+                    source={getUrl()}
                 />}
-
-                
-            
             </View>
 
             <View style={styles.bottom_container}>
@@ -81,7 +196,7 @@ export default function RecordAudio(props) {
                     </View>
                     <TouchableOpacity
                         style={styles.inputButton}
-                        onPress={() => { console.log("send media")}}
+                        onPress={() => { handleUploadFile() }}
                     >
                         <AiFillCaretRight size={30} color={'white'}></AiFillCaretRight>
                     </TouchableOpacity>

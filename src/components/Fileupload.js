@@ -24,7 +24,7 @@ export default function Fileupload() {
                 console.log(filename)
                 console.log(selectedFile)
                 const filepath = "2racewithmePWA/public/" + selectedFile.type.split('/')[0] + "s/" + user_id + "/"
-                const res = await uploadFile(selectedFile.type, filename, filepath, selectedFile);
+                const res = await uploadFile(selectedFile.type, filename, filepath, selectedFile, 'placeholder');
                 console.log(res);
                 if (res) {
                     alert("upload file success!")

@@ -48,7 +48,7 @@ export async function logout() {
   }
 
   //if there is no user type, redirect to EPAU so that the appropriate error message can appear
-  if (user_type == null) {
+  if (user_type === null) {
     user_type = global.EPAU;
   }
   try {

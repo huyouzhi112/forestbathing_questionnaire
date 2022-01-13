@@ -1,11 +1,15 @@
 import React, { useState, useEffect } from 'react'
 import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
 import { AiOutlineLeft, AiOutlineArrowDown, AiTwotoneAudio } from "react-icons/ai";
+import { useHistory } from "react-router-dom";
 import ChatNavigation from "./ChatNavigation"
 
 export default function RecordAudio(props) {
     const [recordTime, setRecordTime] = useState(0)
     const [isRecording, setIsRecording] = useState(false)
+    const [intervalId, setInrervalId] = useState(null)
+
+    const history = useHistory();
 
     const toggleIsRecoding = () => {
         console.log("current recording status", isRecording)
@@ -19,20 +23,24 @@ export default function RecordAudio(props) {
         // change the UI
 
         // record 
+        // let id = setInterval(function() {setRecordTime(recordTime + 1)}, 1000);
+        // setInrervalId(id)
     }
 
     const endRecording = () => {
         console.log("end recording")
         setIsRecording(false)
 
+        // clearInterval(setInrervalId)
     }
+
 
     return (
         <View style={styles.profile_container}>
             <ChatNavigation></ChatNavigation>
                 <TouchableOpacity
                     style={styles.back_button}
-                    onPress={() => { console.log("go back") }}
+                    onPress={() => { history.goBack() }}
                 >
                     <AiOutlineLeft size={30} color={'#2B8D8D'} ></AiOutlineLeft>
                 </TouchableOpacity>

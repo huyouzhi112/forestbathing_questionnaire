@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
 import { AiOutlineLeft, AiFillCamera } from "react-icons/ai";
+import { useHistory } from "react-router-dom";
+import { logout } from '../api-calls/user-api-calls'
 
 export default function UserProfile(props) {
     const [name, setName] = useState("")
@@ -9,6 +11,9 @@ export default function UserProfile(props) {
     const [description, setDescription] = useState("")
     const [jointime, setJointime] = useState("")
     const [status, setStatus] = useState("offline")
+    
+    let history = useHistory()
+    
 
     useEffect(() => {
         // initialize the resident information
@@ -23,13 +28,15 @@ export default function UserProfile(props) {
 
     const onLogoutPressed = () => {
         console.log("logout button pressed")
+        logout()
+        history.push("/")
     }
 
     return (
         <View style={styles.profile_container}>
             <View style={styles.header_container}>
                 <TouchableOpacity
-                    onPress={()=>{console.log("go back")}}
+                    onPress={()=>{history.goBack()}}
                 >
                     <AiOutlineLeft size={30} color={'#2B8D8D'} style={{marginTop: 10}}></AiOutlineLeft>
                 </TouchableOpacity>

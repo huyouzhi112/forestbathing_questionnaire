@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback } from 'react'
-import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView } from 'react-native'
+import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput } from 'react-native'
 import { Text } from 'react-native-paper'
 import { usernameValidator } from '../helpers/usernameValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
