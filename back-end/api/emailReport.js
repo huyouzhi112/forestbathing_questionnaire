@@ -29,6 +29,11 @@ let ip_specific = {
         type: "YCC",
         name: "Debbie",
     },
+    "::ffff:142.166.68.2::ffff:142.166.68.2": {
+        emails: ['rsaintil@shannex.com','gabriel.ken.bailey@gmail.com'],
+        type: "Moncton",
+        name: "Raymonde",
+    },
     //For testing, local ips
     "::ffff:127.0.0.1::ffff:127.0.0.1": {
         emails: ["gabriel.ken.bailey@gmail.com"],
