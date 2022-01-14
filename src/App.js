@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useState } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import "./components/style.css"
+import "@progress/kendo-theme-default/dist/all.css";
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));

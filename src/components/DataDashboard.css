@@ -59,3 +59,28 @@
   padding: 0;
   font-weight: bold;
 }
+
+.time-filter-wrapper {
+  flex: 0 0 100%;
+}
+
+/* Selected dropdown colors */
+.k-dropdown {
+  width: 120px;
+}
+
+.k-input {
+  background-color: white;
+  border: 1px solid #E1E1E1;
+  color: #333333;
+  font-weight: bold;
+}
+
+.k-select {
+  background-color: white;
+  color: #60B4B8;
+}
+
+.k-list .k-item.k-state-selected {
+  background-color:#60B4B8;
+}

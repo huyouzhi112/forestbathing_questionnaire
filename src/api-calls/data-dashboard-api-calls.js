@@ -10,7 +10,7 @@ export const getResidentData = async (userId) => {
         }
         const longID = await noBodyPostData(`physical-centivizer/${pathname}/${userId}`, "GET");
         if(!longID.userData){
-            alert("User Does not have any data");
+            alert("User does not have any data");
         }
         else{
             return longID.userData;
@@ -19,3 +19,17 @@ export const getResidentData = async (userId) => {
     alert(err);
   }
 }
+
+export const getResidentDataWithTimeFilter = async (startTime, endTime, userId) => {
+  try {
+    const pathname = (localStorage.getItem('entityType') == 'unit') ? 'unit-data' : 'user-data';
+    const longID = await noBodyPostData(`physical-centivizer/timeFilter/${pathname}/${userId}?startTime=${startTime}&endTime=${endTime}`, 'GET');
+    if (!longID.userData) {
+      alert(longID.message);
+    } else {
+      return longID.userData;
+    }
+  } catch (err) {
+    alert(err);
+  }
+};
