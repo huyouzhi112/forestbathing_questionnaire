@@ -6,13 +6,11 @@ let token = localStorage.getItem("token");
 // type: "PUT" or "GET"
 // key: the file path + file name
 export async function getSignedUrl(type, key) {
-    console.log("params", type , key)
     const request_url = "progressiveWebApp/signedUrl"
     const data = {
         urlType: type,
         key: key,
     }
-    console.log(data)
     const res = await postData(request_url, "POST", data)
     if (res.success == true){
         return res.data
@@ -22,7 +20,7 @@ export async function getSignedUrl(type, key) {
 }
 
 // upload 
-export async function uploadFile(fileType, fileName, filePath, fileContent, title, recipientUserId) {
+export async function uploadFile(fileType, fileName, filePath, fileContent, title, recipientUserId, recipientUnitId) {
     console.log("upload file function called")
     console.log(fileType)
 
@@ -58,6 +56,7 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
                 path: filePath,
                 title: title,
                 recipientUserId: recipientUserId,
+                recipientUnitId: recipientUnitId,
                 date: current_time,
             }
             const response = await postData("progressiveWebApp/fileUploadDbUpdate", "POST", db_data);
@@ -78,24 +77,98 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
     }
 }
 
+/**
+ * Use regex to get the mime type with given filename
+ * @param {String} filename The file name 
+ * @returns The type of the file according to the filename extension
+ */
+// Get the mime type from file name using Regular Expression with filename
+function getMimeType(filename) {
+  if (/.(jpg|jpeg|png|gif)$/.test(filename)) {
+    return 'Photo'
+  } else if (/.(flac|mp3|wav|wma|aac|ogg|aiff)$/.test(filename)) {
+    return 'Sound'
+  } else if (/.(flv|avi|mp4|3gp|mov|webm|qt|avchd)$/.test(filename)) {
+    return 'Video'
+  } else {
+    return null
+  }
+}
 
-export async function getFile(id) {
-    console.log("get file function called")
+export async function loadChatHistory(unitId, userId) {
+  // find the history we would like to load from mysql database
+  let chatHistory = []
+  try {
+    const res = await fetch(`${API_PREFIX}progressiveWebApp/${unitId}?userId=${userId}`, {
+      method: 'GET',
+      mode: 'cors',
+    })
 
-    // get the file information from the database
-    // TODO: 
-    const file_data = await postData("progressiveWebApp/fileDownloadIn", "GET", id) 
+    const data = (await res.json()).data
+    console.log('data: ', data)
 
-    // get a signed url for download data
-    const key = file_data.filePath + file_data.fileName
-    const url = getSignedUrl("GET", key)
+    for (let i = 0; i < data.length; i++) {
+      const record = data[i]
+      
+      if (record.type) {
+        chatHistory.push({
+          id: record.id,
+          message: record.message,
+          sendFrom: `${record.userFirstName} ${record.userLastName}`,
+          type: record.type,
+          sendAt: new Date(record.createdAt)
+        })
+      } else {
+        const fileType = getMimeType(record.filename)
+        const fileData = {
+          id: record.id,
+          title: record.title,
+          type: fileType, 
+          sendAt: new Date(record.createdAt),
+          sentFrom: `${record.userFirstName} ${record.userLastName}`,
+          path: record.path,
+          filename: record.filename,
+          mediaSource: null
+        };
+        if (fileType) {
+          chatHistory.push(fileData)
+        } else {
+          console.log(`Invalid file type ${fileType}`)
+        }
+      }
+    }
+  } catch (err) {
+    console.log(err)
+  }
 
-    // download file / get file information??
-    // if (url) {
-    //     const res = await fetch(signedURL, {
-    //         method: 'GET',
-    //     })
-    // }
+  console.log('chatHistory: ', chatHistory)
+
+  // get signed url for each file 
+  for (let i = 0; i < chatHistory.length; i++) {
+      // image, video, audio has to be loaded from s3 bucket
+      if (chatHistory[i].type !== "Text" && chatHistory[i].mediaSource === null) {
+        try {
+        // get signed url 
+        const signedURL = await getSignedUrl("GET", chatHistory[i].path + chatHistory[i].filename)
+        chatHistory[i].mediaSource = signedURL
+
+        // load file from s3 bucket with signed url
+        fetch(signedURL)
+         .then(res => res.blob())
+         .then(blob => {
+            const blobUrl = URL.createObjectURL(blob)
+            chatHistory[i].mediaSource = blobUrl
+            console.log(chatHistory[i])
+          })
+         .catch(err => console.log(err))
+      } catch {
+        console.log(`error loading ${chatHistory.filename}`)
+      }
+    }
+  }
+
+  chatHistory.sort((a, b) => a.sendAt - b.sendAt)
+  return chatHistory
 }
 
 /* send request helper */

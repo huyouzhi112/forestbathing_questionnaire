@@ -11,6 +11,8 @@ export default function SendMedia(props) {
     const [isPlaying, setIsPlaying] = useState(false)
     const [trackProgress, setTrackProgress] = useState(0);
 
+    const recipientUnitId = "102"
+
     const toggle_playing_audio = () => {
         isPlaying ? pause() : play()
     }
@@ -48,7 +50,6 @@ export default function SendMedia(props) {
             handleUploadVideo()
         } else if (props.type === 'audio') {
             console.log('upload audio')
-
         }
     }
 
@@ -86,6 +87,7 @@ export default function SendMedia(props) {
               file,
               title,
               receiverId,
+              recipientUnitId,
             );
 
             // console.log("res", res);
@@ -100,28 +102,19 @@ export default function SendMedia(props) {
         let file = location.state.data
         console.log('file data', file)
         // uploading to s3 bucket
-        let user_id = localStorage.getItem("_id");
+        let userId = localStorage.getItem("_id");
 
         // upload video
         console.log("submit video to s3 bucket");
         try {
             const upload_time = Date.now().toString();
-            const filename =
-                file.name.split(".")[0] +
-                "_" +
-                upload_time +
-                "." +
-                file.name.split(".")[1];
+            const filename = `${file.name.split(".")[0]}_${upload_time}.${file.name.split(".")[1]}`
             console.log(filename);
             console.log(file);
-            const filepath =
-                "2racewithmePWA/public/" +
-                file.type.split("/")[0] +
-                "s/" +
-                user_id +
-                "/";
+            const filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userId}/`
             const receiverId = props.match.params.residentId;
-            const res = await uploadFile(file.type, filename, filepath, file, title, receiverId);
+            
+            const res = await uploadFile(file.type, filename, filepath, file, title, receiverId, recipientUnitId);
             console.log(res);
             if (res) {
                 alert("upload file success!");
