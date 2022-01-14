@@ -50,6 +50,10 @@ isNew: {
   allowNull: false,
   defaultValue: true
 },
+title: {
+    type: Sequelize.STRING,
+    allowNull: true
+}
 });
 
 "use strict";
