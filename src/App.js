@@ -13,6 +13,7 @@ const ChatNavigation = lazy(()=>import("./components/ChatNavigation"))
 const RecordAudio = lazy(()=>import("./components/RecordAudio"))
 const SendMedia = lazy(()=>import("./components/SendMedia"))
 const ChatMenu = lazy(() => import("./components/ChatMenu"));
+const DataDashboard = lazy(() => import("./components/DataDashboard"));
 
 //wait for render
 const renderLoader = () => (
@@ -25,7 +26,7 @@ const renderLoader = () => (
 
 
 const App = function () {
-    const [isLoggedIn, setIsLoggedIn] = useState(false)
+    const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('token') !== undefined)
 
     return (
     <div className='app-container'>
@@ -44,6 +45,7 @@ const App = function () {
                     <Route path="/user/:userId/chat/:residentId/sendMediaVideo" render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
                     <Route path="/user/:userId/chat/:residentId/recordAudio/" component={RecordAudio} />
                     <Route path="/user/:userId/chat/:residentId/sendMediaAudio" render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
+                    <Route path="/data-dashboard" render={(props) => <DataDashboard isLoggedIn={isLoggedIn} {...props} /> } />
                 </Switch>
             </Suspense>
         </Router>

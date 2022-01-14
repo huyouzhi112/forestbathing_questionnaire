@@ -1,0 +1,61 @@
+.container {
+  background-color: #F6F6F6;
+  height: 100%;
+  width: 100%;
+  padding: 0 !important;
+  margin: 0;
+}
+
+/* Summary card */
+
+.container .summary-cards {
+  position: relative;
+  padding: 10px;
+  margin: 0; 
+}
+
+.container .summary-cards .bg {
+  width: 100%;
+}
+
+.container .data-wrapper {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  top: 10px;
+  left: 0;
+  justify-content: space-evenly;
+}
+
+
+/* Individial summary card */
+.summary-card {
+  background-color: #FFFFFF;
+  color: #333333;
+  flex: 0 0 40%;
+  text-align: center;
+  width: 33vw;
+  height: 40vw;
+  justify-content: space-around;
+  border-radius: 30px;
+  vertical-align: auto;
+  margin: 5px 0;
+  padding: 10px;
+}
+
+.summary-card .icon {
+  font-size: 50px;
+}
+
+.summary-card .data {
+  font-size: 30px;
+  margin: 0;
+  padding: 0;
+  font-weight: bold;
+}
+
+.summary-card .description {
+  margin: 0;
+  padding: 0;
+  font-weight: bold;
+}
