@@ -11,6 +11,32 @@ const cors = require("cors");
 const cron = require("node-cron");
 const checkAuth = require("./middleware/check-auth");
 const path = require("path");
+//swagger specifications
+const swaggerJSDoc = require('swagger-jsdoc');
+const swaggerUi = require('swagger-ui-express');
+
+const swaggerDefinition = {
+  openapi: '3.0.0',
+  info: {
+    title: 'Documentation of Centivizer Backend Server',
+    version: '1.0.0',
+  },
+  tags: {
+    name: 'Centivizer Backend'
+  },
+  servers: [
+    {
+      url: 'https://www.braintagger.com:3001/',
+      description: 'Production server',
+    },
+  ]
+};
+const options = {
+  swaggerDefinition,
+  // Paths to files containing OpenAPI definitions
+  apis: [path.join(__dirname, './api/battleShip/*.js')],
+};
+const swaggerSpec = swaggerJSDoc(options);
 
 const port = process.env.PORT || 8000;
 const dbPort = process.env.DB_PORT || 27017;
@@ -102,6 +128,7 @@ const signupResidentRoutes = require("./api/signup-resident");
 const progressiveWebApp = require("./api/sessions/progressiveWebApp");
 const braintaggerResearcher = require("./api/sessions/braintaggerResearcher");
 
+const battleShipUser = require("./api/battleShip/user");
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
@@ -345,6 +372,7 @@ app.use("/api/search", checkAuth, search);
 app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
 app.use(`/api/${global.resident}`, resident);
+app.use('/api/battle-ship/user', battleShipUser);
 
 app.use(`/api/signup-resident`, signupResidentRoutes);
 app.use(`/api/${global.group}`, checkAuth, groups);
@@ -360,6 +388,7 @@ app.use("/api/progressiveWebApp", progressiveWebApp);
 app.use("/api/braintaggerResearcher", braintaggerResearcher);
 
 app.use(errors());
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Handler for 404 - Resource Not Found
 router.use(function (req, res, next) {

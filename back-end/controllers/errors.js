@@ -629,3 +629,11 @@ exports.video_name_not_found = function(res, name){
         message: 'Unable to fetch video name: ' + name
     });
 }
+
+//battle ship errors
+exports.device_id_missing = function(res){
+    return res.status(400).json({
+        success: false,
+        message: 'Device ID  is missing'
+    });
+}
