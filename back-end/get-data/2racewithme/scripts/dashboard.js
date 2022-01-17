@@ -213,61 +213,145 @@ async function main(){
 
         const entriesToShow = 9 // an approximation, reality is a bit more
         // 325/x = entriesToShow/total
-        var adjustedHeight = (325*(userData.totalMapsDiscovered)/entriesToShow).toFixed(0)
+        let adjustedHeight = (325*(userData.totalMapsDiscovered)/entriesToShow).toFixed(0)
         const heightText = `${adjustedHeight}px`
         document.getElementById("subcontainer").style.height = heightText
 
 
-        var today = new Date();
+        // HELPER FUNCTIONS
+        // https://stackoverflow.com/questions/563406/add-days-to-javascript-date
+        function addDays(date, days) {
+            let result = new Date(date);
+            result.setDate(result.getDate() + days);
+            return result;
+        }
+
+        function parseDate(date) {
+            let parsedDate = Date.parse(date)
+            return new Date(parsedDate);
+        }
+
+        // VERY IMPORTANT: DEEP VS SHALLOW COPY
+        // https://exploringjs.com/deep-js/ch_copying-objects-and-arrays.html
+        function deepCopy(original) {
+            if (Array.isArray(original)) {
+                const copy = [];
+                for (const [index, value] of original.entries()) {
+                    copy[index] = deepCopy(value);
+                }
+                return copy;
+            } else if (typeof original === 'object' && original !== null) {
+                const copy = {};
+                for (const [key, value] of Object.entries(original)) {
+                    copy[key] = deepCopy(value);
+                }
+                return copy;
+            } else {
+                // Primitive value: atomic, no need to copy
+                return original;
+            }
+        }
+        
+        // GLOBAL VARIABLES
+        let today = new Date();
         const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        const days2021 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-        let currentWeek = userData.currentWeek // shared variable
-        let weekStartDates = userData.weekStartDates || [] // shared variable
+        const shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        let currentWeek = -1
+
+        let sundays = userData.sundays || []
+        let dateFormatSundays = []
+        for (let i = 0; i < sundays.length; i++) {
+            dateFormatSundays.push(parseDate(sundays[i]))
+        }
+        
+        let displayFormatSundays = []
+        let displayFormatMonths = []
+        let nestedArray = []
+        let numEntries = []
+        let count = 0;
+        for (let i = 0; i < dateFormatSundays.length; i++) {
+            if (i === 0)
+                nestedArray = []
+            else if (dateFormatSundays[i].getUTCMonth() !== dateFormatSundays[i-1].getUTCMonth()) {
+                displayFormatSundays.push(nestedArray)
+                numEntries.push(count)
+                count = 0;
+                nestedArray = []
+            }
+            nestedArray.push(shortMonthNames[dateFormatSundays[i].getUTCMonth()] + " " + dateFormatSundays[i].getUTCDate())
+            if (nestedArray.length === 1) {
+                displayFormatMonths.push(dateFormatSundays[i].getUTCMonth())
+            }
+            count++;
+            if (i === dateFormatSundays.length - 1) {
+                displayFormatSundays.push(nestedArray)
+                numEntries.push(count)
+            }
+        }
+
 
         // MINUTES CARD
 
-        // let dailyMinutes = userData.dailyMinutes || []
-        let dailyMinutesByWeek = userData.dailyMinutesByWeek || []
-        // let weekData = dailyMinutesByWeek[currentWeek]
+        // Data for week and month buttons
+        let dailyMinutesByWeek = userData.newWeekDataMinutes || [] // userData.dailyMinutesByWeek || []
+        
+        currentWeek = userData.newWeekDataMinutes.length - 1 // used for all cards, set to current week, provided by length of above array
 
-        let weekMinutesInYear = userData.weekMinutesInYear || []
-        weekMinutesInYear = Object.values(weekMinutesInYear)
-        var minutesArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (var i = 0; i < 12; i++) {
-            var minutesNestedArrayCopy = []
-            for (var j = 0; j < 5; j++) {
-                minutesNestedArrayCopy.push(weekMinutesInYear[i][j])
-            }
-            minutesArrayCopy.push(minutesNestedArrayCopy)
-        }
-        var weeklyMinutesArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (var i = 0; i < 51; i++) {
-            var weeklyMinutesNestedArrayCopy = []
-            for (var j = 0; j < 7; j++) {
+        let totalMinutesByWeek = []
+        let monthlyMinutesArray = []
+        let weeklyMinutesArrayCopy = [] // necessary for avoiding undefined array values for some reason
+        for (let i = 0; i < userData.newWeekDataMinutes.length; i++) {
+            let weeklyMinutesNestedArrayCopy = []
+            let weeklyMinutesSum = 0
+            for (let j = 0; j < 7; j++) {
                 weeklyMinutesNestedArrayCopy.push(dailyMinutesByWeek[i][j])
+                weeklyMinutesSum += dailyMinutesByWeek[i][j]
             }
             weeklyMinutesArrayCopy.push(weeklyMinutesNestedArrayCopy)
+            totalMinutesByWeek.push(weeklyMinutesSum)
         }
-        let minutesInYear = userData.minutesInYear || []
 
-        var currWeekMinutes
-        var currMonthMinutes
-        var visited_minutes = false; // to record current/first month to be displayed
+        let minutesIndex = 0;
+        for (let i = 0; i < numEntries.length; i++) {
+            let nestedMinutesArray = []
+            for (let j = 0; j < numEntries[i]; j++) {
+                nestedMinutesArray.push(totalMinutesByWeek[minutesIndex])
+                minutesIndex++;
+            }
+            monthlyMinutesArray.push(nestedMinutesArray)
+        }
+
+        // Data for year button
+        let minutesInYear = userData.newYearDataMinutes || [] // userData.minutesInYear || []
+        let yearlyMinutesArrayCopy = [] // necessary for avoiding undefined array values for some reason
+        for (let i = 0; i < userData.newYearDataMinutes.length; i++) {
+            let yearlyMinutesNestedArrayCopy = []
+            for (let j = 0; j < 12; j++) {
+                yearlyMinutesNestedArrayCopy.push(userData.newYearDataMinutes[i][j])
+            }
+            yearlyMinutesArrayCopy.push(yearlyMinutesNestedArrayCopy)
+        }
+
+        let currWeekMinutes
+        let currMonthMinutes
+        let currYearMinutes
+        let visited_minutes = false; // to record current/first month to be displayed
         if (!visited_minutes) {
             currWeekMinutes = currentWeek
-            currMonthMinutes = today.getMonth()
+            currMonthMinutes = monthlyMinutesArray.length - 1
+            currYearMinutes = today.getFullYear()
             visited_minutes = true
         }
-        // show week chart first
-        var on_weekly_minutes_chart = true;
-        var on_monthly_minutes_chart = false;
 
-        let weekNameMinutes = monthNames[Number(weekStartDates[currWeekMinutes][0])] + " " + weekStartDates[currWeekMinutes][1] + " - " + monthNames[Number(weekStartDates[currWeekMinutes+1][0])] + " " + (Number(weekStartDates[currWeekMinutes+1][1])-1);
-        if ((Number(weekStartDates[currWeekMinutes+1][1])-1) == 0)
-            weekNameMinutes = monthNames[Number(weekStartDates[currWeekMinutes][0])] + " " + weekStartDates[currWeekMinutes][1] + " - " + monthNames[Number(weekStartDates[currWeekMinutes][0])] + " " + days2021[Number(weekStartDates[currWeekMinutes][0])];
-        let monthNameMinutes = monthNames[currMonthMinutes]
+        let on_weekly_minutes_chart = true; // show week chart first
+        let on_monthly_minutes_chart = false;
+        let on_yearly_minutes_chart = false;
+
+        let weekNameMinutes = monthNames[parseDate(sundays[currentWeek]).getUTCMonth()] + " " + parseDate(sundays[currentWeek]).getUTCDate() + " - " + monthNames[addDays(parseDate(sundays[currentWeek]), 6).getUTCMonth()] + " " + addDays(parseDate(sundays[currentWeek]), 6).getUTCDate()
+        let monthNameMinutes = monthNames[displayFormatMonths[currMonthMinutes]]
         let yearNameMinutes = today.getFullYear();
-        document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes; // show month chart first
+
+        document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes; // show week chart first
         
         const weekMinutes = document.getElementById('weekButtonMinutes');
         const monthMinutes = document.getElementById('monthButtonMinutes');
@@ -296,10 +380,10 @@ async function main(){
             }
         ]}
         let monthDataMinutes = {
-            labels:['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
+            labels: deepCopy(displayFormatSundays[displayFormatSundays.length - 1]), // displayFormatSundays[displayFormatSundays.length - 1], // ['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
             datasets:[{
                 label:'solo',
-                data: weekMinutesInYear[currMonthMinutes],
+                data: deepCopy(monthlyMinutesArray[currMonthMinutes]), // weekMinutesInYear[currMonthMinutes],
                 backgroundColor:"#60b4b8"
             },
             {
@@ -312,7 +396,7 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'solo',
-                data: minutesInYear,
+                data: minutesInYear[currYearMinutes-2021],
                 backgroundColor:"#60b4b8"
             },
             {
@@ -357,6 +441,7 @@ async function main(){
             document.getElementById("timeFrameMinutes").innerHTML = weekNameMinutes;
             on_weekly_minutes_chart = true;
             on_monthly_minutes_chart = false;
+            on_yearly_minutes_chart = false;
         }
         function changeMonthMinutes() {
             minutesBarChart.config.data = monthDataMinutes;
@@ -364,6 +449,7 @@ async function main(){
             document.getElementById("timeFrameMinutes").innerHTML = monthNameMinutes;
             on_weekly_minutes_chart = false;
             on_monthly_minutes_chart = true;
+            on_yearly_minutes_chart = false;
         }
         function changeYearMinutes() {
             minutesBarChart.config.data = yearDataMinutes;
@@ -371,110 +457,159 @@ async function main(){
             document.getElementById("timeFrameMinutes").innerHTML = yearNameMinutes;
             on_weekly_minutes_chart = false;
             on_monthly_minutes_chart = false;
+            on_yearly_minutes_chart = true;
         }
 
         function prevMinutes() {
             if (on_monthly_minutes_chart) {
-                if (currMonthMinutes > 0)
+                if (currMonthMinutes > 0) {
                     currMonthMinutes--;
-                for (var i = 0; i < 5; i++) {
-                    minutesBarChart.data.datasets[0].data.pop()
+                    for (let i = 0; i < numEntries[currMonthMinutes+1]; i++) {
+                        minutesBarChart.data.datasets[0].data.pop()
+                        minutesBarChart.data.labels.pop()
+                    }
+                    for (let i = 0; i < numEntries[currMonthMinutes]; i++) {
+                        minutesBarChart.data.datasets[0].data.push(monthlyMinutesArray[currMonthMinutes][i])
+                        minutesBarChart.data.labels.push(displayFormatSundays[currMonthMinutes][i])
+                    }
+                    monthNameMinutes = monthNames[displayFormatMonths[currMonthMinutes]] // monthNames[currMonthMinutes]
+                    document.getElementById('timeFrameMinutes').innerHTML = monthNameMinutes // monthNames[currMonthMinutes]
+                    minutesBarChart.update();
                 }
-                for (var i = 0; i < 5; i++) {
-                    minutesBarChart.data.datasets[0].data.push(minutesArrayCopy[currMonthMinutes][i])
-                }
-                monthNameMinutes = monthNames[currMonthMinutes]
-                document.getElementById('timeFrameMinutes').innerHTML = monthNames[currMonthMinutes]
-                minutesBarChart.update();
             }
             else if (on_weekly_minutes_chart) {
                 if (currWeekMinutes > 0)
-                currWeekMinutes--;
-                for (var i = 0; i < 7; i++) {
+                    currWeekMinutes--;
+                for (let i = 0; i < 7; i++) {
                     minutesBarChart.data.datasets[0].data.pop()
                 }
-                for (var i = 0; i < 7; i++) {
+                for (let i = 0; i < 7; i++) {
                     minutesBarChart.data.datasets[0].data.push(weeklyMinutesArrayCopy[currWeekMinutes][i])
                 }
-                weekNameMinutes = monthNames[Number(weekStartDates[currWeekMinutes][0])] + " " + weekStartDates[currWeekMinutes][1] + " - " + monthNames[Number(weekStartDates[currWeekMinutes+1][0])] + " " + (Number(weekStartDates[currWeekMinutes+1][1])-1);
-                if ((Number(weekStartDates[currWeekMinutes+1][1])-1) == 0)
-                    weekNameMinutes = monthNames[Number(weekStartDates[currWeekMinutes][0])] + " " + weekStartDates[currWeekMinutes][1] + " - " + monthNames[Number(weekStartDates[currWeekMinutes][0])] + " " + days2021[Number(weekStartDates[currWeekMinutes][0])];
+                weekNameMinutes = monthNames[parseDate(sundays[currWeekMinutes]).getUTCMonth()] + " " + parseDate(sundays[currWeekMinutes]).getUTCDate() + " - " + monthNames[addDays(parseDate(sundays[currWeekMinutes]), 6).getUTCMonth()] + " " + addDays(parseDate(sundays[currWeekMinutes]), 6).getUTCDate()
                 document.getElementById('timeFrameMinutes').innerHTML = weekNameMinutes
+                minutesBarChart.update();
+            }
+            else if (on_yearly_minutes_chart) {
+                if (currYearMinutes > 2021)
+                    currYearMinutes--;
+                for (let i = 0; i < 12; i++) {
+                    minutesBarChart.data.datasets[0].data.pop()
+                }
+                for (let i = 0; i < 12; i++) {
+                    minutesBarChart.data.datasets[0].data.push(yearlyMinutesArrayCopy[currYearMinutes-2021][i])
+                }
+                yearNameMinutes = currYearMinutes
+                document.getElementById('timeFrameMinutes').innerHTML = yearNameMinutes
                 minutesBarChart.update();
             }
         }
 
         function nextMinutes() {
             if (on_monthly_minutes_chart) {
-                if (currMonthMinutes < 11)
+                if (currMonthMinutes < monthlyMinutesArray.length - 1) {
                     currMonthMinutes++;
-                for (var i = 0; i < 5; i++) {
-                    minutesBarChart.data.datasets[0].data.pop()
+                    for (let i = 0; i < numEntries[currMonthMinutes-1]; i++) {
+                        minutesBarChart.data.datasets[0].data.pop()
+                        minutesBarChart.data.labels.pop()
+                    }
+                    for (let i = 0; i < numEntries[currMonthMinutes]; i++) {
+                        minutesBarChart.data.datasets[0].data.push(monthlyMinutesArray[currMonthMinutes][i])
+                        minutesBarChart.data.labels.push(displayFormatSundays[currMonthMinutes][i])
+                    }
+                    monthNameMinutes = monthNames[displayFormatMonths[currMonthMinutes]]
+                    document.getElementById('timeFrameMinutes').innerHTML = monthNameMinutes
+                    minutesBarChart.update();
                 }
-                for (var i = 0; i < 5; i++) {
-                    minutesBarChart.data.datasets[0].data.push(minutesArrayCopy[currMonthMinutes][i])
-                }
-                monthNameMinutes = monthNames[currMonthMinutes]
-                document.getElementById('timeFrameMinutes').innerHTML = monthNames[currMonthMinutes]
-                minutesBarChart.update();
             }
             else if (on_weekly_minutes_chart) {
-                if (currWeekMinutes < 50)
+                if (currWeekMinutes < weeklyMinutesArrayCopy.length - 1)
                     currWeekMinutes++;
-                for (var i = 0; i < 7; i++) {
+                for (let i = 0; i < 7; i++) {
                     minutesBarChart.data.datasets[0].data.pop()
                 }
-                for (var i = 0; i < 7; i++) {
+                for (let i = 0; i < 7; i++) {
                     minutesBarChart.data.datasets[0].data.push(weeklyMinutesArrayCopy[currWeekMinutes][i])
                 }
-                weekNameMinutes = monthNames[Number(weekStartDates[currWeekMinutes][0])] + " " + weekStartDates[currWeekMinutes][1] + " - " + monthNames[Number(weekStartDates[currWeekMinutes+1][0])] + " " + (Number(weekStartDates[currWeekMinutes+1][1])-1);
-                if ((Number(weekStartDates[currWeekMinutes+1][1])-1) == 0)
-                    weekNameMinutes = monthNames[Number(weekStartDates[currWeekMinutes][0])] + " " + weekStartDates[currWeekMinutes][1] + " - " + monthNames[Number(weekStartDates[currWeekMinutes][0])] + " " + days2021[Number(weekStartDates[currWeekMinutes][0])];
+                weekNameMinutes = monthNames[parseDate(sundays[currWeekMinutes]).getUTCMonth()] + " " + parseDate(sundays[currWeekMinutes]).getUTCDate() + " - " + monthNames[addDays(parseDate(sundays[currWeekMinutes]), 6).getUTCMonth()] + " " + addDays(parseDate(sundays[currWeekMinutes]), 6).getUTCDate()
                 document.getElementById('timeFrameMinutes').innerHTML = weekNameMinutes
                 minutesBarChart.update();
             }
+            else if (on_yearly_minutes_chart) {
+                if (currYearMinutes < today.getFullYear())
+                    currYearMinutes++;
+                for (let i = 0; i < 12; i++) {
+                    minutesBarChart.data.datasets[0].data.pop()
+                }
+                for (let i = 0; i < 12; i++) {
+                    minutesBarChart.data.datasets[0].data.push(yearlyMinutesArrayCopy[currYearMinutes-2021][i])
+                }
+                yearNameMinutes = currYearMinutes
+                document.getElementById('timeFrameMinutes').innerHTML = yearNameMinutes
+                minutesBarChart.update();
+            }
         }
+
 
         // AVERAGE SPEED CARD
 
-        let dailyAverageSpeedByWeek = userData.dailyAverageSpeedByWeek || []
-        let weekSpeedInYear = userData.weekSpeedInYear || []
-        weekSpeedInYear = Object.values(weekSpeedInYear)
-        var speedArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (var i = 0; i < 12; i++) {
-            var speedNestedArrayCopy = []
-            for (var j = 0; j < 5; j++) {
-                speedNestedArrayCopy.push(weekSpeedInYear[i][j])
-            }
-            speedArrayCopy.push(speedNestedArrayCopy)
-        }
-        var weeklyAverageSpeedArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (var i = 0; i < 51; i++) {
-            var weeklyAverageSpeedNestedArrayCopy = []
-            for (var j = 0; j < 7; j++) {
+        // Data for week and month buttons
+        let dailyAverageSpeedByWeek = userData.newWeekDataSpeed || [] // userData.dailyAverageSpeedByWeek || []
+
+        let totalSpeedByWeek = []
+        let monthlySpeedArray = []
+        let weeklyAverageSpeedArrayCopy = [] // necessary for avoiding undefined array values for some reason
+        for (let i = 0; i < userData.newWeekDataSpeed.length; i++) {
+            let weeklyAverageSpeedNestedArrayCopy = []
+            let weeklySpeedSum = 0
+            for (let j = 0; j < 7; j++) {
                 weeklyAverageSpeedNestedArrayCopy.push(dailyAverageSpeedByWeek[i][j])
+                weeklySpeedSum += dailyAverageSpeedByWeek[i][j]
             }
             weeklyAverageSpeedArrayCopy.push(weeklyAverageSpeedNestedArrayCopy)
+            totalSpeedByWeek.push(weeklySpeedSum)
         }
-        let speedInYear = userData.speedInYear || []
 
-        var currWeekSpeed
-        var currMonthSpeed
-        var visited_speed = false; // to record current/first month to be displayed
+        let speedIndex = 0;
+        for (let i = 0; i < numEntries.length; i++) {
+            let nestedSpeedArray = []
+            for (let j = 0; j < numEntries[i]; j++) {
+                nestedSpeedArray.push(totalSpeedByWeek[speedIndex])
+                speedIndex++;
+            }
+            monthlySpeedArray.push(nestedSpeedArray)
+        }
+
+        // Data for year button
+        let speedInYear = userData.newYearDataSpeed || []
+        let yearlyAverageSpeedArrayCopy = [] // necessary for avoiding undefined array values for some reason
+        for (let i = 0; i < userData.newYearDataSpeed.length; i++) {
+            let yearlyAverageSpeedNestedArrayCopy = []
+            for (let j = 0; j < 12; j++) {
+                yearlyAverageSpeedNestedArrayCopy.push(userData.newYearDataSpeed[i][j])
+            }
+            yearlyAverageSpeedArrayCopy.push(yearlyAverageSpeedNestedArrayCopy)
+        }
+
+        let currWeekSpeed
+        let currMonthSpeed
+        let currYearSpeed
+        let visited_speed = false; // to record current/first month to be displayed
         if (!visited_speed) {
             currWeekSpeed = currentWeek
-            currMonthSpeed = today.getMonth()
+            currMonthSpeed = monthlySpeedArray.length - 1
+            currYearSpeed = today.getFullYear()
             visited_speed = true
         }
-        // show week chart first
-        var on_weekly_speed_chart = true;
-        var on_monthly_speed_chart = false;
+        
+        let on_weekly_speed_chart = true; // show week chart first
+        let on_monthly_speed_chart = false;
+        let on_yearly_speed_chart = false;
 
-        let weekNameAverageSpeed = monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + weekStartDates[currWeekSpeed][1] + " - " + monthNames[Number(weekStartDates[currWeekSpeed+1][0])] + " " + (Number(weekStartDates[currWeekSpeed+1][1])-1);
-        if ((Number(weekStartDates[currWeekSpeed+1][1])-1) == 0)
-            weekNameAverageSpeed = monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + weekStartDates[currWeekSpeed][1] + " - " + monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + days2021[Number(weekStartDates[currWeekSpeed][0])];
-        let monthNameAverageSpeed = monthNames[currMonthSpeed];
+        let weekNameAverageSpeed = monthNames[parseDate(sundays[currentWeek]).getUTCMonth()] + " " + parseDate(sundays[currentWeek]).getUTCDate() + " - " + monthNames[addDays(parseDate(sundays[currentWeek]), 6).getUTCMonth()] + " " + addDays(parseDate(sundays[currentWeek]), 6).getUTCDate()
+        let monthNameAverageSpeed =  monthNames[displayFormatMonths[currMonthSpeed]]
         let yearNameAverageSpeed = today.getFullYear();
+
         document.getElementById("timeFrameAverageSpeed").innerHTML = weekNameAverageSpeed; // show week chart first
         
         const weekAverageSpeed = document.getElementById('weekButtonAverageSpeed');
@@ -499,10 +634,10 @@ async function main(){
             }]
         }
         let monthDataAverageSpeed = {
-            labels:['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
+            labels: deepCopy(displayFormatSundays[currMonthSpeed]), // ['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
             datasets:[{
                 label:'Average Speed',
-                data: weekSpeedInYear[currMonthSpeed],
+                data: deepCopy(monthlySpeedArray[currMonthSpeed]), // weekSpeedInYear[currMonthSpeed],
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -510,7 +645,7 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'Average Speed',
-                data: speedInYear,
+                data: speedInYear[currYearSpeed-2021],
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -550,6 +685,7 @@ async function main(){
             document.getElementById("timeFrameAverageSpeed").innerHTML = weekNameAverageSpeed;
             on_weekly_speed_chart = true;
             on_monthly_speed_chart = false;
+            on_yearly_speed_chart = false;
         }
         function changeMonthAverageSpeed() {
             averageSpeedBarChart.config.data = monthDataAverageSpeed;
@@ -557,6 +693,7 @@ async function main(){
             document.getElementById("timeFrameAverageSpeed").innerHTML = monthNameAverageSpeed;
             on_weekly_speed_chart = false;
             on_monthly_speed_chart = true;
+            on_yearly_speed_chart = false;
         }
         function changeYearAverageSpeed() {
             averageSpeedBarChart.config.data = yearDataAverageSpeed;
@@ -564,118 +701,152 @@ async function main(){
             document.getElementById("timeFrameAverageSpeed").innerHTML = yearNameAverageSpeed;
             on_weekly_speed_chart = false;
             on_monthly_speed_chart = false;
+            on_yearly_speed_chart = true;
         }
 
         function prevSpeed() {
             if (on_monthly_speed_chart) {
-                if (currMonthSpeed > 0)
+                if (currMonthSpeed > 0) {
                     currMonthSpeed--;
-                for (var i = 0; i < 5; i++) {
-                    averageSpeedBarChart.data.datasets[0].data.pop()
+                    for (let i = 0; i < numEntries[currMonthSpeed+1]; i++) {
+                        averageSpeedBarChart.data.datasets[0].data.pop()
+                        averageSpeedBarChart.data.labels.pop()
+                    }
+                    for (let i = 0; i < numEntries[currMonthSpeed]; i++) {
+                        averageSpeedBarChart.data.datasets[0].data.push(monthlySpeedArray[currMonthSpeed][i])
+                        averageSpeedBarChart.data.labels.push(displayFormatSundays[currMonthSpeed][i])
+                    }
+                    monthNameAverageSpeed = monthNames[displayFormatMonths[currMonthSpeed]]
+                    document.getElementById('timeFrameAverageSpeed').innerHTML = monthNameAverageSpeed
+                    averageSpeedBarChart.update();
                 }
-                for (var i = 0; i < 5; i++) {
-                    averageSpeedBarChart.data.datasets[0].data.push(speedArrayCopy[currMonthSpeed][i])
-                }
-                monthNameSpeed = monthNames[currMonthSpeed]
-                document.getElementById('timeFrameAverageSpeed').innerHTML = monthNames[currMonthSpeed]
-                averageSpeedBarChart.update();
             }
             else if (on_weekly_speed_chart) {
                 if (currWeekSpeed > 0)
-                currWeekSpeed--;
-                for (var i = 0; i < 7; i++) {
+                    currWeekSpeed--;
+                for (let i = 0; i < 7; i++) {
                     averageSpeedBarChart.data.datasets[0].data.pop()
                 }
-                for (var i = 0; i < 7; i++) {
+                for (let i = 0; i < 7; i++) {
                     averageSpeedBarChart.data.datasets[0].data.push(weeklyAverageSpeedArrayCopy[currWeekSpeed][i])
                 }
-                weekNameAverageSpeed = monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + weekStartDates[currWeekSpeed][1] + " - " + monthNames[Number(weekStartDates[currWeekSpeed+1][0])] + " " + (Number(weekStartDates[currWeekSpeed+1][1])-1);
-                if ((Number(weekStartDates[currWeekSpeed+1][1])-1) == 0)
-                    weekNameAverageSpeed = monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + weekStartDates[currWeekSpeed][1] + " - " + monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + days2021[Number(weekStartDates[currWeekSpeed][0])];
+                weekNameAverageSpeed = monthNames[parseDate(sundays[currWeekSpeed]).getUTCMonth()] + " " + parseDate(sundays[currWeekSpeed]).getUTCDate() + " - " + monthNames[addDays(parseDate(sundays[currWeekSpeed]), 6).getUTCMonth()] + " " + addDays(parseDate(sundays[currWeekSpeed]), 6).getUTCDate()
                 document.getElementById('timeFrameAverageSpeed').innerHTML = weekNameAverageSpeed
+                averageSpeedBarChart.update();
+            }
+            else if (on_yearly_speed_chart) {
+                if (currYearSpeed > 2021)
+                    currYearSpeed--;
+                for (let i = 0; i < 12; i++) {
+                    averageSpeedBarChart.data.datasets[0].data.pop()
+                }
+                for (let i = 0; i < 12; i++) {
+                    averageSpeedBarChart.data.datasets[0].data.push(yearlyAverageSpeedArrayCopy[currYearSpeed-2021][i])
+                }
+                yearNameAverageSpeed = currYearSpeed
+                document.getElementById('timeFrameAverageSpeed').innerHTML = yearNameAverageSpeed
                 averageSpeedBarChart.update();
             }
         }
 
         function nextSpeed() {
             if (on_monthly_speed_chart) {
-                if (currMonthSpeed < 11)
-                    currMonthSpeed++;
-                for (var i = 0; i < 5; i++) {
-                    averageSpeedBarChart.data.datasets[0].data.pop()
+                if (currMonthSpeed < monthlySpeedArray.length - 1) {
+                    currMonthSpeed += 1;
+                    for (let i = 0; i < numEntries[currMonthSpeed-1]; i++) {
+                        averageSpeedBarChart.data.datasets[0].data.pop()
+                        averageSpeedBarChart.data.labels.pop()
+                    }
+                    for (let i = 0; i < numEntries[currMonthSpeed]; i++) {
+                        averageSpeedBarChart.data.datasets[0].data.push(monthlySpeedArray[currMonthSpeed][i])
+                        averageSpeedBarChart.data.labels.push(displayFormatSundays[currMonthSpeed][i])
+                    }
+                    monthNameAverageSpeed = monthNames[displayFormatMonths[currMonthSpeed]]
+                    document.getElementById('timeFrameAverageSpeed').innerHTML = monthNameAverageSpeed
+                    averageSpeedBarChart.update();
                 }
-                for (var i = 0; i < 5; i++) {
-                    averageSpeedBarChart.data.datasets[0].data.push(speedArrayCopy[currMonthSpeed][i])
-                }
-                monthNameSpeed = monthNames[currMonthSpeed]
-                document.getElementById('timeFrameAverageSpeed').innerHTML = monthNames[currMonthSpeed]
-                averageSpeedBarChart.update();
             }
             else if (on_weekly_speed_chart) {
-                if (currWeekSpeed < 50)
+                if (currWeekSpeed < weeklyAverageSpeedArrayCopy.length - 1)
                     currWeekSpeed++;
-                for (var i = 0; i < 7; i++) {
+                for (let i = 0; i < 7; i++) {
                     averageSpeedBarChart.data.datasets[0].data.pop()
                 }
-                for (var i = 0; i < 7; i++) {
+                for (let i = 0; i < 7; i++) {
                     averageSpeedBarChart.data.datasets[0].data.push(weeklyAverageSpeedArrayCopy[currWeekSpeed][i])
                 }
-                weekNameAverageSpeed = monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + weekStartDates[currWeekSpeed][1] + " - " + monthNames[Number(weekStartDates[currWeekSpeed+1][0])] + " " + (Number(weekStartDates[currWeekSpeed+1][1])-1);
-                if ((Number(weekStartDates[currWeekSpeed+1][1])-1) == 0)
-                    weekNameAverageSpeed = monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + weekStartDates[currWeekSpeed][1] + " - " + monthNames[Number(weekStartDates[currWeekSpeed][0])] + " " + days2021[Number(weekStartDates[currWeekSpeed][0])];
+                weekNameAverageSpeed = monthNames[parseDate(sundays[currWeekSpeed]).getUTCMonth()] + " " + parseDate(sundays[currWeekSpeed]).getUTCDate() + " - " + monthNames[addDays(parseDate(sundays[currWeekSpeed]), 6).getUTCMonth()] + " " + addDays(parseDate(sundays[currWeekSpeed]), 6).getUTCDate()
                 document.getElementById('timeFrameAverageSpeed').innerHTML = weekNameAverageSpeed
                 averageSpeedBarChart.update();
             }
+            else if (on_yearly_speed_chart) {
+                if (currYearSpeed < today.getFullYear())
+                    currYearSpeed++;
+                for (let i = 0; i < 12; i++) {
+                    averageSpeedBarChart.data.datasets[0].data.pop()
+                }
+                for (let i = 0; i < 12; i++) {
+                    averageSpeedBarChart.data.datasets[0].data.push(yearlyAverageSpeedArrayCopy[currYearSpeed-2021][i])
+                }
+                yearNameAverageSpeed = currYearSpeed
+                document.getElementById('timeFrameAverageSpeed').innerHTML = yearNameAverageSpeed
+                averageSpeedBarChart.update();
+            }
         }
+
 
         // DISTANCE CARD
+        // Note: data for this card is obtained by multiplying the corresponding values for minutes and average speed, then dividing by 60(1h)
 
-        // let dailyDistanceByWeek = userData.dailyDistanceByWeek || []
-
-        let weekDistanceInYear = userData.weekDistanceInYear || []
-        weekDistanceInYear = Object.values(weekDistanceInYear)
-        var distanceArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (var i = 0; i < 12; i++) {
-            var distanceNestedArrayCopy = []
-            for (var j = 0; j < 5; j++) {
-                distanceNestedArrayCopy.push(weekDistanceInYear[i][j])
-            }
-            distanceArrayCopy.push(distanceNestedArrayCopy)
-        }
-        var weeklyDistanceArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (var i = 0; i < 51; i++) {
-            var weeklyDistanceNestedArrayCopy = []
-            for (var j = 0; j < 7; j++) {
+        // Data for week button
+        let weeklyDistanceArray = []
+        for (let i = 0; i < userData.newWeekDataMinutes.length; i++) {
+            let weeklyDistanceNestedArrayCopy = []
+            for (let j = 0; j < 7; j++) {
                 weeklyDistanceNestedArrayCopy.push(dailyMinutesByWeek[i][j]*dailyAverageSpeedByWeek[i][j]/60)
             }
-            weeklyDistanceArrayCopy.push(weeklyDistanceNestedArrayCopy)
+            weeklyDistanceArray.push(weeklyDistanceNestedArrayCopy)
         }
-        let week51 = []
-        if (week51.length == 0) {
-            for (var j = 0; j < 7; j++) {
-                week51.push(dailyMinutesByWeek[50][j]*dailyAverageSpeedByWeek[50][j]/60)
-            }
-        }
-        let distanceInYear = userData.distanceInYear || []
 
-        var currWeekDistance
-        var currMonthDistance
-        var visited_distance = false; // to record current/first month to be displayed
+        // Data for month button
+        let monthlyDistanceArray = []
+        for (let i = 0; i < numEntries.length; i++) {
+            let monthlyDistanceNestedArrayCopy = []
+            for (let j = 0; j < numEntries[i]; j++) {
+                monthlyDistanceNestedArrayCopy.push(monthlyMinutesArray[i][j]*monthlySpeedArray[i][j]/60)
+            }
+            monthlyDistanceArray.push(monthlyDistanceNestedArrayCopy)
+        }
+
+        // Data for year button
+        let yearlyDistanceArray = []
+        for (let i = 0; i < userData.newYearDataMinutes.length; i++) {
+            let yearlyDistanceNestedArray = []
+            for (let j = 0; j < 12; j++) {
+                yearlyDistanceNestedArray.push(minutesInYear[i][j]*speedInYear[i][j]/60)
+            }
+            yearlyDistanceArray.push(yearlyDistanceNestedArray)
+        }
+
+        let currWeekDistance
+        let currMonthDistance
+        let currYearDistance
+        let visited_distance = false; // to record current/first month to be displayed
         if (!visited_distance) {
             currWeekDistance = currentWeek
-            currMonthDistance = today.getMonth()
+            currMonthDistance = monthlyDistanceArray.length - 1
+            currYearDistance = today.getFullYear()
             visited_distance = true
         }
-        // show week chart first
-        var on_weekly_distance_chart = true;
-        var on_monthly_distance_chart = false;
+        
+        let on_weekly_distance_chart = true; // show week chart first
+        let on_monthly_distance_chart = false;
+        let on_yearly_distance_chart = false;
 
-        // let weekNameDistance = "";
-        let weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance+1][0])] + " " + (Number(weekStartDates[currWeekDistance+1][1])-1);
-        if ((Number(weekStartDates[currWeekDistance+1][1])-1) == 0)
-            weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + days2021[Number(weekStartDates[currWeekDistance][0])];
-        let monthNameDistance = monthNames[currMonthDistance];
+        let weekNameDistance = monthNames[parseDate(sundays[currentWeek]).getUTCMonth()] + " " + parseDate(sundays[currentWeek]).getUTCDate() + " - " + monthNames[addDays(parseDate(sundays[currentWeek]), 6).getUTCMonth()] + " " + addDays(parseDate(sundays[currentWeek]), 6).getUTCDate()
+        let monthNameDistance = monthNames[displayFormatMonths[currMonthDistance]];
         let yearNameDistance = today.getFullYear();
+
         document.getElementById("timeFrameDistance").innerHTML = weekNameDistance; // show week chart first
         
         const weekDistance = document.getElementById('weekButtonDistance');
@@ -695,15 +866,15 @@ async function main(){
             labels:['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
             datasets:[{
                 label:'Distance',
-                data: weeklyDistanceArrayCopy[currWeekDistance],
+                data: deepCopy(weeklyDistanceArray[currWeekDistance]),
                 backgroundColor:"#3eb4ba"
             }]
         }
         let monthDataDistance = {
-            labels:['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
+            labels: deepCopy(displayFormatSundays[currMonthDistance]), // ['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
             datasets:[{
                 label:'Distance',
-                data: weekDistanceInYear[currMonthDistance],
+                data: deepCopy(monthlyDistanceArray[currMonthDistance]), // weekDistanceInYear[currMonthDistance],
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -711,7 +882,7 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'Distance',
-                data: distanceInYear,
+                data: deepCopy(yearlyDistanceArray[currYearDistance-2021]),
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -746,6 +917,7 @@ async function main(){
             document.getElementById("timeFrameDistance").innerHTML = weekNameDistance;
             on_weekly_distance_chart = true;
             on_monthly_distance_chart = false;
+            on_yearly_distance_chart = false;
         }
         function changeMonthDistance() {
             distanceBarChart.config.data = monthDataDistance;
@@ -753,6 +925,7 @@ async function main(){
             document.getElementById("timeFrameDistance").innerHTML = monthNameDistance;
             on_weekly_distance_chart = false;
             on_monthly_distance_chart = true;
+            on_yearly_distance_chart = false;
         }
         function changeYearDistance() {
             distanceBarChart.config.data = yearDataDistance;
@@ -760,69 +933,95 @@ async function main(){
             document.getElementById("timeFrameDistance").innerHTML = yearNameDistance;
             on_weekly_distance_chart = false;
             on_monthly_distance_chart = false;
+            on_yearly_distance_chart = true;
         }
 
         function prevDistance() {
             if (on_monthly_distance_chart) {
-                if (currMonthDistance > 0)
+                if (currMonthDistance > 0) {
                     currMonthDistance--;
-                for (var i = 0; i < 5; i++) {
-                    distanceBarChart.data.datasets[0].data.pop()
+                    for (let i = 0; i < numEntries[currMonthDistance+1]; i++) {
+                        distanceBarChart.data.datasets[0].data.pop()
+                        distanceBarChart.data.labels.pop()
+                    }
+                    for (let i = 0; i < numEntries[currMonthDistance]; i++) {
+                        distanceBarChart.data.datasets[0].data.push(monthlyDistanceArray[currMonthDistance][i])
+                        distanceBarChart.data.labels.push(displayFormatSundays[currMonthDistance][i])
+                    }
+                    monthNameDistance = monthNames[displayFormatMonths[currMonthDistance]]
+                    document.getElementById('timeFrameDistance').innerHTML = monthNameDistance
+                    distanceBarChart.update();
                 }
-                for (var i = 0; i < 5; i++) {
-                    distanceBarChart.data.datasets[0].data.push(distanceArrayCopy[currMonthDistance][i])
-                }
-                monthNameDistance = monthNames[currMonthDistance]
-                document.getElementById('timeFrameDistance').innerHTML = monthNames[currMonthDistance]
-                distanceBarChart.update();
             }
             else if (on_weekly_distance_chart) {
                 if (currWeekDistance > 0)
-                currWeekDistance--;
-                for (var i = 0; i < 7; i++) {
+                    currWeekDistance--;
+                for (let i = 0; i < 7; i++) {
                     distanceBarChart.data.datasets[0].data.pop()
                 }
-                for (var i = 0; i < 7; i++) {
-                    distanceBarChart.data.datasets[0].data.push(weeklyDistanceArrayCopy[currWeekDistance][i])
+                for (let i = 0; i < 7; i++) {
+                    distanceBarChart.data.datasets[0].data.push(weeklyDistanceArray[currWeekDistance][i])
                 }
-                weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance+1][0])] + " " + (Number(weekStartDates[currWeekDistance+1][1])-1);
-                if ((Number(weekStartDates[currWeekDistance+1][1])-1) == 0)
-                    weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + days2021[Number(weekStartDates[currWeekDistance][0])];
+                weekNameDistance = monthNames[parseDate(sundays[currWeekDistance]).getUTCMonth()] + " " + parseDate(sundays[currWeekDistance]).getUTCDate() + " - " + monthNames[addDays(parseDate(sundays[currWeekDistance]), 6).getUTCMonth()] + " " + addDays(parseDate(sundays[currWeekDistance]), 6).getUTCDate()
                 document.getElementById('timeFrameDistance').innerHTML = weekNameDistance
+                distanceBarChart.update();
+            }
+            else if (on_yearly_distance_chart) {
+                if (currYearDistance > 2021)
+                    currYearDistance--;
+                for (let i = 0; i < 12; i++) {
+                    distanceBarChart.data.datasets[0].data.pop()
+                }
+                for (let i = 0; i < 12; i++) {
+                    distanceBarChart.data.datasets[0].data.push(yearlyDistanceArray[currYearDistance-2021][i])
+                }
+                yearNameDistance = currYearDistance
+                document.getElementById('timeFrameDistance').innerHTML = yearNameDistance
                 distanceBarChart.update();
             }
         }
 
         function nextDistance() {
             if (on_monthly_distance_chart) {
-                if (currMonthDistance < 11)
+                if (currMonthDistance < monthlyDistanceArray.length - 1) {
                     currMonthDistance++;
-                for (var i = 0; i < 5; i++) {
-                    distanceBarChart.data.datasets[0].data.pop()
+                    for (let i = 0; i < numEntries[currMonthDistance-1]; i++) {
+                        distanceBarChart.data.datasets[0].data.pop()
+                        distanceBarChart.data.labels.pop()
+                    }
+                    for (let i = 0; i < numEntries[currMonthDistance]; i++) {
+                        distanceBarChart.data.datasets[0].data.push(monthlyDistanceArray[currMonthDistance][i])
+                        distanceBarChart.data.labels.push(displayFormatSundays[currMonthDistance][i])
+                    }
+                    monthNameDistance = monthNames[displayFormatMonths[currMonthDistance]]
+                    document.getElementById('timeFrameDistance').innerHTML = monthNameDistance
+                    distanceBarChart.update();
                 }
-                for (var i = 0; i < 5; i++) {
-                    distanceBarChart.data.datasets[0].data.push(distanceArrayCopy[currMonthDistance][i])
-                }
-                monthNameDistance = monthNames[currMonthDistance]
-                document.getElementById('timeFrameDistance').innerHTML = monthNames[currMonthDistance]
-                distanceBarChart.update();
             }
             else if (on_weekly_distance_chart) {
-                if (currWeekDistance < 50)
+                if (currWeekDistance < weeklyDistanceArray.length - 1)
                     currWeekDistance++;
-                for (var i = 0; i < 7; i++) {
+                for (let i = 0; i < 7; i++) {
                     distanceBarChart.data.datasets[0].data.pop()
                 }
-                for (var i = 0; i < 7; i++) {
-                    if (currWeekDistance == 50)
-                        distanceBarChart.data.datasets[0].data.push(week51[i])
-                    else
-                        distanceBarChart.data.datasets[0].data.push(weeklyDistanceArrayCopy[currWeekDistance][i])
+                for (let i = 0; i < 7; i++) {
+                    distanceBarChart.data.datasets[0].data.push(weeklyDistanceArray[currWeekDistance][i])
                 }
-                weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance+1][0])] + " " + (Number(weekStartDates[currWeekDistance+1][1])-1);
-                if ((Number(weekStartDates[currWeekDistance+1][1])-1) == 0)
-                    weekNameDistance = monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + weekStartDates[currWeekDistance][1] + " - " + monthNames[Number(weekStartDates[currWeekDistance][0])] + " " + days2021[Number(weekStartDates[currWeekDistance][0])];
+                weekNameDistance = monthNames[parseDate(sundays[currWeekDistance]).getUTCMonth()] + " " + parseDate(sundays[currWeekDistance]).getUTCDate() + " - " + monthNames[addDays(parseDate(sundays[currWeekDistance]), 6).getUTCMonth()] + " " + addDays(parseDate(sundays[currWeekDistance]), 6).getUTCDate()
                 document.getElementById('timeFrameDistance').innerHTML = weekNameDistance
+                distanceBarChart.update();
+            }
+            else if (on_yearly_distance_chart) {
+                if (currYearDistance < today.getFullYear())
+                    currYearDistance++;
+                for (let i = 0; i < 12; i++) {
+                    distanceBarChart.data.datasets[0].data.pop()
+                }
+                for (let i = 0; i < 12; i++) {
+                    distanceBarChart.data.datasets[0].data.push(yearlyDistanceArray[currYearDistance-2021][i])
+                }
+                yearNameDistance = currYearDistance
+                document.getElementById('timeFrameDistance').innerHTML = yearNameDistance
                 distanceBarChart.update();
             }
         }

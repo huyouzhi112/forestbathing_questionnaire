@@ -426,6 +426,20 @@ async function getUserData(residentProfiles,unitDetails,timeFilterOptions = null
     return [];
 }
 
+// HELPER FUNCTIONS
+
+// https://stackoverflow.com/questions/542938/how-to-calculate-number-of-days-between-two-dates
+function treatAsUTC(date) {
+    let result = new Date(date);
+    result.setMinutes(result.getMinutes() - result.getTimezoneOffset());
+    return result;
+}
+
+function daysBetween(startDate, endDate) {
+    let millisecondsPerDay = 24 * 60 * 60 * 1000;
+    return (treatAsUTC(endDate) - treatAsUTC(startDate)) / millisecondsPerDay;
+}
+
 router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
     try {
         if  (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU ) {
@@ -499,139 +513,32 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let speed = {}
             let speedArray=[]
             let videos = {}
-            let minutesInYear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-            let weekMinutesInYear = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
-            let speedInYear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-            let speedInYearInstances = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-            let weekSpeedInYear = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
-            let weekSpeedInYearInstances = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
-            let distanceInYear = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-            let weekDistanceInYear = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+
             let time = 0
             let startedButNotEnded = false;
-            const days2021 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-            // let dailyMinutes = []
-            // let dailyMinutesByWeek = []
-            let dailyDistance = []
-            let dailyDistanceByWeek = []
-            // let dailyAverageSpeed = []
-            // let dailyAverageSpeedInstances = []
-            let dailyAverageSpeedByWeek = []
-            let weekStartDates = []
-            // VERY IMPORTANT NOTE: 
-            // Yes there are a lot of zero's below. Was it necessary and could it have been done another way?
-            // I thought so at first, but the charts give incorrect data otherwise. 
-            let dailyAverageSpeed = [  
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
-            ];
-            let dailyAverageSpeedInstances = [  
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
-            ];
-            let dailyMinutes = [  
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
-                [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ]
-            ];
-            let dailyMinutesByWeek = [  
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0], 
-                [ 0, 0, 0, 0, 0, 0, 0]
-            ];
-            for (var i = 0; i < 12; i++) {
-                let array = new Array(days2021[i]).fill(0)
-                // dailyMinutes.push(array)
-                dailyDistance.push(array)
-                // dailyAverageSpeed.push(array)
-                // dailyAverageSpeedInstances.push(array)
-            }
-            for (var i = 0; i < 52; i++) {
-                let array7 = new Array(7).fill(0)
-                let array2 = new Array(2).fill(0)
-                // dailyMinutesByWeek.push(array7)
-                dailyDistanceByWeek.push(array7)
-                dailyAverageSpeedByWeek.push(array7)
-                weekStartDates.push(array2)
-            }
+
+            let firstTime = true;
+            let startDate;
+            let emptyWeek = new Array(7).fill(0)
+
+            let newWeekDataMinutes = [];
+            let newWeekDataSpeed = [];
+            let newWeekDataSpeedInstances = [];
+            newWeekDataMinutes.push(emptyWeek)
+            newWeekDataSpeed.push(emptyWeek)
+            newWeekDataSpeedInstances.push(emptyWeek)
+
+            let newYearDataMinutes = [];
+            newYearDataMinutes.push(new Array(12).fill(0))
+            let newYearDataSpeed = [];
+            newYearDataSpeed.push(new Array(12).fill(0))
+            let newYearDataSpeedInstances = [];
+            newYearDataSpeedInstances.push(new Array(12).fill(0))
+
+            let startYear;
+            let currYear;
+            let currYearIndex = 0;
+
             userData.forEach(data=>{
                 if(video === "" && data.video_starts !== 0){
                     video = data.video_title
@@ -645,27 +552,70 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     speed[video] = speedArray
                     let averageSpeed = 0;
                     if (speedArray.length != 0) {
-                        for (var i = 0; i < speedArray.length; i++) {
+                        for (let i = 0; i < speedArray.length; i++) {
                             averageSpeed += speedArray[i]
                         }
                         averageSpeed = averageSpeed / speedArray.length
                     }
+
                     time = data.timestamp
-                    minutesInYear[time.getMonth()] += time - startTime
-                    weekMinutesInYear[time.getMonth()][Math.floor((time.getDate()-1)/7)] += time - startTime
-                    dailyMinutes[time.getMonth()][(time.getDate())-1] += time - startTime
-                    speedInYear[time.getMonth()] += averageSpeed
-                    speedInYearInstances[time.getMonth()]++
-                    weekSpeedInYear[time.getMonth()][Math.floor((time.getDate()-1)/7)] += averageSpeed
-                    weekSpeedInYearInstances[time.getMonth()][Math.floor((time.getDate()-1)/7)]++
-                    dailyAverageSpeed[time.getMonth()][(time.getDate())-1] += averageSpeed;
-                    dailyAverageSpeedInstances[time.getMonth()][(time.getDate())-1] += 1
-                    totalTime += time - startTime
-                    // distanceInYear[time.getMonth()] = distancePerPedal*speedInYear[time.getMonth()]*minutesInYear[time.getMonth()]/60000
-                    // weekDistanceInYear[time.getMonth()][Math.floor(time.getDate()/7)] += distancePerPedal*weekSpeedInYear[time.getMonth()][Math.floor(time.getDate()/7)]*weekMinutesInYear[time.getMonth()][Math.floor(time.getDate()/7)]/60000
-                    startTime = 0
+                    if (firstTime === true) { // set startDate as the Sunday of the week with first recorded data
+                        startDate = time;
+                        // startDate.setHours(startDate.getHours() + 6)
+                        // console.log(startDate)
+                        startYear = startDate.getFullYear()
+                        currYear = startYear;
+                        // console.log(startDate.getDate() + ", " + startDate.getDay())
+                        if (startDate.getDay() !== 0) { // not Sunday
+                            // if (startDate.getDate() - startDate.getDay() < 1) { // previous month
+                            //     // case not accounted for yet
+                            // }
+                            startDate.setDate(startDate.getDate() - startDate.getDay() - 1) // not sure if -1 needed
+                        }
+                        // console.log(startDate)
+                    }
+                    let dateGap = Math.floor(daysBetween(startDate, time))
+
+                    let arraysToAppend = 0;
+                    if (Math.floor(dateGap/7) + 1 > newWeekDataMinutes.length)
+                        arraysToAppend = Math.floor(dateGap/7) + 1 - newWeekDataMinutes.length
+                    for (let i = 0; i < arraysToAppend; i++) {
+                        newWeekDataMinutes.push(new Array(7).fill(0))
+                        newWeekDataSpeed.push(new Array(7).fill(0))
+                        newWeekDataSpeedInstances.push(new Array(7).fill(0))
+                    }
+                    
+                    let correspondingWeek = Math.floor(dateGap/7)
+                    let correspondingDay = dateGap % 7
+                    // console.log(dateGap + ": " + correspondingWeek + ", " + correspondingDay)
+                    
+                    if (firstTime === true)
+                        firstTime = false;
+
+                    if (time > startTime) {
+                        newWeekDataMinutes[correspondingWeek][correspondingDay] += (time - startTime)/60000
+                        newWeekDataSpeed[correspondingWeek][correspondingDay] += averageSpeed
+                        newWeekDataSpeedInstances[correspondingWeek][correspondingDay]++
+
+                        if (time.getFullYear() !== currYear) {
+                            newYearDataMinutes.push(new Array(12).fill(0))
+                            newYearDataSpeed.push(new Array(12).fill(0))
+                            newYearDataSpeedInstances.push(new Array(12).fill(0))
+                            currYear = time.getFullYear()
+                            currYearIndex++
+                        }
+
+                        newYearDataMinutes[currYearIndex][time.getMonth()] += (time - startTime)/60000
+                        newYearDataSpeed[currYearIndex][time.getMonth()] += averageSpeed
+                        newYearDataSpeedInstances[currYearIndex][time.getMonth()]++
+
+                        totalTime += time - startTime
+                        startTime = 0
+                    }
+
                     speedArray=[]
                     timesPlayed++
+
                     if (Object.keys(videos).includes(video)) {
                         videos[video] += 1
                     }
@@ -680,74 +630,46 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     startedButNotEnded = false
                 }
             })
-            for (var i = 0; i < speedInYear.length; i++) {
-                if (speedInYearInstances[i] != 0) {
-                    speedInYear[i] = speedInYear[i]/speedInYearInstances[i]
-                    // distanceInYear[i] = distanceInYear[i]/speedInYearInstances[i]
-                }
-                for (var j = 0; j < 5; j++) {
-                    if (weekSpeedInYearInstances[i][j] != 0) {
-                        weekSpeedInYear[i][j] = weekSpeedInYear[i][j]/weekSpeedInYearInstances[i][j]
-                        // weekDistanceInYear[i][j] = weekDistanceInYear[i][j]/weekSpeedInYearInstances[i][j]
+
+            // distance doesn't work for some reason, so it's done in dashboard.js
+            for (let i = 0; i < newWeekDataSpeed.length; i++) {
+                for (let j = 0; j < 7; j++) {
+                    if (newWeekDataSpeedInstances[i][j] !== 0) {
+                        newWeekDataSpeed[i][j] = newWeekDataSpeed[i][j]/newWeekDataSpeedInstances[i][j]
                     }
                 }
             }
-            for (var i = 0; i < minutesInYear.length; i++) {
-                minutesInYear[i] = 0.001*minutesInYear[i]/60
-                for (var j = 0; j < weekMinutesInYear[0].length; j++) {
-                    weekMinutesInYear[i][j] = 0.001*weekMinutesInYear[i][j]/60
-                }
-                for (var k = 0; k < days2021[i]; k++) {
-                    dailyMinutes[i][k] = 0.001*dailyMinutes[i][k]/60
+            for (let i = 0; i < newYearDataSpeed.length; i++) {
+                for (let j = 0; j < 12; j++) {
+                    if (newYearDataSpeedInstances[i][j] !== 0) {
+                        newYearDataSpeed[i][j] = newYearDataSpeed[i][j]/newYearDataSpeedInstances[i][j]
+                    }
                 }
             }
+
+            // List of Sundays, since week data begins on a Sunday
+            // https://stackoverflow.com/questions/53094788/get-a-list-of-sundays-for-next-three-months
+            let sundays = []
+            let sunday = startDate
+            // sunday.setDate(sunday.getDate() + 7 - sunday.getDay());
+
+            for (let i = 0; i < newWeekDataMinutes.length; i++) {
+                // console.log(sunday.toLocaleString());
+                sundays.push(new Date(sunday.getTime()));
+                sunday.setDate(sunday.getDate() + 7);
+            }
+
             totalTime = 0.001*totalTime/60
             distanceCovered = distancePerPedal * distanceCovered
-            for (var i = 0; i < 12; i++) {
-                for (var j = 0; j < 5; j++) {
-                    weekDistanceInYear[i][j] += weekSpeedInYear[i][j]*weekMinutesInYear[i][j]/60
-                    distanceInYear[i] += weekSpeedInYear[i][j]*weekMinutesInYear[i][j]/60
-                }
-            }
+
             const dateDuration = {
                 startDate: userData[0].timestamp,
                 endDate: userData[userData.length - 1].timestamp
             }
-            let dailyMinutesCounter = 0
-            let weekCounter = 0;
-            let currentWeek = 0;
-            let today = new Date()
-            for (var i = 0; i < 12; i++) {
-                for (var j = 0; j < dailyMinutes[i].length; j++) {
-                    if (dailyAverageSpeedInstances[i][j] != 0)
-                        dailyAverageSpeed[i][j] = dailyAverageSpeed[i][j]/dailyAverageSpeedInstances[i][j]
-                    if (today.getMonth() == i && today.getDate() == j+1)
-                        currentWeek = weekCounter
-                    let currDate = new Date(2021, i, j+1)
-                    if (currDate.getDay() == 0) { // Sunday start
-                        weekStartDates[weekCounter][0] = currDate.getMonth()
-                        weekStartDates[weekCounter][1] = currDate.getDate()
-                        dailyMinutesByWeek[weekCounter][dailyMinutesCounter] = dailyMinutes[i][j]
-                        dailyAverageSpeedByWeek[weekCounter][dailyMinutesCounter] = dailyAverageSpeed[i][j]
-                        dailyMinutesCounter++;
-                    }
-                    else {
-                        if (dailyMinutesCounter == 0) continue
-                        if (weekCounter > 50) break;
-                        dailyMinutesByWeek[weekCounter][dailyMinutesCounter] = dailyMinutes[i][j]
-                        dailyAverageSpeedByWeek[weekCounter][dailyMinutesCounter] = dailyAverageSpeed[i][j]
-                        dailyMinutesCounter++;
-                    }
-                    if (dailyMinutesCounter == 7) {
-                        weekCounter++
-                        dailyMinutesCounter = 0
-                    }
-                }
-            }
-            weekCounter = 0
+
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos, minutesInYear, weekMinutesInYear, dailyMinutes, dailyMinutesByWeek, dailyAverageSpeed, dailyAverageSpeedByWeek, dailyDistanceByWeek, currentWeek, weekStartDates, speedInYear, weekSpeedInYear, distanceInYear, weekDistanceInYear,dateDuration}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays}
             })
         }else{
             return res.status(200).json({
