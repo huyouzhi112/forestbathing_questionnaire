@@ -26,6 +26,8 @@ const errors_list = require('../../controllers/errors');
  *           schema:
  *             type: object
  *             properties:
+ *               avatar:
+ *                 type: blob
  *               username:
  *                 type: string
  *                 minLength: 4
@@ -39,8 +41,11 @@ const errors_list = require('../../controllers/errors');
  *               email:
  *                 type: string
  *                 required: true
- *               birth_date:
- *                 type: date
+ *               age:
+ *                 type: number
+ *               gender:
+ *                 type: string
+ *                 enum: [Undisclosed,Male,Female,Others]
  *               deviceId:
  *                 type: string
  *                 minLength: 1
@@ -50,7 +55,8 @@ const errors_list = require('../../controllers/errors');
  *               username: BrianNej
  *               password: Pass1@
  *               email: test@test.com
- *               birth_date: 1970-10-02
+ *               age: 25
+ *               gender: Male
  *               deviceId: 1234hfjjk
  *     responses:
  *       201:
@@ -77,18 +83,23 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
         try {
             await UserSQL.sync({alter:true})
             const user = await UserSQL.create({
+                avatar: req.body.avatar,
                 username: req.body.username,
                 email: req.body.email,
                 salt: newUser.salt,
                 saltedHash: newUser.saltedHash,
                 deviceId: req.body.deviceId,
-                birth_date: req.body.birth_date || null
+                gender: req.body.gender,
+                age: req.body.age || -1
             });
             return res.status(201).json({
                 success: true,
                 message: 'User created successfully',
-                id: user.id,
-                username: user.username
+                user: {
+                    id: user.id,
+                    username: user.username,
+                    avatar: user.avatar
+                }
             });
         } catch (error) {
             if ('errors' in error){

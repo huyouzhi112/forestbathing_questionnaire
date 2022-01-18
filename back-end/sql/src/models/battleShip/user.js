@@ -9,6 +9,10 @@ module.exports= sequelize.define("battleShipUser",{
     defaultValue:Sequelize.UUIDV4,
     primaryKey: true,
   },
+  avatar:{
+    type: Sequelize.BLOB,
+    allowNull:true
+  },
   email: {
     type: Sequelize.STRING,
     unique: true,
@@ -22,9 +26,13 @@ module.exports= sequelize.define("battleShipUser",{
     unique: true,
     allowNull: false
   },
-  birth_date: {
-    type: Sequelize.DATE,
-    allowNull: true
+  age: {
+    type: Sequelize.INTEGER,
+    allowNull:false
+  },
+  gender: {
+    type: Sequelize.STRING,
+    allowNull: false
   },
   salt: {
     type: Sequelize.STRING,
