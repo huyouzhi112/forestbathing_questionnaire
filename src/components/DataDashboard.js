@@ -1,18 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect} from 'react';
 import { getResidentData, getResidentDataWithTimeFilter } from '../api-calls/data-dashboard-api-calls';
-import './DataDashboard.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faRoad,
   faBicycle,
   faClock,
-  faMapMarkedAlt
+  faMapMarkedAlt,
 } from '@fortawesome/free-solid-svg-icons';
 import Navbar from './Navbar';
 import { DropDownList } from "@progress/kendo-react-dropdowns";
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
-
+import './DataDashboard.css';
 
 const SummaryCard = ({ icon, data, additionalDescription }) => {
   return (
@@ -30,21 +29,22 @@ const SummaryCard = ({ icon, data, additionalDescription }) => {
 
 
 const DataDashboard = ({ isLoggedIn }) => {
-
-  const [residentData, setResidentData] = useState(null);
-  const userId = localStorage.getItem('_id');
-  const timeFilterOptions = ['Between', 'Start From', 'After'];
-  const defaultTimeFilterOption = timeFilterOptions[0];
-  const [selectedTimeFilterOption, setSelectedTimeFilterOption] = useState(defaultTimeFilterOption);
-  const [selectedStartTime, setSelectedStartTime] = useState(null);
-  const [selectedEndTime, setSelectedEndTime] = useState(null);
-
+  
   // no timezone offset
   const convertTime = (timeString) => {
     const newDate = new Date(timeString);
     const timezoneOffset = newDate.getTimezoneOffset() * 60000;
     return new Date(newDate.getTime() + timezoneOffset);
   }
+  const [residentData, setResidentData] = useState(null);
+  const userId = localStorage.getItem('_id');
+  // const timeFilterOptions = ['Between', 'Before', 'After'];
+  // const defaultTimeFilterOption = timeFilterOptions[0];
+  // const [selectedTimeFilterOption, setSelectedTimeFilterOption] = useState(defaultTimeFilterOption);
+  const [selectedStartTime, setSelectedStartTime] = useState(null);
+  const [selectedEndTime, setSelectedEndTime] = useState(null);
+
+
 
   useEffect(() => {
     getResidentData(userId)
@@ -54,11 +54,11 @@ const DataDashboard = ({ isLoggedIn }) => {
     })
   }, [])
 
-  const handleChangeTimeFilterOption = (e) => {
-    setSelectedStartTime(null);
-    setSelectedEndTime(null);
-    setSelectedTimeFilterOption(e.value)
-  }
+  // const handleChangeTimeFilterOption = (e) => {
+  //   setSelectedStartTime(null);
+  //   setSelectedEndTime(null);
+  //   setSelectedTimeFilterOption(e.value)
+  // }
 
   const handleFilterTime = () => {
     const startTime = selectedStartTime !== null ? selectedStartTime.toISOString().split('T')[0] : '';
@@ -103,49 +103,38 @@ const DataDashboard = ({ isLoggedIn }) => {
           {/* Time filter */}
           <div className='time-filter-wrapper'>
             {/* Selecting the options */}
-            <form>
+            {/* <form>
               <DropDownList
                 data={timeFilterOptions}
                 onChange={(e) => handleChangeTimeFilterOption(e)}
                 defaultValue={defaultTimeFilterOption}
               />
-            </form>
-
-            {/* Selecting the start time */}
-            {
-              (selectedTimeFilterOption === 'Start From' || selectedTimeFilterOption === 'Between') &&
-              <DatePicker
-                selected={selectedStartTime}
-                onChange={(date) => setSelectedStartTime(date)}
-                minDate={residentData && residentData.dateDuration && residentData.dateDuration.startDate ? convertTime(residentData.dateDuration.startDate.split('T')[0]) : null}
-                maxDate={residentData && residentData.dateDuration && residentData.dateDuration.endDate ? convertTime(residentData.dateDuration.endDate.split('T')[0]) : null}
-                placeholderText="Select start time"
-              />
-            }
-            {/* Add and if between */}
-            {
-              (selectedTimeFilterOption === 'Between') && 
-              <span>
-                and
-              </span>
-            }
-            {/* Selecting the end time */}
-            {
-              (selectedTimeFilterOption === 'After' || selectedTimeFilterOption === 'Between') &&
-              <DatePicker 
-                selected={selectedEndTime}
-                onChange={(date) => setSelectedEndTime(date)}
-                minDate={residentData && residentData.dateDuration && residentData.dateDuration.startDate ? convertTime(residentData.dateDuration.startDate.split('T')[0]) : null}
-                maxDate={residentData && residentData.dateDuration && residentData.dateDuration.endDate ? convertTime(residentData.dateDuration.endDate.split('T')[0]) : null}
-                placeholderText="Select end time"
-              />
-            }
+            </form> */}
+            <DatePicker
+              selected={selectedStartTime}
+              onChange={(date) => setSelectedStartTime(date)}
+              minDate={residentData && residentData.dateDuration && residentData.dateDuration.startDate ? convertTime(residentData.dateDuration.startDate.split('T')[0]) : null}
+              maxDate={residentData && residentData.dateDuration && residentData.dateDuration.endDate ? convertTime(residentData.dateDuration.endDate.split('T')[0]) : null}
+              placeholderText="mm/dd/yyyy"
+            />
+            <p className='separator'>
+              and
+            </p>
+            <DatePicker 
+              selected={selectedEndTime}
+              onChange={(date) => setSelectedEndTime(date)}
+              minDate={residentData && residentData.dateDuration && residentData.dateDuration.startDate ? convertTime(residentData.dateDuration.startDate.split('T')[0]) : null}
+              maxDate={residentData && residentData.dateDuration && residentData.dateDuration.endDate ? convertTime(residentData.dateDuration.endDate.split('T')[0]) : null}
+              placeholderText="mm/dd/yyyy"
+            />
             {/* Filter Button */}
-            <button onClick={handleFilterTime}>
+            <button onClick={handleFilterTime} className='button filter-button'>
               Filter
             </button>
+
           </div>
         </div>
+        <div className='opacity-div'></div>
       </div>
     </div>
     </React.Fragment> 
