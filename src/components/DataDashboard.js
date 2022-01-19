@@ -18,11 +18,13 @@ import {
   Title,
   Tooltip,
   Legend,
+  BarElement,
 } from 'chart.js';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import './DataDashboard.css';
 import SpeedAnalysisCard from './Graph/SpeedAnalysis';
+import FavouriteVideosCard from './Graph/FavouriteVideos';
 
 ChartJS.register(
   CategoryScale,
@@ -31,7 +33,8 @@ ChartJS.register(
   LineElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
+  BarElement
 );
 
 
@@ -72,7 +75,7 @@ const DataDashboard = ({ isLoggedIn }) => {
     getResidentData(userId)
     .then(data => {
       console.log('resident data', data);
-      console.log('speed-data', data.speed)
+      console.log('video-data', data.videos)
       setResidentData(data);
     })
     
@@ -157,7 +160,13 @@ const DataDashboard = ({ isLoggedIn }) => {
         </div>
         <div className='opacity-div'></div>
       </div>
-      <SpeedAnalysisCard data={residentData === null ? {} : residentData.speed} /> 
+      {residentData !== null &&
+        <React.Fragment>
+          <SpeedAnalysisCard data={residentData.speed} /> 
+          <FavouriteVideosCard data={residentData.videos} totalMapsDiscovered={residentData.totalMapsDiscovered} />
+        </React.Fragment>
+      }
+      
     </div>
     </React.Fragment> 
   )
