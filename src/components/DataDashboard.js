@@ -1,4 +1,4 @@
-import React, { useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import { getResidentData, getResidentDataWithTimeFilter } from '../api-calls/data-dashboard-api-calls';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
@@ -8,10 +8,33 @@ import {
   faMapMarkedAlt,
 } from '@fortawesome/free-solid-svg-icons';
 import Navbar from './Navbar';
-import { DropDownList } from "@progress/kendo-react-dropdowns";
+// import { DropDownList } from "@progress/kendo-react-dropdowns";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
 import DatePicker from 'react-datepicker';
 import "react-datepicker/dist/react-datepicker.css";
 import './DataDashboard.css';
+import SpeedAnalysisCard from './Graph/SpeedAnalysis';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+);
+
+
 
 const SummaryCard = ({ icon, data, additionalDescription }) => {
   return (
@@ -45,13 +68,14 @@ const DataDashboard = ({ isLoggedIn }) => {
   const [selectedEndTime, setSelectedEndTime] = useState(null);
 
 
-
   useEffect(() => {
     getResidentData(userId)
     .then(data => {
       console.log('resident data', data);
+      console.log('speed-data', data.speed)
       setResidentData(data);
     })
+    
   }, [])
 
   // const handleChangeTimeFilterOption = (e) => {
@@ -76,9 +100,6 @@ const DataDashboard = ({ isLoggedIn }) => {
     <div className='container'>
       <div className='summary-cards'>
         <img src="/asset/dataDashboardBackground.png" className='bg' />
-        {/* <p>
-          User id: {localStorage.getItem('_id')}
-        </p> */}
         <div className='data-wrapper'>
           <SummaryCard
             icon={faRoad} 
@@ -136,6 +157,7 @@ const DataDashboard = ({ isLoggedIn }) => {
         </div>
         <div className='opacity-div'></div>
       </div>
+      <SpeedAnalysisCard data={residentData === null ? {} : residentData.speed} /> 
     </div>
     </React.Fragment> 
   )
