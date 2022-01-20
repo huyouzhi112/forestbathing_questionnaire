@@ -46,6 +46,10 @@ module.exports= sequelize.define("battleShipUser",{
     type: Sequelize.STRING,
     allowNull: true
   },
+  groupId:{
+    type: Sequelize.STRING,
+    allowNull: true
+  },
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,
 })

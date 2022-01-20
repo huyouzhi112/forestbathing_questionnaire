@@ -9,11 +9,6 @@ const UserSQL = require('../../sql/src/models/battleShip/user')
 // Import helper function
 const checkAuth = require('../../middleware/check-auth');
 const global = require('../../controllers/globals');
-const helper = require('../../functions/helper');
-const login = require('../../controllers/login')
-const { celebrate } = require('celebrate');
-const AuthenticateValidation = require("../../request-schemas/accounts/authenticate")
-const SignupEditValidation = require('../../request-schemas/accounts/signup_edit')
 const errors_list = require('../../controllers/errors');
 
 /**

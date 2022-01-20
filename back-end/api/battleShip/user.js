@@ -86,7 +86,8 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
                 saltedHash: newUser.saltedHash,
                 deviceId: req.body.deviceId,
                 gender: req.body.gender,
-                age: req.body.age || -1
+                age: req.body.age || -1,
+                groupId: ''
             });
             return res.status(201).json({
                 success: true,
