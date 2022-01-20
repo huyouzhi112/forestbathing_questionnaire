@@ -16,7 +16,7 @@ const errors_list = require('../../controllers/errors');
 
 /**
  * @swagger
- * /api/battleShip/user/signup:
+ * /api/battle-ship/user/signup:
  *   post:
  *     summary: Register a user in Battle ship game
  *     description: Used to add new users to the Battleship game.
@@ -114,7 +114,7 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
 
 /**
  * @swagger
- * /api/battleShip/user/login:
+ * /api/battle-ship/user/login:
  *   post:
  *     summary: User Login
  *     description: Validate User and generate token
