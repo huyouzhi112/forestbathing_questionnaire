@@ -44,7 +44,7 @@ module.exports= sequelize.define("battleShipUser",{
   },
   deviceId: {
     type: Sequelize.STRING,
-    unique: true
+    allowNull: true
   },
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,

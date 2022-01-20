@@ -50,7 +50,6 @@ const errors_list = require('../../controllers/errors');
  *                 type: string
  *                 minLength: 1
  *                 maxLength: 30
- *                 required: true
  *             example:
  *               username: BrianNej
  *               password: Pass1@
@@ -70,9 +69,6 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
     async function (req, res) {
         if (!req.body.username || !req.body.password) {
             return errors_list.username_or_password_missing(res);
-        }
-        if(!req.body.deviceId){
-            return errors_list.device_id_missing(res);
         }
         const strongRegex = new RegExp(process.env.STRONG_REGEX);
         if (!strongRegex.test(req.body.password)) {
