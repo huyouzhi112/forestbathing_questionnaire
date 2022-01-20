@@ -16,7 +16,9 @@ const errors_list = require('../../controllers/errors');
  * /api/battle-ship/personal-device/{deviceId}:
  *   put:
  *     summary: Update user's personal device ID (i.e) ID of FitBit/iWatch
- *     description: Used to update the ID of the fitness monitoring device  
+ *     description: Used to update the ID of the fitness monitoring device
+ *     tags:
+ *       - Game Personal Device  
  *     security:
  *     - bearerAuth: []
  *     parameters:

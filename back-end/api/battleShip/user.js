@@ -5,9 +5,12 @@ const router = express.Router();
 
 // Connect to database
 const UserSQL = require('../../sql/src/models/battleShip/user')
+const GroupSQL = require('../../sql/src/models/battleShip/group')
 
 // Import helper function
 const helper = require('../../functions/helper');
+const checkAuth = require('../../middleware/check-auth')
+const global = require('../../controllers/globals');
 const login = require('../../controllers/login')
 const { celebrate } = require('celebrate');
 const AuthenticateValidation = require("../../request-schemas/accounts/authenticate")
@@ -20,6 +23,8 @@ const errors_list = require('../../controllers/errors');
  *   post:
  *     summary: Register a user in Battle ship game
  *     description: Used to add new users to the Battleship game.
+ *     tags:
+ *       - Game User
  *     requestBody:
  *       content:
  *         application/json:
@@ -115,6 +120,8 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
  *   post:
  *     summary: User Login
  *     description: Validate User and generate token
+ *     tags:
+ *       - Game User
  *     requestBody:
  *       content:
  *         application/json:
@@ -156,6 +163,69 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
 router.post('/login', celebrate({ body: AuthenticateValidation.login }), 
     function (req, res) {
         login.login(req, res, UserSQL);
+    }
+);
+
+/**
+ * @swagger
+ * /api/battle-ship/user/group/{groupId}:
+ *   put:
+ *     summary: Update user's group Id
+ *     description: Used to update the ID of the user group
+ *     tags:
+ *       - Game User  
+ *     security:
+ *     - bearerAuth: []
+ *     parameters:
+ *     - name: groupId
+ *       in: path
+ *       description: ID of the group
+ *       required: true
+ *       type: string
+ *     responses:
+ *       200:
+ *         description: "Group Id updated successfully"
+ *       403:
+ *         description: "Unauthorized"
+ *       400:
+ *         description: "Bad Request/Missing values"
+ *       500:
+ *         description: "Internal Server Error"
+ */
+ router.put('/group/:groupId', checkAuth, async function (req, res) {
+    try {
+            if(req.userData.user_type != global.battle_ship.user) {
+                return res.status(403).json({
+                    success: false,
+                    message:"Unauthorized"
+                })
+            }
+            if(!req.params.groupId)
+                return res.status(400).json({
+                    success: false,
+                    message: "Group Id is required"
+                })
+            const groupDetails = await GroupSQL.findByPk(req.params.groupId);
+            if(!groupDetails){
+                return res.status(500).json({
+                    success: false,
+                    messages: "Group does not exist."
+                })
+            }
+            const user = await UserSQL.findByPk(req.userData.userID);
+            await user.update({groupId:req.params.groupId})
+            return res.status(200).json({
+                success: true,
+                message: 'groupId updated successfully'
+            });
+        } catch (error) {
+            if ('errors' in error){
+                return errors_list.validation(res, error);
+            } else {
+                return errors_list.general(res, error);
+            }
+        }
+
     }
 );
 

@@ -22,6 +22,8 @@ const errors_list = require('../../controllers/errors');
  *   post:
  *     summary: Register an admin in Battle ship game
  *     description: Used to add new admin to the Battleship game so that they can access dashboards. Only system users can add new admins.
+ *     tags:
+ *       - Game Admin
  *     security:
  *     - bearerAuth: []
  *     requestBody:
@@ -105,6 +107,8 @@ router.post('/signup',checkAuth, celebrate({ body: SignupEditValidation.battleSh
  *   post:
  *     summary: Admin Login
  *     description: Validate Admin and generate token
+ *     tags:
+ *       - Game Admin
  *     requestBody:
  *       content:
  *         application/json:
