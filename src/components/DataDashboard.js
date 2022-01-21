@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getResidentData, getResidentDataWithTimeFilter } from '../api-calls/data-dashboard-api-calls';
+import { getResidentsData, getResidentData, getResidentDataWithTimeFilter } from '../api-calls/data-dashboard-api-calls';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faRoad,
@@ -25,6 +25,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import './DataDashboard.css';
 import SpeedAnalysisCard from './Graph/SpeedAnalysis';
 import FavouriteVideosCard from './Graph/FavouriteVideos';
+import Leaderboard from './Graph/Leaderboard';
 
 ChartJS.register(
   CategoryScale,
@@ -63,6 +64,7 @@ const DataDashboard = ({ isLoggedIn }) => {
     return new Date(newDate.getTime() + timezoneOffset);
   }
   const [residentData, setResidentData] = useState(null);
+  const [residentsData, setResidentsData] = useState([]);
   const userId = localStorage.getItem('_id');
   // const timeFilterOptions = ['Between', 'Before', 'After'];
   // const defaultTimeFilterOption = timeFilterOptions[0];
@@ -74,11 +76,15 @@ const DataDashboard = ({ isLoggedIn }) => {
   useEffect(() => {
     getResidentData(userId)
     .then(data => {
-      console.log('resident data', data);
-      console.log('video-data', data.videos)
+      console.log('game data', data.weekStartDates);
+      console.log('game data', data);
       setResidentData(data);
     })
-    
+    getResidentsData(userId)
+    .then(data => {
+      console.log('residents data', data);
+      setResidentsData(data);
+    });
   }, [])
 
   // const handleChangeTimeFilterOption = (e) => {
@@ -117,7 +123,7 @@ const DataDashboard = ({ isLoggedIn }) => {
           <SummaryCard
             icon={faClock}
             data={residentData ? residentData.totalTime.toFixed(0) : ''}
-            additionalDescription='total hours played'
+            additionalDescription='total minutes played'
           />
           <SummaryCard 
             icon={faMapMarkedAlt}
@@ -160,8 +166,9 @@ const DataDashboard = ({ isLoggedIn }) => {
         </div>
         <div className='opacity-div'></div>
       </div>
-      {residentData !== null &&
+      {residentData &&
         <React.Fragment>
+          <Leaderboard data={residentData} residentsData={residentsData} userId={userId} />
           <SpeedAnalysisCard data={residentData.speed} /> 
           <FavouriteVideosCard data={residentData.videos} totalMapsDiscovered={residentData.totalMapsDiscovered} />
         </React.Fragment>

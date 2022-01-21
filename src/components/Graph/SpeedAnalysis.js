@@ -79,17 +79,13 @@ const SpeedAnalysisCard = ({ data }) => {
 
   }, [selectedOptions]);
 
-  const handleChangeOption = (e) => {
-    setSelectedOptions(e.value);
-  }
-
   return (
     <GraphCard title="Speed Analysis">
       <div className='selected-options'>
         <DropDownList 
           data={speedOptions}
           defaultValue={defaultOption}
-          onChange={(e) => handleChangeOption(e)}
+          onChange={(e) => setSelectedOptions(e.value)}
         />
       </div> 
       <canvas ref={ref} width="325" height="325"></canvas>
