@@ -18,7 +18,8 @@ exports.privacy_policy_family = "shown to family"
 exports.privacy_policy_friends_and_family = "shown to friends and family"
 exports.privacy_policy_public = "public"
 exports.battle_ship = {
-    user : "battleShipUser"
+    user : "battleShipUser",
+    admin : "battleShipAdmin"
 }
 
 exports.physical_unit_status_returned = "Returned"
