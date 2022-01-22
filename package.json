@@ -44,6 +44,8 @@
     "sequelize": "^5.22.3",
     "socket.io": "^2.4.1",
     "socketio-auth": "^0.1.1",
+    "swagger-jsdoc": "5.0.1",
+    "swagger-ui-express": "^4.3.0",
     "through2": "^3.0.1",
     "uuid": "^3.4.0",
     "validator": "^10.11.0",

@@ -9,10 +9,15 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 const sequelize = require("./back-end/sql/database/connection.js");
+const relations = require('./back-end/sql/database/relations');
 sequelize.options.logging = console.log;
 
-//Adapted from https://stackoverflow.com/a/61758004
+// Include all relations
+relations();
 
+// Include all models in the back-end/sql/src/models folder or subfolders
+
+//Adapted from https://stackoverflow.com/a/61758004
 /**
  * Get the filepaths of all files in the directory recursively
  * @param {String} dir The directory to recursively read
@@ -41,12 +46,13 @@ files.filter(function (file) { //Only deals with js files
         require(file);
     });
 
-// This will only add new tables:
+// Two options, comment out one:
+
+// Only add new tables:
 sequelize.sync().then(() => {console.log('Done. Any new tables have been created!') ;process.exit();});
 
-// WARNING: Below can destroy columns and data!
-
-// This will add new tables and update existing tables:
+// Add new tables and update existing tables:
+// WARNING: This can destroy columns and data!
 // if (process.env.NODE_ENV !== 'production') {
 //     sequelize.sync({alter:true}).then(() => console.log('Sync completed!'));
 // }

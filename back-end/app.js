@@ -11,6 +11,42 @@ const cors = require("cors");
 const cron = require("node-cron");
 const checkAuth = require("./middleware/check-auth");
 const path = require("path");
+//swagger specifications
+const swaggerJSDoc = require('swagger-jsdoc');
+const swaggerUi = require('swagger-ui-express');
+
+const swaggerDefinition = {
+  openapi: '3.0.0',
+  info: {
+    title: 'Documentation of Centivizer Backend Server',
+    version: '1.0.0',
+  },
+  tags: {
+    name: 'Centivizer Backend'
+  },
+  servers: [
+    {
+      url: 'https://braintagger.com:3001/',
+      description: 'Production server',
+    },
+  ],
+  components:{
+    securitySchemes:{
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        in: "header",
+        bearerFormat: "JWT",
+      }
+    }
+  }
+};
+const options = {
+  swaggerDefinition,
+  // Paths to files containing OpenAPI definitions
+  apis: [path.join(__dirname, './api/battleShip/*.js')]
+};
+const swaggerSpec = swaggerJSDoc(options);
 
 const port = process.env.PORT || 8000;
 const dbPort = process.env.DB_PORT || 27017;
@@ -103,6 +139,7 @@ const progressiveWebApp = require("./api/sessions/progressiveWebApp");
 const braintaggerResearcher = require("./api/sessions/braintaggerResearcher");
 const braintaggerDashboard = require('./api/sessions/braintaggerDashboard');
 
+const battleShip = require("./api/battleShip/index");
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
 
 // const dbURL = 'mongodb://99.79.49.40:' + dbPort + '/centivizer_newbrunswick';
@@ -346,6 +383,7 @@ app.use("/api/search", checkAuth, search);
 app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
 app.use(`/api/${global.resident}`, resident);
+app.use('/api/battle-ship', battleShip);
 
 app.use(`/api/signup-resident`, signupResidentRoutes);
 app.use(`/api/${global.group}`, checkAuth, groups);
@@ -362,6 +400,7 @@ app.use("/api/braintaggerResearcher", braintaggerResearcher);
 app.use("/api/braintaggerDashboard", braintaggerDashboard);
 
 app.use(errors());
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Handler for 404 - Resource Not Found
 router.use(function (req, res, next) {
