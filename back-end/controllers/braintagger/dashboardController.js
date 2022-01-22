@@ -2,19 +2,23 @@
 
 const dbLtc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
 const dbLtcTrials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
-const { Sequelize } = require('sequelize');
+const { Sequelize, Op } = require('sequelize');
 const sequelize = require('sequelize');
 
 
 /**
  * Get the user related data
  * @param {string} participantNumber The participant number
+ * @param {string} ltcName The LTC name
+ * @param {string} tabletId The tablet Id
  * @returns Return a list of objects containing the game name, start time, end time, total trials and created at for the given participant
  */
-const getUserData = async (participantNumber) => {
+const getUserData = async (ltcName, tabletId, participantNumber) => {
   const userData = await dbLtc.findAll({
     where: { 
       participantNumber: participantNumber,
+      LTCName: ltcName,
+      tabletID: tabletId
     },
     attributes: ['name', 'startTime', 'endTime', 'createdAt', 'finalScore']
   });
@@ -26,11 +30,15 @@ const getUserData = async (participantNumber) => {
  * Get the top 8 player data for the given gameName and also data with given participant number
  * @param {string} gameName The game name
  * @param {string} participantNumber The participant number
+ * @param {string} ltcName The LTC name
+ * @param {string} tabletId The tablet Id
  * @returns An object containing scoreData of top 8 players and userData for the data played by given participant number
  */
-const getScoreData = async (gameName, participantNumber) => {
+const getScoreData = async (ltcName, tabletId, gameName, participantNumber) => {
   const scoreData = await dbLtc.findAll({
     where: {
+      LTCName: ltcName,
+      tabletID: tabletId,
       name: gameName
     },
     attributes: [
@@ -81,11 +89,15 @@ const getAccuracyAndReactionTimeDataFromGame = (data) => {
 /**
  * Get all accuracy and reaction time data with given game name
  * @param {string} gameName The name of a game
+ * @param {string} ltcName The LTC name
+ * @param {string} tabletId The tablet Id
  * @returns A list of objects with fields id, participantNumber, finalScore, reactionTime, and accuracy
  */
-const getAccuracyAndReactionTimeData = async (gameName) => {
+const getAccuracyAndReactionTimeData = async (ltcName, tabletId, gameName) => {
   const gameData = await dbLtc.findAll({
     where: {
+      LTCName: ltcName,
+      tabletID: tabletId,
       name: gameName
     },
     attributes: ['id', 'participantNumber', 'finalScore', 'createdAt']
@@ -111,42 +123,85 @@ const getAccuracyAndReactionTimeData = async (gameName) => {
 };
 
 
-/**
- * Get all LTC home names
- * @returns A list of strings represeting the LTC home names
- */
-const getLTCHomeNames= async () => {
-  const nameData = await dbLtc.findAll({
-    attributes: [
-      [Sequelize.fn('DISTINCT', Sequelize.col('LTCName')), 'LTCName']
-    ]
-  });
-  // console.log('names', nameData);
-  const returnData = [];
-  nameData.forEach(d => {
-    returnData.push(d.LTCName);
-  })
-  return returnData;
-}
+// /**
+//  * Get all LTC home names
+//  * @returns A list of strings represeting the LTC home names
+//  */
+// const getLTCHomeNames= async () => {
+//   const nameData = await dbLtc.findAll({
+//     attributes: [
+//       [Sequelize.fn('DISTINCT', Sequelize.col('LTCName')), 'LTCName']
+//     ]
+//   });
+//   // console.log('names', nameData);
+//   const returnData = [];
+//   nameData.forEach(d => {
+//     returnData.push(d.LTCName);
+//   })
+//   return returnData;
+// }
+
+// /**
+//  * Get all the participant numbers with given LTC home name
+//  * @param {string} ltcName The LTC home name
+//  * @returns A list of strings representing the participant numbers of this LTC home 
+//  */
+// const getLTCHomeParticipantNumbers = async (ltcName) => {
+//   const participantData = await dbLtc.findAll({
+//     where: {
+//       LTCName: ltcName
+//     },
+//     attributes: [
+//       [Sequelize.fn('DISTINCT', Sequelize.col('participantNumber')), 'participantNumber']
+//     ]
+//   });
+//   const returnData = [];
+//   participantData.forEach(d => {
+//     returnData.push(d.participantNumber);
+//   });
+//   return returnData;
+// };
 
 /**
- * Get all the participant numbers with given LTC home name
- * @param {string} ltcName The LTC home name
- * @returns A list of strings representing the participant numbers of this LTC home 
+ * Get the LTC info
+ * @returns An object mapping the LTCName to another object which contains 
+ *   1. tabletIds: List[string] A list of tablet ids
+ *   2. tabletData: List[object] A list of object which mapping the tablet id to a list of participant numbers
  */
-const getLTCHomeParticipantNumbers = async (ltcName) => {
-  const participantData = await dbLtc.findAll({
+const getLTCInfo = async () => {
+  // TODO: get the all LTC names first when we have the table
+
+  const ltcInfoData = await dbLtc.findAll({
+    attributes: ['LTCName', 'tabletID', 'participantNumber'],
     where: {
-      LTCName: ltcName
+      tabletID: {
+        [Op.ne]: null
+      }
     },
-    attributes: [
-      [Sequelize.fn('DISTINCT', Sequelize.col('participantNumber')), 'participantNumber']
-    ]
+    group: ['LTCName', 'tabletID', 'participantNumber']
   });
-  const returnData = [];
-  participantData.forEach(d => {
-    returnData.push(d.participantNumber);
+
+  const returnData = {};
+  ltcInfoData.forEach(d => {
+    // New data
+    if (returnData[d.LTCName] === undefined) {
+      returnData[d.LTCName] = {
+        tabletIds: [d.tabletID],
+        tabletData: {
+          [d.tabletID]: [d.participantNumber]
+        }
+      }
+    } else {
+      // If not same id
+      if (returnData[d.LTCName].tabletData[d.tabletID] === undefined) {
+        returnData[d.LTCName].tabletData[d.tabletID] = [d.participantNumber]
+        returnData[d.LTCName].tabletIds.push(d.tabletID)
+      } else {
+        returnData[d.LTCName].tabletData[d.tabletID].push(d.participantNumber);
+      }
+    }
   });
+
   return returnData;
 };
 
@@ -155,6 +210,7 @@ module.exports = {
   getUserData,
   getScoreData,
   getAccuracyAndReactionTimeData,
-  getLTCHomeNames,
-  getLTCHomeParticipantNumbers
+  // getLTCHomeNames,
+  // getLTCHomeParticipantNumbers,
+  getLTCInfo
 }

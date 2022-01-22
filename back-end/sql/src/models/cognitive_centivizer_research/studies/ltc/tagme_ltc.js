@@ -29,6 +29,10 @@ module.exports = sequelize.define('tagme_ltc', {
       type: Sequelize.STRING(255),
       allowNull: false
     },
+    tabletID: {
+      type: Sequelize.STRING(255),
+      allowNull: true
+    },
     LTCName: {
       type: Sequelize.STRING(255),
       allowNull: false
