@@ -81,7 +81,7 @@ router.post('/braintagger', async function (req, res) {
     logger.debug(req)
     try {
         let aggregateData, trials = await gameData.recordGameData(req.body);
-        return res.status(200).json({
+        return res.status(201).json({
             success: true,
             message: "Successfully uploaded data",
             aggregateData: aggregateData,
@@ -124,7 +124,7 @@ const comparativeData = require('../../controllers/braintagger/comparativeData.j
 router.get('/braintagger/lastsession/:studyID/:gameName/:pNum/:sessionNum/:isPractice', async function (req, res) {
     try {
         let lastScore = await comparativeData.getLastSession(req.params.studyID,req.params.gameName,req.params.pNum,req.params.isPractice,req.params.sessionNum);
-        return res.status(201).json({
+        return res.status(200).json({
             success: true,
             body: lastScore
         })
@@ -149,9 +149,35 @@ router.get('/braintagger/lastsession/:studyID/:gameName/:pNum/:sessionNum/:isPra
 router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice', async function (req, res) {
     try {
         let leaderboard = await comparativeData.getLeaderboard(req.params.studyID,req.params.gameName,req.params.pNum,req.params.total, req.params.isPractice);
-        return res.status(201).json({
+        return res.status(200).json({
             success: true,
             body: leaderboard
+        })
+    } catch (err) {
+        if(!err.code){
+            err.code = 500;
+        }
+        logger.debug("Error: "+err.message)
+        return res.status(err.code).json({
+            success: false,
+            message: err.message
+        })
+    }
+})
+
+const ltcController = require('../../controllers/braintagger/ltcController.js');
+/**
+ * Route that retrieves the list of ltc names.
+ * @name get/ltcNames
+ * @param {string} path - Path added to this router's URL
+ * @param {callback=getltcNames} dataInserter - Express middleware.
+ */
+ router.get('/braintagger/ltcNames', async function (req, res) {
+    try {
+        let names = await ltcController.getLTCs();
+        return res.status(200).json({
+            success: true,
+            body: names
         })
     } catch (err) {
         if(!err.code){

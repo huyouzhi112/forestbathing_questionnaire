@@ -1,7 +1,11 @@
+/**
+ * This file contains functions for the operation of the ltc version (non-gamedata related)
+ */
 const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
 const participant_mole_duration = require('../../sql/src/models/cognitive_centivizer_research/participantMoleDuration');
 const moleDurationController = require('./participantMoleDuration');
 
+const ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/braintagger_ltcs.js');
 
 /**
  * Get the game state for LTC version only
@@ -90,3 +94,15 @@ async function setGameState(participant, studyId, gameName, trials, moleDuration
 
 exports.getGameState = getGameState;
 exports.setGameState = setGameState;
+
+
+/**
+ * Get the list of long-term care homes currently serviced
+ */
+ async function getLTCs() {
+  const ltcs = await ltc.findAll();
+  let names = ltcs.map(row => row.dataValues.name);
+  return names
+}
+exports.getLTCs = getLTCs;
+

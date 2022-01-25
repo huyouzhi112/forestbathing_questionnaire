@@ -2,6 +2,8 @@
 
 
 module.exports = () => {
+  // 2RaceWithMe
+
   // friends list
   const ENPAU_ENPAU_friend = require("../src/models/friends/ENPAU_ENPAU_friend")
   const ENPAU_EPAU_friend = require("../src/models/friends/ENPAU_EPAU_friend")
@@ -311,7 +313,12 @@ module.exports = () => {
   GameSession.hasMany(Event, { foreignKey: 'game_id' });
   Event.belongsTo(GameSession, { foreignKey: 'game_id' });
 
+  // Braintagger
 
+  const braintagger_ltc_tablet = require("../src/models/cognitive_centivizer_research/studies/ltc/braintagger_ltc_tablets.js");
+  const braintagger_ltc = require("../src/models/cognitive_centivizer_research/studies/ltc/braintagger_ltcs.js");
+  braintagger_ltc.hasMany(braintagger_ltc_tablet, { foreignKey: 'name' });
+  braintagger_ltc_tablet.belongsTo(braintagger_ltc, { foreignKey: 'name' });
 }
 
 
