@@ -1,7 +1,9 @@
 "use strict";
 
 var nodemailer = require('nodemailer');
-const sequelize = require('../sql/database/connection')
+const sequelize = require('../../sql/database/connection');
+const {Op} = require("sequelize");
+const race_with_me_data = require('../../sql/src/models/physical_centivizer/race_with_me_data');
 
 // Reference 
 // https://stackoverflow.com/a/43487662
@@ -14,13 +16,13 @@ let from_email = 'centivizer.labs@gmail.com';
 let from_password = 'CentivizerPass1@';
 
 // Emails which will receive the full report
-let full_report_reveivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca','foadnej@gmail.com'];
+let full_report_receivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca','foadnej@gmail.com'];
 
 // For Testing:
 // you might have to create your own email because google might not give permission to your machine
 // from_email = 'centivizer.test@gmail.com'; 
 // from_password = 'J#TUG?^96!_HA?dqzC]>Y&tM';
-// full_report_reveivers = ['gabriel.ken.bailey@gmail.com'];
+// full_report_receivers = ['gabriel.ken.bailey@gmail.com'];
 
 // Who will receive ip-specific reports. Has structure ip_address: array of emails, report type name, reciever(s) name or identifier. Last two are optional, only email(s) are needed. 
 let ip_specific = {
@@ -53,8 +55,8 @@ let ip_specific = {
  */
 async function usage_email(timestamp) {
     try {
-        let date = new Date(timestamp)
-        let date1 = new Date(date);
+        let date2 = new Date(timestamp)
+        let date1 = new Date(date2);
         date1.setDate(date1.getDate() - 1);
         
         //Old query for aggregate data:
@@ -62,18 +64,32 @@ async function usage_email(timestamp) {
         FROM (SELECT * FROM production_database.race_with_me_data where timestamp  between :date1 and :date2) as today
         group by ip_address, unit_id, user_id ;`;*/
 
-        let query = `SELECT ip_address, unit_id, video_title, timestamp, session_starts, video_starts, video_ends, pedals 
-        FROM production_database.race_with_me_data 
-        where timestamp between :date1 and :date2 order by ip_address, unit_id, user_id, timestamp;`
+        // let query = `SELECT ip_address, unit_id, video_title, timestamp, session_starts, video_starts, video_ends, pedals 
+        // FROM production_database.race_with_me_data 
+        // where timestamp between :date1 and :date2 order by ip_address, unit_id, user_id, timestamp;`
 
-        const data = await sequelize.query(query,
-            {
-                replacements: { 
-                                date1: date1.toISOString(),
-                                date2: date.toISOString()}, 
-                type: sequelize.QueryTypes.SELECT
-            }
-        )
+        // const data = await sequelize.query(query,
+        //     {
+        //         replacements: { 
+        //                         date1: date1.toISOString(),
+        //                         date2: date2.toISOString()}, 
+        //         type: sequelize.QueryTypes.SELECT
+        //     }
+        // )
+        const data = await race_with_me_data.findAll({
+            attributes: ['ip_address', 'unit_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
+            where: {
+                timestamp: {
+                    [Op.between]: [date1.toISOString(), date2.toISOString()]
+                }
+            },
+            order: [
+                ['ip_address', 'ASC'],
+                ['unit_id', 'ASC'],
+                ['user_id', 'ASC'],
+                ['timestamp', 'ASC'],
+            ]
+        });
 
         //Process data:
         let locations = []
@@ -115,11 +131,11 @@ async function usage_email(timestamp) {
         let header = ['IP Address','Unit ID','Video Title','Start Time','Pedals','Duration'];
         let data_string = makeTableHTML(videos,header);
         
-        let email_html = createEmailHTML(date, data_string, "full", "all", data, locations);
+        let email_html = createEmailHTML(date2, data_string, "full 2racewithme", "all", data, locations);
         
         let usage_email = {
             from: from_email,
-            to: full_report_reveivers,
+            to: full_report_receivers,
             subject: '2RaceWithMe Usage Report',
             html: email_html
         }
@@ -131,7 +147,7 @@ async function usage_email(timestamp) {
             }
         });
         await email_transporter.sendMail(usage_email);
-        console.log('Usage report sent.');
+        console.log('2racewithme usage report sent.');
 
         // Sent location-specific emails:
         for(let i = 0; i < locations.length; i++) {
@@ -149,10 +165,10 @@ async function usage_email(timestamp) {
                 // } else {
                 //     loc_videos = videos.slice(locations[i].start_index, locations[i+1].start_index);// locations[i+1] doesn't exist sometimes
                 // }
-                let loc_header = ['Video Title','Start Time','Pedals','Duration'];
-                let loc_data_string = makeTableHTML(loc_videos,loc_header,["ip_address","unit_id"])
+                let loc_header = ['Unit ID','Video Title','Start Time','Pedals','Duration'];
+                let loc_data_string = makeTableHTML(loc_videos,loc_header,["ip_address"])
 
-                let loc_email_html = createEmailHTML(date, loc_data_string, ip_specific[locations[i].loc].type, ip_specific[locations[i].loc].name)
+                let loc_email_html = createEmailHTML(date2, loc_data_string, ip_specific[locations[i].loc].type, ip_specific[locations[i].loc].name)
                 let loc_usage_email = {
                     from: from_email,
                     to: ip_specific[locations[i].loc].emails,
@@ -160,7 +176,7 @@ async function usage_email(timestamp) {
                     html: loc_email_html
                 }
                 await email_transporter.sendMail(loc_usage_email);
-                console.log(ip_specific[locations[i].loc].type+' usage report sent.');
+                console.log(ip_specific[locations[i].loc].type+' 2racewithme usage report sent.');
             }
         }
     } catch (e) {
