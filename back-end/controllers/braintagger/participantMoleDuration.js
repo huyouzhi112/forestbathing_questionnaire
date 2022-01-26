@@ -23,14 +23,15 @@ const getMoleDuration = async (participant, studyId) => {
     delete returnData.studyId
     // console.log(data);
   } else {
+    const defaultQuick = 1500;
     data = await participant_mole_duration.create({
       participantNumber: participant,
       studyId: studyId,
-      TagMeQuick: 1000,
-      TagMeWhere: 1000,
-      TagMeOnly: 1000 + 200,
-      TagMeAgainEasy: 1000 + 500,
-      TagMeAgainMedium: 1000 + 500,
+      TagMeQuick: defaultQuick,
+      TagMeWhere: defaultQuick,
+      TagMeOnly: defaultQuick + 200,
+      TagMeAgainEasy: defaultQuick + 500,
+      TagMeAgainMedium: defaultQuick + 500,
     });
   }
   return data;
