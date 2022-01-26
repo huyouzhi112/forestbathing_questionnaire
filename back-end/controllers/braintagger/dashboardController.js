@@ -4,7 +4,8 @@ const dbLtc = require('../../sql/src/models/cognitive_centivizer_research/studie
 const dbLtcTrials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
 const { Sequelize, Op } = require('sequelize');
 const sequelize = require('sequelize');
-
+const tabletDb = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/braintagger_ltc_tablets');
+const { getLTCs } = require('./ltcController');
 
 /**
  * Get the user related data
@@ -169,7 +170,25 @@ const getAccuracyAndReactionTimeData = async (ltcName, tabletId, gameName) => {
  *   2. tabletData: List[object] A list of object which mapping the tablet id to a list of participant numbers
  */
 const getLTCInfo = async () => {
-  // TODO: get the all LTC names first when we have the table
+  // Get LTC names
+  const ltcNames = await getLTCs();
+  // Get tablets
+  const tablets = await tabletDb.findAll();
+  const returnData = {};
+  
+  // Ensure return data contains all the avilable LTC name and tablet IDs
+  ltcNames.forEach(n => {
+    returnData[n] = {
+      tabletIds: [],
+      tabletData: {}
+    };
+  });
+  tablets.forEach(t => {
+    if (returnData[t.name] !== undefined) {
+      returnData[t.name].tabletIds.push(t.tabletId);
+      returnData[t.name].tabletData[t.tabletId] = [];     
+    }
+  });
 
   const ltcInfoData = await dbLtc.findAll({
     attributes: ['LTCName', 'tabletID', 'participantNumber'],
@@ -180,26 +199,30 @@ const getLTCInfo = async () => {
     },
     group: ['LTCName', 'tabletID', 'participantNumber']
   });
-
-  const returnData = {};
   ltcInfoData.forEach(d => {
-    // New data
-    if (returnData[d.LTCName] === undefined) {
-      returnData[d.LTCName] = {
-        tabletIds: [d.tabletID],
-        tabletData: {
-          [d.tabletID]: [d.participantNumber]
-        }
-      }
-    } else {
-      // If not same id
-      if (returnData[d.LTCName].tabletData[d.tabletID] === undefined) {
-        returnData[d.LTCName].tabletData[d.tabletID] = [d.participantNumber]
-        returnData[d.LTCName].tabletIds.push(d.tabletID)
-      } else {
-        returnData[d.LTCName].tabletData[d.tabletID].push(d.participantNumber);
-      }
+
+    // Only push data if we have the correct LTC name and tablet IDs
+    if (returnData[d.LTCName] !== undefined && returnData[d.LTCName].tabletData[d.tabletID] !== undefined) {
+      returnData[d.LTCName].tabletData[d.tabletID].push(d.participantNumber);
     }
+
+    // // New data
+    // if (returnData[d.LTCName] === undefined) {
+    //   returnData[d.LTCName] = {
+    //     tabletIds: [d.tabletID],
+    //     tabletData: {
+    //       [d.tabletID]: [d.participantNumber]
+    //     }
+    //   }
+    // } else {
+    //   // If not same id
+    //   if (returnData[d.LTCName].tabletData[d.tabletID] === undefined) {
+    //     returnData[d.LTCName].tabletData[d.tabletID] = [d.participantNumber]
+    //     returnData[d.LTCName].tabletIds.push(d.tabletID)
+    //   } else {
+    //     returnData[d.LTCName].tabletData[d.tabletID].push(d.participantNumber);
+    //   }
+    // }
   });
 
   return returnData;
