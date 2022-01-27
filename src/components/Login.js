@@ -39,7 +39,7 @@ export default function Login(props) {
                 props.history.push(url)
             })
             .catch((error) => {
-                alert("Error occur on login")
+                alert(`Error occur on login, ${username.value}, ${password.value}`)
                 console.log("Error occur on login")
             }
             )

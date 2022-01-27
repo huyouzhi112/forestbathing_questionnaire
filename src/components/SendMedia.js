@@ -50,6 +50,7 @@ export default function SendMedia(props) {
             handleUploadVideo()
         } else if (props.type === 'audio') {
             console.log('upload audio')
+            handleUploadAudio()
         }
     }
 
@@ -127,10 +128,39 @@ export default function SendMedia(props) {
         }
     }
 
-    const handleUploadAudio = () => {
+    const handleUploadAudio = async() => {
+        let file = location.state.data
+        if (!file) {
+            console.log("no audio file")
+            return 
+        }
 
+        console.log("audio file", file)
+
+        // uploading to s3 bucket
+        let userId = localStorage.getItem("_id");
+
+        // upload audio
+        console.log("upload audio to s3 bucket");
+        try {
+            const upload_time = Date.now().toString();
+            const filename = `${upload_time}.webm`
+            console.log(filename);
+            const filepath = `2racewithmePWA/public/audios/${userId}/`
+            const receiverId = props.match.params.residentId;
+            
+            const res = await uploadFile(file.type, filename, filepath, file, title, receiverId, recipientUnitId);
+            console.log(res);
+            if (res) {
+                alert("upload audio success!");
+            } else {
+                alert("upload audio fail, please upload again!");
+            }
+            history.go(-2);
+        } catch (e) {
+            console.log(e);
+        }
     }
-
 
     return (
         <View style={styles.profile_container}>
@@ -154,7 +184,7 @@ export default function SendMedia(props) {
                 <Text>0:00/0:53</Text> */}
                 {
                     props.type === "audio" && <audio controls>
-                        {/* <source src={getUrl()} type="audio/ogg"> */}
+                        <source src={getUrl()} type="audio/webm"></source>
                     </audio>
                 }
 

@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import "./style.css";
 import "react-chat-elements/dist/main.css";
 // @ts-ignore
-// import { ReactMediaRecorder } from "react-media-recorder";
+
 import AudioReactRecorder, { RecordState } from "audio-react-recorder";
 
 import { MessageList } from "react-chat-elements";
