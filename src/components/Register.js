@@ -27,7 +27,7 @@ export default function RegisterScreen(props) {
     console.log(firstname, lastname, email.username, password)
     if (firstNameError || lastNameError || emailError || usernameError || passwordError) {
       setPassword({ ...password, error: passwordError })
-      if (firstNameError) {
+      if (firstNameError) { 
         setFirstname({ value: '', error: firstNameError })
       }
       if (lastNameError) {

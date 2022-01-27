@@ -16,7 +16,7 @@ const useRecorder = () => {
     }
 
     // Manage recorder state.
-    if (isRecording) {
+    if (isRecording) { 
       recorder.start();
     } else {
       recorder.stop();
