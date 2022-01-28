@@ -54,6 +54,7 @@ function onlyAllowSystem(req, res, next) {
 }
 async function determineIfUserIsOnline(userId,user_type){
     try{
+        if (!user_type || !userId) {return false}
         const session = await redis_hgetall(`session_${user_type}_${userId}`)
         if (!session) {
             throw Error("Doesn't exist")
