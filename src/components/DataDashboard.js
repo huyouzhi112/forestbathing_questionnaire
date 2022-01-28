@@ -76,7 +76,6 @@ const DataDashboard = ({ isLoggedIn }) => {
   useEffect(() => {
     getResidentData(userId)
     .then(data => {
-      console.log('game data', data.weekStartDates);
       console.log('game data', data);
       setResidentData(data);
     })

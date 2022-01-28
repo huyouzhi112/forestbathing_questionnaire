@@ -54,6 +54,7 @@ export const getResidentDataWithTimeFilter = async (startTime, endTime, userId) 
 export const getResidentsData = async (userId) => {
   try {
     const res = await noBodyPostData(`EPAU/${userId}`);
+    console.log(res);
     const residentsData = [];
     for (const f of res.residentProfiles) {
       const residentData = (await noBodyPostData(`physical-centivizer/user-data/${f.id}`, 'GET')).userData;
@@ -69,7 +70,7 @@ export const getResidentsData = async (userId) => {
     }
     return residentsData
   } catch (err) {
-    alert(err);
+    console.error(err);
   }
   return [];
 }

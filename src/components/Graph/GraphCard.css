@@ -17,3 +17,22 @@
   height: 400px;
   overflow: auto;
 }
+
+.time-wrapper { 
+  text-align: center;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-wrapper .time-icon {
+  color: #FFD391;
+  font-size: 3rem;
+}
+
+.time-range {
+  font-size: 1.3rem;
+  color:#333333;
+  margin: 0 10px;
+}

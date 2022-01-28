@@ -1,5 +1,10 @@
 import React from 'react';
-import './GraphCard.css';;
+import './GraphCard.css';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { 
+  faCaretLeft,
+  faCaretRight
+} from '@fortawesome/free-solid-svg-icons'
 
 
 const GraphCard = ({title, children}) => {
@@ -12,5 +17,17 @@ const GraphCard = ({title, children}) => {
     </div>
   )
 };
+
+export const SelectTimeCard = ({handlePrev, handleNext, timeRange}) => {
+  return (
+    <div className='time-wrapper'>
+      <FontAwesomeIcon className='time-icon' icon={faCaretLeft} onClick={handlePrev} />
+      <span className='time-range'>
+        {timeRange}
+      </span>
+      <FontAwesomeIcon className='time-icon' icon={faCaretRight} onClick={handleNext} />
+    </div>
+  )
+}
 
 export default GraphCard;

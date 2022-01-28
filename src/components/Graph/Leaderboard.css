@@ -1,0 +1,40 @@
+.leaderboard-list-wrapper {
+  text-align: center;
+  margin: 0;
+  margin-top: 5px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+
+.leaderboard-list-wrapper .leaderboard-list-item {
+  list-style: none;
+  padding: 7px 0;
+  width: 90%;
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  justify-content: flex-start;
+  border-radius: 20px;
+  text-align: left;
+  color: #333333;
+  background-image: linear-gradient(to right, #E7E7E7 , #F6F6F6);
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.leaderboard-list-wrapper .leaderboard-list-item .index,
+.leaderboard-list-wrapper .leaderboard-list-item .minutes {
+  margin: 0 15px;
+}
+
+.leaderboard-list-wrapper .leaderboard-list-item .name {
+  flex: 1;
+}
+
+.leaderboard-list-item.user {
+  background-image: linear-gradient(to right, #59B5B9, #4BE7D4);
+  color: white;
+}

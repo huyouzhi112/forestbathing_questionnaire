@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react'; 
-import GraphCard from './GraphCard';
-import { getWeekName, MAX_NUM_WEEKS } from './graphTimeHelper';
+import React, { useState } from 'react'; 
+import GraphCard, { SelectTimeCard } from './GraphCard';
+import { getWeekName } from './graphTimeHelper';
+import './Leaderboard.css'; 
 
 
 const Leaderboard = ({ data, residentsData, userId }) => {
@@ -41,18 +42,15 @@ const Leaderboard = ({ data, residentsData, userId }) => {
 
   return (
     <GraphCard title="Resident Activity">
-      <p>{getWeekName(currentWeek, data.weekStartDates)}</p>
-      <button onClick={handlePrevWeek}>
-        Prev
-      </button>
-      <button onClick={handleNextWeek}>
-        Next
-      </button>
-      <ul>
-        {getLeaderboardData().map((p, i) => (
-          <li key={p.id}>{i + 1}. {p.name}: {p.numMinutes.toFixed(1)} min.</li>
+      <SelectTimeCard handlePrev={handlePrevWeek} handleNext={handleNextWeek} timeRange={getWeekName(currentWeek, data.weekStartDates)} />
+      <div className='leaderboard-list-wrapper'>
+        {getLeaderboardData().slice(0, 6).map((p, i) => (
+          <p className={`leaderboard-list-item ${p.id === userId ? 'user' : ''}`} key={p.id}>
+            <span className='index'>{i + 1}.</span> 
+            <span className='name'>{p.name}:</span> 
+            <span className='minutes'>{p.numMinutes.toFixed(1)} min.</span></p>
         ))}
-      </ul>
+      </div>
     </GraphCard>
   );
 }

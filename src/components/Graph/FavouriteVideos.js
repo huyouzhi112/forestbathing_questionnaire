@@ -97,9 +97,10 @@ const FavouriteVideosCard = ({ data, totalMapsDiscovered }) => {
   });
 
   useEffect(() => {
+    // TODO: delete the temp test data
     const chart = setFavMapsBarChart(ref.current.getContext('2d'), {
-      labels: newArrayLabel,
-      data: newArrayData
+      labels: ['test', ...newArrayLabel],
+      data: [20, ...newArrayData]
     });
     // component unmounts
     return () => {
