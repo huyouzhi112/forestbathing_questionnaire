@@ -9,6 +9,7 @@ const helper = require("../../functions/helper");
 const getIpAddress = require("../../controllers/getIPaddress");
 const progressiveWebAppMsgs = require("../../sql/src/models/progressiveWebAppMsgs");
 const progressiveWebAppFiles =  require("../../sql/src/models/progressiveWebAppFiles");
+const Sequelize = require("sequelize");
 
 // AWS set up
 const AWS = require('aws-sdk')
@@ -21,6 +22,66 @@ const URL_EXPIRATION_SECONDS = 900
 
 require('dotenv').config({path:__dirname+'/./../../.env'})
 console.log("env:", process.env)
+
+
+/**
+ * Get request for the frontend to fetch all the messages recived by userId
+ */
+router.get('/:unitId', async (req, res) => {
+  // console.log(req.params.userId);
+  const unitId = req.params.unitId;
+  const userId = req.query.userId;
+  const textData = await progressiveWebAppMsgs.findAll({
+    where: {
+      recipientUnitId: unitId,
+      recipientUserId: userId
+    },
+    // We will do the sorting on frontend
+    // order: [
+    //   ['isNew', 'DESC'],
+    //   ['date', 'DESC']
+    // ], 
+    attributes: {
+      include: [[Sequelize.literal(`"Text"`), "type"]]
+    }
+  });
+
+  const mediaData = await progressiveWebAppFiles.findAll({
+    where: {
+      recipientUnitId: unitId,
+      recipientUserId: userId
+    },
+  });
+
+  return res.status(200).json({success: true, data: [...textData, ...mediaData]});
+});
+
+/**
+ * Update the isNew field for 
+ */
+router.post('/visited', async (req, res) => {
+  const type = req.body.type;
+  const id = req.body.id;
+  console.log(id);
+  const db = type === 'Text' ? progressiveWebAppMsgs : progressiveWebAppFiles;
+
+  try {
+    const result = await db.update({
+      isNew: false
+    }, {
+      where: {
+        id: id 
+      }
+    });
+    if (result[0] === 1) {
+      return res.status(200).json({success: true, message: "Updated successfully"});
+    } else {
+      return res.status(400).json({success: false, message: `Cannot find the file with id ${id}`})
+    }
+  } catch (err) {
+    return res.status(500).json({success: false, message: err})
+  }
+});
 
 
 router.post("/", async function (req, res) {
@@ -38,6 +99,7 @@ router.post("/", async function (req, res) {
       recipientUsername: data.recipientUsername,
       message: data.message,
       date: data.date,
+      recipientUserId: data.recipientUserId
     };
     const aggregateData = await DB.create(preData);
     

@@ -33,6 +33,27 @@ path: {
 date: Sequelize.DATE,
 createdAt: Sequelize.DATE,
 updatedAt: Sequelize.DATE,
+recipientUserId: {
+  type: Sequelize.STRING,
+  allowNull: false
+},
+recipientUnitId: {
+  type: Sequelize.STRING,
+  allowNull: false
+},
+profileImgSource: {
+  type: Sequelize.STRING,
+  allowNull: true
+},
+isNew: {
+  type: Sequelize.BOOLEAN,
+  allowNull: false,
+  defaultValue: true
+},
+title: {
+    type: Sequelize.STRING,
+    allowNull: true
+}
 });
 
 "use strict";
