@@ -86,7 +86,6 @@ async function usage_email(timestamp) {
             order: [
                 ['ip_address', 'ASC'],
                 ['unit_id', 'ASC'],
-                ['user_id', 'ASC'],
                 ['timestamp', 'ASC'],
             ]
         });
