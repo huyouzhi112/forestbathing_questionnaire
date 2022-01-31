@@ -402,6 +402,13 @@ exports.unauthorized = function(res){
     });
 }
 
+exports.signup_requirements_are_missing = function(res){
+    return res.status(400).json({
+        success: false,
+        message: 'One of the fields required for sign-up is missing: first name, last name, email, username, and password'
+    })
+}
+
 exports.username_or_password_missing = function(res){
     return res.status(400).json({
         success: false,

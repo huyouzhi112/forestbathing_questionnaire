@@ -232,8 +232,9 @@ router.post(
   }),
   async function (req, res) {
     const reqFields = [req.body.email, req.body.username, req.body.password, req.body.first_name, req.body.last_name];
+    
     if (reqFields.every((field)=>{field})) {
-      return errors_list.username_or_password_missing(res);
+      return errors_list.signup_requirements_are_missing(res);
     }
 
     // const strongRegex = new RegExp(process.env.STRONG_REGEX);
