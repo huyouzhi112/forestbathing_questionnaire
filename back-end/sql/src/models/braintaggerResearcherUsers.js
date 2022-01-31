@@ -45,6 +45,17 @@ module.exports = braintaggerResearcherUsers.init(
     },
     job_title: Sequelize.STRING,
     organization: Sequelize.STRING,
+    profilePicture: {
+      type: Sequelize.UUID,
+      references: {
+          model: 'photos',
+          key: 'id'
+      }
+    },
+    phone: {
+      type: Sequelize.STRING,
+      allowNull:true
+    },
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
   },
