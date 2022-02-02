@@ -27,6 +27,8 @@ let full_report_receivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoron
 // Who will receive ip-specific reports. Has structure ip_address: array of emails, report type name, reciever(s) name or identifier. Last two are optional, only email(s) are needed. 
 let ip_specific = {
     "::ffff:142.166.42.222::ffff:142.166.42.222": {
+        // For testing:
+        //emails: ['gabriel.ken.bailey@gmail.com'],
         emails: ['dbarton@ycc-cira.ca','gabriel.ken.bailey@gmail.com'],
         type: "YCC",
         name: "Debbie",
