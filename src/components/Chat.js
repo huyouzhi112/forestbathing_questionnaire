@@ -164,6 +164,21 @@ export class Chat extends Component {
   }
 
   async handleSendMessage(message) {
+    this.setState({
+      msgListComponentData: [
+        ...this.state.msgListComponentData,
+        {
+          position: "right",
+          type: "text",
+          text: this.state.inputMsg,
+          date: new Date(),
+        },
+      ],
+      inputMsg: "",
+    });
+  };
+
+  sendLocalData() {
     let data = {
       message: message,
       userEmail: localStorage.getItem("email"),
@@ -183,22 +198,24 @@ export class Chat extends Component {
       recipientUserId: this.props.match.params.residentId,
       recipientUnitId: this.state.recipientUnitId
     };
-    await SendMessage(data)
-    this.setState({ inputMsg: "" })
-    //  TODO: add to chathistory list or fetch all again
-    // simply fetch here but not good solution
-    const unitId = "102"
-    const userId = 'alicec95-3e07-45b3-8a6e-1ae9eef82308'
-    // this.setState({chatHistory: ...chatHistory({
-    //   id: record.id,
-    //   message: record.message,
-    //   sendFrom: `${record.userFirstName} ${record.userLastName}`,
-    //   type: record.type,
-    //   sendAt: new Date(record.createdAt)
-    // })
-    
-    // const chatHistory = await loadChatHistory(unitId, userId)
-    // this.setState({chatHistory: chatHistory})
+    data = JSON.stringify(data);
+    console.log(data);
+    fetch(process.env.BACKEND_URL + '/api/progressiveWebApp/', {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: data,
+    })
+      .then((res) => {
+        if (res.ok) {
+          // console.log(`sent data ${data}`);
+        }
+      })
+      .catch((err) => {
+        // console.log(err);
+        // console.log("bad connection");
+      });
   }
 
   // upload = () => {
