@@ -26,6 +26,7 @@ import './DataDashboard.css';
 import SpeedAnalysisCard from './Graph/SpeedAnalysis';
 import FavouriteVideosCard from './Graph/FavouriteVideos';
 import Leaderboard from './Graph/Leaderboard';
+import DataCardWithFamily from './Graph/DataCardWithFamily';
 
 ChartJS.register(
   CategoryScale,
@@ -170,6 +171,13 @@ const DataDashboard = ({ isLoggedIn }) => {
           <Leaderboard data={residentData} residentsData={residentsData} userId={userId} />
           <SpeedAnalysisCard data={residentData.speed} /> 
           <FavouriteVideosCard data={residentData.videos} totalMapsDiscovered={residentData.totalMapsDiscovered} />
+          <DataCardWithFamily 
+            title="Minutes Played" 
+            data={residentData}
+            dailyWithFamilyData={[]}
+            weeklyWithFamilyDataArray={[]}
+            montlyWithFamilyDataArray={[]}
+          />
         </React.Fragment>
       }
       

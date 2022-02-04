@@ -108,9 +108,9 @@ const FavouriteVideosCard = ({ data, totalMapsDiscovered }) => {
     }
   }, []);
 
-  const entriesToShow = 9 // an approximation, reality is a bit more
+  const entriesToShow = 8 // an approximation, reality is a bit more
   // 325/x = entriesToShow/total
-  const adjustedHeight = (325 * (totalMapsDiscovered)/entriesToShow).toFixed(0)
+  const adjustedHeight = (325 * (totalMapsDiscovered + 1) / entriesToShow).toFixed(0)
 
   return (
     <GraphCard title="Favourite Videos">

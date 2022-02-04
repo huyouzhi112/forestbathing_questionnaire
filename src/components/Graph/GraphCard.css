@@ -28,11 +28,27 @@
 
 .time-wrapper .time-icon {
   color: #FFD391;
-  font-size: 3rem;
+  font-size: 2.5rem;
 }
 
 .time-range {
-  font-size: 1.3rem;
+  font-size: 1.1rem;
   color:#333333;
   margin: 0 10px;
+}
+
+.date-button-wrapper {
+  text-align: center;
+}
+
+.date-button-wrapper .date-button {
+  background: transparent;
+  border: none;
+  padding: 3px 5px; 
+  margin: 0 10px; 
+}
+
+.date-button-wrapper .date-button.active {
+  background-color: #FFD391;
+  border-radius: 30px;
 }
