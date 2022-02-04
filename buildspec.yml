@@ -5,7 +5,7 @@ phases:
       nodejs: 14
   pre_build:
     commands:
-      - yarn
+      - npm install
   build:
    commands:
       - yarn build
