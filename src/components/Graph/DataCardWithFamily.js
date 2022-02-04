@@ -37,12 +37,12 @@ const getMonthlyDataGraphConfigWithFamily = (weeklyDataArray, currMonthIndex, di
   }
 }
 
-const getYearDataGraphConfigWithFamily = (monthlyDataArray, monthlyWithFamilyDataArray) => {
+const getYearDataGraphConfigWithFamily = (monthlyDataArray, currYearIndex, monthlyWithFamilyDataArray) => {
   return {
     labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
     datasets:[{
       label: 'solo',
-      data: monthlyDataArray,
+      data: monthlyDataArray[currYearIndex],
       backgroundColor: "#60b4b8"
     }, {
       label: 'with family',
@@ -115,6 +115,10 @@ const DataCardWithFamily = ({ title, data, dailyWithFamilyData, weeklyWithFamily
       if (currentMonth > 0) {
         setCurrentMonth(currentMonth - 1);
       }
+    } else {
+      if (currentYear > 0) {
+        setCurrentYear(currentYear - 1);
+      }
     }
   }
 
@@ -126,6 +130,10 @@ const DataCardWithFamily = ({ title, data, dailyWithFamilyData, weeklyWithFamily
     } else if (choice === "month") {
       if (currentMonth < maxMonth) {
         setCurrentMonth(currentMonth + 1);
+      }
+    } else {
+      if (currentYear < maxYear) {
+        setCurrentYear(currentYear + 1);
       }
     }
   }
@@ -150,7 +158,7 @@ const DataCardWithFamily = ({ title, data, dailyWithFamilyData, weeklyWithFamily
     } else if (choice === "month") {
       chart = setBarChart(ref.current.getContext('2d'), getMonthlyDataGraphConfigWithFamily(monthlyDataArray, currentMonth, displayFormatSundays, weeklyWithFamilyDataArray));
     } else {
-      chart = setBarChart(ref.current.getContext('2d'), getYearDataGraphConfigWithFamily(data.newYearDataMinutes, monthlyWithFamilyDataArray));
+      chart = setBarChart(ref.current.getContext('2d'), getYearDataGraphConfigWithFamily(data.newYearDataMinutes, currentYear, monthlyWithFamilyDataArray));
     }
     return () => {
       chart.destroy();

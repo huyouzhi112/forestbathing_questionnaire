@@ -27,6 +27,8 @@ import SpeedAnalysisCard from './Graph/SpeedAnalysis';
 import FavouriteVideosCard from './Graph/FavouriteVideos';
 import Leaderboard from './Graph/Leaderboard';
 import DataCardWithFamily from './Graph/DataCardWithFamily';
+import DataCard from './Graph/DataCard';
+import { productArray } from './Graph/graphTimeHelper';
 
 ChartJS.register(
   CategoryScale,
@@ -177,6 +179,22 @@ const DataDashboard = ({ isLoggedIn }) => {
             dailyWithFamilyData={[]}
             weeklyWithFamilyDataArray={[]}
             montlyWithFamilyDataArray={[]}
+          />
+          <DataCard
+            title="Distance Pedalled"
+            dataInWeek={productArray(residentData.newWeekDataMinutes, residentData.newWeekDataSpeed)}
+            dataInYear={productArray(residentData.newYearDataMinutes, residentData.newYearDataSpeed)}
+            sundays={residentData.sundays}
+            dataLabel="Distance"
+            yUnit="km"
+          />
+          <DataCard
+            title="Average Speed"
+            dataInWeek={residentData.newWeekDataSpeed}
+            dataInYear={residentData.newYearDataSpeed}
+            sundays={residentData.sundays}
+            dataLabel="Average Speed"
+            yUnit="km/h"
           />
         </React.Fragment>
       }

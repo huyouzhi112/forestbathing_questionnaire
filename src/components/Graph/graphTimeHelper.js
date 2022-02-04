@@ -89,3 +89,22 @@ export function getMonthlyData(sundays, dailyMinutesByWeek) {
 
 
 export const shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+/**
+ * Precondition: arr1.length === arr2.length, and arr1[i].length === arr2[i].length for all i.
+ * Return a new array with inner item to be the product of the two
+ * @param {number[][]} arr1 Array one 
+ * @param {number[][]} arr2 Array two
+ */
+export function productArray(arr1, arr2) {
+  const productArr = [];
+  for(let i = 0; i < arr1.length; i ++) {
+    const innerArr = [];
+    for (let j = 0; j < arr1[i].length; j ++) {
+      innerArr.push(arr1[i][j] * arr2[i][j] / 60);
+    }
+    productArr.push(innerArr);
+  }
+  return productArr;
+}
