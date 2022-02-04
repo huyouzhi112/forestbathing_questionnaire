@@ -168,7 +168,6 @@ export class Chat extends Component {
   };
 
   sendLocalData() {
-    let BACKEND_URL = "http://localhost:8001/api/progressiveWebApp/";
     let data = {
       message: JSON.parse(localStorage.getItem("currentMsgs"))[
         JSON.parse(localStorage.getItem("currentMsgs")).length - 1
@@ -183,7 +182,7 @@ export class Chat extends Component {
     };
     data = JSON.stringify(data);
     console.log(data);
-    fetch(BACKEND_URL, {
+    fetch(process.env.BACKEND_URL + '/api/progressiveWebApp/', {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
