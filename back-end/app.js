@@ -138,6 +138,7 @@ const signupResidentRoutes = require("./api/signup-resident");
 const progressiveWebApp = require("./api/sessions/progressiveWebApp");
 const braintaggerResearcher = require("./api/sessions/braintaggerResearcher");
 const braintaggerDashboard = require('./api/sessions/braintaggerDashboard');
+const healthyAgeMart = require("./api/sessions/healthyAgeMart");
 
 const battleShip = require("./api/battleShip/index");
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';
@@ -384,7 +385,7 @@ app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
 app.use(`/api/${global.resident}`, resident);
 app.use('/api/battle-ship', battleShip);
-
+app.use(`/api/${global.healthyAgeMart}`, healthyAgeMart);
 app.use(`/api/signup-resident`, signupResidentRoutes);
 app.use(`/api/${global.group}`, checkAuth, groups);
 app.use(`/api/${global.affiliation}`, checkAuth, affiliations);

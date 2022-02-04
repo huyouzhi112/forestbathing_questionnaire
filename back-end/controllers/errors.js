@@ -644,3 +644,11 @@ exports.device_id_missing = function(res){
         message: 'Device ID  is missing'
     });
 }
+
+// genearl for creating an user
+exports.username_email_already_exist = function (res) {
+  return res.status(400).json({
+    success: false,
+    message: `User with the username or email already exists.`
+  })
+}
