@@ -23,7 +23,18 @@ const getMoleDuration = async (participant, studyId) => {
     delete returnData.studyId
     // console.log(data);
   } else {
-    const defaultQuick = 1800;
+    let defaultQuick;
+    // LTC
+    if (studyId === "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") {
+      console.log("LTC");
+      defaultQuick = 1800;
+    } else if (studyId === "098fd764-9c50-464e-adb8-e197314ed7c2") {
+      console.log("HAM");
+      defaultQuick = 1500;
+    } else {
+      // won't reach here
+      defaultQuick = 1500;
+    }
     data = await participant_mole_duration.create({
       participantNumber: participant,
       studyId: studyId,
