@@ -314,11 +314,18 @@ module.exports = () => {
   Event.belongsTo(GameSession, { foreignKey: 'game_id' });
 
   // Braintagger
-
+  const tagme_ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
+  const tagme_ltc_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
   const braintagger_ltc_tablet = require("../src/models/cognitive_centivizer_research/studies/ltc/braintagger_ltc_tablets.js");
   const braintagger_ltc = require("../src/models/cognitive_centivizer_research/studies/ltc/braintagger_ltcs.js");
+
   braintagger_ltc.hasMany(braintagger_ltc_tablet, { foreignKey: 'name' });
   braintagger_ltc_tablet.belongsTo(braintagger_ltc, { foreignKey: 'name' });
+  tagme_ltc_trials.belongsTo(tagme_ltc, {foreignKey: 'cognitiveCentivizerId'});
+  
+  const tagme_ham = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham');
+  const tagme_ham_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham_trials');
+  tagme_ham_trials.belongsTo(tagme_ham, {foreignKey: 'cognitiveCentivizerId'});
 }
 
 

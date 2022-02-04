@@ -28,6 +28,8 @@ $(document).ready(async function () {
                 study = "UWO Adversity"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch LTC Data") !== -1) {
                 study = "LTC" 
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch HealthyAgeMart Data") !== -1) {
+                study = "HAM" 
             }
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""

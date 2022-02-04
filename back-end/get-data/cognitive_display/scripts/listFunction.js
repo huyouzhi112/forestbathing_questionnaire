@@ -235,6 +235,25 @@ function createTitles(entity_type, study) {
                 ruleSwitch: "ruleSwitch",
                 moleDuration: "moleDuration"
             };
+        } else if (study == "HAM") {
+            return { // data fields for HealthyAgeMart
+                participantNumber: "participantNumber",
+                userId: "UserId",
+                congruentChance: "probability",
+                startTime: "start time",
+                endTime: "end time",
+                finalScore: "finalScore",
+                holeProb: "holeProb",
+                holeIds: "holeIds",
+                holeId: "holeId",
+                interactionType: "interactionType",
+                moleTypes: "moleTypes",
+                name: "name",
+                reactionTime: "reactionTime",
+                rule: "rule",
+                ruleSwitch: "ruleSwitch",
+                moleDuration: "moleDuration"
+            };
         }
         return {
             studyId: "studyId",

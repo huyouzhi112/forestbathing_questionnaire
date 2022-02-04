@@ -84,6 +84,10 @@ require('../../sql/src/associations/associations_ltc');
 
 const ltcController = require('./ltcController');
 
+const tagme_ham = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham');
+const tagme_ham_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham_trials');
+
+
 const participantGameState = require("./participantGameState.js");
 const { parseStream } = require('@fast-csv/parse');
 /**
@@ -212,6 +216,20 @@ async function recordGameData(data) {
 
         DB = tagme_ltc;
         trialDB = tagme_ltc_trials;
+    } else if (preData.studyId == "098fd764-9c50-464e-adb8-e197314ed7c2") { // HAM
+        delete preData.sessionNumber;
+        delete preData.blockNumber;
+        preData.rewardCondition = data.rewardCondition
+        if (preData.name.includes("TagMeAgain")) {
+            preData.nBack = data.nBack
+            preData.maxMoleNum = data.maxMoleNum
+            preData.congruentChance = data.congruentChance
+        } else if (preData.name == "TagMeWhere") {
+            preData.highProbChance = data.highProbChance 
+        }
+
+        DB = tagme_ham;
+        trialDB = tagme_ham_trials;
     } else if (preData.name == "TagMeQuick") {
         DB = tag_me_quick
         trialDB = tag_me_quick_trials
@@ -333,6 +351,8 @@ async function recordGameData(data) {
                 indTrial.isCongruent = t.isCongruent
             } 
         } else if (preData.studyId == "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") { // LTC
+            indTrial.moleDuration = t.moleDuration;
+        } else if (preData.studyId == "098fd764-9c50-464e-adb8-e197314ed7c2") { // HAM
             indTrial.moleDuration = t.moleDuration;
         }
 
@@ -739,6 +759,8 @@ async function getStudyData(user_type, userID, studyId, participant) {
             break;
         case "adb5fa0a-f7d8-4664-a756-af35bbc11ae5": //LTC
             break;
+        case "098fd764-9c50-464e-adb8-e197314ed7c2": //HAM
+            break;
         default:
             selectQuery = query;
     }
@@ -814,8 +836,50 @@ async function getStudyData(user_type, userID, studyId, participant) {
                     ],
                 }
             )
-            // Flatten data from game:
-            let game_table = 'tagme_ltc'
+            var game_table = 'tagme_ltc'
+            
+        } else if (studyId == '098fd764-9c50-464e-adb8-e197314ed7c2') { // HAM
+            // Putting association here for now, should be defined in a function in the model and then processed after all models are imported
+            tagme_ham_trials.belongsTo(tagme_ham, {foreignKey: 'cognitiveCentivizerId'});
+            // Query data
+            allDataCombined = await tagme_ham_trials.findAll({
+                include: {
+                    model: tagme_ham,
+                    required: true,
+                    attributes: [
+                        'userId',
+                        'participantNumber',
+                        ['blockNumber', 'block'],
+                        'congruentChance',
+                        'startTime',
+                        'endTime',
+                        'finalScore',
+                        'name',
+                    ]
+                },
+                order: [
+                    [tagme_ham,'startTime', 'DESC'],
+                    ['trialNum', 'ASC']
+                ],
+                attributes: [
+                    'holeProb',
+                    'holeIds',
+                    'holeId',
+                    'interactionType',
+                    'moleTypes',
+                    'reactionTime',
+                    'rule',
+                    'ruleSwitch',
+                    'moleDuration'
+                    ],
+                }
+            )
+            
+            var game_table = 'tagme_ham'
+        }
+
+        // Flatten data from game if not raw query:
+        if (game_table) {
             for (let i = 0; i < allDataCombined.length; i++) {
                 if (game_table in allDataCombined[i].dataValues) {
                     for (let tag in allDataCombined[i].dataValues[game_table].dataValues){
@@ -826,6 +890,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                 allDataCombined[i] = allDataCombined[i].dataValues;
             }
         }
+        
     }
     return allDataCombined;
 }
