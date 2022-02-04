@@ -1,5 +1,6 @@
 // API url
-const API_PREFIX = "http://192.168.2.19:8001/api/";
+import "../config"
+const API_PREFIX = global.BACKEND_URL;
 
 let token = localStorage.getItem("token");
 

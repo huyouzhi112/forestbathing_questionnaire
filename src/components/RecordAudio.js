@@ -16,6 +16,7 @@ export default function RecordAudio(props) {
     useEffect(()=>{
         console.log("audio update", isRecording, audioData, audioURL)
         if (isRecording === false && audioData && audioURL) {
+            console.log("push url")
             let url = `/user/${params.userId}/chat/${params.residentId}/sendMediaAudio`
             history.push(url, {data: audioData})
         }
@@ -101,6 +102,7 @@ export default function RecordAudio(props) {
         if (intervalId) {
             clearInterval(intervalId)
         }
+
     }
 
     const formatTime = (sec_num) => {

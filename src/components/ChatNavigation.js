@@ -1,5 +1,5 @@
-import React, { useState, useRef, useCallback } from 'react'
-import { TouchableOpacity, StyleSheet, View, Text, Image, TextInput, SafeAreaView } from 'react-native'
+import React from 'react'
+import { TouchableOpacity, StyleSheet, View, Text, Image, TextInput } from 'react-native'
 import { useParams, useHistory } from "react-router-dom"
   
 
@@ -27,7 +27,7 @@ export default function ChatNavigation(props) {
                 </TouchableOpacity>
             </View>
             <View>
-                <Text style={{fontSize: 20, fontWeight: '700', marginTop: 14}}>2RaceWithMe Chat</Text>
+                <Text style={{fontSize: 20, fontWeight: '700', marginTop: 22, marginLeft: 35}}>2RaceWithMe Chat</Text>
             </View>
             
             <TouchableOpacity
@@ -37,7 +37,7 @@ export default function ChatNavigation(props) {
                     style={styles.centivizerIcon}
                     source={{ uri: "/asset/centivizer_logo.png" }}
                 />
-                <Text style={{fontSize: 12, fontWeight: '700'}}>Centivizer</Text>
+                <Text style={{fontSize: 11, fontWeight: '700', marginRight: 10}}>Centivizer</Text>
             </TouchableOpacity>
         </View>
     )
@@ -62,8 +62,8 @@ const styles = StyleSheet.create({
         borderRadius: "50%",
     },
     circle: {
-        width: "4.5vh",
-        height: "4.5vh",
+        width: "5vh",
+        height: "5vh",
         position: 'absolute',
     },
     headerText: {
@@ -73,7 +73,8 @@ const styles = StyleSheet.create({
     centivizerIcon: {
         width: '4.5vh',
         height: '3.5vh',
-        marginLeft: '30%',
-        marginTop: 10
+        marginLeft: 10,
+        marginTop: 15
+
     },
 })

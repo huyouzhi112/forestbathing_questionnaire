@@ -1,6 +1,20 @@
-const API_PREFIX = "http://localhost:8001/api/";
+import "../config"
+const API_PREFIX = global.BACKEND_URL;
 
 let token = localStorage.getItem("token");
+
+export async function SendMessage(data) {
+  const request_url = "progressiveWebApp/"
+  try {
+    console.log("send message data", data)
+    const res = await postData(request_url, "POST", data)
+    if (!res.success) {
+      alert("send message fail")
+    }
+  } catch (err){
+    console.log(err)
+  }
+}
 
 // return a signed url from backend
 // type: "PUT" or "GET"
@@ -86,9 +100,9 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
 function getMimeType(filename) {
   if (/.(jpg|jpeg|png|gif)$/.test(filename)) {
     return 'Photo'
-  } else if (/.(flac|mp3|wav|wma|aac|ogg|aiff)$/.test(filename)) {
+  } else if (/.(flac|mp3|webm|wav|wma|aac|ogg|aiff)$/.test(filename)) {
     return 'Sound'
-  } else if (/.(flv|avi|mp4|3gp|mov|webm|qt|avchd)$/.test(filename)) {
+  } else if (/.(flv|avi|mp4|3gp|mov|qt|avchd)$/.test(filename)) {
     return 'Video'
   } else {
     return null
@@ -98,14 +112,15 @@ function getMimeType(filename) {
 export async function loadChatHistory(unitId, userId) {
   // find the history we would like to load from mysql database
   let chatHistory = []
+
   try {
+
+    // fetch media record from database
     const res = await fetch(`${API_PREFIX}progressiveWebApp/${unitId}?userId=${userId}`, {
       method: 'GET',
       mode: 'cors',
     })
-
     const data = (await res.json()).data
-    console.log('data: ', data)
 
     for (let i = 0; i < data.length; i++) {
       const record = data[i]
@@ -138,9 +153,8 @@ export async function loadChatHistory(unitId, userId) {
       }
     }
   } catch (err) {
-    console.log(err)
+    alert(err)
   }
-
   console.log('chatHistory: ', chatHistory)
 
   // get signed url for each file 
@@ -154,7 +168,7 @@ export async function loadChatHistory(unitId, userId) {
 
         // load file from s3 bucket with signed url
         fetch(signedURL)
-         .then(res => res.blob())
+         .then(res => res.blob({type: 'audio/mp3'}))
          .then(blob => {
             const blobUrl = URL.createObjectURL(blob)
             chatHistory[i].mediaSource = blobUrl
