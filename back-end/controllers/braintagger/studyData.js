@@ -18,65 +18,65 @@ const sequelize = require('../../sql/database/connection')
 
 // Connect to database
 
-const tag_me_again = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again")
-const tag_me_again_trials = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-trials")
-const tag_me_again_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-interactions")
-const tag_me_again_misses = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme-again-misses")
+const tag_me_again = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme_again")
+const tag_me_again_trials = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme_again_trials")
+const tag_me_again_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme_again_interactions")
+const tag_me_again_misses = require("../../sql/src/models/cognitive_centivizer_research/games/again/tagme_again_misses")
 
-const tag_me_coda = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda")
-const tag_me_coda_trials = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme-coda-trials")
+const tag_me_coda = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme_coda")
+const tag_me_coda_trials = require("../../sql/src/models/cognitive_centivizer_research/games/coda/tagme_coda_trials")
 
-const tag_me_tune = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune")
-const tag_me_tune_trials = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune-trials")
+const tag_me_tune = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme_tune")
+const tag_me_tune_trials = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme_tune_trials")
 
-const tag_me_mood = require("../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood")
-const tag_me_mood_trials = require("../../sql/src/models/cognitive_centivizer_research/games/mood/tagme-mood-trials")
+const tag_me_mood = require("../../sql/src/models/cognitive_centivizer_research/games/mood/tagme_mood")
+const tag_me_mood_trials = require("../../sql/src/models/cognitive_centivizer_research/games/mood/tagme_mood_trials")
 
-const tag_me_bigger = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger")
-const tag_me_bigger_trials = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-trials")
-const tag_me_bigger_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-interactions")
-const tag_me_bigger_misses = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme-bigger-misses")
+const tag_me_bigger = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme_bigger")
+const tag_me_bigger_trials = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme_bigger_trials")
+const tag_me_bigger_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme_bigger_interactions")
+const tag_me_bigger_misses = require("../../sql/src/models/cognitive_centivizer_research/games/bigger/tagme_bigger_misses")
 
-const tag_me_switch = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme-switch")
-const tag_me_switch_trials = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme-switch-trials")
-const tag_me_switch_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme-switch-interactions")
-const tag_me_switch_misses = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme-switch-misses")
+const tag_me_switch = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme_switch")
+const tag_me_switch_trials = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme_switch_trials")
+const tag_me_switch_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme_switch_interactions")
+const tag_me_switch_misses = require("../../sql/src/models/cognitive_centivizer_research/games/switch/tagme_switch_misses")
 
-const tag_me_where = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme-where")
-const tag_me_where_trials = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme-where-trials")
-const tag_me_where_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme-where-interactions")
-const tag_me_where_misses = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme-where-misses")
+const tag_me_where = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme_where")
+const tag_me_where_trials = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme_where_trials")
+const tag_me_where_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme_where_interactions")
+const tag_me_where_misses = require("../../sql/src/models/cognitive_centivizer_research/games/where/tagme_where_misses")
 
-const tag_me_quick = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick")
-const tag_me_quick_trials = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-trials")
-const tag_me_quick_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-interactions")
-const tag_me_quick_misses = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-misses")
-const tag_me_quick_buttonbox = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme-quick-buttonbox")
+const tag_me_quick = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme_quick")
+const tag_me_quick_trials = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme_quick_trials")
+const tag_me_quick_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme_quick_interactions")
+const tag_me_quick_misses = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme_quick_misses")
+const tag_me_quick_buttonbox = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme_quick-buttonbox")
 
-const tag_me_same = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme-same")
-const tag_me_same_trials = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme-same-trials")
-const tag_me_same_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme-same-interactions")
-const tag_me_same_misses = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme-same-misses")
+const tag_me_same = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme_same")
+const tag_me_same_trials = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme_same_trials")
+const tag_me_same_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme_same_interactions")
+const tag_me_same_misses = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme_same_misses")
 
-const tag_me_only = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only")
-const tag_me_only_trials = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-trials")
-const tag_me_only_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-interactions")
-const tag_me_only_misses = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme-only-misses")
+const tag_me_only = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme_only")
+const tag_me_only_trials = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme_only_trials")
+const tag_me_only_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme_only_interactions")
+const tag_me_only_misses = require("../../sql/src/models/cognitive_centivizer_research/games/only/tagme_only_misses")
 const participant_game_state = require("../../sql/src/models/cognitive_centivizer_research/participantGameState");
 
-const tag_me_engagement = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme-engagement")
-const tag_me_engagement_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme-engagement-trials")
-const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme-engagement-questionnaire")
+const tag_me_engagement = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme_engagement")
+const tag_me_engagement_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme_engagement_trials")
+const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme_engagement-questionnaire")
 
-const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme-uwo-clinical")
-const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme-uwo-clinical-trials")
-const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme-uwo-clinical-survey")
+const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme_uwo-clinical")
+const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme_uwo-clinical_trials")
+const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme_uwo-clinical-survey")
 
-const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme-uwo-reliability")
-const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme-uwo-reliability-trials")
+const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme_uwo-reliability")
+const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme_uwo-reliability_trials")
 
-const uwo_adversity = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-adversity/tagme-uwo-adversity")
-const uwo_adversity_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-adversity/tagme-uwo-adversity-trials")
+const uwo_adversity = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-adversity/tagme_uwo-adversity")
+const uwo_adversity_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-adversity/tagme_uwo-adversity_trials")
 
 const tagme_ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
 const tagme_ltc_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
@@ -517,10 +517,10 @@ async function getStudyData(user_type, userID, studyId, participant) {
             selectQuery = `SELECT * FROM (
                 SELECT 
                 cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, correctResponse, responseKeys, prime, accuracy, tune, trialScore, target, blockNumber
-                FROM \`production_database\`.\`tagme-tune-trials\`) as data 
+                FROM \`production_database\`.\`tagme_tune_trials\`) as data 
                 JOIN (
                 SELECT  id, participantNumber, sessionNumber, studyId
-                FROM \`production_database\`.\`tagme-tunes\`
+                FROM \`production_database\`.\`tagme_tunes\`
                 WHERE studyId=:studyId
                 ) AS game
                 ON data.cognitiveCentivizerId=game.id
@@ -530,10 +530,10 @@ async function getStudyData(user_type, userID, studyId, participant) {
             selectQuery = `SELECT * FROM (
                 SELECT 
                 cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, trialScore, responseLocation, accuracy, firstTargetLocation, secondTargetLocation, isSameTargetLocation, firstTargetExpression, secondTargetExpression, isSameTargetExpression, isDistractorTrial, firstDistractorLocation, firstDistractorExpression, secondDistractorLocation, secondDistractorExpression, isSameDistractorExpression, isDistractorHit, attemptNum, targetThere
-                FROM \`production_database\`.\`tagme-mood-trials\`) as data 
+                FROM \`production_database\`.\`tagme_mood_trials\`) as data 
                 JOIN (
                 SELECT  id, participantNumber, sessionNumber, studyId, blockNumber, name as gameName
-                FROM \`production_database\`.\`tagme-moods\`
+                FROM \`production_database\`.\`tagme_moods\`
                 WHERE studyId=:studyId
                 ) AS game
                 ON data.cognitiveCentivizerId=game.id
@@ -541,13 +541,13 @@ async function getStudyData(user_type, userID, studyId, participant) {
             break;
         case "a0541493-092f-4f68-928d-e648d4d37048": // TAG-ME-BUTTON BOX 
             selectQuery = `SELECT * FROM (SELECT id, participantNumber, sessionNumber, studyId, startTime, endTime, name, finalScore
-                FROM \`production_database\`.\`tagme-quicks\`
+                FROM \`production_database\`.\`tagme_quicks\`
                 WHERE studyId='a0541493-092f-4f68-928d-e648d4d37048') as game
                 JOIN (SELECT 
                 cognitiveCentivizerId, trialNum, reactionTime, interactionType, scoreChange, holeId, holeIds
-                FROM \`production_database\`.\`tagme-quick-trials\`) as trial 
+                FROM \`production_database\`.\`tagme_quick_trials\`) as trial 
                 ON trial.cognitiveCentivizerId = game.id
-                JOIN (SELECT * FROM \`production_database\`.\`tagme-quick-buttonboxes\`) AS buttonBox
+                JOIN (SELECT * FROM \`production_database\`.\`tagme_quick-buttonboxes\`) AS buttonBox
                 ON buttonBox.cognitiveCentivizerId = game.id
                 ORDER BY id, trialNum;`
             break;
@@ -570,7 +570,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             endTime,
                             finalScore
                     FROM
-                        \`production_database\`.\`tagme-engagements\`) AS game
+                        \`production_database\`.\`tagme_engagements\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             trialNum,
@@ -584,7 +584,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             NULL AS engagementQ,
                             NULL AS ratings
                     FROM
-                        \`production_database\`.\`tagme-engagement-trials\`) AS data ON data.gameID = game.id) 
+                        \`production_database\`.\`tagme_engagement_trials\`) AS data ON data.gameID = game.id) 
                 UNION SELECT 
                     *
                 FROM
@@ -601,7 +601,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             endTime,
                             finalScore
                     FROM
-                        \`production_database\`.\`tagme-engagements\`) AS game
+                        \`production_database\`.\`tagme_engagements\`) AS game
                     JOIN (SELECT 
                         engagementId AS gameID,
                             NULL AS trialNum,
@@ -615,7 +615,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             engagementQ,
                             ratings
                     FROM
-                        \`production_database\`.\`tagme-engagement-questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
+                        \`production_database\`.\`tagme_engagement-questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
                 ORDER BY startTime desc, trialNum) as final;`
             break;
         case "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8": // UWO Clinical study
@@ -636,7 +636,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                         endTime,
                         finalScore
                     FROM
-                        \`production_database\`.\`tagme-uwo-clinicals\`) AS game
+                        \`production_database\`.\`tagme_uwo-clinicals\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             trialNum,
@@ -651,7 +651,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             ruleSwitch,
                             NULL AS ratings
                     FROM
-                        \`production_database\`.\`tagme-uwo-clinical-trials\`) AS data ON data.gameID = game.id) 
+                        \`production_database\`.\`tagme_uwo-clinical_trials\`) AS data ON data.gameID = game.id) 
                 UNION SELECT 
                     *
                 FROM
@@ -667,7 +667,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                         endTime,
                         finalScore
                     FROM
-                        \`production_database\`.\`tagme-uwo-clinicals\`) AS game
+                        \`production_database\`.\`tagme_uwo-clinicals\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             NULL AS trialNum,
@@ -682,7 +682,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             NULL AS ruleSwitch,
                             ratings
                     FROM
-                        \`production_database\`.\`tagme-uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
+                        \`production_database\`.\`tagme_uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
                 ORDER BY startTime desc, trialNum) as final;`
             break;
         case "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb": // UWO Reliability study
@@ -703,7 +703,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                         endTime,
                         finalScore
                     FROM
-                        \`production_database\`.\`tagme-uwo-reliabilities\`) AS game
+                        \`production_database\`.\`tagme_uwo-reliabilities\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             trialNum,
@@ -718,7 +718,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             ruleSwitch,
                             NULL AS ratings
                     FROM
-                        \`production_database\`.\`tagme-uwo-reliability-trials\`) AS data ON data.gameID = game.id) 
+                        \`production_database\`.\`tagme_uwo-reliability_trials\`) AS data ON data.gameID = game.id) 
                 ORDER BY startTime desc, trialNum) as final;`
             break;
         case "7c191028-af78-45a7-8074-cbdd1561c33d": // UWO Adversity study
@@ -739,7 +739,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                         endTime,
                         finalScore
                     FROM
-                        \`production_database\`.\`tagme-uwo-adversities\`) AS game
+                        \`production_database\`.\`tagme_uwo-adversities\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             trialNum,
@@ -754,7 +754,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             ruleSwitch,
                             NULL AS ratings
                     FROM
-                        \`production_database\`.\`tagme-uwo-adversity-trials\`) AS data ON data.gameID = game.id) 
+                        \`production_database\`.\`tagme_uwo-adversity_trials\`) AS data ON data.gameID = game.id) 
                 ORDER BY startTime desc, trialNum) as final;`
             break;
         case "adb5fa0a-f7d8-4664-a756-af35bbc11ae5": //LTC

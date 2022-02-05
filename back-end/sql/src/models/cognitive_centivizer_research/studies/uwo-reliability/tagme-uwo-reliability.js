@@ -3,7 +3,7 @@
 const Sequelize = require('sequelize');
 const sequelize = require('../../../../../database/connection')
 
-module.exports = sequelize.define('tagme-uwo-reliability', {
+module.exports = sequelize.define('tagme_uwo-reliability', {
     id: {
         type:Sequelize.UUID,
         defaultValue:Sequelize.UUIDV4,

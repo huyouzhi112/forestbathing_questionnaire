@@ -3,7 +3,7 @@
 const Sequelize = require('sequelize');
 const sequelize = require('../../../../../database/connection')
 
-module.exports = sequelize.define('tagme-engagement', {
+module.exports = sequelize.define('tagme_engagement', {
     id: {
         type:Sequelize.UUID,
         defaultValue:Sequelize.UUIDV4,
