@@ -496,10 +496,10 @@ async function recordGameData(data) {
 
 /**
   * Retrieves all data for a given study.
-  * @param {object} req - has ~3 parameters under req.params :
   * @param {string} user_type  - The type of user making the request (researcher or system).
   * @param {string} userID     - The sql id of the researcher making the request.
   * @param {string} studyId      - The sql id of the study.
+  * @param {string} participant - Unsupported! Would filter by this as a participantNumber if it was.
   * @returns json array with all trials and questions for the given study
   */
 async function getStudyData(user_type, userID, studyId, participant) {
@@ -799,6 +799,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
             }
         );
     } else {
+        let game_table = null;
         if (studyId == 'adb5fa0a-f7d8-4664-a756-af35bbc11ae5') { // LTC
             // Putting association here for now, should be defined in a function in the model and then processed after all models are imported
             tagme_ltc_trials.belongsTo(tagme_ltc, {foreignKey: 'cognitiveCentivizerId'});
@@ -836,7 +837,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                     ],
                 }
             )
-            var game_table = 'tagme_ltc'
+            game_table = 'tagme_ltc'
             
         } else if (studyId == '098fd764-9c50-464e-adb8-e197314ed7c2') { // HAM
             // Putting association here for now, should be defined in a function in the model and then processed after all models are imported
@@ -875,7 +876,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                 }
             )
             
-            var game_table = 'tagme_ham'
+            game_table = 'tagme_ham'
         }
 
         // Flatten data from game if not raw query:

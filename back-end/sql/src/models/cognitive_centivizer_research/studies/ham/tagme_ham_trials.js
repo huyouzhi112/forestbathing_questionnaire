@@ -18,58 +18,19 @@ module.exports = sequelize.define('tagme_ham_trial', {
       type: Sequelize.INTEGER,
         primaryKey: true
     },
-    startTime: {
-      type: Sequelize.DATE,
-      allowNull: true
-    },
-    holeIds: {
-      type: Sequelize.STRING,
-      allowNull: true
-    },
-    moleTypes: {
-      type: Sequelize.STRING,
-      allowNull: true
-    },
-    greaterNumber: {
-      type: Sequelize.INTEGER,
-      allowNull: true
-    },
-    holeId: {
-      type: Sequelize.INTEGER,
-      allowNull: true
-    },
-    reactionTime: {
-      type: Sequelize.INTEGER,
-      allowNull: true
-    },
-    moleType: {
-      type: Sequelize.STRING,
-      allowNull: true
-    },
-    interactionType: {
-      type: Sequelize.STRING,
-      allowNull: true
-    },
-    scoreChange: {
-      type: Sequelize.INTEGER,
-      allowNull: true
-    },
-    rule: {
-      type:Sequelize.STRING(255),
-      allowNull: true
-    },
-    ruleSwitch: {
-        type: Sequelize.BOOLEAN,
-        allowNull:true
-    },
-    holeProb: {
-      type:Sequelize.STRING(32),
-      allowNull: true
-    },
-    moleDuration: {
-      type: Sequelize.INTEGER,
-      //allowNull: true
-    },
+    startTime: Sequelize.DATE,
+    holeIds: Sequelize.STRING,
+    moleTypes: Sequelize.STRING,
+    greaterNumber: Sequelize.INTEGER,
+    holeId: Sequelize.INTEGER,
+    reactionTime: Sequelize.INTEGER,
+    moleType: Sequelize.STRING,
+    interactionType: Sequelize.STRING,
+    scoreChange: Sequelize.INTEGER,
+    rule: Sequelize.STRING(255),
+    ruleSwitch: Sequelize.BOOLEAN,
+    holeProb: Sequelize.STRING(32),
+    moleDuration: Sequelize.INTEGER,
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE
   });
