@@ -192,8 +192,8 @@ router.get('/study/:studyId', async function (req, res) {
     }
 })
 
-const tag_me_tune = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune")
-const tag_me_tune_trials = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme-tune-trials")
+const tag_me_tune = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme_tune")
+const tag_me_tune_trials = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme_tune_trials")
 
 router.get('/study/:studyId/participant/:pNum', 
 /**
@@ -248,10 +248,10 @@ async function (req, res) {
             selectQuery = `SELECT * FROM (
                 SELECT 
                 cognitiveCentivizerId, startTime, trialNum, reactionTime, scoreChange, correctResponse, responseKeys, prime, accuracy, tune, trialScore, target, blockNumber
-                FROM \`production_database\`.\`tagme-tune-trials\`) as data 
+                FROM \`production_database\`.\`tagme_tune_trials\`) as data 
                 JOIN (
                 SELECT  id, participantNumber, sessionNumber, studyId
-                FROM \`production_database\`.\`tagme-tunes\`
+                FROM \`production_database\`.\`tagme_tunes\`
                 WHERE studyId=:studyId
                 ) AS game
                 ON data.cognitiveCentivizerId=game.id
@@ -285,17 +285,17 @@ async function (req, res) {
     }
 })
 
-// Get tagme-coda specific data
+// Get tagme_coda specific data
 // TODO: combine with /study/:studyID endpoint
 
 router.get('/study/:studyId/coda', async function (req, res) {
     const codaQuery = `SELECT * FROM (
         SELECT 
         cognitiveCentivizerId, moleTypes,  startTime, trialNum, reactionTime, interactionType, scoreChange, correctResponse, responseKeys, discCond, picture, word
-        FROM \`production_database\`.\`tagme-coda-trials\`) as data 
+        FROM \`production_database\`.\`tagme_coda_trials\`) as data 
         JOIN (
         SELECT  cryDuration, endTime, finalScore, holeLayout, id, language, moleDuration, moleInterval, name, orderNumber, participantNumber, sessionNumber, studyId, NULL AS totalTrials, isPractice
-        FROM \`production_database\`.\`tagme-codas\`
+        FROM \`production_database\`.\`tagme_codas\`
         WHERE studyId=:studyId
         ) AS game
         ON data.cognitiveCentivizerId=game.id
@@ -501,7 +501,7 @@ async function getInvitationCode(req, res) {
             case "0b426c11-5bc5-4524-ade6-5ea365860dd2": // TAG-ME-ENGAGEMENT
                 selectQuery = 
                     `SELECT name, max(sessionNumber), max(endTime)
-                    FROM \`production_database\`.\`tagme-engagements\`
+                    FROM \`production_database\`.\`tagme_engagements\`
                     WHERE participantNumber = :pNum AND blockNumber = "full"
                     group by name;`
                 break;
