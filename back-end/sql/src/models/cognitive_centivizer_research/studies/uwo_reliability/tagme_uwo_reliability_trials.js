@@ -3,11 +3,11 @@
 const Sequelize = require('sequelize');
 const sequelize = require('../../../../../database/connection')
 
-module.exports = sequelize.define('tagme_uwo-clinical-trial', {
+module.exports = sequelize.define('tagme_uwo_reliability_trial', {
     cognitiveCentivizerId: {
       type: Sequelize.UUID,
       references: {
-        model: 'tagme_uwo-clinicals',
+        model: 'tagme_uwo_reliabilities',
         key: 'id'
     },
       primaryKey: true

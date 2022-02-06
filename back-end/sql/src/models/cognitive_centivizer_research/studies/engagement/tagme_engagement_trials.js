@@ -3,7 +3,7 @@
 const Sequelize = require('sequelize');
 const sequelize = require('../../../../../database/connection')
 
-module.exports = sequelize.define('tagme_engagement-trial', {
+module.exports = sequelize.define('tagme_engagement_trial', {
   cognitiveCentivizerId: {
     type: Sequelize.UUID,
     references: {

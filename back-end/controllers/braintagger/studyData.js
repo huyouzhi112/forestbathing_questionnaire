@@ -66,17 +66,17 @@ const participant_game_state = require("../../sql/src/models/cognitive_centivize
 
 const tag_me_engagement = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme_engagement")
 const tag_me_engagement_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme_engagement_trials")
-const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme_engagement-questionnaire")
+const tag_me_engagement_questionnaire = require("../../sql/src/models/cognitive_centivizer_research/studies/engagement/tagme_engagement_questionnaire")
 
-const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme_uwo-clinical")
-const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme_uwo-clinical_trials")
-const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-clinical/tagme_uwo-clinical-survey")
+const uwo_clinical = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo_clinical/tagme_uwo_clinical")
+const uwo_clinical_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo_clinical/tagme_uwo_clinical_trials")
+const uwo_clinical_survey = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo_clinical/tagme_uwo_clinical_survey")
 
-const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme_uwo-reliability")
-const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-reliability/tagme_uwo-reliability_trials")
+const uwo_reliability = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo_reliability/tagme_uwo_reliability")
+const uwo_reliability_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo_reliability/tagme_uwo_reliability_trials")
 
-const uwo_adversity = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-adversity/tagme_uwo-adversity")
-const uwo_adversity_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo-adversity/tagme_uwo-adversity_trials")
+const uwo_adversity = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo_adversity/tagme_uwo_adversity")
+const uwo_adversity_trials = require("../../sql/src/models/cognitive_centivizer_research/studies/uwo_adversity/tagme_uwo_adversity_trials")
 
 const tagme_ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
 const tagme_ltc_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
@@ -144,7 +144,7 @@ async function recordGameData(data) {
         DB = tag_me_engagement
         trialDB = tag_me_engagement_trials
         surveyDB = tag_me_engagement_questionnaire
-    } else if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // UWO-Clinical Study
+    } else if (preData.studyId == "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8") { // uwo_Clinical Study
         delete preData.sessionNumber;
         preData.blockNumber = data.isPractice ? "practice" : "full";
         preData.rewardCondition = data.rewardCondition
@@ -164,7 +164,7 @@ async function recordGameData(data) {
         DB = uwo_clinical
         trialDB = uwo_clinical_trials
         surveyDB = uwo_clinical_survey
-    } else if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // UWO-reliability Study
+    } else if (preData.studyId == "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb") { // uwo_reliability Study
         delete preData.sessionNumber;
         preData.blockNumber = data.isPractice ? "practice" : "full";
         preData.rewardCondition = data.rewardCondition
@@ -182,7 +182,7 @@ async function recordGameData(data) {
 
         DB = uwo_reliability
         trialDB = uwo_reliability_trials
-    } else if (preData.studyId == "7c191028-af78-45a7-8074-cbdd1561c33d") { // UWO-Adversity Study
+    } else if (preData.studyId == "7c191028-af78-45a7-8074-cbdd1561c33d") { // uwo_Adversity Study
         delete preData.sessionNumber;
         preData.blockNumber = data.isPractice ? "practice" : "full";
         preData.rewardCondition = data.rewardCondition
@@ -615,7 +615,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             engagementQ,
                             ratings
                     FROM
-                        \`production_database\`.\`tagme_engagement-questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
+                        \`production_database\`.\`tagme_engagement_questionnaires\`) AS questionnaire ON questionnaire.gameID = game.id)
                 ORDER BY startTime desc, trialNum) as final;`
             break;
         case "b3d7eed1-46a7-45e7-ac23-8fc9fe102fa8": // UWO Clinical study
@@ -636,7 +636,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                         endTime,
                         finalScore
                     FROM
-                        \`production_database\`.\`tagme_uwo-clinicals\`) AS game
+                        \`production_database\`.\`tagme_uwo_clinicals\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             trialNum,
@@ -651,7 +651,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             ruleSwitch,
                             NULL AS ratings
                     FROM
-                        \`production_database\`.\`tagme_uwo-clinical_trials\`) AS data ON data.gameID = game.id) 
+                        \`production_database\`.\`tagme_uwo_clinical_trials\`) AS data ON data.gameID = game.id) 
                 UNION SELECT 
                     *
                 FROM
@@ -667,7 +667,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                         endTime,
                         finalScore
                     FROM
-                        \`production_database\`.\`tagme_uwo-clinicals\`) AS game
+                        \`production_database\`.\`tagme_uwo_clinicals\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             NULL AS trialNum,
@@ -682,7 +682,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             NULL AS ruleSwitch,
                             ratings
                     FROM
-                        \`production_database\`.\`tagme_uwo-clinical-surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
+                        \`production_database\`.\`tagme_uwo_clinical_surveys\`) AS questionnaire ON questionnaire.gameID = game.id)
                 ORDER BY startTime desc, trialNum) as final;`
             break;
         case "0466d9a4-3eaf-4697-93d7-c8d3ffcaa2bb": // UWO Reliability study
@@ -703,7 +703,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                         endTime,
                         finalScore
                     FROM
-                        \`production_database\`.\`tagme_uwo-reliabilities\`) AS game
+                        \`production_database\`.\`tagme_uwo_reliabilities\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             trialNum,
@@ -718,7 +718,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             ruleSwitch,
                             NULL AS ratings
                     FROM
-                        \`production_database\`.\`tagme_uwo-reliability_trials\`) AS data ON data.gameID = game.id) 
+                        \`production_database\`.\`tagme_uwo_reliability_trials\`) AS data ON data.gameID = game.id) 
                 ORDER BY startTime desc, trialNum) as final;`
             break;
         case "7c191028-af78-45a7-8074-cbdd1561c33d": // UWO Adversity study
@@ -739,7 +739,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                         endTime,
                         finalScore
                     FROM
-                        \`production_database\`.\`tagme_uwo-adversities\`) AS game
+                        \`production_database\`.\`tagme_uwo_adversities\`) AS game
                     JOIN (SELECT 
                         cognitiveCentivizerId AS gameID,
                             trialNum,
@@ -754,7 +754,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                             ruleSwitch,
                             NULL AS ratings
                     FROM
-                        \`production_database\`.\`tagme_uwo-adversity_trials\`) AS data ON data.gameID = game.id) 
+                        \`production_database\`.\`tagme_uwo_adversity_trials\`) AS data ON data.gameID = game.id) 
                 ORDER BY startTime desc, trialNum) as final;`
             break;
         case "adb5fa0a-f7d8-4664-a756-af35bbc11ae5": //LTC

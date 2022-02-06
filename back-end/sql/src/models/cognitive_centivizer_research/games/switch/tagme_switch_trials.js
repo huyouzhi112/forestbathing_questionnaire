@@ -3,7 +3,7 @@
 const Sequelize = require('sequelize')
 const sequelize = require('../../../../../database/connection')
 
-module.exports = sequelize.define("tagme_switch-trial", {
+module.exports = sequelize.define("tagme_switch_trial", {
     cognitiveCentivizerId: {
         type: Sequelize.UUID,
         references: {

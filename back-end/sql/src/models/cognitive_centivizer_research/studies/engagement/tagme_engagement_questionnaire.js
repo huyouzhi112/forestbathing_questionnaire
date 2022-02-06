@@ -3,7 +3,7 @@
 const Sequelize = require('sequelize')
 const sequelize = require('../../../../../database/connection')
 
-module.exports = sequelize.define('tagme_engagement-questionnaire', {
+module.exports = sequelize.define('tagme_engagement_questionnaire', {
     engagementId: {
       type: Sequelize.UUID,
       references: {
