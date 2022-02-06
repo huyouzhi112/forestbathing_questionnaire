@@ -51,7 +51,7 @@ const tag_me_quick = require("../../sql/src/models/cognitive_centivizer_research
 const tag_me_quick_trials = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme_quick_trials")
 const tag_me_quick_interactions = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme_quick_interactions")
 const tag_me_quick_misses = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme_quick_misses")
-const tag_me_quick_buttonbox = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme_quick-buttonbox")
+const tag_me_quick_buttonbox = require("../../sql/src/models/cognitive_centivizer_research/games/quick/tagme_quick_buttonbox")
 
 const tag_me_same = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme_same")
 const tag_me_same_trials = require("../../sql/src/models/cognitive_centivizer_research/games/same/tagme_same_trials")
@@ -547,7 +547,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                 cognitiveCentivizerId, trialNum, reactionTime, interactionType, scoreChange, holeId, holeIds
                 FROM \`production_database\`.\`tagme_quick_trials\`) as trial 
                 ON trial.cognitiveCentivizerId = game.id
-                JOIN (SELECT * FROM \`production_database\`.\`tagme_quick-buttonboxes\`) AS buttonBox
+                JOIN (SELECT * FROM \`production_database\`.\`tagme_quick_buttonboxes\`) AS buttonBox
                 ON buttonBox.cognitiveCentivizerId = game.id
                 ORDER BY id, trialNum;`
             break;

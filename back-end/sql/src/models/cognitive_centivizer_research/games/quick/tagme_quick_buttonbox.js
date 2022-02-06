@@ -3,7 +3,7 @@
 const Sequelize = require('sequelize')
 const sequelize = require('../../../../../database/connection')
 
-module.exports = sequelize.define("tagme_quick-buttonbox", {
+module.exports = sequelize.define("tagme_quick_buttonbox", {
     cognitiveCentivizerId: {
         type: Sequelize.UUID,
         references: {
