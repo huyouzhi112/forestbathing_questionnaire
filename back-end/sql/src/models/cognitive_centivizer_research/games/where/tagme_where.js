@@ -20,6 +20,13 @@ module.exports = sequelize.define("tagme_where", {
         allowNull:false,
         // primaryKey: true
     },
+    projectId: {
+        type: Sequelize.UUID,
+        references: {
+            model: 'braintaggerResearcherProjects',
+            key: 'id'
+        },
+    },
     sessionNumber: {
         type: Sequelize.STRING,
         allowNull:false,
