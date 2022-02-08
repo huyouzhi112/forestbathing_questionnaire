@@ -19,7 +19,7 @@ let from_password = 'CentivizerPass1@';
 let full_report_receivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca','foadnej@gmail.com'];
 
 // For Testing:
-// you might have to create your own email because google might not give permission to your machine
+// you will have to create your own email because google might not give permission to your machine
 // from_email = 'centivizer.test@gmail.com'; 
 // from_password = 'J#TUG?^96!_HA?dqzC]>Y&tM';
 // full_report_receivers = ['gabriel.ken.bailey@gmail.com'];
@@ -51,6 +51,8 @@ let ip_specific = {
     },
 } //Should eventually be stored in the db (though at that point these reports will have been replaced by the dashboard)
 
+const peddleToDistanceMultiplier = 3.14 * 0.25;
+
 /**
  * Sends a usage report email for 2RaceWithMe data for the last 24h.
  * @param {timestamp} timestamp - The timestamp from which the previous 24h is calculated from.
@@ -61,25 +63,8 @@ async function usage_email(timestamp) {
         let date1 = new Date(date2);
         date1.setDate(date1.getDate() - 1);
         
-        //Old query for aggregate data:
-        /*let query = `SELECT ip_address, unit_id, user_id, SUM(session_starts) as session_starts, SUM(video_starts) as video_starts, SUM(pedals) as pedals 
-        FROM (SELECT * FROM production_database.race_with_me_data where timestamp  between :date1 and :date2) as today
-        group by ip_address, unit_id, user_id ;`;*/
-
-        // let query = `SELECT ip_address, unit_id, video_title, timestamp, session_starts, video_starts, video_ends, pedals 
-        // FROM production_database.race_with_me_data 
-        // where timestamp between :date1 and :date2 order by ip_address, unit_id, user_id, timestamp;`
-
-        // const data = await sequelize.query(query,
-        //     {
-        //         replacements: { 
-        //                         date1: date1.toISOString(),
-        //                         date2: date2.toISOString()}, 
-        //         type: sequelize.QueryTypes.SELECT
-        //     }
-        // )
         const data = await race_with_me_data.findAll({
-            attributes: ['ip_address', 'unit_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
+            attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
             where: {
                 timestamp: {
                     [Op.between]: [date1.toISOString(), date2.toISOString()]
@@ -113,6 +98,7 @@ async function usage_email(timestamp) {
                 videos.push({
                     ip_address: data[i].ip_address,
                     unit_id: data[i].unit_id,
+                    user_id: "None",
                     title: data[i].video_title,
                     start_time: data[i].timestamp,
                     pedals: data[i].pedals,
@@ -121,15 +107,21 @@ async function usage_email(timestamp) {
             
             if (vid < videos.length) {
                 videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
+                if (data[i].user_id){
+                    videos[vid].user_id = data[i].user_id;
+                }
                 if (data[i].video_ends > 0){
-                    videos[vid].duration = new Date((data[i].timestamp-videos[vid].start_time)+5000).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
+                    let timeTaken = (data[i].timestamp-videos[vid].start_time)+5000;
+                    videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
+                    videos[vid].pedals_per_min = (100000 * videos[vid].pedals / timeTaken / 60).toFixed(2);
+                    videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier).toFixed(2)+' m';
                     vid++;
                 }
             }
         }
 
         // Send main email:
-        let header = ['IP Address','Unit ID','Video Title','Start Time','Pedals','Duration'];
+        let header = ['IP Address','Unit ID','User ID','Video Title','Start Time','Pedals','Duration','Pedals per Minute','Total Distance'];
         let data_string = makeTableHTML(videos,header);
         
         let email_html = createEmailHTML(date2, data_string, "full 2racewithme", "all", data, locations);
@@ -166,7 +158,7 @@ async function usage_email(timestamp) {
                 // } else {
                 //     loc_videos = videos.slice(locations[i].start_index, locations[i+1].start_index);// locations[i+1] doesn't exist sometimes
                 // }
-                let loc_header = ['Unit ID','Video Title','Start Time','Pedals','Duration'];
+                let loc_header = ['Unit ID','User ID','Video Title','Start Time','Pedals','Duration','Pedals per Minute','Total Distance'];
                 let loc_data_string = makeTableHTML(loc_videos,loc_header,["ip_address"])
 
                 let loc_email_html = createEmailHTML(date2, loc_data_string, ip_specific[locations[i].loc].type, ip_specific[locations[i].loc].name)
@@ -266,10 +258,11 @@ function createEmailHTML(date, data_string, type, name = "", data = {}, location
         email += `<p>No email will be sent on days where no data is recorded from your location.</p>`
     }
     email += `<p>Thank You.</p>
-    <!-- locations: `+JSON.stringify(locations)+` -->
-    <!-- data: `+JSON.stringify(data)+` -->
     </body>
     </html>`
+    // For bug testing if needed
+    // <!-- locations: `+JSON.stringify(locations)+` -->
+    // <!-- data: `+JSON.stringify(data)+` -->
     return email;
 }
 
