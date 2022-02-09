@@ -83,6 +83,7 @@ const ENPAUroutes = require("./api/ENPAU");
 const CentivizerPeopleRoutes = require("./api/centivizerpeople");
 const friendRoutes = require("./api/friend");
 const cognitveResearcherRoutes = require("./api/cognitive-research");
+const HAMroutes = require("./api/braintagger/users/hamUserRoutes");
 const mediaRoutes = require("./api/media");
 const temporaryProfileLogin = require("./api/profile");
 const { errors } = require("celebrate");
@@ -384,6 +385,7 @@ app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
 app.use(`/api/${global.resident}`, resident);
 app.use('/api/battle-ship', battleShip);
+app.use(`/api/${global.hamUsers}`, HAMroutes);
 
 app.use(`/api/signup-resident`, signupResidentRoutes);
 app.use(`/api/${global.group}`, checkAuth, groups);
@@ -431,6 +433,6 @@ cron.schedule("0 4 * * *", function () {
 // For testing email reports:
 // let date = new Date();
 // let timeStamp = date.getTime();
-// braintaggerEmailReport.usage_email(timeStamp);
+// raceWithMeEmailReport.usage_email(timeStamp);
 
 module.exports = app;
