@@ -88,7 +88,7 @@ const SpeedAnalysisCard = ({ data }) => {
           onChange={(e) => setSelectedOptions(e.value)}
         />
       </div> 
-      <canvas ref={ref} width="325" height="325"></canvas>
+      <canvas className="graph-canvas" ref={ref} width="325" height="325"></canvas>
     </GraphCard>
   )
 };

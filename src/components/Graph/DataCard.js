@@ -148,7 +148,7 @@ const DataCard = ({ title, dataInWeek, dataInYear, sundays, dataLabel, yUnit }) 
 
   return (
     <GraphCard title={title} >
-      <canvas ref={ref} width="325" height="325"></canvas>
+      <canvas className="graph-canvas" ref={ref} width="325" height="325"></canvas>
       <SelectTimeCard handlePrev={handlePrevData} handleNext={handleNextData} timeRange={getTimeRangeName()} />
       <div className="date-button-wrapper">
         <button className={`date-button ${choice === "week" ? "active" : ""}`} onClick={() => setChoice("week")}>week</button>

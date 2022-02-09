@@ -4,6 +4,7 @@
   color: #333333;
   margin: 10px;
   padding: 10px;
+  text-align: center;
 }
 
 .card .card-title {
@@ -16,6 +17,7 @@
 .card .card-wrapper {
   height: 400px;
   overflow: auto;
+  text-align: center;
 }
 
 .time-wrapper { 
@@ -24,6 +26,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
+  width: 100%;
 }
 
 .time-wrapper .time-icon {
@@ -51,4 +54,8 @@
 .date-button-wrapper .date-button.active {
   background-color: #FFD391;
   border-radius: 30px;
+}
+
+.graph-canvas {
+  margin: 0 auto;
 }

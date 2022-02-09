@@ -29,7 +29,11 @@ import Leaderboard from './Graph/Leaderboard';
 import DataCardWithFamily from './Graph/DataCardWithFamily';
 import DataCard from './Graph/DataCard';
 import { productArray } from './Graph/graphTimeHelper';
-
+import {
+  Row,
+  Container
+} from "react-bootstrap";
+ 
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -108,8 +112,8 @@ const DataDashboard = ({ isLoggedIn }) => {
   return (
     <React.Fragment>
     <Navbar isLoggedIn={isLoggedIn} />
-    <div className='container'>
-      <div className='summary-cards'>
+    <div className='dashboard-container'>
+    {/* <div className='summary-cards'>
         <img src="/asset/dataDashboardBackground.png" className='bg' />
         <div className='data-wrapper'>
           <SummaryCard
@@ -132,16 +136,7 @@ const DataDashboard = ({ isLoggedIn }) => {
             data={residentData ? residentData.totalMapsDiscovered : ''}
             additionalDescription='maps discovered'
           />
-          {/* Time filter */}
           <div className='time-filter-wrapper'>
-            {/* Selecting the options */}
-            {/* <form>
-              <DropDownList
-                data={timeFilterOptions}
-                onChange={(e) => handleChangeTimeFilterOption(e)}
-                defaultValue={defaultTimeFilterOption}
-              />
-            </form> */}
             <DatePicker
               selected={selectedStartTime}
               onChange={(date) => setSelectedStartTime(date)}
@@ -159,7 +154,6 @@ const DataDashboard = ({ isLoggedIn }) => {
               maxDate={residentData && residentData.dateDuration && residentData.dateDuration.endDate ? convertTime(residentData.dateDuration.endDate.split('T')[0]) : null}
               placeholderText="mm/dd/yyyy"
             />
-            {/* Filter Button */}
             <button onClick={handleFilterTime} className='button filter-button'>
               Filter
             </button>
@@ -167,36 +161,38 @@ const DataDashboard = ({ isLoggedIn }) => {
           </div>
         </div>
         <div className='opacity-div'></div>
-      </div>
+      </div> */}
       {residentData &&
-        <React.Fragment>
-          <Leaderboard data={residentData} residentsData={residentsData} userId={userId} />
-          <SpeedAnalysisCard data={residentData.speed} /> 
-          <FavouriteVideosCard data={residentData.videos} totalMapsDiscovered={residentData.totalMapsDiscovered} />
-          <DataCardWithFamily 
-            title="Minutes Played" 
-            data={residentData}
-            dailyWithFamilyData={[]}
-            weeklyWithFamilyDataArray={[]}
-            montlyWithFamilyDataArray={[]}
-          />
-          <DataCard
-            title="Distance Pedalled"
-            dataInWeek={productArray(residentData.newWeekDataMinutes, residentData.newWeekDataSpeed)}
-            dataInYear={productArray(residentData.newYearDataMinutes, residentData.newYearDataSpeed)}
-            sundays={residentData.sundays}
-            dataLabel="Distance"
-            yUnit="km"
-          />
-          <DataCard
-            title="Average Speed"
-            dataInWeek={residentData.newWeekDataSpeed}
-            dataInYear={residentData.newYearDataSpeed}
-            sundays={residentData.sundays}
-            dataLabel="Average Speed"
-            yUnit="km/h"
-          />
-        </React.Fragment>
+
+          <Row>
+            <Leaderboard data={residentData} residentsData={residentsData} userId={userId} />
+            <SpeedAnalysisCard data={residentData.speed} /> 
+            <FavouriteVideosCard data={residentData.videos} totalMapsDiscovered={residentData.totalMapsDiscovered} />
+            <DataCardWithFamily 
+              title="Minutes Played" 
+              data={residentData}
+              dailyWithFamilyData={[]}
+              weeklyWithFamilyDataArray={[]}
+              montlyWithFamilyDataArray={[]}
+            />
+            <DataCard
+              title="Distance Pedalled"
+              dataInWeek={productArray(residentData.newWeekDataMinutes, residentData.newWeekDataSpeed)}
+              dataInYear={productArray(residentData.newYearDataMinutes, residentData.newYearDataSpeed)}
+              sundays={residentData.sundays}
+              dataLabel="Distance"
+              yUnit="km"
+            />
+            <DataCard
+              title="Average Speed"
+              dataInWeek={residentData.newWeekDataSpeed}
+              dataInYear={residentData.newYearDataSpeed}
+              sundays={residentData.sundays}
+              dataLabel="Average Speed"
+              yUnit="km/h"
+            />
+          </Row>
+
       }
       
     </div>

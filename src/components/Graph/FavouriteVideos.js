@@ -102,10 +102,7 @@ const FavouriteVideosCard = ({ data, totalMapsDiscovered }) => {
       labels: newArrayLabel,
       data: newArrayData
     });
-    // component unmounts
-    return () => {
-      chart.destroy();
-    }
+
   }, []);
 
   const entriesToShow = 8 // an approximation, reality is a bit more
@@ -115,7 +112,7 @@ const FavouriteVideosCard = ({ data, totalMapsDiscovered }) => {
   return (
     <GraphCard title="Favourite Videos">
       <div style={{height: `${adjustedHeight}px`}}>
-        <canvas ref={ref} width="325"></canvas>
+        <canvas className="graph-canvas" ref={ref} width="325"></canvas>
       </div>
     </GraphCard>
   )

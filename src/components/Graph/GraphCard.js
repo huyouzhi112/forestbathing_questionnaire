@@ -4,20 +4,24 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { 
   faCaretLeft,
   faCaretRight
-} from '@fortawesome/free-solid-svg-icons'
-
+} from '@fortawesome/free-solid-svg-icons';
+import {
+  Col
+} from "react-bootstrap";
 
 const GraphCard = ({title, children}) => {
   return (
-    <div className='card'>
+    <Col lg={4} md={6}>
+      <div  className='card'>
       <h1 className='card-title'>{title}</h1>
       <div className='card-wrapper'>
         {children} 
       </div>
-    </div>
+      </div>
+    </Col>
   )
 };
-
+ 
 export const SelectTimeCard = ({handlePrev, handleNext, timeRange}) => {
   return (
     <div className='time-wrapper'>
