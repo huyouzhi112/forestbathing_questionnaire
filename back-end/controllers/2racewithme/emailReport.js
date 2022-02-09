@@ -299,14 +299,10 @@ async function usage_email(timestamp) {
                     </head>
                     <body style="margin:0;padding:0;">
                     <p> Hello ,</p>
-                    <p>This is the 2RaceWithMe csv .</p>
-                    div {
-                        white-space: pre-line;;
-                    }
+                    <p>This is the 2RaceWithMe monthly csv report.</p>
                     <pre>`+loc_email_csv+`</pre>
                     </body>
-                    </html>`
-                    +`<!-- csv: `+loc_email_csv+` -->`;
+                    </html>`;
 
                 let loc_usage_email = {
                     from: from_email,

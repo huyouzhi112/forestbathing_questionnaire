@@ -430,17 +430,22 @@ cron.schedule("0 4 * * *", function () {
   raceWithMeEmailReport.usage_email(timeStamp);
   braintaggerEmailReport.usage_email(timeStamp);
 });
+//Send monthly reports to Gabriel (YCC only)
+cron.schedule("0 4 1 * *", function () {
+  let dates = [new Date()];
+  dates[0].setDate(dates[0].getDate() - 2);
+  for(let i = 0; i < dates.length; i++) {
+    let firstDay = new Date(dates[i].getFullYear(), dates[i].getMonth(), 1);
+    let lastDay = new Date(dates[i].getFullYear(), dates[i].getMonth() + 1, 0);
+    let timeStamp0 = firstDay.getTime();
+    let timeStamp1 = lastDay.getTime();
+    raceWithMeEmailReport.custom_csv_email(timeStamp0, timeStamp1);
+  }
+});
 // For testing email reports:
-let dates = [new Date('2021-08-02'), new Date('2021-09-02'), new Date('2021-10-02'), new Date('2021-11-02')];
-
-for(let i = 0; i< dates.length; i++) {
-  let firstDay = new Date(dates[i].getFullYear(), dates[i].getMonth(), 1);
-  let lastDay = new Date(dates[i].getFullYear(), dates[i].getMonth() + 1, 0);
-  let timeStamp0 = firstDay.getTime();
-  let timeStamp1 = lastDay.getTime();
-  //console.log(timeStamp0, timeStamp1);
-  raceWithMeEmailReport.custom_csv_email(timeStamp0, timeStamp1);
-}
-
+// let dates = [new Date('2021-08-02'), new Date('2021-09-02'), new Date('2021-10-02'), new Date('2021-11-02')];
+// let date = new Date();
+// let timeStamp = date.getTime();
+// raceWithMeEmailReport.usage_email(timeStamp);
 
 module.exports = app;
