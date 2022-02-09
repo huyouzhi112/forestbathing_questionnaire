@@ -89,11 +89,9 @@ const setBarChart = (chartElement, chartData) => {
 
 const DataCardWithFamily = ({ title, data, dailyWithFamilyData, weeklyWithFamilyDataArray, monthlyWithFamilyDataArray }) => {
   const [choice, setChoice] = useState("week"); // Can be week, month, or year.
-  const weeklyDataArray = [[1, 3, 5, 2, 1, 2, 2], [0, 1, 2, 3, 1, 3, 0]];
-  const sundays = [new Date("2022-01-22"), new Date("2022-01-29")]
   
-  // const weeklyDataArray = data.newWeekDataMinutes;
-  // const sundays = data.sundays;
+  const weeklyDataArray = data.newWeekDataMinutes;
+  const sundays = data.sundays;
 
   const {monthlyDataArray, displayFormatSundays} = getMonthlyData(sundays || [], weeklyDataArray);
   const maxWeek = weeklyDataArray.length - 1;
