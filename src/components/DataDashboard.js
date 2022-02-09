@@ -30,8 +30,7 @@ import DataCardWithFamily from './Graph/DataCardWithFamily';
 import DataCard from './Graph/DataCard';
 import { productArray } from './Graph/graphTimeHelper';
 import {
-  Row,
-  Container
+  Row
 } from "react-bootstrap";
  
 ChartJS.register(
@@ -113,8 +112,8 @@ const DataDashboard = ({ isLoggedIn }) => {
     <React.Fragment>
     <Navbar isLoggedIn={isLoggedIn} />
     <div className='dashboard-container'>
-    {/* <div className='summary-cards'>
-        <img src="/asset/dataDashboardBackground.png" className='bg' />
+      <div className='summary-cards'>
+        <img src="/asset/dataDashboardBackground2.png" className='bg' />
         <div className='data-wrapper'>
           <SummaryCard
             icon={faRoad} 
@@ -136,7 +135,8 @@ const DataDashboard = ({ isLoggedIn }) => {
             data={residentData ? residentData.totalMapsDiscovered : ''}
             additionalDescription='maps discovered'
           />
-          <div className='time-filter-wrapper'>
+        </div>
+        <div className='time-filter-wrapper'>
             <DatePicker
               selected={selectedStartTime}
               onChange={(date) => setSelectedStartTime(date)}
@@ -157,11 +157,10 @@ const DataDashboard = ({ isLoggedIn }) => {
             <button onClick={handleFilterTime} className='button filter-button'>
               Filter
             </button>
-
           </div>
+        <div className='opacity-div'>
         </div>
-        <div className='opacity-div'></div>
-      </div> */}
+      </div>
       {residentData &&
 
           <Row>

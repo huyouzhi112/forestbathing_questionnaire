@@ -4,7 +4,7 @@
   width: 100%;
   padding: 0 !important;
   margin: 0 !important;
-  overflow-x: hidden;
+  overflow-x: hidden !important;
 }
 
 /* Summary card */
@@ -17,6 +17,8 @@
 
 .dashboard-container .summary-cards .bg {
   width: 100%;
+  max-height: 600px;
+  object-fit: cover;
 }
 
 .dashboard-container .data-wrapper {
@@ -33,15 +35,20 @@
 .summary-card {
   background-color: #FFFFFF;
   color: #333333;
-  flex: 0 0 40%;
-  text-align: center;
   width: 33vw;
   height: 40vw;
-  justify-content: space-around;
+  max-width: 250px;
+  max-height: 250px;
+  flex: 0 0 40%;
+  flex-wrap: nowrap;
+  text-align: center;
   border-radius: 30px;
-  vertical-align: auto;
   margin: 5px 0;
   padding: 10px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .summary-card .icon {
@@ -113,8 +120,14 @@
   flex-direction: row;
   flex: 1;
   align-items: center;
-  justify-content: space-around;
-  margin: 25px 20px 0 20px;
+  justify-content: flex-end;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 70px;
+  z-index: 2;
+  gap: 10px;
+  right: 30px;
 }
 
 .opacity-div {
@@ -144,4 +157,47 @@
 
 .filter-button:active {
   background-color: #3f898d;
+}
+
+@media screen and (min-width: 768px) {
+  .data-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    flex: 1;
+  }
+
+  .dashboard-container .summary-cards .bg {
+    width: 100%;
+    max-height: 400px;
+  }
+
+  .summary-card {
+    background-color: #FFFFFF;
+    color: #333333;
+    width: 300px;
+    height: 150px;
+    max-width: 300px;
+    max-height: 150px;
+    margin-top: 10px;
+  }
+
+  .time-filter-wrapper {
+    gap: 30px;
+  }
+}
+
+@media screen and (min-width: 1240px) {
+  .dashboard-container .summary-cards .bg {
+    max-height: 300px;
+  }
+
+  .summary-card {
+    width: 300px;
+    height: 200px;
+    max-width: 300px;
+    max-height: 200px;
+    margin-top: 20px; 
+  }
 }
