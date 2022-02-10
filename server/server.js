@@ -7,9 +7,9 @@ const app = express();
 
 var con = mysql.createConnection({
   host: "localhost",
-  user: "user",
-  password: "CN9k%RyQdzN_45jV",
-  database: "production_database",
+  user: process.env.MYSQL_USER,
+  password: process.env.MYSQL_PASSWORD,
+  database: process.env.MYSQL_DATABASE,
 });
 con.connect(function (err) {
   if (err) throw err;
