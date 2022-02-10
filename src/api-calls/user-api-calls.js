@@ -1,5 +1,5 @@
 // API url
-const API_PREFIX = "http://localhost:8001/api/";
+const API_PREFIX = process.env.BACKEND_URL + '/api/';
 
 let token = localStorage.getItem("token");
 
