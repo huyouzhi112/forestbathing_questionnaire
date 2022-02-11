@@ -461,3 +461,4 @@ function createEmailHTML(date, data_string, type, name = "", data = {}, location
 
 module.exports.usage_email = usage_email;
 module.exports.custom_csv_email = custom_csv_email;
+module.exports.peddleToDistanceMultiplier = peddleToDistanceMultiplier

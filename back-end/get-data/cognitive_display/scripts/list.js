@@ -277,7 +277,7 @@ function get_checked_names_and_ids(listId) {
     })
     return selectedKeys;
 }
-function createCSV(titles, data) {
+function createCSV(titles, data, save = true) {
     let csvString = ''
     for (let title in titles) {
         csvString += titles[title] + ','
@@ -289,7 +289,10 @@ function createCSV(titles, data) {
     csvString += result
 
     let blob = new Blob([csvString], { type: "text/plain;charset=utf-8" })
-    saveAs(blob, "study.csv");
+    if (save)
+        saveAs(blob, "study.csv");
+    else
+        return blob
 }
 /* 
     Array who's values' keys don't change
