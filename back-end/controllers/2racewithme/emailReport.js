@@ -20,16 +20,16 @@ let full_report_receivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoron
 
 // For Testing:
 // you will have to create your own email because google might not give permission to your machine
-from_email = 'centivizer.test@gmail.com'; 
-from_password = 'J#TUG?^96!_HA?dqzC]>Y&tM';
-full_report_receivers = ['gabriel.ken.bailey@gmail.com'];
+// from_email = 'centivizer.test@gmail.com'; 
+// from_password = 'J#TUG?^96!_HA?dqzC]>Y&tM';
+// full_report_receivers = ['gabriel.ken.bailey@gmail.com'];
 
 // Who will receive ip-specific reports. Has structure ip_address: array of emails, report type name, reciever(s) name or identifier. Last two are optional, only email(s) are needed. 
 let ip_specific = {
     "::ffff:142.166.42.222::ffff:142.166.42.222": {
         // For testing:
-        emails: ['gabriel.ken.bailey@gmail.com'],
-        //emails: ['dbarton@ycc-cira.ca','gabriel.ken.bailey@gmail.com'],
+        //emails: ['gabriel.ken.bailey@gmail.com'],
+        emails: ['dbarton@ycc-cira.ca','gabriel.ken.bailey@gmail.com'],
         type: "YCC",
         name: "Debbie",
     },
@@ -93,15 +93,25 @@ async function usage_email(timestamp) {
                     loc: data[i].ip_address,
                     start_index: i
                 })
+                vid = videos.length;
             }
-            if(data[i].video_starts > 0){
+
+            if (vid < videos.length && data[i].session_starts > 0){
+                let timeTaken = (data[i-1].timestamp-videos[vid].start_time)+5000;
+                videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
+                videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken / (1000*60))).toFixed(2);
+                videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier).toFixed(2)+' m';
+                vid++;
+            }
+
+            if(data[i].video_starts > 0){// || (videos[vid] && (videos[vid].title != data[i].video_title))){
                 videos.push({
                     ip_address: data[i].ip_address,
                     unit_id: data[i].unit_id,
                     user_id: "None",
                     title: data[i].video_title,
                     start_time: data[i].timestamp,
-                    pedals: data[i].pedals,
+                    pedals: 0,
                 });
             }
             
@@ -113,7 +123,7 @@ async function usage_email(timestamp) {
                 if (data[i].video_ends > 0){
                     let timeTaken = (data[i].timestamp-videos[vid].start_time)+5000;
                     videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
-                    videos[vid].pedals_per_min = (100000 * videos[vid].pedals / timeTaken / 60).toFixed(2);
+                    videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken/(1000*60))).toFixed(2);
                     videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier).toFixed(2)+' m';
                     vid++;
                 }
@@ -238,7 +248,7 @@ async function usage_email(timestamp) {
                 if (data[i].video_ends > 0){
                     let timeTaken = (data[i].timestamp-videos[vid].start_time)+5000;
                     videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
-                    videos[vid].pedals_per_min = (100000 * videos[vid].pedals / timeTaken / 60).toFixed(2);
+                    videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken/(1000*60))).toFixed(2);
                     videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier).toFixed(2)+' m';
                     vid++;
                 }
@@ -367,7 +377,15 @@ function makeCSV(arrOfJsons, header, ignoreCols=[]) {
         myArray.push([])
         for(let key in myJson[i]){
             if(!(ignoreCols.includes(key))) {
-                myArray[myArray.length-1].push(myJson[i][key])
+                //console.log(myJson[i][key].constructor.name)
+                if(myJson[i][key] instanceof Date) {
+                    myArray[myArray.length-1].push(myJson[i][key].toLocaleString());
+                } else{
+                    myArray[myArray.length-1].push(myJson[i][key]);
+                }
+                
+                
+                
             }	
         }
     }
