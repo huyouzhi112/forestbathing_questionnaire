@@ -67,7 +67,7 @@ module.exports = () => {
   const resident_ENPAU_send_photo = require('../src/models/media/send_photo_relations/resident_ENPAU_send_photo')
   const resident_EPAU_send_photo = require('../src/models/media/send_photo_relations/resident_EPAU_send_photo')
   const resident_resident_send_photo = require('../src/models/media/send_photo_relations/resident_resident_send_photo')
- 
+
 
   const ENPAU_ENPAU_send_video = require('../src/models/media/send_video_relations/ENPAU_ENPAU_send_video')
   const ENPAU_EPAU_send_video = require('../src/models/media/send_video_relations/ENPAU_EPAU_send_video')
@@ -185,17 +185,17 @@ module.exports = () => {
   PhysicalUnit.hasMany(Photo);
   Photo.belongsTo(PhysicalUnit);
   function setUpMediaRelations(modelType) {
-    modelType.hasMany(Photo,{ onUpdate: "RESTRICT", onDelete: "CASCADE" })
+    modelType.hasMany(Photo, { onUpdate: "RESTRICT", onDelete: "CASCADE" })
     Photo.belongsTo(modelType)
-    modelType.hasMany(Video,{ onUpdate: "RESTRICT", onDelete: "CASCADE" })
+    modelType.hasMany(Video, { onUpdate: "RESTRICT", onDelete: "CASCADE" })
     Video.belongsTo(modelType)
   }
   setUpMediaRelations(EPAU)
   setUpMediaRelations(ENPAU)
   setUpMediaRelations(Resident)
-  
-  function setUpSendRelations(senderModel, receiverModel, relationModel,entityModel) {
-    entityModel.hasMany(relationModel,{foreignKey:"mediaId",  onUpdate: "RESTRICT", onDelete: "CASCADE" })
+
+  function setUpSendRelations(senderModel, receiverModel, relationModel, entityModel) {
+    entityModel.hasMany(relationModel, { foreignKey: "mediaId", onUpdate: "RESTRICT", onDelete: "CASCADE" })
     relationModel.belongsTo(entityModel, { as: "media", foreignKey: "mediaId" })
 
     senderModel.hasMany(relationModel, { foreignKey: "senderId", onUpdate: "RESTRICT", onDelete: "CASCADE" })
@@ -204,32 +204,32 @@ module.exports = () => {
     relationModel.belongsTo(receiverModel, { as: "receiver", foreignKey: "receiverId" })
   }
 
-  setUpSendRelations(ENPAU,ENPAU,ENPAU_ENPAU_send_video,Video)
-  setUpSendRelations(ENPAU,Resident,ENPAU_resident_send_video,Video)
-  setUpSendRelations(ENPAU,EPAU,ENPAU_EPAU_send_video,Video)
+  setUpSendRelations(ENPAU, ENPAU, ENPAU_ENPAU_send_video, Video)
+  setUpSendRelations(ENPAU, Resident, ENPAU_resident_send_video, Video)
+  setUpSendRelations(ENPAU, EPAU, ENPAU_EPAU_send_video, Video)
 
-  setUpSendRelations(EPAU,ENPAU,EPAU_ENPAU_send_video,Video)
-  setUpSendRelations(EPAU,Resident,EPAU_resident_send_video,Video)
-  setUpSendRelations(EPAU,EPAU,EPAU_EPAU_send_video,Video)
+  setUpSendRelations(EPAU, ENPAU, EPAU_ENPAU_send_video, Video)
+  setUpSendRelations(EPAU, Resident, EPAU_resident_send_video, Video)
+  setUpSendRelations(EPAU, EPAU, EPAU_EPAU_send_video, Video)
 
-  setUpSendRelations(Resident,ENPAU,resident_ENPAU_send_video,Video)
-  setUpSendRelations(Resident,Resident,resident_resident_send_video,Video)
-  setUpSendRelations(Resident,EPAU,resident_EPAU_send_video,Video)
+  setUpSendRelations(Resident, ENPAU, resident_ENPAU_send_video, Video)
+  setUpSendRelations(Resident, Resident, resident_resident_send_video, Video)
+  setUpSendRelations(Resident, EPAU, resident_EPAU_send_video, Video)
 
 
-  setUpSendRelations(ENPAU,ENPAU,ENPAU_ENPAU_send_photo,Photo)
-  setUpSendRelations(ENPAU,Resident,ENPAU_resident_send_photo,Photo)
-  setUpSendRelations(ENPAU,EPAU,ENPAU_EPAU_send_photo,Photo)
+  setUpSendRelations(ENPAU, ENPAU, ENPAU_ENPAU_send_photo, Photo)
+  setUpSendRelations(ENPAU, Resident, ENPAU_resident_send_photo, Photo)
+  setUpSendRelations(ENPAU, EPAU, ENPAU_EPAU_send_photo, Photo)
 
-  setUpSendRelations(EPAU,ENPAU,EPAU_ENPAU_send_photo,Photo)
-  setUpSendRelations(EPAU,Resident,EPAU_resident_send_photo,Photo)
-  setUpSendRelations(EPAU,EPAU,EPAU_EPAU_send_photo,Photo)
-  
-  setUpSendRelations(Resident,ENPAU,resident_ENPAU_send_photo,Photo)
-  setUpSendRelations(Resident,Resident,resident_resident_send_photo,Photo)
-  setUpSendRelations(Resident,EPAU,resident_EPAU_send_photo,Photo)
+  setUpSendRelations(EPAU, ENPAU, EPAU_ENPAU_send_photo, Photo)
+  setUpSendRelations(EPAU, Resident, EPAU_resident_send_photo, Photo)
+  setUpSendRelations(EPAU, EPAU, EPAU_EPAU_send_photo, Photo)
 
-  
+  setUpSendRelations(Resident, ENPAU, resident_ENPAU_send_photo, Photo)
+  setUpSendRelations(Resident, Resident, resident_resident_send_photo, Photo)
+  setUpSendRelations(Resident, EPAU, resident_EPAU_send_photo, Photo)
+
+
   //notifications: polymorphic 
   function notificationUser(UserModel, type) {
     UserModel.hasMany(Notification, {
@@ -321,11 +321,16 @@ module.exports = () => {
 
   braintagger_ltc.hasMany(braintagger_ltc_tablet, { foreignKey: 'name' });
   braintagger_ltc_tablet.belongsTo(braintagger_ltc, { foreignKey: 'name' });
-  tagme_ltc_trials.belongsTo(tagme_ltc, {foreignKey: 'cognitiveCentivizerId'});
-  
+  tagme_ltc_trials.belongsTo(tagme_ltc, { foreignKey: 'cognitiveCentivizerId' });
+
   const tagme_ham = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham');
   const tagme_ham_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham_trials');
-  tagme_ham_trials.belongsTo(tagme_ham, {foreignKey: 'cognitiveCentivizerId'});
+  tagme_ham_trials.belongsTo(tagme_ham, { foreignKey: 'cognitiveCentivizerId' });
+
+  //battleShip
+  const equipmentType = require("../src/models/battleShip/equipmentType")
+  const equipment = require("../src/models/battleShip/equipment")
+  equipment.belongsTo(equipmentType, { foreignKey: 'type' })
 }
 
 
