@@ -182,7 +182,7 @@ export class Chat extends Component {
     };
     data = JSON.stringify(data);
     console.log(data);
-    fetch(process.env.BACKEND_URL + '/api/progressiveWebApp/', {
+    fetch("https://braintagger.com:3001" + '/api/progressiveWebApp/', {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

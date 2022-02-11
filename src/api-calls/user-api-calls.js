@@ -1,5 +1,5 @@
 // API url
-const API_PREFIX = process.env.BACKEND_URL + '/api/';
+const API_PREFIX = "https://braintagger.com:3001" + '/api/';
 
 let token = localStorage.getItem("token");
 
