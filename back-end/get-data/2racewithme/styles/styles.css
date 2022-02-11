@@ -30,7 +30,7 @@ body{
 }
 .menu-item{
     padding:15px;
-    color:#ADADAD
+    color:#000
 }
 
 .menu-item:hover{
@@ -42,7 +42,7 @@ body{
     cursor:default;
 }
 .non-active-menu-item{
-    color:#ADADAD;
+    color: #000;;
     cursor:default;
 }
 
