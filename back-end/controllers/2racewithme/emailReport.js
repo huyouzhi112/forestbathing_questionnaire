@@ -96,11 +96,15 @@ async function usage_email(timestamp) {
                 vid = videos.length;
             }
 
-            if (vid < videos.length && data[i].session_starts > 0){
-                let timeTaken = (data[i-1].timestamp-videos[vid].start_time)+5000;
+            function updateTimeStats(timeTaken){
                 videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
                 videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken / (1000*60))).toFixed(2);
-                videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier).toFixed(2)+' m';
+                videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier /1000).toFixed(2)+' km';
+            }
+
+            if (vid < videos.length && data[i].session_starts > 0){
+                let timeTaken = (data[i-1].timestamp-videos[vid].start_time)+5000;
+                updateTimeStats(timeTaken);
                 vid++;
             }
 
@@ -122,9 +126,7 @@ async function usage_email(timestamp) {
                 }
                 if (data[i].video_ends > 0){
                     let timeTaken = (data[i].timestamp-videos[vid].start_time)+5000;
-                    videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
-                    videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken/(1000*60))).toFixed(2);
-                    videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier).toFixed(2)+' m';
+                    updateTimeStats(timeTaken);
                     vid++;
                 }
             }
@@ -249,7 +251,7 @@ async function usage_email(timestamp) {
                     let timeTaken = (data[i].timestamp-videos[vid].start_time)+5000;
                     videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
                     videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken/(1000*60))).toFixed(2);
-                    videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier).toFixed(2)+' m';
+                    videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier /1000).toFixed(2)+' km';
                     vid++;
                 }
             }
