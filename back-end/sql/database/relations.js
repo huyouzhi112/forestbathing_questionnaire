@@ -326,6 +326,10 @@ module.exports = () => {
   const tagme_ham = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham');
   const tagme_ham_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham_trials');
   tagme_ham_trials.belongsTo(tagme_ham, {foreignKey: 'cognitiveCentivizerId'});
+
+  const hamUsers = require("../../sql/src/models/cognitive_centivizer_research/hamUsers");
+  tagme_ham.belongsTo(hamUsers, { foreignKey: 'userId' })
+
 }
 
 
