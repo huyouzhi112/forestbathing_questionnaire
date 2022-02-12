@@ -70,7 +70,7 @@ const getScoreData = async (user_type, ltcName, tabletId, gameName, participantN
       ],
       group: ['userId'],
       order: [
-        [sequelize.col('finalScore', 'DESC')]
+        [sequelize.col('finalScore'), 'DESC']
       ],
       include: [{
         model: dbHamUser,

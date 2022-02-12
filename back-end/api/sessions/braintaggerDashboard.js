@@ -192,7 +192,7 @@ router.get('/user-data/:participantNumber', checkAuth, must_authorized, async (r
  *          description: Unauthorized, either not providing jwt token or token was expired
  *
  */
-router.get('/game-score-data/:participantNumber/:gameName', checkAuth, must_authorized, async (req, res) => {
+router.get('/users-data/:participantNumber/:gameName', checkAuth, must_authorized, async (req, res) => {
   const {
     gameName,
     participantNumber
