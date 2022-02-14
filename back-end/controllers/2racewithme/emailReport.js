@@ -19,7 +19,7 @@ let from_password = 'CentivizerPass1@';
 let full_report_receivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca','foadnej@gmail.com'];
 
 // For Testing:
-// you might have to create your own email because google might not give permission to your machine
+// you will have to create your own email because google might not give permission to your machine
 // from_email = 'centivizer.test@gmail.com'; 
 // from_password = 'J#TUG?^96!_HA?dqzC]>Y&tM';
 // full_report_receivers = ['gabriel.ken.bailey@gmail.com'];
@@ -51,6 +51,8 @@ let ip_specific = {
     },
 } //Should eventually be stored in the db (though at that point these reports will have been replaced by the dashboard)
 
+const peddleToDistanceMultiplier = 3.14 * 0.25;
+
 /**
  * Sends a usage report email for 2RaceWithMe data for the last 24h.
  * @param {timestamp} timestamp - The timestamp from which the previous 24h is calculated from.
@@ -61,25 +63,8 @@ async function usage_email(timestamp) {
         let date1 = new Date(date2);
         date1.setDate(date1.getDate() - 1);
         
-        //Old query for aggregate data:
-        /*let query = `SELECT ip_address, unit_id, user_id, SUM(session_starts) as session_starts, SUM(video_starts) as video_starts, SUM(pedals) as pedals 
-        FROM (SELECT * FROM production_database.race_with_me_data where timestamp  between :date1 and :date2) as today
-        group by ip_address, unit_id, user_id ;`;*/
-
-        // let query = `SELECT ip_address, unit_id, video_title, timestamp, session_starts, video_starts, video_ends, pedals 
-        // FROM production_database.race_with_me_data 
-        // where timestamp between :date1 and :date2 order by ip_address, unit_id, user_id, timestamp;`
-
-        // const data = await sequelize.query(query,
-        //     {
-        //         replacements: { 
-        //                         date1: date1.toISOString(),
-        //                         date2: date2.toISOString()}, 
-        //         type: sequelize.QueryTypes.SELECT
-        //     }
-        // )
         const data = await race_with_me_data.findAll({
-            attributes: ['ip_address', 'unit_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
+            attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
             where: {
                 timestamp: {
                     [Op.between]: [date1.toISOString(), date2.toISOString()]
@@ -108,28 +93,47 @@ async function usage_email(timestamp) {
                     loc: data[i].ip_address,
                     start_index: i
                 })
+                vid = videos.length;
             }
-            if(data[i].video_starts > 0){
+
+            function updateTimeStats(timeTaken){
+                videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
+                videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken / (1000*60))).toFixed(2);
+                videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier /1000).toFixed(2)+' km';
+            }
+
+            if (vid < videos.length && data[i].session_starts > 0){
+                let timeTaken = (data[i-1].timestamp-videos[vid].start_time)+5000;
+                updateTimeStats(timeTaken);
+                vid++;
+            }
+
+            if(data[i].video_starts > 0){// || (videos[vid] && (videos[vid].title != data[i].video_title))){
                 videos.push({
                     ip_address: data[i].ip_address,
                     unit_id: data[i].unit_id,
+                    user_id: "None",
                     title: data[i].video_title,
                     start_time: data[i].timestamp,
-                    pedals: data[i].pedals,
+                    pedals: 0,
                 });
             }
             
             if (vid < videos.length) {
                 videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
+                if (data[i].user_id){
+                    videos[vid].user_id = data[i].user_id;
+                }
                 if (data[i].video_ends > 0){
-                    videos[vid].duration = new Date((data[i].timestamp-videos[vid].start_time)+5000).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
+                    let timeTaken = (data[i].timestamp-videos[vid].start_time)+5000;
+                    updateTimeStats(timeTaken);
                     vid++;
                 }
             }
         }
 
         // Send main email:
-        let header = ['IP Address','Unit ID','Video Title','Start Time','Pedals','Duration'];
+        let header = ['IP Address','Unit ID','User ID','Video Title','Start Time','Pedals','Duration','Pedals per Minute','Total Distance'];
         let data_string = makeTableHTML(videos,header);
         
         let email_html = createEmailHTML(date2, data_string, "full 2racewithme", "all", data, locations);
@@ -166,7 +170,7 @@ async function usage_email(timestamp) {
                 // } else {
                 //     loc_videos = videos.slice(locations[i].start_index, locations[i+1].start_index);// locations[i+1] doesn't exist sometimes
                 // }
-                let loc_header = ['Unit ID','Video Title','Start Time','Pedals','Duration'];
+                let loc_header = ['Unit ID','User ID','Video Title','Start Time','Pedals','Duration','Pedals per Minute','Total Distance'];
                 let loc_data_string = makeTableHTML(loc_videos,loc_header,["ip_address"])
 
                 let loc_email_html = createEmailHTML(date2, loc_data_string, ip_specific[locations[i].loc].type, ip_specific[locations[i].loc].name)
@@ -185,6 +189,181 @@ async function usage_email(timestamp) {
     }
 }
 
+
+/**
+ * Sends a email formatted like a csv for 2RaceWithMe data for the period between the given timestamps.
+ * @param {timestamp} timestamp1 - The timestamp that represents the start of the period
+ * @param {timestamp} timestamp2 - The timestamp that represents the end of the period
+ */
+ async function custom_csv_email(timestamp1, timestamp2) {
+    try {
+        let date1 = new Date(timestamp1)
+        let date2 = new Date(timestamp2)
+        
+        const data = await race_with_me_data.findAll({
+            attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
+            where: {
+                timestamp: {
+                    [Op.between]: [date1.toISOString(), date2.toISOString()]
+                }
+            },
+            order: [
+                ['ip_address', 'ASC'],
+                ['unit_id', 'ASC'],
+                ['timestamp', 'ASC'],
+            ]
+        });
+
+        //Process data:
+        let locations = []
+        if(data.length > 0){
+            locations.push({
+                loc: data[0].ip_address,
+                start_index: 0
+            })
+        }
+        let videos = [];
+        let vid = 0;
+        for(let i=0; i<data.length;i++) {
+            if(data[i].ip_address != locations[locations.length-1].loc) {
+                locations.push({
+                    loc: data[i].ip_address,
+                    start_index: i
+                })
+            }
+            if(data[i].video_starts > 0){
+                videos.push({
+                    ip_address: data[i].ip_address,
+                    unit_id: data[i].unit_id,
+                    user_id: "None",
+                    title: data[i].video_title,
+                    start_time: data[i].timestamp,
+                    pedals: data[i].pedals,
+                });
+            }
+            
+            if (vid < videos.length) {
+                videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
+                if (data[i].user_id){
+                    videos[vid].user_id = data[i].user_id;
+                }
+                if (data[i].video_ends > 0){
+                    let timeTaken = (data[i].timestamp-videos[vid].start_time)+5000;
+                    videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
+                    videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken/(1000*60))).toFixed(2);
+                    videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier /1000).toFixed(2)+' km';
+                    vid++;
+                }
+            }
+        }
+
+        let location = { // This is for YCC
+            "::ffff:142.166.42.222::ffff:142.166.42.222": {
+                emails: ['gabriel.ken.bailey@gmail.com'],
+                type: "YCC",
+                name: "Debbie",
+            }}
+
+        var email_transporter = nodemailer.createTransport({
+            service: 'Gmail',
+            auth: {
+                user: from_email, 
+                pass: from_password
+            }
+        });
+        
+        // Sent location-specific emails:
+        for(let i = 0; i < locations.length; i++) {
+            if (locations[i].loc in location){
+                let loc_videos = []
+                // Brute force, consistent:
+                for(const video of videos){
+                    if(video.ip_address == locations[i].loc){
+                        loc_videos.push(video)
+                    }
+                }
+                let loc_header = ['Unit ID','User ID','Video Title','Start Time','Pedals','Duration','Pedals per Minute','Total Distance'];
+
+                let loc_email_csv = makeCSV(loc_videos, loc_header, ["ip_address"])
+
+                let email_html = `<!DOCTYPE html>
+                    <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+                    <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width,initial-scale=1">
+                    <meta name="x-apple-disable-message-reformatting">
+                    <title></title>
+                    <style>
+                    table {
+                    border-collapse: collapse;
+                    width: 100%;
+                    }
+
+                    th, td {
+                    text-align: left;
+                    padding: 8px;
+                    }
+
+                    tr:nth-child(even) {
+                    background-color: #D6EEEE;
+                    }
+                    </style>
+                    </head>
+                    <body style="margin:0;padding:0;">
+                    <p> Hello ,</p>
+                    <p>This is the 2RaceWithMe monthly csv report.</p>
+                    <pre>`+loc_email_csv+`</pre>
+                    </body>
+                    </html>`;
+
+                let loc_usage_email = {
+                    from: from_email,
+                    to: ['gabriel.ken.bailey@gmail.com'],
+                    subject: '2RaceWithMe csv '+date1.toDateString(),
+                    html: email_html
+                }
+                await email_transporter.sendMail(loc_usage_email);
+                console.log(location[locations[i].loc].type+' 2racewithme csv '+[date1.toISOString(), date2.toISOString()]+' sent.');
+            }
+        }
+    } catch (e) {
+        console.log(e);
+    }
+}
+
+/**
+ * Creates a string representation of a csv given an array of jsons. Note that it only fixes commas, not double quotes or stranger characters.
+ * @param {Array.<Json>} arrOfJsons The game data
+ * @param {Array.<string>} header The headers for the csv
+ * @param {Array.<string>} ignoreCols The columns that will be ignored
+ * @returns 
+ */
+function makeCSV(arrOfJsons, header, ignoreCols=[]) {
+    function objectToCSVRow(myJson) {
+        let dataArray = new Array;
+        for (let key in myJson) {
+            if(!(ignoreCols.includes(key))) {
+                let result = '';
+                if(typeof myJson[key] === 'string' &&  myJson[key].includes(',')) {
+                    //result = innerValue.replace(/"/g, '""');
+                    result = '"' + myJson[key] + '"';
+                } else {
+                    result = myJson[key];
+                }
+                //let result = innerValue.replace(/"/g, '""');
+                dataArray.push(result);
+            }
+        }
+        return dataArray.join(',') + '\n';
+    }
+    let csvContent = "";
+    csvContent += objectToCSVRow(header);
+    arrOfJsons.forEach(function(item){
+        csvContent += objectToCSVRow(item);
+    }); 
+    return csvContent
+}
+
 /**
  * Returns an HTML formatted table given data and a list of column titles.
  * @param {JSON[]} myJSON - List of JSONs that contain the data
@@ -200,7 +379,15 @@ async function usage_email(timestamp) {
         myArray.push([])
         for(let key in myJson[i]){
             if(!(ignoreCols.includes(key))) {
-                myArray[myArray.length-1].push(myJson[i][key])
+                //console.log(myJson[i][key].constructor.name)
+                if(myJson[i][key] instanceof Date) {
+                    myArray[myArray.length-1].push(myJson[i][key].toLocaleString());
+                } else{
+                    myArray[myArray.length-1].push(myJson[i][key]);
+                }
+                
+                
+                
             }	
         }
     }
@@ -266,11 +453,14 @@ function createEmailHTML(date, data_string, type, name = "", data = {}, location
         email += `<p>No email will be sent on days where no data is recorded from your location.</p>`
     }
     email += `<p>Thank You.</p>
-    <!-- locations: `+JSON.stringify(locations)+` -->
-    <!-- data: `+JSON.stringify(data)+` -->
     </body>
     </html>`
+    // For bug testing if needed
+    // <!-- locations: `+JSON.stringify(locations)+` -->
+    // <!-- data: `+JSON.stringify(data)+` -->
     return email;
 }
 
 module.exports.usage_email = usage_email;
+module.exports.custom_csv_email = custom_csv_email;
+module.exports.peddleToDistanceMultiplier = peddleToDistanceMultiplier

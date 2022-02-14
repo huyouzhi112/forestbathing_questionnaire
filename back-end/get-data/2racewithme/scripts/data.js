@@ -15,7 +15,24 @@ if (!token) {
     }
 }
 
-async function getResidentDataWithTimeFilter(startTime='', endTime='') {
+async function downloadCSV(startTime, endTime) {
+    try {
+        const pathname = (localStorage.getItem('entityType') == 'unit') ? 'unit-data' : 'user-data';
+        const response = await noBodyPostData(`physical-centivizer/report/${pathname}/${localStorage.getItem("longUserID")}?startTime=${startTime}&endTime=${endTime}`, "GET");
+        if (response.report.length != 0) {
+            let titles = {}, report = response.report;
+            Object.keys(report[0]).forEach((title) => titles[title] = title)
+            return createCSV(titles, report, false)
+        }
+        else
+            alert("No data found.")
+    } catch (e) {
+        alert(e.message);
+    }
+
+
+}
+async function getResidentDataWithTimeFilter(startTime = '', endTime = '') {
     try {
         const pathname = (localStorage.getItem('entityType') == 'unit') ? 'unit-data' : 'user-data';
         const longID = await noBodyPostData(`physical-centivizer/timeFilter/${pathname}/${localStorage.getItem("longUserID")}?startTime=${startTime}&endTime=${endTime}`, "GET");

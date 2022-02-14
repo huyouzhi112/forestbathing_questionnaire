@@ -1055,6 +1055,16 @@ async function main(){
             }
 
         });
+        document.getElementById("downloadBtn").addEventListener('click', async () => {
+            const blob = await downloadCSV(startTimeElement.value, endTimeElement.value);
+            var url = URL.createObjectURL(blob);
+            var downloadLink = document.createElement("a");
+            downloadLink.href = url;
+            downloadLink.download = "report.csv";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        });
     }
 }
 main()

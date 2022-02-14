@@ -18,7 +18,7 @@ async function getLastSession(studyID,gameName,pNum,isPractice,sessionNum) {
     if(studyID == 'engagement') {
         const blockNumberFilter = isPractice == "true" ? "practice" : "full";
         // Since table names are plural this will break for anything that doesn't just add an 's'.
-        query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme-`+studyID+`s\`
+        query = `SELECT JSON_OBJECT('participantNumber', participantNumber, 'finalScore', finalScore) FROM  \`production_database\`.\`tagme_`+studyID+`s\`
         WHERE name = :gameName AND participantNumber = :pNum AND sessionNumber != :sessionNum AND blockNumber = '` + blockNumberFilter + `'
         ORDER BY endTime DESC
         LIMIT 1;`;
@@ -60,10 +60,10 @@ async function getLastSession(studyID,gameName,pNum,isPractice,sessionNum) {
         // This query finds the most recent time each player has played in the relevant game/practise type and returns their values for the total most recent players. The resulting JSON array is unordered.
         query = `SELECT "array", JSON_ARRAYAGG( JSON_OBJECT( 'participantNumber', participantNumber, 'finalScore', finalScore)) FROM 
             (SELECT t1.participantNumber, t1.finalScore FROM 
-            (SELECT * FROM \`tagme-`+ studyID + `s\` 
+            (SELECT * FROM \`tagme_`+ studyID + `s\` 
             WHERE name = '`+ gameName + `' AND participantNumber != ` + pNum + ` AND blockNumber = '` + blockNumberFilter + `') AS t1
             LEFT JOIN 
-            (SELECT * FROM \`tagme-`+ studyID + `s\` 
+            (SELECT * FROM \`tagme_`+ studyID + `s\` 
             WHERE name = '`+ gameName + `' AND participantNumber != ` + pNum + ` AND blockNumber = '` + blockNumberFilter + `') AS t2
             ON t1.participantNumber = t2.participantNumber
             AND t1.endTime < t2.endTime
