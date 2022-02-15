@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from 'react'
+import React, { useState, useRef } from 'react'
 import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput } from 'react-native'
 import { Text } from 'react-native-paper'
 import { usernameValidator } from '../helpers/usernameValidator'
@@ -31,16 +31,15 @@ export default function Login(props) {
 
         login(usertype, username.value, password.value)
             .then((data) => {
-                console.log("data:", data)
                 props.setIsLoggedIn(true)
                 setUsername({value: '', error: ''})
                 setPassword({value: '', error: ''})
-                const url = '/user/' + data.user.id + '/chatMenu'
+                const url = `/user/${data.user.id}/chatMenu`
                 props.history.push(url)
             })
             .catch((error) => {
-                alert("Error occur on login")
-                console.log("Error occur on login")
+                alert(`Error occur on login`)
+                console.log(error)
             }
             )
     }

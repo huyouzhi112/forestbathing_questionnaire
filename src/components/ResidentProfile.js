@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, Text, Image } from 'react-native'
+import { TouchableOpacity, StyleSheet, View, Text, Image } from 'react-native'
+import { useHistory } from "react-router-dom";
 import { AiOutlineLeft } from "react-icons/ai";
 
 export default function ResidentProfile(props) {
@@ -21,11 +22,13 @@ export default function ResidentProfile(props) {
         setStatus("online")
     }) 
 
+    let history = useHistory()
+
     return (
         <View style={styles.profile_container}>
             <View style={styles.header_container}>
                 <TouchableOpacity
-                    onPress={()=>{console.log("go back")}}
+                    onPress={()=>{history.goBack()}}
                 >
                     <AiOutlineLeft size={30} color={'#2B8D8D'} style={{marginTop: 10}}></AiOutlineLeft>
                 </TouchableOpacity>

@@ -19,7 +19,7 @@ export class ChatMenu extends Component {
     super(props);
 
     this.state = {
-      residents: [{ id: 'alicec95-3e07-45b3-8a6e-1ae9eef82308', type: 'resident', name: 'Brenda Nejati', image: '/asset/user.png'}],
+      residents: [{ id: 'alicec95-3e07-45b3-8a6e-1ae9eef82308', type: 'resident', name: 'Brenda Nejati', image: '/asset/resident.png'}],
       searchText: '',
     };
   }
@@ -40,7 +40,7 @@ export class ChatMenu extends Component {
   directToResident(residentId) {
     if (residentId) {
       console.log('directToResident:', residentId)
-      const path = '/user/' + this.props.match.params.userId + '/chat/' + residentId
+      const path = `/user/${this.props.match.params.userId}/chat/${residentId}`
       this.props.history.push(path)
     }
   };

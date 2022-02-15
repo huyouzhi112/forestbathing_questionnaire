@@ -1,4 +1,4 @@
-import { API_PREFIX, noBodyPostData } from "./api-helper"
+import { noBodyPostData } from "./api-helper"
 
 /**
  * Get the resident game data

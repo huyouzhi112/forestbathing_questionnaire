@@ -1,5 +1,6 @@
 // Common used for all other api calls
-export const API_PREFIX = "http://localhost:8001/api/";
+import { BACKEND_URL as API_PREFIX } from "../config";
+
 let token = localStorage.getItem("token");
 
 /* send request helper */

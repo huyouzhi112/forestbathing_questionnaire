@@ -1,5 +1,6 @@
 // API url
-const API_PREFIX = "http://localhost:8001/api/";
+import { BACKEND_URL as API_PREFIX } from "../config";
+
 
 let token = localStorage.getItem("token");
 
@@ -103,6 +104,7 @@ function storeTokenExpiration(seconds) {
 /* send request helper */
 function postData(url = "", method, data = {}) {
   console.log(API_PREFIX + url)
+  console.log(API_PREFIX)
   return fetch(API_PREFIX + url, {
     method: method, // *GET, POST, PUT, DELETE, etc.
     mode: "cors", // no-cors, cors, *same-origin
