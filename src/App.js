@@ -2,6 +2,8 @@ import React, { lazy, Suspense, useState } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import "./components/style.css"
 import "@progress/kendo-theme-default/dist/all.css";
+import 'react-pro-sidebar/dist/css/styles.css';
+import Layout from "./components/Layout";
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
@@ -38,6 +40,7 @@ const App = function () {
                     <Route path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
                     <Route path="/resetPassword" component={ResetPassword} />
                     <Route path="/register" component={Register} />
+                    <Layout isLoggedIn={isLoggedIn}>
                     <Route path="/user/:userId/userProfile" component={UserProfile} />
                     <Route path="/user/:userId/residentProfile" component={ResidentProfile} />
                     <Route path="/user/:userId/chat/:residentId" exact component={Chat} />
@@ -47,6 +50,7 @@ const App = function () {
                     <Route path="/user/:userId/chat/:residentId/recordAudio/" component={RecordAudio} />
                     <Route path="/user/:userId/chat/:residentId/sendMediaAudio" render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
                     <Route path="/data-dashboard" render={(props) => <DataDashboard isLoggedIn={isLoggedIn} {...props} /> } />
+                    </Layout>
                 </Switch>
             </Suspense>
         </Router>

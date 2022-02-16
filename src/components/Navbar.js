@@ -12,7 +12,7 @@ import {
 } from "react-bootstrap";
 import { logout } from "../api-calls/user-api-calls";
 
-export default function NavbarComponent(props) {
+export default function NavbarComponent({ isLoggedIn, setLeftToggled }) {
   const handleClickLogout = async (e) => {
     e.preventDefault();
     logout()
@@ -29,7 +29,7 @@ export default function NavbarComponent(props) {
   return (
     <Navbar collapseOnSelect expand="lg">
       <Container>
-        <Navbar.Brand href="/">
+        <Navbar.Brand onClick={() => setLeftToggled(true)}>
           <img
             alt=""
             src="/asset/centivizer_logo.png"
@@ -41,7 +41,7 @@ export default function NavbarComponent(props) {
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="responsive-navbar-nav" />
         <Navbar.Collapse id="responsive-navbar-nav">
-          {!props.isLoggedIn ? (
+          {!isLoggedIn ? (
             <Nav className="ml-auto">
               <Nav.Link as={Link} to="/Login">
                 Login

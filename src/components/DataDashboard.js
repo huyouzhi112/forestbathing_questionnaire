@@ -109,8 +109,6 @@ const DataDashboard = ({ isLoggedIn }) => {
   }
 
   return (
-    <React.Fragment>
-    <Navbar isLoggedIn={isLoggedIn} />
     <div className='dashboard-container'>
       <div className='summary-cards'>
         <img src="/asset/dataDashboardBackground2.png" className='bg' />
@@ -195,7 +193,6 @@ const DataDashboard = ({ isLoggedIn }) => {
       }
       
     </div>
-    </React.Fragment> 
   )
 };
 

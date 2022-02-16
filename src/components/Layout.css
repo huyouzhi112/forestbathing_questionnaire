@@ -1,0 +1,16 @@
+.layout-wrapper .layout-inner-wrapper {
+  display: flex;
+}
+
+.layout-wrapper .sidebar-wrapper {
+  color: red;
+}
+
+.layout-wrapper .sidebar-wrapper .pro-sidebar-inner {
+  background-color: white;
+  color: black;
+}
+
+.pro-sidebar > .pro-sidebar-inner > .pro-sidebar-layout {
+  position: fixed;
+}
