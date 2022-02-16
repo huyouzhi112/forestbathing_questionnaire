@@ -112,24 +112,23 @@ router.post('/visited', async (req, res) => {
   const id = req.body.id;
   console.log(id);
   const db = type === 'Text' ? progressiveWebAppMsgs : progressiveWebAppFiles;
-  db.update({
-    isNew: false
-  }, {
-    where: {
-      id: id 
-    }
-  })
-  .then(result => {
+
+  try {
+    const result = await db.update({
+      isNew: false
+    }, {
+      where: {
+        id: id 
+      }
+    });
     if (result[0] === 1) {
       return res.status(200).json({success: true, message: "Updated successfully"});
     } else {
       return res.status(400).json({success: false, message: `Cannot find the file with id ${id}`})
     }
-  })
-  .catch(err => {
-    console.error(err);
+  } catch (err) {
     return res.status(500).json({success: false, message: err})
-  });
+  }
 });
 
 
