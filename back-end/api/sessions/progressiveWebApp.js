@@ -27,31 +27,79 @@ console.log("env:", process.env)
 /**
  * Get request for the frontend to fetch all the messages recived by userId
  */
-router.get('/:unitId', async (req, res) => {
+router.get('/data', async (req, res) => {
   // console.log(req.params.userId);
-  const unitId = req.params.unitId;
+  const unitId = req.query.unitId;
   const userId = req.query.userId;
-  const textData = await progressiveWebAppMsgs.findAll({
-    where: {
-      recipientUnitId: unitId,
-      recipientUserId: userId
-    },
-    // We will do the sorting on frontend
-    // order: [
-    //   ['isNew', 'DESC'],
-    //   ['date', 'DESC']
-    // ], 
-    attributes: {
-      include: [[Sequelize.literal(`"Text"`), "type"]]
-    }
-  });
+  let textData = [];
+  let mediaData = [];
+  console.log("test", req.query, userId, unitId);
+  if (unitId && userId) {
+    console.log("which one");
+    textData = await progressiveWebAppMsgs.findAll({
+      where: {
+        recipientUnitId: unitId,
+        recipientUserId: userId
+      },
+      // We will do the sorting on frontend
+      // order: [
+      //   ['isNew', 'DESC'],
+      //   ['date', 'DESC']
+      // ], 
+      attributes: {
+        include: [[Sequelize.literal(`"Text"`), "type"]]
+      }
+    });
 
-  const mediaData = await progressiveWebAppFiles.findAll({
-    where: {
-      recipientUnitId: unitId,
-      recipientUserId: userId
-    },
-  });
+    mediaData = await progressiveWebAppFiles.findAll({
+      where: {
+        recipientUnitId: unitId,
+        recipientUserId: userId
+      },
+    });
+  } else if (unitId) {
+    console.log("which two");
+    textData = await progressiveWebAppMsgs.findAll({
+      where: {
+        recipientUnitId: unitId
+      },
+      // We will do the sorting on frontend
+      // order: [
+      //   ['isNew', 'DESC'],
+      //   ['date', 'DESC']
+      // ], 
+      attributes: {
+        include: [[Sequelize.literal(`"Text"`), "type"]]
+      }
+    });
+
+    mediaData = await progressiveWebAppFiles.findAll({
+      where: {
+        recipientUnitId: unitId
+      },
+    });
+  } else if (userId) {
+    console.log("which three");
+    textData = await progressiveWebAppMsgs.findAll({
+      where: {
+        recipientUserId: userId
+      },
+      // We will do the sorting on frontend
+      // order: [
+      //   ['isNew', 'DESC'],
+      //   ['date', 'DESC']
+      // ], 
+      attributes: {
+        include: [[Sequelize.literal(`"Text"`), "type"]]
+      }
+    });
+
+    mediaData = await progressiveWebAppFiles.findAll({
+      where: {
+        recipientUserId: userId
+      },
+    });
+  }
 
   return res.status(200).json({success: true, data: [...textData, ...mediaData]});
 });
@@ -85,22 +133,22 @@ router.post('/visited', async (req, res) => {
 });
 
 
-router.post("/", async function (req, res) {
-  logger.debug("POST /");
+router.post("/message", async function (req, res) {
+  logger.debug("POST /message");
   logger.debug(req);
   try {
     let data = req.body;
+    console.log("send message data", data)
     let DB = progressiveWebAppMsgs;
     let preData = {
       userEmail: data.userEmail,
-      username: data.username,
       userFirstName: data.userFirstName,
       userLastName: data.userLastName,
-      user_type: data.user_type,
-      recipientUsername: data.recipientUsername,
+      userType: data.userType,
+      recipientUserId: data.recipientUserId,
+      recipientUnitId: data.recipientUnitId,
       message: data.message,
-      date: data.date,
-      recipientUserId: data.recipientUserId
+      date: data.date
     };
     const aggregateData = await DB.create(preData);
     
@@ -167,34 +215,6 @@ router.post("/signedUrl", async function(req, res) {
       message: e.message,
     });
   }
-})
-
-// get file information from database
-router.get("/fileDownloadInfo", async function(req, res) {
-    try {
-        let data = req.body;
-        let DB = progressiveWebAppFiles;
-        
-        // TODO: update the find condition
-        await DB.findOne( {where: {id: data.id} }).then(file =>{
-            console.log(file)
-            if (file) {
-                res.status(200).json({
-                    success: true,
-                    message: "Successfully get file data",
-                    data: file,
-              })
-            } else {
-                res.status(400).send('Error in get a file record');
-            }
-        })
-      } catch (e) {
-        console.log(e);
-        return res.status(500).json({
-          success: false,
-          message: e.message,
-        });
-      }
 })
 
 // After the files upload successful to s3, update the file information in DB
