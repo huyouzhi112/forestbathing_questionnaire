@@ -7,14 +7,14 @@ import {
 } from "react-pro-sidebar";
 import Navbar from "./Navbar";
 
-const Layout = ({ isLoggedIn, children }) => {
+const Layout = ({ isLoggedIn, children, title }) => {
 
   // Left sidebar
   const [leftToggled, setLeftToggled] = useState(false);
 
   return (
     <div className='layout-wrapper'>
-      <Navbar isLoggedIn={isLoggedIn} setLeftToggled={setLeftToggled} />
+      <Navbar isLoggedIn={isLoggedIn} setLeftToggled={setLeftToggled} title={title} />
       <div className='layout-inner-wrapper'>
         <div className='sidebar-wrapper'>
           <ProSidebar

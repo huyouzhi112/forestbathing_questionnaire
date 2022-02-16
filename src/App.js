@@ -40,7 +40,7 @@ const App = function () {
                     <Route path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
                     <Route path="/resetPassword" component={ResetPassword} />
                     <Route path="/register" component={Register} />
-                    <Layout isLoggedIn={isLoggedIn}>
+                    <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard">
                     <Route path="/user/:userId/userProfile" component={UserProfile} />
                     <Route path="/user/:userId/residentProfile" component={ResidentProfile} />
                     <Route path="/user/:userId/chat/:residentId" exact component={Chat} />

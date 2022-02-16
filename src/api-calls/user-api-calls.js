@@ -59,7 +59,7 @@ export async function logout() {
 
     return resp;
   } catch (err) {
-    throw err;
+    alert(err);
   }
 }
 
