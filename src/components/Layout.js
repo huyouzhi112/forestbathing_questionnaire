@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import "./Layout.css";
 import {
   ProSidebar,
@@ -11,12 +11,14 @@ const Layout = ({ isLoggedIn, children, title }) => {
 
   // Left sidebar
   const [leftToggled, setLeftToggled] = useState(false);
+  const [rightToggled, setRightToggled] = useState(false);
 
   return (
     <div className='layout-wrapper'>
-      <Navbar isLoggedIn={isLoggedIn} setLeftToggled={setLeftToggled} title={title} />
+      
       <div className='layout-inner-wrapper'>
         <div className='sidebar-wrapper'>
+          {/* Left Sidebar */}
           <ProSidebar
             // left to right
             rtl={false}
@@ -32,7 +34,27 @@ const Layout = ({ isLoggedIn, children, title }) => {
             </Menu>
           </ProSidebar>
         </div>
-        {children}
+        <div>
+          <Navbar isLoggedIn={isLoggedIn} setLeftToggled={setLeftToggled} title={title} setRightToggled={setRightToggled} />
+          {children}
+        </div>
+        
+        <div className='sidebar-wrapper'>
+          {/* Right Sidebar */}
+          <ProSidebar
+            rtl={true}
+            collapsed={false}
+            toggled={rightToggled}
+            onToggle={setRightToggled}
+            breakPoint="xxl"
+            width={150}
+          >
+            <Menu iconShape='circle'>
+              <MenuItem>Lorem</MenuItem>
+              <MenuItem>Lorem</MenuItem>
+            </Menu>
+          </ProSidebar>
+        </div>
       </div>
     </div>
   )

@@ -14,3 +14,28 @@
 .pro-sidebar > .pro-sidebar-inner > .pro-sidebar-layout {
   position: fixed;
 }
+
+.hide {
+  display: none;
+}
+
+/* Copy from the react-pro-sidebar source code so it won't toggle the sidebar when it reaches to the breakpoint */
+.pro-sidebar.xxl {
+  position: fixed;
+  left: -270px; }
+  .pro-sidebar.xxl.collapsed {
+    left: -80px; }
+  .pro-sidebar.xxl.toggled {
+    left: 0; }
+    .pro-sidebar.xxl.toggled .overlay {
+      display: block; }
+  .pro-sidebar.xxl.rtl {
+    left: auto;
+    right: -270px; }
+    .pro-sidebar.xxl.rtl.collapsed {
+      left: auto;
+      right: -80px; }
+    .pro-sidebar.xxl.rtl.toggled {
+      left: auto;
+      right: 0;
+}

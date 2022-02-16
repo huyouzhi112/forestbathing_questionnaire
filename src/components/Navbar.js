@@ -18,7 +18,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 
-export default function NavbarComponent({ isLoggedIn, setLeftToggled, title }) {
+export default function NavbarComponent({ isLoggedIn, setLeftToggled, title, setRightToggled }) {
   const handleClickLogout = async (e) => {
     e.preventDefault();
     logout()
@@ -41,6 +41,9 @@ export default function NavbarComponent({ isLoggedIn, setLeftToggled, title }) {
           <p className="title">{title}</p>
           <p className="subtitle">2RaceWithMe</p>
         </Navbar.Brand>
+        <div className="image-wrapper">
+          <img src="/asset/user.png" onClick={() => setRightToggled(true)} />
+        </div>
         {/* <Navbar.Collapse id="responsive-navbar-nav">
           {!isLoggedIn ? (
             <Nav className="ml-auto">
