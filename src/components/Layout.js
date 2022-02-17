@@ -9,12 +9,20 @@ import Navbar from "./Navbar";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faComment, 
-  faChartBar
+  faChartBar,
+  faCog,
+  faSignOutAlt
 } from "@fortawesome/free-solid-svg-icons";
+import { logout } from '../api-calls/user-api-calls';
 
-const SidebarMenuItem = ({ icon, title, linkTo }) => {
+const SidebarMenuItem = ({ icon, title, linkTo, onClick }) => {
   return (
-    <MenuItem onClick={() => window.location = linkTo}>
+    <MenuItem onClick={() => {
+      if (onClick !== undefined) {
+        onClick();
+      }
+      window.location = linkTo;
+    }}>
       <div className='menu-item'>
         <FontAwesomeIcon className='menu-item-icon' icon={icon} />
         <span className='menu-item-body'>{title}</span>
@@ -56,7 +64,6 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
           <Navbar isLoggedIn={isLoggedIn} setLeftToggled={setLeftToggled} title={title} setRightToggled={setRightToggled} />
           {children}
         </div>
-        
         <div className='sidebar-wrapper profile'>
           {/* Right Sidebar */}
           <ProSidebar
@@ -65,12 +72,12 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
             toggled={rightToggled}
             onToggle={setRightToggled}
             breakPoint="xxl"
-            width={150}
-            collapsedWidth={150}
+            width={250}
+            collapsedWidth={250}
           >
             <Menu iconShape='circle'>
-              <MenuItem>Lorem</MenuItem>
-              <MenuItem>Lorem</MenuItem>
+              <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/dashboard/${userId}/userProfile`} />
+              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" />
             </Menu>
           </ProSidebar>
         </div>

@@ -26,8 +26,8 @@
 }
 .sidebar-wrapper.profile .pro-sidebar > .pro-sidebar-inner > .pro-sidebar-layout {
   position: fixed;
-  width: 150px;
-  min-width: 150px;
+  width: 250px;
+  min-width: 250px;
 }
 
 .layout-wrapper .header {

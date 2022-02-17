@@ -43,8 +43,6 @@ const App = function () {
                 <Route path="/register" component={Register} />
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
-                    <Route path="/user/:userId/userProfile" component={UserProfile} />
-                    <Route path="/user/:userId/residentProfile" component={ResidentProfile} />
                     <Route path="/user/:userId/chat/:residentId" exact component={Chat} />
                     <Route path="/user/:userId/chatMenu" component={ChatMenu} />
                     <Route path="/user/:userId/chat/:residentId/sendMediaImage" render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
@@ -56,6 +54,8 @@ const App = function () {
                 <Route path="/dashboard">
                   <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
                     <Route path="/dashboard/data" exact render={(props) => <DataDashboard {...props} />} />
+                    <Route path="/dashboard/:userId/userProfile" component={UserProfile} />
+                    <Route path="/dashboard/:userId/residentProfile" component={ResidentProfile} />
                   </Layout>
                 </Route> 
               </Switch>

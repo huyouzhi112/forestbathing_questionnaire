@@ -290,7 +290,7 @@ export class Chat extends Component {
                     onPress={()=>{
                       console.log("click resident image")
                       
-                      let url = `/user/${this.props.match.params.userId}/residentProfile`
+                      let url = `/dashboard/${this.props.match.params.userId}/residentProfile`
                       this.props.history.push(url)
                     }}
                 > 

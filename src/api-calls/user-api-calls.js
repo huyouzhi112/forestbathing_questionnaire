@@ -54,13 +54,11 @@ export async function logout() {
   }
   try {
     const resp = await postData(`${user_type}/logout`, "POST", data);
-
-    localStorage.clear();
-
     return resp;
   } catch (err) {
-    alert(err);
+    console.error('logout error', err);
   }
+  localStorage.clear();
 }
 
 /* Authentication helper */
