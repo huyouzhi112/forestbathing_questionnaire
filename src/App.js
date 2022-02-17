@@ -12,7 +12,7 @@ const Register = lazy(() => import("./components/Register"));
 const Chat = lazy(() => import("./components/Chat"));
 const UserProfile = lazy(()=>import("./components/UserProfile"))
 const ResidentProfile = lazy(()=>import("./components/ResidentProfile"))
-const ChatNavigation = lazy(()=>import("./components/ChatNavigation"))
+// const ChatNavigation = lazy(()=>import("./components/ChatNavigation"))
 const RecordAudio = lazy(()=>import("./components/RecordAudio"))
 const SendMedia = lazy(()=>import("./components/SendMedia"))
 const ChatMenu = lazy(() => import("./components/ChatMenu"));
@@ -29,18 +29,20 @@ const renderLoader = () => (
 
 
 const App = function () {
-    const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('token') !== undefined)
+    const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('token') !== undefined);
+    const userId = localStorage.getItem('_id');
 
     return (
     <div className='app-container'>
         <Router>
             {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
             <Suspense fallback={renderLoader()}>
-                <Switch>
-                    <Route path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
-                    <Route path="/resetPassword" component={ResetPassword} />
-                    <Route path="/register" component={Register} />
-                    <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard">
+              <Switch>
+                <Route path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
+                <Route path="/resetPassword" component={ResetPassword} />
+                <Route path="/register" component={Register} />
+                <Route path="/user">
+                  <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
                     <Route path="/user/:userId/userProfile" component={UserProfile} />
                     <Route path="/user/:userId/residentProfile" component={ResidentProfile} />
                     <Route path="/user/:userId/chat/:residentId" exact component={Chat} />
@@ -49,9 +51,14 @@ const App = function () {
                     <Route path="/user/:userId/chat/:residentId/sendMediaVideo" render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
                     <Route path="/user/:userId/chat/:residentId/recordAudio/" component={RecordAudio} />
                     <Route path="/user/:userId/chat/:residentId/sendMediaAudio" render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
-                    <Route path="/data-dashboard" render={(props) => <DataDashboard isLoggedIn={isLoggedIn} {...props} /> } />
-                    </Layout>
-                </Switch>
+                  </Layout>          
+                </Route>
+                <Route path="/dashboard">
+                  <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
+                    <Route path="/dashboard/data" exact render={(props) => <DataDashboard {...props} />} />
+                  </Layout>
+                </Route> 
+              </Switch>
             </Suspense>
         </Router>
     </div>

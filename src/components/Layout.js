@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import "./Layout.css";
 import {
   ProSidebar,
@@ -6,16 +6,31 @@ import {
   MenuItem
 } from "react-pro-sidebar";
 import Navbar from "./Navbar";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faComment, 
+  faChartBar
+} from "@fortawesome/free-solid-svg-icons";
 
-const Layout = ({ isLoggedIn, children, title }) => {
+const SidebarMenuItem = ({ icon, title, linkTo }) => {
+  return (
+    <MenuItem onClick={() => window.location = linkTo}>
+      <div className='menu-item'>
+        <FontAwesomeIcon className='menu-item-icon' icon={icon} />
+        <span className='menu-item-body'>{title}</span>
+      </div>
+    </MenuItem>
+  )
+}
 
+
+const Layout = ({ isLoggedIn, children, title, userId }) => {
   // Left sidebar
   const [leftToggled, setLeftToggled] = useState(false);
   const [rightToggled, setRightToggled] = useState(false);
 
   return (
     <div className='layout-wrapper'>
-      
       <div className='layout-inner-wrapper'>
         <div className='sidebar-wrapper'>
           {/* Left Sidebar */}
@@ -27,19 +42,22 @@ const Layout = ({ isLoggedIn, children, title }) => {
             breakPoint="md"
             onToggle={setLeftToggled}
           >
-            <Menu iconShape='circle'>
-              <MenuItem>Dashboard</MenuItem>
-              <MenuItem>Dashboard</MenuItem>
-              <MenuItem>Dashboard</MenuItem>
+            <div className='header'>
+              <img className='header-image' src="/asset/centivizer_logo.png"></img>
+              <p className='header-title'>Centivizer</p>
+            </div>
+            <Menu>
+              <SidebarMenuItem icon={faChartBar} title="Dashboard" linkTo="/dashboard/data" />
+              <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} />
             </Menu>
           </ProSidebar>
         </div>
-        <div>
+        <div className='children'>
           <Navbar isLoggedIn={isLoggedIn} setLeftToggled={setLeftToggled} title={title} setRightToggled={setRightToggled} />
           {children}
         </div>
         
-        <div className='sidebar-wrapper'>
+        <div className='sidebar-wrapper profile'>
           {/* Right Sidebar */}
           <ProSidebar
             rtl={true}
@@ -48,6 +66,7 @@ const Layout = ({ isLoggedIn, children, title }) => {
             onToggle={setRightToggled}
             breakPoint="xxl"
             width={150}
+            collapsedWidth={150}
           >
             <Menu iconShape='circle'>
               <MenuItem>Lorem</MenuItem>

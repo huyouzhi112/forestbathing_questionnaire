@@ -30,7 +30,7 @@ import {
 
 import { Image } from "react-native";
 import { SendMessage, loadChatHistory } from "../api-calls/data-api-calls"
-import ChatNavigation from "./ChatNavigation"
+// import ChatNavigation from "./ChatNavigation"
 
 export class Chat extends Component {
   constructor(props) {
@@ -268,13 +268,13 @@ export class Chat extends Component {
             height: "100vh",
           }}
         >
-          <div
+          {/* <div
             style={{
               height: "70px",
             }}
           >
             <ChatNavigation></ChatNavigation>
-          </div>
+          </div> */}
 
 
           <div

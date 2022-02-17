@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
 import { AiOutlineLeft, AiOutlineArrowDown, AiTwotoneAudio } from "react-icons/ai";
 import { useHistory, useParams } from "react-router-dom";
-import ChatNavigation from "./ChatNavigation"
+// import ChatNavigation from "./ChatNavigation"
 import useRecorder from "./useRecorder"
 
 export default function RecordAudio(props) {
@@ -120,7 +120,7 @@ export default function RecordAudio(props) {
 
     return (
         <View style={styles.profile_container}>
-            <ChatNavigation></ChatNavigation>
+            {/* <ChatNavigation></ChatNavigation> */}
                 <TouchableOpacity
                     style={styles.back_button}
                     onPress={() => { history.goBack() }}
@@ -162,12 +162,12 @@ const styles = StyleSheet.create({
     back_button: {
         position: 'absolute',
         left: '5%',
-        top: '9%'
+        top: '5%'
     },
     title_text: {
         position: 'absolute',
         left: '15%',
-        top: '10%',
+        top: '6%',
         fontWeight: '700',
         fontSize: 16,
         color: '#2B8D8D',

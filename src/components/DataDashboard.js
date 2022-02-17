@@ -61,7 +61,7 @@ const SummaryCard = ({ icon, data, additionalDescription }) => {
 };
 
 
-const DataDashboard = ({ isLoggedIn }) => {
+const DataDashboard = ({ }) => {
   
   // no timezone offset
   const convertTime = (timeString) => {

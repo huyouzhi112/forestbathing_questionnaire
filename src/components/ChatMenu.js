@@ -4,7 +4,7 @@ import { Button } from "react-chat-elements";
 import { Link } from "react-router-dom";
 import { Redirect } from "react-router-dom";
 import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
-import ChatNavigation from "./ChatNavigation"
+// import ChatNavigation from "./ChatNavigation"
 import { AiOutlineSearch, AiOutlinePlus } from "react-icons/ai";
 import { getResidentsOfEPAU } from "../api-calls/data-api-calls"
 import { shouldUseActivityState } from "react-native-screens";
@@ -71,7 +71,7 @@ export class ChatMenu extends Component {
   render() {
     return (
       <View style={styles.chatMenu_container}>
-        <ChatNavigation></ChatNavigation>
+        {/* <ChatNavigation></ChatNavigation> */}
         <View style={styles.searchBar_container}>
           <View style={styles.inputContainer}>
             <View
@@ -102,7 +102,6 @@ export class ChatMenu extends Component {
         </View>
         {this.getResidents()}
       </View>
-
     );
   }
 }
