@@ -34,6 +34,7 @@ const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user');
 const PhysicalUnitManagerSQL = require('../../sql/src/models/physical_unit_manager')
 const ResidentSQL = require('../../sql/src/models/long_term_care_models/resident')
 const {Op} = require("sequelize");
+const { peddleToDistanceMultiplier } = require('../../controllers/2racewithme/emailReport');
 
 
 /**
@@ -687,4 +688,90 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
     }
 })
 
+router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
+    try {
+        if (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU) {
+            return res.status(403).json({
+                success: false,
+                message: "Unauthorized"
+            })
+        }
+        if (!req.query.startTime || !req.query.endTime) {
+            return res.status(403).json({
+                success: false,
+                message: "startTimestamp and endTimestamp required"
+            })
+        }
+        let date1 = new Date(req.query.startTime)
+        let date2 = new Date(req.query.endTime)
+        let data = []
+        const dataType = req.params.dataType
+        if (dataType == 'user-data') {
+            data = await race_with_me_data.findAll({
+                attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
+                where: {
+                    user_id: req.params.userId,
+                    timestamp: {
+                        [Op.between]: [date1.toISOString(), date2.toISOString()]
+                    }
+                },
+                order: [
+                    ['timestamp', 'ASC']
+                ],
+            })
+        } else if (dataType == 'unit-data') {
+            data = await race_with_me_data.findAll({
+                attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
+                where: {
+                    unit_id: req.params.userId,
+                    timestamp: {
+                        [Op.between]: [date1.toISOString(), date2.toISOString()]
+                    }
+                },
+                order: [
+                    ['timestamp', 'ASC']
+                ],
+            })
+        }
+        //Process data:
+        let videos = [];
+        let vid = 0;
+        for (let i = 0; i < data.length; i++) {
+            if (data[i].video_starts > 0) {
+                videos.push({
+                    ip_address: data[i].ip_address,
+                    unit_id: data[i].unit_id,
+                    user_id: data[i].user_id || "None",
+                    title: data[i].video_title,
+                    start_time: data[i].timestamp,
+                    pedals: data[i].pedals,
+                });
+            }
+
+            if (vid < videos.length) {
+                videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
+                if (data[i].user_id) {
+                    videos[vid].user_id = data[i].user_id;
+                }
+                if (data[i].video_ends > 0) {
+                    let timeTaken = (data[i].timestamp - videos[vid].start_time) + 5000;
+                    videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
+                    videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken / (1000 * 60))).toFixed(2);
+                    videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier).toFixed(2) + ' m';
+                    vid++;
+                }
+            }
+        }
+        return res.status(200).json({
+            success: true,
+            report: videos
+        })
+    }
+    catch (e) {
+        console.log(e)
+        return res.status(500).json({
+            success: false,
+        })
+    }
+})
 module.exports = router;

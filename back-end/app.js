@@ -83,6 +83,7 @@ const ENPAUroutes = require("./api/ENPAU");
 const CentivizerPeopleRoutes = require("./api/centivizerpeople");
 const friendRoutes = require("./api/friend");
 const cognitveResearcherRoutes = require("./api/cognitive-research");
+const HAMroutes = require("./api/braintagger/users/hamUserRoutes");
 const mediaRoutes = require("./api/media");
 const temporaryProfileLogin = require("./api/profile");
 const { errors } = require("celebrate");
@@ -123,13 +124,13 @@ const search = require("./api/search");
 const researcherCognitive = require("./sql/src/models/cognitive_centivizer_research/researcher");
 const researcherRoleCognitive = require("./sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole");
 
-// const again = require('./sql/src/models/cognitive_centivizer_research/games/tagme-again')
-// const bigger = require('./sql/src/models/cognitive_centivizer_research/games/tagme-bigger')
-// const only = require('./sql/src/models/cognitive_centivizer_research/games/tagme-only')
-// const same = require('./sql/src/models/cognitive_centivizer_research/games/tagme-same')
-// const where = require('./sql/src/models/cognitive_centivizer_research/games/tagme-where')
-// const tswitch = require('./sql/src/models/cognitive_centivizer_research/games/tagme-switch')
-// const quick = require('./sql/src/models/cognitive_centivizer_research/games/tagme-quick')
+// const again = require('./sql/src/models/cognitive_centivizer_research/games/tagme_again')
+// const bigger = require('./sql/src/models/cognitive_centivizer_research/games/tagme_bigger')
+// const only = require('./sql/src/models/cognitive_centivizer_research/games/tagme_only')
+// const same = require('./sql/src/models/cognitive_centivizer_research/games/tagme_same')
+// const where = require('./sql/src/models/cognitive_centivizer_research/games/tagme_where')
+// const tswitch = require('./sql/src/models/cognitive_centivizer_research/games/tagme_switch')
+// const quick = require('./sql/src/models/cognitive_centivizer_research/games/tagme_quick')
 const videoStreamingAPI = require("./api/videostreaming");
 const physicalUnitsAPI = require("./api/physical_unit");
 const game_videos = require("./api/gameVideos");
@@ -385,7 +386,8 @@ app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
 app.use(`/api/${global.resident}`, resident);
 app.use('/api/battle-ship', battleShip);
-app.use(`/api/${global.healthyAgeMart}`, healthyAgeMart);
+app.use(`/api/${global.hamUser}`, HAMroutes);
+
 app.use(`/api/signup-resident`, signupResidentRoutes);
 app.use(`/api/${global.group}`, checkAuth, groups);
 app.use(`/api/${global.affiliation}`, checkAuth, affiliations);
@@ -429,9 +431,22 @@ cron.schedule("0 4 * * *", function () {
   raceWithMeEmailReport.usage_email(timeStamp);
   braintaggerEmailReport.usage_email(timeStamp);
 });
+//Send monthly reports to Gabriel (YCC only)
+cron.schedule("0 4 1 * *", function () {
+  let dates = [new Date()];
+  dates[0].setDate(dates[0].getDate() - 2);
+  for(let i = 0; i < dates.length; i++) {
+    let firstDay = new Date(dates[i].getFullYear(), dates[i].getMonth(), 1);
+    let lastDay = new Date(dates[i].getFullYear(), dates[i].getMonth() + 1, 0);
+    let timeStamp0 = firstDay.getTime();
+    let timeStamp1 = lastDay.getTime();
+    raceWithMeEmailReport.custom_csv_email(timeStamp0, timeStamp1);
+  }
+});
 // For testing email reports:
+// let dates = [new Date('2021-08-02'), new Date('2021-09-02'), new Date('2021-10-02'), new Date('2021-11-02')];
 // let date = new Date();
 // let timeStamp = date.getTime();
-// braintaggerEmailReport.usage_email(timeStamp);
+// raceWithMeEmailReport.usage_email(timeStamp);
 
 module.exports = app;

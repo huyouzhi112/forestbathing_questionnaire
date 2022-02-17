@@ -22,6 +22,7 @@ exports.battle_ship = {
     user : "battleShipUser",
     admin : "battleShipAdmin"
 }
+exports.hamUser = "hamUser"
 
 exports.physical_unit_status_returned = "Returned"
 exports.physical_unit_status_renter_awaiting_receival = "Awaiting Receival"

@@ -15,7 +15,7 @@ body {
 
 .time-filter-button button {
   width: 180px;
-  margin-bottom: 20px;
+  margin-top: 4px;
   background-color: #61B7AD;
   border: none;
   color: #fff;
@@ -326,3 +326,4 @@ canvas{
   margin: auto;
   vertical-align: middle;
 }
+  
