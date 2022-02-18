@@ -5,7 +5,8 @@ module.exports = {
     entry:  "./src/index.js",
     output: {
         path: path.resolve(__dirname, "dist"),
-        filename: "bundle.js"
+        filename: 'index_bundle.js',
+        publicPath: '/'
     },
     module: {
         rules: [
@@ -42,6 +43,9 @@ module.exports = {
                   }
               }
         ]
+    },
+    devServer: {
+        historyApiFallback: true,
     },
     plugins: [
         // take the /public/index.html and inject script tag to it.
