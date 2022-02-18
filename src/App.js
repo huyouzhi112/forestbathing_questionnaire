@@ -39,23 +39,23 @@ const App = function () {
             <Suspense fallback={renderLoader()}>
               <Switch>
                 <Route path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
-                <Route path="/resetPassword" component={ResetPassword} />
-                <Route path="/register" component={Register} />
+                <Route path="/resetPassword" exact component={ResetPassword} />
+                <Route path="/register" exact component={Register} />
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
                     <Route path="/user/:userId/chat/:residentId" exact component={Chat} />
-                    <Route path="/user/:userId/chatMenu" component={ChatMenu} />
-                    <Route path="/user/:userId/chat/:residentId/sendMediaImage" render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
-                    <Route path="/user/:userId/chat/:residentId/sendMediaVideo" render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
-                    <Route path="/user/:userId/chat/:residentId/recordAudio/" component={RecordAudio} />
-                    <Route path="/user/:userId/chat/:residentId/sendMediaAudio" render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chatMenu" exact component={ChatMenu} />
+                    <Route path="/user/:userId/chat/:residentId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:residentId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:residentId/recordAudio/" exact component={RecordAudio} />
+                    <Route path="/user/:userId/chat/:residentId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
                   </Layout>          
                 </Route>
                 <Route path="/dashboard">
                   <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
                     <Route path="/dashboard/data" exact render={(props) => <DataDashboard {...props} />} />
-                    <Route path="/dashboard/:userId/userProfile" component={UserProfile} />
-                    <Route path="/dashboard/:userId/residentProfile" component={ResidentProfile} />
+                    <Route path="/dashboard/:userId/userProfile" exact component={UserProfile} />
+                    <Route path="/dashboard/:userId/residentProfile" exact component={ResidentProfile} />
                   </Layout>
                 </Route> 
               </Switch>

@@ -42,31 +42,24 @@ export class Chat extends Component {
     super(props);
 
     this.state = {
-      audioData: null,
-      pictures: [],
-      inputMsg: "",
-      msgSent: "",
-      msgListComponentData: [],
-      userName: this.props.match.params.name,
-      isNameEntered: false,
-      onlineUsers: [],
-      subscriber: "",
-      recordBg: "white",
-      recipientUnitId: "102",
+      recipientType: this.props.location.state.recipient.type,
+      recipientUnitId: this.props.location.state.recipient.type === "unit" ? this.props.location.state.recipient.id : null,
+      recipientUserId: this.props.location.state.recipient.type === "resident" ? this.props.location.state.recipient.id : null,
+      recipient: this.props.location.state.recipient,
       chatHistory: [],
+      inputMsg: "",
       online: false,
       lastOnline: new Date(),
-      resident: { id: 'alicec95-3e07-45b3-8a6e-1ae9eef82308', type: 'resident', name: 'Brenda Nejati', image: '/asset/resident.png' },
     };
-    this.onDrop = this.onDrop.bind(this);
   }
 
   async componentDidMount() {
     // fetch data from database
     try {
-      const unitId = "102"
-      const userId = 'alicec95-3e07-45b3-8a6e-1ae9eef82308'
-      const chatHistory = await loadChatHistory(unitId, userId)
+      // const unitId = "102"
+      // const userId = 'alicec95-3e07-45b3-8a6e-1ae9eef82308'
+      console.log("state:", this.state)
+      const chatHistory = await loadChatHistory(this.state.recipientUnitId, this.state.recipientUserId)
       this.setState({ chatHistory: chatHistory })
     } catch (error) {
       console.log(error);
@@ -127,94 +120,31 @@ export class Chat extends Component {
         }
       }
     })
-
-    return (
-      <MessageList
-        className='message-list'
-        lockable={true}
-        toBottomHeight={'100%'}
-        dataSource={dataSource}></MessageList>
-    )
-  }
-
-  onImageUpdate(pictureFiles, pictureDataURLs) {
-    console.log("onImageUpdate");
-    this.setState({
-      pictures: pictureFiles,
-    });
-    this.setState({
-      msgListComponentData: [
-        ...this.state.msgListComponentData,
-        {
-          position: "right",
-          type: "photo",
-          text: pictureFiles,
-          data: {
-            uri: pictureDataURLs,
-          },
-        },
-      ],
-    });
-  }
-  onDrop(pictureFiles, pictureDataURLs) {
-    console.log("ondrop");
-    this.setState({
-      pictures: pictureFiles,
-    });
+    return dataSource    
   }
 
   async handleSendMessage(message) {
+    console.log(this.state)
     let data = {
-      message: message,
       userEmail: localStorage.getItem("email"),
-      userId: localStorage.getItem("_id"),
-
-      // TODO: update hardcode data
-      username: "yecyec",
-
       userFirstName: localStorage.getItem("first_name"),
       userLastName: localStorage.getItem("last_name"),
-      user_type: 'EPAU',
+      userType: localStorage.getItem("user_type"),
+      recipientUserId: this.state.recipientUserId,
+      recipientUnitId: this.state.recipientUnitId,
+      message: message,
       date: new Date(),
-
-      // TODO: update hardcode data
-      recipientUsername: "alice",
-
-      recipientUserId: this.props.match.params.residentId,
-      recipientUnitId: this.state.recipientUnitId
     };
+    console.log("data:", data);
     await SendMessage(data)
-    this.setState({ inputMsg: "" })
-    //  TODO: add to chathistory list or fetch all again
-    // simply fetch here but not good solution
-    const unitId = "102"
-    const userId = 'alicec95-3e07-45b3-8a6e-1ae9eef82308'
-    // this.setState({chatHistory: ...chatHistory({
-    //   id: record.id,
-    //   message: record.message,
-    //   sendFrom: `${record.userFirstName} ${record.userLastName}`,
-    //   type: record.type,
-    //   sendAt: new Date(record.createdAt)
-    // })
-    
-    // const chatHistory = await loadChatHistory(unitId, userId)
-    // this.setState({chatHistory: chatHistory})
+    this.setState({chatHistory: [...this.state.chatHistory, {
+      id: "dummyid",
+      message: data.message,
+      sendAt: data.date,
+      sendFrom: `${data.userFirstName} ${data.userLastName}`,
+      type: "Text"
+    }], inputMsg: "" })
   }
-
-  // upload = () => {
-
-  //     const url = 'http://localhost:3000/api/upload';
-  //     const form = new FormData();
-
-  //     form.append('file', data);
-
-  //     fetch(url, {
-  //         method: 'POST',
-  //         body: form
-  //     }).then(res => {
-  //         // console.log(res)
-  //     })
-  // }
 
   // handle upload image
   handleUploadImage = (picture) => {
@@ -222,10 +152,15 @@ export class Chat extends Component {
     if (!file) {
       return;
     }
-    const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.residentId}/sendMediaImage`
+    const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/sendMediaImage`
     this.props.history.push({
       pathname: url,
-      state: { data: file }
+      state: { 
+        data: file, 
+        recipientType: this.state.recipientType, 
+        recipientUnitId: this.state.recipientUnitId,
+        recipientUserId: this.state.recipientUserId
+      }
     })
   }
 
@@ -236,22 +171,35 @@ export class Chat extends Component {
     if (!file) {
       return;
     }
-    const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.residentId}/sendMediaVideo`
+    const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/sendMediaVideo`
     this.props.history.push({
       pathname: url,
-      state: { data: file }
+      state: { 
+        data: file, 
+        recipientType: this.state.recipientType,
+        recipientUnitId: this.state.recipientUnitId,
+        recipientUserId: this.state.recipientUserId
+      }
     })
   }
 
   // handle upload audio
   handleUploadAudio = () => {
-    const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.residentId}/recordAudio`
-    this.props.history.push(url)
+    console.log("handle upload audio 1:", this.state)
+    const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/recordAudio`
+    this.props.history.push({
+      pathname: url,
+      state: { 
+        recipientType: this.state.recipientType,
+        recipientUnitId: this.state.recipientUnitId,
+        recipientUserId: this.state.recipientUserId
+      }
+    })
   }
 
 
   render() {
-    const { recordBg } = this.state;
+    const recordBg = "white";
     return (
       <div>
         <input
@@ -326,8 +274,13 @@ export class Chat extends Component {
                 display: "flex",
                 flexDirection: "column"
               }}
-            >
-              <b style={{ fontSize: "1.25em" }}>{this.state.resident.name}</b>
+            > 
+            {
+               (this.state.recipient.type && this.state.recipient.type === "unit") ? <b style={{ fontSize: "1.25em" }}>{ this.state.recipient.id }</b> : null
+            }
+            {
+               (this.state.recipient.type && this.state.recipient.type === "resident") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.first_name} {this.state.recipient.last_name}</b> : null
+            }
               {this.state.online ? <b style={{ color: "green", position: "relative", bottom: "15%" }}>Online</b> :
                 <div
                   style={{
@@ -347,12 +300,15 @@ export class Chat extends Component {
               overflow: "auto",
             }}
           >
-
-            <div className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12">
-              {
-                this.renderChatHistory(this.state.chatHistory)
-              }
+          <div className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12">
+              <MessageList
+                 className='message-list'
+                 lockable={true}
+                 toBottomHeight={'100%'}
+                 dataSource={this.renderChatHistory(this.state.chatHistory)}>
+              </MessageList>
             </div>
+
           </div>
 
           <div
@@ -397,7 +353,7 @@ export class Chat extends Component {
                         </View>
                         <TouchableOpacity
                           style={styles.inputButton}
-                          onPress={() => { 
+                          onPress={() => {
                             this.handleSendMessage(this.state.inputMsg)
                           }}
                         >
