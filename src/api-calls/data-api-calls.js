@@ -1,6 +1,21 @@
-const API_PREFIX = "http://localhost:8000/api/";
+import { postData, noBodyPostData } from './api-helper';
+import "../config"
+const API_PREFIX = global.config.BACKEND_URL;
 
 let token = localStorage.getItem("token");
+
+export async function SendMessage(data) {
+  const request_url = "progressiveWebApp/message"
+  try {
+    console.log("send message data", data)
+    const res = await postData(request_url, "POST", data)
+    if (!res.success) {
+      alert("send message fail")
+    }
+  } catch (err){
+    console.log(err)
+  }
+}
 
 // return a signed url from backend
 // type: "PUT" or "GET"
@@ -32,8 +47,14 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
     if (signedURL) {
         console.log("signed url: ", signedURL)
 
+      let blobData;
       // upload file by the url
-        let blobData = new Blob([fileContent], {type: fileType})
+      if (fileType == "audio/mp3") {
+        console.log("upload audio")
+        blobData = fileContent
+      } else {
+        blobData = new Blob([fileContent], {type: fileType})
+      }
 
         const res = await fetch(signedURL, {
             method: 'PUT',
@@ -49,14 +70,14 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
             // update the database after the file upload successfully to s3
             const db_data = {
                 userEmail: localStorage.getItem("email"),
-                userId:  localStorage.getItem("_id"),
                 userFirstName: localStorage.getItem("first_name"),
                 userLastName: localStorage.getItem("last_name"),
+                userType: localStorage.getItem("user_type"),
+                recipientUserId: recipientUserId,
+                recipientUnitId: recipientUnitId,
                 filename: fileName,
                 path: filePath,
                 title: title,
-                recipientUserId: recipientUserId,
-                recipientUnitId: recipientUnitId,
                 date: current_time,
             }
             const response = await postData("progressiveWebApp/fileUploadDbUpdate", "POST", db_data);
@@ -86,9 +107,9 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
 function getMimeType(filename) {
   if (/.(jpg|jpeg|png|gif)$/.test(filename)) {
     return 'Photo'
-  } else if (/.(flac|mp3|wav|wma|aac|ogg|aiff)$/.test(filename)) {
+  } else if (/.(flac|mp3|webm|wav|wma|aac|ogg|aiff)$/.test(filename)) {
     return 'Sound'
-  } else if (/.(flv|avi|mp4|3gp|mov|webm|qt|avchd)$/.test(filename)) {
+  } else if (/.(flv|avi|mp4|3gp|mov|qt|avchd)$/.test(filename)) {
     return 'Video'
   } else {
     return null
@@ -98,14 +119,15 @@ function getMimeType(filename) {
 export async function loadChatHistory(unitId, userId) {
   // find the history we would like to load from mysql database
   let chatHistory = []
+
   try {
-    const res = await fetch(`${API_PREFIX}progressiveWebApp/${unitId}?userId=${userId}`, {
+
+    // fetch media record from database
+    const res = await fetch(`${API_PREFIX}progressiveWebApp/data?${userId ? "userId="+userId : "userId="}&${unitId ? "unitId="+unitId : "unitId="}`, {
       method: 'GET',
       mode: 'cors',
     })
-
     const data = (await res.json()).data
-    console.log('data: ', data)
 
     for (let i = 0; i < data.length; i++) {
       const record = data[i]
@@ -138,9 +160,8 @@ export async function loadChatHistory(unitId, userId) {
       }
     }
   } catch (err) {
-    console.log(err)
+    alert(err)
   }
-
   console.log('chatHistory: ', chatHistory)
 
   // get signed url for each file 
@@ -154,7 +175,7 @@ export async function loadChatHistory(unitId, userId) {
 
         // load file from s3 bucket with signed url
         fetch(signedURL)
-         .then(res => res.blob())
+         .then(res => res.blob({type: 'audio/mp3'}))
          .then(blob => {
             const blobUrl = URL.createObjectURL(blob)
             chatHistory[i].mediaSource = blobUrl
@@ -171,30 +192,6 @@ export async function loadChatHistory(unitId, userId) {
   return chatHistory
 }
 
-/* send request helper */
-function postData(url = "", method, data = {}) {
-    return fetch(API_PREFIX + url, {
-      method: method, 
-      mode: "cors", 
-      cache: "no-cache", 
-      credentials: "same-origin", 
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: token,
-      },
-      redirect: "follow", 
-      referrer: "no-referrer", 
-      body: JSON.stringify(data), 
-    })
-      .then(handleErrors)
-  
-      .then((response) => {
-        return response.json();
-      })
-      .catch((err) => {
-        throw err;
-      }); 
-}
 
 // get residents of EPAU
 export async function getResidentsOfEPAU() {
@@ -210,37 +207,4 @@ export async function getResidentsOfEPAU() {
     }
 }
 
-function noBodyPostData(url = "", method) {
-    return fetch(API_PREFIX + url, {
-      method: method, // *GET, POST, PUT, DELETE, etc.
-      mode: "cors", // no-cors, cors, *same-origin
-      cache: "no-cache", // *default, no-cache, reload, force-cache, only-if-cached
-      credentials: "same-origin", // include, *same-origin, omit
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: token,
-  
-        // 'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      redirect: "follow", // manual, *follow, error
-      referrer: "no-referrer", // no-referrer, *client
-      //   body: JSON.stringify(data), // body data type must match "Content-Type" header
-    })
-      .then(handleErrors)
-  
-      .then((response) => {
-        ////console.log(response)
-        return response.json();
-      })
-      .catch((err) => {
-        throw err;
-      }); // parses JSON response into native JavaScript objects
-  }
-  
-  function handleErrors(response) {
-    if (!response.ok) {
-      throw Error(response.statusText);
-    }
-    return response;
-  }
   

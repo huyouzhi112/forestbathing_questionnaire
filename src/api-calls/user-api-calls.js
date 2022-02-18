@@ -1,9 +1,11 @@
 // API url
-const API_PREFIX = "http://192.168.2.14:8000/api/";
+import "../config"
+const API_PREFIX = global.config.BACKEND_URL;
 
 let token = localStorage.getItem("token");
 
 export async function login(user_type, username, password) {
+  console.log(global, API_PREFIX)
   console.log("login", user_type)
   const data = {
     username: username,
@@ -53,13 +55,11 @@ export async function logout() {
   }
   try {
     const resp = await postData(`${user_type}/logout`, "POST", data);
-
-    localStorage.clear();
-
     return resp;
   } catch (err) {
-    throw err;
+    console.error('logout error', err);
   }
+  localStorage.clear();
 }
 
 /* Authentication helper */
@@ -102,7 +102,7 @@ function storeTokenExpiration(seconds) {
 
 /* send request helper */
 function postData(url = "", method, data = {}) {
-  console.log(API_PREFIX + url)
+  console.log("post data:", API_PREFIX + url)
   return fetch(API_PREFIX + url, {
     method: method, // *GET, POST, PUT, DELETE, etc.
     mode: "cors", // no-cors, cors, *same-origin

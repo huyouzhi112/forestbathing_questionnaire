@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
+import { TouchableOpacity, StyleSheet, View, TextInput, Text, Image } from 'react-native'
 import { AiOutlineLeft, AiFillCamera } from "react-icons/ai";
 import { useHistory } from "react-router-dom";
 import { logout } from '../api-calls/user-api-calls'

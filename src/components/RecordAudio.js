@@ -1,79 +1,37 @@
 import React, { useState, useEffect } from 'react'
-import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
+import { TouchableOpacity, StyleSheet, View, Text } from 'react-native'
 import { AiOutlineLeft, AiOutlineArrowDown, AiTwotoneAudio } from "react-icons/ai";
-import { useHistory, useParams } from "react-router-dom";
-import ChatNavigation from "./ChatNavigation"
+// import ChatNavigation from "./ChatNavigation"
+import { useHistory, useParams, useLocation } from "react-router-dom";
 import useRecorder from "./useRecorder"
 
 export default function RecordAudio(props) {
     const [recordTime, setRecordTime] = useState(0)
     const [intervalId, setInrervalId] = useState(null)
-    let [audioData, audioURL, isRecording, startRecording, stopRecording] = useRecorder();
+    let [audioData, audioBlob, isRecording, startRecording, stopRecording] = useRecorder();
 
     const history = useHistory()
     const params = useParams()
+    const location = useLocation();
 
     useEffect(()=>{
-        console.log("audio update", isRecording, audioData, audioURL)
-        if (isRecording === false && audioData && audioURL) {
-            let url = `/user/${params.userId}/chat/${params.residentId}/sendMediaAudio`
-            history.push(url, {data: audioData})
+        console.log("audio update", isRecording, audioData)
+        if (isRecording === false && audioData && audioBlob) {
+            console.log("push url")
+            let url = `/user/${params.userId}/chat/${params.recipientId}/sendMediaAudio`
+
+            history.push({
+                pathname: url,
+                state: { 
+                  data: audioBlob,
+                  recipientType: location.state.recipientType,
+                  recipientUnitId: location.state.recipientUnitId,
+                  recipientUserId: location.state.recipientUserId
+                }
+              })
         }
-    }, [audioData, audioURL])
+    }, [audioData, audioBlob])
 
-
-    // useEffect(()=>{
-        // if (isRecording) {
-        //     let constraints = {audio: true}
-
-        //     if (navigator.mediaDevices === undefined) {
-        //         navigator.mediaDevices = {}
-        //         navigator.mediaDevices.getUserMedia = function(constraints) {
-        //             let getUserMedia = navigator.webkitGetUserMedia || navigator.mozGetUserMedia
-        //             if (!getUserMedia) {
-        //                 return Promise.reject(new Error('getUserMedia is not implemented in this browser'))
-        //             }
-        //             return new Promise((resolve, reject)=>{
-        //                 getUserMedia.call(navigator, constraints, resolve, reject)
-        //             })
-        //         }
-        //     } else {
-        //         navigator.mediaDevices.enumerateDevices()
-        //         .then(devices => {
-        //             devices.forEach(device=>{
-        //                 console.log(device.kind.toUpperCase(), device.label)
-        //             })
-        //         })
-        //         .catch(err=>{
-        //             console.log(err.name, err.message)
-        //         })
-        //     }
-
-            // navigator.mediaDevices.getUserMedia(constraints)
-            // .then(stream => {
-            //     recorder = new MediaRecorder(stream)
-                
-            //     recorder.ondatavailable = (event) => {
-            //         setChunks(pre => pre.push(event.data))
-            //     }
-
-            //     recorder.onstop = (event) => {
-            //         console.log("chunks:", chunks)
-            //         let blob = new Blob(chunks, {type: 'audio/mp4'})
-            //         setChunks([])
-            //         let AudioUrl = URL.createObjectURL(blob)
-            //         console.log("url: ", AudioUrl)
-                    // let url = `/user/${params.userId}/chat/${params.residentId}/sendMediaAudio`
-                    // history.push(url)
-            //     }
-            //     console.log("recorder:", recorder)
-
-            // })
-            // .catch (err => {
-            //     console.log(err.name, err.message)
-            // })
-    //     }
-    // })
 
     const toggleIsRecord = () => {
         isRecording ? endRecord() : startRecord()
@@ -101,6 +59,7 @@ export default function RecordAudio(props) {
         if (intervalId) {
             clearInterval(intervalId)
         }
+
     }
 
     const formatTime = (sec_num) => {
@@ -115,10 +74,9 @@ export default function RecordAudio(props) {
         return hours+':'+minutes+':'+seconds;
     }
 
-
     return (
         <View style={styles.profile_container}>
-            <ChatNavigation></ChatNavigation>
+            {/* <ChatNavigation></ChatNavigation> */}
                 <TouchableOpacity
                     style={styles.back_button}
                     onPress={() => { history.goBack() }}
@@ -160,12 +118,12 @@ const styles = StyleSheet.create({
     back_button: {
         position: 'absolute',
         left: '5%',
-        top: '9%'
+        top: '5%'
     },
     title_text: {
         position: 'absolute',
         left: '15%',
-        top: '10%',
+        top: '6%',
         fontWeight: '700',
         fontSize: 16,
         color: '#2B8D8D',

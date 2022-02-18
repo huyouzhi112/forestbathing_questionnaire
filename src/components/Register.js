@@ -17,7 +17,6 @@ export default function RegisterScreen(props) {
   const [password, setPassword] = useState({ value: '', error: '' })
 
   const onSignUpPressed = async (e) => {
-    console.log("signup")
     e.preventDefault()
     const firstNameError = nameValidator(firstname.value)
     const lastNameError = nameValidator(lastname.value)

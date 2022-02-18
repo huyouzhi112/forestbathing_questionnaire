@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
 import { AiOutlineLeft, AiOutlineSmile, AiTwotoneAudio, AiFillCaretRight, AiFillPlayCircle, AiFillPauseCircle } from "react-icons/ai";
-import ChatNavigation from "./ChatNavigation"
+// import ChatNavigation from "./ChatNavigation"
 import { useLocation, useHistory } from "react-router-dom";
 import { uploadFile } from "../api-calls/data-api-calls";
 
@@ -10,8 +10,6 @@ export default function SendMedia(props) {
     const [mediaType, setMediaType] = useState("audio")
     const [isPlaying, setIsPlaying] = useState(false)
     const [trackProgress, setTrackProgress] = useState(0);
-
-    const recipientUnitId = "102"
 
     const toggle_playing_audio = () => {
         isPlaying ? pause() : play()
@@ -31,17 +29,19 @@ export default function SendMedia(props) {
     const history = useHistory();
 
     useEffect(() => {
-
+        console.log("state:", location.state)
     }, [])
 
     const getUrl = () => {
         var URL = window.URL || window.webkitURL;
         var src = URL.createObjectURL(location.state.data);
+        console.log('url:', src)
         return src
     }
 
     const handleUploadFile = () => {
         console.log('handle upload file')
+        console.log("recipient type: ", location.state.recipientType)
         if (props.type === 'image') {
             console.log('upload image')
             handleUploadImage()
@@ -71,23 +71,21 @@ export default function SendMedia(props) {
 
         // upload images by loop over all pictures
         try {
+            const recipientType = location.state.recipientType
+            const recipientUnitId = location.state.recipientUnitId
+            const recipientUserId = location.state.recipientUserId
+        
 
             const upload_time = Date.now().toString();
-            const filename =
-                file.name.split(".")[0] +
-                "_" +
-                upload_time +
-                "." +
-                file.name.split(".")[1];
+            const filename = `${file.name.split(".")[0]}_${upload_time}.${file.name.split(".")[1]}`;
             console.log("filename:", filename);
-            const receiverId = props.match.params.residentId;
             const res = await uploadFile(
               file.type,
               filename,
-              "2racewithmePWA/public/images/" + user_id + "/",
+              `2racewithmePWA/public/images/${user_id}/${recipientType}`,
               file,
               title,
-              receiverId,
+              recipientUserId,
               recipientUnitId,
             );
 
@@ -100,6 +98,7 @@ export default function SendMedia(props) {
     }
 
     const handleUploadVideo = async () => {
+        console.log("location", location.state)
         let file = location.state.data
         console.log('file data', file)
         // uploading to s3 bucket
@@ -108,14 +107,17 @@ export default function SendMedia(props) {
         // upload video
         console.log("submit video to s3 bucket");
         try {
+            const recipientType = location.state.recipientType
+            const recipientUnitId = location.state.recipientUnitId
+            const recipientUserId = location.state.recipientUserId
+        
             const upload_time = Date.now().toString();
             const filename = `${file.name.split(".")[0]}_${upload_time}.${file.name.split(".")[1]}`
             console.log(filename);
             console.log(file);
-            const filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userId}/`
-            const receiverId = props.match.params.residentId;
+            const filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userId}/${recipientType}`
             
-            const res = await uploadFile(file.type, filename, filepath, file, title, receiverId, recipientUnitId);
+            const res = await uploadFile(file.type, filename, filepath, file, title, recipientUserId, recipientUnitId);
             console.log(res);
             if (res) {
                 alert("upload file success!");
@@ -143,13 +145,18 @@ export default function SendMedia(props) {
         // upload audio
         console.log("upload audio to s3 bucket");
         try {
+            const recipientType = location.state.recipientType
+            const recipientUnitId = location.state.recipientUnitId
+            const recipientUserId = location.state.recipientUserId
+
             const upload_time = Date.now().toString();
-            const filename = `${upload_time}.webm`
+            const filename = `${upload_time}.mp3`
             console.log(filename);
-            const filepath = `2racewithmePWA/public/audios/${userId}/`
-            const receiverId = props.match.params.residentId;
-            
-            const res = await uploadFile(file.type, filename, filepath, file, title, receiverId, recipientUnitId);
+            const filepath = `2racewithmePWA/public/audios/${userId}/${recipientType}`
+            const fileType = "audio/mp3"
+            console.log(location.state)
+            console.log(filepath)
+            const res = await uploadFile(fileType, filename, filepath, file, title, recipientUserId, recipientUnitId);
             console.log(res);
             if (res) {
                 alert("upload audio success!");
@@ -164,7 +171,7 @@ export default function SendMedia(props) {
 
     return (
         <View style={styles.profile_container}>
-            <ChatNavigation></ChatNavigation>
+            {/* <ChatNavigation></ChatNavigation> */}
             <TouchableOpacity
                 style={styles.back_button}
                 onPress={() => history.goBack()}
@@ -184,7 +191,7 @@ export default function SendMedia(props) {
                 <Text>0:00/0:53</Text> */}
                 {
                     props.type === "audio" && <audio controls>
-                        <source src={getUrl()} type="audio/webm"></source>
+                        <source src={getUrl()} type="audio/mp3"></source>
                     </audio>
                 }
 

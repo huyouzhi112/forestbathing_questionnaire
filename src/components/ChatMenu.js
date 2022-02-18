@@ -1,13 +1,9 @@
 import React, { Component } from "react";
 import "./style.css";
-import { Button } from "react-chat-elements";
-import { Link } from "react-router-dom";
-import { Redirect } from "react-router-dom";
-import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
-import ChatNavigation from "./ChatNavigation"
+import { TouchableOpacity, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
+// import ChatNavigation from "./ChatNavigation"
 import { AiOutlineSearch, AiOutlinePlus } from "react-icons/ai";
 import { getResidentsOfEPAU } from "../api-calls/data-api-calls"
-import { shouldUseActivityState } from "react-native-screens";
 
 export class ChatMenu extends Component {
   constructor(props) {
@@ -19,51 +15,83 @@ export class ChatMenu extends Component {
     super(props);
 
     this.state = {
-      residents: [{ id: 'alicec95-3e07-45b3-8a6e-1ae9eef82308', type: 'resident', name: 'Brenda Nejati', image: '/asset/user.png'}],
+      chatList: [],
       searchText: '',
+      userId: this.props.match.params.userId,
     };
   }
   
-  componentDidMount() {
-    // const res = getResidentsOfEPAU()
-    // console.log(res)
-    // if (Object.keys(res).length > 0) {
-      //TODO: display detail
-      // const residentProfiles = res.residentProfiles
-      // const userId = res.unitDetails.currentUserId
-      // const userType = res.unitDetails.currentUserType
+  async componentDidMount() {
+    let res = await getResidentsOfEPAU()
+    if (Object.keys(res).length > 0) {
+      let chatList = new Array()
 
-      // this.setState({residents: [{ id: userId, type: userType, name: 'Brenda Nejati', image: '/asset/user.png'}]})
-    // }
+      // push residents data to chat list
+      if (res.residentProfiles){
+        res.residentProfiles.forEach(function(resident) {
+          chatList.push({
+            id: resident.id,
+            type: resident.user_type,
+            first_name: resident.first_name,
+            last_name: resident.last_name,
+            image: '/asset/resident.png'
+          })
+        })
+      }
+
+      // push unit data to chat list
+      if (res.unitDetails) {
+        res.unitDetails.forEach(function(unit) {
+          chatList.push({
+            id: unit.id,
+            type: 'unit',
+            image: '/asset/resident.png'
+          })
+        })
+      }
+      this.setState({ chatList: chatList })
+    }
+    console.log("chatList:", this.state.chatList)
   }
 
-  directToResident(residentId) {
-    if (residentId) {
-      console.log('directToResident:', residentId)
-      const path = '/user/' + this.props.match.params.userId + '/chat/' + residentId
-      this.props.history.push(path)
+  directToChat(recipient) {
+    if (recipient.id) {
+      const url = `/user/${this.state.userId}/chat/${recipient.id}`
+      this.props.history.push(
+        { pathname: url,
+          state: { 
+            recipient: recipient,
+          }
+        })
     }
   };
 
-  handleChange = (e) => {
-    this.setState({ selectedResident: e.target.value });
-  };
-
-  getResidents = () => {
-    console.log(this.state.residents)
-    let residents = this.state.residents;
-    let residentsList = residents.map((resident) => 
-      <TouchableOpacity
+  renderChatList = () => {
+    let chatList = this.state.chatList.map((chatListItem) => {
+      if(chatListItem.type === 'resident') {
+        return (<TouchableOpacity
         style={styles.resident_container}
-        onPress={()=>{this.directToResident(resident.id)}}
+        onPress={()=>{this.directToChat(chatListItem)}}
+        key={chatListItem.id}
       >
-        <Image style={styles.photo} source={{ uri: resident.image}}/>
-        <Text style={{fontSize: 20, marginTop: 7, marginLeft: '5vw'}}>{resident.name}</Text>
-      </TouchableOpacity>
-      );
+        <Image style={styles.photo} source={{ uri: chatListItem.image}}/>
+        <Text style={{fontSize: 20, marginTop: 7, marginLeft: '5vw'}}>{chatListItem.first_name} {chatListItem.last_name}</Text>
+      </TouchableOpacity>)
+      }
+      if(chatListItem.type === 'unit') {
+        return (<TouchableOpacity
+        style={styles.resident_container}
+        onPress={()=>{this.directToChat(chatListItem)}}
+        key={chatListItem.id}
+      >
+        <Image style={styles.photo} source={{ uri: chatListItem.image}}/>
+        <Text style={{fontSize: 20, marginTop: 7, marginLeft: '5vw'}}>{chatListItem.id}</Text>
+      </TouchableOpacity>)
+      }
+    });
     return (
-      <View style={styles.familyList_container}>
-        {residentsList}
+      <View style={styles.chatList_container}>
+        {chatList}
       </View>
     );
   }
@@ -71,7 +99,7 @@ export class ChatMenu extends Component {
   render() {
     return (
       <View style={styles.chatMenu_container}>
-        <ChatNavigation></ChatNavigation>
+        {/* <ChatNavigation></ChatNavigation> */}
         <View style={styles.searchBar_container}>
           <View style={styles.inputContainer}>
             <View
@@ -100,9 +128,8 @@ export class ChatMenu extends Component {
             </TouchableOpacity>
           </View>
         </View>
-        {this.getResidents()}
+        {this.renderChatList()}
       </View>
-
     );
   }
 }
@@ -119,7 +146,7 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row'
   },
-  familyList_container: {
+  chatList_container: {
     width: '100%',
     top: '6vh',
   },
@@ -173,16 +200,6 @@ const styles = StyleSheet.create({
     borderRadius: "50%",
     marginLeft: "10%"
 },
-
-  // circle_icon_container: {
-  //     top: "10vh",
-  //     width: "50vw",
-  //     height: "50vw",
-  //     borderRadius: "50%",
-  //     backgroundColor: "white",
-  //     alignItems: "center",
-  //     justifyContent: "center",
-  // }
 })
 
 export default ChatMenu;
