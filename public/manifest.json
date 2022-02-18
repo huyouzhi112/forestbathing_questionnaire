@@ -2,13 +2,13 @@
     "name": "2RaceWithMe PWA",
     "short_name": "2RaceWithMe",
     "icons": [{
-            "src": "/logo.webp_",
+            "src": "/logo192.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "maskable any"
         },
         {
-            "src": "/logo.webp_",
+            "src": "/logo512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable any"
