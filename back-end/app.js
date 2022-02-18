@@ -139,7 +139,6 @@ const signupResidentRoutes = require("./api/signup-resident");
 const progressiveWebApp = require("./api/sessions/progressiveWebApp");
 const braintaggerResearcher = require("./api/sessions/braintaggerResearcher");
 const braintaggerDashboard = require('./api/sessions/braintaggerDashboard');
-const healthyAgeMart = require("./api/sessions/healthyAgeMart");
 
 const battleShip = require("./api/battleShip/index");
 // const dbURL = 'mongodb://localhost:' + dbPort + '/centivizer';

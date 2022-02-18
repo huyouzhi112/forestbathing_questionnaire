@@ -62,14 +62,12 @@ exports.login = async function(req, res, DB) {
                 user_type = global.centivizerpeople
             }else if(user_type=="cognitiveresearchers"){
                 user_type = global.researcher
-            } else if (user_type == "hamusers") {
-                user_type = global.healthyAgeMart
             }else if(user_type=="battleshipusers"){
                 user_type = global.battle_ship.user
             }else if(user_type=="battleshipadmins"){
                 user_type = global.battle_ship.admin
             }else if(user_type=="hamusers"){
-                user_type = global.hamUsers
+                user_type = global.hamUser
             }
             else{
                 console.log(user_type)

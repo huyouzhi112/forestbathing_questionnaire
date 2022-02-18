@@ -25,7 +25,7 @@ const getUserData = async (user_type, ltcName, tabletId, participantNumber) => {
     participantNumber: participantNumber
   };
   let db;
-  if (user_type === global.healthyAgeMart) {
+  if (user_type === global.hamUser) {
     // HAM
     db = dbHam;
   } else {
@@ -58,7 +58,7 @@ const getScoreData = async (user_type, ltcName, tabletId, gameName, participantN
 
   let scoreData;
   // HAM
-  if (user_type === global.healthyAgeMart) {
+  if (user_type === global.hamUser) {
     scoreData = await dbHam.findAll({
       where: { name: gameName },
       attributes: [
@@ -172,7 +172,7 @@ const getAccuracyAndReactionTimeData = async (user_type, ltcName, tabletId, game
   };
   let db;
   let dbTrials;
-  if (user_type === global.healthyAgeMart) {
+  if (user_type === global.hamUser) {
     // HAM
     db = dbHam;
     dbTrials = dbHamTrials;
@@ -202,7 +202,7 @@ const getAccuracyAndReactionTimeData = async (user_type, ltcName, tabletId, game
       attributes: ['reactionTime', 'interactionType']
     });
     data.push({
-      participantNumber: user_type === global.healthyAgeMart && gameData[i].participantNumber !== participantNumber ? '' : gameData[i].participantNumber,
+      participantNumber: user_type === global.hamUser && gameData[i].participantNumber !== participantNumber ? '' : gameData[i].participantNumber,
       finalScore: gameData[i].finalScore,
       createdAt: gameData[i].createdAt,
       ...getAccuracyAndReactionTimeDataFromGame(trialData)
