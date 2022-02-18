@@ -49,6 +49,7 @@ const App = function () {
                     <Route path="/user/:userId/chat/:residentId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
                     <Route path="/user/:userId/chat/:residentId/recordAudio/" exact component={RecordAudio} />
                     <Route path="/user/:userId/chat/:residentId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:residentId/videoCall"></Route>
                   </Layout>          
                 </Route>
                 <Route path="/dashboard">

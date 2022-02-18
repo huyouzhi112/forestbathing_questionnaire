@@ -12,7 +12,11 @@
     "@fortawesome/fontawesome-svg-core": "^1.2.36",
     "@fortawesome/free-solid-svg-icons": "^5.15.4",
     "@fortawesome/react-fontawesome": "^0.1.16",
+    "@progress/kendo-licensing": "^1.2.2",
+    "@progress/kendo-react-animation": "^5.0.1",
     "@progress/kendo-react-dropdowns": "^4.13.0",
+    "@progress/kendo-react-intl": "^5.0.1",
+    "@progress/kendo-react-treeview": "^5.0.1",
     "@progress/kendo-theme-default": "^4.43.0",
     "@types/ckeditor__ckeditor5-build-classic": "^28.0.0",
     "ant-design": "^1.0.0",
@@ -44,7 +48,7 @@
     "react-native-safe-area-context": "3.1.9",
     "react-native-screens": "~2.15.2",
     "react-native-status-bar-height": "^2.6.0",
-    "react-native-web": "^0.13.12",
+    "react-native-web": "^0.17.1",
     "react-notification-timeline": "0.0.9",
     "react-pro-sidebar": "^0.7.1",
     "react-router-dom": "^5.1.2",
@@ -86,5 +90,5 @@
     "webpack-cli": "^4.9.2",
     "webpack-dev-server": "^4.7.4"
   },
-  "proxy": "http://192.168.2.19:8001/"
+  "proxy": "http://localhost:8000/"
 }

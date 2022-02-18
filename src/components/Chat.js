@@ -342,7 +342,6 @@ export class Chat extends Component {
                             style={styles.inputText}
                             placeholder="Type your message"
                             placeholderTextColor="#737373"
-                            autoCapitalize="none"
                             onChangeText={(val) => {
                               this.setState({
                                 inputMsg: val,
