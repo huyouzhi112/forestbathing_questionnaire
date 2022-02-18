@@ -104,7 +104,7 @@ export default function Login(props) {
                 <Text>Don’t have an account? </Text>
                 <TouchableOpacity onPress={() => window.location = "/Register"}
                 >
-                    <Text style={styles.link}>Learn about Centivizer's 2RaceWithMe</Text>
+                    <Text style={styles.link}>Make a new account</Text>
                 </TouchableOpacity>
             </View>
         </View>
