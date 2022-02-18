@@ -30,7 +30,7 @@ import {
 
 import { Image } from "react-native";
 import { SendMessage, loadChatHistory } from "../api-calls/data-api-calls"
-import ChatNavigation from "./ChatNavigation"
+// import ChatNavigation from "./ChatNavigation"
 
 export class Chat extends Component {
   constructor(props) {
@@ -216,13 +216,13 @@ export class Chat extends Component {
             height: "100vh",
           }}
         >
-          <div
+          {/* <div
             style={{
               height: "70px",
             }}
           >
             <ChatNavigation></ChatNavigation>
-          </div>
+          </div> */}
 
 
           <div
@@ -235,13 +235,13 @@ export class Chat extends Component {
             }}
           >
             <TouchableOpacity
-              onPress={() => {
-                console.log("click resident image")
-
-                let url = `/user/${this.props.match.params.userId}/residentProfile`
-                this.props.history.push(url)
-              }}
-            >
+                    onPress={()=>{
+                      console.log("click resident image")
+                      
+                      let url = `/dashboard/${this.props.match.params.userId}/residentProfile`
+                      this.props.history.push(url)
+                    }}
+                > 
               <Image
                 style={{
                   width: "60px",

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
 import { AiOutlineLeft, AiOutlineSmile, AiTwotoneAudio, AiFillCaretRight, AiFillPlayCircle, AiFillPauseCircle } from "react-icons/ai";
-import ChatNavigation from "./ChatNavigation"
+// import ChatNavigation from "./ChatNavigation"
 import { useLocation, useHistory } from "react-router-dom";
 import { uploadFile } from "../api-calls/data-api-calls";
 
@@ -171,7 +171,7 @@ export default function SendMedia(props) {
 
     return (
         <View style={styles.profile_container}>
-            <ChatNavigation></ChatNavigation>
+            {/* <ChatNavigation></ChatNavigation> */}
             <TouchableOpacity
                 style={styles.back_button}
                 onPress={() => history.goBack()}
