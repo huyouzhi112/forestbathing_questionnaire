@@ -1,4 +1,4 @@
-const API_PREFIX = "http://localhost:8001/api/";
+const API_PREFIX = "http://localhost:8000/api/";
 
 let token = localStorage.getItem("token");
 

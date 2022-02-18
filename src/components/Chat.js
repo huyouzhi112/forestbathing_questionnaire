@@ -257,7 +257,7 @@ export class Chat extends Component {
   };
 
   sendLocalData() {
-    let BACKEND_URL = "http://localhost:8001/api/progressiveWebApp/";
+    let BACKEND_URL = "http://localhost:8000/api/progressiveWebApp/";
     let data = {
       message: JSON.parse(localStorage.getItem("currentMsgs"))[
         JSON.parse(localStorage.getItem("currentMsgs")).length - 1

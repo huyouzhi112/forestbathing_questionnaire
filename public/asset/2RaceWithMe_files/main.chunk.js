@@ -316,7 +316,7 @@ __webpack_require__.$Refresh$.runtime = __webpack_require__(/*! ./node_modules/r
 __webpack_require__.$Refresh$.setup(module.i);
 
 // API url
-const API_PREFIX = "http://localhost:8001/api/";
+const API_PREFIX = "http://localhost:8000/api/";
 let token = localStorage.getItem("token");
 async function login(user_type, username, password) {
   console.log("login", user_type);

@@ -19,5 +19,5 @@
     "background_color": "#114c70",
     "display": "standalone",
     "scope": "/",
-    "start_url": "https://192.168.2.19:3000" 
+    "start_url": "https://192.168.2.14:5000" 
 }

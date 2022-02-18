@@ -1,5 +1,5 @@
 // API url
-const API_PREFIX = "http://192.168.2.19:8001/api/";
+const API_PREFIX = "http://192.168.2.14:8000/api/";
 
 let token = localStorage.getItem("token");
 
