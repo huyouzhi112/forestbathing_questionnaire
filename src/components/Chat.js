@@ -527,7 +527,7 @@ export class Chat extends Component {
                       onStop={this.onStop}
                     />
                   </td> */}
-                  {/* <td>
+                  <td>
                     <div className="fileupload-container">
                       <button
                         type="button"
@@ -542,7 +542,7 @@ export class Chat extends Component {
                         <AiOutlineSend size={30} color={'#2B8D8D'} />
                       </button>
                     </div>
-                  </td> */}
+                  </td>
                 </tr>
                 </tbody>
               </table>
