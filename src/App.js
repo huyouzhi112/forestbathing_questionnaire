@@ -34,16 +34,16 @@ const App = function () {
             <Suspense fallback={renderLoader()}>
                 <Switch>
                     <Route path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
-                    <Route path="/resetPassword" component={ResetPassword} />
-                    <Route path="/register" component={Register} />
-                    <Route path="/user/:userId/userProfile" component={UserProfile} />
-                    <Route path="/user/:userId/residentProfile" component={ResidentProfile} />
-                    <Route path="/user/:userId/chat/:residentId" exact component={Chat} />
-                    <Route path="/user/:userId/chatMenu" component={ChatMenu} />
-                    <Route path="/user/:userId/chat/:residentId/sendMediaImage" render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
-                    <Route path="/user/:userId/chat/:residentId/sendMediaVideo" render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
-                    <Route path="/user/:userId/chat/:residentId/recordAudio/" component={RecordAudio} />
-                    <Route path="/user/:userId/chat/:residentId/sendMediaAudio" render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
+                    <Route path="/resetPassword" exact component={ResetPassword} />
+                    <Route path="/register" exact component={Register} />
+                    <Route path="/user/:userId/userProfile" exact component={UserProfile} />
+                    <Route path="/user/:userId/residentProfile" exact component={ResidentProfile} />
+                    <Route path="/user/:userId/chatMenu" exact component={ChatMenu} />
+                    <Route path="/user/:userId/chat/:recipientId" exact component={Chat} />
+                    <Route path="/user/:userId/chat/:recipientId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:recipientId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:recipientId/recordAudio/" exact component={RecordAudio} />
+                    <Route path="/user/:userId/chat/:recipientId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
                 </Switch>
             </Suspense>
         </Router>

@@ -1,10 +1,10 @@
 import "../config"
-const API_PREFIX = global.BACKEND_URL;
+const API_PREFIX = global.config.BACKEND_URL;
 
 let token = localStorage.getItem("token");
 
 export async function SendMessage(data) {
-  const request_url = "progressiveWebApp/"
+  const request_url = "progressiveWebApp/message"
   try {
     console.log("send message data", data)
     const res = await postData(request_url, "POST", data)
@@ -46,8 +46,14 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
     if (signedURL) {
         console.log("signed url: ", signedURL)
 
+      let blobData;
       // upload file by the url
-        let blobData = new Blob([fileContent], {type: fileType})
+      if (fileType == "audio/mp3") {
+        console.log("upload audio")
+        blobData = fileContent
+      } else {
+        blobData = new Blob([fileContent], {type: fileType})
+      }
 
         const res = await fetch(signedURL, {
             method: 'PUT',
@@ -63,14 +69,14 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
             // update the database after the file upload successfully to s3
             const db_data = {
                 userEmail: localStorage.getItem("email"),
-                userId:  localStorage.getItem("_id"),
                 userFirstName: localStorage.getItem("first_name"),
                 userLastName: localStorage.getItem("last_name"),
+                userType: localStorage.getItem("user_type"),
+                recipientUserId: recipientUserId,
+                recipientUnitId: recipientUnitId,
                 filename: fileName,
                 path: filePath,
                 title: title,
-                recipientUserId: recipientUserId,
-                recipientUnitId: recipientUnitId,
                 date: current_time,
             }
             const response = await postData("progressiveWebApp/fileUploadDbUpdate", "POST", db_data);
@@ -116,7 +122,7 @@ export async function loadChatHistory(unitId, userId) {
   try {
 
     // fetch media record from database
-    const res = await fetch(`${API_PREFIX}progressiveWebApp/${unitId}?userId=${userId}`, {
+    const res = await fetch(`${API_PREFIX}progressiveWebApp/data?${userId ? "userId="+userId : "userId="}&${unitId ? "unitId="+unitId : "unitId="}`, {
       method: 'GET',
       mode: 'cors',
     })

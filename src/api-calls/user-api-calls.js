@@ -1,10 +1,11 @@
 // API url
 import "../config"
-const API_PREFIX = global.BACKEND_URL;
+const API_PREFIX = global.config.BACKEND_URL;
 
 let token = localStorage.getItem("token");
 
 export async function login(user_type, username, password) {
+  console.log(global, API_PREFIX)
   console.log("login", user_type)
   const data = {
     username: username,
@@ -103,7 +104,7 @@ function storeTokenExpiration(seconds) {
 
 /* send request helper */
 function postData(url = "", method, data = {}) {
-  console.log(API_PREFIX + url)
+  console.log("post data:", API_PREFIX + url)
   return fetch(API_PREFIX + url, {
     method: method, // *GET, POST, PUT, DELETE, etc.
     mode: "cors", // no-cors, cors, *same-origin
