@@ -1,11 +1,9 @@
 // API url
-import "../config"
-const API_PREFIX = global.config.BACKEND_URL;
+const API_PREFIX = "https://braintagger.com:3001" + '/api/';
 
 let token = localStorage.getItem("token");
 
 export async function login(user_type, username, password) {
-  console.log(global, API_PREFIX)
   console.log("login", user_type)
   const data = {
     username: username,
@@ -55,11 +53,13 @@ export async function logout() {
   }
   try {
     const resp = await postData(`${user_type}/logout`, "POST", data);
+
+    localStorage.clear();
+
     return resp;
   } catch (err) {
-    console.error('logout error', err);
+    throw err;
   }
-  localStorage.clear();
 }
 
 /* Authentication helper */
@@ -102,7 +102,7 @@ function storeTokenExpiration(seconds) {
 
 /* send request helper */
 function postData(url = "", method, data = {}) {
-  console.log("post data:", API_PREFIX + url)
+  console.log(API_PREFIX + url)
   return fetch(API_PREFIX + url, {
     method: method, // *GET, POST, PUT, DELETE, etc.
     mode: "cors", // no-cors, cors, *same-origin

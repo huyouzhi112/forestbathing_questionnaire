@@ -1,10 +1,9 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useCallback } from 'react'
 import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput } from 'react-native'
 import { Text } from 'react-native-paper'
 import { usernameValidator } from '../helpers/usernameValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { login } from '../api-calls/user-api-calls'
-import './login.css'
 
 export default function Login(props) {
     const [usertype, setUsertype] = useState("EPAU")
@@ -32,40 +31,21 @@ export default function Login(props) {
 
         login(usertype, username.value, password.value)
             .then((data) => {
+                console.log("data:", data)
                 props.setIsLoggedIn(true)
                 setUsername({value: '', error: ''})
                 setPassword({value: '', error: ''})
-                const url = `/user/${data.user.id}/chatMenu`
+                const url = '/user/' + data.user.id + '/chatMenu'
                 props.history.push(url)
             })
             .catch((error) => {
-                alert(`Error occur on login`)
-                console.log(error)
+                alert("Error occur on login")
+                console.log("Error occur on login")
             }
             )
     }
 
     return (
-        // <form className="login-container">
-        //     <div className="row">
-        //         <input type="text" classname="inputText"></input>
-        //     </div>
-        //     <div className="row">
-        //         <input type="password" classname="inputText"></input>
-        //     </div>
-        //     <div className="row">
-        //         <a href="/resetPassword" >Forgot password?</a>
-        //     </div>
-        //     <div className="row">
-        //         <input type="submit" value="Login"/>
-        //     </div>
-        //     <div className="row">
-        //         <textare>Don't have an account?</textare>
-        //     </div>
-        //     <div className="row">
-        //         <a href="/register">Learn about Centivizer's 2RaceWithMe</a>
-        //     </div>            
-        // </form>
         <View style={styles.login_container}>
             <TouchableWithoutFeedback
                 onPress={() => setUsername({value: username.value, error: ''})}
