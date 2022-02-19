@@ -1,31 +1,18 @@
-import { postData, noBodyPostData } from './api-helper';
-import "../config"
-const API_PREFIX = global.config.BACKEND_URL;
+const API_PREFIX = "https://braintagger.com:3001" + '/api/';
 
 let token = localStorage.getItem("token");
-
-export async function SendMessage(data) {
-  const request_url = "progressiveWebApp/message"
-  try {
-    console.log("send message data", data)
-    const res = await postData(request_url, "POST", data)
-    if (!res.success) {
-      alert("send message fail")
-    }
-  } catch (err){
-    console.log(err)
-  }
-}
 
 // return a signed url from backend
 // type: "PUT" or "GET"
 // key: the file path + file name
 export async function getSignedUrl(type, key) {
+    console.log("params", type , key)
     const request_url = "progressiveWebApp/signedUrl"
     const data = {
         urlType: type,
         key: key,
     }
+    console.log(data)
     const res = await postData(request_url, "POST", data)
     if (res.success == true){
         return res.data
@@ -35,7 +22,7 @@ export async function getSignedUrl(type, key) {
 }
 
 // upload 
-export async function uploadFile(fileType, fileName, filePath, fileContent, title, recipientUserId, recipientUnitId) {
+export async function uploadFile(fileType, fileName, filePath, fileContent, title, recipientUserId) {
     console.log("upload file function called")
     console.log(fileType)
 
@@ -47,14 +34,8 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
     if (signedURL) {
         console.log("signed url: ", signedURL)
 
-      let blobData;
       // upload file by the url
-      if (fileType == "audio/mp3") {
-        console.log("upload audio")
-        blobData = fileContent
-      } else {
-        blobData = new Blob([fileContent], {type: fileType})
-      }
+        let blobData = new Blob([fileContent], {type: fileType})
 
         const res = await fetch(signedURL, {
             method: 'PUT',
@@ -70,14 +51,13 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
             // update the database after the file upload successfully to s3
             const db_data = {
                 userEmail: localStorage.getItem("email"),
+                userId:  localStorage.getItem("_id"),
                 userFirstName: localStorage.getItem("first_name"),
                 userLastName: localStorage.getItem("last_name"),
-                userType: localStorage.getItem("user_type"),
-                recipientUserId: recipientUserId,
-                recipientUnitId: recipientUnitId,
                 filename: fileName,
                 path: filePath,
                 title: title,
+                recipientUserId: recipientUserId,
                 date: current_time,
             }
             const response = await postData("progressiveWebApp/fileUploadDbUpdate", "POST", db_data);
@@ -98,100 +78,50 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
     }
 }
 
-/**
- * Use regex to get the mime type with given filename
- * @param {String} filename The file name 
- * @returns The type of the file according to the filename extension
- */
-// Get the mime type from file name using Regular Expression with filename
-function getMimeType(filename) {
-  if (/.(jpg|jpeg|png|gif)$/.test(filename)) {
-    return 'Photo'
-  } else if (/.(flac|mp3|webm|wav|wma|aac|ogg|aiff)$/.test(filename)) {
-    return 'Sound'
-  } else if (/.(flv|avi|mp4|3gp|mov|qt|avchd)$/.test(filename)) {
-    return 'Video'
-  } else {
-    return null
-  }
+
+export async function getFile(id) {
+    console.log("get file function called")
+
+    // get the file information from the database
+    // TODO: 
+    const file_data = await postData("progressiveWebApp/fileDownloadIn", "GET", id) 
+
+    // get a signed url for download data
+    const key = file_data.filePath + file_data.fileName
+    const url = getSignedUrl("GET", key)
+
+    // download file / get file information??
+    // if (url) {
+    //     const res = await fetch(signedURL, {
+    //         method: 'GET',
+    //     })
+    // }
 }
 
-export async function loadChatHistory(unitId, userId) {
-  // find the history we would like to load from mysql database
-  let chatHistory = []
-
-  try {
-
-    // fetch media record from database
-    const res = await fetch(`${API_PREFIX}progressiveWebApp/data?${userId ? "userId="+userId : "userId="}&${unitId ? "unitId="+unitId : "unitId="}`, {
-      method: 'GET',
-      mode: 'cors',
+/* send request helper */
+function postData(url = "", method, data = {}) {
+    return fetch(API_PREFIX + url, {
+      method: method, 
+      mode: "cors", 
+      cache: "no-cache", 
+      credentials: "same-origin", 
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: token,
+      },
+      redirect: "follow", 
+      referrer: "no-referrer", 
+      body: JSON.stringify(data), 
     })
-    const data = (await res.json()).data
-
-    for (let i = 0; i < data.length; i++) {
-      const record = data[i]
-      
-      if (record.type) {
-        chatHistory.push({
-          id: record.id,
-          message: record.message,
-          sendFrom: `${record.userFirstName} ${record.userLastName}`,
-          type: record.type,
-          sendAt: new Date(record.createdAt)
-        })
-      } else {
-        const fileType = getMimeType(record.filename)
-        const fileData = {
-          id: record.id,
-          title: record.title,
-          type: fileType, 
-          sendAt: new Date(record.createdAt),
-          sentFrom: `${record.userFirstName} ${record.userLastName}`,
-          path: record.path,
-          filename: record.filename,
-          mediaSource: null
-        };
-        if (fileType) {
-          chatHistory.push(fileData)
-        } else {
-          console.log(`Invalid file type ${fileType}`)
-        }
-      }
-    }
-  } catch (err) {
-    alert(err)
-  }
-  console.log('chatHistory: ', chatHistory)
-
-  // get signed url for each file 
-  for (let i = 0; i < chatHistory.length; i++) {
-      // image, video, audio has to be loaded from s3 bucket
-      if (chatHistory[i].type !== "Text" && chatHistory[i].mediaSource === null) {
-        try {
-        // get signed url 
-        const signedURL = await getSignedUrl("GET", chatHistory[i].path + chatHistory[i].filename)
-        chatHistory[i].mediaSource = signedURL
-
-        // load file from s3 bucket with signed url
-        fetch(signedURL)
-         .then(res => res.blob({type: 'audio/mp3'}))
-         .then(blob => {
-            const blobUrl = URL.createObjectURL(blob)
-            chatHistory[i].mediaSource = blobUrl
-            console.log(chatHistory[i])
-          })
-         .catch(err => console.log(err))
-      } catch {
-        console.log(`error loading ${chatHistory.filename}`)
-      }
-    }
-  }
-
-  chatHistory.sort((a, b) => a.sendAt - b.sendAt)
-  return chatHistory
+      .then(handleErrors)
+  
+      .then((response) => {
+        return response.json();
+      })
+      .catch((err) => {
+        throw err;
+      }); 
 }
-
 
 // get residents of EPAU
 export async function getResidentsOfEPAU() {
@@ -207,4 +137,37 @@ export async function getResidentsOfEPAU() {
     }
 }
 
+function noBodyPostData(url = "", method) {
+    return fetch(API_PREFIX + url, {
+      method: method, // *GET, POST, PUT, DELETE, etc.
+      mode: "cors", // no-cors, cors, *same-origin
+      cache: "no-cache", // *default, no-cache, reload, force-cache, only-if-cached
+      credentials: "same-origin", // include, *same-origin, omit
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: token,
+  
+        // 'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      redirect: "follow", // manual, *follow, error
+      referrer: "no-referrer", // no-referrer, *client
+      //   body: JSON.stringify(data), // body data type must match "Content-Type" header
+    })
+      .then(handleErrors)
+  
+      .then((response) => {
+        ////console.log(response)
+        return response.json();
+      })
+      .catch((err) => {
+        throw err;
+      }); // parses JSON response into native JavaScript objects
+  }
+  
+  function handleErrors(response) {
+    if (!response.ok) {
+      throw Error(response.statusText);
+    }
+    return response;
+  }
   

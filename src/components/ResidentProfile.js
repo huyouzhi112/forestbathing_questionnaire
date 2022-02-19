@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { TouchableOpacity, StyleSheet, View, Text, Image } from 'react-native'
-import { useHistory } from "react-router-dom";
+import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, Text, Image } from 'react-native'
 import { AiOutlineLeft } from "react-icons/ai";
 
 export default function ResidentProfile(props) {
@@ -22,10 +21,30 @@ export default function ResidentProfile(props) {
         setStatus("online")
     }) 
 
-    let history = useHistory()
-
     return (
         <View style={styles.profile_container}>
+            <View style={styles.header_container}>
+                <TouchableOpacity
+                    onPress={()=>{console.log("go back")}}
+                >
+                    <AiOutlineLeft size={30} color={'#2B8D8D'} style={{marginTop: 10}}></AiOutlineLeft>
+                </TouchableOpacity>
+                <View>
+                    <Text style={{fontSize: 20, fontWeight: '700', marginTop: 14}}>My Relative's Profile</Text>
+                </View>
+                
+                <TouchableOpacity
+                    onPress={()=>console.log("centivizer icon pressed")}
+                >
+                    <Image
+                        style={styles.centivizerIcon}
+                        source={{ uri: "/asset/centivizer_logo.png" }}
+                    />
+                    <Text style={{fontSize: 12, fontWeight: '700'}}>Centivizer</Text>
+                </TouchableOpacity>
+            </View>
+
+    
             <View style={styles.photo_container}>
                 <Image
                     style={styles.photo}
@@ -64,6 +83,23 @@ const styles = StyleSheet.create({
         backgroundColor: "#F6F6F6",
         alignItems: "center",
         justifyContent: 'flex-start'
+    },
+    header_container: {
+        width: '100%',
+        height: '8%',
+        backgroundColor:'white',
+        justifyContent: 'space-between',
+        flexDirection: 'row',
+    },
+    headerText: {
+        fontWeight: '700',
+        fontSize: 20,
+    },
+    centivizerIcon: {
+        width: '4.5vh',
+        height: '3.5vh',
+        marginLeft: '30%',
+        marginTop: 10
     },
     photo_container: {
         top: "2vh",

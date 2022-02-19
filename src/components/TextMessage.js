@@ -3,7 +3,7 @@ import axios from "axios";
 import CKEditor from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 
-const baseURL = process.env.REACT_APP_BASEURL || "http://174.88.9.201:5000";
+const baseURL = process.env.REACT_APP_BASEURL || "http://localhost:5000";
 
 class TextMessage extends Component {
     constructor() {
