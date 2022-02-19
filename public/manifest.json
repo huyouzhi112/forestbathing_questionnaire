@@ -18,5 +18,6 @@
     "theme_color": "#07a0ff",
     "background_color": "#114c70",
     "display": "standalone",
-    "start_url": "/"
+    "scope": "/",
+    "start_url": "http://localhost:8080" 
 }

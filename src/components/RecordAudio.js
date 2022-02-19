@@ -1,43 +1,82 @@
 import React, { useState, useEffect } from 'react'
-import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
+import { TouchableOpacity, StyleSheet, View, Text } from 'react-native'
 import { AiOutlineLeft, AiOutlineArrowDown, AiTwotoneAudio } from "react-icons/ai";
-import { useHistory } from "react-router-dom";
-import ChatNavigation from "./ChatNavigation"
+// import ChatNavigation from "./ChatNavigation"
+import { useHistory, useParams, useLocation } from "react-router-dom";
+import useRecorder from "./useRecorder"
 
 export default function RecordAudio(props) {
     const [recordTime, setRecordTime] = useState(0)
-    const [isRecording, setIsRecording] = useState(false)
     const [intervalId, setInrervalId] = useState(null)
+    let [audioData, audioBlob, isRecording, startRecording, stopRecording] = useRecorder();
 
-    const history = useHistory();
+    const history = useHistory()
+    const params = useParams()
+    const location = useLocation();
 
-    const toggleIsRecoding = () => {
-        console.log("current recording status", isRecording)
-        isRecording ? endRecording() : startRecording()
+    useEffect(()=>{
+        console.log("audio update", isRecording, audioData)
+        if (isRecording === false && audioData && audioBlob) {
+            console.log("push url")
+            let url = `/user/${params.userId}/chat/${params.recipientId}/sendMediaAudio`
+
+            history.push({
+                pathname: url,
+                state: { 
+                  data: audioBlob,
+                  recipientType: location.state.recipientType,
+                  recipientUnitId: location.state.recipientUnitId,
+                  recipientUserId: location.state.recipientUserId
+                }
+              })
+        }
+    }, [audioData, audioBlob])
+
+
+    const toggleIsRecord = () => {
+        isRecording ? endRecord() : startRecord()
     }
 
-    const startRecording = () => {
+    const startRecord = () => {
         console.log("start recording")
-        setIsRecording(true)
 
-        // change the UI
+        startRecording()
 
-        // record 
-        // let id = setInterval(function() {setRecordTime(recordTime + 1)}, 1000);
-        // setInrervalId(id)
+        // count record time
+        setRecordTime(0)
+        let id = setInterval(function() {
+            setRecordTime(previewTime => previewTime + 1)
+        }, 1000);
+
+        setInrervalId(id)
     }
 
-    const endRecording = () => {
+    const endRecord = () => {
         console.log("end recording")
-        setIsRecording(false)
 
-        // clearInterval(setInrervalId)
+        stopRecording()
+
+        if (intervalId) {
+            clearInterval(intervalId)
+        }
+
     }
 
+    const formatTime = (sec_num) => {
+        let hours   = Math.floor(sec_num / 3600);
+        let minutes = Math.floor((sec_num - (hours * 3600)) / 60);
+        let seconds = sec_num - (hours * 3600) - (minutes * 60);
+
+        if (hours   < 10) {hours   = "0"+hours;}
+        if (minutes < 10) {minutes = "0"+minutes;}
+        if (seconds < 10) {seconds = "0"+seconds;}
+
+        return hours+':'+minutes+':'+seconds;
+    }
 
     return (
         <View style={styles.profile_container}>
-            <ChatNavigation></ChatNavigation>
+            {/* <ChatNavigation></ChatNavigation> */}
                 <TouchableOpacity
                     style={styles.back_button}
                     onPress={() => { history.goBack() }}
@@ -56,13 +95,13 @@ export default function RecordAudio(props) {
                 {isRecording ? <Text style={styles.text}>tap again</Text> : <Text style={styles.text}>tap button</Text>}
                 <AiOutlineArrowDown size={30} color={'#2B8D8D'} style={{marginTop: 10}}></AiOutlineArrowDown>
                 <TouchableOpacity
-                    onPress={() => { toggleIsRecoding() }}
+                    onPress={() => { toggleIsRecord() }}
                 >
                     <View style={styles.outter_circle}>
                         <View style={[styles.innerRect, isRecording ? {} : {borderRadius: "50%"}]}></View>
                     </View>
                 </TouchableOpacity>
-                <Text style={styles.record_time}>{recordTime}</Text>
+                <Text style={styles.record_time}>{formatTime(recordTime)}</Text>
             </View>
         </View>
     )
@@ -79,12 +118,12 @@ const styles = StyleSheet.create({
     back_button: {
         position: 'absolute',
         left: '5%',
-        top: '9%'
+        top: '5%'
     },
     title_text: {
         position: 'absolute',
         left: '15%',
-        top: '10%',
+        top: '6%',
         fontWeight: '700',
         fontSize: 16,
         color: '#2B8D8D',
