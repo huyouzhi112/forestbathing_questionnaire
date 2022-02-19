@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import NotifyMe from "react-notification-timeline";
+// import NotifyMe from "react-notification-timeline";
 import {
   Navbar,
   Nav,
@@ -11,8 +11,14 @@ import {
   Container,
 } from "react-bootstrap";
 import { logout } from "../api-calls/user-api-calls";
+import "./Navbar.css";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faBars
+} from "@fortawesome/free-solid-svg-icons";
 
-export default function NavbarComponent(props) {
+
+export default function NavbarComponent({ isLoggedIn, setLeftToggled, title, setRightToggled }) {
   const handleClickLogout = async (e) => {
     e.preventDefault();
     logout()
@@ -27,21 +33,19 @@ export default function NavbarComponent(props) {
   };
 
   return (
-    <Navbar collapseOnSelect expand="lg">
-      <Container>
-        <Navbar.Brand href="/">
-          <img
-            alt=""
-            src="/asset/centivizer_logo.png"
-            width="40"
-            height="30"
-            className="d-inline-block align-left"
-          />{" "}
-          2RaceWithMe
+    <Navbar className="navbar-wrapper" collapseOnSelect expand="lg">
+        <Navbar.Toggle aria-controls="responsive-navbar-nav" onClick={() => setLeftToggled(true)}>
+          <FontAwesomeIcon icon={faBars} />
+        </Navbar.Toggle>
+        <Navbar.Brand>
+          <p className="title">{title}</p>
+          <p className="subtitle">2RaceWithMe</p>
         </Navbar.Brand>
-        <Navbar.Toggle aria-controls="responsive-navbar-nav" />
-        <Navbar.Collapse id="responsive-navbar-nav">
-          {!props.isLoggedIn ? (
+        <div className="image-wrapper">
+          <img src="/asset/user.png" onClick={() => setRightToggled(true)} />
+        </div>
+        {/* <Navbar.Collapse id="responsive-navbar-nav">
+          {!isLoggedIn ? (
             <Nav className="ml-auto">
               <Nav.Link as={Link} to="/Login">
                 Login
@@ -92,8 +96,7 @@ export default function NavbarComponent(props) {
               </li>
             </Nav>
           )}
-        </Navbar.Collapse>
-      </Container>
+        </Navbar.Collapse> */}
     </Navbar>
   );
 }
