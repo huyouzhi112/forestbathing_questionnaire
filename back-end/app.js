@@ -385,7 +385,7 @@ app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
 app.use(`/api/${global.resident}`, resident);
 app.use('/api/battle-ship', battleShip);
-app.use(`/api/${global.hamUsers}`, HAMroutes);
+app.use(`/api/${global.hamUser}`, HAMroutes);
 
 app.use(`/api/signup-resident`, signupResidentRoutes);
 app.use(`/api/${global.group}`, checkAuth, groups);
