@@ -1,0 +1,61 @@
+.card {
+  background-color: #fff;
+  border-radius: 10px;
+  color: #333333;
+  margin: 10px;
+  padding: 10px;
+  text-align: center;
+}
+
+.card .card-title {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-left: 20px;
+  margin-top: 10px;
+}
+
+.card .card-wrapper {
+  height: 400px;
+  overflow: auto;
+  text-align: center;
+}
+
+.time-wrapper { 
+  text-align: center;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.time-wrapper .time-icon {
+  color: #FFD391;
+  font-size: 2.5rem;
+}
+
+.time-range {
+  font-size: 1.1rem;
+  color:#333333;
+  margin: 0 10px;
+}
+
+.date-button-wrapper {
+  text-align: center;
+}
+
+.date-button-wrapper .date-button {
+  background: transparent;
+  border: none;
+  padding: 3px 5px; 
+  margin: 0 10px; 
+}
+
+.date-button-wrapper .date-button.active {
+  background-color: #FFD391;
+  border-radius: 30px;
+}
+
+.graph-canvas {
+  margin: 0 auto;
+}

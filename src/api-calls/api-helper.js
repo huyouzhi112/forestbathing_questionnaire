@@ -1,0 +1,67 @@
+// Common used for all other api calls
+import { BACKEND_URL as API_PREFIX } from "../config";
+
+let token = localStorage.getItem("token");
+
+/* send request helper */
+export function postData(url = "", method, data = {}) {
+  return fetch(API_PREFIX + url, {
+    method: method, 
+    mode: "cors", 
+    cache: "no-cache", 
+    credentials: "same-origin", 
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: token,
+    },
+    redirect: "follow", 
+    referrer: "no-referrer", 
+    body: JSON.stringify(data), 
+  })
+    .then(handleErrors)
+
+    .then((response) => {
+      return response.json();
+    })
+    .catch((err) => {
+      throw err;
+    }); 
+}
+
+export function noBodyPostData(url = '', method) {
+  try {
+      return fetch(API_PREFIX + url, {
+          method: method, // *GET, POST, PUT, DELETE, etc.
+          mode: 'cors', // no-cors, cors, *same-origin
+          cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+          credentials: 'same-origin', // include, *same-origin, omit
+          headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token
+
+              // 'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          redirect: 'follow', // manual, *follow, error
+          referrer: 'no-referrer', // no-referrer, *client
+          //   body: JSON.stringify(data), // body data type must match "Content-Type" header
+      }).then(handleErrors)
+
+          .then(response => {
+              ////console.log(response)
+              return response.json()
+          })
+          .catch(err => {
+              throw err;
+          })  // parses JSON response into native JavaScript objects 
+  } catch (e) {
+      throw e
+  }
+
+}
+
+function handleErrors(response) {
+  if (!response.ok) {
+    throw Error(response.statusText);
+  }
+  return response;
+}
