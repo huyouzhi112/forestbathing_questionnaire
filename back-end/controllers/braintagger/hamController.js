@@ -3,6 +3,7 @@ const errors_list = require("../errors");
 const helper = require("../../functions/helper");
 const userDb = require("../../sql/src/models/cognitive_centivizer_research/hamUsers");
 const { Op } = require("sequelize");
+const global = require("../globals");
 
 /**
  * Signup a user for the healthy age mart. In addition, it will active any paid user's period so they
@@ -45,7 +46,8 @@ const signUpHamUser = async (data, res) => {
     saltedHash: newUser.saltedHash,
     first_name: first_name,
     middle_name: middle_name,
-    last_name: last_name
+    last_name: last_name,
+    nick_name: first_name // by default
   });
   return res.status(201).json({
     success: true,
@@ -56,6 +58,35 @@ const signUpHamUser = async (data, res) => {
 }
 
 
+/**
+ * Update the HAM user fields
+ * @param {String} userId  
+ * @param {req.body object} data Contains the field for 
+ * @param {Response} res The response object 
+ */
+const updateHamUser = async (userId, data, res) => {
+  delete data.id;
+  delete data.username;
+  delete data.email;
+  delete data.salt;
+  delete data.saltedHash;
+  try {
+    const existingUser = await userDb.findByPk(userId);
+    if (!existingUser) {
+      return errors_list.user_not_found(res, global.hamUser, userId);
+    }
+    await existingUser.update(data);
+    return res.status(200).json({
+      success: true,
+      [global.hamUser]: existingUser
+    })
+  } catch (err) {
+    errors_list.general(res, err);
+  }
+};
+
+
 module.exports = {
-  signUpHamUser
+  signUpHamUser,
+  updateHamUser
 };

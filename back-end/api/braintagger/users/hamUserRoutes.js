@@ -14,7 +14,7 @@ const userDb = require("../../../sql/src/models/cognitive_centivizer_research/ha
 const { login: loginValidator, change_password } = require("../../../request-schemas/accounts/authenticate");
 const { celebrate } = require("celebrate");
 const { healthyAgeMart_user_POST_schema } = require("../../../request-schemas/accounts/signup_edit");
-const { signUpHamUser } = require("../../../controllers/braintagger/hamController");
+const { signUpHamUser, updateHamUser,  } = require("../../../controllers/braintagger/hamController");
 const { logout } = require("../../../controllers/logout");
 const checkAuth = require("../../../middleware/check-auth");
 const global = require("../../../controllers/globals");
@@ -49,6 +49,20 @@ router.put('/edit/change_password/:userId', checkAuth, celebrate({ body: change_
       success:false,
       message:"Unauthorized"
     });
+  }
+});
+
+router.put('/:userId', checkAuth, (req, res) => {
+
+  const { userId } = req.params;
+
+  if (req.userData.userID === userId && req.userData.user_type === global.hamUser) {
+    updateHamUser(userId, req.body, res);
+  } else {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized"
+    })
   }
 });
 

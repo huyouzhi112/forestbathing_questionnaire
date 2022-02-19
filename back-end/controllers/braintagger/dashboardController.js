@@ -63,7 +63,8 @@ const getScoreData = async (user_type, ltcName, tabletId, gameName, participantN
       where: { name: gameName },
       attributes: [
         'userId',
-        'hamUser.username',
+        'hamUser.nick_name',
+        'hamUser.first_name',
         [Sequelize.fn('max', Sequelize.col('finalScore')), 'finalScore'],
         // If we want their name
         // [Sequelize.fn('concat', Sequelize.col('hamUser.first_name'), ' ', Sequelize.col('hamUser.last_name')), 'name']
@@ -84,13 +85,14 @@ const getScoreData = async (user_type, ltcName, tabletId, gameName, participantN
     const returnScoreData = scoreData.slice(0, Math.min(scoreData.length, 8));
 
     returnScoreData.forEach(d => {
-      d.displayName = d.username; // display on the screen
+      d.displayName = d.nick_name === null ? d.first_name : d.nick_name; // display on the screen
       if (d.userId !== participantNumber) {
         d.participantNumber = '';
       } else {
         d.participantNumber = d.userId;
       }
-      delete d.username;
+      delete d.first_name;
+      delete d.nick_name;
       delete d.userId;
     })
 
@@ -137,7 +139,7 @@ const getScoreData = async (user_type, ltcName, tabletId, gameName, participantN
  *  - accuracy = (correct hit + correct rejection) / (correct hit + correct rejection + false alarm + miss)
  *  - reaction time = median of reaction times for all trials
  * @param {List} data A list of objects with fields reactionTime, interactionType
- * @return An object with fields accuracy and reactionTime
+ * @return An object with fields accuracy and reactionTime.
  */
 const getAccuracyAndReactionTimeDataFromGame = (data) => {
   let numCorrect = 0;
@@ -146,13 +148,24 @@ const getAccuracyAndReactionTimeDataFromGame = (data) => {
     if (d.interactionType === 'correct hit' || d.interactionType === 'correct rejection') {
       numCorrect ++;
     }
-    reactionTimes.push(d.reactionTime)
+    if (d.interactionType === 'correct hit') {
+      reactionTimes.push(d.reactionTime)
+    }
   });
   reactionTimes.sort();
-  return {
-    accuracy: numCorrect / data.length,
-    reactionTime: reactionTimes.length === 0 ? 0 : reactionTimes[Math.floor(reactionTimes.length / 2)]
+  // Do not include this person iff it has 
+  if (reactionTimes.length > 0) {
+    return {
+      accuracy: numCorrect / data.length,
+      reactionTime: reactionTimes.length === 0 ? 0 : reactionTimes[Math.floor(reactionTimes.length / 2)]
+    }
+  } else {
+    return {
+      accuracy: 0,
+      reactionTime: -1
+    }
   }
+
 }
 
 

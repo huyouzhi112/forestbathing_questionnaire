@@ -652,3 +652,10 @@ exports.username_email_already_exist = function (res) {
     message: `User with the username or email already exists.`
   })
 }
+
+exports.user_not_found = function(res, userType, userId) {
+  return res.status(400).json({
+    success: false,
+    message: `Unable to fetch ${userType} with id ${userId}`
+  })
+}
