@@ -443,9 +443,12 @@ cron.schedule("0 4 1 * *", function () {
   }
 });
 // For testing email reports:
-// let dates = [new Date('2021-08-02'), new Date('2021-09-02'), new Date('2021-10-02'), new Date('2021-11-02')];
-// let date = new Date();
-// let timeStamp = date.getTime();
-// raceWithMeEmailReport.usage_email(timeStamp);
+// if (process.env.ISDEV) {
+//   // let dates = [new Date('2021-08-02'), new Date('2021-09-02'), new Date('2021-10-02'), new Date('2021-11-02')];
+//   let date = new Date('2022-02-09');
+//   let timeStamp = date.getTime();
+//   raceWithMeEmailReport.usage_email(timeStamp);
+// }
+
 
 module.exports = app;

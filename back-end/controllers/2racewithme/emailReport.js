@@ -4,6 +4,7 @@ var nodemailer = require('nodemailer');
 const sequelize = require('../../sql/database/connection');
 const {Op} = require("sequelize");
 const race_with_me_data = require('../../sql/src/models/physical_centivizer/race_with_me_data');
+const residents = require('../../sql/src/models/long_term_care_models/resident');
 
 // Reference 
 // https://stackoverflow.com/a/43487662
@@ -20,16 +21,19 @@ let full_report_receivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoron
 
 // For Testing:
 // you will have to create your own email because google might not give permission to your machine
-// from_email = 'centivizer.test@gmail.com'; 
-// from_password = 'J#TUG?^96!_HA?dqzC]>Y&tM';
-// full_report_receivers = ['gabriel.ken.bailey@gmail.com'];
+// if (process.env.ISDEV) {
+//     from_email = 'centivizer.test@gmail.com'; 
+//     from_password = 'J#TUG?^96!_HA?dqzC]>Y&tM';
+//     full_report_receivers = ['gabriel.ken.bailey@gmail.com'];
+// }
 
 // Who will receive ip-specific reports. Has structure ip_address: array of emails, report type name, reciever(s) name or identifier. Last two are optional, only email(s) are needed. 
+let deb_emails = ['dbarton@ycc-cira.ca','gabriel.ken.bailey@gmail.com'];
+//if (process.env.ISDEV) deb_emails = ['gabriel.ken.bailey@gmail.com'];
+
 let ip_specific = {
     "::ffff:142.166.42.222::ffff:142.166.42.222": {
-        // For testing:
-        //emails: ['gabriel.ken.bailey@gmail.com'],
-        emails: ['dbarton@ycc-cira.ca','gabriel.ken.bailey@gmail.com'],
+        emails: deb_emails,
         type: "YCC",
         name: "Debbie",
     },
@@ -62,6 +66,13 @@ async function usage_email(timestamp) {
         let date2 = new Date(timestamp)
         let date1 = new Date(date2);
         date1.setDate(date1.getDate() - 1);
+
+        residents.hasMany(race_with_me_data, {
+            foreignKey: 'user_id'
+        });
+        race_with_me_data.belongsTo(residents, {
+            foreignKey: 'user_id'
+        });
         
         const data = await race_with_me_data.findAll({
             attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
@@ -70,12 +81,25 @@ async function usage_email(timestamp) {
                     [Op.between]: [date1.toISOString(), date2.toISOString()]
                 }
             },
+            include: {
+                model: residents,
+                attributes: ['username']
+                },
             order: [
                 ['ip_address', 'ASC'],
                 ['unit_id', 'ASC'],
                 ['timestamp', 'ASC'],
             ]
         });
+        // Flatten data
+        for (let i = 0; i < data.length; i++) {
+            if(data[i].dataValues.resident) {
+                data[i].dataValues.username = data[i].dataValues.resident.username;
+            } else {
+                data[i].dataValues.username = null;
+            }
+            data[i] = data[i].dataValues;
+        }
 
         //Process data:
         let locations = []
@@ -97,9 +121,11 @@ async function usage_email(timestamp) {
             }
 
             function updateTimeStats(timeTaken){
-                videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
+                videos[vid].duration = new Date(timeTaken).toISOString().substr(14, 5); //slightly overestimates duration to avoid 0 length showing up
+                videos[vid].time_pedaling = new Date(videos[vid].time_pedaling).toISOString().substr(14, 5);
                 videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken / (1000*60))).toFixed(2);
                 videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier /1000).toFixed(2)+' km';
+                
             }
 
             if (vid < videos.length && data[i].session_starts > 0){
@@ -113,17 +139,23 @@ async function usage_email(timestamp) {
                     ip_address: data[i].ip_address,
                     unit_id: data[i].unit_id,
                     user_id: "None",
+                    username: "None",
                     title: data[i].video_title,
                     start_time: data[i].timestamp,
                     pedals: 0,
+                    time_pedaling: 0,
                 });
             }
             
             if (vid < videos.length) {
                 videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
+                if (i > 0 && data[i].timestamp - data[i-1].timestamp < 7000 && data[i].pedals>0) {
+                    videos[vid].time_pedaling +=data[i].timestamp - data[i-1].timestamp;
+                }
                 if (data[i].user_id){
                     videos[vid].user_id = data[i].user_id;
                 }
+                if (data[i].username) videos[vid].username = data[i].username;
                 if (data[i].video_ends > 0){
                     let timeTaken = (data[i].timestamp-videos[vid].start_time)+5000;
                     updateTimeStats(timeTaken);
@@ -133,7 +165,7 @@ async function usage_email(timestamp) {
         }
 
         // Send main email:
-        let header = ['IP Address','Unit ID','User ID','Video Title','Start Time','Pedals','Duration','Pedals per Minute','Total Distance'];
+        let header = ['IP Address','Unit ID','User ID','User','Video Title','Start Time','Pedals','Time Pedaling', 'Duration','Pedals per Minute','Total Distance'];
         let data_string = makeTableHTML(videos,header);
         
         let email_html = createEmailHTML(date2, data_string, "full 2racewithme", "all", data, locations);
@@ -170,8 +202,8 @@ async function usage_email(timestamp) {
                 // } else {
                 //     loc_videos = videos.slice(locations[i].start_index, locations[i+1].start_index);// locations[i+1] doesn't exist sometimes
                 // }
-                let loc_header = ['Unit ID','User ID','Video Title','Start Time','Pedals','Duration','Pedals per Minute','Total Distance'];
-                let loc_data_string = makeTableHTML(loc_videos,loc_header,["ip_address"])
+                let loc_header = ['Unit ID','User','Video Title','Start Time','Pedals','Time Pedaling','Duration','Pedals per Minute','Total Distance'];
+                let loc_data_string = makeTableHTML(loc_videos,loc_header,["ip_address","user_id"])
 
                 let loc_email_html = createEmailHTML(date2, loc_data_string, ip_specific[locations[i].loc].type, ip_specific[locations[i].loc].name)
                 let loc_usage_email = {
