@@ -123,7 +123,7 @@ async function recordGameData(data) {
 
     // LTC or HAM
     if (preData.studyId === "adb5fa0a-f7d8-4664-a756-af35bbc11ae5" || preData.studyId === "098fd764-9c50-464e-adb8-e197314ed7c2") {
-      await participantMoleDuration.postMoleDuration(preData.participantNumber, preData.studyId, preData.name, preData.moleDuration);
+      await participantMoleDuration.postMoleDuration(preData.participantNumber, preData.studyId, preData.name, preData.moleDuration, data.LTCName, data.tabletID);
       recorded = true;
       // Don't need the game state to lock / unlock game since we always start with TagMeQuick
       // recorded = await ltcController.setGameState(preData.participantNumber, preData.studyId, preData.name, preData.trials, preData.moleDuration);
