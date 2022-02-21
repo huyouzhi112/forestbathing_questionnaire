@@ -309,6 +309,9 @@ async function recordGameData(data) {
             buttonBoxType: data.buttonBoxType,
         }
         const studyDataResponse = await tag_me_quick_buttonbox.create(studyData)
+    } 
+    if (preData.studyId == "52b6c5cf-c1b3-4338-83f6-52f3c1e37eb7") { // BRP
+        preData.projectId = data.projectId;
     }
 
     let preTrials = []
