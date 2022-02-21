@@ -1,4 +1,4 @@
-// This is used for BrainTagger Dashboard fetching the nessary data (currently all used for LTC)
+// This is used for BrainTagger Dashboard fetching the nessary data
 
 "use strict";
 
@@ -7,28 +7,43 @@ const router = express.Router();
 const { getUserData, getScoreData, getAccuracyAndReactionTimeData, getLTCInfo } = require('../../controllers/braintagger/dashboardController');
 
 // TODO: when authentication is done, add authentication middleware
+const checkAuth = require("../../middleware/check-auth");
+
+
+// Middleware to ensure must be authorized
+const must_authorized = (req, res, next) => {
+  const { user_type } = req.userData;
+  if (user_type === undefined || user_type === "Unauthorized") {
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized"
+    });
+  } else {
+    next();
+  }
+}
 
 /**
  * Get the game data
  */
 /**
  * @swagger
- * /api/braintaggerDashboard/user-game-data/{ltcName}/{tabletId}/{participantNumber}:
+ * /api/braintaggerDashboard/user-data/{participantNumber}:
  *    get:
- *      summary: Get the participant's game data
+ *      summary: Get the specific participant's game data
  *      description: Get the game data that depends on LTC name, tablet id, and participant number
  *      tags:
- *        - BrainTagger Dashboard LTC
+ *        - BrainTagger Dashboard
  *      parameters:
  *        - name: ltcName
- *          in: path
+ *          in: query
  *          description: Filter the data with same LTC name
- *          required: true
+ *          required: false
  *          type: string
  *        - name: tabletId
- *          in: path
+ *          in: query
  *          description: Filter the data with same tablet ID
- *          required: true
+ *          required: false
  *          type: string
  *        - name: participantNumber
  *          in: path
@@ -62,19 +77,24 @@ const { getUserData, getScoreData, getAccuracyAndReactionTimeData, getLTCInfo } 
  *                          type: number
  *        500:
  *          description: Interior Server Error
+ *        401:
+ *          description: Unauthorized, either not providing jwt token or token was expired
  *
  */
-router.get('/user-game-data/:ltcName/:tabletId/:participantNumber', async (req, res) => {
+router.get('/user-data/:participantNumber', checkAuth, must_authorized, async (req, res) => {
   const {
     participantNumber,
+  } = req.params;
+
+  const {
     ltcName,
     tabletId
-  } = req.params;
+  } = req.query;
 
   try {
     return res.status(200).json({
       success: true,
-      data: await getUserData(ltcName, tabletId, participantNumber),
+      data: await getUserData(req.userData.user_type, ltcName, tabletId, participantNumber),
     })
   } catch (err) {
     console.error(err);
@@ -91,22 +111,22 @@ router.get('/user-game-data/:ltcName/:tabletId/:participantNumber', async (req, 
  */
 /**
  * @swagger
- * /api/braintaggerDashboard/game-score-data/{ltcName}/{tabletId}/{participantNumber}/{gameName}:
+ * /api/braintaggerDashboard/users-data/{participantNumber}/{gameName}:
  *    get:
- *      summary: Get score data
- *      description:  and top 8 player's data (or less if there are not enough players)
+ *      summary: Get user and other users data
+ *      description: get top 8 player's score data (or less if there are not enough players) and summary of accuracy & reaction data
  *      tags:
- *        - BrainTagger Dashboard LTC
+ *        - BrainTagger Dashboard
  *      parameters:
  *        - name: ltcName
- *          in: path
+ *          in: query
  *          description: Filter the data with same LTC name
- *          required: true
+ *          required: false
  *          type: string
  *        - name: tabletId
- *          in: path
+ *          in: query
  *          description: Filter the data with same tablet id
- *          required: true
+ *          required: false
  *          type: string
  *        - name: participantNumber
  *          in: path
@@ -136,6 +156,8 @@ router.get('/user-game-data/:ltcName/:tabletId/:participantNumber', async (req, 
  *                        properties:
  *                          participantNumber:
  *                            type: string
+ *                          displayName:
+ *                            type: string
  *                          finalScore: 
  *                            type: number
  *                      scoreData:
@@ -145,101 +167,49 @@ router.get('/user-game-data/:ltcName/:tabletId/:participantNumber', async (req, 
  *                          properties:
  *                            participantNumber:
  *                              type: string
+ *                            displayName:
+ *                              type: string
  *                            finalScore:
- *                              type: number     
+ *                              type: number
+ *                      accuracy_reaction_data:
+ *                        type: array
+ *                        items:
+ *                          type: object
+ *                        properties:
+ *                          participantNumber: 
+ *                            type: string
+ *                          finalScore:
+ *                            type: number
+ *                          createdAt: 
+ *                            type: string
+ *                          accuracy:
+ *                            type: number
+ *                          reactionTime:
+ *                            type: number
  *        500:
  *          description: Interior Server Error
+ *        401:
+ *          description: Unauthorized, either not providing jwt token or token was expired
  *
  */
-router.get('/game-score-data/:ltcName/:tabletId/:participantNumber/:gameName', async (req, res) => {
+router.get('/users-data/:participantNumber/:gameName', checkAuth, must_authorized, async (req, res) => {
   const {
-    ltcName,
-    tabletId,
     gameName,
     participantNumber
   } = req.params;
 
-  try {
-    return res.status(200).json({
-      success: true,
-      data: await getScoreData(ltcName, tabletId, gameName, participantNumber)
-    })
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({
-      success: false,
-      message: "Interior Server Error"
-    })
-  }
-})
-
-/**
- * Get accuracy and reaction time
- */
-/**
- * @swagger
- * /api/braintaggerDashboard/user-game-data/{ltcName}/{tabletId}/{gameName}:
- *    get:
- *      summary: Get the accuracy and reaction time
- *      description: Get the accuracy and reaction time data for all participants
- *      tags:
- *        - BrainTagger Dashboard LTC
- *      parameters:
- *        - name: ltcName
- *          in: path
- *          description: Filter the data with same LTC name
- *          required: true
- *          type: string
- *        - name: tabletId
- *          in: path
- *          description: Filter the data with same tablet id
- *          required: true
- *          type: string
- *        - name: gameName
- *          in: path
- *          description: Filter the data with same game name (i.e. TagMeQuick)
- *          required: true
- *          type: string
- *      responses:
- *        200:
- *          description: Data fetched successfully
- *          content:
- *            application/json:
- *              schema:
- *                type: object
- *                properties:
- *                  success:
- *                    type: boolean
- *                  data:
- *                    type: array
- *                    items:
- *                      type: object
- *                      properties:
- *                        participantNumber: 
- *                          type: string
- *                        finalScore:
- *                          type: number
- *                        createdAt: 
- *                          type: string
- *                        accuracy:
- *                          type: number
- *                        reactionTime:
- *                          type: number
- *        500:
- *          description: Interior Server Error
- *
- */
-router.get('/game-accuracy-reaction-data/:ltcName/:tabletId/:gameName', async (req, res) => {
   const {
     ltcName,
     tabletId,
-    gameName
-  } = req.params;
+  } = req.query;
 
   try {
     return res.status(200).json({
       success: true,
-      data: await getAccuracyAndReactionTimeData(ltcName, tabletId, gameName)
+      data: {
+        ...await getScoreData(req.userData.user_type, ltcName, tabletId, gameName, participantNumber),
+        accuracy_reaction_data: await getAccuracyAndReactionTimeData(req.userData.user_type, ltcName, tabletId, gameName, participantNumber)
+      }
     })
   } catch (err) {
     console.error(err);
@@ -249,6 +219,7 @@ router.get('/game-accuracy-reaction-data/:ltcName/:tabletId/:gameName', async (r
     })
   }
 })
+
 
 /**
  * Get all the LTC name, tablet ids, and participant number info
@@ -260,7 +231,7 @@ router.get('/game-accuracy-reaction-data/:ltcName/:tabletId/:gameName', async (r
  *      summary: Get LTC info
  *      description: Get all the LTC names, associated all tablet IDs and participant numbers belong to the tablet IDs
  *      tags:
- *        - BrainTagger Dashboard LTC
+ *        - BrainTagger Dashboard
  *      responses:
  *        200:
  *          description: Data fetched successfully
@@ -284,9 +255,11 @@ router.get('/game-accuracy-reaction-data/:ltcName/:tabletId/:gameName', async (r
  *                            example: ["participantNumber1", "participantNumber2"]
  *        500:
  *          description: Interior Server Error
+ *        401:
+ *          description: Unauthorized, either not providing jwt token or token was expired
  *
  */
-router.get('/ltc-info', async (req, res) => {
+router.get('/ltc-info', checkAuth, must_authorized, async (req, res) => {
   try {
     return res.status(200).json({
       success: true,

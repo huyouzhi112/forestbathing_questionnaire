@@ -83,6 +83,7 @@ const ENPAUroutes = require("./api/ENPAU");
 const CentivizerPeopleRoutes = require("./api/centivizerpeople");
 const friendRoutes = require("./api/friend");
 const cognitveResearcherRoutes = require("./api/braintagger/cognitive-research");
+const HAMroutes = require("./api/braintagger/users/hamUserRoutes");
 const mediaRoutes = require("./api/media");
 const temporaryProfileLogin = require("./api/profile");
 const { errors } = require("celebrate");
@@ -384,6 +385,7 @@ app.use(`/api/${global.admin}`, admin);
 app.use(`/api/${global.staff}`, staffs);
 app.use(`/api/${global.resident}`, resident);
 app.use('/api/battle-ship', battleShip);
+app.use(`/api/${global.hamUser}`, HAMroutes);
 
 app.use(`/api/signup-resident`, signupResidentRoutes);
 app.use(`/api/${global.group}`, checkAuth, groups);
@@ -428,9 +430,25 @@ cron.schedule("0 4 * * *", function () {
   raceWithMeEmailReport.usage_email(timeStamp);
   braintaggerEmailReport.usage_email(timeStamp);
 });
+//Send monthly reports to Gabriel (YCC only)
+cron.schedule("0 4 1 * *", function () {
+  let dates = [new Date()];
+  dates[0].setDate(dates[0].getDate() - 2);
+  for(let i = 0; i < dates.length; i++) {
+    let firstDay = new Date(dates[i].getFullYear(), dates[i].getMonth(), 1);
+    let lastDay = new Date(dates[i].getFullYear(), dates[i].getMonth() + 1, 0);
+    let timeStamp0 = firstDay.getTime();
+    let timeStamp1 = lastDay.getTime();
+    raceWithMeEmailReport.custom_csv_email(timeStamp0, timeStamp1);
+  }
+});
 // For testing email reports:
-// let date = new Date();
-// let timeStamp = date.getTime();
-// braintaggerEmailReport.usage_email(timeStamp);
+// if (process.env.ISDEV) {
+//   // let dates = [new Date('2021-08-02'), new Date('2021-09-02'), new Date('2021-10-02'), new Date('2021-11-02')];
+//   let date = new Date('2022-02-09');
+//   let timeStamp = date.getTime();
+//   raceWithMeEmailReport.usage_email(timeStamp);
+// }
+
 
 module.exports = app;

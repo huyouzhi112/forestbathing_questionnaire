@@ -23,6 +23,7 @@ module.exports = hamUsers.init(
     email: {
       type: Sequelize.STRING,
       unique: true,
+      allowNull: false // required the email
     },
     salt: {
       type: Sequelize.STRING,
@@ -45,6 +46,10 @@ module.exports = hamUsers.init(
           model: 'photos',
           key: 'id'
       }
+    },
+    // Nickname displays on the leaderboard for BrainTagger Dashboard
+    nick_name: {
+      type: Sequelize.STRING
     },
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,

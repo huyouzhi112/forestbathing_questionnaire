@@ -66,6 +66,8 @@ exports.login = async function(req, res, DB) {
                 user_type = global.battle_ship.user
             }else if(user_type=="battleshipadmins"){
                 user_type = global.battle_ship.admin
+            }else if(user_type=="hamusers"){
+                user_type = global.hamUser
             }
             else{
                 console.log(user_type)
