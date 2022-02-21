@@ -17,7 +17,11 @@ const participantMoleDuration = require("../../controllers/braintagger/participa
  */
 router.get('/braintagger/mole_duration/:pNum/:studyID', async (req, res) => {
   try {
-    let data = await participantMoleDuration.getMoleDuration(req.params.pNum, req.params.studyID);
+    const {
+      LTCName,
+      tabletID
+    } = req.query;
+    let data = await participantMoleDuration.getMoleDuration(req.params.pNum, req.params.studyID, LTCName, tabletID);
     if (data) {
       return res.status(200).json({
         data: JSON.stringify(data.dataValues)

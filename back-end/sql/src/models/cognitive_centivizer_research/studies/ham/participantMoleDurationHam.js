@@ -1,10 +1,10 @@
 "use strict";
 
 const Sequelize = require("sequelize");
-const sequelize = require("../../../database/connection");
+const sequelize = require("../../../../../database/connection");
 
 module.exports = sequelize.define(
-  "participant_mole_duration",
+  "participant_mole_duration_ham",
   { 
     studyId: {
       type: Sequelize.UUID,
@@ -49,7 +49,7 @@ module.exports = sequelize.define(
     }
   },
   {
-    tableName: "participant_mole_duration",
+    tableName: "participant_mole_duration_ham",
   }
 );
 
