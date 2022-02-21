@@ -55,8 +55,8 @@ module.exports = {
             template: "./public/index.html",
         }),
     ],
-    watch: true,
-    mode: "development",
+    watch: false,
+    mode: "production",
 
     resolve: {
         alias: {
@@ -64,4 +64,7 @@ module.exports = {
         },
     },
     devtool: "source-map",
+    output: {
+      path: path.resolve(__dirname, 'build')
+    }
 }
