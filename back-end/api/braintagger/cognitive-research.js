@@ -10,6 +10,7 @@ const global = require('../../controllers/globals')
 const helper = require('../../functions/helper');
 const login = require('../../controllers/login')
 const errors_list = require('../../controllers/errors')
+const gameData = require("../../controllers/braintagger/studyData.js")
 
 const logger = require('../../logger')
 
@@ -170,11 +171,30 @@ router.put('/study/change_head_researcher/:studyId/:researcherId',async function
     }
 })
 
-const gameData = require("../../controllers/braintagger/studyData.js")
 
 router.get('/study/:studyId', async function (req, res) {
     try {
         let fetchAllDataCombined = await gameData.getStudyData(req.userData.user_type, req.userData.userID, req.params.studyId, null);
+
+        return res.status(200).json({
+            success: true,
+            sessions: fetchAllDataCombined
+        })
+    } catch (err) {
+        if(!err.code){
+            err.code = 500;
+        }
+        logger.debug("Error: "+err.message)
+        return res.status(err.code).json({
+            success: false,
+            message: err.message
+        })
+    }
+})
+
+router.get('/project/:projectId', async function (req, res) {
+    try {
+        let fetchAllDataCombined = await gameData.getProjectData(req.userData.user_type, req.userData.userID, req.params.projectId, null);
 
         return res.status(200).json({
             success: true,
