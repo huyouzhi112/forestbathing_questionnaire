@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react'
 import { TouchableOpacity, StyleSheet, View, Text, Image } from 'react-native'
-import { useHistory } from "react-router-dom";
+import { useHistory, useParams } from "react-router-dom";
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faSolid, faVideo } from '@fortawesome/free-solid-svg-icons';
 import { AiOutlineLeft } from "react-icons/ai";
 
 export default function ResidentProfile(props) {
@@ -20,8 +22,9 @@ export default function ResidentProfile(props) {
         setDescription('"Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat."')
         setJointime("1 Octiber 2021")
         setStatus("online")
-    }) 
+    }, []) 
 
+    let params = useParams()
     let history = useHistory()
 
     return (
@@ -75,6 +78,14 @@ export default function ResidentProfile(props) {
                     <Text style={{ fontWeight: "700" }}>User since: </Text>{jointime}
                 </Text>
             </View>
+            <TouchableOpacity
+                onPress={()=>(history.push({pathname: `/${params.userId}/chat/${params.residentId}/videoCall`}))}
+            >
+                <View style={styles.call_btn}>
+                    <FontAwesomeIcon style={{fontSize: "3rem"}} color={"#F6F6F6"} className='icon' icon={faVideo} />
+                    <Text style={styles.call}>Video Call</Text>
+                </View>
+            </TouchableOpacity>
         </View>
     )
 }
@@ -152,5 +163,20 @@ const styles = StyleSheet.create({
     join_time: {
         marginTop: "2vh",
     },
+    call_btn: {
+        backgroundColor: "#2B8D8D",
+        borderRadius: "30px",
+        width: "40vw",
+        height: "12vh",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: "2vh",
+        marginTop: "6vh",
+    },
+    call: { 
+        fontWeight: "500", 
+        color: "#F6F6F6",
+        fontSize: "150%",
+    }
 })
 

@@ -10,6 +10,7 @@ const Landing = lazy(() => import("./components/Landing"));
 const ResetPassword = lazy(() => import("./components/ResetPassword"));
 const Register = lazy(() => import("./components/Register"));
 const Chat = lazy(() => import("./components/Chat"));
+const Call = lazy(() => import("./components/Call"));
 const UserProfile = lazy(()=>import("./components/UserProfile"))
 const ResidentProfile = lazy(()=>import("./components/ResidentProfile"))
 // const ChatNavigation = lazy(()=>import("./components/ChatNavigation"))
@@ -48,10 +49,11 @@ const App = function () {
                     <Route path="/user/:userId/chat/:residentId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
                     <Route path="/user/:userId/chat/:residentId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
                     <Route path="/user/:userId/chat/:residentId/recordAudio/" exact component={RecordAudio} />
-                    <Route path="/user/:userId/chat/:residentId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
-                    <Route path="/user/:userId/chat/:residentId/videoCall"></Route>
+                    <Route path="/user/:userId/chat/:residentId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} /> 
+                    
                   </Layout>          
                 </Route>
+                <Route path="/:userId/chat/:residentId/videoCall" component={Call}></Route>
                 <Route path="/dashboard">
                   <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
                     <Route path="/dashboard/data" exact render={(props) => <DataDashboard {...props} />} />

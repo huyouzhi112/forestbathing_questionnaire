@@ -219,7 +219,6 @@ export default function SendMedia(props) {
                             style={styles.inputText}
                             placeholder="Add a title"
                             placeholderTextColor="#737373"
-                            autoCapitalize="none"
                             onChangeText={(val) => setTitle(val)}
                             value={title}
                         />
