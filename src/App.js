@@ -33,6 +33,11 @@ const renderLoader = () => (
 const App = function () {
     const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('token'));
     const userId = localStorage.getItem('_id');
+
+    // test
+    console.log(process.env.NODE_ENV);
+    console.log(process.env.REACT_APP_BACKEND_URL);
+
     return (
     <div className='app-container'>
         <Router>
