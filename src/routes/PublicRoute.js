@@ -2,14 +2,11 @@ import { Redirect, Route } from "react-router";
 import React from "react";
 
 
-const PublicRoute = ({ component: Component, ...restProps }) => {
-
-  const isLoggedIn = localStorage.getItem("token")
-  const userId = localStorage.getItem("_id");
-
-  if (isLoggedIn && userId) {
+const PublicRoute = ({ isLoggedIn, component: Component, ...restProps }) => {
+  
+  if (isLoggedIn) {
     return (
-      <Route {...restProps} render={props => <Redirect to={`/user/${userId}/chatMenu`} />} />
+      <Route {...restProps} render={props => <Redirect to={`/user/${localStorage.getItem('_id')}/chatMenu`} />} />
     )
   } else {
     if (Component) {

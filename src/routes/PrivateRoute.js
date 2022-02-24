@@ -2,18 +2,16 @@ import { Redirect, Route } from "react-router";
 import React from "react";
 
 
-const PrivateRoute = ({ component: Component, ...restProps }) => {
-  
-  const isLoggedIn = localStorage.getItem("token");
-  const userId = localStorage.getItem("_id");
+const PrivateRoute = ({ isLoggedIn, component: Component, ...restProps }) => {
 
-  if (isLoggedIn && userId) {
+  if (isLoggedIn) {
     if (Component) {
       return <Route {...restProps} render={props => <Component {...props} />} />
     } else {
       return <Route {...restProps} />
     }
   } else {
+    localStorage.clear();
     return (
       <Route {...restProps} render={props => <Redirect to={'/'} />} />
     )

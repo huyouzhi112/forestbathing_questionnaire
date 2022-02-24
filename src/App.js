@@ -31,33 +31,32 @@ const renderLoader = () => (
 
 
 const App = function () {
-    const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('token') !== undefined);
+    const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('token'));
     const userId = localStorage.getItem('_id');
-
     return (
     <div className='app-container'>
         <Router>
             {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
             <Suspense fallback={renderLoader()}>
               <Switch>
-                <PublicRoute path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
-                <Route path="/resetPassword" exact component={ResetPassword} />
-                <PublicRoute path="/register" exact component={Register} />
+                <PublicRoute isLoggedIn={isLoggedIn} path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
+                <PrivateRoute isLoggedIn={isLoggedIn} path="/resetPassword" exact component={ResetPassword} />
+                <PublicRoute isLoggedIn={isLoggedIn} path="/register" exact component={Register} />
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
-                    <PrivateRoute path="/user/:userId/chat/:residentId" exact component={Chat} />
-                    <PrivateRoute path="/user/:userId/chatMenu" exact component={ChatMenu} />
-                    <PrivateRoute path="/user/:userId/chat/:residentId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
-                    <PrivateRoute path="/user/:userId/chat/:residentId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
-                    <PrivateRoute path="/user/:userId/chat/:residentId/recordAudio/" exact component={RecordAudio} />
-                    <PrivateRoute path="/user/:userId/chat/:residentId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:residentId" exact component={Chat} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chatMenu" exact component={ChatMenu} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:residentId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:residentId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:residentId/recordAudio/" exact component={RecordAudio} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:residentId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
                   </Layout>          
                 </Route>
                 <Route path="/dashboard">
                   <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
-                    <PrivateRoute path="/dashboard/data" exact render={(props) => <DataDashboard {...props} />} />
-                    <PrivateRoute path="/dashboard/:userId/userProfile" exact component={UserProfile} />
-                    <PrivateRoute path="/dashboard/:userId/residentProfile" exact component={ResidentProfile} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/data" exact render={(props) => <DataDashboard {...props} />} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/:userId/userProfile" exact component={UserProfile} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/:userId/residentProfile" exact component={ResidentProfile} />
                   </Layout>
                 </Route> 
               </Switch>

@@ -57,7 +57,7 @@
   },
   "scripts": {
     "start": "webpack serve",
-    "build": "webpack",
+    "build": "webpack --mode production",
     "server": "node server/server.js",
     "dev": "webpack-dev-server --config webpack.config.js --hot",
     "test": "react-scripts test",

@@ -32,11 +32,12 @@ export default function Login(props) {
 
         login(usertype, username.value, password.value)
             .then((data) => {
-                props.setIsLoggedIn(true)
                 setUsername({value: '', error: ''})
                 setPassword({value: '', error: ''})
-                const url = `/user/${data.user.id}/chatMenu`
-                props.history.push(url)
+                // Do not need this option because after login, setIsLoggedIn is true then it will be redirect by the PublicRoute
+                // const url = `/user/${data.user.id}/chatMenu`
+                // props.history.push(url)
+                props.setIsLoggedIn(true)
             })
             .catch((error) => {
                 alert(`Error occur on login`)
