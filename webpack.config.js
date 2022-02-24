@@ -62,7 +62,7 @@ module.exports = {
           }]
         })
     ],
-    watch: true,
+    watch: false,
     mode: "development",
     // performance: {
     //   hints: false,
