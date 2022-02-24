@@ -188,7 +188,7 @@
   }
 }
 
-@media screen and (min-width: 1240px) {
+@media screen and (min-width: 1500px) {
   .dashboard-container .summary-cards .bg {
     max-height: 300px;
   }
