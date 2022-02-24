@@ -64,7 +64,11 @@ module.exports = {
     ],
     watch: false,
     mode: "production",
-
+    performance: {
+      hints: false,
+      maxEntrypointSize: 512000,
+      maxAssetSize: 512000
+    },
     resolve: {
         alias: {
         'react-native$': 'react-native-web',

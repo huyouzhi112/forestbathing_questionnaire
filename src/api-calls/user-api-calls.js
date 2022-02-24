@@ -53,13 +53,13 @@ export async function logout() {
   if (user_type === null) {
     user_type = global.EPAU;
   }
+  localStorage.clear();
   try {
     const resp = await postData(`${user_type}/logout`, "POST", data);
     return resp;
   } catch (err) {
     console.error('logout error', err);
   }
-  localStorage.clear();
 }
 
 /* Authentication helper */
