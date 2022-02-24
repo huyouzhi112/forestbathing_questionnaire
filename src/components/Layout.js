@@ -59,9 +59,9 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
             </div>
             <Menu>
               <SidebarMenuItem icon={faChartBar} title="Dashboard" linkTo="/dashboard/data" />
-              <SidebarMenuItem icon={faGamepad} title="Game" linkTo="/dashboard/data" />
+              {/* <SidebarMenuItem icon={faGamepad} title="Game" linkTo="/dashboard/data" /> */}
               <SidebarMenuItem icon={faUser} title="Profile" linkTo="/dashboard/data" />
-              <SidebarMenuItem icon={faUserFriends} title="Friends" linkTo="/dashboard/data" />
+              {/* <SidebarMenuItem icon={faUserFriends} title="Friends" linkTo="/dashboard/data" /> */}
               <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/dashboard/data" />
               <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} />
             </Menu>
