@@ -1,11 +1,10 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const CopyPlugin = require('copy-webpack-plugin');
 
 module.exports = {
-    entry:  path.join(__dirname, "src", "index.js"),
+    entry:  "./src/index.js",
     output: {
-        path: path.join(__dirname, "build"),
+        path: path.resolve(__dirname, "dist"),
         filename: 'index_bundle.js',
         publicPath: '/'
     },
@@ -26,8 +25,8 @@ module.exports = {
                 use: ["style-loader", "css-loader"],
             },
             {
-              test: /\.(jpg|jpeg|png|gif|mp3|svg)$/,
-              use: ["file-loader"]
+                test: /\.(png|jp(e*)g|svg|gif)$/,
+                use: ['file-loader'],
             },
             {
                 test: /\.svg$/,
@@ -36,7 +35,7 @@ module.exports = {
             {   
                 test: /\.?js$/,
                 include: [
-                    path.join(__dirname, "node_modules/react-native-vector-icons")
+                    path.resolve(__dirname, "node_modules/react-native-vector-icons")
                 ],
                 loader: "babel-loader",
                   options: {
@@ -53,17 +52,11 @@ module.exports = {
         // and move that HTML file to the dist folder. 
         // ./public/index.html or ./build/index.html
         new HtmlWebpackPlugin({
-            template: './public/index.html',
+            template: "./public/index.html",
         }),
-        new CopyPlugin({
-          patterns: [{
-            from: path.resolve(__dirname, 'public', 'asset'),
-            to: path.resolve(__dirname, 'build', 'asset')
-          }]
-        })
     ],
-    watch: false,
-    mode: "production",
+    watch: true,
+    mode: "development",
 
     resolve: {
         alias: {

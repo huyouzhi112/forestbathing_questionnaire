@@ -32,12 +32,11 @@ export default function Login(props) {
 
         login(usertype, username.value, password.value)
             .then((data) => {
+                props.setIsLoggedIn(true)
                 setUsername({value: '', error: ''})
                 setPassword({value: '', error: ''})
-                // Do not need this option because after login, setIsLoggedIn is true then it will be redirect by the PublicRoute
-                // const url = `/user/${data.user.id}/chatMenu`
-                // props.history.push(url)
-                props.setIsLoggedIn(true)
+                const url = `/user/${data.user.id}/chatMenu`
+                props.history.push(url)
             })
             .catch((error) => {
                 alert(`Error occur on login`)
@@ -125,7 +124,7 @@ export default function Login(props) {
                 <Text>Don’t have an account? </Text>
                 <TouchableOpacity onPress={() => window.location = "/Register"}
                 >
-                    <Text style={styles.link}>Make a new account</Text>
+                    <Text style={styles.link}>Learn about Centivizer's 2RaceWithMe</Text>
                 </TouchableOpacity>
             </View>
         </View>
