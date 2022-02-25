@@ -11,10 +11,7 @@ import {
   faComment, 
   faChartBar,
   faCog,
-  faSignOutAlt,
-  faGamepad,
-  faUser,
-  faUserFriends,
+  faSignOutAlt
 } from "@fortawesome/free-solid-svg-icons";
 import { logout } from '../api-calls/user-api-calls';
 
