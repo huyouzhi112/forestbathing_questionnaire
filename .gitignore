@@ -2,3 +2,6 @@ node_modules
 certification
 build
 .env
+src/config.js
+webpack.config.js
+
