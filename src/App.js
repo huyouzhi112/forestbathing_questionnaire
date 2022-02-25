@@ -4,6 +4,8 @@ import "./components/style.css"
 import "@progress/kendo-theme-default/dist/all.css";
 import 'react-pro-sidebar/dist/css/styles.css';
 import Layout from "./components/Layout";
+import PublicRoute from "./routes/PublicRoute";
+import PrivateRoute from "./routes/PrivateRoute";
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
@@ -29,7 +31,7 @@ const renderLoader = () => (
 
 
 const App = function () {
-    const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('token') !== undefined);
+    const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('token'));
     const userId = localStorage.getItem('_id');
 
     return (
@@ -38,9 +40,9 @@ const App = function () {
             {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
             <Suspense fallback={renderLoader()}>
               <Switch>
-                <Route path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
-                <Route path="/resetPassword" exact component={ResetPassword} />
-                <Route path="/register" exact component={Register} />
+                <PublicRoute isLoggedIn={isLoggedIn} path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
+                <PrivateRoute isLoggedIn={isLoggedIn} path="/resetPassword" exact component={ResetPassword} />
+                <PublicRoute isLoggedIn={isLoggedIn} path="/register" exact component={Register} />
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
                     <Route path="/user/:userId/chat/:recipientId" exact component={Chat} />
@@ -53,9 +55,9 @@ const App = function () {
                 </Route>
                 <Route path="/dashboard">
                   <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
-                    <Route path="/dashboard/data" exact render={(props) => <DataDashboard {...props} />} />
-                    <Route path="/dashboard/:userId/userProfile" exact component={UserProfile} />
-                    <Route path="/dashboard/:userId/residentProfile" exact component={ResidentProfile} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/data" exact render={(props) => <DataDashboard {...props} />} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/:userId/userProfile" exact component={UserProfile} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/:userId/residentProfile" exact component={ResidentProfile} />
                   </Layout>
                 </Route> 
               </Switch>

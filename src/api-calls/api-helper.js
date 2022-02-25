@@ -1,8 +1,6 @@
 // Common used for all other api calls
 import { BACKEND_URL as API_PREFIX } from "../config";
 
-let token = localStorage.getItem("token");
-
 /* send request helper */
 export function postData(url = "", method, data = {}) {
   return fetch(API_PREFIX + url, {
@@ -12,7 +10,7 @@ export function postData(url = "", method, data = {}) {
     credentials: "same-origin", 
     headers: {
       "Content-Type": "application/json",
-      Authorization: token,
+      Authorization: localStorage.getItem('token'),
     },
     redirect: "follow", 
     referrer: "no-referrer", 
@@ -37,7 +35,7 @@ export function noBodyPostData(url = '', method) {
           credentials: 'same-origin', // include, *same-origin, omit
           headers: {
               'Content-Type': 'application/json',
-              'Authorization': token
+              'Authorization': localStorage.getItem('token')
 
               // 'Content-Type': 'application/x-www-form-urlencoded',
           },
@@ -61,6 +59,11 @@ export function noBodyPostData(url = '', method) {
 
 function handleErrors(response) {
   if (!response.ok) {
+    if (response.status === 401 && !response.url.includes('login')) {
+      console.log(response.url)
+      localStorage.clear();
+      window.location.reload();
+    }
     throw Error(response.statusText);
   }
   return response;

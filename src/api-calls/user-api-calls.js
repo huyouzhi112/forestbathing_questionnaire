@@ -1,6 +1,8 @@
 // API url
 import "../config"
 const API_PREFIX = global.config.BACKEND_URL;
+const { postData } = require("./api-helper");
+
 
 let token = localStorage.getItem("token");
 
@@ -53,13 +55,13 @@ export async function logout() {
   if (user_type === null) {
     user_type = global.EPAU;
   }
+  localStorage.clear();
   try {
     const resp = await postData(`${user_type}/logout`, "POST", data);
     return resp;
   } catch (err) {
     console.error('logout error', err);
   }
-  localStorage.clear();
 }
 
 /* Authentication helper */
@@ -98,67 +100,4 @@ function storeTokenExpiration(seconds) {
     "token_expiration_datetime",
     new Date(Date.now() + seconds * 1000)
   );
-}
-
-/* send request helper */
-function postData(url = "", method, data = {}) {
-  console.log("post data:", API_PREFIX + url)
-  return fetch(API_PREFIX + url, {
-    method: method, // *GET, POST, PUT, DELETE, etc.
-    mode: "cors", // no-cors, cors, *same-origin
-    cache: "no-cache", // *default, no-cache, reload, force-cache, only-if-cached
-    credentials: "same-origin", // include, *same-origin, omit
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: token,
-      // 'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    redirect: "follow", // manual, *follow, error
-    referrer: "no-referrer", // no-referrer, *client
-    body: JSON.stringify(data), // body data type must match "Content-Type" header
-  })
-    .then(handleErrors)
-
-    .then((response) => {
-      ////console.log(response)
-      return response.json();
-    })
-    .catch((err) => {
-      ////console.log(err, 'saodfj');
-      throw err;
-    }); // parses JSON response into native JavaScript objects
-}
-
-function noBodyPostData(url = "", method) {
-  return fetch(API_PREFIX + url, {
-    method: method, // *GET, POST, PUT, DELETE, etc.
-    mode: "cors", // no-cors, cors, *same-origin
-    cache: "no-cache", // *default, no-cache, reload, force-cache, only-if-cached
-    credentials: "same-origin", // include, *same-origin, omit
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: token,
-
-      // 'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    redirect: "follow", // manual, *follow, error
-    referrer: "no-referrer", // no-referrer, *client
-    //   body: JSON.stringify(data), // body data type must match "Content-Type" header
-  })
-    .then(handleErrors)
-
-    .then((response) => {
-      ////console.log(response)
-      return response.json();
-    })
-    .catch((err) => {
-      throw err;
-    }); // parses JSON response into native JavaScript objects
-}
-
-function handleErrors(response) {
-  if (!response.ok) {
-    throw Error(response.statusText);
-  }
-  return response;
 }
