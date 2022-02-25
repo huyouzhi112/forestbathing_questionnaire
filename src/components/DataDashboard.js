@@ -118,6 +118,7 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
 
   return (
     <div className='dashboard-container'>
+      { userInfo && <h3 className='title'>{`${userInfo.userType === "user-data" ? "User ID: " : "Unit ID: "} ${userInfo.userId}`}</h3> }
       <div className='summary-cards'>
         <img src="/asset/dataDashboardBackground2.png" className='bg' />
         <div className='data-wrapper'>

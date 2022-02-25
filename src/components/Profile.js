@@ -19,6 +19,8 @@ const ViewButton = ({ id, type, setSelectedResident, history }) => {
 
 const Profile = ({ residentList, setSelectedResident, history }) => {
 
+  const unitDataList = residentList.filter(r => r.type === "unit");
+
   return (
     <div className="profile-wrapper">
       <div className="profile-content">
@@ -41,23 +43,27 @@ const Profile = ({ residentList, setSelectedResident, history }) => {
             ))}
           </tbody>
         </Table>
-        <h3 className="title">Unit Profiles</h3>
-        <Table striped hover>
-          <thead>
-            <tr>
-              <th>Unit ID</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {residentList.filter(r => r.type === "unit").map(u => (
-              <tr key={u.id}>
-                <td>{u.id}</td>
-                <td>{<ViewButton id={u.id} type='unit-data' setSelectedResident={setSelectedResident} history={history} />}</td> 
-              </tr>
-            ))}
-          </tbody>
-        </Table>
+        {unitDataList.length > 0 && 
+          <React.Fragment>
+            <h3 className="title">Unit Profiles</h3>
+            <Table striped hover>
+              <thead>
+                <tr>
+                  <th>Unit ID</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {residentList.filter(r => r.type === "unit").map(u => (
+                  <tr key={u.id}>
+                    <td>{u.id}</td>
+                    <td>{<ViewButton id={u.id} type='unit-data' setSelectedResident={setSelectedResident} history={history} />}</td> 
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </React.Fragment>
+        }
       </div>
     </div>
   )
