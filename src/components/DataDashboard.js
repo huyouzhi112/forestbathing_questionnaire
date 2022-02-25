@@ -61,8 +61,10 @@ const SummaryCard = ({ icon, data, additionalDescription }) => {
 };
 
 
-const DataDashboard = ({ }) => {
+const DataDashboard = ({ userInfo, residentList, history }) => {
   
+  const { userId, userType } = userInfo;
+
   // no timezone offset
   const convertTime = (timeString) => {
     const newDate = new Date(timeString);
@@ -71,7 +73,6 @@ const DataDashboard = ({ }) => {
   }
   const [residentData, setResidentData] = useState(null);
   const [residentsData, setResidentsData] = useState([]);
-  const userId = localStorage.getItem('_id');
   // const timeFilterOptions = ['Between', 'Before', 'After'];
   // const defaultTimeFilterOption = timeFilterOptions[0];
   // const [selectedTimeFilterOption, setSelectedTimeFilterOption] = useState(defaultTimeFilterOption);
@@ -80,17 +81,24 @@ const DataDashboard = ({ }) => {
 
 
   useEffect(() => {
-    getResidentData(userId)
-    .then(data => {
-      console.log('game data', data);
-      setResidentData(data);
-    })
-    getResidentsData(userId)
-    .then(data => {
-      console.log('residents data', data);
-      setResidentsData(data);
-    });
-  }, [])
+    if (residentList) {   
+      console.log('residentList', residentList);
+      getResidentData(userId, userType)
+      .then(data => {
+        console.log('game data', data);
+        if (data === undefined) {
+          history.push('/dashboard/profile');
+        } else {
+          setResidentData(data);
+          getResidentsData(userId, residentList)
+          .then(data => {
+            console.log('residents data', data);
+            setResidentsData(data);
+          });
+        }
+      })
+    }
+  }, [residentList])
 
   // const handleChangeTimeFilterOption = (e) => {
   //   setSelectedStartTime(null);
@@ -110,6 +118,7 @@ const DataDashboard = ({ }) => {
 
   return (
     <div className='dashboard-container'>
+      { userInfo && <h3 className='title'>{`${userInfo.userType === "user-data" ? "User ID: " : "Unit ID: "} ${userInfo.userId}`}</h3> }
       <div className='summary-cards'>
         <img src="/asset/dataDashboardBackground2.png" className='bg' />
         <div className='data-wrapper'>
