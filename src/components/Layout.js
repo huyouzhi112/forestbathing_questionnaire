@@ -19,13 +19,17 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { logout } from '../api-calls/user-api-calls';
 
-const SidebarMenuItem = ({ icon, title, linkTo, onClick, history }) => {
+const SidebarMenuItem = ({ icon, title, linkTo, onClick, history, reload }) => {
   return (
     <MenuItem onClick={() => {
       if (onClick !== undefined) {
         onClick();
       }
-      history.push(linkTo);
+      if (reload) {
+        window.location = linkTo;
+      } else {
+        history.push(linkTo);
+      }
     }}>
       <div className='menu-item'>
         <FontAwesomeIcon className='menu-item-icon' icon={icon} />
@@ -86,7 +90,7 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
           >
             <Menu iconShape='circle'>
               <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/dashboard/${userId}/userProfile`} history={history} />
-              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" history={history} />
+              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" reload={true} history={history} />
             </Menu>
           </ProSidebar>
         </div>
