@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from "react";
+import React, { lazy, Suspense, useState, useEffect } from "react";
 import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
 import "./components/style.css"
 import "@progress/kendo-theme-default/dist/all.css";
@@ -6,6 +6,7 @@ import 'react-pro-sidebar/dist/css/styles.css';
 import Layout from "./components/Layout";
 import PublicRoute from "./routes/PublicRoute";
 import PrivateRoute from "./routes/PrivateRoute";
+import { getResidentsOfEPAU } from "./api-calls/data-api-calls";
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
@@ -32,8 +33,50 @@ const renderLoader = () => (
 
 
 const App = function () {
-    const [isLoggedIn, setIsLoggedIn] = useState(localStorage.getItem('token'));
+    const token = localStorage.getItem('token')
+    // True if we are logged in
+    const [isLoggedIn, setIsLoggedIn] = useState(token !== undefined && token !== null);
+    // Resident list, used in ChatMenu, Profile, and DataDashboard
+    const [residentList, setResidentList] = useState([]);
+    // Selected resident to read the data, used in Profile and DataDashboard
+    const [selectedResident, setSelectedResident] = useState({});
     const userId = localStorage.getItem('_id');
+
+    // Get the resident data, used in Profile, ChatMenu, DataDashboard 
+    useEffect(() => {
+      if (isLoggedIn) {
+        getResidentsOfEPAU()
+        .then(data => {
+          const lst = [];
+          if (data.residentProfiles) {
+            data.residentProfiles.forEach(resident => {
+              lst.push({
+                id: resident.id,
+                type: resident.user_type,
+                username: resident.username,
+                first_name: resident.first_name,
+                last_name: resident.last_name,
+                image: '/asset/resident.png'
+              });
+            });
+          }
+          if (data.unitDetails) {
+            data.unitDetails.forEach(unit => {
+              lst.push({
+                id: unit.id,
+                type: 'unit',
+                image: '/asset/resident.png'
+              });
+            });
+          }
+          setResidentList(lst);
+        })
+      } else {
+        setResidentList([]);
+        setSelectedResident({});
+      }
+      console.log('resident', selectedResident)
+    }, [isLoggedIn, selectedResident])
 
     return (
     <div className='app-container'>
@@ -47,7 +90,7 @@ const App = function () {
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:residentId" exact component={Chat} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chatMenu" exact component={ChatMenu} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chatMenu" exact render={(props) => <ChatMenu chatList={residentList} {...props} />} />
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:residentId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:residentId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:residentId/recordAudio/" exact component={RecordAudio} />
@@ -56,10 +99,10 @@ const App = function () {
                 </Route>
                 <Route path="/dashboard">
                   <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/data" exact render={(props) => <DataDashboard {...props} />} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/data" exact render={(props) => <DataDashboard userInfo={selectedResident} residentList={residentList} {...props} />} />
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/:userId/userProfile" exact component={UserProfile} />
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/:userId/residentProfile" exact component={ResidentProfile} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/profile" exact component={Profile} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/profile" exact render={(props) => <Profile setSelectedResident={setSelectedResident} residentList={residentList} {...props} />} />
                   </Layout>
                 </Route> 
               </Switch>

@@ -1,49 +1,23 @@
-import React, { useEffect, useState } from "react";
-import { getResidentsOfEPAU } from "../api-calls/data-api-calls";
+import React, { useState, useEffect } from "react";
 import { Table } from "react-bootstrap";
 import "./Profile.css";
 
 
-const ViewButton = ({ id }) => {
+const ViewButton = ({ id, type, setSelectedResident, history }) => {
   return (
-    <button className="view-button" onClick={() => console.log(`Click with id ${id}`)}>
+    <button className="view-button" onClick={() => {
+      setSelectedResident({ userId: id, userType: type });
+      setTimeout(() => {
+        history.push('/dashboard/data')
+      }, 0)
+    }}>
       View
     </button>
   )
 }
 
 
-const Profile = ({ }) => {
-
-  const [residentData, setResidentData] = useState([]);
-  const [unitData, setUnitData] = useState([]);
-
-  useEffect(() => {
-    getResidentsOfEPAU()
-    .then(data => {
-      if (data.residentProfiles) {
-        const lst = [];
-        data.residentProfiles.forEach(resident => {
-          lst.push({
-            id: resident.id,
-            type: resident.user_type,
-            username: resident.username
-          });
-        });
-        setResidentData(lst);
-      }
-      if (data.unitDetails) {
-        const lst = [];
-        data.unitDetails.forEach(unit => {
-          lst.push({
-            id: unit.id,
-            type: 'unit'
-          });
-        });
-        setUnitData(lst);
-      }
-    })
-  }, []);
+const Profile = ({ residentList, setSelectedResident, history }) => {
 
   return (
     <div className="profile-wrapper">
@@ -58,11 +32,11 @@ const Profile = ({ }) => {
             </tr>
           </thead>
           <tbody>
-            {residentData.map(r => (
+            {residentList.filter(r => r.type !== "unit").map(r => (
               <tr key={r.id}>
                 <td>{r.id}</td>
                 <td>{r.username}</td>
-                <td>{<ViewButton id={r.id} />}</td> 
+                <td>{<ViewButton id={r.id} type='user-data' setSelectedResident={setSelectedResident} history={history} />}</td> 
               </tr>
             ))}
           </tbody>
@@ -76,10 +50,10 @@ const Profile = ({ }) => {
             </tr>
           </thead>
           <tbody>
-            {unitData.map(u => (
+            {residentList.filter(r => r.type === "unit").map(u => (
               <tr key={u.id}>
                 <td>{u.id}</td>
-                <td>{<ViewButton id={u.id} />}</td> 
+                <td>{<ViewButton id={u.id} type='unit-data' setSelectedResident={setSelectedResident} history={history} />}</td> 
               </tr>
             ))}
           </tbody>
