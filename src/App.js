@@ -43,12 +43,12 @@ const App = function () {
                 <Route path="/register" exact component={Register} />
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
-                    <Route path="/user/:userId/chat/:residentId" exact component={Chat} />
+                    <Route path="/user/:userId/chat/:recipientId" exact component={Chat} />
                     <Route path="/user/:userId/chatMenu" exact component={ChatMenu} />
-                    <Route path="/user/:userId/chat/:residentId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
-                    <Route path="/user/:userId/chat/:residentId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
-                    <Route path="/user/:userId/chat/:residentId/recordAudio/" exact component={RecordAudio} />
-                    <Route path="/user/:userId/chat/:residentId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:recipientId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:recipientId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
+                    <Route path="/user/:userId/chat/:recipientId/recordAudio/" exact component={RecordAudio} />
+                    <Route path="/user/:userId/chat/:recipientId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
                   </Layout>          
                 </Route>
                 <Route path="/dashboard">
