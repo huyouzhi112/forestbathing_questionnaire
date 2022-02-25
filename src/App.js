@@ -75,8 +75,7 @@ const App = function () {
         setResidentList([]);
         setSelectedResident({});
       }
-      console.log('resident', selectedResident)
-    }, [isLoggedIn, selectedResident])
+    }, [isLoggedIn])
 
     return (
     <div className='app-container'>
