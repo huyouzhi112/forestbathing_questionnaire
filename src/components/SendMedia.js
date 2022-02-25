@@ -78,18 +78,11 @@ export default function SendMedia(props) {
 
             const upload_time = Date.now().toString();
             const filename = `${file.name.split(".")[0]}_${upload_time}.${file.name.split(".")[1]}`;
-            const userType = localStorage.getItem('user_type');
-            let filepath;
-            if (recipientType == "resident") {
-                filepath = `2racewithmePWA/public/images/${userType}/${user_id}/${recipientType}/${recipientUserId}`
-            } else if (recipientType == "unit") {
-                filepath = `2racewithmePWA/public/images/${userType}/${user_id}/${recipientType}/${recipientUnitId}`
-            }
-
+            console.log("filename:", filename);
             const res = await uploadFile(
               file.type,
               filename,
-              filepath,
+              `2racewithmePWA/public/images/${user_id}/${recipientType}`,
               file,
               title,
               recipientUserId,
@@ -120,13 +113,10 @@ export default function SendMedia(props) {
         
             const upload_time = Date.now().toString();
             const filename = `${file.name.split(".")[0]}_${upload_time}.${file.name.split(".")[1]}`
-            const userType = localStorage.getItem('user_type');
-            let filepath;
-            if (recipientType == "resident") {
-                filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userType}/${userId}/${recipientType}/${recipientUserId}`
-            } else if (recipientType == "unit") {
-                filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userType}/${userId}/${recipientType}/${recipientUnitId}`
-            }
+            console.log(filename);
+            console.log(file);
+            const filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userId}/${recipientType}`
+            
             const res = await uploadFile(file.type, filename, filepath, file, title, recipientUserId, recipientUnitId);
             console.log(res);
             if (res) {
@@ -162,13 +152,7 @@ export default function SendMedia(props) {
             const upload_time = Date.now().toString();
             const filename = `${upload_time}.mp3`
             console.log(filename);
-            const userType = localStorage.getItem('user_type');
-            let filepath;
-            if (recipientType == "resident") {
-                filepath = `2racewithmePWA/public/audios/${userType}/${userId}/${recipientType}/${recipientUserId}`
-            } else if (recipientType == "unit") {
-                filepath = `2racewithmePWA/public/audios/${userType}/${userId}/${recipientType}/${recipientUnitId}`
-            }
+            const filepath = `2racewithmePWA/public/audios/${userId}/${recipientType}`
             const fileType = "audio/mp3"
             console.log(location.state)
             console.log(filepath)
