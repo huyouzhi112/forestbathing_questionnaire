@@ -15,44 +15,44 @@ export class ChatMenu extends Component {
     super(props);
 
     this.state = {
-      chatList: [],
+      // chatList: [],
       searchText: '',
       userId: this.props.match.params.userId,
     };
   }
   
-  async componentDidMount() {
-    let res = await getResidentsOfEPAU()
-    if (Object.keys(res).length > 0) {
-      let chatList = new Array()
+  // async componentDidMount() {
+  //   let res = await getResidentsOfEPAU()
+  //   if (Object.keys(res).length > 0) {
+  //     let chatList = new Array()
 
-      // push residents data to chat list
-      if (res.residentProfiles){
-        res.residentProfiles.forEach(function(resident) {
-          chatList.push({
-            id: resident.id,
-            type: resident.user_type,
-            first_name: resident.first_name,
-            last_name: resident.last_name,
-            image: '/asset/resident.png'
-          })
-        })
-      }
+  //     // push residents data to chat list
+  //     if (res.residentProfiles){
+  //       res.residentProfiles.forEach(function(resident) {
+  //         chatList.push({
+  //           id: resident.id,
+  //           type: resident.user_type,
+  //           first_name: resident.first_name,
+  //           last_name: resident.last_name,
+  //           image: '/asset/resident.png'
+  //         })
+  //       })
+  //     }
 
-      // push unit data to chat list
-      if (res.unitDetails) {
-        res.unitDetails.forEach(function(unit) {
-          chatList.push({
-            id: unit.id,
-            type: 'unit',
-            image: '/asset/resident.png'
-          })
-        })
-      }
-      this.setState({ chatList: chatList })
-    }
-    console.log("chatList:", this.state.chatList)
-  }
+  //     // push unit data to chat list
+  //     if (res.unitDetails) {
+  //       res.unitDetails.forEach(function(unit) {
+  //         chatList.push({
+  //           id: unit.id,
+  //           type: 'unit',
+  //           image: '/asset/resident.png'
+  //         })
+  //       })
+  //     }
+  //     this.setState({ chatList: chatList })
+  //   }
+  //   console.log("chatList:", this.state.chatList)
+  // }
 
   directToChat(recipient) {
     if (recipient.id) {
@@ -67,7 +67,8 @@ export class ChatMenu extends Component {
   };
 
   renderChatList = () => {
-    let chatList = this.state.chatList.map((chatListItem) => {
+    // let chatList = this.state.chatList.map((chatListItem) => {
+      let chatList = this.props.chatList.map((chatListItem) => {
       if(chatListItem.type === 'resident') {
         return (<TouchableOpacity
         style={styles.resident_container}
