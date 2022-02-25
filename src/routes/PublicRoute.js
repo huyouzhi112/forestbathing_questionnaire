@@ -6,7 +6,7 @@ const PublicRoute = ({ isLoggedIn, component: Component, ...restProps }) => {
   
   if (isLoggedIn) {
     return (
-      <Route {...restProps} render={props => <Redirect to={`/user/${localStorage.getItem('_id')}/chatMenu`} />} />
+      <Route {...restProps} render={props => <Redirect to={`/dashboard/profile`} />} />
     )
   } else {
     if (Component) {
