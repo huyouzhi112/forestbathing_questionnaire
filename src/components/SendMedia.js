@@ -202,7 +202,6 @@ export default function SendMedia(props) {
                     {isPlaying ?
                         <AiFillPauseCircle size={35} color={'#2B8D8D'}></AiFillPauseCircle> : <AiFillPlayCircle size={35} color={'#2B8D8D'}></AiFillPlayCircle>}
                 </TouchableOpacity>
-
                 <input type="range" id="cowbell" name="cowbell" min="0" max="100" step="1"></input>
                 <Text>0:00/0:53</Text> */}
                 {
@@ -330,4 +329,3 @@ const styles = StyleSheet.create({
         outlineStyle: 'none'
     },
 })
-
