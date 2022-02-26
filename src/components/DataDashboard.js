@@ -109,7 +109,7 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
   const handleFilterTime = () => {
     const startTime = selectedStartTime !== null ? selectedStartTime.toISOString().split('T')[0] : '';
     const endTime = selectedEndTime !== null ? selectedEndTime.toISOString().split('T')[0] : '';
-    getResidentDataWithTimeFilter(startTime, endTime, userId)
+    getResidentDataWithTimeFilter(startTime, endTime, userId, userType)
     .then(data => {
       console.log('Time filtered data', data);
       setResidentData({...residentData, ...data});
