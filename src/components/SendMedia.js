@@ -81,9 +81,9 @@ export default function SendMedia(props) {
             const userType = localStorage.getItem('user_type');
             let filepath;
             if (recipientType == "resident") {
-                filepath = `2racewithmePWA/public/images/${userType}/${user_id}/${recipientType}/${recipientUserId}`
+                filepath = `2racewithmePWA/public/images/${userType}/${user_id}/${recipientType}/${recipientUserId}/`
             } else if (recipientType == "unit") {
-                filepath = `2racewithmePWA/public/images/${userType}/${user_id}/${recipientType}/${recipientUnitId}`
+                filepath = `2racewithmePWA/public/images/${userType}/${user_id}/${recipientType}/${recipientUnitId}/`
             }
 
             const res = await uploadFile(
@@ -123,9 +123,9 @@ export default function SendMedia(props) {
             const userType = localStorage.getItem('user_type');
             let filepath;
             if (recipientType == "resident") {
-                filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userType}/${userId}/${recipientType}/${recipientUserId}`
+                filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userType}/${userId}/${recipientType}/${recipientUserId}/`
             } else if (recipientType == "unit") {
-                filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userType}/${userId}/${recipientType}/${recipientUnitId}`
+                filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userType}/${userId}/${recipientType}/${recipientUnitId}/`
             }
             const res = await uploadFile(file.type, filename, filepath, file, title, recipientUserId, recipientUnitId);
             console.log(res);
@@ -165,9 +165,9 @@ export default function SendMedia(props) {
             const userType = localStorage.getItem('user_type');
             let filepath;
             if (recipientType == "resident") {
-                filepath = `2racewithmePWA/public/audios/${userType}/${userId}/${recipientType}/${recipientUserId}`
+                filepath = `2racewithmePWA/public/audios/${userType}/${userId}/${recipientType}/${recipientUserId}/`
             } else if (recipientType == "unit") {
-                filepath = `2racewithmePWA/public/audios/${userType}/${userId}/${recipientType}/${recipientUnitId}`
+                filepath = `2racewithmePWA/public/audios/${userType}/${userId}/${recipientType}/${recipientUnitId}/`
             }
             const fileType = "audio/mp3"
             console.log(location.state)
