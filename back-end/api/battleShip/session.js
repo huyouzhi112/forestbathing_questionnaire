@@ -128,8 +128,10 @@ router.post('/', checkAuth,
                 })
             } else if (req.body.sessionType == "SESSION_STOP") {
                 const currentSession = await BattleShipSessionSQL.findOne({
-                    userId: req.userData.userID,
-                    sessionId: req.body.sessionId,
+                    where:{
+                        userId: req.userData.userID,
+                        sessionId: req.body.sessionId,
+                    }
                 })
                 const events = await BattleShipEventsSQL.findAll({
                     where: {
