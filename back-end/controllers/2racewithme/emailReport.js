@@ -123,7 +123,7 @@ async function usage_email(timestamp) {
             function updateTimeStats(timeTaken){
                 videos[vid].duration = new Date(timeTaken).toISOString().substr(14, 5); //slightly overestimates duration to avoid 0 length showing up
                 videos[vid].time_pedaling = new Date(videos[vid].time_pedaling).toISOString().substr(14, 5);
-                videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken / (1000*60))).toFixed(2);
+                videos[vid].pedals_per_min = (videos[vid].pedals / (new Date(videos[vid].time_pedaling).getTime() / (1000*60))).toFixed(2);
                 videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier /1000).toFixed(2)+' km';
                 
             }
