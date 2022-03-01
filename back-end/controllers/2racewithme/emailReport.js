@@ -13,23 +13,29 @@ const residents = require('../../sql/src/models/long_term_care_models/resident')
 // there is a rate limit of 100 emails per token unless we publish the app
 
 // Email the report is from (this is pretty unsecure...)
-let from_email = 'centivizer.labs@gmail.com';
-let from_password = 'CentivizerPass1@';
-
+let from_email;
+let from_password;
 // Emails which will receive the full report
-let full_report_receivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca','foadnej@gmail.com'];
+let full_report_receivers;
 
-// For Testing:
-// you will have to create your own email because google might not give permission to your machine
-// if (process.env.ISDEV) {
-//     from_email = 'centivizer.test@gmail.com'; 
-//     from_password = 'J#TUG?^96!_HA?dqzC]>Y&tM';
-//     full_report_receivers = ['gabriel.ken.bailey@gmail.com'];
-// }
+// For Testing you will have to create your own email because google might not give permission to your machine
+if (!process.env.ISDEV || process.env.ISDEV == 'false') {
+    from_email = 'centivizer.labs@gmail.com'; 
+    from_password = 'CentivizerPass1@';
+    full_report_receivers = ['gabriel.ken.bailey@gmail.com','chignell@mie.utoronto.ca','brian.nejati@utoronto.ca','foadnej@gmail.com'];
+} else {
+    from_email = 'centivizer.test@gmail.com'; 
+    from_password = 'J#TUG?^96!_HA?dqzC]>Y&tM';
+    full_report_receivers = ['gabriel.ken.bailey@gmail.com'];
+}
 
 // Who will receive ip-specific reports. Has structure ip_address: array of emails, report type name, reciever(s) name or identifier. Last two are optional, only email(s) are needed. 
-let deb_emails = ['dbarton@ycc-cira.ca','gabriel.ken.bailey@gmail.com'];
-//if (process.env.ISDEV) deb_emails = ['gabriel.ken.bailey@gmail.com'];
+let deb_emails;
+if (!process.env.ISDEV || process.env.ISDEV == 'false') {
+    deb_emails = ['dbarton@ycc-cira.ca','gabriel.ken.bailey@gmail.com'];
+} else {
+    deb_emails = ['gabriel.ken.bailey@gmail.com'];
+}
 
 let ip_specific = {
     "::ffff:142.166.42.222::ffff:142.166.42.222": {
@@ -122,8 +128,10 @@ async function usage_email(timestamp) {
 
             function updateTimeStats(timeTaken){
                 videos[vid].duration = new Date(timeTaken).toISOString().substr(14, 5); //slightly overestimates duration to avoid 0 length showing up
+                let timePedaling = new Date(videos[vid].time_pedaling);
+                timePedaling = timePedaling.getTime();
                 videos[vid].time_pedaling = new Date(videos[vid].time_pedaling).toISOString().substr(14, 5);
-                videos[vid].pedals_per_min = (videos[vid].pedals / (new Date(videos[vid].time_pedaling).getTime() / (1000*60))).toFixed(2);
+                videos[vid].pedals_per_min = timePedaling > 0 ? (videos[vid].pedals / (timePedaling / (1000*60))).toFixed(2) : 0;
                 videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier /1000).toFixed(2)+' km';
                 
             }
