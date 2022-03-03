@@ -1,6 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { Table } from "react-bootstrap";
 import "./Profile.css";
+import { useLocation } from "react-router-dom";
+import { postData } from "../api-calls/api-helper";
+
+const useQuery = () => {
+  return new URLSearchParams(useLocation().search);
+}
 
 
 const ViewButton = ({ id, type, setSelectedResident, history }) => {
@@ -19,7 +25,24 @@ const ViewButton = ({ id, type, setSelectedResident, history }) => {
 
 const Profile = ({ residentList, setSelectedResident, history }) => {
 
+  const query = useQuery();
+
   const unitDataList = residentList.filter(r => r.type === "unit");
+
+  useEffect(() => {
+    if (query.get('token')) {
+      postData("signup-resident/accept-request-for-ownership", "POST", { ResidentEPAUToken: query.get('token') })
+      .then(res => {
+        alert(res.message);
+      })
+      .catch(err => {
+        alert(`Error: ${err.message}`);
+      })
+      .finally(() => {
+        window.history.replaceState(null, null, window.location.pathname);
+      })
+    }
+  }, []);
 
   return (
     <div className="profile-wrapper">

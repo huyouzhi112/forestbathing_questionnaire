@@ -16,11 +16,18 @@ export function postData(url = "", method, data = {}) {
     referrer: "no-referrer", 
     body: JSON.stringify(data), 
   })
-    .then(handleErrors)
-
     .then((response) => {
+
+      if (!response.ok && response.status === 401 && !response.url.includes('login')) {
+        console.log(response.url)
+        localStorage.clear();
+        window.location.reload();
+        throw Error("Unauthorized");
+      }
+
       return response.json();
     })
+    .then(handleErrors)
     .catch((err) => {
       throw err;
     }); 
@@ -42,12 +49,19 @@ export function noBodyPostData(url = '', method) {
           redirect: 'follow', // manual, *follow, error
           referrer: 'no-referrer', // no-referrer, *client
           //   body: JSON.stringify(data), // body data type must match "Content-Type" header
-      }).then(handleErrors)
-
+      })
           .then(response => {
+              if (!response.ok && response.status === 401 && !response.url.includes('login')) {
+                console.log(response.url)
+                localStorage.clear();
+                window.location.reload();
+                throw Error("Unauthorized");
+              }
               ////console.log(response)
               return response.json()
           })
+          .then(handleErrors)
+
           .catch(err => {
               throw err;
           })  // parses JSON response into native JavaScript objects 
@@ -58,13 +72,8 @@ export function noBodyPostData(url = '', method) {
 }
 
 function handleErrors(response) {
-  if (!response.ok) {
-    if (response.status === 401 && !response.url.includes('login')) {
-      console.log(response.url)
-      localStorage.clear();
-      window.location.reload();
-    }
-    throw Error(response.statusText);
+  if (!response.success) {
+    throw Error(response.message);
   }
   return response;
 }
