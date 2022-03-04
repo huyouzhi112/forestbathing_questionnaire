@@ -93,12 +93,16 @@ const styles = StyleSheet.create({
     },
     photo: {
         width: "60vw",
+        maxWidth: "200px",
         height: "60vw",
+        maxHeight: "200px",
         borderRadius: "50%",
     },
     circle: {
         width: "8vw",
+        maxWidth: "50px",
         height: "8vw",
+        maxHeight: "50px",
         borderRadius: 100 / 2,
         position: 'absolute',
         bottom: "8%",
@@ -140,7 +144,7 @@ const styles = StyleSheet.create({
         marginTop: "2vh",
     },
     logoutButton: {
-        marginTop: "20%",
+        marginTop: "10vh",
         backgroundColor: "#2B8D8D",
         borderRadius: 30,
         paddingVertical: 10,
@@ -149,6 +153,7 @@ const styles = StyleSheet.create({
         alignItems: "center",
         alignSelf: "center",
         justifyContent: "center",
+        maxWidth: "200px",
     },
     logoutButtonText: {
         fontSize: 20,

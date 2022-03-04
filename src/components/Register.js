@@ -190,11 +190,12 @@ const styles = StyleSheet.create({
   },
   inputView: {
     width: "80%",
+    maxWidth: "460px",
     borderRadius: 7,
     borderWidth: 2,
     borderColor: "#2B8D8D",
     height: 35,
-    marginBottom: "3%",
+    marginBottom: "2vh",
     justifyContent: "center",
     alignItems: "center",
     top: 30,
@@ -205,12 +206,13 @@ const styles = StyleSheet.create({
     outlineStyle: 'none'
   },
   signupButton: {
-    marginTop: "10%",
+    marginTop: "8vh",
     backgroundColor: "#2B8D8D",
     borderRadius: 30,
     paddingVertical: 10,
     paddingHorizontal: 12,
     width: "35%",
+    maxWidth: "200px",
     alignItems: "center",
     alignSelf: "center",
     justifyContent: "center",

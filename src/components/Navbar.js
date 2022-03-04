@@ -44,59 +44,6 @@ export default function NavbarComponent({ isLoggedIn, setLeftToggled, title, set
         <div className="image-wrapper">
           <img src="/asset/user.png" onClick={() => setRightToggled(true)} />
         </div>
-        {/* <Navbar.Collapse id="responsive-navbar-nav">
-          {!isLoggedIn ? (
-            <Nav className="ml-auto">
-              <Nav.Link as={Link} to="/Login">
-                Login
-              </Nav.Link>
-            </Nav>
-          ) : (
-            <Nav className="ml-auto">
-              <Nav.Link as={Link} to="/text">
-                Text
-              </Nav.Link>
-              <Nav.Link as={Link} to="/image">
-                Image upload
-              </Nav.Link>
-              <Nav.Link as={Link} to="/Fileupload">
-                File upload
-              </Nav.Link>
-              <Nav.Link as={Link} to="/Chat">
-                Chat
-              </Nav.Link>
-              <Nav.Link as={Link} to="/" onClick={handleClickLogout}>
-                Logout
-              </Nav.Link>
-              <li>
-                <NotifyMe
-                  data={[
-                    {
-                      update: "Edward: helloworld",
-                      timestamp: 1596114688264,
-                    },
-                    {
-                      update: "Edward: wassup",
-                      timestamp: 1596119686811,
-                    },
-                    {
-                      update: "Edward: wassup",
-                      timestamp: 15961196868111,
-                    },
-                  ]}
-                  storageKey="notific_key"
-                  notific_key="timestamp"
-                  notific_value="update"
-                  heading="unread message"
-                  sortedByKey={false}
-                  // showDate={true}
-                  size={16}
-                  color="yellow"
-                />
-              </li>
-            </Nav>
-          )}
-        </Navbar.Collapse> */}
     </Navbar>
   );
 }

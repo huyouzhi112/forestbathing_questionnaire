@@ -4,7 +4,6 @@ import { Text } from 'react-native-paper'
 import { usernameValidator } from '../helpers/usernameValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { login } from '../api-calls/user-api-calls'
-import './login.css'
 
 export default function Login(props) {
     const [usertype, setUsertype] = useState("EPAU")
@@ -47,26 +46,6 @@ export default function Login(props) {
     }
 
     return (
-        // <form className="login-container">
-        //     <div className="row">
-        //         <input type="text" classname="inputText"></input>
-        //     </div>
-        //     <div className="row">
-        //         <input type="password" classname="inputText"></input>
-        //     </div>
-        //     <div className="row">
-        //         <a href="/resetPassword" >Forgot password?</a>
-        //     </div>
-        //     <div className="row">
-        //         <input type="submit" value="Login"/>
-        //     </div>
-        //     <div className="row">
-        //         <textare>Don't have an account?</textare>
-        //     </div>
-        //     <div className="row">
-        //         <a href="/register">Learn about Centivizer's 2RaceWithMe</a>
-        //     </div>            
-        // </form>
         <View style={styles.login_container}>
             <TouchableWithoutFeedback
                 onPress={() => setUsername({value: username.value, error: ''})}
@@ -141,11 +120,12 @@ const styles = StyleSheet.create({
     },
     inputView: {
         width: "80%",
+        maxWidth: "460px",
         borderRadius: 7,
         borderWidth: 2,
         borderColor: "#2B8D8D",
         height: 35,
-        marginBottom: "3%",
+        marginBottom: "2vh",
         justifyContent: "center",
         alignItems: "center",
         top: 30,
@@ -157,26 +137,25 @@ const styles = StyleSheet.create({
     },
     forgotContainer: {
         top: "5vh",
-        width: "100%"
+        width: "80%",
+        maxWidth: "460px",
     },
     forgotPassText: {
-        marginTop: "5%",
         color: "#2B8D8D",
         textDecorationLine: 'underline',
-        position: "relative",
-        left: "10%",
         fontWeight: "700"
     },
     forgot: {
         fontSize: 13,
     },
     loginButton: {
-        marginTop: "15%",
+        marginTop: "10vh",
         backgroundColor: "#2B8D8D",
         borderRadius: 30,
         paddingVertical: 10,
         paddingHorizontal: 12,
         width: "35%",
+        maxWidth: "200px",
         alignItems: "center",
         alignSelf: "center",
         justifyContent: "center",
