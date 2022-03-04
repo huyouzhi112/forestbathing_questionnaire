@@ -4,6 +4,8 @@ import { Text } from 'react-native-paper'
 import { usernameValidator } from '../helpers/usernameValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { login } from '../api-calls/user-api-calls'
+import './login.css'
+import AddToHomeScreen from "a2hs.js";
 
 export default function Login(props) {
     const [usertype, setUsertype] = useState("EPAU")
@@ -31,8 +33,8 @@ export default function Login(props) {
 
         login(usertype, username.value, password.value)
             .then((data) => {
-                setUsername({value: '', error: ''})
-                setPassword({value: '', error: ''})
+                setUsername({ value: '', error: '' })
+                setPassword({ value: '', error: '' })
                 // Do not need this option because after login, setIsLoggedIn is true then it will be redirect by the PublicRoute
                 // const url = `/user/${data.user.id}/chatMenu`
                 // props.history.push(url)
@@ -47,43 +49,50 @@ export default function Login(props) {
 
     return (
         <View style={styles.login_container}>
+            {AddToHomeScreen({
+                brandName: "2RaceWithMe",
+                fontFamily: "Tahoma, sans-serif",
+                backgroundColor: "#2B8D8D",
+                color: "white",
+                htmlContent: "Install <strong>2RaceWithMe</strong> on your device: tap share and <strong>Add to Home Screen</strong> ↓",
+            })}
             <TouchableWithoutFeedback
-                onPress={() => setUsername({value: username.value, error: ''})}
+                onPress={() => setUsername({ value: username.value, error: '' })}
             >
-                 <View style={styles.inputView}>
-                <TextInput
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete={false}
-                    style={styles.inputText}
-                    placeholder={ username.error === '' ? "User ID" : username.error}
-                    placeholderTextColor={ username.error === '' ? "#6C6C6C" : "#FF0000"}
-                    autoCapitalize="none"
-                    onChangeText={(val) => setUsername({ value: val, error: '' })}
-                    value={username.value}
-                    ref={usernameRef}
-                />
+                <View style={styles.inputView}>
+                    <TextInput
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete={false}
+                        style={styles.inputText}
+                        placeholder={username.error === '' ? "User ID" : username.error}
+                        placeholderTextColor={username.error === '' ? "#6C6C6C" : "#FF0000"}
+                        autoCapitalize="none"
+                        onChangeText={(val) => setUsername({ value: val, error: '' })}
+                        value={username.value}
+                        ref={usernameRef}
+                    />
                 </View>
             </TouchableWithoutFeedback>
 
             <TouchableWithoutFeedback
-                onPress={() => setPassword({value: password.value, error: ''})}
+                onPress={() => setPassword({ value: password.value, error: '' })}
             >
-            <View style={styles.inputView}>
-                <TextInput
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete={false}
-                    style={styles.inputText}
-                    placeholder={ password.error === '' ? "Password" : password.error}
-                    placeholderTextColor={ password.error === '' ? "#6C6C6C" : "#FF0000"}
-                    autoCapitalize="none"
-                    secureTextEntry={true}
-                    onChangeText={(val) => setPassword({ value: val, error: '' })}
-                    value={password.value}
-                    ref={passwordRef}
-                />
-            </View>
+                <View style={styles.inputView}>
+                    <TextInput
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete={false}
+                        style={styles.inputText}
+                        placeholder={password.error === '' ? "Password" : password.error}
+                        placeholderTextColor={password.error === '' ? "#6C6C6C" : "#FF0000"}
+                        autoCapitalize="none"
+                        secureTextEntry={true}
+                        onChangeText={(val) => setPassword({ value: val, error: '' })}
+                        value={password.value}
+                        ref={passwordRef}
+                    />
+                </View>
             </TouchableWithoutFeedback>
 
             <TouchableOpacity
