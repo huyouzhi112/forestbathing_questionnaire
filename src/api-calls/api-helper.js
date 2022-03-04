@@ -20,7 +20,7 @@ export function postData(url = "", method, data = {}) {
 
       if (!response.ok && response.status === 401 && !response.url.includes('login')) {
         console.log(response.url)
-        localStorage.clear();
+        clearStorage();
         window.location.reload();
         throw Error("Unauthorized");
       }
@@ -53,7 +53,7 @@ export function noBodyPostData(url = '', method) {
           .then(response => {
               if (!response.ok && response.status === 401 && !response.url.includes('login')) {
                 console.log(response.url)
-                localStorage.clear();
+                clearStorage();
                 window.location.reload();
                 throw Error("Unauthorized");
               }
@@ -137,5 +137,16 @@ export async function downloadCSV(startTime, endTime, userType, userId) {
   } catch (err) {
     console.error(err);
     alert(err.message);
+  }
+}
+
+/**
+ * Clear the local storage except for the __CLAIM_RESIDENT_TOKEN
+ */
+export function clearStorage() {
+  const claimResidentToken = localStorage.getItem("__CLAIM_RESIDENT_TOKEN");
+  localStorage.clear();
+  if (claimResidentToken) {
+    localStorage.setItem("__CLAIM_RESIDENT_TOKEN", claimResidentToken);
   }
 }
