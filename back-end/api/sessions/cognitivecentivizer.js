@@ -53,9 +53,66 @@ router.get('/braintagger/mole_duration/:pNum/:studyID', async (req, res) => {
 /*
 const participant = req.body.participant, req.body.session, req.body.studyId,req.body.games,req.body.game;
 */
+/**
+ * @swagger
+ * /api/cognitive-centivizer/braintagger/participant}:
+ *    post:
+ *      summary: Get the participant's current game state
+ *      description: Get the participant's current game state so that forced games order may be enforced.
+ *      tags:
+ *        - BrainTagger
+ *      parameters:
+ *        - name: participant
+ *          in: body
+ *          description: The participant number
+ *          required: true
+ *          type: string
+ *        - name: session
+ *          in: body
+ *          description: The session number
+ *          required: true
+ *          type: string
+ *        - name: studyId
+ *          in: body
+ *          description: The internal id of the study
+ *          required: true
+ *          type: string
+ *        - name: game
+ *          in: body
+ *          description: The game the user is playing
+ *          required: true
+ *          type: string
+ *        - name: games
+ *          in: body
+ *          description: The games that you want access information about
+ *          required: true
+ *          type: array
+ *      responses:
+ *        200:
+ *          description: Data fetched successfully
+ *          content:
+ *            application/json:
+ *              schema:
+ *                type: object
+ *                properties:
+ *                  success:
+ *                    type: boolean
+ *                  data:
+ *                    type: array
+ *                    items:
+ *                      type: object
+ *                      description: Contains a string:int pair for each game where the key is the game name (PascalCase), and the value 0 is unplayed, 1 is available to play, and 2 is barred.
+ *                      properties:
+ *                        order: 
+ *                          type: string
+ *                          description: string representation of JSON array of game names in the order they can be played. Format same as keys for rest of object.
+ *        500:
+ *          description: Interior Server Error
+ *
+ */
 router.post('/braintagger/participant', async function (req, res) {
   try {
-      let return_data = await participantGameState.getGameState(req.body.participant, req.body.session, req.body.studyId,req.body.games, req.body.game)
+      let return_data = await participantGameState.getGameState(req.body.participant, req.body.session, req.body.studyId, req.body.games, req.body.game)
 
       return res.status(200).json({
           success: true,
