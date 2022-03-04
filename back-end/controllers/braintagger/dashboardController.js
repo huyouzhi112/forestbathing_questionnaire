@@ -1,64 +1,136 @@
-// This is used for BrainTagger Dashboard fetching the nessary data (currently all used for LTC)
+// This is used for BrainTagger Dashboard fetching the nessary data
 
 const dbLtc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');
 const dbLtcTrials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
+const dbHam = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham');
+const dbHamTrials = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham_trials');
+const dbHamUser = require("../../sql/src/models/cognitive_centivizer_research/hamUsers");
 const { Sequelize, Op } = require('sequelize');
 const sequelize = require('sequelize');
 const tabletDb = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/braintagger_ltc_tablets');
 const { getLTCs } = require('./ltcController');
+const global = require('../globals');
 
 /**
  * Get the user related data
+ * @param {string} user_type The user type
  * @param {string} participantNumber The participant number
- * @param {string} ltcName The LTC name
- * @param {string} tabletId The tablet Id
+ * @param {string | undefined} ltcName The LTC name
+ * @param {string | undefined} tabletId The tablet Id
  * @returns Return a list of objects containing the game name, start time, end time, total trials and created at for the given participant
  */
-const getUserData = async (ltcName, tabletId, participantNumber) => {
-  const userData = await dbLtc.findAll({
-    where: { 
-      participantNumber: participantNumber,
-      LTCName: ltcName,
-      tabletID: tabletId
-    },
+const getUserData = async (user_type, ltcName, tabletId, participantNumber) => {
+  
+  const filterOptions = {
+    participantNumber: participantNumber
+  };
+  let db;
+  if (user_type === global.hamUser) {
+    // HAM
+    db = dbHam;
+  } else {
+    // LTC
+    db = dbLtc;
+    if (ltcName !== undefined) {
+      filterOptions.ltcName = ltcName 
+    }
+    if (tabletId !== undefined) {
+      filterOptions.tabletId = tabletId
+    }
+  }
+  const userData = await db.findAll({
+    where: filterOptions,
     attributes: ['name', 'startTime', 'endTime', 'createdAt', 'finalScore']
   });
-  // console.log(userData)
   return userData
 }
 
 /**
  * Get the top 8 player data for the given gameName and also data with given participant number
+ * @param {string} user_type The user type
  * @param {string} gameName The game name
  * @param {string} participantNumber The participant number
- * @param {string} ltcName The LTC name
- * @param {string} tabletId The tablet Id
+ * @param {string | undefined} ltcName The LTC name
+ * @param {string | undefined} tabletId The tablet Id
  * @returns An object containing scoreData of top 8 players and userData for the data played by given participant number
  */
-const getScoreData = async (ltcName, tabletId, gameName, participantNumber) => {
-  const scoreData = await dbLtc.findAll({
-    where: {
-      LTCName: ltcName,
-      tabletID: tabletId,
-      name: gameName
-    },
-    attributes: [
-      'participantNumber', 
-      [Sequelize.fn('max', Sequelize.col('finalScore')), 'finalScore']
-    ],
-    group: ['participantNumber'],
-    order: [
-      [sequelize.col('finalScore'), 'DESC']
-    ],
+const getScoreData = async (user_type, ltcName, tabletId, gameName, participantNumber) => {
 
-  });
+  let scoreData;
+  // HAM
+  if (user_type === global.hamUser) {
+    scoreData = await dbHam.findAll({
+      where: { name: gameName },
+      attributes: [
+        'userId',
+        'hamUser.nick_name',
+        'hamUser.first_name',
+        [Sequelize.fn('max', Sequelize.col('finalScore')), 'finalScore'],
+        // If we want their name
+        // [Sequelize.fn('concat', Sequelize.col('hamUser.first_name'), ' ', Sequelize.col('hamUser.last_name')), 'name']
+      ],
+      group: ['userId'],
+      order: [
+        [sequelize.col('finalScore'), 'DESC']
+      ],
+      include: [{
+        model: dbHamUser,
+        attributes: []
+      }],
+      raw: true,
+      nest: false
+    });
 
-  const returnData = {
-    userData: scoreData.find(d => d.participantNumber === participantNumber), // will be undefined if no such user
-    scoreData: scoreData.slice(0, Math.min(scoreData.length, 8))
+    const returnUserData = scoreData.find(d => d.userId === participantNumber); // will be undefined if no such user
+    const returnScoreData = scoreData.slice(0, Math.min(scoreData.length, 8));
+
+    returnScoreData.forEach(d => {
+      d.displayName = d.nick_name === null ? d.first_name : d.nick_name; // display on the screen
+      if (d.userId !== participantNumber) {
+        d.participantNumber = '';
+      } else {
+        d.participantNumber = d.userId;
+      }
+      delete d.first_name;
+      delete d.nick_name;
+      delete d.userId;
+    })
+
+    return {
+      userData: returnUserData,
+      scoreData: returnScoreData 
+    }
+  } else {
+    // LTC
+    const filterOptions = { name: gameName };
+    if (ltcName !== undefined) {
+      filterOptions.ltcName = ltcName 
+    }
+    if (tabletId !== undefined) {
+      filterOptions.tabletId = tabletId
+    }
+    scoreData = await dbLtc.findAll({
+      where: filterOptions,
+      attributes: [
+        'participantNumber',
+        [Sequelize.fn('max', Sequelize.col('finalScore')), 'finalScore']
+      ],
+      group: ['participantNumber'],
+      order: [
+        [sequelize.col('finalScore'), 'DESC']
+      ],
+      raw: true
+    });
+    const returnUserData = scoreData.find(d => d.participantNumber === participantNumber); // will be undefined if no such user
+    const returnScoreData = scoreData.slice(0, Math.min(scoreData.length, 8));
+    returnScoreData.forEach(d => {
+      d.displayName = d.participantNumber;
+    })
+    return {
+      userData: returnUserData,
+      scoreData: returnScoreData
+    };
   }
-  // console.log(returnData);
-  return returnData;
 }
 
 
@@ -67,7 +139,7 @@ const getScoreData = async (ltcName, tabletId, gameName, participantNumber) => {
  *  - accuracy = (correct hit + correct rejection) / (correct hit + correct rejection + false alarm + miss)
  *  - reaction time = median of reaction times for all trials
  * @param {List} data A list of objects with fields reactionTime, interactionType
- * @return An object with fields accuracy and reactionTime
+ * @return An object with fields accuracy and reactionTime.
  */
 const getAccuracyAndReactionTimeDataFromGame = (data) => {
   let numCorrect = 0;
@@ -76,44 +148,74 @@ const getAccuracyAndReactionTimeDataFromGame = (data) => {
     if (d.interactionType === 'correct hit' || d.interactionType === 'correct rejection') {
       numCorrect ++;
     }
-    reactionTimes.push(d.reactionTime)
+    if (d.interactionType === 'correct hit') {
+      reactionTimes.push(d.reactionTime)
+    }
   });
   reactionTimes.sort();
-  console.log(reactionTimes)
-  return {
-    accuracy: numCorrect / data.length,
-    reactionTime: reactionTimes.length === 0 ? 0 : reactionTimes[Math.floor(reactionTimes.length / 2)]
+  // Do not include this person iff it has 
+  if (reactionTimes.length > 0) {
+    return {
+      accuracy: numCorrect / data.length,
+      reactionTime: reactionTimes.length === 0 ? 0 : reactionTimes[Math.floor(reactionTimes.length / 2)]
+    }
+  } else {
+    return {
+      accuracy: 0,
+      reactionTime: -1
+    }
   }
+
 }
 
 
 /**
  * Get all accuracy and reaction time data with given game name
+ * @param {string} user_type The type of user
  * @param {string} gameName The name of a game
- * @param {string} ltcName The LTC name
- * @param {string} tabletId The tablet Id
+ * @param {string | undefined} ltcName The LTC name
+ * @param {string | undefined} tabletId The tablet Id
+ * @param {string} participantNumber The particpant number
  * @returns A list of objects with fields id, participantNumber, finalScore, reactionTime, and accuracy
  */
-const getAccuracyAndReactionTimeData = async (ltcName, tabletId, gameName) => {
-  const gameData = await dbLtc.findAll({
-    where: {
-      LTCName: ltcName,
-      tabletID: tabletId,
-      name: gameName
-    },
+const getAccuracyAndReactionTimeData = async (user_type, ltcName, tabletId, gameName, participantNumber) => {
+
+  const filterOptions = {
+    name: gameName
+  };
+  let db;
+  let dbTrials;
+  if (user_type === global.hamUser) {
+    // HAM
+    db = dbHam;
+    dbTrials = dbHamTrials;
+  } else {
+    // LTC
+    db = dbLtc;
+    dbTrials = dbLtcTrials;
+    if (ltcName !== undefined) {
+      filterOptions.ltcName = ltcName 
+    }
+    if (tabletId !== undefined) {
+      filterOptions.tabletId = tabletId
+    }
+  }
+
+  const gameData = await db.findAll({
+    where: filterOptions,
     attributes: ['id', 'participantNumber', 'finalScore', 'createdAt']
   });
 
   const data = [];
   for (let i = 0; i < gameData.length; i ++) {
-    const trialData = await dbLtcTrials.findAll({
+    const trialData = await dbTrials.findAll({
       where: {
         cognitiveCentivizerId: gameData[i].id,
       },
       attributes: ['reactionTime', 'interactionType']
     });
     data.push({
-      participantNumber: gameData[i].participantNumber,
+      participantNumber: user_type === global.hamUser && gameData[i].participantNumber !== participantNumber ? '' : gameData[i].participantNumber,
       finalScore: gameData[i].finalScore,
       createdAt: gameData[i].createdAt,
       ...getAccuracyAndReactionTimeDataFromGame(trialData)

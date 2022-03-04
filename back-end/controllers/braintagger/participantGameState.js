@@ -47,9 +47,10 @@ async function setGameState(name, moleDuration, participant, session, studyId) {
 
 
 async function getGameState(participant, session, studyId, games, game) {
-    // LTC  
-    if (studyId === "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") {
-      return await ltcController.getGameState(participant, studyId, games);
+    // LTC or HAM, currently, all the game starts from TagMeQuick, so we don't need the game state and we won't reach here.
+    if (studyId === "adb5fa0a-f7d8-4664-a756-af35bbc11ae5" || studyId === "098fd764-9c50-464e-adb8-e197314ed7c2") {
+      return;
+      // return await ltcController.getGameState(participant, studyId, games);
     }
     const pgs = await participant_game_state.findOne({ where: { participantNumber: participant, sessionNumber: session, studyId: studyId } });
     let return_data = null;
