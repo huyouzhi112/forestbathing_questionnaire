@@ -2,18 +2,18 @@
 import React, { Component, useState, useEffect } from "react";
 let friends = []
 // $(document).ready(async function () {
-    // let res = await getSpecific(localStorage.getItem('user_type'), localStorage.getItem('_id'));
-    // let final = []
-    // final = final.concat(res.friends)
-    // res.residentProfiles.forEach((r)=>{
-    //     final.push({friend:r})
-    // })
-    // final.forEach((f)=>{
-    //     if(f.friend){
-    //         friends.push(f)
-    //     }
-    // })
-    // friends.sort()
+    let res = await getSpecific(localStorage.getItem('user_type'), localStorage.getItem('_id'));
+    let final = []
+    final = final.concat(res.friends)
+    res.residentProfiles.forEach((r)=>{
+        final.push({friend:r})
+    })
+    final.forEach((f)=>{
+        if(f.friend){
+            friends.push(f)
+        }
+    })
+    friends.sort()
 // })
 function findFriend(friend_type, friend_id) {
     return friends.find((f) => {

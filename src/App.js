@@ -6,6 +6,7 @@ import 'react-pro-sidebar/dist/css/styles.css';
 import Layout from "./components/Layout";
 import PublicRoute from "./routes/PublicRoute";
 import PrivateRoute from "./routes/PrivateRoute";
+import io from 'socket.io-client';
 import { getResidentsOfEPAU } from "./api-calls/data-api-calls";
 
 //Import all components
@@ -42,10 +43,10 @@ const App = function () {
     // Selected resident to read the data, used in Profile and DataDashboard
     const [selectedResident, setSelectedResident] = useState({});
     const userId = localStorage.getItem('_id');
-
+    const [socket, setSocket] = useState(null);
     // Get the resident data, used in Profile, ChatMenu, DataDashboard 
     useEffect(() => {
-      if (isLoggedIn) {
+      // if (isLoggedIn) {
         getResidentsOfEPAU()
         .then(data => {
           const lst = [];
@@ -71,12 +72,25 @@ const App = function () {
             });
           }
           setResidentList(lst);
+          // let newSocket = io("https://stream.braintagger.com:3000/", {
+          let newSocket = io("http://localhost:3000/", {
+            // below are engine.IO options
+            transports: ['websocket'],
+            reconnection: true,             // whether to reconnect automatically
+            reconnectionAttempts: Infinity, // number of reconnection attempts before giving up
+            reconnectionDelay: 1000,        // how long to initially wait before attempting a new reconnection
+            reconnectionDelayMax: 5000,     // maximum amount of time to wait between reconnection attempts. Each attempt increases the reconnection delay by 2x along with a randomization factor
+            randomizationFactor: 0.5,
+          })
+          setSocket(newSocket);
+          // return () => newSocket.close();
         })
-      } else {
+      // } else {
         setResidentList([]);
         setSelectedResident({});
-      }
-    }, [isLoggedIn])
+      // }
+    }, [isLoggedIn, setSocket])
+
 
     return (
     <div className='app-container'>
@@ -95,9 +109,9 @@ const App = function () {
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/recordAudio/" exact component={RecordAudio} />
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
-                  </Layout>          
-                </Route>
-                <Route path="/:userId/chat/:residentId/videoCall" component={Call}></Route>
+                  </Layout>  
+                </Route>        
+                <Route path="/:userId/chat/:residentId/videoCall" exact render={(props) => <Call {...{ socket, ...props }}/>}></Route>
                 <Route path="/dashboard">
                   <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/data" exact render={(props) => <DataDashboard userInfo={selectedResident} residentList={residentList} {...props} />} />
