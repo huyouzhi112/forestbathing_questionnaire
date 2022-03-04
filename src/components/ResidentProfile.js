@@ -71,12 +71,16 @@ const styles = StyleSheet.create({
     },
     photo: {
         width: "60vw",
+        maxWidth: "200px",
         height: "60vw",
+        maxHeight: "200px",
         borderRadius: "50%",
     },
     circle: {
         width: "8vw",
+        maxWidth: "50px",
         height: "8vw",
+        maxHeight: "50px",
         borderRadius: 100 / 2,
         position: 'absolute',
         bottom: "8%",

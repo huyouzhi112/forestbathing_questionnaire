@@ -201,7 +201,7 @@ export class Chat extends Component {
   render() {
     const recordBg = "white";
     return (
-      <div>
+      <div style={{width: "100%"}}>
         <input
           type="file"
           accept="video/*"
@@ -212,19 +212,12 @@ export class Chat extends Component {
 
         <div
           style={{
+            height: "100vh", // TODO:
+            width: "100%",
             position: "relative",
-            height: "100vh",
           }}
         >
-          {/* <div
-            style={{
-              height: "70px",
-            }}
-          >
-            <ChatNavigation></ChatNavigation>
-          </div> */}
-
-
+  
           <div
             className="fileupload-container"
             style={{
@@ -296,6 +289,7 @@ export class Chat extends Component {
 
           <div
             style={{
+              width: "100%",
               height: "calc(100vh - 240px)",
               overflow: "auto",
             }}
@@ -313,17 +307,16 @@ export class Chat extends Component {
 
           <div
             style={{
-              height: "auto",
-              width: "100vw",
-              position: "fixed",
+              width: "100%",
+              position: "absolute",
               bottom: 0,
             }}
           >
-            <div style={{ marginLeft: "10px", marginRight: "10px", marginBottom: "12px" }}>
-              <table>
-                <tbody>
-                  <tr>
-                    <td style={{ width: "10%" }}>
+            <div style={{ width: "100%", marginLeft: "10px", marginRight: "10px", marginBottom: "12px" }}>
+              <table style={{ width: "100%", height: "100%"}}>
+                <tbody style={{ width: "100%"}}>
+                  <tr style={{ width: "100%", display:"flex"}}>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
                       <button
                         type="button"
                         className="fileupload-button"
@@ -332,7 +325,7 @@ export class Chat extends Component {
                         <AiOutlineSmile size={30} color={'#2B8D8D'} />
                       </button>
                     </td>
-                    <td style={{ width: "60%" }}>
+                    <td style={{ width: "60%"}}>
                       <View style={styles.inputContainer}>
                         <View style={styles.inputView}>
                           <TextInput
@@ -361,7 +354,7 @@ export class Chat extends Component {
                         </TouchableOpacity>
                       </View>
                     </td>
-                    <td style={{ width: "10%" }}>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
                       <button
                         onClick={
                           this.handleUploadAudio
@@ -373,7 +366,7 @@ export class Chat extends Component {
                         <FaMicrophone size={25} color={"#2B8D8D"} />
                       </button>
                     </td>
-                    <td style={{ width: "10%" }}>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
                       {" "}
                       <ImageUploader
                         onChange={async (pictureFiles) => {
@@ -383,14 +376,14 @@ export class Chat extends Component {
                         withLabel={false}
                         withIcon={false}
                         buttonText={<FaCamera size={25} color={"#2B8D8D"} />}
-                        fileContainerStyle={{ all: "initial" }}
+                        fileContainerStyle={{ all: "initial", display:"flex", alignItems: "center", justifyContent: "center"}}
                         labelStyles={{ all: "initial" }}
                         errorStyle={{ all: "initial" }}
                         buttonStyles={{ all: "initial" }}
                         buttonClassName="fileupload-button"
                       />
                     </td>
-                    <td style={{ width: "10%" }}>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
                       <button
                         onClick={() => {
                           this.upload.click();

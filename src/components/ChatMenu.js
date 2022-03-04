@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import "./style.css";
 import { TouchableOpacity, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
 // import ChatNavigation from "./ChatNavigation"
 import { AiOutlineSearch, AiOutlinePlus } from "react-icons/ai";
@@ -86,7 +85,7 @@ export class ChatMenu extends Component {
         key={chatListItem.id}
       >
         <Image style={styles.photo} source={{ uri: chatListItem.image}}/>
-        <Text style={{fontSize: 20, marginTop: 7, marginLeft: '5vw'}}>{chatListItem.id}</Text>
+        <Text style={{fontSize: 20, marginLeft: '5vw'}}>{chatListItem.id}</Text>
       </TouchableOpacity>)
       }
     });
@@ -148,7 +147,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row'
   },
   chatList_container: {
-    width: '100%',
+    width: '80%',
     top: '6vh',
   },
 
@@ -194,12 +193,14 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '8vh',
     flexDirection: 'row',
+    alignItems: 'center'
   },
   photo: {
     width: "10vw",
     height: "10vw",
+    maxWidth: "50px",
+    maxHeight: "50px",
     borderRadius: "50%",
-    marginLeft: "10%"
 },
 })
 
