@@ -7,6 +7,11 @@
   overflow-x: hidden !important;
 }
 
+.dashboard-container .title {
+  padding: 10px 0px 0px 10px;
+  font-weight: 500;
+}
+
 /* Summary card */
 
 .dashboard-container .summary-cards {
@@ -159,6 +164,23 @@
   background-color: #3f898d;
 }
 
+.download-wrapper {
+  padding: 0 10px;
+}
+
+.download-button {
+  width: 100%;
+  padding: 5px 0;
+}
+
+.download-button .download-button:active {
+  background-color: #3f898d;
+}
+
+.download-wrapper-filter {
+  display: none;
+}
+
 @media screen and (min-width: 768px) {
   .data-wrapper {
     display: flex;
@@ -188,7 +210,17 @@
   }
 }
 
-@media screen and (min-width: 1240px) {
+@media screen and (min-width: 850px) {
+  .download-wrapper {
+    display: none;
+  }
+
+  .download-wrapper-filter {
+    display: inline-block;
+  }
+}
+
+@media screen and (min-width: 1500px) {
   .dashboard-container .summary-cards .bg {
     max-height: 300px;
   }

@@ -7,24 +7,27 @@ import {
 } from "react-pro-sidebar";
 import Navbar from "./Navbar";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { useHistory } from "react-router-dom";
 import {
   faComment, 
   faChartBar,
   faCog,
   faSignOutAlt,
-  faGamepad,
-  faUser,
-  faUserFriends,
+  faUser
 } from "@fortawesome/free-solid-svg-icons";
 import { logout } from '../api-calls/user-api-calls';
 
-const SidebarMenuItem = ({ icon, title, linkTo, onClick }) => {
+const SidebarMenuItem = ({ icon, title, linkTo, onClick, history, reload }) => {
   return (
     <MenuItem onClick={() => {
       if (onClick !== undefined) {
         onClick();
       }
-      window.location = linkTo;
+      if (reload) {
+        window.location = linkTo;
+      } else {
+        history.push(linkTo);
+      }
     }}>
       <div className='menu-item'>
         <FontAwesomeIcon className='menu-item-icon' icon={icon} />
@@ -39,6 +42,7 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
   // Left sidebar
   const [leftToggled, setLeftToggled] = useState(false);
   const [rightToggled, setRightToggled] = useState(false);
+  const history = useHistory();
 
   return (
     <div className='layout-wrapper'>
@@ -58,12 +62,12 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
               <p className='header-title'>Centivizer</p>
             </div>
             <Menu>
-              <SidebarMenuItem icon={faChartBar} title="Dashboard" linkTo="/dashboard/data" />
+              {/* <SidebarMenuItem icon={faChartBar} title="Dashboard" linkTo="/dashboard/data" />
               <SidebarMenuItem icon={faGamepad} title="Game" linkTo="/dashboard/data" />
-              <SidebarMenuItem icon={faUser} title="Profile" linkTo="/dashboard/data" />
-              <SidebarMenuItem icon={faUserFriends} title="Friends" linkTo="/dashboard/data" />
-              <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/dashboard/data" />
-              <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} />
+              <SidebarMenuItem icon={faUserFriends} title="Friends" linkTo="/dashboard/data" /> */}
+              <SidebarMenuItem icon={faUser} title="Profile" linkTo="/dashboard/profile" history={history} />
+              <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/dashboard/data" history={history} />
+              <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} history={history} />
             </Menu>
           </ProSidebar>
         </div>
@@ -83,8 +87,8 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
             collapsedWidth={250}
           >
             <Menu iconShape='circle'>
-              <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/dashboard/${userId}/userProfile`} />
-              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" />
+              <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/dashboard/${userId}/userProfile`} history={history} />
+              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" reload={true} history={history} />
             </Menu>
           </ProSidebar>
         </div>

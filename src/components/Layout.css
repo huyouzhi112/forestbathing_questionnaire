@@ -47,7 +47,7 @@
 
 .layout-wrapper .sidebar-wrapper .menu-item {
   text-align: center;
-  color: #ADADAD;
+  color: #4e4e4e;
   display: flex;
   align-items: center;
 }
@@ -62,11 +62,8 @@
 }
 
 .layout-wrapper .sidebar-wrapper .menu-item-body {
-  position: absolute;
-  left: 30%;
   font-size: 1.3rem;
-  font-weight: 500;
-  color: #000000;
+  font-weight: 400;
 }
 
 /* Copy from the react-pro-sidebar source code so it won't toggle the sidebar when it reaches to the breakpoint */

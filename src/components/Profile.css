@@ -1,0 +1,28 @@
+.profile-wrapper {
+  background-color: #F6F6F6;
+  height: 100%;
+  width: 100%;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.profile-wrapper .profile-content {
+  padding: 10px;
+}
+
+.profile-wrapper .title {
+  font-weight: 500;
+}
+
+.profile-wrapper .view-button {
+  color: #3EB4BA;
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 10px;
+}
+
+.profile-wrapper .view-button:hover {
+  background-color: #17A2B8;
+  color: white;
+}

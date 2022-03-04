@@ -32,6 +32,7 @@ import { productArray } from './Graph/graphTimeHelper';
 import {
   Row
 } from "react-bootstrap";
+import { downloadCSV } from '../api-calls/api-helper';
  
 ChartJS.register(
   CategoryScale,
@@ -61,8 +62,10 @@ const SummaryCard = ({ icon, data, additionalDescription }) => {
 };
 
 
-const DataDashboard = ({ }) => {
+const DataDashboard = ({ userInfo, residentList, history }) => {
   
+  const { userId, userType } = userInfo;
+
   // no timezone offset
   const convertTime = (timeString) => {
     const newDate = new Date(timeString);
@@ -71,7 +74,6 @@ const DataDashboard = ({ }) => {
   }
   const [residentData, setResidentData] = useState(null);
   const [residentsData, setResidentsData] = useState([]);
-  const userId = localStorage.getItem('_id');
   // const timeFilterOptions = ['Between', 'Before', 'After'];
   // const defaultTimeFilterOption = timeFilterOptions[0];
   // const [selectedTimeFilterOption, setSelectedTimeFilterOption] = useState(defaultTimeFilterOption);
@@ -80,17 +82,26 @@ const DataDashboard = ({ }) => {
 
 
   useEffect(() => {
-    getResidentData(userId)
-    .then(data => {
-      console.log('game data', data);
-      setResidentData(data);
-    })
-    getResidentsData(userId)
-    .then(data => {
-      console.log('residents data', data);
-      setResidentsData(data);
-    });
-  }, [])
+    if (residentList) {   
+      console.log('residentList', residentList);
+      getResidentData(userId, userType)
+      .then(data => {
+        console.log('game data', data);
+        if (data === undefined) {
+          history.push('/dashboard/profile');
+        } else {
+          setResidentData(data);
+          setSelectedStartTime(convertTime(data.dateDuration.startDate.split('T')[0]));
+          setSelectedEndTime(convertTime(data.dateDuration.endDate.split('T')[0]));
+          getResidentsData(userId, residentList)
+          .then(data => {
+            console.log('residents data', data);
+            setResidentsData(data);
+          });
+        }
+      })
+    }
+  }, [residentList])
 
   // const handleChangeTimeFilterOption = (e) => {
   //   setSelectedStartTime(null);
@@ -101,15 +112,31 @@ const DataDashboard = ({ }) => {
   const handleFilterTime = () => {
     const startTime = selectedStartTime !== null ? selectedStartTime.toISOString().split('T')[0] : '';
     const endTime = selectedEndTime !== null ? selectedEndTime.toISOString().split('T')[0] : '';
-    getResidentDataWithTimeFilter(startTime, endTime, userId)
+    getResidentDataWithTimeFilter(startTime, endTime, userId, userType)
     .then(data => {
       console.log('Time filtered data', data);
       setResidentData({...residentData, ...data});
     })
   }
 
+  const handleDownloadGameData = async () => {
+    const startTime = selectedStartTime !== null ? selectedStartTime.toISOString().split('T')[0] : '';
+    const endTime = selectedEndTime !== null ? selectedEndTime.toISOString().split('T')[0] : '';
+    const blob = await downloadCSV(startTime, endTime, userType, userId);
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      const downloadLink = document.createElement('a');
+      downloadLink.href = url;
+      downloadLink.download = "report.csv";
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+    }
+  }
+
   return (
     <div className='dashboard-container'>
+      { userInfo && <h3 className='title'>{`${userInfo.userType === "user-data" ? "User ID: " : "Unit ID: "} ${userInfo.userId}`}</h3> }
       <div className='summary-cards'>
         <img src="/asset/dataDashboardBackground2.png" className='bg' />
         <div className='data-wrapper'>
@@ -155,9 +182,19 @@ const DataDashboard = ({ }) => {
             <button onClick={handleFilterTime} className='button filter-button'>
               Filter
             </button>
+            <div className='download-wrapper-filter'>
+              <button onClick={handleDownloadGameData} className='button filter-button'>
+                Download
+              </button>
+            </div>
           </div>
         <div className='opacity-div'>
         </div>
+      </div>
+      <div className='download-wrapper'>
+        <button onClick={handleDownloadGameData} className='button download-button'>
+          Download
+        </button>
       </div>
       {residentData &&
 

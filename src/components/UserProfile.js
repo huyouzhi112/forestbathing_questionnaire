@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { TouchableOpacity, StyleSheet, View, TextInput, Text, Image } from 'react-native'
 import { AiOutlineLeft, AiFillCamera } from "react-icons/ai";
-import { useHistory } from "react-router-dom";
+
 import { logout } from '../api-calls/user-api-calls'
 
 export default function UserProfile(props) {
@@ -12,8 +12,7 @@ export default function UserProfile(props) {
     const [jointime, setJointime] = useState("")
     const [status, setStatus] = useState("offline")
     
-    let history = useHistory()
-    
+
 
     useEffect(() => {
         // initialize the resident information
@@ -29,7 +28,7 @@ export default function UserProfile(props) {
     const onLogoutPressed = () => {
         console.log("logout button pressed")
         logout()
-        history.push("/")
+        window.location = '/';
     }
 
     return (
