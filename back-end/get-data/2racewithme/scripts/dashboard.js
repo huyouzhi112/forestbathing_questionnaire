@@ -258,6 +258,8 @@ async function main(){
         const shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
         let currentWeek = -1
 
+        let startYear = userData.startYear
+
         let sundays = userData.sundays || []
         let dateFormatSundays = []
         for (let i = 0; i < sundays.length; i++) {
@@ -396,7 +398,7 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'solo',
-                data: minutesInYear[currYearMinutes-2021],
+                data: minutesInYear[currYearMinutes-startYear],
                 backgroundColor:"#60b4b8"
             },
             {
@@ -491,13 +493,13 @@ async function main(){
                 minutesBarChart.update();
             }
             else if (on_yearly_minutes_chart) {
-                if (currYearMinutes > 2021)
+                if (currYearMinutes > startYear)
                     currYearMinutes--;
                 for (let i = 0; i < 12; i++) {
                     minutesBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    minutesBarChart.data.datasets[0].data.push(yearlyMinutesArrayCopy[currYearMinutes-2021][i])
+                    minutesBarChart.data.datasets[0].data.push(yearlyMinutesArrayCopy[currYearMinutes-startYear][i])
                 }
                 yearNameMinutes = currYearMinutes
                 document.getElementById('timeFrameMinutes').innerHTML = yearNameMinutes
@@ -542,7 +544,7 @@ async function main(){
                     minutesBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    minutesBarChart.data.datasets[0].data.push(yearlyMinutesArrayCopy[currYearMinutes-2021][i])
+                    minutesBarChart.data.datasets[0].data.push(yearlyMinutesArrayCopy[currYearMinutes-startYear][i])
                 }
                 yearNameMinutes = currYearMinutes
                 document.getElementById('timeFrameMinutes').innerHTML = yearNameMinutes
@@ -645,7 +647,7 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'Average Speed',
-                data: speedInYear[currYearSpeed-2021],
+                data: speedInYear[currYearSpeed-startYear],
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -735,13 +737,13 @@ async function main(){
                 averageSpeedBarChart.update();
             }
             else if (on_yearly_speed_chart) {
-                if (currYearSpeed > 2021)
+                if (currYearSpeed > startYear)
                     currYearSpeed--;
                 for (let i = 0; i < 12; i++) {
                     averageSpeedBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    averageSpeedBarChart.data.datasets[0].data.push(yearlyAverageSpeedArrayCopy[currYearSpeed-2021][i])
+                    averageSpeedBarChart.data.datasets[0].data.push(yearlyAverageSpeedArrayCopy[currYearSpeed-startYear][i])
                 }
                 yearNameAverageSpeed = currYearSpeed
                 document.getElementById('timeFrameAverageSpeed').innerHTML = yearNameAverageSpeed
@@ -786,7 +788,7 @@ async function main(){
                     averageSpeedBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    averageSpeedBarChart.data.datasets[0].data.push(yearlyAverageSpeedArrayCopy[currYearSpeed-2021][i])
+                    averageSpeedBarChart.data.datasets[0].data.push(yearlyAverageSpeedArrayCopy[currYearSpeed-startYear][i])
                 }
                 yearNameAverageSpeed = currYearSpeed
                 document.getElementById('timeFrameAverageSpeed').innerHTML = yearNameAverageSpeed
@@ -882,7 +884,7 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'Distance',
-                data: deepCopy(yearlyDistanceArray[currYearDistance-2021]),
+                data: deepCopy(yearlyDistanceArray[currYearDistance-startYear]),
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -967,13 +969,13 @@ async function main(){
                 distanceBarChart.update();
             }
             else if (on_yearly_distance_chart) {
-                if (currYearDistance > 2021)
+                if (currYearDistance > startYear)
                     currYearDistance--;
                 for (let i = 0; i < 12; i++) {
                     distanceBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    distanceBarChart.data.datasets[0].data.push(yearlyDistanceArray[currYearDistance-2021][i])
+                    distanceBarChart.data.datasets[0].data.push(yearlyDistanceArray[currYearDistance-startYear][i])
                 }
                 yearNameDistance = currYearDistance
                 document.getElementById('timeFrameDistance').innerHTML = yearNameDistance
@@ -1018,7 +1020,7 @@ async function main(){
                     distanceBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    distanceBarChart.data.datasets[0].data.push(yearlyDistanceArray[currYearDistance-2021][i])
+                    distanceBarChart.data.datasets[0].data.push(yearlyDistanceArray[currYearDistance-startYear][i])
                 }
                 yearNameDistance = currYearDistance
                 document.getElementById('timeFrameDistance').innerHTML = yearNameDistance

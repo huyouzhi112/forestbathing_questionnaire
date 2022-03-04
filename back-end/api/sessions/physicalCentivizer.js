@@ -671,7 +671,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
 
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays, startYear}
             })
         }else{
             return res.status(200).json({
