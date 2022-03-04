@@ -45,6 +45,7 @@ const Profile = ({ residentList, setSelectedResident, history }) => {
         // Clear the __CLAIM_RESIDENT_TOKEN
         localStorage.removeItem("__CLAIM_RESIDENT_TOKEN");
         window.history.replaceState(null, null, window.location.pathname);
+        location.reload();
       })
     }
   }, []);
