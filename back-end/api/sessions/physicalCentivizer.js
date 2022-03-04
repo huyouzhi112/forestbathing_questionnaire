@@ -704,6 +704,9 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
         }
         let date1 = new Date(req.query.startTime)
         let date2 = new Date(req.query.endTime)
+        // Next day
+        date2.setHours(0, 0, 0, 0);
+        date2.setDate(date2.getDate() + 1);   
         let data = []
         const dataType = req.params.dataType
         if (dataType == 'user-data') {
@@ -712,7 +715,10 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
                 where: {
                     user_id: req.params.userId,
                     timestamp: {
-                        [Op.between]: [date1.toISOString(), date2.toISOString()]
+                        // [Op.between]: [date1.toISOString(), date2.toISOString()]
+                        // Op.between: date1 <= data <= date2 but we want date1 <= data < date2 + 1
+                        [Op.gte]: date1, // lower bound, inclusive
+                        [Op.lt]: date2 // upper bound, exclusive 
                     }
                 },
                 order: [
@@ -725,7 +731,9 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
                 where: {
                     unit_id: req.params.userId,
                     timestamp: {
-                        [Op.between]: [date1.toISOString(), date2.toISOString()]
+                        // [Op.between]: [date1.toISOString(), date2.toISOString()]
+                        [Op.gte]: date1, // lower bound, inclusive
+                        [Op.lt]: date2 // upper bound, exclusive 
                     }
                 },
                 order: [
