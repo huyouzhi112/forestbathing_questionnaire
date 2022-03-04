@@ -64,7 +64,7 @@ function getDuraionInMinutes(events) {
  *               score: 
  *                  type: number
  *               level:
- *                  type: number
+ *                  type: string
  *     responses:
  *       201:
  *         description: "Session recorded successfully"
