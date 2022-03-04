@@ -73,11 +73,11 @@ router.route('/')
                 }else if(event.typeOfInteraction == 'gameMode'){
                     event_json.gameMode = event.interaction;
                 }else if(event.typeOfInteraction.substring(0,6) == 'vidSta'){
-                    var date = new Date(0); 
+                    let date = new Date(0); 
                     date.setUTCSeconds(event.interaction); //Converting the UTC epoch string to datetime
                     event_json.vidStart = date;
                 }else if(event.typeOfInteraction.substring(0,6) == 'vidEnd'){
-                    var date = new Date(0); 
+                    let date = new Date(0); 
                     date.setUTCSeconds(event.interaction); //Converting the UTC epoch string to datetime
                     event_json.vidSEnd = date;
                 }
@@ -141,7 +141,7 @@ router.get('/game-data',checkAuth, async function(req, res)  {
         try {
             switch (req.userData.user_type) {
 
-                case global.admin:
+                case global.admin: {
                     const admin = await AdminSQL.findByPk(req.userData.userID)
                     unitDetails = await PhysicalUnitManagerSQL.findAll({
                         where:{managerId : admin.id},
@@ -166,7 +166,7 @@ router.get('/game-data',checkAuth, async function(req, res)  {
                         query += ` WHERE unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
                     }
                     break;
-                case global.EPAU:
+                } case global.EPAU: {
                     const epau = await EPAUSQL.findByPk(req.userData.userID,
                         { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
                     );
@@ -185,7 +185,7 @@ router.get('/game-data',checkAuth, async function(req, res)  {
                         query += ` WHERE unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
                     
                     break;
-                case global.system:
+                } case global.system:
                 default:
                     break
 
@@ -237,14 +237,14 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
                     message: "Invalid Time"
                 });
             }
-            // If valid, we increment the endTime by one day
-            endTime.setHours(0, 0, 0, 0);
-            endTime.setDate(endTime.getDate() + 1);   
-            // console.log(endTime);
-            timeFilterOptions = {
-                [Op.gte]: startTime, // lower bound, inclusive
-                [Op.lt]: endTime // upper bound, exclusive
-                // [Op.between]: [startTime, endTime]
+            // If valid, we increment the endTime by one day
+            endTime.setHours(0, 0, 0, 0);
+            endTime.setDate(endTime.getDate() + 1);   
+            // console.log(endTime);
+            timeFilterOptions = {
+                [Op.gte]: startTime, // lower bound, inclusive
+                [Op.lt]: endTime // upper bound, exclusive
+                // [Op.between]: [startTime, endTime]
             }
         // If we only have the startTime, so get all the data >= startTime
         } else if (req.query.startTime) {
@@ -267,11 +267,11 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
                     message: "Invalid Time"
                 });
             }
-            // If valid, we increment the endTime by one day
-            endTime.setHours(0, 0, 0, 0);
-            endTime.setDate(endTime.getDate() + 1);   
-            timeFilterOptions = {
-                [Op.lt]: endTime
+            // If valid, we increment the endTime by one day
+            endTime.setHours(0, 0, 0, 0);
+            endTime.setDate(endTime.getDate() + 1);   
+            timeFilterOptions = {
+                [Op.lt]: endTime
             }
         } else {
             timeFilterOptions = null;
