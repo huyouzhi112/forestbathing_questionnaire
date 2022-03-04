@@ -77,3 +77,65 @@ function handleErrors(response) {
   }
   return response;
 }
+
+function createCSV(titles, data) {
+  let csvString = ''
+  for (let title in titles) {
+      csvString += titles[title] + ','
+
+  }
+  csvString += "\n"
+  let result = createCSVFromCompleteArray(titles, data)
+  // console.log(result)
+  csvString += result
+
+  let blob = new Blob([csvString], { type: "text/plain;charset=utf-8" })
+  return blob
+}
+
+/* 
+    Array who's values' keys don't change
+*/
+function createCSVFromCompleteArray(titles, data) {
+  titles = Object.keys(titles);
+  result = ""
+  for (const row of data) {
+      for (const key of titles) {
+          // need to do this incase there's a comma
+          let field = String(row[key])
+          if (field.includes(',')) {
+              // Do this to escape the commas and quotes
+              field = field.replace(/"/g, '')
+              field = "\"" + field + "\""
+          }
+          result += field + ',';
+      }
+      result += "\n";
+  }
+  return result
+}
+
+
+/**
+ * 
+ * @param {string} startTime The start time of the report
+ * @param {string} endTime The end time of the report
+ * @param {string} userType The user type pathname i.e. unit-data or user-data
+ * @param {string} userId The user id
+ */
+export async function downloadCSV(startTime, endTime, userType, userId) {
+  try {
+    const res = await noBodyPostData(`physical-centivizer/report/${userType}/${userId}?startTime=${startTime}&endTime=${endTime}`, "GET");
+    if (res.report.length !== 0) {
+      let titles = {};
+      let report = res.report;
+      Object.keys(report[0]).forEach((title) => titles[title] = title)
+      return createCSV(titles, report)
+    } else {
+      alert("No data found.");
+    }
+  } catch (err) {
+    console.error(err);
+    alert(err.message);
+  }
+}

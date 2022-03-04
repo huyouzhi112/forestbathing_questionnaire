@@ -32,6 +32,7 @@ import { productArray } from './Graph/graphTimeHelper';
 import {
   Row
 } from "react-bootstrap";
+import { downloadCSV } from '../api-calls/api-helper';
  
 ChartJS.register(
   CategoryScale,
@@ -90,6 +91,8 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
           history.push('/dashboard/profile');
         } else {
           setResidentData(data);
+          setSelectedStartTime(convertTime(data.dateDuration.startDate.split('T')[0]));
+          setSelectedEndTime(convertTime(data.dateDuration.endDate.split('T')[0]));
           getResidentsData(userId, residentList)
           .then(data => {
             console.log('residents data', data);
@@ -114,6 +117,21 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
       console.log('Time filtered data', data);
       setResidentData({...residentData, ...data});
     })
+  }
+
+  const handleDownloadGameData = async () => {
+    const startTime = selectedStartTime !== null ? selectedStartTime.toISOString().split('T')[0] : '';
+    const endTime = selectedEndTime !== null ? selectedEndTime.toISOString().split('T')[0] : '';
+    const blob = await downloadCSV(startTime, endTime, userType, userId);
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      const downloadLink = document.createElement('a');
+      downloadLink.href = url;
+      downloadLink.download = "report.csv";
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+    }
   }
 
   return (
@@ -164,9 +182,19 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
             <button onClick={handleFilterTime} className='button filter-button'>
               Filter
             </button>
+            <div className='download-wrapper-filter'>
+              <button onClick={handleDownloadGameData} className='button filter-button'>
+                Download
+              </button>
+            </div>
           </div>
         <div className='opacity-div'>
         </div>
+      </div>
+      <div className='download-wrapper'>
+        <button onClick={handleDownloadGameData} className='button download-button'>
+          Download
+        </button>
       </div>
       {residentData &&
 
