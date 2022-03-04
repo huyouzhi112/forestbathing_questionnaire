@@ -164,6 +164,23 @@
   background-color: #3f898d;
 }
 
+.download-wrapper {
+  padding: 0 10px;
+}
+
+.download-button {
+  width: 100%;
+  padding: 5px 0;
+}
+
+.download-button .download-button:active {
+  background-color: #3f898d;
+}
+
+.download-wrapper-filter {
+  display: none;
+}
+
 @media screen and (min-width: 768px) {
   .data-wrapper {
     display: flex;
@@ -190,6 +207,16 @@
 
   .time-filter-wrapper {
     gap: 30px;
+  }
+}
+
+@media screen and (min-width: 850px) {
+  .download-wrapper {
+    display: none;
+  }
+
+  .download-wrapper-filter {
+    display: inline-block;
   }
 }
 
