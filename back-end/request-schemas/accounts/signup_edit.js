@@ -266,6 +266,15 @@ exports.braintagger_researcher_platform_user_POST_schema = Joi.object().keys({
   organization: organization,
 });
 
+exports.healthyAgeMart_user_POST_schema = Joi.object().keys({
+  username: username,
+  password: password.required(),
+  email: email.required(),
+  first_name: first_name.required(),
+  middle_name: middle_name,
+  last_name: last_name.required(),
+})
+
 exports.battleShipUser_POST_schema = Joi.object().keys({
   avatar: Joi.string().optional(),
   username: username,

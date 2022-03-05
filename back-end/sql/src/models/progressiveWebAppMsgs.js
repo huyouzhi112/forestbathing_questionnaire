@@ -9,17 +9,10 @@ module.exports = sequelize.define("progressiveWebAppMsgs", {
     defaultValue: Sequelize.UUIDV4,
     primaryKey: true,
   },
-  createdAt: Sequelize.DATE,
-  updatedAt: Sequelize.DATE,
   userEmail: {
     type: Sequelize.STRING,
     allowNull: false
   },
-  username: {
-    type: Sequelize.STRING,
-    allowNull: false
-  },
-  user_type: Sequelize.STRING,
   userFirstName: {
     type: Sequelize.STRING,
     allowNull: false
@@ -28,17 +21,14 @@ module.exports = sequelize.define("progressiveWebAppMsgs", {
     type: Sequelize.STRING,
     allowNull: false
   },
-  recipientUsername: { 
-    type: Sequelize.STRING,
-    allowNull: false
-  },
+  userType: Sequelize.STRING,
   recipientUserId: {
     type: Sequelize.STRING,
-    allowNull: false
+    allowNull: true
   },
   recipientUnitId: {
     type: Sequelize.STRING,
-    allowNull: false
+    allowNull: true
   },
   isNew: {
     type: Sequelize.BOOLEAN,
@@ -47,4 +37,6 @@ module.exports = sequelize.define("progressiveWebAppMsgs", {
   },
   message: Sequelize.STRING,
   date: Sequelize.DATE,
+  createdAt: Sequelize.DATE,
+  updatedAt: Sequelize.DATE,
 });

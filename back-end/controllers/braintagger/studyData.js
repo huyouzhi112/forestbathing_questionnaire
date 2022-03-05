@@ -82,7 +82,8 @@ const tagme_ltc = require('../../sql/src/models/cognitive_centivizer_research/st
 const tagme_ltc_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc_trials');
 require('../../sql/src/associations/associations_ltc');
 
-const ltcController = require('./ltcController');
+// const ltcController = require('./ltcController');
+const participantMoleDuration = require("./participantMoleDuration");
 
 const tagme_ham = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham');
 const tagme_ham_trials = require('../../sql/src/models/cognitive_centivizer_research/studies/ham/tagme_ham_trials');
@@ -120,9 +121,12 @@ async function recordGameData(data) {
     // console.log(preData.trials,preData.studyId, preData.name);
     let recorded;
 
-    // LTC
-    if (preData.studyId === "adb5fa0a-f7d8-4664-a756-af35bbc11ae5") {
-      recorded = await ltcController.setGameState(preData.participantNumber, preData.studyId, preData.name, preData.trials, preData.moleDuration);
+    // LTC or HAM
+    if (preData.studyId === "adb5fa0a-f7d8-4664-a756-af35bbc11ae5" || preData.studyId === "098fd764-9c50-464e-adb8-e197314ed7c2") {
+      await participantMoleDuration.postMoleDuration(preData.participantNumber, preData.studyId, preData.name, preData.moleDuration, data.LTCName, data.tabletID);
+      recorded = true;
+      // Don't need the game state to lock / unlock game since we always start with TagMeQuick
+      // recorded = await ltcController.setGameState(preData.participantNumber, preData.studyId, preData.name, preData.trials, preData.moleDuration);
     } else {
       recorded = await participantGameState.setGameState(preData.name, preData.moleDuration, preData.participantNumber, preData.sessionNumber, preData.studyId)
         // if(!recorded) {
@@ -220,6 +224,7 @@ async function recordGameData(data) {
         delete preData.sessionNumber;
         delete preData.blockNumber;
         preData.rewardCondition = data.rewardCondition
+        preData.userId = data.userId;
         if (preData.name.includes("TagMeAgain")) {
             preData.nBack = data.nBack
             preData.maxMoleNum = data.maxMoleNum

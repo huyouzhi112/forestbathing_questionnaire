@@ -22,22 +22,20 @@ userLastName: {
     type: Sequelize.STRING,
     allowNull: false
 },
-filename: {
-    type: Sequelize.STRING,
-    allowNull: false
-},
-path: {
-    type: Sequelize.STRING,
-    allowNull: false
-},
-date: Sequelize.DATE,
-createdAt: Sequelize.DATE,
-updatedAt: Sequelize.DATE,
+userType: Sequelize.STRING,
 recipientUserId: {
+  type: Sequelize.STRING,
+  allowNull: true
+},
+recipientUnitId: {
+  type: Sequelize.STRING,
+  allowNull: true
+},
+filename: {
   type: Sequelize.STRING,
   allowNull: false
 },
-recipientUnitId: {
+path: {
   type: Sequelize.STRING,
   allowNull: false
 },
@@ -53,7 +51,10 @@ isNew: {
 title: {
     type: Sequelize.STRING,
     allowNull: true
-}
+},
+date: Sequelize.DATE,
+createdAt: Sequelize.DATE,
+updatedAt: Sequelize.DATE,
 });
 
 "use strict";
