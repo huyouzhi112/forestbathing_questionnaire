@@ -39,6 +39,8 @@ const errors_list = require('../../controllers/errors');
  *                 required: true
  *               unitType:
  *                 type: string
+ *               mostImproved:
+ *                 type: boolean
  *     responses:
  *       200:
  *         description: "Data fetched successfully"
@@ -62,38 +64,64 @@ const errors_list = require('../../controllers/errors');
  */
  router.post('/', checkAuth, async function (req, res) {
         try{
-            console.log(req.userData)
             if (req.userData.user_type != global.battle_ship.user) {
                 return res.status(403).json({
                     success: false,
                     message: "Unauthorized"
                 })
             }
-            const sessions = await BattleShipSessionSQL.findAll({
-                where:{
-                    ...req.body
-                },
-                order: [
-                    ['timestamp', 'DESC'],
-                    ['score', 'DESC']
-                ],
-            })
-            const users = await UserSQL.findAll()
             let leaderBoard = {}
-            for(let session of sessions){
-                if(!leaderBoard[session.userId]){
-                    leaderBoard[session.userId]={
-                        score: session.score,
-                        username: users.find(user=>user.id == session.userId).username
+            const users = await UserSQL.findAll()
+            if(req.body.mostImproved){
+                const sessions = await BattleShipSessionSQL.findAll({
+                    order: [
+                        ['timestamp', 'DESC']
+                    ],
+                })
+                for(let session of sessions){
+                    if(!leaderBoard[session.userId]){
+                        let userSessions = sessions.filter(sess=>sess.userId == session.userId)
+                        let improvement = 0
+                        for(let i=1;i<userSessions.length;i++){
+                            improvement += userSessions[i-1].score - userSessions[i].score
+                        }
+                        leaderBoard[session.userId]={
+                            score: session.score,
+                            improvement,
+                            username: users.find(user=>user.id == session.userId).username
+                        }
                     }
                 }
-                else if(leaderBoard[session.userId].hasImproved == null){
-                    if(leaderBoard[session.userId].score > session.score)
-                        leaderBoard[session.userId].hasImproved = true
-                    else
-                        leaderBoard[session.userId].hasImproved = true
+                Object.entries(leaderBoard).sort((a,b)=>b[1].improvement-a[1].improvement).forEach(item=>{
+                    leaderBoard[item[0]] = item[1]
+                })
+            }
+            else{
+                const sessions = await BattleShipSessionSQL.findAll({
+                    where:{
+                        ...req.body
+                    },
+                    order: [
+                        ['timestamp', 'DESC'],
+                        ['score', 'DESC']
+                    ],
+                })
+                for(let session of sessions){
+                    if(!leaderBoard[session.userId]){
+                        leaderBoard[session.userId]={
+                            score: session.score,
+                            username: users.find(user=>user.id == session.userId).username
+                        }
+                    }
+                    else if(leaderBoard[session.userId].hasImproved == null){
+                        if(leaderBoard[session.userId].score > session.score)
+                            leaderBoard[session.userId].hasImproved = true
+                        else
+                            leaderBoard[session.userId].hasImproved = true
+                    }
                 }
             }
+            
             return res.status(200).json({
                 success: true,
                 message: 'Data fetched successfully',
