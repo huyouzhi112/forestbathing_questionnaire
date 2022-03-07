@@ -115,6 +115,7 @@ router.post('/', checkAuth,
             if (req.body.sessionType == "SESSION_START") {
                 const currentUser = await UserSQL.findByPk(req.userData.userID);
                 const equipment = await EquipmentSQL.findByPk(req.body.unitId);
+                await BattleShipSessionSQL.sync({alter:true})
                 await BattleShipSessionSQL.create({
                     userId: req.userData.userID,
                     age: currentUser.age,
@@ -124,9 +125,11 @@ router.post('/', checkAuth,
                     level: req.body.level,
                     unitId: req.body.unitId,
                     unitType: equipment.type,
-                    timestamp: currentTimestamp
+                    timestamp: currentTimestamp,
+                    division: currentUser.division
                 })
             } else if (req.body.sessionType == "SESSION_STOP") {
+                const currentUser = await UserSQL.findByPk(req.userData.userID);
                 const currentSession = await BattleShipSessionSQL.findOne({
                     where:{
                         userId: req.userData.userID,
@@ -148,6 +151,13 @@ router.post('/', checkAuth,
                     score: req.body.score,
                     duration: getDuraionInMinutes(events)
                 })
+                let userLevel = currentUser.level.split('-').map(item=>Number(item))
+                let currentLevel = currentSession.level.split('-')
+                if(req.body.score>0 && (currentLevel[0]>userLevel[0] || currentLevel[1]>userLevel[1])){
+                    await currentUser.update({
+                        level: currentSession.level
+                    })
+                }
             }
             return res.status(201).json({
                 success: true,
