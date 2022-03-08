@@ -311,12 +311,12 @@ router.post("/login", async function (req, res) {
   }
 });
 
-router.post('/logout',
+router.get('/logout',
      function (req, res) {
     logout.logout(req, res, braintaggerResearcherUsers);
 });
 
-router.post("/getProjects/:projectID", async (req, res) => {
+router.get("/getProjects/:projectID", async (req, res) => {
   if (req.params.projectID) {
     let data = await braintaggerResearcherProjects.findAll({
       where: {
@@ -327,15 +327,25 @@ router.post("/getProjects/:projectID", async (req, res) => {
   };
 });
 
-
-router.post("/getMyProjects/:userID", async (req, res) => {
-  if (req.params.projectID) {
+router.get("/getMyProjects/:userID", async (req, res) => {
+  if (req.params.userID) {
     let data = await braintaggerResearcherProjects.findAll({
       where: {
         creatorId: req.params.userID,
       },
     });
     return res.status(200).json({success: true, data: data});
+  };
+});
+
+router.get("/deleteProjects/:projectID", async (req, res) => {
+  if (req.params.projectID) {
+    let data = await braintaggerResearcherProjects.destroy({
+      where: {
+        id: req.params.projectID,
+      },
+    });
+    return res.status(200).json({success: true});
   };
 });
 
