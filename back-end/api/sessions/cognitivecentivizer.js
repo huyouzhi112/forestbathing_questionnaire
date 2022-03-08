@@ -12,6 +12,8 @@ const { UniqueConstraintError } = require("sequelize");
 const participantGameState = require("../../controllers/braintagger/participantGameState.js")
 const participantMoleDuration = require("../../controllers/braintagger/participantMoleDuration.js");
 
+const braintaggerResearcherProjects = require("../../sql/src/models/braintaggerResearcherProjects");
+
 /**
  * Route that retrieves the mole duration data for all the game
  */
@@ -42,6 +44,12 @@ router.get('/braintagger/mole_duration/:pNum/:studyID', async (req, res) => {
     });
   }
 });
+
+app.get("/braintagger/games", (req, res) => {
+    let data = await braintaggerResearcherProjects.findAll({});
+    return res.status(200).json({success: true, data: data});
+});
+ 
 
 
 /**
