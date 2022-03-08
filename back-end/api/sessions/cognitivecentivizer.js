@@ -45,7 +45,7 @@ router.get('/braintagger/mole_duration/:pNum/:studyID', async (req, res) => {
   }
 });
 
-app.get("/braintagger/games", (req, res) => {
+router.post("/braintagger/games", async (req, res) => {
     let data = await braintaggerResearcherProjects.findAll({});
     return res.status(200).json({success: true, data: data});
 });

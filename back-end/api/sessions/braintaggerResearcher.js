@@ -316,7 +316,7 @@ router.post('/logout',
     logout.logout(req, res, braintaggerResearcherUsers);
 });
 
-router.post("/getProjects/:projectID", (req, res) => {
+router.post("/getProjects/:projectID", async (req, res) => {
   if (req.params.projectID) {
     let data = await braintaggerResearcherProjects.findAll({
       where: {
@@ -328,7 +328,7 @@ router.post("/getProjects/:projectID", (req, res) => {
 });
 
 
-router.post("/getMyProjects/:userID", (req, res) => {
+router.post("/getMyProjects/:userID", async (req, res) => {
   if (req.params.projectID) {
     let data = await braintaggerResearcherProjects.findAll({
       where: {
