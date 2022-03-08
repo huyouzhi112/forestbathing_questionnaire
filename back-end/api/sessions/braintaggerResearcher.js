@@ -311,7 +311,7 @@ router.post("/login", async function (req, res) {
   }
 });
 
-router.get('/logout',
+router.post('/logout',
      function (req, res) {
     logout.logout(req, res, braintaggerResearcherUsers);
 });
