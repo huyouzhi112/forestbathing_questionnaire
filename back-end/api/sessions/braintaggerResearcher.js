@@ -316,4 +316,28 @@ router.post('/logout',
     logout.logout(req, res, braintaggerResearcherUsers);
 });
 
+router.post("/getProjects/:projectID", (req, res) => {
+  if (req.params.projectID) {
+    let data = await braintaggerResearcherProjects.findAll({
+      where: {
+        id: req.params.projectID,
+      },
+    });
+    return res.status(200).json({success: true, data: data});
+  };
+});
+
+
+router.post("/getMyProjects/:userID", (req, res) => {
+  if (req.params.projectID) {
+    let data = await braintaggerResearcherProjects.findAll({
+      where: {
+        creatorId: req.params.userID,
+      },
+    });
+    return res.status(200).json({success: true, data: data});
+  };
+});
+
+
 module.exports = router;
