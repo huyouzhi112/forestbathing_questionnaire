@@ -347,15 +347,17 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
             let timesPlayed = 0;
             let video = "";
             let startedButNotEnded = false;
+            let curVideo = null;
             userData.forEach(data => {
                 // start the game
-                if (video === '' && data.video_starts !== 0) {
+                if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
                     video = data.video_title;
                     startTime = data.timestamp;
                     startedButNotEnded = true;
+                    curVideo = video;
                 }
                 // end the game
-                if (video === data.video_title && data.video_ends !== 0) {
+                if (video === data.video_title && data.video_ends > 0) {
                     totalTime += data.timestamp - startTime;
                     startTime = 0;
                     timesPlayed ++;
@@ -541,16 +543,20 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let currYear;
             let currYearIndex = 0;
 
+            let curVideo = null;
+
             userData.forEach(data=>{
-                if(video === "" && data.video_starts !== 0){
+                if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
+                //if(video === "" && data.video_starts !== 0){
                     video = data.video_title
                     startTime = data.timestamp
                     startedButNotEnded = true
+                    curVideo = video;
                 }
                 if(video !== ""){
                     speedArray.push(data.pedals*distancePerPedal*3600/5)
                 }
-                if(video === data.video_title && data.video_ends !== 0){
+                if(video === data.video_title && data.video_ends > 0){
                     speed[video] = speedArray
                     let averageSpeed = 0;
                     if (speedArray.length != 0) {
@@ -705,9 +711,9 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
         let date1 = new Date(req.query.startTime)
         let date2 = new Date(req.query.endTime)
         // Next day
-        date2.setHours(0, 0, 0, 0);
-        date2.setDate(date2.getDate() + 1);   
-        let data = []
+        date2.setHours(0, 0, 0, 0);
+        date2.setDate(date2.getDate() + 1);
+        let data = [] 
         const dataType = req.params.dataType
         if (dataType == 'user-data') {
             data = await race_with_me_data.findAll({
