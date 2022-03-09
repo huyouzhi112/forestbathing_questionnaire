@@ -156,7 +156,7 @@
                 },
                 redirect: 'follow', // manual, *follow, error
                 referrer: 'no-referrer', // no-referrer, *client,
-                body: JSON.stringify({ltcName: document.getElementById('ltcName').value, tabletId: document.getElementById('tabletId').value})
+                body: JSON.stringify({ltcName: document.getElementById('owningLTCName').value, tabletId: document.getElementById('tabletId').value})
             })
             const theresponse = await response.json()
             console.log(theresponse);
