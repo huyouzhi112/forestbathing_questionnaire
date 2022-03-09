@@ -18,6 +18,10 @@ const PrivateRoute = ({ isLoggedIn, userTypes, component: Component, ...restProp
     // And only valid if we pass in the userTypes
     if (userTypes && !userTypes.includes(localStorage.getItem('user_type')) && !window.location.href.includes('/dashboard/profile')) {
       return <Route {...restProps} render={props => <Redirect to={'/dashboard/profile'} />} />
+    } else if (localStorage.getItem('user_type') != 'EPAU' && window.location.href.includes('/dashboard/profile?token')) {
+      // it's only for EPAU
+      localStorage.removeItem('__CLAIM_RESIDENT_TOKEN');
+      return <Route {...restProps} render={props => <Redirect to={'/dashboard/profile'} />} />
     }
 
     if (Component) {
