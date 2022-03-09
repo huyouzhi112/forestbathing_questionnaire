@@ -32,6 +32,7 @@ router.post("/", async function (req, res) {
       projectEndDate: data.projectEndDate,
       projectVisibility: data.projectVisibility,
       projectEmailVisibility: data.projectEmailVisibility,
+      creatorId: data.creatorId,
       inviteMembers: data.inviteMembers,
       inviteMemberEmail: data.inviteMemberEmail,
       inviteMembersAccountType: data.inviteMembersAccountType,
@@ -45,7 +46,15 @@ router.post("/", async function (req, res) {
       participantCognitiveDecline: data.participantCognitiveDecline,
       gameDifficulty: data.gameDifficulty,
       sysRec: data.sysRec,
-      gameParameters: data.gameParameters,
+      gameQuick: data.gameQuick,
+      gameOnly: data.gameOnly,
+      gameAgainEasy: data.gameAgainEasy,
+      gameAgainMedium: data.gameAgainMedium,
+      gameAgainHard: data.gameAgainHard,
+      gameSwitch: data.gameSwitch,
+      gameWhere: data.gameWhere,
+      gameSame: data.gameSame,
+      gameBigger: data.gameBigger,
       participantID: data.participantID,
       projectDescriptionPage: data.projectDescriptionPage,
       projectDemographicInfo: data.projectDemographicInfo,
@@ -306,5 +315,39 @@ router.post('/logout',
      function (req, res) {
     logout.logout(req, res, braintaggerResearcherUsers);
 });
+
+router.get("/getProjects/:projectID", async (req, res) => {
+  if (req.params.projectID) {
+    let data = await braintaggerResearcherProjects.findAll({
+      where: {
+        id: req.params.projectID,
+      },
+    });
+    return res.status(200).json({success: true, data: data});
+  };
+});
+
+router.get("/getMyProjects/:userID", async (req, res) => {
+  if (req.params.userID) {
+    let data = await braintaggerResearcherProjects.findAll({
+      where: {
+        creatorId: req.params.userID,
+      },
+    });
+    return res.status(200).json({success: true, data: data});
+  };
+});
+
+router.get("/deleteProjects/:projectID", async (req, res) => {
+  if (req.params.projectID) {
+    let data = await braintaggerResearcherProjects.destroy({
+      where: {
+        id: req.params.projectID,
+      },
+    });
+    return res.status(200).json({success: true});
+  };
+});
+
 
 module.exports = router;

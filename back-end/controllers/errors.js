@@ -482,7 +482,6 @@ exports.future_feature = function(res){
 exports.not_admin_of_linkedAccount = function(res, linkedAccountID){
     return res.status(401).json({
         success: false,
-        message: 'Unauthorized',
         message: 'This account is not authorized as the admin of linkedAccount ID: ' + linkedAccountID
     });
 }
@@ -490,7 +489,6 @@ exports.not_admin_of_linkedAccount = function(res, linkedAccountID){
 exports.not_admin_of_resident = function(res, residentID){
     return res.status(401).json({
         success: false,
-        message: 'Unauthorized',
         message: 'This account is not authorized as the admin of resident ID: ' + residentID
     });
 }

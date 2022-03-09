@@ -22,6 +22,7 @@ module.exports = sequelize.define("braintaggerResearcherProjects", {
   projectVisibility: Sequelize.STRING,
   projectEmailVisibility: Sequelize.STRING,
   // ----- Members Page ------
+  creatorId: Sequelize.STRING,
   inviteMembers: Sequelize.STRING,
   inviteMemberEmail: Sequelize.STRING,
   inviteMembersAccountType: Sequelize.STRING,
@@ -40,8 +41,16 @@ module.exports = sequelize.define("braintaggerResearcherProjects", {
   gameDifficulty: Sequelize.STRING,
   sysRec: Sequelize.STRING, // figure out if we need this
   // Game Parameters
-  gameParameters: Sequelize.STRING,
-  // Experiment Process
+  gameQuick: Sequelize.STRING,
+  gameOnly: Sequelize.STRING,
+  gameAgainEasy: Sequelize.STRING,
+  gameAgainMedium: Sequelize.STRING,
+  gameAgainHard: Sequelize.STRING,
+  gameSwitch: Sequelize.STRING,
+  gameWhere: Sequelize.STRING,
+  gameSame: Sequelize.STRING,
+  gameBigger: Sequelize.STRING,
+// Experiment Process
   participantID: Sequelize.STRING,
   projectDescriptionPage: Sequelize.STRING,
   projectDemographicInfo: Sequelize.STRING,

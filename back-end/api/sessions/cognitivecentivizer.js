@@ -12,6 +12,8 @@ const { UniqueConstraintError } = require("sequelize");
 const participantGameState = require("../../controllers/braintagger/participantGameState.js")
 const participantMoleDuration = require("../../controllers/braintagger/participantMoleDuration.js");
 
+const braintaggerResearcherProjects = require("../../sql/src/models/braintaggerResearcherProjects");
+
 /**
  * Route that retrieves the mole duration data for all the game
  */
@@ -43,6 +45,12 @@ router.get('/braintagger/mole_duration/:pNum/:studyID', async (req, res) => {
   }
 });
 
+router.get("/braintagger/games", async (req, res) => {
+    let data = await braintaggerResearcherProjects.findAll({});
+    return res.status(200).json({success: true, data: data});
+});
+ 
+
 
 /**
  * This route returns the participant's current game state so that forced games order may be enforced.
@@ -53,9 +61,66 @@ router.get('/braintagger/mole_duration/:pNum/:studyID', async (req, res) => {
 /*
 const participant = req.body.participant, req.body.session, req.body.studyId,req.body.games,req.body.game;
 */
+/**
+ * @swagger
+ * /api/cognitive-centivizer/braintagger/participant}:
+ *    post:
+ *      summary: Get the participant's current game state
+ *      description: Get the participant's current game state so that forced games order may be enforced.
+ *      tags:
+ *        - BrainTagger
+ *      parameters:
+ *        - name: participant
+ *          in: body
+ *          description: The participant number
+ *          required: true
+ *          type: string
+ *        - name: session
+ *          in: body
+ *          description: The session number
+ *          required: true
+ *          type: string
+ *        - name: studyId
+ *          in: body
+ *          description: The internal id of the study
+ *          required: true
+ *          type: string
+ *        - name: game
+ *          in: body
+ *          description: The game the user is playing
+ *          required: true
+ *          type: string
+ *        - name: games
+ *          in: body
+ *          description: The games that you want access information about
+ *          required: true
+ *          type: array
+ *      responses:
+ *        200:
+ *          description: Data fetched successfully
+ *          content:
+ *            application/json:
+ *              schema:
+ *                type: object
+ *                properties:
+ *                  success:
+ *                    type: boolean
+ *                  data:
+ *                    type: array
+ *                    items:
+ *                      type: object
+ *                      description: Contains a string:int pair for each game where the key is the game name (PascalCase), and the value 0 is unplayed, 1 is available to play, and 2 is barred.
+ *                      properties:
+ *                        order: 
+ *                          type: string
+ *                          description: string representation of JSON array of game names in the order they can be played. Format same as keys for rest of object.
+ *        500:
+ *          description: Interior Server Error
+ *
+ */
 router.post('/braintagger/participant', async function (req, res) {
   try {
-      let return_data = await participantGameState.getGameState(req.body.participant, req.body.session, req.body.studyId,req.body.games, req.body.game)
+      let return_data = await participantGameState.getGameState(req.body.participant, req.body.session, req.body.studyId, req.body.games, req.body.game)
 
       return res.status(200).json({
           success: true,
@@ -169,6 +234,8 @@ router.get('/braintagger/leaderboard/:studyID/:gameName/:pNum/:total/:isPractice
     }
 })
 
+// LTC Routes
+
 const ltcController = require('../../controllers/braintagger/ltcController.js');
 /**
  * Route that retrieves the list of ltc names.
@@ -176,7 +243,7 @@ const ltcController = require('../../controllers/braintagger/ltcController.js');
  * @param {string} path - Path added to this router's URL
  * @param {callback=getltcNames} dataInserter - Express middleware.
  */
- router.get('/braintagger/ltcNames', async function (req, res) {
+ router.get('/braintagger/ltc/names', async function (req, res) {
     try {
         let names = await ltcController.getLTCs();
         return res.status(200).json({
@@ -184,16 +251,80 @@ const ltcController = require('../../controllers/braintagger/ltcController.js');
             body: names
         })
     } catch (err) {
-        if(!err.code){
-            err.code = 500;
-        }
-        logger.debug("Error: "+err.message)
-        return res.status(err.code).json({
-            success: false,
-            message: err.message
-        })
+        return errorStatus(err, res);
     }
 })
 
+router.put('/braintagger/ltc/names', async function (req, res) {
+    try {
+        let ltc = await ltcController.createLTC(req.body.ltcName);
+        return res.status(200).json({
+            success: true,
+            body: ltc
+        })
+    } catch (err) {
+        return errorStatus(err, res);
+    }
+})
+
+router.get('/braintagger/ltc/tabletIds/:ltcName', async function (req, res) {
+    try {
+        let tabletIds = await ltcController.getTabletIds(req.params.ltcName);
+        return res.status(200).json({
+            success: true,
+            body: tabletIds
+        })
+    } catch (err) {
+        return errorStatus(err, res);
+    }
+})
+
+router.get('/braintagger/ltc/alltabletIds', async function (req, res) {
+    try {
+        let tablets = await ltcController.getAllTabletIds();
+        return res.status(200).json({
+            success: true,
+            body: tablets
+        })
+    } catch (err) {
+        return errorStatus(err, res);
+    }
+})
+
+router.put('/braintagger/ltc/tabletIds', async function (req, res) {
+    try {
+        let tabletId = req.body.tabletId ? req.body.tabletId : ltcController.getNextTabletID();
+        let ltc = await ltcController.createTablet(req.body.ltcName, tabletId);
+        return res.status(200).json({
+            success: true,
+            body: ltc
+        })
+    } catch (err) {
+        return errorStatus(err, res);
+    }
+})
+
+router.get('/braintagger/ltc/nextTabletId', async function (req, res) {
+    try {
+        let tabletId = await ltcController.getNextTabletID(req.params.ltcName);
+        return res.status(200).json({
+            success: true,
+            body: tabletId
+        })
+    } catch (err) {
+        return errorStatus(err, res);
+    }
+})
+
+function errorStatus(err, res) {
+    if(!err.code){
+        err.code = 500;
+    }
+    logger.debug("Error: "+err.message);
+    return res.status(err.code).json({
+        success: false,
+        message: err.message
+    })
+}
 
 module.exports = router;
