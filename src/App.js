@@ -6,7 +6,7 @@ import 'react-pro-sidebar/dist/css/styles.css';
 import Layout from "./components/Layout";
 import PublicRoute from "./routes/PublicRoute";
 import PrivateRoute from "./routes/PrivateRoute";
-import { getResidentsOfEPAU } from "./api-calls/data-api-calls";
+import { getResidents } from "./api-calls/data-api-calls";
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
@@ -45,7 +45,7 @@ const App = function () {
     // Get the resident data, used in Profile, ChatMenu, DataDashboard 
     useEffect(() => {
       if (isLoggedIn) {
-        getResidentsOfEPAU()
+        getResidents(localStorage.getItem('user_type'))
         .then(data => {
           const lst = [];
           if (data.residentProfiles) {

@@ -6,13 +6,16 @@ import { passwordValidator } from '../helpers/passwordValidator'
 import { login } from '../api-calls/user-api-calls'
 import './login.css'
 import AddToHomeScreen from "a2hs.js";
+import { DropDownList } from "@progress/kendo-react-dropdowns";
 
 export default function Login(props) {
-    const [usertype, setUsertype] = useState("EPAU")
     const [username, setUsername] = useState({ value: '', error: '' })
     const [password, setPassword] = useState({ value: '', error: '' })
     const usernameRef = useRef()
     const passwordRef = useRef()
+
+    const loginUserTypes = ['EPAU', 'admin'];
+    const [selectedUserType, setSelectedUserType] = useState(loginUserTypes[0]);
 
     const onLoginPressed = async (e) => {
         e.preventDefault()
@@ -31,7 +34,7 @@ export default function Login(props) {
             return
         }
 
-        login(usertype, username.value, password.value)
+        login(selectedUserType, username.value, password.value)
             .then((data) => {
                 setUsername({ value: '', error: '' })
                 setPassword({ value: '', error: '' })
@@ -65,7 +68,7 @@ export default function Login(props) {
                         autoCorrect={false}
                         autoComplete={false}
                         style={styles.inputText}
-                        placeholder={username.error === '' ? "User ID" : username.error}
+                        placeholder={username.error === '' ? "Username" : username.error}
                         placeholderTextColor={username.error === '' ? "#6C6C6C" : "#FF0000"}
                         autoCapitalize="none"
                         onChangeText={(val) => setUsername({ value: val, error: '' })}
@@ -94,6 +97,13 @@ export default function Login(props) {
                     />
                 </View>
             </TouchableWithoutFeedback>
+
+            <DropDownList
+              className='input-user-type'
+              data={loginUserTypes}
+              defaultValue={selectedUserType}
+              onChange={e => setSelectedUserType(e.value)}
+            />
 
             <TouchableOpacity
                 onPress={() => console.log('forgot')}
