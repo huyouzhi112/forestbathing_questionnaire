@@ -6,7 +6,7 @@ import 'react-pro-sidebar/dist/css/styles.css';
 import Layout from "./components/Layout";
 import PublicRoute from "./routes/PublicRoute";
 import PrivateRoute from "./routes/PrivateRoute";
-import { getResidentsOfEPAU } from "./api-calls/data-api-calls";
+import { getResidents } from "./api-calls/data-api-calls";
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
@@ -45,7 +45,7 @@ const App = function () {
     // Get the resident data, used in Profile, ChatMenu, DataDashboard 
     useEffect(() => {
       if (isLoggedIn) {
-        getResidentsOfEPAU()
+        getResidents(localStorage.getItem('user_type'))
         .then(data => {
           const lst = [];
           if (data.residentProfiles) {
@@ -88,12 +88,12 @@ const App = function () {
                 <PublicRoute isLoggedIn={isLoggedIn} path="/register" exact component={Register} />
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId" exact component={Chat} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chatMenu" exact render={(props) => <ChatMenu chatList={residentList} {...props} />} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/recordAudio/" exact component={RecordAudio} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} userTypes={["EPAU"]} path="/user/:userId/chat/:recipientId" exact component={Chat} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} userTypes={["EPAU"]} path="/user/:userId/chatMenu" exact render={(props) => <ChatMenu chatList={residentList} {...props} />} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} userTypes={["EPAU"]} path="/user/:userId/chat/:recipientId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} userTypes={["EPAU"]} path="/user/:userId/chat/:recipientId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} userTypes={["EPAU"]} path="/user/:userId/chat/:recipientId/recordAudio/" exact component={RecordAudio} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} userTypes={["EPAU"]} path="/user/:userId/chat/:recipientId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
                   </Layout>          
                 </Route>
                 <Route path="/dashboard">

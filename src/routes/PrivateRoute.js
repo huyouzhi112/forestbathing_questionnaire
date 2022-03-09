@@ -8,10 +8,18 @@ const useQuery = () => {
 }
 
 
-const PrivateRoute = ({ isLoggedIn, component: Component, ...restProps }) => {
+const PrivateRoute = ({ isLoggedIn, userTypes, component: Component, ...restProps }) => {
   const query = useQuery();
 
   if (isLoggedIn) {
+
+    // If the userTypes does not include the current login user type, then redirect to the home page
+    // But if may cause an infinite loop the link is not the home page as well 
+    // And only valid if we pass in the userTypes
+    if (userTypes && !userTypes.includes(localStorage.getItem('user_type')) && !window.location.href.includes('/dashboard/profile')) {
+      return <Route {...restProps} render={props => <Redirect to={'/dashboard/profile'} />} />
+    }
+
     if (Component) {
       return <Route {...restProps} render={props => <Component {...props} />} />
     } else {

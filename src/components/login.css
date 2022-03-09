@@ -52,6 +52,35 @@ h1 {
     top: 30;
 }
 
+.input-user-type {
+  width: 80%;
+  max-width: 460px;
+  bottom: 30px;
+  top: 30px;
+  height: 35;
+}
+
+.input-user-type .k-input {
+  margin-left: 2.5%;
+}
+
+.input-user-type .k-dropdown-wrap {
+  border-width: 2px;
+  border-radius: 7px;
+  border-color: #2B8D8D;
+  background-color: transparent;
+}
+
+.k-select {
+  background-color: white;
+  color: #60B4B8;
+}
+
+.k-list .k-item.k-state-selected, 
+.k-list .k-item.k-state-selected:hover,
+.k-list .k-item.k-state-selected:active {
+  background-color:#60B4B8;
+}
 
 /* },
 

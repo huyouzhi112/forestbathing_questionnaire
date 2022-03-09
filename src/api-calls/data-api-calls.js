@@ -193,11 +193,20 @@ export async function loadChatHistory(unitId, userId) {
 }
 
 
-// get residents of EPAU
-export async function getResidentsOfEPAU() {
+// get all residents of EPAU
+export async function getResidents(userType) {
+  console.log('userType', userType);
     try{
-        const res = await noBodyPostData(`EPAU/${localStorage.getItem("_id")}`, "GET")
-        const UnitDetailsResponse = await noBodyPostData(`EPAU/${localStorage.getItem("_id")}/units`, "GET")
+        if (userType === "admin") {
+          const res = await noBodyPostData(`${userType}/${localStorage.getItem("_id")}/residents`, "GET");
+          return {
+            residentProfiles: res.residentProfiles,
+            unitDetails: res.unitDetails
+          }
+        }
+        // EPAU
+        const res = await noBodyPostData(`${userType}/${localStorage.getItem("_id")}`, "GET")
+        const UnitDetailsResponse = await noBodyPostData(`${userType}/${localStorage.getItem("_id")}/units`, "GET")
         return {residentProfiles : res.residentProfiles,
             unitDetails : UnitDetailsResponse.unitDetails
         };

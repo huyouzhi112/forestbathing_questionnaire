@@ -142,7 +142,7 @@ export default function RegisterScreen(props) {
             autoCapitalize="none"
             autoCorrect={false}
             style={styles.inputText}
-            placeholder={ username.error === '' ? "User ID" : username.error}
+            placeholder={ username.error === '' ? "Username" : username.error}
             placeholderTextColor={ username.error === '' ? "#6C6C6C" : "#FF0000"}
             autoCapitalize="none"
             onChangeText={(val) => setUsername({ value: val, error: '' })}
