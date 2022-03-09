@@ -283,6 +283,7 @@ exports.battleShipUser_POST_schema = Joi.object().keys({
   age: age,
   gender: Joi.string().valid(["Undisclosed","Male","Female","Others"]),
   deviceId: Joi.string().min(1).max(30).alphanum(),
+  division: Joi.string().optional()
 });
 exports.battleShipAdmin_POST_schema = Joi.object().keys({
   username: username,

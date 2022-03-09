@@ -58,4 +58,7 @@ module.exports = sequelize.define("battleShipSessions", {
     groupId: {
         type: Sequelize.STRING
     },
+    division: {
+        type: Sequelize.STRING
+    },
 })

@@ -55,6 +55,8 @@ const errors_list = require('../../controllers/errors');
  *                 type: string
  *                 minLength: 1
  *                 maxLength: 30
+ *               division:
+ *                 type: string
  *             example:
  *               username: BrianNej
  *               password: Pass1@
@@ -79,7 +81,6 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
         if (!strongRegex.test(req.body.password)) {
             return errors_list.password_too_weak(res);
         }
-
         const newUser = helper.encryptUserPassword(req.body.password);
         try {
             await UserSQL.sync({alter:true})
@@ -92,7 +93,8 @@ router.post('/signup', celebrate({ body: SignupEditValidation.battleShipUser_POS
                 deviceId: req.body.deviceId,
                 gender: req.body.gender,
                 age: req.body.age || -1,
-                groupId: ''
+                groupId: '',
+                division: req.body.division || ''
             });
             return res.status(201).json({
                 success: true,
