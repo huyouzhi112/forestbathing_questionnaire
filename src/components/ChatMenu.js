@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { TouchableOpacity, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
 // import ChatNavigation from "./ChatNavigation"
 import { AiOutlineSearch, AiOutlinePlus } from "react-icons/ai";
-import { getResidentsOfEPAU } from "../api-calls/data-api-calls"
+import { getResidents } from "../api-calls/data-api-calls"
 
 export class ChatMenu extends Component {
   constructor(props) {
