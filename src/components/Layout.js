@@ -3,7 +3,8 @@ import "./Layout.css";
 import {
   ProSidebar,
   Menu,
-  MenuItem
+  MenuItem,
+
 } from "react-pro-sidebar";
 import Navbar from "./Navbar";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -17,7 +18,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { logout } from '../api-calls/user-api-calls';
 
-const SidebarMenuItem = ({ icon, title, linkTo, onClick, history, reload }) => {
+const SidebarMenuItem = ({ icon, title, linkTo, onClick, history, reload, setTogged }) => {
   return (
     <MenuItem onClick={() => {
       if (onClick !== undefined) {
@@ -28,6 +29,7 @@ const SidebarMenuItem = ({ icon, title, linkTo, onClick, history, reload }) => {
       } else {
         history.push(linkTo);
       }
+      setTogged(false);
     }}>
       <div className='menu-item'>
         <FontAwesomeIcon className='menu-item-icon' icon={icon} />
@@ -65,9 +67,9 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
               {/* <SidebarMenuItem icon={faChartBar} title="Dashboard" linkTo="/dashboard/data" />
               <SidebarMenuItem icon={faGamepad} title="Game" linkTo="/dashboard/data" />
               <SidebarMenuItem icon={faUserFriends} title="Friends" linkTo="/dashboard/data" /> */}
-              <SidebarMenuItem icon={faUser} title="Profile" linkTo="/dashboard/profile" history={history} />
-              <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/dashboard/data" history={history} />
-              <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} history={history} />
+              <SidebarMenuItem icon={faUser} title="Profile" linkTo="/dashboard/profile" history={history} setTogged={setLeftToggled} />
+              <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/dashboard/data" history={history} setTogged={setLeftToggled} />
+              <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} history={history} setTogged={setLeftToggled} />
             </Menu>
           </ProSidebar>
         </div>
@@ -87,8 +89,8 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
             collapsedWidth={250}
           >
             <Menu iconShape='circle'>
-              <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/dashboard/${userId}/userProfile`} history={history} />
-              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" reload={true} history={history} />
+              <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/dashboard/${userId}/userProfile`} history={history} setTogged={setRightToggled} />
+              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" reload={true} history={history} setTogged={setRightToggled} />
             </Menu>
           </ProSidebar>
         </div>
