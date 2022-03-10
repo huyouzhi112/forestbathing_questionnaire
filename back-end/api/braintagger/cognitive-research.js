@@ -204,7 +204,7 @@ router.get('/project/:projectId', async function (req, res) {
         if(!err.code){
             err.code = 500;
         }
-        logger.debug("Error: "+err.message)
+        logger.debug("Error:", err.stack)
         return res.status(err.code).json({
             success: false,
             message: err.message
