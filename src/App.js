@@ -6,7 +6,8 @@ import 'react-pro-sidebar/dist/css/styles.css';
 import Layout from "./components/Layout";
 import PublicRoute from "./routes/PublicRoute";
 import PrivateRoute from "./routes/PrivateRoute";
-import io from 'socket.io-client';
+// import socketio from 'socket.io-client';
+import {SocketContext, socket} from './socket.js';
 import { getResidentsOfEPAU } from "./api-calls/data-api-calls";
 
 //Import all components
@@ -43,10 +44,9 @@ const App = function () {
     // Selected resident to read the data, used in Profile and DataDashboard
     const [selectedResident, setSelectedResident] = useState({});
     const userId = localStorage.getItem('_id');
-    const [socket, setSocket] = useState(null);
     // Get the resident data, used in Profile, ChatMenu, DataDashboard 
     useEffect(() => {
-      // if (isLoggedIn) {
+      if (isLoggedIn) {
         getResidentsOfEPAU()
         .then(data => {
           const lst = [];
@@ -72,28 +72,52 @@ const App = function () {
             });
           }
           setResidentList(lst);
-          // let newSocket = io("https://stream.braintagger.com:3000/", {
-          let newSocket = io("http://localhost:3000/", {
-            // below are engine.IO options
-            transports: ['websocket'],
-            reconnection: true,             // whether to reconnect automatically
-            reconnectionAttempts: Infinity, // number of reconnection attempts before giving up
-            reconnectionDelay: 1000,        // how long to initially wait before attempting a new reconnection
-            reconnectionDelayMax: 5000,     // maximum amount of time to wait between reconnection attempts. Each attempt increases the reconnection delay by 2x along with a randomization factor
-            randomizationFactor: 0.5,
-          })
-          setSocket(newSocket);
-          // return () => newSocket.close();
         })
-      // } else {
+        socket.on('connect', () => {
+          console.log(socket)
+          console.log(socket.id + " has connected")
+        })
+        socket.on('disconnected', () => {
+            console.log(socket.id + " has disconnected")
+        })
+        socket.on('reconnect', () => {
+            socket.emit('authentication', { token: localStorage.getItem('token') })
+            console.log(socket.id + " has reconnected")
+        })
+        socket.on('connect_error', () => {
+            console.log(socket.id + " has connect_error")
+        })
+        socket.on('connect_timeout	', () => {
+            console.log(socket.id + " has connect_timeout")
+        })
+        socket.on('reconnect_attempt', () => {
+            console.log(socket.id + " has reconnect_attempt")
+        })
+        socket.on('reconnect_error', () => {
+            console.log(socket.id + " has reconnect_error")
+        })
+        checkSocketAuthenticated()
+      } else {
         setResidentList([]);
         setSelectedResident({});
-      // }
-    }, [isLoggedIn, setSocket])
+      }
 
+      return ()=>socket.close();
+    }, [isLoggedIn])
 
+    function checkSocketAuthenticated(){
+      if(socket.connected == false){
+          console.log("Attempting token reconnection")
+          socket.emit("authentication", {token:localStorage.getItem("token")})
+          socket.connect()
+          } else {
+          setTimeout(checkSocketAuthenticated, 500)
+    }
+  }
+  
     return (
     <div className='app-container'>
+      <SocketContext.Provider value={socket}>
         <Router>
             {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
             <Suspense fallback={renderLoader()}>
@@ -123,6 +147,7 @@ const App = function () {
               </Switch>
             </Suspense>
         </Router>
+      </SocketContext.Provider>
     </div>
 );
 }

@@ -1,94 +1,82 @@
-import React, { Component, useState, useEffect } from "react";
+import React, { Component, useState, useEffect, useContext } from "react";
 import { TouchableOpacity, StyleSheet, View, Text, Image } from 'react-native'
-
+import { useHistory, useParams } from "react-router-dom";
 import {ImPhoneHangUp} from "react-icons/im";
 import { BsFillMicMuteFill, BsFillCameraVideoOffFill} from "react-icons/bs";
 import {MdCameraswitch} from "react-icons/md"
 import { SubTitle } from "chart.js";
-
-export default function Call({ socket, ...restProps }) {
+import {SocketContext} from '../socket.js';
+export default function Call(props) {
     const name = "Brenda Nejati"
+    const socket = useContext(SocketContext);
+    let params = useParams()
+    const history = useHistory();
+    const [mySession, setMySession] = useState(null);
 
-    useEffect(() => {
-        if (localStorage.getItem('token')) {
-            socket.on('connect', () => {
-                console.log(socket.id + " has connected")
-    
-            })
-            socket.on('disconnected', () => {
-                emptyOnlineList()
-                console.log(socket.id + " has disconnected")
-            })
-            socket.on('reconnect', () => {
-                socket.emit('authentication', { token: token })
-                console.log(socket.id + " has reconnected")
-            })
-            socket.on('connect_error', () => {
-                emptyOnlineList()
-                console.log(socket.id + " has connect_error")
-            })
-            socket.on('connect_timeout	', () => {
-                emptyOnlineList()
-                console.log(socket.id + " has connect_timeout")
-            })
-            socket.on('reconnect_attempt', () => {
-                console.log(socket.id + " has reconnect_attempt")
-            })
-            socket.on('reconnect_error', () => {
-                emptyOnlineList()
-                console.log(socket.id + " has reconnect_error")
-            })
-    
-            socket.on('friends_online', (friends_online) => {
-                // socket.emit('Login', { section: video_stream_user_type, userID: video_stream_user_id })
-                console.log("friends_online", friends_online);
-                friends_online.onlineContacts.forEach((f) => {
-                    try {
-                        addFriendOnline(f)
-                    } catch (e) {
-                        console.log(e)
-                    }
-                })
-            })
-    
-            // socket.on('receive_notification', (notification) => {
-            //     displayMessageOnNotificationModal(notification.message, () => { selectedPersonToVideoCall = { id: notification.senderId, user_type: notification.senderType }; startVideoCall(); }, () => { selectedPersonToVideoCall = null })
-            //     appendNotification(notification)
-            // })
-            socket.on('friend_login', (friend) => {
-                try {
-                    console.log('friend login', friend)
-                    addFriendOnline(friend)
-                } catch (e) {
-                    console.log(e)
-                }
-            })
-            socket.on('friend_logoff', (friend) => {
-                console.log('friend logoff', friend)
-                try {
-                    removeFriendOnline(friend)
-                } catch (e) {
-                    console.log(e)
-                }
-            })
-            // console.log("Called authentication with: ", token)
-            checkSocketAuthenticated()
+    useEffect(()=>{
+        sendCallRequest("resident", params.residentId)
+        setupReceiverHandling()
+    })
+    function sendCallRequest(friend_type, friendId) {
+        if (mySession.personCallingId != 'null' || mySession.personCallingType != 'null') {
+            throw Error("Unable to request call when you're already within a call. Please end current call before requesting another one.")
         }
-        console.log(socket)
-      }, [socket]);
-
-
-    function checkSocketAuthenticated(){
-        if(socket.connected == false){
-            console.log("Attempting token reconnection")
-            socket.emit("authentication", {token:localStorage.getItem("token")})
-            socket.connect()
-            } else {
-            setTimeout(checkSocketAuthenticated, 500)
+        if (mySession.sentCallRequests.length != 0 && document.getElementById('streaming-video-id')) {
+            throw Error("Unable to request call when you've already made a request. Please end current call before requesting another one.'")
         }
-    
+        socket.emit('send call request', {
+            from_id: params.userId,
+            from_ty: "EPAU",
+            to_id: friendId,
+            to_ty: friend_type,
+            token: localStorage.getItem("token"),
+        })
     }
 
+    function updateMySession(response) {
+        let my_session = response.user.session
+        my_session.sentCallRequests = response.user.sentCallRequests
+        my_session.receivedCallRequests = response.user.receivedCallRequests
+        setMySession(my_session)
+    }
+
+    function receiveRevokeCallRequestHandler(res) {
+        console.log('receiveRevokeCallRequestHandler', res)
+    }
+
+    function setupReceiverHandling() {
+        socket.on("receiver update", (response) => {
+            console.log(response)
+            // if (response.update_type == 'video_streaming_received_send_call_request') {
+            //     updateMySession(response)
+            //     receiveSendCallRequestHandler(response)
+            // }
+            if (response.update_type == 'video_streaming_received_revoke_call_request') {
+                updateMySession(response)
+                receiveRevokeCallRequestHandler(response)
+            }
+            else if (response.update_type == 'video_streaming_received_reject_call_request') {
+                updateMySession(response)
+                history.goBack();
+            }
+            else if (response.update_type == 'video_streaming_received_accept_call_request') {
+                updateMySession(response)
+            }
+            else if (response.update_type == 'video_streaming_received_end_call') {
+                updateMySession(response)
+                history.goBack();
+            }
+            else if (response.update_type == 'video_streaming_received_unexpect_disconnection') {
+                console.log("TRYING TO RECONNECT@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
+                updateMySession(response)
+                history.goBack();
+            }
+            else {
+                console.log(response)
+                alert("Special kind of receival?")
+            }
+        })
+    }
     return (
         <View style={styles.call_container}>
             <View style={styles.header}>

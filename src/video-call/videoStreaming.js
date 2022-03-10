@@ -181,7 +181,7 @@ function setupInitiatorHandling(
     }
 } */
 function setupReceiverHandling(
-    receiveSendCallRequestHandler,
+    // receiveSendCallRequestHandler,
     receiveRevokeCallRequestHandler,
     receiveRejectCallRequestHandler,
     receiveAcceptCallRequestHandler,
@@ -189,27 +189,27 @@ function setupReceiverHandling(
 ) {
     socket.on("receiver update", (response) => {
         console.log(response)
-        if (response.update_type == global.video_streaming_received_send_call_request) {
-            updateMySession(response)
-            receiveSendCallRequestHandler(response)
-        }
-        else if (response.update_type == global.video_streaming_received_revoke_call_request) {
+        // if (response.update_type == 'video_streaming_received_send_call_request') {
+        //     updateMySession(response)
+        //     receiveSendCallRequestHandler(response)
+        // }
+        if (response.update_type == 'video_streaming_received_revoke_call_request') {
             updateMySession(response)
             receiveRevokeCallRequestHandler(response)
         }
-        else if (response.update_type == global.video_streaming_received_reject_call_request) {
+        else if (response.update_type == 'video_streaming_received_reject_call_request') {
             updateMySession(response)
             receiveRejectCallRequestHandler(response)
         }
-        else if (response.update_type == global.video_streaming_received_accept_call_request) {
+        else if (response.update_type == 'video_streaming_received_accept_call_request') {
             updateMySession(response)
             receiveAcceptCallRequestHandler(response)
         }
-        else if (response.update_type == global.video_streaming_received_end_call) {
+        else if (response.update_type == 'video_streaming_received_end_call') {
             updateMySession(response)
             receiveEndCallHandler(response)
         }
-        else if (response.update_type == global.video_streaming_received_unexpect_disconnection) {
+        else if (response.update_type == 'video_streaming_received_unexpect_disconnection') {
             console.log("TRYING TO RECONNECT@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
             updateMySession(response)
             receiveEndCallHandler(response)
