@@ -914,10 +914,17 @@ async function getStudyData(user_type, userID, studyId, participant) {
 // TODO: make sure the names are right
 const GAME_DB_DICT = {
     'quick': {'game':tag_me_quick, 'trial': tag_me_quick_trials},
-    'again': {'game':tag_me_again, 'trial': tag_me_again_trials},
+    'againEasy': {'game':tag_me_again, 'trial': tag_me_again_trials},
+    'againMedium': {'game':tag_me_again, 'trial': tag_me_again_trials},
+    'againHard': {'game':tag_me_again, 'trial': tag_me_again_trials},
     'where': {'game':tag_me_where, 'trial': tag_me_where_trials},
     'switch': {'game':tag_me_switch, 'trial': tag_me_switch_trials},
     'bigger': {'game':tag_me_bigger, 'trial': tag_me_bigger_trials},
+    'only': {'game':tag_me_only, 'trial': tag_me_only_trials},
+    'same': {'game':tag_me_same, 'trial': tag_me_same_trials},
+    'tune': {'game':tag_me_tune, 'trial': tag_me_tune_trials},
+    'mood': {'game':tag_me_mood, 'trial': tag_me_mood_trials},
+    'coda': {'game':tag_me_coda, 'trial': tag_me_coda_trials},
 }
 /**
   * Retrieves all data for a given study.
@@ -991,13 +998,17 @@ const GAME_DB_DICT = {
             allDataCombined[i] = allDataCombined[i].dataValues;
         }
         // Fill in attributes set
-        gameDB.rawAttributes.keys().forEach((key)=>attributes.add(key));
-        trialDB.rawAttributes.keys().forEach((key)=>attributes.add(key));
+        Object.keys(gameDB.rawAttributes).forEach((key)=>attributes.add(key));
+        Object.keys(trialDB.rawAttributes).forEach((key)=>attributes.add(key));
     }
     // Add in missing attributes so data is uniform
     attributes.delete('createdAt');
     attributes.delete('updatedAt');
     for (let i = 0; i < allDataCombined.length; i++) {
+        // This is pretty inneficient
+        for (let key in allDataCombined[i]) {
+            if (!(key in attributes)) delete allDataCombined[i].key;
+        }
         for (let key in attributes){
             if (!(key in allDataCombined[i])) allDataCombined[i].key = '';
         }
