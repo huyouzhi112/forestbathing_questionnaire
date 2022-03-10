@@ -956,8 +956,9 @@ const GAME_DB_DICT = {
     }
 
     let allDataCombined;
-    let games = JSON.parse(project.games);
-    let attributes = Set();
+    //throw Error(JSON.stringify(project))
+    let games = project.games.split(",");
+    let attributes = new Set();
     for (let i = 0; i < games.length; i++) {
         // Putting association here for now
         let gameDB = GAME_DB_DICT[games[i]].game;
@@ -968,10 +969,10 @@ const GAME_DB_DICT = {
             include: {
                 model: gameDB,
                 required: true,
-                attributes: {exclude: ['createdAt','updatedAt']}
+                attributes: {exclude: ['createdAt','updatedAt']},
+                where: {studyId: "52b6c5cf-c1b3-4338-83f6-52f3c1e37eb7"},
             },
             attributes: {exclude: ['createdAt','updatedAt']},
-            where: {studyId: "52b6c5cf-c1b3-4338-83f6-52f3c1e37eb7"},
             order: [
                 [gameDB,'startTime', 'DESC'],
                 ['trialNum', 'ASC']
