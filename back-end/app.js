@@ -44,7 +44,10 @@ const swaggerDefinition = {
 const options = {
   swaggerDefinition,
   // Paths to files containing OpenAPI definitions
-  apis: [path.join(__dirname, './api/battleShip/*.js'), path.join(__dirname, './api/sessions/braintaggerDashboard.js')]
+  apis: [path.join(__dirname, './api/battleShip/*.js'), 
+        path.join(__dirname, './api/sessions/braintaggerDashboard.js'),
+        path.join(__dirname, './api/sessions/cognitivecentivizer.js'),
+      ]
 };
 const swaggerSpec = swaggerJSDoc(options);
 

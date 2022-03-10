@@ -22,17 +22,17 @@ module.exports = sequelize.define(
       primaryKey: true
     },
     tabletID: {
-      type: Sequelize.STRING(255),
+      type: Sequelize.STRING(128),
       allowNull: true,
       primaryKey: true
     },
     LTCName: {
-      type: Sequelize.STRING(255),
+      type: Sequelize.STRING,
       allowNull: false,
       primaryKey: true
     },
     sessionNumber: {
-      type: Sequelize.STRING,
+      type: Sequelize.STRING(10),
       allowNull: true,
       defaultValue: "-1",
       primaryKey: true

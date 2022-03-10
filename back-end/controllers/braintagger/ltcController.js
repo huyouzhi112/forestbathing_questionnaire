@@ -8,7 +8,7 @@
 // const moleDurationController = require('./participantMoleDuration');
 
 const ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/braintagger_ltcs.js');
-
+const ltcTablets = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/braintagger_ltc_tablets.js');
 // /**
 //  * Get the game state for LTC version only
 //  * The order of the game will be the same as for the games list
@@ -107,4 +107,65 @@ const ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/
   return names
 }
 exports.getLTCs = getLTCs;
+
+/**
+ * Create an ltc with the given name
+ */
+async function createLTC(ltcName) {
+  const newLTC = await ltc.create({name: ltcName});
+  return newLTC
+}
+exports.createLTC = createLTC;
+
+
+/**
+ * Get the list of tablet IDs of a long-term care home.
+ * @param {string} ltcName The name of the ltc home.
+ */
+ async function getTabletIds(ltcName) {
+  const tablets = await ltcTablets.findAll({
+      where: {
+        name: ltcName
+      }
+    });
+  let tabletIds = tablets.map(row => row.dataValues.tabletId);
+  return tabletIds
+}
+exports.getTabletIds = getTabletIds;
+
+/**
+ * Get the list of all tablet IDs for all long-term care homes.
+ */
+ async function getAllTabletIds() {
+  const tablets = await ltcTablets.findAll();
+  let tabletIds = tablets.map(row => {return {"ltcName": row.dataValues.name,'tabletId': row.dataValues.tabletId }});
+  return tabletIds
+}
+exports.getAllTabletIds = getAllTabletIds;
+
+/**
+ * Create a tablet for the given ltc and id.
+ * @param {string} ltcName 
+ * @param {string} tabletId If null, generates
+ * @returns 
+ */
+ async function createTablet(ltcName, tabletId = null) {
+  if(tabletId === null) {
+    tabletId = getNextTabletID();
+  }
+  const tablet = await ltcTablets.create({'tabletId': tabletId, name: ltcName});
+  return tablet;
+}
+exports.createTablet = createTablet;
+
+/**
+ * Get the next tablet id based on current ids.
+ */
+ async function getNextTabletID() {
+  const tabletID = await ltcTablets.max('tabletID');
+  let num = parseInt(tabletID) + 1;
+  return num;
+}
+exports.getNextTabletID = getNextTabletID;
+
 

@@ -73,11 +73,11 @@ router.route('/')
                 }else if(event.typeOfInteraction == 'gameMode'){
                     event_json.gameMode = event.interaction;
                 }else if(event.typeOfInteraction.substring(0,6) == 'vidSta'){
-                    var date = new Date(0); 
+                    let date = new Date(0); 
                     date.setUTCSeconds(event.interaction); //Converting the UTC epoch string to datetime
                     event_json.vidStart = date;
                 }else if(event.typeOfInteraction.substring(0,6) == 'vidEnd'){
-                    var date = new Date(0); 
+                    let date = new Date(0); 
                     date.setUTCSeconds(event.interaction); //Converting the UTC epoch string to datetime
                     event_json.vidSEnd = date;
                 }
@@ -141,7 +141,7 @@ router.get('/game-data',checkAuth, async function(req, res)  {
         try {
             switch (req.userData.user_type) {
 
-                case global.admin:
+                case global.admin: {
                     const admin = await AdminSQL.findByPk(req.userData.userID)
                     unitDetails = await PhysicalUnitManagerSQL.findAll({
                         where:{managerId : admin.id},
@@ -166,7 +166,7 @@ router.get('/game-data',checkAuth, async function(req, res)  {
                         query += ` WHERE unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
                     }
                     break;
-                case global.EPAU:
+                } case global.EPAU: {
                     const epau = await EPAUSQL.findByPk(req.userData.userID,
                         { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
                     );
@@ -185,7 +185,7 @@ router.get('/game-data',checkAuth, async function(req, res)  {
                         query += ` WHERE unit_id IN (${unitDetails.map(unit => `"${unit.id}"`).join(',')})`
                     
                     break;
-                case global.system:
+                } case global.system:
                 default:
                     break
 
@@ -237,14 +237,14 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
                     message: "Invalid Time"
                 });
             }
-            // If valid, we increment the endTime by one day
-            endTime.setHours(0, 0, 0, 0);
-            endTime.setDate(endTime.getDate() + 1);   
-            // console.log(endTime);
-            timeFilterOptions = {
-                [Op.gte]: startTime, // lower bound, inclusive
-                [Op.lt]: endTime // upper bound, exclusive
-                // [Op.between]: [startTime, endTime]
+            // If valid, we increment the endTime by one day
+            endTime.setHours(0, 0, 0, 0);
+            endTime.setDate(endTime.getDate() + 1);   
+            // console.log(endTime);
+            timeFilterOptions = {
+                [Op.gte]: startTime, // lower bound, inclusive
+                [Op.lt]: endTime // upper bound, exclusive
+                // [Op.between]: [startTime, endTime]
             }
         // If we only have the startTime, so get all the data >= startTime
         } else if (req.query.startTime) {
@@ -267,11 +267,11 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
                     message: "Invalid Time"
                 });
             }
-            // If valid, we increment the endTime by one day
-            endTime.setHours(0, 0, 0, 0);
-            endTime.setDate(endTime.getDate() + 1);   
-            timeFilterOptions = {
-                [Op.lt]: endTime
+            // If valid, we increment the endTime by one day
+            endTime.setHours(0, 0, 0, 0);
+            endTime.setDate(endTime.getDate() + 1);   
+            timeFilterOptions = {
+                [Op.lt]: endTime
             }
         } else {
             timeFilterOptions = null;
@@ -347,15 +347,17 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
             let timesPlayed = 0;
             let video = "";
             let startedButNotEnded = false;
+            let curVideo = null;
             userData.forEach(data => {
                 // start the game
-                if (video === '' && data.video_starts !== 0) {
+                if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
                     video = data.video_title;
                     startTime = data.timestamp;
                     startedButNotEnded = true;
+                    curVideo = video;
                 }
                 // end the game
-                if (video === data.video_title && data.video_ends !== 0) {
+                if (video === data.video_title && data.video_ends > 0) {
                     totalTime += data.timestamp - startTime;
                     startTime = 0;
                     timesPlayed ++;
@@ -541,16 +543,20 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let currYear;
             let currYearIndex = 0;
 
+            let curVideo = null;
+
             userData.forEach(data=>{
-                if(video === "" && data.video_starts !== 0){
+                if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
+                //if(video === "" && data.video_starts !== 0){
                     video = data.video_title
                     startTime = data.timestamp
                     startedButNotEnded = true
+                    curVideo = video;
                 }
                 if(video !== ""){
                     speedArray.push(data.pedals*distancePerPedal*3600/5)
                 }
-                if(video === data.video_title && data.video_ends !== 0){
+                if(video === data.video_title && data.video_ends > 0){
                     speed[video] = speedArray
                     let averageSpeed = 0;
                     if (speedArray.length != 0) {
@@ -671,7 +677,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
 
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays}
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays, startYear}
             })
         }else{
             return res.status(200).json({
@@ -704,7 +710,10 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
         }
         let date1 = new Date(req.query.startTime)
         let date2 = new Date(req.query.endTime)
-        let data = []
+        // Next day
+        date2.setHours(0, 0, 0, 0);
+        date2.setDate(date2.getDate() + 1);
+        let data = [] 
         const dataType = req.params.dataType
         if (dataType == 'user-data') {
             data = await race_with_me_data.findAll({
@@ -712,7 +721,10 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
                 where: {
                     user_id: req.params.userId,
                     timestamp: {
-                        [Op.between]: [date1.toISOString(), date2.toISOString()]
+                        // [Op.between]: [date1.toISOString(), date2.toISOString()]
+                        // Op.between: date1 <= data <= date2 but we want date1 <= data < date2 + 1
+                        [Op.gte]: date1, // lower bound, inclusive
+                        [Op.lt]: date2 // upper bound, exclusive 
                     }
                 },
                 order: [
@@ -725,7 +737,9 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
                 where: {
                     unit_id: req.params.userId,
                     timestamp: {
-                        [Op.between]: [date1.toISOString(), date2.toISOString()]
+                        // [Op.between]: [date1.toISOString(), date2.toISOString()]
+                        [Op.gte]: date1, // lower bound, inclusive
+                        [Op.lt]: date2 // upper bound, exclusive 
                     }
                 },
                 order: [

@@ -8,5 +8,6 @@ router.use('/personal-device',require('./personalDevice'))
 router.use('/admin',require('./admin'))
 router.use('/group',require('./group'))
 router.use('/equipment',require('./equipment'))
-
+router.use('/session',require('./session'))
+router.use('/leader-board',require('./leaderBoard'))
 module.exports = router;

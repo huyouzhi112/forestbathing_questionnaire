@@ -50,6 +50,14 @@ module.exports= sequelize.define("battleShipUser",{
     type: Sequelize.STRING,
     allowNull: true
   },
+  level:{
+    type: Sequelize.STRING,
+    defaultValue: '0-1'
+  },
+  division:{
+    type: Sequelize.STRING,
+    allowNull: true
+  },
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,
 })
