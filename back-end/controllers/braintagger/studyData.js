@@ -1006,4 +1006,4 @@ const GAME_DB_DICT = {
 
 exports.recordGameData = recordGameData;
 exports.getStudyData = getStudyData;
-exports.getProjectData = getStudyData;
+exports.getProjectData = getProjectData;
