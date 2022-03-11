@@ -581,7 +581,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                             //     // case not accounted for yet
                             // }
                             // console.log(startDate.getUTCDate() - startDate.getUTCDay() - 1, startDate.getDate() - startDate.getDay() - 1)
-                            startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay() - 1) // not sure if -1 needed
+                            startDate.setUTCDate(startDate.getUTCDate() - startDate.getUTCDay()) // not sure if -1 needed
                         }
                         // console.log(startDate)
                     }
@@ -609,18 +609,18 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                         newWeekDataSpeedInstances[correspondingWeek][correspondingDay]++
 
                         // console.log(time.getUTCFullYear(), time.getFullYear())
-                        if (time.getFullYear() !== currYear) {
+                        if (time.getUTCFullYear() !== currYear) {
                             newYearDataMinutes.push(new Array(12).fill(0))
                             newYearDataSpeed.push(new Array(12).fill(0))
                             newYearDataSpeedInstances.push(new Array(12).fill(0))
-                            currYear = time.getFullYear()
+                            currYear = time.getUTCFullYear()
                             // console.log(time.getUTCFullYear(), time.getFullYear())
                             currYearIndex++
                         }
 
-                        newYearDataMinutes[currYearIndex][time.getMonth()] += (time - startTime)/60000
-                        newYearDataSpeed[currYearIndex][time.getMonth()] += averageSpeed
-                        newYearDataSpeedInstances[currYearIndex][time.getMonth()]++
+                        newYearDataMinutes[currYearIndex][time.getUTCMonth()] += (time - startTime)/60000
+                        newYearDataSpeed[currYearIndex][time.getUTCMonth()] += averageSpeed
+                        newYearDataSpeedInstances[currYearIndex][time.getUTCMonth()]++
                         // console.log(time.getUTCMonth(), time.getMonth())
 
                         totalTime += time - startTime
