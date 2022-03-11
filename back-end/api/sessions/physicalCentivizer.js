@@ -571,14 +571,17 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                         startDate = time;
                         // startDate.setHours(startDate.getHours() + 6)
                         // console.log(startDate)
-                        startYear = startDate.getFullYear()
+                        startYear = startDate.getUTCFullYear()
+                        // console.log(startDate.getUTCFullYear(), startDate.getFullYear())
                         currYear = startYear;
                         // console.log(startDate.getDate() + ", " + startDate.getDay())
-                        if (startDate.getDay() !== 0) { // not Sunday
+                        // console.log(startDate.getUTCDay(), startDate.getDay())
+                        if (startDate.getUTCDay() !== 0) { // not Sunday
                             // if (startDate.getDate() - startDate.getDay() < 1) { // previous month
                             //     // case not accounted for yet
                             // }
-                            startDate.setDate(startDate.getDate() - startDate.getDay() - 1) // not sure if -1 needed
+                            // console.log(startDate.getUTCDate() - startDate.getUTCDay() - 1, startDate.getDate() - startDate.getDay() - 1)
+                            startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay() - 1) // not sure if -1 needed
                         }
                         // console.log(startDate)
                     }
@@ -605,17 +608,20 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                         newWeekDataSpeed[correspondingWeek][correspondingDay] += averageSpeed
                         newWeekDataSpeedInstances[correspondingWeek][correspondingDay]++
 
+                        // console.log(time.getUTCFullYear(), time.getFullYear())
                         if (time.getFullYear() !== currYear) {
                             newYearDataMinutes.push(new Array(12).fill(0))
                             newYearDataSpeed.push(new Array(12).fill(0))
                             newYearDataSpeedInstances.push(new Array(12).fill(0))
                             currYear = time.getFullYear()
+                            // console.log(time.getUTCFullYear(), time.getFullYear())
                             currYearIndex++
                         }
 
                         newYearDataMinutes[currYearIndex][time.getMonth()] += (time - startTime)/60000
                         newYearDataSpeed[currYearIndex][time.getMonth()] += averageSpeed
                         newYearDataSpeedInstances[currYearIndex][time.getMonth()]++
+                        // console.log(time.getUTCMonth(), time.getMonth())
 
                         totalTime += time - startTime
                         startTime = 0
@@ -665,6 +671,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 // console.log(sunday.toLocaleString());
                 sundays.push(new Date(sunday.getTime()));
                 sunday.setDate(sunday.getDate() + 7);
+                // console.log(sunday.getUTCDate(), sunday.getDate())
             }
 
             totalTime = 0.001*totalTime/60
