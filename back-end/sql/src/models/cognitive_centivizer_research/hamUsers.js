@@ -51,6 +51,10 @@ module.exports = hamUsers.init(
     nick_name: {
       type: Sequelize.STRING
     },
+    phone: {
+      type: Sequelize.STRING,
+      allowNull:true
+    },
     createdAt: Sequelize.DATE,
     updatedAt: Sequelize.DATE,
   },
