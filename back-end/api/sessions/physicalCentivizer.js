@@ -570,22 +570,24 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     if (firstTime === true) { // set startDate as the Sunday of the week with first recorded data
                         startDate = time;
                         // startDate.setHours(startDate.getHours() + 6)
-                        // console.log(startDate)
+                        console.log("Before modification", startDate)
                         startYear = startDate.getUTCFullYear()
                         // console.log(startDate.getUTCFullYear(), startDate.getFullYear())
                         currYear = startYear;
-                        // console.log(startDate.getDate() + ", " + startDate.getDay())
-                        // console.log(startDate.getUTCDay(), startDate.getDay())
+                        console.log(startDate.getDate() + ", " + startDate.getDay())
+                        console.log(startDate.getUTCDay(), startDate.getDay())
                         if (startDate.getUTCDay() !== 0) { // not Sunday
                             // if (startDate.getDate() - startDate.getDay() < 1) { // previous month
                             //     // case not accounted for yet
                             // }
                             // console.log(startDate.getUTCDate() - startDate.getUTCDay() - 1, startDate.getDate() - startDate.getDay() - 1)
-                            startDate.setUTCDate(startDate.getUTCDate() - startDate.getUTCDay()) // not sure if -1 needed
+                            startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay()) // not sure if -1 needed
+                            startDate.setHours(0, 0, 0)
                         }
-                        // console.log(startDate)
+                        console.log("After modification", startDate)
                     }
-                    let dateGap = Math.floor(daysBetween(startDate, time))
+                    let dateGap = Math.floor(daysBetween(startDate, time)) // time is local time, so this should always return 
+                    // console.log(dateGap) // Aug 5 local time, 4 days between 
 
                     let arraysToAppend = 0;
                     if (Math.floor(dateGap/7) + 1 > newWeekDataMinutes.length)
