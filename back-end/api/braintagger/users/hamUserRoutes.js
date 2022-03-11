@@ -17,6 +17,7 @@ const { healthyAgeMart_user_POST_schema } = require("../../../request-schemas/ac
 const { signUpHamUser, updateHamUser,  } = require("../../../controllers/braintagger/hamController");
 const { logout } = require("../../../controllers/logout");
 const checkAuth = require("../../../middleware/check-auth");
+const shopifyVertify = require("../../../middleware/shopifyVertify");
 const global = require("../../../controllers/globals");
 
 
@@ -64,6 +65,20 @@ router.put('/:userId', checkAuth, (req, res) => {
       message: "Unauthorized"
     })
   }
+});
+
+
+router.post('/webhook/user', shopifyVertify, (req, res) => {
+  // Grab the info we need
+  const { email } = req.body.customer;
+  const lineItems = req.body.line_items; // we can grab the product id and variant id
+  console.log(email);
+  lineItems.forEach(p => {
+    console.log(p.productId);
+    console.log(p.variant_id);
+    console.log(p.title);
+  })
+  res.send({email, lineItems});
 });
 
 
