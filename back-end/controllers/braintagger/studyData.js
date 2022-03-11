@@ -926,6 +926,7 @@ const GAME_DB_DICT = {
     'mood': {'game':tag_me_mood, 'trial': tag_me_mood_trials, 'includeName': 'tagme_mood'},
     'coda': {'game':tag_me_coda, 'trial': tag_me_coda_trials, 'includeName': 'tagme_coda'},
 }
+
 /**
   * Retrieves all data for a given study.
   * @param {string} user_type  - The type of user making the request (brpuser or system).
@@ -949,11 +950,11 @@ const GAME_DB_DICT = {
             err.code = 404;
             throw err;
         }
-        // if(project.headResearcherId != researcher.id){ //TODO verify access
-        //     const err = new Error("Unauthorized");
-        //     err.code = 401;
-        //     throw err;
-        // }
+        if(project.creatorId != researcher.id){ //TODO verify access for non-owners, permissions table hasn't been created yet
+            const err = new Error("Unauthorized User.");
+            err.code = 401;
+            throw err;
+        }
     } else if (user_type == global.system) {
 
     } else {
@@ -963,7 +964,6 @@ const GAME_DB_DICT = {
     }
 
     let allDataCombined;
-    //throw Error(JSON.stringify(project))
     let games = project.games.split(",");
     let attributes = new Set();
     for (let i = 0; i < games.length; i++) {
@@ -986,13 +986,9 @@ const GAME_DB_DICT = {
             ]
             }
         )
-       /*  {"cognitiveCentivizerId":"cd26dc34-343e-4812-805f-7fdaf2918fb9","trialNum":1,"startTime":"2022-03-10T00:42:48.000Z","holeIds":"4","moleTypes":"regular","holeId":4,"reactionTime":587,"moleType":"regular","interactionType":"correct hit","scoreChange":1,
-        "tagme_quick":{"id":"cd26dc34-343e-4812-805f-7fdaf2918fb9","studyId":"52b6c5cf-c1b3-4338-83f6-52f3c1e37eb7","projectId":null,"sessionNumber":"1","blockNumber":0,"orderNumber":0,"participantNumber":"2","participantId":null,"name":"TagMeQuick","numHoles":6,"numRows":2,"moleDuration":800,"moleInterval":800,"cryDuration":500,"holeLayout":"[[0,1,2],[3,4,5]]","startTime":"2022-03-10T00:42:47.000Z","endTime":"2022-03-10T00:43:07.000Z","finalScore":10,"language":"en","totalTrials":10}} */
-       // throw Error(JSON.stringify(allDataCombined[0]))
         // Flatten data
         for (let i = 0; i < allDataCombined.length; i++) {
             for (let j = 0; j < games.length; j++) {
-                //throw Error(GAME_DB_DICT[games[j]].game.Model))
                 let tableName = GAME_DB_DICT[games[j]].includeName;
                 if (tableName in allDataCombined[i].dataValues) {
                     for (let tag in allDataCombined[i].dataValues[tableName].dataValues){
@@ -1007,45 +1003,13 @@ const GAME_DB_DICT = {
         Object.keys(gameDB.rawAttributes).forEach((key)=>attributes.add(key));
         Object.keys(trialDB.rawAttributes).forEach((key)=>attributes.add(key));
     }
-    // Error: createdAt updatedAt id studyId projectId participantId  @@@ {"cognitiveCentivizerId":"cd26dc34-343e-4812-805f-7fdaf2918fb9",
-    // "trialNum":1,"startTime":"2022-03-10T00:42:47.000Z",
-    // "holeIds":"4",
-    // "moleTypes":"regular",
-    // "holeId":4,"reactionTime":587,
-    // "moleType":"regular",
-    // "interactionType":"correct hit",
-    // "scoreChange":1,
-    // "id":"cd26dc34-343e-4812-805f-7fdaf2918fb9",
-    // "studyId":"52b6c5cf-c1b3-4338-83f6-52f3c1e37eb7",
-    // "projectId":null,"sessionNumber":"1",
-    // "blockNumber":0,"orderNumber":0,
-    // "participantNumber":"2",
-    // "participantId":null,
-    // "name":"TagMeQuick",
-    // "numHoles":6,
-    // "numRows":2,
-    // "moleDuration":800,
-    // "moleInterval":800,
-    // "cryDuration":500,
-    // "holeLayout":"[[0,1,2],[3,4,5]]",
-    // "endTime":"2022-03-10T00:43:07.000Z",
-    // "finalScore":10,"language":"en","totalTrials":10};
 
     let internalAttributes = ['createdAt','updatedAt','id','studyId','projectId','participantId'];
-    let iastring = ""
-    let attstring = ""
-    internalAttributes.forEach(value => iastring += value +' ');
-    attributes.forEach(value => attstring += value +' ');
-    //throw Error(iastring + ' @@@ ' + JSON.stringify(allDataCombined[0]))
     for (const att in internalAttributes) {
         attributes.delete(att);
     }
     for (let i = 0; i < allDataCombined.length; i++) {
         // This is pretty inneficient
-       /*  Error: ["cognitiveCentivizerId","trialNum","startTime","holeIds","moleTypes","holeId","reactionTime","moleType","interactionType","scoreChange","id","studyId","projectId","sessionNumber","blockNumber","orderNumber","participantNumber","participantId","name","numHoles","numRows","moleDuration","moleInterval","cryDuration","holeLayout","endTime","finalScore","language","totalTrials"]@@@createdAt updatedAt id studyId projectId participantId   ; */
-    //    Error: ["cognitiveCentivizerId","trialNum","startTime","holeIds","moleTypes","holeId","reactionTime","moleType","interactionType","scoreChange","id","studyId","projectId","sessionNumber","blockNumber","orderNumber","participantNumber","participantId","name","numHoles","numRows","moleDuration","moleInterval","cryDuration","holeLayout","endTime","finalScore","language","totalTrials"]
-    //    ["createdAt","updatedAt","id","studyId","projectId","participantId"]
-       // throw Error(JSON.stringify(Object.keys(allDataCombined[i])) + '@@@' +JSON.stringify(internalAttributes));
         for (let key in allDataCombined[i]) {
             if (internalAttributes.includes(key)){
                 delete allDataCombined[i][key];
