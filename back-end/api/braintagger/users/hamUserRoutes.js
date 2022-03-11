@@ -14,7 +14,7 @@ const userDb = require("../../../sql/src/models/cognitive_centivizer_research/ha
 const { login: loginValidator, change_password } = require("../../../request-schemas/accounts/authenticate");
 const { celebrate } = require("celebrate");
 const { healthyAgeMart_user_POST_schema } = require("../../../request-schemas/accounts/signup_edit");
-const { signUpHamUser, updateHamUser,  } = require("../../../controllers/braintagger/hamController");
+const { signUpHamUser, updateHamUser, updatePremiumPeriod,  } = require("../../../controllers/braintagger/hamController");
 const { logout } = require("../../../controllers/logout");
 const checkAuth = require("../../../middleware/check-auth");
 const shopifyVertify = require("../../../middleware/shopifyVertify");
@@ -68,17 +68,11 @@ router.put('/:userId', checkAuth, (req, res) => {
 });
 
 
-router.post('/webhook/user', shopifyVertify, (req, res) => {
+router.post('/webhook/user', shopifyVertify, async (req, res) => {
   // Grab the info we need
   const { email } = req.body.customer;
   const lineItems = req.body.line_items; // we can grab the product id and variant id
-  console.log(email);
-  lineItems.forEach(p => {
-    console.log(p.productId);
-    console.log(p.variant_id);
-    console.log(p.title);
-  })
-  res.send({email, lineItems});
+  updatePremiumPeriod(email, lineItems, res);
 });
 
 

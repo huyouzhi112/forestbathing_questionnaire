@@ -7,7 +7,6 @@ const crypto = require("crypto");
 
 
 module.exports = (req, res, next) => {
-  console.log(process.env.NODE_ENV);
   if (process.env.ISDEV == "true") {
     req.body = JSON.parse(req.body.toString());
     next();
