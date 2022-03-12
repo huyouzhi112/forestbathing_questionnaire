@@ -332,7 +332,7 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
         }
 
         // Follow the same logic as for the "/:dataType/:userId" route
-        console.log("user data count", userData.length);
+        // console.log("user data count", userData.length);
         if (userData.length < 1) {
             return res.status(200).json({
                 success: true,
@@ -559,7 +559,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 if(video === data.video_title && data.video_ends > 0){
                     speed[video] = speedArray
                     let averageSpeed = 0;
-                    if (speedArray.length != 0) {
+                    if (speedArray.length !== 0) {
                         for (let i = 0; i < speedArray.length; i++) {
                             averageSpeed += speedArray[i]
                         }
@@ -569,25 +569,14 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     time = data.timestamp
                     if (firstTime === true) { // set startDate as the Sunday of the week with first recorded data
                         startDate = time;
-                        // startDate.setHours(startDate.getHours() + 6)
-                        console.log("Before modification", startDate)
-                        startYear = startDate.getUTCFullYear()
-                        // console.log(startDate.getUTCFullYear(), startDate.getFullYear())
+                        startYear = startDate.getUTCFullYear();
                         currYear = startYear;
-                        console.log(startDate.getDate() + ", " + startDate.getDay())
-                        console.log(startDate.getUTCDay(), startDate.getDay())
-                        if (startDate.getUTCDay() !== 0) { // not Sunday
-                            // if (startDate.getDate() - startDate.getDay() < 1) { // previous month
-                            //     // case not accounted for yet
-                            // }
-                            // console.log(startDate.getUTCDate() - startDate.getUTCDay() - 1, startDate.getDate() - startDate.getDay() - 1)
-                            startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay()) // not sure if -1 needed
-                            startDate.setHours(0, 0, 0)
-                        }
-                        console.log("After modification", startDate)
+                        if (startDate.getUTCDay() !== 0) // not Sunday
+                            startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
+                        startDate.setHours(0, 0, 0) // set exact time to midnight local time
                     }
-                    let dateGap = Math.floor(daysBetween(startDate, time)) // time is local time, so this should always return 
-                    // console.log(dateGap) // Aug 5 local time, 4 days between 
+
+                    let dateGap = Math.floor(daysBetween(startDate, time)) // calculation based on startDate midnight local time and local time of video event
 
                     let arraysToAppend = 0;
                     if (Math.floor(dateGap/7) + 1 > newWeekDataMinutes.length)
@@ -610,20 +599,17 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                         newWeekDataSpeed[correspondingWeek][correspondingDay] += averageSpeed
                         newWeekDataSpeedInstances[correspondingWeek][correspondingDay]++
 
-                        // console.log(time.getUTCFullYear(), time.getFullYear())
                         if (time.getUTCFullYear() !== currYear) {
                             newYearDataMinutes.push(new Array(12).fill(0))
                             newYearDataSpeed.push(new Array(12).fill(0))
                             newYearDataSpeedInstances.push(new Array(12).fill(0))
                             currYear = time.getUTCFullYear()
-                            // console.log(time.getUTCFullYear(), time.getFullYear())
                             currYearIndex++
                         }
 
                         newYearDataMinutes[currYearIndex][time.getUTCMonth()] += (time - startTime)/60000
                         newYearDataSpeed[currYearIndex][time.getUTCMonth()] += averageSpeed
                         newYearDataSpeedInstances[currYearIndex][time.getUTCMonth()]++
-                        // console.log(time.getUTCMonth(), time.getMonth())
 
                         totalTime += time - startTime
                         startTime = 0
@@ -673,7 +659,6 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 // console.log(sunday.toLocaleString());
                 sundays.push(new Date(sunday.getTime()));
                 sunday.setDate(sunday.getDate() + 7);
-                // console.log(sunday.getUTCDate(), sunday.getDate())
             }
 
             totalTime = 0.001*totalTime/60
