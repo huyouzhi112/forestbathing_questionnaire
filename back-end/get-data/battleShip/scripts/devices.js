@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', async function () {
+async function loadDevices(){
     const userType = localStorage.getItem('userType')
     let body_pane = document.getElementById('body_pane');
     body_pane.innerHTML = ''; 
@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     await init()
     document.getElementsByClassName("tablinks")[0].click()
-}, false)
+}
 
 function createTab(){
     let tab = document.createElement('div')
@@ -100,7 +100,6 @@ async function init() {
     }
 }
 function openItem(evt, item) {
-    console.log(evt,item)
     var i, tabcontent, tablinks;
     tabcontent = document.getElementsByClassName("tabcontent");
     for (i = 0; i < tabcontent.length; i++) {
