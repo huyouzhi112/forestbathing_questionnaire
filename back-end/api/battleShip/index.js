@@ -10,4 +10,5 @@ router.use('/group',require('./group'))
 router.use('/equipment',require('./equipment'))
 router.use('/session',require('./session'))
 router.use('/leader-board',require('./leaderBoard'))
+router.use('/report',require('./report'))
 module.exports = router;
