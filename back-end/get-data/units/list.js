@@ -1,3 +1,48 @@
+/**
+ * Returns an HTML formatted table given data and a list of column titles.
+ * @param {JSON[]} myJSON - List of JSONs that contain the data
+ * @param {string[]} header - List of titles for the columns
+ * @param {string[]} ignoreCols - List of which attributes in myJSON to ignore
+ * @returns {string} - The html string for a table
+ */
+ function makeTableHTML(myJson, header, ignoreCols=[]) {
+    // Change JSON to 2D array
+    // from https://stackoverflow.com/a/30825159
+    let myArray = [];
+    for(let i =0; i < myJson.length; i++){
+        myArray.push([])
+        for(let key in myJson[i]){
+            if(!(ignoreCols.includes(key))) {
+                //console.log(myJson[i][key].constructor.name)
+                if(myJson[i][key] instanceof Date) {
+                    myArray[myArray.length-1].push(myJson[i][key].toLocaleString());
+                } else{
+                    myArray[myArray.length-1].push(myJson[i][key]);
+                }
+            }	
+        }
+    }
+    // Create HTML table from 2D array
+    // from https://stackoverflow.com/a/15164796
+    let result_string = "<table border=1>";
+    // Create header
+    result_string += "<tr>";
+    for(let j=0; j<header.length; j++){
+        result_string += "<th>"+header[j]+"</th>";
+    }
+    result_string += "</tr>";
+    // Fill in data
+    for(let i=0; i<myArray.length; i++) {
+        result_string += "<tr>";
+        for(let j=0; j<myArray[i].length; j++){
+            result_string += "<td>"+myArray[i][j]+"</td>";
+        }
+        result_string += "</tr>";
+    }
+    result_string += "</table>";
+
+    return result_string;
+}
 
 
 /* 

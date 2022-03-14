@@ -1,0 +1,175 @@
+<!-- 99.79.49:8081/friday.html?userid=ryan31404214 -->
+<html>
+
+<head>
+    <script src="./units/moment-with-locales.js"></script>
+    <script src="./units/globals.js"></script>
+    <script src="./units/list.js"></script>
+</head>
+<h1>Braintagger LTC Registration </h1>
+<br>
+<input type="text" placeholder="username" id='loginusername'>
+<input type="text" placeholder="password" id='loginpassword'>
+<button id='login'>Login</button>
+<br>
+<input type="text" placeholder="LTC Name" id='ltcName'>
+<button id='createLTCButton'>Create LTC</button>
+<br>
+<input type="text" placeholder="Owning LTC" id='owningLTCName'>
+<input type="text" placeholder="TabletId" id='tabletId'>
+<button id='createTabletButton'>Create Tablet</button>
+<br>
+<button id="displayStudies" onclick="displayAllLTCs()">Display LTCs</button>
+<button id="displayStudies" onclick="displayAllTabletIds()">Display Tablets</button>
+<div id='body_pane'>
+</div>
+<div id='body_pane_2'></div>
+<script>
+    "use strict";
+    let domain = global.API_PREFIX;
+    let token
+    if(!localStorage.getItem('systemToken')){
+        alert("Please login")
+    }else{
+        token = localStorage.getItem('systemToken')
+        alert("You are already logged in. Remember to re-log every 100 hours!")
+    }
+    const login = async function (username, path) {
+        let response = await fetch(domain + `${path}/login`, {
+            method: 'POST', // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                // 'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client,
+            body: JSON.stringify({
+                username: username,
+                password: document.getElementById('loginpassword').value
+            })
+        })
+        const theresponse = await response.json()
+        console.log(theresponse);
+        if (theresponse.success) {
+            token = "Bearer " + theresponse.token
+            localStorage.setItem("systemToken",token)
+            alert("You have logged in.")
+        } else {
+            alert("Try again")
+        }
+    }
+
+    const displayAllLTCs = async function(){
+        try{
+            let res = await fetch(domain + "cognitive-centivizer/braintagger/ltc/names"
+            , {
+                method: "GET"
+            }).then( response => response.json())
+            let ltcs;
+            if (res.body) {
+                ltcs = res.body;
+                ltcs.forEach((part, index, theArray)=> {
+                    theArray[index] = {ltcName: theArray[index]};
+                });
+                const table =  makeTableHTML(ltcs, ['Long Term Care Facilities']);
+           
+                let body_pane = document.getElementById('body_pane');
+                body_pane.innerHTML = table;
+            } else {
+                alert("Try again. Login as system")
+            }
+        }catch(e){
+            console.log(e);
+            alert("Error has occurred");
+        }
+    }
+    const displayAllTabletIds = async function(){
+        try{
+            let res = await fetch(domain + "cognitive-centivizer/braintagger/ltc/alltabletIds"
+                , {
+                    method: "GET"
+                }).then( response => response.json());
+
+            let tablets;
+            if (res.success) {
+                tablets = res.body;
+                const table =  makeTableHTML(tablets, ['Long Term Care Facilities', 'TabletIds']);
+           
+                let body_pane = document.getElementById('body_pane_2');
+                body_pane.innerHTML = table;
+            } else {
+
+                alert("Try again. Login as system")
+            }
+
+        }catch(e){
+            console.log(e)
+            alert("Error has occurred")
+        }
+    }
+    document.querySelector("#login").addEventListener('click', () => {
+        login(document.getElementById('loginusername').value, "system");
+    });
+    document.getElementById("createLTCButton").addEventListener('click', async() => {
+        try {
+            let response = await fetch(domain + 'cognitive-centivizer/braintagger/ltc/names', {
+                method: 'PUT', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client,
+                body: JSON.stringify({"ltcName": document.getElementById('ltcName').value})
+            })
+            const theresponse = await response.json()
+            console.log(theresponse);
+            if (theresponse.success) {
+                alert("You have created a new LTC: " + theresponse.body.name)
+            } else {
+                alert("Error. Login as system?")
+            }
+        } catch (e) {
+            console.log(e)
+            alert(e)
+        }
+    })
+    document.getElementById("createTabletButton").addEventListener('click',async () => {
+        try {
+            let response = await fetch(domain + `cognitive-centivizer/braintagger/ltc/tabletIds`, {
+                method: 'PUT', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': token
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client,
+                body: JSON.stringify({ltcName: document.getElementById('owningLTCName').value, tabletId: document.getElementById('tabletId').value})
+            })
+            const theresponse = await response.json()
+            console.log(theresponse);
+            if (theresponse.success) {
+                alert("You have created a new tabletId: " + theresponse.body.tabletId)
+            } else {
+                alert("Error. Login as system?")
+            }
+        } catch (e) {
+            console.log(e)
+            alert(e)
+        }
+    })
+</script>
+
+</html>
