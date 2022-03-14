@@ -11,6 +11,10 @@ const query = require('./query');
 const ResearcherSQL = require('../../sql/src/models/cognitive_centivizer_research/researcher')
 const ResearcherRoleSQL = require('../../sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
 const StudySQL = require('../../sql/src/models/cognitive_centivizer_research/cognitiveStudy')
+
+const brpUsers = require('../../sql/src/models/braintaggerResearcherUsers')
+const brpProjects = require('../../sql/src/models/braintaggerResearcherProjects')
+
 const global = require('../globals')
 const errors_list = require('../errors')
 
@@ -91,6 +95,7 @@ const tagme_ham_trials = require('../../sql/src/models/cognitive_centivizer_rese
 
 const participantGameState = require("./participantGameState.js");
 const { parseStream } = require('@fast-csv/parse');
+const { set } = require('../../redis/connection');
 /**
  * Records the the data for a game in the database.
  * @param {JSON} data The data to be recorded, see below for format.
@@ -309,6 +314,9 @@ async function recordGameData(data) {
             buttonBoxType: data.buttonBoxType,
         }
         const studyDataResponse = await tag_me_quick_buttonbox.create(studyData)
+    } 
+    if (preData.studyId == "52b6c5cf-c1b3-4338-83f6-52f3c1e37eb7") { // BRP
+        preData.projectId = data.projectId;
     }
 
     let preTrials = []
@@ -501,13 +509,39 @@ async function recordGameData(data) {
 
 /**
   * Retrieves all data for a given study.
-  * @param {object} req - has ~3 parameters under req.params :
   * @param {string} user_type  - The type of user making the request (researcher or system).
   * @param {string} userID     - The sql id of the researcher making the request.
   * @param {string} studyId      - The sql id of the study.
+  * @param {string} participant - Unsupported! Would filter by this as a participantNumber if it was.
   * @returns json array with all trials and questions for the given study
   */
 async function getStudyData(user_type, userID, studyId, participant) {
+    if (user_type == global.researcher) {
+        const researcher = await ResearcherSQL.findByPk(userID)
+        if (!researcher) {
+            const err = new Error("Unable to fetch researcherID: " + userID);
+            err.code = 404;
+            throw err;
+        }
+        const study = await StudySQL.findByPk(studyId)
+        if (!study) {
+            const err = new Error("Unable to fetch studyID: " + studyId);
+            err.code = 404;
+            throw err;
+        }
+        if(study.headResearcherId !=researcher.id){
+            const err = new Error("Unauthorized");
+            err.code = 401;
+            throw err;
+        }
+    } else if (user_type == global.system) {
+
+    } else {
+        const err = new Error("You must be a researcher of this study to fetch the data");
+        err.code = 401;
+        throw err;
+    }
+
     var selectQuery;
     switch(studyId) {
         case "668ce7d1-5c58-48dc-99e1-625a5801f210":  // TAG-ME CODA -- currently not in use and will need to implement later
@@ -770,31 +804,6 @@ async function getStudyData(user_type, userID, studyId, participant) {
             selectQuery = query;
     }
 
-    if (user_type == global.researcher) {
-        const researcher = await ResearcherSQL.findByPk(userID)
-        if (!researcher) {
-            const err = new Error("Unable to fetch researcherID: " + userID);
-            err.code = 404;
-            throw err;
-        }
-        const study = await StudySQL.findByPk(studyId)
-        if (!study) {
-            const err = new Error("Unable to fetch studyID: " + studyId);
-            err.code = 404;
-            throw err;
-        }
-        if(study.headResearcherId !=researcher.id){
-            const err = new Error("Unauthorized");
-            err.code = 401;
-            throw err;
-        }
-    } else if (user_type == global.system) {
-
-    } else {
-        const err = new Error("You must be a researcher of this study to fetch the data");
-        err.code = 401;
-        throw err;
-    }
     let allDataCombined;
     if (selectQuery) {
         allDataCombined = await sequelize.query(selectQuery,
@@ -804,6 +813,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
             }
         );
     } else {
+        let game_table = null;
         if (studyId == 'adb5fa0a-f7d8-4664-a756-af35bbc11ae5') { // LTC
             // Putting association here for now, should be defined in a function in the model and then processed after all models are imported
             tagme_ltc_trials.belongsTo(tagme_ltc, {foreignKey: 'cognitiveCentivizerId'});
@@ -841,7 +851,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                     ],
                 }
             )
-            var game_table = 'tagme_ltc'
+            game_table = 'tagme_ltc'
             
         } else if (studyId == '098fd764-9c50-464e-adb8-e197314ed7c2') { // HAM
             // Putting association here for now, should be defined in a function in the model and then processed after all models are imported
@@ -880,7 +890,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                 }
             )
             
-            var game_table = 'tagme_ham'
+            game_table = 'tagme_ham'
         }
 
         // Flatten data from game if not raw query:
@@ -900,6 +910,121 @@ async function getStudyData(user_type, userID, studyId, participant) {
     return allDataCombined;
 }
 
+// Maps game names to their sequelize models
+// TODO: make sure the names are right
+const GAME_DB_DICT = {
+    'quick': {'game':tag_me_quick, 'trial': tag_me_quick_trials, 'includeName': 'tagme_quick'},
+    'againEasy': {'game':tag_me_again, 'trial': tag_me_again_trials, 'includeName': 'tagme_again'},
+    'againMedium': {'game':tag_me_again, 'trial': tag_me_again_trials, 'includeName': 'tagme_again'},
+    'againHard': {'game':tag_me_again, 'trial': tag_me_again_trials, 'includeName': 'tagme_again'},
+    'where': {'game':tag_me_where, 'trial': tag_me_where_trials, 'includeName': 'tagme_where'},
+    'switch': {'game':tag_me_switch, 'trial': tag_me_switch_trials, 'includeName': 'tagme_switch'},
+    'bigger': {'game':tag_me_bigger, 'trial': tag_me_bigger_trials, 'includeName': 'tagme_bigger'},
+    'only': {'game':tag_me_only, 'trial': tag_me_only_trials, 'includeName': 'tagme_only'},
+    'same': {'game':tag_me_same, 'trial': tag_me_same_trials, 'includeName': 'tagme_same'},
+    'tune': {'game':tag_me_tune, 'trial': tag_me_tune_trials, 'includeName': 'tagme_tune'},
+    'mood': {'game':tag_me_mood, 'trial': tag_me_mood_trials, 'includeName': 'tagme_mood'},
+    'coda': {'game':tag_me_coda, 'trial': tag_me_coda_trials, 'includeName': 'tagme_coda'},
+}
+
+/**
+  * Retrieves all data for a given study.
+  * @param {string} user_type  - The type of user making the request (brpuser or system).
+  * @param {string} userID     - The sql id of the researcher making the request.
+  * @param {string} projectId      - The sql id of the study.
+  * @param {string} participant - Unsupported! Would filter by this as a participantNumber if it was.
+  * @returns json array with all trials and questions for the given study
+  */
+ async function getProjectData(user_type, userID, projectId, participant) {
+    let project;
+    if (user_type == global.brpUser) {
+        const researcher = await brpUsers.findByPk(userID)
+        if (!researcher) {
+            const err = new Error("Unable to fetch brpUserID: " + userID);
+            err.code = 404;
+            throw err;
+        }
+        project = await brpProjects.findByPk(projectId)
+        if (!project) {
+            const err = new Error("Unable to fetch brpProjectID: " + projectId);
+            err.code = 404;
+            throw err;
+        }
+        if(project.creatorId != researcher.id){ //TODO verify access for non-owners, permissions table hasn't been created yet
+            const err = new Error("Unauthorized User.");
+            err.code = 401;
+            throw err;
+        }
+    } else if (user_type == global.system) {
+
+    } else {
+        const err = new Error("You must be a BRP user to fetch this data");
+        err.code = 401;
+        throw err;
+    }
+
+    let allDataCombined;
+    let games = project.games.split(",");
+    let attributes = new Set();
+    for (let i = 0; i < games.length; i++) {
+        // Putting association here for now
+        let gameDB = GAME_DB_DICT[games[i]].game;
+        let trialDB = GAME_DB_DICT[games[i]].trial;
+        trialDB.belongsTo(gameDB, {foreignKey: 'cognitiveCentivizerId'});
+        // Query data
+        allDataCombined = await trialDB.findAll({
+            include: {
+                model: gameDB,
+                required: true,
+                attributes: {exclude: ['createdAt','updatedAt']},
+                where: {studyId: "52b6c5cf-c1b3-4338-83f6-52f3c1e37eb7"},
+            },
+            attributes: {exclude: ['createdAt','updatedAt']},
+            order: [
+                [gameDB,'startTime', 'DESC'],
+                ['trialNum', 'ASC']
+            ]
+            }
+        )
+        // Flatten data
+        for (let i = 0; i < allDataCombined.length; i++) {
+            for (let j = 0; j < games.length; j++) {
+                let tableName = GAME_DB_DICT[games[j]].includeName;
+                if (tableName in allDataCombined[i].dataValues) {
+                    for (let tag in allDataCombined[i].dataValues[tableName].dataValues){
+                        allDataCombined[i].dataValues[tag] = allDataCombined[i].dataValues[tableName].dataValues[tag] // This assumes there are no name collisions
+                    }
+                    delete allDataCombined[i].dataValues[tableName]
+                }
+            }
+            allDataCombined[i] = allDataCombined[i].dataValues;
+        }
+        // Fill in attributes set
+        Object.keys(gameDB.rawAttributes).forEach((key)=>attributes.add(key));
+        Object.keys(trialDB.rawAttributes).forEach((key)=>attributes.add(key));
+    }
+
+    let internalAttributes = ['createdAt','updatedAt','id','studyId','projectId','participantId'];
+    for (const att in internalAttributes) {
+        attributes.delete(att);
+    }
+    for (let i = 0; i < allDataCombined.length; i++) {
+        // This is pretty inneficient
+        for (let key in allDataCombined[i]) {
+            if (internalAttributes.includes(key)){
+                delete allDataCombined[i][key];
+            }
+        }
+        // Add in missing attributes so data is uniform
+        for (let key in attributes){
+            if (!(key in allDataCombined[i])) {
+                allDataCombined[i][key] = '';
+            }
+        }
+    }
+    return allDataCombined;
+}
 
 exports.recordGameData = recordGameData;
 exports.getStudyData = getStudyData;
+exports.getProjectData = getProjectData;

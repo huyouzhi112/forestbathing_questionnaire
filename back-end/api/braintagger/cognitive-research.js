@@ -2,18 +2,19 @@
 
 const express = require('express');
 const router = express.Router();
-const query = require('../controllers/braintagger/query');
-const ResearcherSQL = require('../sql/src/models/cognitive_centivizer_research/researcher')
-const ResearcherRoleSQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
-const StudySQL = require('../sql/src/models/cognitive_centivizer_research/cognitiveStudy')
-const global = require('../controllers/globals')
-const helper = require('../functions/helper');
-const login = require('../controllers/login')
-const errors_list = require('../controllers/errors')
+const query = require('../../controllers/braintagger/query');
+const ResearcherSQL = require('../../sql/src/models/cognitive_centivizer_research/researcher')
+const ResearcherRoleSQL = require('../../sql/src/models/cognitive_centivizer_research/cognitiveResearcherRole')
+const StudySQL = require('../../sql/src/models/cognitive_centivizer_research/cognitiveStudy')
+const global = require('../../controllers/globals')
+const helper = require('../../functions/helper');
+const login = require('../../controllers/login')
+const errors_list = require('../../controllers/errors')
+const gameData = require("../../controllers/braintagger/studyData.js")
 
-const logger = require('../logger')
+const logger = require('../../logger')
 
-const sequelize = require('../sql/database/connection')
+const sequelize = require('../../sql/database/connection')
 
 router.route('/researcher')
     .get(async function (req, res) {
@@ -170,7 +171,6 @@ router.put('/study/change_head_researcher/:studyId/:researcherId',async function
     }
 })
 
-const gameData = require("../controllers/braintagger/studyData.js")
 
 router.get('/study/:studyId', async function (req, res) {
     try {
@@ -192,8 +192,28 @@ router.get('/study/:studyId', async function (req, res) {
     }
 })
 
-const tag_me_tune = require("../sql/src/models/cognitive_centivizer_research/games/tune/tagme_tune")
-const tag_me_tune_trials = require("../sql/src/models/cognitive_centivizer_research/games/tune/tagme_tune_trials")
+router.get('/project/:projectId', async function (req, res) {
+    try {
+        let fetchAllDataCombined = await gameData.getProjectData(req.userData.user_type, req.userData.userID, req.params.projectId, null);
+
+        return res.status(200).json({
+            success: true,
+            sessions: fetchAllDataCombined
+        })
+    } catch (err) {
+        if(!err.code){
+            err.code = 500;
+        }
+        logger.debug("Error:", err.stack)
+        return res.status(err.code).json({
+            success: false,
+            message: err.message
+        })
+    }
+})
+
+const tag_me_tune = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme_tune")
+const tag_me_tune_trials = require("../../sql/src/models/cognitive_centivizer_research/games/tune/tagme_tune_trials")
 
 router.get('/study/:studyId/participant/:pNum', 
 /**
@@ -391,7 +411,7 @@ router.get('/study/:studyId/coda', async function (req, res) {
     }
 })
 
-const engagement_pnumSQL = require('../sql/src/models/cognitive_centivizer_research/engagement_pnum');
+const engagement_pnumSQL = require('../../sql/src/models/cognitive_centivizer_research/engagement_pnum');
 router.route('/participantnumber/:studentNumber/:min/:max')
     .get(getParticipantNumber)
  /**
@@ -470,6 +490,31 @@ router.route('/invitationcode/:studyId/:pNum')
   * @returns response object with the response string
   */
 async function getInvitationCode(req, res) {
+    // First, some helpers:
+    //From https://stackoverflow.com/a/19700358
+    function msToTime(duration) {
+        var seconds = Math.floor((duration / 1000) % 60),
+          minutes = Math.floor((duration / (1000 * 60)) % 60),
+          hours = Math.floor((duration / (1000 * 60 * 60)) % 24),
+          days = Math.floor((duration / (1000 * 60 * 60*24)));
+
+        hours = (hours < 10) ? "0" + hours : hours;
+        minutes = (minutes < 10) ? "0" + minutes : minutes;
+        seconds = (seconds < 10) ? "0" + seconds : seconds;
+        return days + " days " + hours + ":" + minutes + ":" + seconds ;
+    }
+
+    /**
+         * @param {Date Object} date 
+         * @param {integer} days 
+         * @returns Date Object with days added to date
+         */
+     function addDays(date, days) {
+        var result = new Date(date);
+        result.setDate(result.getDate() + days);
+        return result;
+    }
+
     try {
         let selectQuery = '';
         switch(req.params.studyId) {
@@ -514,33 +559,13 @@ async function getInvitationCode(req, res) {
         // Then remove times to get date only
         maxDate.setHours(0,0,0,0)
 
-        //From https://stackoverflow.com/a/19700358
-        function msToTime(duration) {
-            var seconds = Math.floor((duration / 1000) % 60),
-              minutes = Math.floor((duration / (1000 * 60)) % 60),
-              hours = Math.floor((duration / (1000 * 60 * 60)) % 24),
-              days = Math.floor((duration / (1000 * 60 * 60*24)));
-
-            hours = (hours < 10) ? "0" + hours : hours;
-            minutes = (minutes < 10) ? "0" + minutes : minutes;
-            seconds = (seconds < 10) ? "0" + seconds : seconds;
-            return days + " days " + hours + ":" + minutes + ":" + seconds ;
-        }
+        
         // Store how much time they still have to wait in string
         let curDateTime = curDate.getTime()
 
         curDate.setHours(0,0,0,0)
         
-        /**
-         * @param {Date Object} date 
-         * @param {integer} days 
-         * @returns Date Object with days added to date
-         */
-        function addDays(date, days) {
-            var result = new Date(date);
-            result.setDate(result.getDate() + days);
-            return result;
-        }
+        
 
         let timeTo = msToTime(addDays(maxDate,4)-curDateTime);
         

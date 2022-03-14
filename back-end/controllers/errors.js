@@ -59,7 +59,14 @@ exports.staff_not_found = function(res, staffID){
 exports.your_account_not_found = function(res){
     return res.status(404).json({
         success: false,
-        message: "Could not find your account"
+        message: "Could not find your account."
+    });
+}
+
+exports.project_not_found = function(res){
+    return res.status(404).json({
+        success: false,
+        message: "Could not find project."
     });
 }
 
@@ -639,7 +646,7 @@ exports.video_name_not_found = function(res, name){
 exports.device_id_missing = function(res){
     return res.status(400).json({
         success: false,
-        message: 'Device ID  is missing'
+        message: 'Device ID is missing'
     });
 }
 

@@ -332,7 +332,7 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
         }
 
         // Follow the same logic as for the "/:dataType/:userId" route
-        console.log("user data count", userData.length);
+        // console.log("user data count", userData.length);
         if (userData.length < 1) {
             return res.status(200).json({
                 success: true,
@@ -347,15 +347,17 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
             let timesPlayed = 0;
             let video = "";
             let startedButNotEnded = false;
+            let curVideo = null;
             userData.forEach(data => {
                 // start the game
-                if (video === '' && data.video_starts !== 0) {
+                if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
                     video = data.video_title;
                     startTime = data.timestamp;
                     startedButNotEnded = true;
+                    curVideo = video;
                 }
                 // end the game
-                if (video === data.video_title && data.video_ends !== 0) {
+                if (video === data.video_title && data.video_ends > 0) {
                     totalTime += data.timestamp - startTime;
                     startTime = 0;
                     timesPlayed ++;
@@ -541,19 +543,23 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let currYear;
             let currYearIndex = 0;
 
+            let curVideo = null;
+
             userData.forEach(data=>{
-                if(video === "" && data.video_starts !== 0){
+                if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
+                //if(video === "" && data.video_starts !== 0){
                     video = data.video_title
                     startTime = data.timestamp
                     startedButNotEnded = true
+                    curVideo = video;
                 }
                 if(video !== ""){
                     speedArray.push(data.pedals*distancePerPedal*3600/5)
                 }
-                if(video === data.video_title && data.video_ends !== 0){
+                if(video === data.video_title && data.video_ends > 0){
                     speed[video] = speedArray
                     let averageSpeed = 0;
-                    if (speedArray.length != 0) {
+                    if (speedArray.length !== 0) {
                         for (let i = 0; i < speedArray.length; i++) {
                             averageSpeed += speedArray[i]
                         }
@@ -563,20 +569,14 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     time = data.timestamp
                     if (firstTime === true) { // set startDate as the Sunday of the week with first recorded data
                         startDate = time;
-                        // startDate.setHours(startDate.getHours() + 6)
-                        // console.log(startDate)
-                        startYear = startDate.getFullYear()
+                        startYear = startDate.getUTCFullYear();
                         currYear = startYear;
-                        // console.log(startDate.getDate() + ", " + startDate.getDay())
-                        if (startDate.getDay() !== 0) { // not Sunday
-                            // if (startDate.getDate() - startDate.getDay() < 1) { // previous month
-                            //     // case not accounted for yet
-                            // }
-                            startDate.setDate(startDate.getDate() - startDate.getDay() - 1) // not sure if -1 needed
-                        }
-                        // console.log(startDate)
+                        if (startDate.getUTCDay() !== 0) // not Sunday
+                            startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
+                        startDate.setHours(0, 0, 0) // set exact time to midnight local time
                     }
-                    let dateGap = Math.floor(daysBetween(startDate, time))
+
+                    let dateGap = Math.floor(daysBetween(startDate, time)) // calculation based on startDate midnight local time and local time of video event
 
                     let arraysToAppend = 0;
                     if (Math.floor(dateGap/7) + 1 > newWeekDataMinutes.length)
@@ -599,17 +599,17 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                         newWeekDataSpeed[correspondingWeek][correspondingDay] += averageSpeed
                         newWeekDataSpeedInstances[correspondingWeek][correspondingDay]++
 
-                        if (time.getFullYear() !== currYear) {
+                        if (time.getUTCFullYear() !== currYear) {
                             newYearDataMinutes.push(new Array(12).fill(0))
                             newYearDataSpeed.push(new Array(12).fill(0))
                             newYearDataSpeedInstances.push(new Array(12).fill(0))
-                            currYear = time.getFullYear()
+                            currYear = time.getUTCFullYear()
                             currYearIndex++
                         }
 
-                        newYearDataMinutes[currYearIndex][time.getMonth()] += (time - startTime)/60000
-                        newYearDataSpeed[currYearIndex][time.getMonth()] += averageSpeed
-                        newYearDataSpeedInstances[currYearIndex][time.getMonth()]++
+                        newYearDataMinutes[currYearIndex][time.getUTCMonth()] += (time - startTime)/60000
+                        newYearDataSpeed[currYearIndex][time.getUTCMonth()] += averageSpeed
+                        newYearDataSpeedInstances[currYearIndex][time.getUTCMonth()]++
 
                         totalTime += time - startTime
                         startTime = 0
@@ -705,9 +705,9 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
         let date1 = new Date(req.query.startTime)
         let date2 = new Date(req.query.endTime)
         // Next day
-        date2.setHours(0, 0, 0, 0);
-        date2.setDate(date2.getDate() + 1);   
-        let data = []
+        date2.setHours(0, 0, 0, 0);
+        date2.setDate(date2.getDate() + 1);
+        let data = [] 
         const dataType = req.params.dataType
         if (dataType == 'user-data') {
             data = await race_with_me_data.findAll({

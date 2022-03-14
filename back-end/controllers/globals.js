@@ -2,6 +2,8 @@
 const EPAU = require("../sql/src/models/external_paying_autonomous_user")
 const ENPAU = require("../sql/src/models/external_non_paying_autonomous_user")
 const Resident = require("../sql/src/models/long_term_care_models/resident")
+exports.hamUser = "hamUser"
+exports.brpUser = "braintaggerResearcherUsers"
 exports.researcher = "cognitiveresearcher"
 exports.EPAU = "EPAU"
 exports.ENPAU = "ENPAU"
@@ -21,7 +23,7 @@ exports.battle_ship = {
     user : "battleShipUser",
     admin : "battleShipAdmin"
 }
-exports.hamUser = "hamUser"
+
 
 exports.physical_unit_status_returned = "Returned"
 exports.physical_unit_status_renter_awaiting_receival = "Awaiting Receival"

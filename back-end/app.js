@@ -71,7 +71,7 @@ require("./sql/database/relations")();
 // require("./redis/connection")
 
 // Declare api constiables
-const cognitiveCentivizer = require("./api/sessions/cognitivecentivizer");
+const cognitiveCentivizer = require("./api/braintagger/cognitivecentivizer");
 
 const system = require("./api/system");
 const admin = require("./api/admin");
@@ -85,7 +85,7 @@ const EPAUroutes = require("./api/EPAU");
 const ENPAUroutes = require("./api/ENPAU");
 const CentivizerPeopleRoutes = require("./api/centivizerpeople");
 const friendRoutes = require("./api/friend");
-const cognitveResearcherRoutes = require("./api/cognitive-research");
+const cognitveResearcherRoutes = require("./api/braintagger/cognitive-research");
 const HAMroutes = require("./api/braintagger/users/hamUserRoutes");
 const mediaRoutes = require("./api/media");
 const temporaryProfileLogin = require("./api/profile");

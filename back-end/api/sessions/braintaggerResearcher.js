@@ -10,6 +10,7 @@ const { celebrate } = require("celebrate");
 // helper function
 const helper = require("../../functions/helper");
 const getIpAddress = require("../../controllers/getIPaddress");
+const global = require("../../controllers/globals");
 const braintaggerResearcherProjects = require("../../sql/src/models/braintaggerResearcherProjects");
 const braintaggerResearcherUsers = require("../../sql/src/models/braintaggerResearcherUsers");
 const errors_list = require("../../controllers/errors");
@@ -287,6 +288,7 @@ router.post("/login", async function (req, res) {
           email: user.email,
           username: user.username,
           userId: user.id,
+          user_type: global.brpUser
         },
         process.env.JWT_KEY,
         { expiresIn: EXPIRATION_TIME_TOKEN }
