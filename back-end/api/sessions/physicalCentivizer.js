@@ -385,7 +385,7 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
 });
 
 // So we can use it in two places
-const distancePerPedal =  0.00675 // in km
+const distancePerPedal = 0.010 // previously 0.00675 km
 async function getUserData(residentProfiles,unitDetails,timeFilterOptions = null){
     if( residentProfiles && residentProfiles.length > 0 && unitDetails && unitDetails.length > 0)
     {
