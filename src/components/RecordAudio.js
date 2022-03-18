@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { TouchableOpacity, StyleSheet, View, Text } from 'react-native'
 import { AiOutlineLeft, AiOutlineArrowDown, AiTwotoneAudio } from "react-icons/ai";
-// import ChatNavigation from "./ChatNavigation"
 import { useHistory, useParams, useLocation } from "react-router-dom";
 import useRecorder from "./useRecorder"
 
@@ -110,7 +109,7 @@ export default function RecordAudio(props) {
 const styles = StyleSheet.create({
     profile_container: {
         width: '100%',
-        height: '100%',
+        height: 'calc(100vh - 92px)',
         backgroundColor: "#F6F6F6",
         alignItems: "center",
         justifyContent: 'flex-start'

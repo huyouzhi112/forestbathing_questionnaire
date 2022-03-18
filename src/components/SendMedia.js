@@ -7,23 +7,6 @@ import { uploadFile } from "../api-calls/data-api-calls";
 
 export default function SendMedia(props) {
     const [title, setTitle] = useState("")
-    const [mediaType, setMediaType] = useState("audio")
-    const [isPlaying, setIsPlaying] = useState(false)
-    const [trackProgress, setTrackProgress] = useState(0);
-
-    const toggle_playing_audio = () => {
-        isPlaying ? pause() : play()
-    }
-
-    const play = () => {
-        console.log("play audio")
-        setIsPlaying(true)
-    }
-
-    const pause = () => {
-        console.log("pause audio")
-        setIsPlaying(false)
-    }
 
     const location = useLocation();
     const history = useHistory();
@@ -35,21 +18,15 @@ export default function SendMedia(props) {
     const getUrl = () => {
         var URL = window.URL || window.webkitURL;
         var src = URL.createObjectURL(location.state.data);
-        console.log('url:', src)
         return src
     }
 
     const handleUploadFile = () => {
-        console.log('handle upload file')
-        console.log("recipient type: ", location.state.recipientType)
         if (props.type === 'image') {
-            console.log('upload image')
             handleUploadImage()
         } else if (props.type === 'video') {
-            console.log('upload video')
             handleUploadVideo()
         } else if (props.type === 'audio') {
-            console.log('upload audio')
             handleUploadAudio()
         }
     }
@@ -63,11 +40,8 @@ export default function SendMedia(props) {
             return;
         }
 
-        console.log("upload images to s3 bucket");
-
         // uploading to s3 bucket
         let user_id = localStorage.getItem("_id");
-
 
         // upload images by loop over all pictures
         try {
@@ -96,7 +70,6 @@ export default function SendMedia(props) {
                 recipientUnitId,
             );
 
-            // console.log("res", res);
             history.goBack();
         } catch (e) {
             console.log(e);
@@ -105,14 +78,11 @@ export default function SendMedia(props) {
     }
 
     const handleUploadVideo = async () => {
-        console.log("location", location.state)
         let file = location.state.data
-        console.log('file data', file)
         // uploading to s3 bucket
         let userId = localStorage.getItem("_id");
 
         // upload video
-        console.log("submit video to s3 bucket");
         try {
             const recipientType = location.state.recipientType
             const recipientUnitId = location.state.recipientUnitId
@@ -128,7 +98,6 @@ export default function SendMedia(props) {
                 filepath = `2racewithmePWA/public/${file.type.split("/")[0]}s/${userType}/${userId}/${recipientType}/${recipientUnitId}/`
             }
             const res = await uploadFile(file.type, filename, filepath, file, title, recipientUserId, recipientUnitId);
-            console.log(res);
             if (res) {
                 alert("upload file success!");
             } else {
@@ -143,17 +112,13 @@ export default function SendMedia(props) {
     const handleUploadAudio = async () => {
         let file = location.state.data
         if (!file) {
-            console.log("no audio file")
             return
         }
-
-        console.log("audio file", file)
 
         // uploading to s3 bucket
         let userId = localStorage.getItem("_id");
 
         // upload audio
-        console.log("upload audio to s3 bucket");
         try {
             const recipientType = location.state.recipientType
             const recipientUnitId = location.state.recipientUnitId
@@ -161,7 +126,6 @@ export default function SendMedia(props) {
 
             const upload_time = Date.now().toString();
             const filename = `${upload_time}.mp3`
-            console.log(filename);
             const userType = localStorage.getItem('user_type');
             let filepath;
             if (recipientType == "resident") {
@@ -170,10 +134,7 @@ export default function SendMedia(props) {
                 filepath = `2racewithmePWA/public/audios/${userType}/${userId}/${recipientType}/${recipientUnitId}/`
             }
             const fileType = "audio/mp3"
-            console.log(location.state)
-            console.log(filepath)
             const res = await uploadFile(fileType, filename, filepath, file, title, recipientUserId, recipientUnitId);
-            console.log(res);
             if (res) {
                 alert("upload audio success!");
             } else {
@@ -187,7 +148,6 @@ export default function SendMedia(props) {
 
     return (
         <View style={styles.profile_container}>
-            {/* <ChatNavigation></ChatNavigation> */}
             <TouchableOpacity
                 style={styles.back_button}
                 onPress={() => history.goBack()}
@@ -195,7 +155,6 @@ export default function SendMedia(props) {
                 <AiOutlineLeft size={30} color={'#2B8D8D'}></AiOutlineLeft>
             </TouchableOpacity>
             <Text style={styles.title_text}>Record {props.type}</Text>
-
 
             <View style={[styles.media_preview_container, (props.type && props.type == "audio") ? { flexDirection: "row" } : {}, (props.type && props.type == "video") ? { width: "53vh" } : { width: "80vw" }]}>
                 {
@@ -250,7 +209,7 @@ export default function SendMedia(props) {
 const styles = StyleSheet.create({
     profile_container: {
         width: '100%',
-        height: '100%',
+        height: 'calc(100vh - 92px)',
         backgroundColor: "#F6F6F6",
         alignItems: "center",
         justifyContent: 'flex-start'
