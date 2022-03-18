@@ -54,7 +54,8 @@ const errors_list = require('../../controllers/errors');
  *                     username:
  *                       type: string
  *                     hasImproved:
- *                       type: boolean
+ *                       type: string
+ *                       enum: [NONE,YES,NO]
  *                     score:
  *                       type: number
  *       400:
