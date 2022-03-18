@@ -54,7 +54,7 @@ export default function SendMedia(props) {
         }
     }
 
-    const handleUploadImage = async() => {
+    const handleUploadImage = async () => {
         /* upload image to s3 bucket */
         let file = location.state.data
 
@@ -74,7 +74,7 @@ export default function SendMedia(props) {
             const recipientType = location.state.recipientType
             const recipientUnitId = location.state.recipientUnitId
             const recipientUserId = location.state.recipientUserId
-        
+
 
             const upload_time = Date.now().toString();
             const filename = `${file.name.split(".")[0]}_${upload_time}.${file.name.split(".")[1]}`;
@@ -87,13 +87,13 @@ export default function SendMedia(props) {
             }
 
             const res = await uploadFile(
-              file.type,
-              filename,
-              filepath,
-              file,
-              title,
-              recipientUserId,
-              recipientUnitId,
+                file.type,
+                filename,
+                filepath,
+                file,
+                title,
+                recipientUserId,
+                recipientUnitId,
             );
 
             // console.log("res", res);
@@ -117,7 +117,7 @@ export default function SendMedia(props) {
             const recipientType = location.state.recipientType
             const recipientUnitId = location.state.recipientUnitId
             const recipientUserId = location.state.recipientUserId
-        
+
             const upload_time = Date.now().toString();
             const filename = `${file.name.split(".")[0]}_${upload_time}.${file.name.split(".")[1]}`
             const userType = localStorage.getItem('user_type');
@@ -140,11 +140,11 @@ export default function SendMedia(props) {
         }
     }
 
-    const handleUploadAudio = async() => {
+    const handleUploadAudio = async () => {
         let file = location.state.data
         if (!file) {
             console.log("no audio file")
-            return 
+            return
         }
 
         console.log("audio file", file)
@@ -194,16 +194,10 @@ export default function SendMedia(props) {
             >
                 <AiOutlineLeft size={30} color={'#2B8D8D'}></AiOutlineLeft>
             </TouchableOpacity>
-            <Text style={styles.title_text}>Record Audio</Text>
+            <Text style={styles.title_text}>Record {props.type}</Text>
 
 
-            <View style={[styles.media_preview_container, (mediaType && mediaType == "audio") ? { flexDirection: "row" } : {}]}>
-                {/* <TouchableOpacity onPress={() => { console.log("play audio"); toggle_playing_audio() }}>
-                    {isPlaying ?
-                        <AiFillPauseCircle size={35} color={'#2B8D8D'}></AiFillPauseCircle> : <AiFillPlayCircle size={35} color={'#2B8D8D'}></AiFillPlayCircle>}
-                </TouchableOpacity>
-                <input type="range" id="cowbell" name="cowbell" min="0" max="100" step="1"></input>
-                <Text>0:00/0:53</Text> */}
+            <View style={[styles.media_preview_container, (props.type && props.type == "audio") ? { flexDirection: "row" } : {}, (props.type && props.type == "video") ? { width: "53vh" } : { width: "80vw" }]}>
                 {
                     props.type === "audio" && <audio controls>
                         <source src={getUrl()} type="audio/mp3"></source>
@@ -212,15 +206,17 @@ export default function SendMedia(props) {
 
                 {
                     props.type === "video" &&
-                    <video width="70%" height="100%" controls>
+                    <video width="100%" height="100%" controls>
                         <source src={getUrl()} type="video/mp4"></source>
                     </video>
                 }
 
-                {props.type === "image" && <Image
-                    style={styles.image}
-                    source={getUrl()}
-                />}
+                {
+                    props.type === "image" && <Image
+                        style={styles.image}
+                        source={getUrl()}
+                    />
+                }
             </View>
 
             <View style={styles.bottom_container}>
@@ -261,13 +257,13 @@ const styles = StyleSheet.create({
     },
     back_button: {
         position: 'absolute',
-        left: '5%',
-        top: '9%'
+        left: '10px',
+        top: '15px'
     },
     title_text: {
         position: 'absolute',
-        left: '15%',
-        top: '10%',
+        left: '40px',
+        top: '20px',
         fontWeight: '700',
         fontSize: 16,
         color: '#2B8D8D',
@@ -281,14 +277,16 @@ const styles = StyleSheet.create({
     },
     media_preview_container: {
         top: "10vh",
-        width: '100%',
-        height: '40vw',
+        maxWidth: "80vw",
+        height: '30vh',
         alignItems: "center",
         justifyContent: "center",
     },
     image: {
+        flex: 1,
         height: '100%',
-        width: '40%'
+        width: '40%',
+        resizeMode: 'contain',
     },
     bottom_container: {
         width: "100%",
