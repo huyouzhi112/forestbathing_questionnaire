@@ -36,8 +36,6 @@ const signUpHamUser = async (data, res) => {
     return errors_list.username_email_already_exist(res);
   }
 
-  // TODO: check if the user has paid the item or not
-
   // Create new user
   const newUser = helper.encryptUserPassword(password);
   const user = await userDb.create({
@@ -50,6 +48,19 @@ const signUpHamUser = async (data, res) => {
     last_name: last_name,
     nick_name: first_name // by default
   });
+
+  // Find the premium period
+  const existingPeriod = await userPremiumPeriodDb.findOne({ where: { email } });
+  if (existingPeriod) {
+    // Register the preiod
+    let today = new Date();
+    // the premiumEndDate should be NULL right now so we can set it
+    today.setMonth(today.getMonth() + existingPeriod.numMonthlySubscriptions);
+    existingPeriod.premiumEndDate = today;
+    // Save the premium period
+    await existingPeriod.save();
+  }
+
   return res.status(201).json({
     success: true,
     message: "User created successfully",
@@ -108,17 +119,17 @@ const updatePremiumPeriod = async (email, lineItems, res) => {
       }
     });
 
-    // If numSubscription is 0 then no need to create the table.
+    // If numMonthlySubscriptions is 0 then no need to create the table.
     if (numSub === 0) {
       return res.status(200).json({ success: true, message: "No items to save." })
     }
 
     if (existingPeriod) {
-      // If we have existing period, then we update the numSubscription
-      existingPeriod.numSubscriptions += numSub;
+      // If we have existing period, then we update the numMonthlySubscriptions
+      existingPeriod.numMonthlySubscriptions += numSub;
     } else { 
       // If we do not have, then create one
-      existingPeriod = await userPremiumPeriodDb.create({ email, numSubscriptions: numSub });
+      existingPeriod = await userPremiumPeriodDb.create({ email, numMonthlySubscriptions: numSub });
     };
 
     // Now if the user exists, then we should active the premium period
@@ -126,7 +137,7 @@ const updatePremiumPeriod = async (email, lineItems, res) => {
     if (existingUser) {
       // If the premiumEndDate is null or is < today, then it means the user is deactived. So we can start the premium period from today.
       if (!existingPeriod.premiumEndDate || new Date(existingPeriod.premiumEndDate) < today) {
-        today.setMonth(today.getMonth() + existingPeriod.numSubscriptions);
+        today.setMonth(today.getMonth() + existingPeriod.numMonthlySubscriptions);
       } else {
         // User is still in the premium period, so we will directly update the months
         today = new Date(existingPeriod.premiumEndDate);

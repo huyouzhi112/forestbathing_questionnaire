@@ -21,13 +21,15 @@ module.exports = hamPremiumPeriods.init(
       unique: true, 
       allowNull: false
     },
-    numSubscriptions: {
+    // Montly subscription counter (fields before the user register their account).
+    numMonthlySubscriptions: {
       type: Sequelize.INTEGER,
       defaultValue: 0
     },
+    // Used for filter the game data up to this date.
     premiumEndDate: {
       type: Sequelize.DATE,
-      allowNUll: true
+      allowNull: true
     }
   },
   { sequelize, modelName: "hamPremiumPeriods"}
