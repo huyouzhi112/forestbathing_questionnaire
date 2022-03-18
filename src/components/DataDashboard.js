@@ -198,7 +198,7 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
       </div>
       {residentData &&
 
-          <Row>
+          <div className='graph-data-wrapper'>
             <Leaderboard data={residentData} residentsData={residentsData} userId={userId} />
             <SpeedAnalysisCard data={residentData.speed} /> 
             <FavouriteVideosCard data={residentData.videos} totalMapsDiscovered={residentData.totalMapsDiscovered} />
@@ -225,7 +225,7 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
               dataLabel="Average Speed"
               yUnit="km/h"
             />
-          </Row>
+          </div>
 
       }
       
