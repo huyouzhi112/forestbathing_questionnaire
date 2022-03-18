@@ -110,14 +110,15 @@ const errors_list = require('../../controllers/errors');
                     if(!leaderBoard[session.userId]){
                         leaderBoard[session.userId]={
                             score: session.score,
-                            username: users.find(user=>user.id == session.userId).username
+                            username: users.find(user=>user.id == session.userId).username,
+                            hasImproved: 'NONE'
                         }
                     }
-                    else if(leaderBoard[session.userId].hasImproved == null){
+                    else if(leaderBoard[session.userId].hasImproved == 'NONE'){
                         if(leaderBoard[session.userId].score > session.score)
-                            leaderBoard[session.userId].hasImproved = true
-                        else
-                            leaderBoard[session.userId].hasImproved = true
+                            leaderBoard[session.userId].hasImproved = 'YES'
+                        else (leaderBoard[session.userId].score < session.score)
+                            leaderBoard[session.userId].hasImproved = 'NO'
                     }
                 }
             }
