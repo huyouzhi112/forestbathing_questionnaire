@@ -8,6 +8,10 @@ module.exports= sequelize.define("battleShipEquipmentType",{
     type: Sequelize.STRING,
     primaryKey: true,
   },
+  coefficient: {
+    type: Sequelize.FLOAT,
+    defaultValue: 1.0
+  },
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,
 })
