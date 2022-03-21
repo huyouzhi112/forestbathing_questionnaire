@@ -73,30 +73,7 @@ const App = function () {
           }
           setResidentList(lst);
         })
-        socket.on('connect', () => {
-          console.log(socket)
-          console.log(socket.id + " has connected")
-        })
-        socket.on('disconnected', () => {
-            console.log(socket.id + " has disconnected")
-        })
-        socket.on('reconnect', () => {
-            socket.emit('authentication', { token: localStorage.getItem('token') })
-            console.log(socket.id + " has reconnected")
-        })
-        socket.on('connect_error', () => {
-            console.log(socket.id + " has connect_error")
-        })
-        socket.on('connect_timeout	', () => {
-            console.log(socket.id + " has connect_timeout")
-        })
-        socket.on('reconnect_attempt', () => {
-            console.log(socket.id + " has reconnect_attempt")
-        })
-        socket.on('reconnect_error', () => {
-            console.log(socket.id + " has reconnect_error")
-        })
-        checkSocketAuthenticated()
+        
       } else {
         setResidentList([]);
         setSelectedResident({});
@@ -104,16 +81,6 @@ const App = function () {
 
       return ()=>socket.close();
     }, [isLoggedIn])
-
-    function checkSocketAuthenticated(){
-      if(socket.connected == false){
-          console.log("Attempting token reconnection")
-          socket.emit("authentication", {token:localStorage.getItem("token")})
-          socket.connect()
-          } else {
-          setTimeout(checkSocketAuthenticated, 500)
-    }
-  }
   
     return (
     <div className='app-container'>
@@ -135,7 +102,7 @@ const App = function () {
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
                   </Layout>  
                 </Route>        
-                <Route path="/:userId/chat/:residentId/videoCall" exact render={(props) => <Call {...{ socket, ...props }}/>}></Route>
+                <Route path="/:userId/chat/:residentId/videoCall" exact render={(props) => <Call {...{ props }}/>}></Route>
                 <Route path="/dashboard">
                   <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/data" exact render={(props) => <DataDashboard userInfo={selectedResident} residentList={residentList} {...props} />} />

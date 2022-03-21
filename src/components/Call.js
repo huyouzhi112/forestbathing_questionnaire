@@ -1,91 +1,179 @@
-import React, { Component, useState, useEffect, useContext } from "react";
+import React, { Component, useState, useEffect, useContext, useRef } from "react";
 import { TouchableOpacity, StyleSheet, View, Text, Image } from 'react-native'
+import Peer from "simple-peer";
 import { useHistory, useParams } from "react-router-dom";
 import {ImPhoneHangUp} from "react-icons/im";
 import { BsFillMicMuteFill, BsFillCameraVideoOffFill} from "react-icons/bs";
 import {MdCameraswitch} from "react-icons/md"
-import { SubTitle } from "chart.js";
 import {SocketContext} from '../socket.js';
+import styled from "styled-components";
+
 export default function Call(props) {
     const name = "Brenda Nejati"
     const socket = useContext(SocketContext);
     let params = useParams()
     const history = useHistory();
-    const [mySession, setMySession] = useState(null);
+    const [client, setClient] = useState(null);
+    const [stream, setStream] = useState();
+    const [callAccepted, setCallAccepted] = useState(false);
+
+    const userVideo = useRef();
+    const partnerVideo = useRef();
+    
+    const Video = styled.video`
+        width: 100%;
+        height: 100%;
+    `;
 
     useEffect(()=>{
-        sendCallRequest("resident", params.residentId)
-        setupReceiverHandling()
-    })
-    function sendCallRequest(friend_type, friendId) {
-        if (mySession.personCallingId != 'null' || mySession.personCallingType != 'null') {
-            throw Error("Unable to request call when you're already within a call. Please end current call before requesting another one.")
-        }
-        if (mySession.sentCallRequests.length != 0 && document.getElementById('streaming-video-id')) {
-            throw Error("Unable to request call when you've already made a request. Please end current call before requesting another one.'")
-        }
-        socket.emit('send call request', {
-            from_id: params.userId,
-            from_ty: "EPAU",
-            to_id: friendId,
-            to_ty: friend_type,
-            token: localStorage.getItem("token"),
-        })
-    }
-
-    function updateMySession(response) {
-        let my_session = response.user.session
-        my_session.sentCallRequests = response.user.sentCallRequests
-        my_session.receivedCallRequests = response.user.receivedCallRequests
-        setMySession(my_session)
-    }
-
-    function receiveRevokeCallRequestHandler(res) {
-        console.log('receiveRevokeCallRequestHandler', res)
-    }
-
-    function setupReceiverHandling() {
-        socket.on("receiver update", (response) => {
-            console.log(response)
-            // if (response.update_type == 'video_streaming_received_send_call_request') {
-            //     updateMySession(response)
-            //     receiveSendCallRequestHandler(response)
-            // }
-            if (response.update_type == 'video_streaming_received_revoke_call_request') {
-                updateMySession(response)
-                receiveRevokeCallRequestHandler(response)
-            }
-            else if (response.update_type == 'video_streaming_received_reject_call_request') {
-                updateMySession(response)
-                history.goBack();
-            }
-            else if (response.update_type == 'video_streaming_received_accept_call_request') {
-                updateMySession(response)
-            }
-            else if (response.update_type == 'video_streaming_received_end_call') {
-                updateMySession(response)
-                history.goBack();
-            }
-            else if (response.update_type == 'video_streaming_received_unexpect_disconnection') {
-                console.log("TRYING TO RECONNECT@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-                updateMySession(response)
-                history.goBack();
-            }
-            else {
-                console.log(response)
-                alert("Special kind of receival?")
+        navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
+            setStream(stream);
+            if (userVideo.current) {
+              userVideo.current.srcObject = stream;
             }
         })
+        socket.on('BackOffer', FrontAnswer)
+        socket.on('BackAnswer', SignalAnswer)
+        socket.on('SessionActive', SessionActive)
+        socket.on('CreatePeer', MakePeer)
+        socket.on('RemovePeer', RemovePeer)
+        // sendCallRequest("resident", params.residentId)
+
+        return ()=> {
+            //inCall() ? endCall("resident", params.residentId) : revokeCallRequest("resident", params.residentId)
+        }
+    }, [])
+
+    // function sendCallRequest() {
+
+    // }
+
+
+    // function revokeCallRequest(friend_type, friendId) {
+    //     socket.emit('revoke call request', {
+    //         from_id: params.userId,
+    //         from_ty: "EPAU",
+    //         to_id: friendId,
+    //         to_ty: friend_type,
+    //         token: localStorage.getItem("token").split(" ")[1],
+    //     })
+    // }
+
+    // function endCall(friend_type, friendId) {
+    //     history.goBack();
+    //     socket.emit('end call', {
+    //         from_id: params.userId,
+    //         from_ty: "EPAU",
+    //         to_id: friendId,
+    //         to_ty: friend_type,
+    //         token: localStorage.getItem("token").split(" ")[1],
+    //         // to_id: my_session.personCallingId,
+    //         // to_ty: my_session.personCallingType,
+    //     })
+    // }
+
+    /* SIMPLE PEER CONNECTIONS */
+    //used to initialize a peer
+    function InitPeer(type) {
+        console.log("INIT PEER")
+        console.log(document.getElementById('streaming-video-id'))
+        let peer = new Peer({
+            initiator: (type == 'init') ? true : false, stream: document.getElementById('streaming-video-id').srcObject, trickle: false, iceTransportPolicy: 'relay',
+            config: {
+                iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478?transport=udp' }, {
+                    urls: "turn:turn.braintagger.com:3478",
+                    username: "System",
+                    credential: "Pass1@"
+                }]
+            }
+        }) // if type is true true then we send request, else we wait
+        peer.on('stream', function (stream) {
+            // when we get stream from other user we will create another video
+            console.log("MAKE A NEW VIDEO")
+            if (partnerVideo.current) {
+                partnerVideo.current.srcObject = stream;
+            }
+        })
+        peer.on('close', function () {
+            RemovePeer()
+            peer.destroy()
+        })
+        peer.on('data', function (data) {
+            console.log("INIT PEER DATA")
+            let decodedData = new TextDecoder('utf-8').decode(data)
+            let peervideo = document.querySelector('#peerVideo')
+            peervideo.style.filter = decodedData
+        })
+
+        peer.on('error', err => {
+            console.log('ERROR DETECTED', err)
+        })
+        return peer
     }
+
+    //for peer of type init
+    function MakePeer() {
+        console.log("MAKE PEER")
+        setClient({...client, gotAnswer: false})
+        let peer = InitPeer('init')
+        peer.on('signal', function (data) {
+            console.log("makepeer signal")
+            if (!client.gotAnswer) {
+                data.token = localStorage.getItem("token").split(" ")[1];
+                socket.emit('Offer', data)
+            }
+        })
+        setClient({...client, peer})
+}
+
+    //for peer of type not init
+    function FrontAnswer(offer) {
+        console.log("FRONT ANSWER")
+        let peer = InitPeer('notInit')
+        peer.on('signal', (data) => {
+            console.log("frontanswer signal")
+            data.token = localStorage.getItem("token").split(" ")[1];
+            socket.emit('Answer', data)
+        })
+        peer.signal(offer)
+        setClient({...client, peer})
+    }
+
+    function SignalAnswer(answer) {
+        console.log("Signal ANSWER")
+        setClient({...client, gotAnswer: true})
+        let peer = client.peer
+        peer.signal(answer)
+    }
+
+    function SessionActive() {
+        console.log("SESSION ACTIVE")
+        document.write('Session Active. Please come back later')
+    }
+
+    function RemovePeer() {
+        console.log("REMOVE PEER")
+        if (client.peer) {
+            client.peer.destroy()
+        }
+    }
+    
+
     return (
         <View style={styles.call_container}>
             <View style={styles.header}>
                 <Text style={styles.header_text}>On Call with {name}</Text>
             </View>
+            
             <View style={styles.selfie}>
+            {stream && <Video playsInline muted ref={userVideo} autoPlay />}
                 <View style={styles.cam_bg}>
                     <MdCameraswitch style={{fontSize: "150%"}}></MdCameraswitch>
                 </View>
+            </View>
+
+            <View>
+                {callAccepted && <Video playsInline ref={partnerVideo} autoPlay />}
             </View>
             <View style={styles.icon_group}>
                 <View style={styles.icon_bg}>
@@ -146,9 +234,9 @@ const styles = StyleSheet.create({
         borderRadius: "50%",
         alignItems: "center",
         justifyContent: "center",
-        positon: "absolute",
-        left: "85%",
-        top: "85%"
+        // positon: "absolute",
+        // left: "85%",
+        // top: "85%"
     },
     selfie: {
         width: "25%",

@@ -79,7 +79,6 @@ export default function Login(props) {
                     style={styles.inputText}
                     placeholder={ username.error === '' ? "User ID" : username.error}
                     placeholderTextColor={ username.error === '' ? "#6C6C6C" : "#FF0000"}
-                    autoCapitalize="none"
                     onChangeText={(val) => setUsername({ value: val, error: '' })}
                     value={username.value}
                     ref={usernameRef}
@@ -98,7 +97,6 @@ export default function Login(props) {
                     style={styles.inputText}
                     placeholder={ password.error === '' ? "Password" : password.error}
                     placeholderTextColor={ password.error === '' ? "#6C6C6C" : "#FF0000"}
-                    autoCapitalize="none"
                     secureTextEntry={true}
                     onChangeText={(val) => setPassword({ value: val, error: '' })}
                     value={password.value}
