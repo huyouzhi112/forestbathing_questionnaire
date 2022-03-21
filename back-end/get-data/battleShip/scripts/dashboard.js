@@ -1,14 +1,14 @@
 async function main(){
     const userData = await getUserData();
     if(userData){
-        //document.getElementById("distance_summary").innerHTML = userData.distanceCovered.toFixed(2)
+        document.getElementById("distance_summary").innerHTML = userData.level
         document.getElementById("video_summary").innerHTML = userData.timesPlayed
         document.getElementById("hours_summary").innerHTML = userData.totalTime.toFixed(0)
         document.getElementById("maps_summary").innerHTML = userData.totalEquipmentsUsed
 
         let speedBlock = document.getElementById("speedSelector")
-        let speed = userData.speed || [];
-        Object.keys(speed).map((item, index)=>{
+        let energyBurnt = userData.energyBurnt || [];
+        Object.keys(energyBurnt).map((item, index)=>{
             var option = document.createElement("option");
             option.value = item;
             option.text  = item;
@@ -19,28 +19,28 @@ async function main(){
         })
 
         let speedLabels = []
-        if (speed[document.getElementById("speedSelector").value] === undefined) {
+        if (energyBurnt[document.getElementById("speedSelector").value] === undefined) {
             speedLabels = []
         }
         else {
-            speedLabels = Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5)
+            speedLabels = Array.from(Array(energyBurnt[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5)
         }
 
         let speedData = {
             labels: Array.from(Array(speedLabels.length)).map((_, i) => 5 + i * 5), //[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195],
             datasets:[{
                 label:'Speed',
-                data: speed[document.getElementById("speedSelector").value],
+                data: energyBurnt[document.getElementById("speedSelector").value],
                 backgroundColor: "#3eb4ba",
             }],
         }
 
         let seconds = []
-        if (speed[document.getElementById("speedSelector").value] === undefined) {
+        if (energyBurnt[document.getElementById("speedSelector").value] === undefined) {
             seconds = []
         }
         else {
-            seconds = Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5)
+            seconds = Array.from(Array(energyBurnt[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5)
         }
 
         let speedChart = document.getElementById('speedChart').getContext('2d');
@@ -69,7 +69,7 @@ async function main(){
                         ticks: {
                         // beginAtZero: true,
                             callback: function(value, index, seconds) {
-                                return 5*value + 's';
+                                return 3*value + 's';
                             }
                         }
                     },
@@ -78,7 +78,7 @@ async function main(){
                         ticks: {
                             beginAtZero: true,
                             callback: function(value, index, values) {
-                                return value + 'km/h';
+                                return value + 'cal';
                             }
                         }
                     }
@@ -87,10 +87,10 @@ async function main(){
         });
         document.getElementById('speedSelector').addEventListener("change",()=>{
             let newSpeedData = {
-                labels:Array.from(Array(speed[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5),
+                labels:Array.from(Array(energyBurnt[document.getElementById("speedSelector").value].length)).map((_, i) => 5 + i * 5),
                 datasets:[{
                     label:'Speed',
-                    data: speed[document.getElementById("speedSelector").value],
+                    data: energyBurnt[document.getElementById("speedSelector").value],
                     backgroundColor: "#3eb4ba",
                 }],
                 }
@@ -234,6 +234,8 @@ async function main(){
         const shortMonthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
         let currentWeek = -1
 
+        let startYear = userData.startYear
+        
         let sundays = userData.sundays || []
         let dateFormatSundays = []
         for (let i = 0; i < sundays.length; i++) {
@@ -348,11 +350,6 @@ async function main(){
                 label:'solo',
                 data: dailyMinutesByWeek[currWeekMinutes],
                 backgroundColor:"#60b4b8"
-            },
-            {
-                label:'with family',
-                data: [],
-                backgroundColor:"#6bd4db"
             }
         ]}
         let monthDataMinutes = {
@@ -361,24 +358,14 @@ async function main(){
                 label:'solo',
                 data: deepCopy(monthlyMinutesArray[currMonthMinutes]), // weekMinutesInYear[currMonthMinutes],
                 backgroundColor:"#60b4b8"
-            },
-            {
-                label:'with family',
-                data: [],
-                backgroundColor:"#6bd4db"
             }
         ]}
         let yearDataMinutes = {
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'solo',
-                data: minutesInYear[currYearMinutes-2021],
+                data: minutesInYear[currYearMinutes-startYear],
                 backgroundColor:"#60b4b8"
-            },
-            {
-                label:'with family',
-                data: [],
-                backgroundColor:"#6bd4db"
             }
         ]}
 
@@ -467,13 +454,13 @@ async function main(){
                 minutesBarChart.update();
             }
             else if (on_yearly_minutes_chart) {
-                if (currYearMinutes > 2021)
+                if (currYearMinutes > startYear)
                     currYearMinutes--;
                 for (let i = 0; i < 12; i++) {
                     minutesBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    minutesBarChart.data.datasets[0].data.push(yearlyMinutesArrayCopy[currYearMinutes-2021][i])
+                    minutesBarChart.data.datasets[0].data.push(yearlyMinutesArrayCopy[currYearMinutes-startYear][i])
                 }
                 yearNameMinutes = currYearMinutes
                 document.getElementById('timeFrameMinutes').innerHTML = yearNameMinutes
@@ -518,7 +505,7 @@ async function main(){
                     minutesBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    minutesBarChart.data.datasets[0].data.push(yearlyMinutesArrayCopy[currYearMinutes-2021][i])
+                    minutesBarChart.data.datasets[0].data.push(yearlyMinutesArrayCopy[currYearMinutes-startYear][i])
                 }
                 yearNameMinutes = currYearMinutes
                 document.getElementById('timeFrameMinutes').innerHTML = yearNameMinutes
@@ -530,12 +517,12 @@ async function main(){
         // AVERAGE SPEED CARD
 
         // Data for week and month buttons
-        let dailyAverageSpeedByWeek = userData.newWeekDataSpeed || [] // userData.dailyAverageSpeedByWeek || []
+        let dailyAverageSpeedByWeek = userData.newWeekDataSessions || [] // userData.dailyAverageSpeedByWeek || []
 
         let totalSpeedByWeek = []
         let monthlySpeedArray = []
         let weeklyAverageSpeedArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (let i = 0; i < userData.newWeekDataSpeed.length; i++) {
+        for (let i = 0; i < userData.newWeekDataSessions.length; i++) {
             let weeklyAverageSpeedNestedArrayCopy = []
             let weeklySpeedSum = 0
             for (let j = 0; j < 7; j++) {
@@ -557,12 +544,12 @@ async function main(){
         }
 
         // Data for year button
-        let speedInYear = userData.newYearDataSpeed || []
+        let speedInYear = userData.newYearDataSessions || []
         let yearlyAverageSpeedArrayCopy = [] // necessary for avoiding undefined array values for some reason
-        for (let i = 0; i < userData.newYearDataSpeed.length; i++) {
+        for (let i = 0; i < userData.newYearDataSessions.length; i++) {
             let yearlyAverageSpeedNestedArrayCopy = []
             for (let j = 0; j < 12; j++) {
-                yearlyAverageSpeedNestedArrayCopy.push(userData.newYearDataSpeed[i][j])
+                yearlyAverageSpeedNestedArrayCopy.push(userData.newYearDataSessions[i][j])
             }
             yearlyAverageSpeedArrayCopy.push(yearlyAverageSpeedNestedArrayCopy)
         }
@@ -604,7 +591,7 @@ async function main(){
         let weekDataAverageSpeed = {
             labels:['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
             datasets:[{
-                label:'Average Speed',
+                label:'Number of Sessions',
                 data: dailyAverageSpeedByWeek[currWeekSpeed],
                 backgroundColor:"#3eb4ba"
             }]
@@ -612,7 +599,7 @@ async function main(){
         let monthDataAverageSpeed = {
             labels: deepCopy(displayFormatSundays[currMonthSpeed]), // ['week 1', 'week 2', 'week 3', 'week 4', 'week 5'],
             datasets:[{
-                label:'Average Speed',
+                label:'Number of sessions',
                 data: deepCopy(monthlySpeedArray[currMonthSpeed]), // weekSpeedInYear[currMonthSpeed],
                 backgroundColor:"#3eb4ba"
             }]
@@ -621,7 +608,7 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'Average Speed',
-                data: speedInYear[currYearSpeed-2021],
+                data: speedInYear[currYearSpeed-startYear],
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -647,7 +634,7 @@ async function main(){
                         // stacked: true,
                         ticks: {
                             callback: function(value, index, values) {
-                                return value + 'km/h';
+                                return value;
                             }
                         }
                     }
@@ -711,13 +698,13 @@ async function main(){
                 averageSpeedBarChart.update();
             }
             else if (on_yearly_speed_chart) {
-                if (currYearSpeed > 2021)
+                if (currYearSpeed > startYear)
                     currYearSpeed--;
                 for (let i = 0; i < 12; i++) {
                     averageSpeedBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    averageSpeedBarChart.data.datasets[0].data.push(yearlyAverageSpeedArrayCopy[currYearSpeed-2021][i])
+                    averageSpeedBarChart.data.datasets[0].data.push(yearlyAverageSpeedArrayCopy[currYearSpeed-startYear][i])
                 }
                 yearNameAverageSpeed = currYearSpeed
                 document.getElementById('timeFrameAverageSpeed').innerHTML = yearNameAverageSpeed
@@ -762,7 +749,7 @@ async function main(){
                     averageSpeedBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    averageSpeedBarChart.data.datasets[0].data.push(yearlyAverageSpeedArrayCopy[currYearSpeed-2021][i])
+                    averageSpeedBarChart.data.datasets[0].data.push(yearlyAverageSpeedArrayCopy[currYearSpeed-startYear][i])
                 }
                 yearNameAverageSpeed = currYearSpeed
                 document.getElementById('timeFrameAverageSpeed').innerHTML = yearNameAverageSpeed
@@ -858,7 +845,7 @@ async function main(){
             labels:['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
             datasets:[{
                 label:'Distance',
-                data: deepCopy(yearlyDistanceArray[currYearDistance-2021]),
+                data: deepCopy(yearlyDistanceArray[currYearDistance-startYear]),
                 backgroundColor:"#3eb4ba"
             }]
         }
@@ -943,13 +930,13 @@ async function main(){
                 distanceBarChart.update();
             }
             else if (on_yearly_distance_chart) {
-                if (currYearDistance > 2021)
+                if (currYearDistance > startYear)
                     currYearDistance--;
                 for (let i = 0; i < 12; i++) {
                     distanceBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    distanceBarChart.data.datasets[0].data.push(yearlyDistanceArray[currYearDistance-2021][i])
+                    distanceBarChart.data.datasets[0].data.push(yearlyDistanceArray[currYearDistance-startYear][i])
                 }
                 yearNameDistance = currYearDistance
                 document.getElementById('timeFrameDistance').innerHTML = yearNameDistance
@@ -994,7 +981,7 @@ async function main(){
                     distanceBarChart.data.datasets[0].data.pop()
                 }
                 for (let i = 0; i < 12; i++) {
-                    distanceBarChart.data.datasets[0].data.push(yearlyDistanceArray[currYearDistance-2021][i])
+                    distanceBarChart.data.datasets[0].data.push(yearlyDistanceArray[currYearDistance-startYear][i])
                 }
                 yearNameDistance = currYearDistance
                 document.getElementById('timeFrameDistance').innerHTML = yearNameDistance
