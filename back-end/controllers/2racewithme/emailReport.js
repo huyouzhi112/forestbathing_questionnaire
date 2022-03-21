@@ -5,6 +5,7 @@ const sequelize = require('../../sql/database/connection');
 const {Op} = require("sequelize");
 const race_with_me_data = require('../../sql/src/models/physical_centivizer/race_with_me_data');
 const residents = require('../../sql/src/models/long_term_care_models/resident');
+const {peddleToDistanceMultiplier} = require('./globals');
 
 // Reference 
 // https://stackoverflow.com/a/43487662
@@ -60,8 +61,6 @@ let ip_specific = {
         name: "Tester"
     },
 } //Should eventually be stored in the db (though at that point these reports will have been replaced by the dashboard)
-
-const peddleToDistanceMultiplier = 10;//3.14 * 0.25;
 
 /**
  * Sends a usage report email for 2RaceWithMe data for the last 24h.
@@ -503,4 +502,3 @@ function createEmailHTML(date, data_string, type, name = "", data = {}, location
 
 module.exports.usage_email = usage_email;
 module.exports.custom_csv_email = custom_csv_email;
-module.exports.peddleToDistanceMultiplier = peddleToDistanceMultiplier

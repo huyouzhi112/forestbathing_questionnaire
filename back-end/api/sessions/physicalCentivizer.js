@@ -34,7 +34,7 @@ const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user');
 const PhysicalUnitManagerSQL = require('../../sql/src/models/physical_unit_manager')
 const ResidentSQL = require('../../sql/src/models/long_term_care_models/resident')
 const {Op} = require("sequelize");
-const { peddleToDistanceMultiplier } = require('../../controllers/2racewithme/emailReport');
+const peddleToDistanceMultiplier = global.peddleToDistanceMultiplier;
 
 
 /**
