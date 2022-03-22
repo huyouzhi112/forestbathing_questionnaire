@@ -10,7 +10,7 @@ module.exports = sequelize.define('race_with_me_game', {
   // unit_id
   // user_id
 
-  video_name: Sequelize.STRING,
+  video_title: Sequelize.STRING,
   pedals: Sequelize.INTEGER,
   time_pedaling: {
     type: Sequelize.INTEGER, 
@@ -27,5 +27,9 @@ module.exports = sequelize.define('race_with_me_game', {
   distance: {
     type: Sequelize.FLOAT, 
     comment: 'in km'
+  },
+  started_but_not_ended: {
+    type: Sequelize.BOOLEAN, 
+    comment: 'True if this video was not played to completion'
   },
 });
