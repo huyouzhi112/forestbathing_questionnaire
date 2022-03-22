@@ -60,7 +60,7 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
             onToggle={setLeftToggled}
           >
             <div className='header'>
-              <img className='header-image' src="/asset/centivizer_logo.png"></img>
+              <img className='header-image' aria-label='Centivizer logo' src="/asset/centivizer_logo.png"></img>
               <p className='header-title'>Centivizer</p>
             </div>
             <Menu>
@@ -89,8 +89,8 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
             toggled={rightToggled}
             onToggle={setRightToggled}
             breakPoint="xxl"
-            width={250}
-            collapsedWidth={250}
+            width={270}
+            collapsedWidth={270}
           >
             <Menu iconShape='circle'>
               <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/dashboard/${userId}/userProfile`} history={history} setTogged={setRightToggled} />

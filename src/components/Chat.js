@@ -281,7 +281,7 @@ export class Chat extends Component {
                     flexDirection: "row"
                   }}
                 >
-                  <b style={{ fontSize: "0.7em", color: "gray", position: "relative", bottom: "15%" }}>Last online {new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'medium' }).format(this.state.lastOnline)}</b>
+                  <b style={{ fontSize: "0.7em", color: "gray", position: "relative", bottom: "15%", color: "#333333" }}>Last online {new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'medium' }).format(this.state.lastOnline)}</b>
                 </div>
               }
             </div>
@@ -321,8 +321,9 @@ export class Chat extends Component {
                         type="button"
                         className="fileupload-button"
                         onClick={() => { console.log("click face button") }}
+                        aria-label="emoji-button"
                       >
-                        <AiOutlineSmile size={30} color={'#2B8D8D'} />
+                        <AiOutlineSmile size={30} color={'#237171'} />
                       </button>
                     </td>
                     <td style={{ width: "60%"}}>
@@ -362,8 +363,9 @@ export class Chat extends Component {
                         type="button"
                         className="fileupload-button "
                         style={{ background: recordBg }}
+                        aria-label="record-button"
                       >
-                        <FaMicrophone size={25} color={"#2B8D8D"} />
+                        <FaMicrophone size={25} color={"#237171"} />
                       </button>
                     </td>
                     <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
@@ -375,7 +377,7 @@ export class Chat extends Component {
                         singleImage={true}
                         withLabel={false}
                         withIcon={false}
-                        buttonText={<FaCamera size={25} color={"#2B8D8D"} />}
+                        buttonText={<FaCamera size={25} color={"#237171"} />}
                         fileContainerStyle={{ all: "initial", display:"flex", alignItems: "center", justifyContent: "center"}}
                         labelStyles={{ all: "initial" }}
                         errorStyle={{ all: "initial" }}
@@ -390,8 +392,9 @@ export class Chat extends Component {
                         }}
                         type="button"
                         className="fileupload-button "
+                        aria-label="file-upload-button"
                       >
-                        <FaPhotoVideo size={25} color={"#2B8D8D"} />
+                        <FaPhotoVideo size={25} color={"#237171"} />
                       </button>
                     </td>
                   </tr>
@@ -418,7 +421,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderLeftWidth: 2,
     borderBottomWidth: 2,
-    borderColor: "#2B8D8D",
+    borderColor: "#237171",
     height: 30,
     paddingLeft: "2vw",
     marginLeft: "2vw",
@@ -434,8 +437,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 30,
     borderBottomRightRadius: 30,
     borderWidth: 2,
-    borderColor: "#2B8D8D",
-    backgroundColor: "#2B8D8D",
+    borderColor: "#237171",
+    backgroundColor: "#237171",
     height: 30,
     alignItems: "center",
   },

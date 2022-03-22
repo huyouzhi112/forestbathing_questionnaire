@@ -43,8 +43,8 @@ h1 {
     width: 100%;
     border-radius: 7;
     border-width: 2;
-    border-color: #2B8D8D;
-    background:#2B8D8D;
+    border-color: var(--primary);
+    background: var(--primary);
     height: 35;
     margin-bottom: 3%;
     /* justifyContent: "center";
@@ -67,7 +67,7 @@ h1 {
 .input-user-type .k-dropdown-wrap {
   border-width: 2px;
   border-radius: 7px;
-  border-color: #2B8D8D;
+  border-color: var(--primary);
   background-color: transparent;
 }
 
@@ -95,7 +95,7 @@ forgotContainer: {
 },
 forgotPassText: {
     marginTop: "5%",
-    color: "#2B8D8D",
+    color: "#237171",
     textDecorationLine: 'underline',
     position: "relative",
     left: "10%",
@@ -106,7 +106,7 @@ forgot: {
 },
 loginButton: {
     marginTop: "15%",
-    backgroundColor: "#2B8D8D",
+    backgroundColor: "#237171",
     borderRadius: 30,
     paddingVertical: 10,
     paddingHorizontal: 12,
@@ -126,6 +126,6 @@ bottomLinkContainer: {
 },
 link: {
     fontWeight: 'bold',
-    color: "#2B8D8D",
+    color: "#237171",
     textDecorationLine: 'underline',
 } */

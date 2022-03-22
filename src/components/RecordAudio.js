@@ -81,19 +81,19 @@ export default function RecordAudio(props) {
                     style={styles.back_button}
                     onPress={() => { history.goBack() }}
                 >
-                    <AiOutlineLeft size={30} color={'#2B8D8D'} ></AiOutlineLeft>
+                    <AiOutlineLeft size={30} color={'#237171'} ></AiOutlineLeft>
                 </TouchableOpacity>
                 <Text style={styles.title_text}>Record Audio</Text>
             
 
             <View style={[styles.circle_icon_container, isRecording ? {borderColor: '#B9B9B9', borderWidth: '8px'} : {}]}>
-                <AiTwotoneAudio size={130} color={'#2B8D8D'} style={styles.audio_icon}></AiTwotoneAudio>
+                <AiTwotoneAudio size={130} color={'#237171'} style={styles.audio_icon}></AiTwotoneAudio>
             </View>
 
             <View style={styles.bottom_container}>
                 {isRecording ? <Text style={styles.text}>To stop recording,</Text> : <Text style={styles.text}>To start recording your voice,</Text>}
                 {isRecording ? <Text style={styles.text}>tap again</Text> : <Text style={styles.text}>tap button</Text>}
-                <AiOutlineArrowDown size={30} color={'#2B8D8D'} style={{marginTop: 10}}></AiOutlineArrowDown>
+                <AiOutlineArrowDown size={30} color={'#237171'} style={{marginTop: 10}}></AiOutlineArrowDown>
                 <TouchableOpacity
                     onPress={() => { toggleIsRecord() }}
                 >
@@ -126,13 +126,13 @@ const styles = StyleSheet.create({
         top: '6%',
         fontWeight: '700',
         fontSize: 16,
-        color: '#2B8D8D',
+        color: '#237171',
         justifyContent: 'flex-end'
     },
     text: {
         fontWeight: '700',
         fontSize: 16,
-        color: '#2B8D8D',
+        color: '#237171',
         justifyContent: 'flex-end'
     },
     circle_icon_container: {

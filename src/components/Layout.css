@@ -37,8 +37,8 @@
 }
 .sidebar-wrapper.profile .pro-sidebar > .pro-sidebar-inner > .pro-sidebar-layout {
   position: fixed;
-  width: 250px;
-  min-width: 250px;
+  width: 270px;
+  min-width: 270px;
 }
 
 .layout-wrapper .header {
@@ -64,7 +64,8 @@
 }
 
 .layout-wrapper .sidebar-wrapper .menu-item:hover {
-  color: #31E79A;
+  /* color: #31E79A; */
+  color: var(--primary);
 }
 
 .layout-wrapper .sidebar-wrapper .menu-item-icon {

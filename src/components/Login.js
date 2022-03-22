@@ -55,7 +55,7 @@ export default function Login(props) {
             {AddToHomeScreen({
                 brandName: "2RaceWithMe",
                 fontFamily: "Tahoma, sans-serif",
-                backgroundColor: "#2B8D8D",
+                backgroundColor: "#237171",
                 color: "white",
                 htmlContent: "Install <strong>2RaceWithMe</strong> on your device: tap share and <strong>Add to Home Screen</strong> ↓",
             })}
@@ -103,6 +103,7 @@ export default function Login(props) {
               data={loginUserTypes}
               defaultValue={selectedUserType}
               onChange={e => setSelectedUserType(e.value)}
+              title="input user type"
             />
 
             <TouchableOpacity
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
         maxWidth: "460px",
         borderRadius: 7,
         borderWidth: 2,
-        borderColor: "#2B8D8D",
+        borderColor: "#237171",
         height: 35,
         marginBottom: "2vh",
         justifyContent: "center",
@@ -160,7 +161,7 @@ const styles = StyleSheet.create({
         maxWidth: "460px",
     },
     forgotPassText: {
-        color: "#2B8D8D",
+        color: "#237171",
         textDecorationLine: 'underline',
         fontWeight: "700"
     },
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
     },
     loginButton: {
         marginTop: "10vh",
-        backgroundColor: "#2B8D8D",
+        backgroundColor: "#237171",
         borderRadius: 30,
         paddingVertical: 10,
         paddingHorizontal: 12,
@@ -190,7 +191,7 @@ const styles = StyleSheet.create({
     },
     link: {
         fontWeight: 'bold',
-        color: "#2B8D8D",
+        color: "#237171",
         textDecorationLine: 'underline',
     }
 })
