@@ -200,7 +200,7 @@ export class Chat extends Component {
   render() {
     const recordBg = "white";
     return (
-      <div style={{overflowX: "hidden"}}>
+      <div style={{overflowX: "hidden", height: "100%"}}>
         <input
           type="file"
           accept="video/*"
@@ -290,7 +290,7 @@ export class Chat extends Component {
           <div
             style={{
               width: "100%",
-              height: "calc(100vh - 180px)",
+              height: "calc(100vh - 240px)",
               overflow: "auto",
             }}
           >
