@@ -1,14 +1,25 @@
-.layout-wrapper,
-.layout-inner-wrapper,
-.children {
-  height: 100%;
+.layout-wrapper
+.layout-inner-wrapper
+.children-wrapper {
+  display: block;
+  flex: 1;
 }
 
 .layout-wrapper .layout-inner-wrapper {
   display: flex;
 }
 
+.children-wrapper
 .children {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100vh;
+}
+
+.children-wrapper
+.children
+.children-body {
   flex: 1;
 }
 

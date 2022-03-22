@@ -73,9 +73,13 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
             </Menu>
           </ProSidebar>
         </div>
-        <div className='children'>
-          <Navbar isLoggedIn={isLoggedIn} setLeftToggled={setLeftToggled} title={title} setRightToggled={setRightToggled} />
-          {children}
+        <div className='children-wrapper'>
+          <div className='children'>
+            <Navbar isLoggedIn={isLoggedIn} setLeftToggled={setLeftToggled} title={title} setRightToggled={setRightToggled} />
+            <div className='children-body'>
+              {children}
+            </div>
+          </div>
         </div>
         <div className='sidebar-wrapper profile'>
           {/* Right Sidebar */}
