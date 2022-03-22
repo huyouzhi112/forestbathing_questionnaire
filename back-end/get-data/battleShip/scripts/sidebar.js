@@ -51,6 +51,19 @@ $(document).ready(function () {
             header_title: "Profiles ",
             header_desc: "Welcome to your MyCentivizer Dashboard!",
             onclick: ()=>{ window.location.assign("dashboard.html");},
+        },
+        {
+            item: 'Leaderboard',
+            class_name: 'fas fa-medal',
+            defaultActive: window.location.pathname.includes('leaderboard.html')? true: false,
+            header_title: "Leaderboard",
+            header_desc: "Welcome to your MyCentivizer Dashboard!",
+            onclick: ()=>{
+                if(window.location.pathname.includes('leaderboard.html'))
+                    loadBoard()
+                else
+                    window.location.assign("leaderboard.html");
+            }
         }
     ];
     var sidebar_container = document.getElementById('main-side-bar');
@@ -76,7 +89,9 @@ $(document).ready(function () {
     });
     sidebar_container.appendChild(sidebar_menu);
     if(window.location.pathname.includes('index.html'))
-        sidebar_items[0].onclick()
+        sidebar_items.find(item=>item.item == 'Devices').onclick()
+    else if(window.location.pathname.includes('leaderboard.html'))
+        sidebar_items.find(item=>item.item == 'Leaderboard').onclick()
 })
 function setActiveSidebarItem(item_name) {
     let menu_items = document.querySelector('div.menu').children;
