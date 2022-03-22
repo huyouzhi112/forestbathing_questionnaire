@@ -74,25 +74,26 @@ export default function RecordAudio(props) {
     }
 
     return (
-        <View style={styles.profile_container}>
+        <div style={{backgroundColor: "#F6F6F6", justifyContent: "flex-start", display: "flex", flexDirection: "column", alignItems: "center", width: "100%", height: "100%"}}>
+          <View style={styles.profile_container}>
             {/* <ChatNavigation></ChatNavigation> */}
                 <TouchableOpacity
                     style={styles.back_button}
                     onPress={() => { history.goBack() }}
                 >
-                    <AiOutlineLeft size={30} color={'#2B8D8D'} ></AiOutlineLeft>
+                    <AiOutlineLeft size={30} color={'#237171'} ></AiOutlineLeft>
                 </TouchableOpacity>
                 <Text style={styles.title_text}>Record Audio</Text>
             
 
             <View style={[styles.circle_icon_container, isRecording ? {borderColor: '#B9B9B9', borderWidth: '8px'} : {}]}>
-                <AiTwotoneAudio size={130} color={'#2B8D8D'} style={styles.audio_icon}></AiTwotoneAudio>
+                <AiTwotoneAudio size={130} color={'#237171'} style={styles.audio_icon}></AiTwotoneAudio>
             </View>
 
             <View style={styles.bottom_container}>
                 {isRecording ? <Text style={styles.text}>To stop recording,</Text> : <Text style={styles.text}>To start recording your voice,</Text>}
                 {isRecording ? <Text style={styles.text}>tap again</Text> : <Text style={styles.text}>tap button</Text>}
-                <AiOutlineArrowDown size={30} color={'#2B8D8D'} style={{marginTop: 10}}></AiOutlineArrowDown>
+                <AiOutlineArrowDown size={30} color={'#237171'} style={{marginTop: 10}}></AiOutlineArrowDown>
                 <TouchableOpacity
                     onPress={() => { toggleIsRecord() }}
                 >
@@ -102,7 +103,8 @@ export default function RecordAudio(props) {
                 </TouchableOpacity>
                 <Text style={styles.record_time}>{formatTime(recordTime)}</Text>
             </View>
-        </View>
+          </View>
+        </div>
     )
 }
 
@@ -125,13 +127,13 @@ const styles = StyleSheet.create({
         top: '20px',
         fontWeight: '700',
         fontSize: 16,
-        color: '#2B8D8D',
+        color: '#237171',
         justifyContent: 'flex-end'
     },
     text: {
         fontWeight: '700',
         fontSize: 16,
-        color: '#2B8D8D',
+        color: '#237171',
         justifyContent: 'flex-end'
     },
     circle_icon_container: {

@@ -152,7 +152,7 @@ export default function SendMedia(props) {
                 style={styles.back_button}
                 onPress={() => history.goBack()}
             >
-                <AiOutlineLeft size={30} color={'#2B8D8D'}></AiOutlineLeft>
+                <AiOutlineLeft size={30} color={'#237171'}></AiOutlineLeft>
             </TouchableOpacity>
             <Text style={styles.title_text}>Record {props.type}</Text>
 
@@ -179,7 +179,7 @@ export default function SendMedia(props) {
             </View>
 
             <View style={styles.bottom_container}>
-                <AiOutlineSmile size={30} color={'#2B8D8D'} style={{ marginLeft: "10vw" }}></AiOutlineSmile>
+                <AiOutlineSmile size={30} color={'#237171'} style={{ marginLeft: "10vw" }}></AiOutlineSmile>
                 <View style={styles.inputContainer}>
                     <View style={styles.inputView}>
                         <TextInput
@@ -225,13 +225,13 @@ const styles = StyleSheet.create({
         top: '20px',
         fontWeight: '700',
         fontSize: 16,
-        color: '#2B8D8D',
+        color: '#237171',
         justifyContent: 'flex-end'
     },
     text: {
         fontWeight: '700',
         fontSize: 16,
-        color: '#2B8D8D',
+        color: '#237171',
         justifyContent: 'flex-end'
     },
     media_preview_container: {
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
         borderTopWidth: 2,
         borderLeftWidth: 2,
         borderBottomWidth: 2,
-        borderColor: "#2B8D8D",
+        borderColor: "#237171",
         height: 30,
         marginBottom: "3%",
         marginLeft: "2vw",
@@ -275,8 +275,8 @@ const styles = StyleSheet.create({
         borderTopRightRadius: 30,
         borderBottomRightRadius: 30,
         borderWidth: 2,
-        borderColor: "#2B8D8D",
-        backgroundColor: "#2B8D8D",
+        borderColor: "#237171",
+        backgroundColor: "#237171",
         height: 30,
         alignItems: "center",
     },

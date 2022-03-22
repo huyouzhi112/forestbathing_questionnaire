@@ -200,7 +200,7 @@ export class Chat extends Component {
   render() {
     const recordBg = "white";
     return (
-      <div style={{ width: "100%", height: "calc(100vh - 92px)" }}>
+      <div style={{overflowX: "hidden"}}>
         <input
           type="file"
           accept="video/*"
@@ -211,7 +211,8 @@ export class Chat extends Component {
 
         <div
           style={{
-            height: "100%", // TODO:
+            // height: "100vh", // TODO:
+            height: "100%",
             width: "100%",
             position: "relative",
           }}
@@ -280,7 +281,7 @@ export class Chat extends Component {
                     flexDirection: "row"
                   }}
                 >
-                  <b style={{ fontSize: "0.7em", color: "gray", position: "relative", bottom: "15%" }}>Last online {new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'medium' }).format(this.state.lastOnline)}</b>
+                  <b style={{ fontSize: "0.7em", color: "gray", position: "relative", bottom: "15%", color: "#333333" }}>Last online {new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'medium' }).format(this.state.lastOnline)}</b>
                 </div>
               }
             </div>
@@ -289,7 +290,7 @@ export class Chat extends Component {
           <div
             style={{
               width: "100%",
-              height: "calc(100vh - 240px)",
+              height: "calc(100vh - 180px)",
               overflow: "auto",
             }}
           >
@@ -304,90 +305,103 @@ export class Chat extends Component {
 
           </div>
 
-          <table style={{ width: "100%", height: "max-content", position: "absolute", bottom: "6px" }}>
-            <tbody style={{ width: "100%" }}>
-              <tr style={{ width: "100%", display: "flex" }}>
-                <td style={{ width: "10%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <button
-                    type="button"
-                    className="fileupload-button"
-                    onClick={() => { console.log("click face button") }}
-                  >
-                    <AiOutlineSmile size={30} color={'#2B8D8D'} />
-                  </button>
-                </td>
-                <td style={{ width: "60%" }}>
-                  <View style={styles.inputContainer}>
-                    <View style={styles.inputView}>
-                      <TextInput
-                        autoCapitalize="none"
-                        autoCorrect={false}
-                        autoComplete={false}
-                        style={styles.inputText}
-                        placeholder="Type your message"
-                        placeholderTextColor="#737373"
-                        autoCapitalize="none"
-                        onChangeText={(val) => {
-                          this.setState({
-                            inputMsg: val,
-                          })
+          <div
+            style={{
+              width: "100%",
+              position: "absolute",
+              bottom: 0,
+            }}
+          >
+            <div style={{ width: "100%", marginLeft: "0px", marginRight: "5px", marginBottom: "12px" }}>
+              <table style={{ width: "100%", height: "100%"}}>
+                <tbody style={{ width: "100%"}}>
+                  <tr style={{ width: "100%", display:"flex"}}>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
+                      <button
+                        type="button"
+                        className="fileupload-button"
+                        onClick={() => { console.log("click face button") }}
+                        aria-label="emoji-button"
+                      >
+                        <AiOutlineSmile size={30} color={'#237171'} />
+                      </button>
+                    </td>
+                    <td style={{ width: "60%"}}>
+                      <View style={styles.inputContainer}>
+                        <View style={styles.inputView}>
+                          <TextInput
+                            autoCapitalize="none"
+                            autoCorrect={false}
+                            autoComplete={false}
+                            style={styles.inputText}
+                            placeholder="Type your message"
+                            placeholderTextColor="#737373"
+                            autoCapitalize="none"
+                            onChangeText={(val) => {
+                              this.setState({
+                                inputMsg: val,
+                              })
+                            }}
+                            value={this.state.inputMsg}
+                          />
+                        </View>
+                        <TouchableOpacity
+                          style={styles.inputButton}
+                          onPress={() => {
+                            this.handleSendMessage(this.state.inputMsg)
+                          }}
+                        >
+                          <AiFillCaretRight size={30} color={'white'}></AiFillCaretRight>
+                        </TouchableOpacity>
+                      </View>
+                    </td>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
+                      <button
+                        onClick={
+                          this.handleUploadAudio
+                        }
+                        type="button"
+                        className="fileupload-button "
+                        style={{ background: recordBg }}
+                        aria-label="record-button"
+                      >
+                        <FaMicrophone size={25} color={"#237171"} />
+                      </button>
+                    </td>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
+                      {" "}
+                      <ImageUploader
+                        onChange={async (pictureFiles) => {
+                          this.handleUploadImage(pictureFiles[0])
                         }}
-                        value={this.state.inputMsg}
+                        singleImage={true}
+                        withLabel={false}
+                        withIcon={false}
+                        buttonText={<FaCamera size={25} color={"#237171"} />}
+                        fileContainerStyle={{ all: "initial", display:"flex", alignItems: "center", justifyContent: "center"}}
+                        labelStyles={{ all: "initial" }}
+                        errorStyle={{ all: "initial" }}
+                        buttonStyles={{ all: "initial" }}
+                        buttonClassName="fileupload-button"
                       />
-                    </View>
-                    <TouchableOpacity
-                      style={styles.inputButton}
-                      onPress={() => {
-                        this.handleSendMessage(this.state.inputMsg)
-                      }}
-                    >
-                      <AiFillCaretRight size={30} color={'white'}></AiFillCaretRight>
-                    </TouchableOpacity>
-                  </View>
-                </td>
-                <td style={{ width: "10%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <button
-                    onClick={
-                      this.handleUploadAudio
-                    }
-                    type="button"
-                    className="fileupload-button "
-                    style={{ background: recordBg }}
-                  >
-                    <FaMicrophone size={25} color={"#2B8D8D"} />
-                  </button>
-                </td>
-                <td style={{ width: "10%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  {" "}
-                  <ImageUploader
-                    onChange={async (pictureFiles) => {
-                      this.handleUploadImage(pictureFiles[0])
-                    }}
-                    singleImage={true}
-                    withLabel={false}
-                    withIcon={false}
-                    buttonText={<FaCamera size={25} color={"#2B8D8D"} />}
-                    fileContainerStyle={{ all: "initial", display: "flex", alignItems: "center", justifyContent: "center" }}
-                    labelStyles={{ all: "initial" }}
-                    errorStyle={{ all: "initial" }}
-                    buttonStyles={{ all: "initial" }}
-                    buttonClassName="fileupload-button"
-                  />
-                </td>
-                <td style={{ width: "10%", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <button
-                    onClick={() => {
-                      this.upload.click();
-                    }}
-                    type="button"
-                    className="fileupload-button "
-                  >
-                    <FaPhotoVideo size={25} color={"#2B8D8D"} />
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                    </td>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
+                      <button
+                        onClick={() => {
+                          this.upload.click();
+                        }}
+                        type="button"
+                        className="fileupload-button "
+                        aria-label="file-upload-button"
+                      >
+                        <FaPhotoVideo size={25} color={"#237171"} />
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -407,7 +421,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderLeftWidth: 2,
     borderBottomWidth: 2,
-    borderColor: "#2B8D8D",
+    borderColor: "#237171",
     height: 30,
     paddingLeft: "2vw",
     marginLeft: "2vw",
@@ -423,8 +437,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 30,
     borderBottomRightRadius: 30,
     borderWidth: 2,
-    borderColor: "#2B8D8D",
-    backgroundColor: "#2B8D8D",
+    borderColor: "#237171",
+    backgroundColor: "#237171",
     height: 30,
     alignItems: "center",
   },

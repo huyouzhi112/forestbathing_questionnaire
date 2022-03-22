@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     maxWidth: "460px",
     borderRadius: 7,
     borderWidth: 2,
-    borderColor: "#2B8D8D",
+    borderColor: "#237171",
     height: 35,
     marginBottom: "2vh",
     justifyContent: "center",
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   },
   signupButton: {
     marginTop: "8vh",
-    backgroundColor: "#2B8D8D",
+    backgroundColor: "#237171",
     borderRadius: 30,
     paddingVertical: 10,
     paddingHorizontal: 12,
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   },
   link: {
     fontWeight: 'bold',
-    color: "#2B8D8D",
+    color: "#237171",
     textDecorationLine: 'underline',
   }
 })

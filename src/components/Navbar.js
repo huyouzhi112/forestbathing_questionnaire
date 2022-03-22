@@ -42,7 +42,7 @@ export default function NavbarComponent({ isLoggedIn, setLeftToggled, title, set
           <p className="subtitle">2RaceWithMe</p>
         </Navbar.Brand>
         <div className="image-wrapper">
-          <img src="/asset/user.png" onClick={() => setRightToggled(true)} />
+          <img src="/asset/user.png" aria-label="User profile image" onClick={() => setRightToggled(true)} />
         </div>
     </Navbar>
   );
