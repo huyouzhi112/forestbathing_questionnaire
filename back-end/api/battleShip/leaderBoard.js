@@ -63,14 +63,8 @@ const errors_list = require('../../controllers/errors');
  *       500:
  *         description: "Internal Server Error"
  */
- router.post('/', checkAuth, async function (req, res) {
+ router.post('/', async function (req, res) {
         try{
-            if (req.userData.user_type != global.battle_ship.user) {
-                return res.status(403).json({
-                    success: false,
-                    message: "Unauthorized"
-                })
-            }
             let leaderBoard = {}
             const users = await UserSQL.findAll()
             if(req.body.mostImproved){

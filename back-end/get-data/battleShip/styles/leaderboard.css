@@ -1,0 +1,28 @@
+.none-color{
+    margin-top: 12px;
+    color: #000;
+    margin-left: 14px;
+}
+.no-color{
+    color: #E60000;
+    margin-top: -14px;
+}
+.yes-color{
+    color: #237171;
+}
+.body{
+    background-color: white;
+}
+tr{
+    text-align: left;
+    background-color: #F6F6F6;
+}
+td{
+    min-width: 120px;
+    padding: 12px;
+}
+table{
+    border-collapse: separate;
+    border-spacing: 0 12px;
+}
+

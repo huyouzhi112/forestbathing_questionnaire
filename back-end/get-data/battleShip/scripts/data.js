@@ -83,6 +83,15 @@ async function getUserData() {
         alert(e.message)
     }
 }
+async function getLeaderBoard() {
+    try {
+        const response = await postData(`leader-board`, "POST",{});
+        console.log(response)
+        return response
+    } catch (e) {
+        alert(e.message)
+    }
+}
 function postData(url = '', method, data = {}) {
     try {
         return fetch(API_PREFIX + url, {
