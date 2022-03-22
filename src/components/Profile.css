@@ -15,7 +15,7 @@
 }
 
 .profile-wrapper .view-button {
-  color: #3EB4BA;
+  color: var(--primary);
   border: none;
   background: transparent;
   padding: 5px 10px;

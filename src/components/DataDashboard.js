@@ -138,7 +138,7 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
     <div className='dashboard-container'>
       { userInfo && <h3 className='title'>{`${userInfo.userType === "user-data" ? "User ID: " : "Unit ID: "} ${userInfo.userId}`}</h3> }
       <div className='summary-cards'>
-        <img src="/asset/dataDashboardBackground2.png" className='bg' />
+        <img src="/asset/dataDashboardBackground2.png" aria-label='background image' className='bg' />
         <div className='data-wrapper'>
           <SummaryCard
             icon={faRoad} 

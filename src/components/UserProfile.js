@@ -42,7 +42,7 @@ export default function UserProfile(props) {
                     style={styles.circle}
                     onPress={onLogoutPressed}
                 >   
-                    <AiFillCamera size={20} color={'#2B8D8D'} ></AiFillCamera>
+                    <AiFillCamera size={20} color={'#237171'} ></AiFillCamera>
                 </TouchableOpacity>
             </View>
 
@@ -82,7 +82,7 @@ export default function UserProfile(props) {
 const styles = StyleSheet.create({
     profile_container: {
         width: '100%',
-        height:'100%',
+        height: "calc(100vh - 92px)",
         backgroundColor: "#F6F6F6",
         alignItems: "center",
         justifyContent: 'flex-start'
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
         bottom: "8%",
         left: "78%",
         backgroundColor: "white",
-        borderColor: '#2B8D8D',
+        borderColor: '#237171',
         borderWidth: 2,
         alignItems:'center',
         justifyContent: 'center'
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     },
     status: {
         fontSize: 15,
-        color: '#04CA47'
+        color: '#1B7719'
     },
     relationship: {
         fontSize: 18,
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     },
     logoutButton: {
         marginTop: "10vh",
-        backgroundColor: "#2B8D8D",
+        backgroundColor: "#237171",
         borderRadius: 30,
         paddingVertical: 10,
         paddingHorizontal: 12,

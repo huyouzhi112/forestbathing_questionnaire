@@ -137,7 +137,7 @@ export class ChatMenu extends Component {
 const styles = StyleSheet.create({
   chatMenu_container: {
     width: '100%',
-    height: '100%',
+    height: 'calc(100vh - 92px)',
     backgroundColor: "#F6F6F6",
     alignItems: "center",
     justifyContent: 'flex-start'

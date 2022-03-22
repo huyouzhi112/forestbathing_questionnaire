@@ -1,14 +1,25 @@
-.layout-wrapper,
-.layout-inner-wrapper,
-.children {
-  height: 100%;
+.layout-wrapper
+.layout-inner-wrapper
+.children-wrapper {
+  display: block;
+  flex: 1;
 }
 
 .layout-wrapper .layout-inner-wrapper {
   display: flex;
 }
 
+.children-wrapper
 .children {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100vh;
+}
+
+.children-wrapper
+.children
+.children-body {
   flex: 1;
 }
 
@@ -26,8 +37,8 @@
 }
 .sidebar-wrapper.profile .pro-sidebar > .pro-sidebar-inner > .pro-sidebar-layout {
   position: fixed;
-  width: 250px;
-  min-width: 250px;
+  width: 270px;
+  min-width: 270px;
 }
 
 .layout-wrapper .header {
@@ -53,7 +64,8 @@
 }
 
 .layout-wrapper .sidebar-wrapper .menu-item:hover {
-  color: #31E79A;
+  /* color: #31E79A; */
+  color: var(--primary);
 }
 
 .layout-wrapper .sidebar-wrapper .menu-item-icon {
