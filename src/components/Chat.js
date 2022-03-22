@@ -7,9 +7,6 @@ import { TouchableOpacity, StyleSheet, View, TextInput, Text } from 'react-nativ
 
 import { MessageList } from "react-chat-elements";
 
-import { Navbar } from "react-chat-elements";
-import { ChatList } from "react-chat-elements";
-import { Avatar } from "react-chat-elements";
 import ImageUploader from "react-images-upload";
 import {
   AiOutlineSmile,
@@ -120,7 +117,7 @@ export class Chat extends Component {
         }
       }
     })
-    return dataSource    
+    return dataSource
   }
 
   async handleSendMessage(message) {
@@ -137,13 +134,15 @@ export class Chat extends Component {
     };
     console.log("data:", data);
     await SendMessage(data)
-    this.setState({chatHistory: [...this.state.chatHistory, {
-      id: "dummyid",
-      message: data.message,
-      sendAt: data.date,
-      sendFrom: `${data.userFirstName} ${data.userLastName}`,
-      type: "Text"
-    }], inputMsg: "" })
+    this.setState({
+      chatHistory: [...this.state.chatHistory, {
+        id: "dummyid",
+        message: data.message,
+        sendAt: data.date,
+        sendFrom: `${data.userFirstName} ${data.userLastName}`,
+        type: "Text"
+      }], inputMsg: ""
+    })
   }
 
   // handle upload image
@@ -155,9 +154,9 @@ export class Chat extends Component {
     const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/sendMediaImage`
     this.props.history.push({
       pathname: url,
-      state: { 
-        data: file, 
-        recipientType: this.state.recipientType, 
+      state: {
+        data: file,
+        recipientType: this.state.recipientType,
         recipientUnitId: this.state.recipientUnitId,
         recipientUserId: this.state.recipientUserId
       }
@@ -174,8 +173,8 @@ export class Chat extends Component {
     const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/sendMediaVideo`
     this.props.history.push({
       pathname: url,
-      state: { 
-        data: file, 
+      state: {
+        data: file,
         recipientType: this.state.recipientType,
         recipientUnitId: this.state.recipientUnitId,
         recipientUserId: this.state.recipientUserId
@@ -189,7 +188,7 @@ export class Chat extends Component {
     const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/recordAudio`
     this.props.history.push({
       pathname: url,
-      state: { 
+      state: {
         recipientType: this.state.recipientType,
         recipientUnitId: this.state.recipientUnitId,
         recipientUserId: this.state.recipientUserId
@@ -207,7 +206,7 @@ export class Chat extends Component {
           accept="video/*"
           onChange={this.handleUploadVideo}
           ref={(ref) => (this.upload = ref)}
-          style={{ display: "none" }}
+          style={{ width: 0, height: 0, backgroundColor:"red", display: "none" }}
         />
 
         <div
@@ -218,7 +217,7 @@ export class Chat extends Component {
             position: "relative",
           }}
         >
-  
+
           <div
             className="fileupload-container"
             style={{
@@ -229,13 +228,13 @@ export class Chat extends Component {
             }}
           >
             <TouchableOpacity
-                    onPress={()=>{
-                      console.log("click resident image")
-                      
-                      let url = `/dashboard/${this.props.match.params.userId}/residentProfile`
-                      this.props.history.push(url)
-                    }}
-                > 
+              onPress={() => {
+                console.log("click resident image")
+
+                let url = `/dashboard/${this.props.match.params.userId}/residentProfile`
+                this.props.history.push(url)
+              }}
+            >
               <Image
                 style={{
                   width: "60px",
@@ -268,13 +267,13 @@ export class Chat extends Component {
                 display: "flex",
                 flexDirection: "column"
               }}
-            > 
-            {
-               (this.state.recipient.type && this.state.recipient.type === "unit") ? <b style={{ fontSize: "1.25em" }}>{ this.state.recipient.id }</b> : null
-            }
-            {
-               (this.state.recipient.type && this.state.recipient.type === "resident") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.first_name} {this.state.recipient.last_name}</b> : null
-            }
+            >
+              {
+                (this.state.recipient.type && this.state.recipient.type === "unit") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.id}</b> : null
+              }
+              {
+                (this.state.recipient.type && this.state.recipient.type === "resident") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.first_name} {this.state.recipient.last_name}</b> : null
+              }
               {this.state.online ? <b style={{ color: "green", position: "relative", bottom: "15%" }}>Online</b> :
                 <div
                   style={{
@@ -295,12 +294,12 @@ export class Chat extends Component {
               overflow: "auto",
             }}
           >
-          <div className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12">
+            <div className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12">
               <MessageList
-                 className='message-list'
-                 lockable={true}
-                 toBottomHeight={'100%'}
-                 dataSource={this.renderChatHistory(this.state.chatHistory)}>
+                className='message-list'
+                lockable={true}
+                toBottomHeight={'100%'}
+                dataSource={this.renderChatHistory(this.state.chatHistory)}>
               </MessageList>
             </div>
 

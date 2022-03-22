@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { TouchableOpacity, StyleSheet, View, Text } from 'react-native'
 import { AiOutlineLeft, AiOutlineArrowDown, AiTwotoneAudio } from "react-icons/ai";
-// import ChatNavigation from "./ChatNavigation"
 import { useHistory, useParams, useLocation } from "react-router-dom";
 import useRecorder from "./useRecorder"
 
@@ -112,20 +111,20 @@ export default function RecordAudio(props) {
 const styles = StyleSheet.create({
     profile_container: {
         width: '100%',
-        height: '100%',
+        height: 'calc(100vh - 92px)',
         backgroundColor: "#F6F6F6",
         alignItems: "center",
         justifyContent: 'flex-start'
     },
     back_button: {
         position: 'absolute',
-        left: '5%',
-        top: '5%'
+        left: '10px',
+        top: '15px'
     },
     title_text: {
         position: 'absolute',
-        left: '15%',
-        top: '6%',
+        left: '40px',
+        top: '20px',
         fontWeight: '700',
         fontSize: 16,
         color: '#237171',
@@ -140,7 +139,9 @@ const styles = StyleSheet.create({
     circle_icon_container: {
         top: "10vh",
         width: "50vw",
+        maxWidth: "300px",
         height: "50vw",
+        maxHeight: "300px",
         borderRadius: "50%",
         backgroundColor: "white",
         alignItems: "center",
@@ -154,7 +155,9 @@ const styles = StyleSheet.create({
     outter_circle: {
         top: "1vh",
         width: "16vw",
+        maxWidth: "100px",
         height: "16vw",
+        maxHeight: "100px",
         borderRadius: "50%",
         backgroundColor: "white",
         alignItems: "center",
@@ -164,7 +167,9 @@ const styles = StyleSheet.create({
     },
     innerRect: {
         width: "7vw",
+        maxWidth: "43px",
         height: "7vw",
+        maxHeight: "43px",
         backgroundColor: "red",
         alignItems: "center",
         justifyContent: "center",

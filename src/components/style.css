@@ -103,6 +103,7 @@ body .landing-container .introduction {
   border-radius: 25%;
 }
 
-.file-upload-container input {
-  margin-left: 25%;
+.fileUploader input{
+  width: 0%;
+  display: none;
 }

@@ -82,7 +82,7 @@ export default function UserProfile(props) {
 const styles = StyleSheet.create({
     profile_container: {
         width: '100%',
-        height:'100%',
+        height: "calc(100vh - 92px)",
         backgroundColor: "#F6F6F6",
         alignItems: "center",
         justifyContent: 'flex-start'
