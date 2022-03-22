@@ -201,7 +201,7 @@ export class Chat extends Component {
   render() {
     const recordBg = "white";
     return (
-      <div style={{width: "100%"}}>
+      <div style={{overflowX: "hidden"}}>
         <input
           type="file"
           accept="video/*"
@@ -212,7 +212,8 @@ export class Chat extends Component {
 
         <div
           style={{
-            height: "100vh", // TODO:
+            // height: "100vh", // TODO:
+            height: "100%",
             width: "100%",
             position: "relative",
           }}
@@ -290,7 +291,7 @@ export class Chat extends Component {
           <div
             style={{
               width: "100%",
-              height: "calc(100vh - 240px)",
+              height: "calc(100vh - 180px)",
               overflow: "auto",
             }}
           >
@@ -312,7 +313,7 @@ export class Chat extends Component {
               bottom: 0,
             }}
           >
-            <div style={{ width: "100%", marginLeft: "10px", marginRight: "10px", marginBottom: "12px" }}>
+            <div style={{ width: "100%", marginLeft: "0px", marginRight: "5px", marginBottom: "12px" }}>
               <table style={{ width: "100%", height: "100%"}}>
                 <tbody style={{ width: "100%"}}>
                   <tr style={{ width: "100%", display:"flex"}}>

@@ -75,7 +75,8 @@ export default function RecordAudio(props) {
     }
 
     return (
-        <View style={styles.profile_container}>
+        <div style={{backgroundColor: "#F6F6F6", justifyContent: "flex-start", display: "flex", flexDirection: "column", alignItems: "center", width: "100%", height: "100%"}}>
+          <View style={styles.profile_container}>
             {/* <ChatNavigation></ChatNavigation> */}
                 <TouchableOpacity
                     style={styles.back_button}
@@ -103,7 +104,8 @@ export default function RecordAudio(props) {
                 </TouchableOpacity>
                 <Text style={styles.record_time}>{formatTime(recordTime)}</Text>
             </View>
-        </View>
+          </View>
+        </div>
     )
 }
 
