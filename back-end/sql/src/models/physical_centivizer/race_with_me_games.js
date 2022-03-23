@@ -30,6 +30,7 @@ module.exports = sequelize.define('race_with_me_game', {
   },
   started_but_not_ended: {
     type: Sequelize.BOOLEAN, 
+    allowNull: false,
     comment: 'True if this video was not played to completion'
   },
 });

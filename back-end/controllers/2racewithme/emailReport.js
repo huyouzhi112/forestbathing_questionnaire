@@ -5,7 +5,7 @@ const sequelize = require('../../sql/database/connection');
 const {Op} = require("sequelize");
 const race_with_me_data = require('../../sql/src/models/physical_centivizer/race_with_me_data');
 const residents = require('../../sql/src/models/long_term_care_models/resident');
-const {peddleToDistanceMultiplier} = require('./globals');
+const {peddleToDistanceMultiplier} = require('../globals');
 
 // Reference 
 // https://stackoverflow.com/a/43487662

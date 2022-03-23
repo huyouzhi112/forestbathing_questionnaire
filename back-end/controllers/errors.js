@@ -409,6 +409,13 @@ exports.unauthorized = function(res){
     });
 }
 
+exports.invalid_time = function(res){
+    return res.status(400).json({
+        success: true,
+        message: "Invalid Time"
+    });
+}
+
 exports.signup_requirements_are_missing = function(res){
     return res.status(400).json({
         success: false,
@@ -650,7 +657,7 @@ exports.device_id_missing = function(res){
     });
 }
 
-// genearl for creating an user
+// general for creating an user
 exports.username_email_already_exist = function (res) {
   return res.status(400).json({
     success: false,

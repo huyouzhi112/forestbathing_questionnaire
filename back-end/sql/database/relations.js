@@ -319,14 +319,14 @@ module.exports = () => {
   rwm_games.belongsTo(Resident, {
     foreignKey: {
       name:'user_id',
-      allowNull: true,
-      primaryKey: true
+      //allowNull: true,
+      //primaryKey: true
     }
   });
   rwm_games.belongsTo(PhysicalUnit, {
     foreignKey: {
       name:'unit_id',
-      allowNull: true,
+      allowNull: false,
       primaryKey: true
     }
   });
