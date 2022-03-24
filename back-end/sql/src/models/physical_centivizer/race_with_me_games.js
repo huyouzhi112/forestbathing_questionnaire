@@ -1,6 +1,7 @@
 const Sequelize = require('sequelize');
 const sequelize = require('../../../database/connection')
 module.exports = sequelize.define('race_with_me_game', {
+  ip_address: Sequelize.STRING,
   start_time: {
     type: Sequelize.DATE,
     primaryKey: true

@@ -38,6 +38,7 @@ const peddleToDistanceMultiplier = global.peddleToDistanceMultiplier;
 // So we can use it in two places
 const distancePerPedal =  global.peddleToDistanceMultiplier / 1000 // in km
 const gameData = require('../../controllers/2racewithme/gameData');
+const errors = require('../../controllers/errors');
 
 /**
  * Old route for recieving 2RaceWithMe event data.
@@ -242,11 +243,9 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
             });
         }
 
-    } catch(e){
-        console.log(e)
-        return res.status(500).json({
-            success: false,
-        })
+    } catch (err) {
+        console.log(err);
+        return errors.error_to_http(res, err);
     }
 });
 
@@ -572,79 +571,37 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
         // Next day
         date2.setHours(0, 0, 0, 0);
         date2.setDate(date2.getDate() + 1);
-        let data = [] 
         const dataType = req.params.dataType
-        if (dataType == 'user-data') {
-            data = await race_with_me_data.findAll({
-                attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
-                where: {
-                    user_id: req.params.userId,
-                    timestamp: {
-                        // [Op.between]: [date1.toISOString(), date2.toISOString()]
-                        // Op.between: date1 <= data <= date2 but we want date1 <= data < date2 + 1
-                        [Op.gte]: date1, // lower bound, inclusive
-                        [Op.lt]: date2 // upper bound, exclusive 
-                    }
-                },
-                order: [
-                    ['timestamp', 'ASC']
-                ],
-            })
-        } else if (dataType == 'unit-data') {
-            data = await race_with_me_data.findAll({
-                attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
-                where: {
-                    unit_id: req.params.userId,
-                    timestamp: {
-                        // [Op.between]: [date1.toISOString(), date2.toISOString()]
-                        [Op.gte]: date1, // lower bound, inclusive
-                        [Op.lt]: date2 // upper bound, exclusive 
-                    }
-                },
-                order: [
-                    ['timestamp', 'ASC']
-                ],
-            })
-        }
-        //Process data:
-        let videos = [];
-        let vid = 0;
-        for (let i = 0; i < data.length; i++) {
-            if (data[i].video_starts > 0) {
-                videos.push({
-                    ip_address: data[i].ip_address,
-                    unit_id: data[i].unit_id,
-                    user_id: data[i].user_id || "None",
-                    title: data[i].video_title,
-                    start_time: data[i].timestamp,
-                    pedals: data[i].pedals,
-                });
-            }
+        let videos = await gameData.getGames(req.params.userId, dataType, date1.getTime(), date2.getTime());
+        /* videos needs (TODO remove)
+        pedals_per_min
+        total_distance
+        duration
+        user_id
+        pedals
+        ip_address
+        user_id
+        title
+        start_time
+        */
+       // Rename properties
+       videos.forEach((vid) => {
+           vid.total_distance = vid.distance;
+           delete vid.distance;
+           vid.duration = vid.time_pedaling;
+           delete vid.time_pedaling;
+           vid.title = vid.video_title;
+           delete vid.video_title;
 
-            if (vid < videos.length) {
-                videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
-                if (data[i].user_id) {
-                    videos[vid].user_id = data[i].user_id;
-                }
-                if (data[i].video_ends > 0) {
-                    let timeTaken = (data[i].timestamp - videos[vid].start_time) + 5000;
-                    videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
-                    videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken / (1000 * 60))).toFixed(2);
-                    videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier).toFixed(2) + ' m';
-                    vid++;
-                }
-            }
-        }
+       })
         return res.status(200).json({
             success: true,
             report: videos
         })
     }
-    catch (e) {
-        console.log(e)
-        return res.status(500).json({
-            success: false,
-        })
+    catch (err) {
+        console.log(err);
+        return errors.error_to_http(res, err);
     }
 })
 module.exports = router;

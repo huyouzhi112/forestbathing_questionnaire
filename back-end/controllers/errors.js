@@ -409,12 +409,6 @@ exports.unauthorized = function(res){
     });
 }
 
-exports.invalid_time = function(res){
-    return res.status(400).json({
-        success: true,
-        message: "Invalid Time"
-    });
-}
 
 exports.signup_requirements_are_missing = function(res){
     return res.status(400).json({
@@ -603,6 +597,7 @@ exports.unable_to_fetch_linkedAccounts_of_affiliation = function(res, affiliatio
         message: 'Unable to fetch linkedAccount(s) of affiliation ID: ' + affiliation_id
     });
 }
+
 //affiliation requests
 exports.affiliation_request_exists = function(res,resident_id,affiliation_id){
     return res.status(400).json({
@@ -670,4 +665,48 @@ exports.user_not_found = function(res, userType, userId) {
     success: false,
     message: `Unable to fetch ${userType} with id ${userId}`
   })
+}
+
+// Controller errors (for use in controllers with no access to res)
+exports.invalid_time = function(){
+    this.code = 400;
+    this.message = "Invalid Time";
+}
+
+exports.unknown_data_type = function(dataType) {
+    this.code = 400;
+    this.message = `Bad Request, unknown requested data type: ${dataType}`;
+}
+
+/**
+ * Generic item not found.
+ * @param {*} itemType String compatible type of item that was not found (e.g. "your account")
+ * @param {*} id The id that was given to search for (optional)
+ */
+exports.not_found = function(itemType, id = null){
+    this.code = 404;
+    this.message = `Could not find ${itemType}`;
+    if (id) {
+        this.message += ': ' + id
+    }
+}
+
+/**
+ * This returns a response object based on a controller error
+ * @param {Response} res The http response object
+ * @param {*} error An error object or json representing the error information (currently "code" (for http code), and "message")
+ * @returns 
+ */
+exports.error_to_http = function(res, error) {
+    if (error.code) {
+        return res.status(error.code).json({
+            success: false,
+            message: error.message
+        })
+    } else {
+        return res.status(500).json({
+            success: false,
+            message: error.message
+        })
+    }
 }

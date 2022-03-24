@@ -24,9 +24,6 @@ const peddleToDistanceMultiplier = global.peddleToDistanceMultiplier;
  * @param {Array.{<JSON>}} data - The new data that is being added (has not been added yet).
  */
 async function createGames(data) {
-    try {
-        
-
         //Process data:
 
         let videos = [];
@@ -40,6 +37,7 @@ async function createGames(data) {
 
             if(data[i].video_starts > 0){// || (videos[vid] && (videos[vid].title != data[i].video_title))){
                 videos.push({
+                    ip_address: data[i].ip_address,
                     unit_id: data[i].unit_id,
                     user_id: null,
                     video_title: data[i].video_title,
@@ -54,7 +52,7 @@ async function createGames(data) {
             if (vid < videos.length) {
                 videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
                 if (i > 0 && data[i].timestamp - data[i-1].timestamp < 7000 && data[i].pedals>0) {
-                    videos[vid].time_pedaling +=data[i].timestamp - data[i-1].timestamp;
+                    videos[vid].time_pedaling += data[i].timestamp - data[i-1].timestamp;
                 }
                 if (data[i].user_id){
                     videos[vid].users[data[i].user_id] = (videos[vid].users[data[i].user_id] || 0) + 1;
@@ -82,9 +80,7 @@ async function createGames(data) {
         //       distance:,
         // }
 
-    } catch (e) {
-        console.log(e);
-    }
+
 }
 
 /**
@@ -141,7 +137,7 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
         const startTime = new Date(startTime);
         const endTime = new Date(endTime);
         if (!startTime.isValid() || !endTime.isValid()) {
-            return errors.invalid_time();
+            throw errors.invalid_time();
         }
         // If valid, we increment the endTime by one day
         endTime.setHours(0, 0, 0, 0);
@@ -156,7 +152,7 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
     } else if (startTime) {
         const startTime = new Date(startTime);
         if (!startTime.isValid()) {
-            return errors.invalid_time();
+            throw errors.invalid_time();
         }
         timeFilterOptions = {
             [Op.gte]: startTime
@@ -165,7 +161,7 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
     } else if (endTime) {
         const endTime = new Date(endTime);
         if (!endTime.isValid()) {
-            return errors.invalid_time();
+            throw errors.invalid_time();
         }
         // If valid, we increment the endTime by one day
         endTime.setHours(0, 0, 0, 0);
@@ -202,17 +198,17 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
             { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
         );
         if (!epau) {
-            return errors.your_account_not_found();
+            throw errors.your_account_not_found();
         }
         residentProfiles = await epau.getResidents();
         unitDetails = await PhysicalUnitManagerSQL.findAll({
             where:{managerId:epau.id},
             attributes:{exclude:['createdAt', 'updatedAt']}
         })
-        userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions)
+        userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions);
         
     } else if (dataType == "admin-data"){
-        const adminDetails = await AdminSQL.findByPk(userId)
+        const adminDetails = await AdminSQL.findByPk(userId);
         if(adminDetails.affiliationId){
             residentProfiles = await ResidentSQL.findAll({
                 where:{TemporaryAffiliationControllerId:adminDetails.affiliationId},
@@ -223,9 +219,13 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
             where:{managerId:adminDetails.id},
             attributes:{exclude:['createdAt', 'updatedAt']}
         })
-        userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions)
+        userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions);
+    } else if (dataType == "") {
+        userData = await getUserData();
+    } else {
+        throw errors.unknown_data_type();
     }
-
+    return userData;
 }
 
 /**
