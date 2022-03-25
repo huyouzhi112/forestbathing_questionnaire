@@ -11,6 +11,7 @@ const BattleShipSessionSQL = require('../../sql/src/models/battleShip/sessions')
 const checkAuth = require('../../middleware/check-auth');
 const global = require('../../controllers/globals');
 const errors_list = require('../../controllers/errors');
+const {Sequelize} = require('sequelize');
 
 /**
  * @swagger
@@ -130,8 +131,38 @@ const errors_list = require('../../controllers/errors');
                 return errors_list.general(res, error);
             }
         }
-
     }
 );
 
+async function getDistinctValue(value){
+    return await BattleShipSessionSQL.findAll({
+        attributes: [
+            [Sequelize.fn('DISTINCT', Sequelize.col(value)), value]
+        ]
+    }).filter(item=>item[value]!=null).map(item=>item[value])
+}
+router.get('/get-filters', async function (req, res) {
+    try {
+        let level = await getDistinctValue('level')
+        let division = await getDistinctValue('division')
+        let gender = await getDistinctValue('gender')
+        let unitType = await getDistinctValue('unitType')
+        return res.status(200).json({
+            success: true,
+            message: 'Data fetched successfully',
+            filters :{
+                level,
+                division,
+                gender,
+                unitType
+            }
+        });
+    } catch (error) {
+            if ('errors' in error){
+                return errors_list.validation(res, error);
+            } else {
+                return errors_list.general(res, error);
+            }
+        }
+})
 module.exports = router;
