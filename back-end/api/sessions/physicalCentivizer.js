@@ -680,10 +680,11 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             })
         }
     }
-    catch(e){
-        console.log(e)
+    catch(err){
+        console.log(err)
         return res.status(500).json({
             success: false,
+            message: err.message
         })
     }
 })
