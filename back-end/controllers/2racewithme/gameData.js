@@ -134,8 +134,8 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
     let unitDetails = []
     // If we have both startTime and endTime
     if (startTime && endTime) {
-        const startTime = new Date(startTime);
-        const endTime = new Date(endTime);
+        startTime = new Date(startTime);
+        endTime = new Date(endTime);
         if (!startTime.isValid() || !endTime.isValid()) {
             throw errors.invalid_time();
         }
@@ -150,7 +150,7 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
         }
     // If we only have the startTime, so get all the data >= startTime
     } else if (startTime) {
-        const startTime = new Date(startTime);
+        startTime = new Date(startTime);
         if (!startTime.isValid()) {
             throw errors.invalid_time();
         }
@@ -159,7 +159,7 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
         }
     // If we only have the endTime, so get all the data <= endTime
     } else if (endTime) {
-        const endTime = new Date(endTime);
+        endTime = new Date(endTime);
         if (!endTime.isValid()) {
             throw errors.invalid_time();
         }
@@ -221,7 +221,7 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
         })
         userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions);
     } else if (dataType == "") {
-        userData = await getUserData();
+        userData = await getUserData(null,null,timeFilterOptions);
     } else {
         throw errors.unknown_data_type();
     }
