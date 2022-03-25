@@ -5,7 +5,7 @@ import { useHistory, useParams } from "react-router-dom";
 import {ImPhoneHangUp} from "react-icons/im";
 import { BsFillMicMuteFill, BsFillCameraVideoOffFill} from "react-icons/bs";
 import {MdCameraswitch} from "react-icons/md"
-import {SocketContext} from '../socket.js';
+import {SocketContext, useSend, useRevoke, useEnd} from '../socket.js';
 import styled from "styled-components";
 
 export default function Call(props) {
@@ -16,6 +16,10 @@ export default function Call(props) {
     const [client, setClient] = useState(null);
     const [stream, setStream] = useState();
     const [callAccepted, setCallAccepted] = useState(false);
+
+    const sendCall = useSend()
+    const revokeCall = useRevoke()
+    const endCall = useEnd()
 
     const userVideo = useRef();
     const partnerVideo = useRef();
@@ -37,48 +41,33 @@ export default function Call(props) {
         socket.on('SessionActive', SessionActive)
         socket.on('CreatePeer', MakePeer)
         socket.on('RemovePeer', RemovePeer)
-        // sendCallRequest("resident", params.residentId)
 
+        socket.on('initiator update', ((response) => {
+            if (response.update_type === "video_streaming_initiated_end_call") history.goBack();
+        }))
+
+        socket.on("receiver update", ((response) => {
+            if (response.update_type === "video_streaming_received_reject_call_request") history.goBack();
+            else if (response.update_type === "video_streaming_received_end_call") history.goBack();
+            else if (response.update_type === "video_streaming_received_unexpect_disconnection") history.goBack();
+        }))
+        sendCall("unit", params.recipientId, params.userId)
         return ()=> {
-            //inCall() ? endCall("resident", params.residentId) : revokeCallRequest("resident", params.residentId)
+            endCall("unit", params.recipientId, params.userId)
+            revokeCall("unit", params.recipientId, params.userId)
+            userVideo.current.srcObject.getTracks().forEach((t) => {
+                t.stop()
+            })
         }
     }, [])
 
-    // function sendCallRequest() {
-
-    // }
-
-
-    // function revokeCallRequest(friend_type, friendId) {
-    //     socket.emit('revoke call request', {
-    //         from_id: params.userId,
-    //         from_ty: "EPAU",
-    //         to_id: friendId,
-    //         to_ty: friend_type,
-    //         token: localStorage.getItem("token").split(" ")[1],
-    //     })
-    // }
-
-    // function endCall(friend_type, friendId) {
-    //     history.goBack();
-    //     socket.emit('end call', {
-    //         from_id: params.userId,
-    //         from_ty: "EPAU",
-    //         to_id: friendId,
-    //         to_ty: friend_type,
-    //         token: localStorage.getItem("token").split(" ")[1],
-    //         // to_id: my_session.personCallingId,
-    //         // to_ty: my_session.personCallingType,
-    //     })
-    // }
 
     /* SIMPLE PEER CONNECTIONS */
     //used to initialize a peer
     function InitPeer(type) {
         console.log("INIT PEER")
-        console.log(document.getElementById('streaming-video-id'))
         let peer = new Peer({
-            initiator: (type == 'init') ? true : false, stream: document.getElementById('streaming-video-id').srcObject, trickle: false, iceTransportPolicy: 'relay',
+            initiator: (type == 'init') ? true : false, stream: userVideo.current.srcObject, trickle: false, iceTransportPolicy: 'relay',
             config: {
                 iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478?transport=udp' }, {
                     urls: "turn:turn.braintagger.com:3478",
@@ -86,10 +75,12 @@ export default function Call(props) {
                     credential: "Pass1@"
                 }]
             }
-        }) // if type is true true then we send request, else we wait
+        })
+        // if type is true true then we send request, else we wait
         peer.on('stream', function (stream) {
             // when we get stream from other user we will create another video
             console.log("MAKE A NEW VIDEO")
+            setCallAccepted(true)
             if (partnerVideo.current) {
                 partnerVideo.current.srcObject = stream;
             }
@@ -98,12 +89,12 @@ export default function Call(props) {
             RemovePeer()
             peer.destroy()
         })
-        peer.on('data', function (data) {
-            console.log("INIT PEER DATA")
-            let decodedData = new TextDecoder('utf-8').decode(data)
-            let peervideo = document.querySelector('#peerVideo')
-            peervideo.style.filter = decodedData
-        })
+        // peer.on('data', function (data) {
+        //     console.log("INIT PEER DATA")
+        //     let decodedData = new TextDecoder('utf-8').decode(data)
+        //     let peervideo = document.querySelector('#peerVideo')
+        //     peervideo.style.filter = decodedData
+        // })
 
         peer.on('error', err => {
             console.log('ERROR DETECTED', err)
@@ -130,12 +121,15 @@ export default function Call(props) {
     function FrontAnswer(offer) {
         console.log("FRONT ANSWER")
         let peer = InitPeer('notInit')
+
         peer.on('signal', (data) => {
             console.log("frontanswer signal")
             data.token = localStorage.getItem("token").split(" ")[1];
             socket.emit('Answer', data)
         })
+        console.log(444, peer)
         peer.signal(offer)
+        console.log(555)
         setClient({...client, peer})
     }
 
@@ -180,10 +174,10 @@ export default function Call(props) {
                     <BsFillMicMuteFill style={{fontSize: "2rem"}}></BsFillMicMuteFill>
                 </View>
                 <View style={[styles.icon_bg, {backgroundColor: "#FF0000"}]}>
-                    <ImPhoneHangUp style={{fontSize: "2rem", color: "white"}}></ImPhoneHangUp>
+                    <ImPhoneHangUp style={{fontSize: "2rem", color: "white"}} onClick={()=>history.goBack()}></ImPhoneHangUp>
                 </View>
                 <View style={styles.icon_bg}>
-                    <BsFillCameraVideoOffFill style={{fontSize: "2rem"}} ></BsFillCameraVideoOffFill>
+                    <BsFillCameraVideoOffFill style={{fontSize: "2rem"}}></BsFillCameraVideoOffFill>
                 </View>
             </View>
         </View>

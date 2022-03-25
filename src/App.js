@@ -7,7 +7,7 @@ import Layout from "./components/Layout";
 import PublicRoute from "./routes/PublicRoute";
 import PrivateRoute from "./routes/PrivateRoute";
 // import socketio from 'socket.io-client';
-import {SocketContext, socket} from './socket.js';
+import {SocketContext, socket, SocketProvider} from './socket.js';
 import { getResidentsOfEPAU } from "./api-calls/data-api-calls";
 
 //Import all components
@@ -85,6 +85,7 @@ const App = function () {
     return (
     <div className='app-container'>
       <SocketContext.Provider value={socket}>
+        <SocketProvider> 
         <Router>
             {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
             <Suspense fallback={renderLoader()}>
@@ -101,8 +102,9 @@ const App = function () {
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/recordAudio/" exact component={RecordAudio} />
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
                   </Layout>  
-                </Route>        
-                <Route path="/:userId/chat/:residentId/videoCall" exact render={(props) => <Call {...{ props }}/>}></Route>
+                </Route>    
+                <Route path="/:userId/chat/:recipientId/videoCall" exact render={(props) => <Call {...{ props }}/>}></Route>
+               
                 <Route path="/dashboard">
                   <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/data" exact render={(props) => <DataDashboard userInfo={selectedResident} residentList={residentList} {...props} />} />
@@ -114,7 +116,8 @@ const App = function () {
               </Switch>
             </Suspense>
         </Router>
-      </SocketContext.Provider>
+       </SocketProvider>
+       </SocketContext.Provider>
     </div>
 );
 }
