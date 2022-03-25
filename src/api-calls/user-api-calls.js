@@ -8,13 +8,11 @@ let token = localStorage.getItem("token");
 
 export async function login(user_type, username, password) {
   console.log(global, API_PREFIX)
-  console.log("login", user_type)
   const data = {
     username: username,
     password: password,
   };
   try {
-    console.log(user_type, data)
     const resp = await postData(`${user_type}/login`, "POST", data);
     if (resp.token) {
       token = "Bearer " + resp.token;
@@ -66,7 +64,6 @@ export async function logout() {
 
 /* Authentication helper */
 function storeUserData(user, user_type) {
-  ////console.log(user);
   // General properties
   localStorage.setItem("_id", user.id);
   localStorage.setItem("user_type", user_type);

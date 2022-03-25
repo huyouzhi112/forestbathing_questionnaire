@@ -55,7 +55,6 @@ export class Chat extends Component {
     try {
       // const unitId = "102"
       // const userId = 'alicec95-3e07-45b3-8a6e-1ae9eef82308'
-      console.log("state:", this.state)
       const chatHistory = await loadChatHistory(this.state.recipientUnitId, this.state.recipientUserId)
       this.setState({ chatHistory: chatHistory })
     } catch (error) {
@@ -64,7 +63,6 @@ export class Chat extends Component {
   }
 
   renderChatHistory(chatHistory) {
-    console.log("render: ", chatHistory)
     const dataSource = chatHistory.map(data => {
       if (!data.type) return
       if (data.type === 'Text') {
@@ -121,7 +119,6 @@ export class Chat extends Component {
   }
 
   async handleSendMessage(message) {
-    console.log(this.state)
     let data = {
       userEmail: localStorage.getItem("email"),
       userFirstName: localStorage.getItem("first_name"),
@@ -132,7 +129,7 @@ export class Chat extends Component {
       message: message,
       date: new Date(),
     };
-    console.log("data:", data);
+
     await SendMessage(data)
     this.setState({
       chatHistory: [...this.state.chatHistory, {
@@ -166,7 +163,6 @@ export class Chat extends Component {
   // handle upload video
   handleUploadVideo = (e) => {
     const file = e.target.files[0];
-    console.log(e.target)
     if (!file) {
       return;
     }
@@ -184,7 +180,6 @@ export class Chat extends Component {
 
   // handle upload audio
   handleUploadAudio = () => {
-    console.log("handle upload audio 1:", this.state)
     const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/recordAudio`
     this.props.history.push({
       pathname: url,
@@ -229,8 +224,6 @@ export class Chat extends Component {
           >
             <TouchableOpacity
               onPress={() => {
-                console.log("click resident image")
-
                 let url = `/dashboard/${this.props.match.params.userId}/residentProfile`
                 this.props.history.push(url)
               }}

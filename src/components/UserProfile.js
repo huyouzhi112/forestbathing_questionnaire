@@ -12,8 +12,6 @@ export default function UserProfile(props) {
     const [jointime, setJointime] = useState("")
     const [status, setStatus] = useState("offline")
     
-
-
     useEffect(() => {
         // initialize the resident information
         // TODO: fetch from database
