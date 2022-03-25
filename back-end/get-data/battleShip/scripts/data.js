@@ -83,10 +83,17 @@ async function getUserData() {
         alert(e.message)
     }
 }
-async function getLeaderBoard() {
+async function getLeaderBoard(data) {
     try {
-        const response = await postData(`leader-board`, "POST",{});
-        console.log(response)
+        const response = await postData(`leader-board`, "POST",{...data});
+        return response
+    } catch (e) {
+        alert(e.message)
+    }
+}
+async function getLeaderBoardFilters() {
+    try {
+        const response = await noBodyPostData(`leader-board/get-filters`, "GET");
         return response
     } catch (e) {
         alert(e.message)

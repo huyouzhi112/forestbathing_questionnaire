@@ -15,14 +15,28 @@
 }
 tr{
     text-align: left;
-    background-color: #F6F6F6;
+    
 }
 td{
     min-width: 120px;
+    padding: 12px;
+    background-color: #F6F6F6;
+}
+th{
     padding: 12px;
 }
 table{
     border-collapse: separate;
     border-spacing: 0 12px;
+}
+select {
+    width: 268px;
+    padding: 12px;
+    font-size: 16px;
+    line-height: 1;
+    border: 0;
+    background: url(http://cdn1.iconfinder.com/data/icons/cc_mono_icon_set/blacks/16x16/br_down.png) no-repeat right #fff;
+    -webkit-appearance: none;
+    background-position-x: 244px;
 }
 
