@@ -28,8 +28,8 @@ const global = require("../globals");
     }
   });
   // If the user has premiumPeriod
-  if (premiumPeriod && premiumPeriod.getPremiumEndDate) {
-    return [new Date(premiumPeriod.getPremiumEndDate), true]
+  if (premiumPeriod && premiumPeriod.premiumEndDate) {
+    return [new Date(premiumPeriod.premiumEndDate), true]
   } else {
     // If user does not have the premium period, this implies it's a freemium user
     // Thus, return the date when freemium user first created + 1 month
