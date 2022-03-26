@@ -19,12 +19,15 @@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
     <!--END new bootstrap classes to try out-->
-    <script src="../scripts/data.js"></script>
-    <script src="../scripts/devices.js"></script>
     <script src="../../../../back-end/get-data/units/list.js"></script>
     <script src="../../../../back-end/get-data/units/globals.js"></script>
     <script src="../../../../back-end/get-data/cognitive_display/scripts/helpers.js"></script>
     <link rel="stylesheet" href="../styles/device.css">
+    <link rel="stylesheet" href="../styles/dashboard.css">
+    <script src="../scripts/data.js"></script>
+    <script src="../scripts/devices.js"></script>
+    <script src="../scripts//users.js"></script>
+    <script src="../scripts/sidebar.js"></script>
     <title>Centivizer Profile</title>
 
 </head>
@@ -42,29 +45,7 @@
                 </div>
                 <!-- when integrating, change class side-bar-collapse to side-bar-->
                 <div class="collapse navbar-collapse" id="main-side-bar" style="padding-left:0">
-                    <!--<img class="menu" src="../assets/logo.png" alt="logo" style="width:60%; margin-left:auto; margin-right: auto"> </img> -->
-                    <div class="menu nav navbar-nav ">
-                        <img src="/uploads/logo-1562170203062.png" alt="logo"
-                            style="width:60%; margin-left:auto; margin-right: auto"> </img>
-                        <!-- <a href="dashboard.html">
-                            <div class="menu-item non-active-menu-item">
-                                <i class="fas fa-home " aria-hidden="true"></i>
-                                <p>Home</p>
-                            </div>
-                        </a> -->
-                        <div class="menu-item active-menu-item">
-                            <i class="fas fa-user" aria-hidden="true"></i>
-                            <p>Devices</p>
-                        </div>
-                        <!-- <div class="menu-item non-active-menu-item">
-                            <i class="fas fa-user-friends" aria-hidden="true"></i>
-                            <p>Friends</p>
-                        </div>
-                        <div class="menu-item non-active-menu-item">
-                            <i class="fas fa-video" aria-hidden="true"></i>
-                            <p>Video Call</p>
-                        </div> -->
-                    </div>
+                
                 </div>
             </div>
         </div>
@@ -73,24 +54,26 @@
     <div class="main-section" id="page-main-section">
 
         <div class="header" id="page-header"></div>
-        <div class="dashboard-header">
-            <div class="floating">
-                <smart-button id="dropdownBtn" onclick="openDropDown()">
-                    <i class="material-icons">keyboard_arrow_down</i>
-                </smart-button>
-                <smart-button id="name">
-                    <div class="profile-dropdown">
-                        <div class="avatar" id="initial"></div>
-                        <div id="username"></div>
-                    </div>
-                </smart-button>
+        <div style="position: fixed;top: 0px;width: 85%;">
+            <div class="dashboard-header">
+                <div class="floating">
+                    <!-- <smart-button id="dropdownBtn" onclick="openDropDown()">
+                        <i class="material-icons">keyboard_arrow_down</i>
+                    </smart-button> -->
+                    <smart-button id="name">
+                        <div class="profile-dropdown">
+                            <div class="avatar" id="initial"></div>
+                            <div id="username"></div>
+                        </div>
+                    </smart-button>
+                </div>
             </div>
+
+            <h1 class="main">Dashboard</h1>
+            <h3 class="sub-header">Space Race!</h2>
         </div>
 
-        <h1 class="main">Dashboard</h1>
-        <h3 class="sub-header">Battle Ship</h2>
-
-            <div class="body" id="body_pane">
+            <div class="body body-attach" id="body_pane">
                 <h1>Contents</h1>
             </div>
     </div>

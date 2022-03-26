@@ -34,6 +34,8 @@ const errors_list = require('../../controllers/errors');
  *                 properties:
  *                   name:
  *                     type: string
+ *                   coefficient:
+ *                      type: number
  *       403:
  *         description: "Unauthorized"
  *       400:
@@ -49,6 +51,7 @@ router.get('/type', checkAuth, async function (req, res) {
                     message:"Unauthorized"
                 })
             }
+            await EquipmentTypeSQL.sync({alter:true})
             const equipmentTypes = await EquipmentTypeSQL.findAll({attributes: { exclude: ['createdAt', 'updatedAt'] } })
             return res.status(200).json({
                 success: true,
@@ -84,6 +87,8 @@ router.get('/type', checkAuth, async function (req, res) {
  *             properties:
  *               name:
  *                 type: string
+ *               coefficient:
+ *                 type: number
  *     responses:
  *       200:
  *         description: Equipment type created successfully
@@ -102,12 +107,12 @@ router.get('/type', checkAuth, async function (req, res) {
                     message:"Unauthorized"
                 })
             }
-            if(!req.body.name)
+            if(!req.body.name || !req.body.coefficient)
                 return res.status(400).json({
                     success: false,
-                    message:"Missing equipment name"
+                    message:"Missing equipment name or coefficient"
                 })
-            const equipmentType = await EquipmentTypeSQL.create({name:req.body.name.toLowerCase()})
+            const equipmentType = await EquipmentTypeSQL.create({name:req.body.name.toLowerCase(), coefficient: req.body.coefficient})
             return res.status(200).json({
                 success: true,
                 message: 'Equipment type created successfully',

@@ -61,7 +61,7 @@ let ip_specific = {
     },
 } //Should eventually be stored in the db (though at that point these reports will have been replaced by the dashboard)
 
-const peddleToDistanceMultiplier = 3.14 * 0.25;
+const peddleToDistanceMultiplier = 10;//3.14 * 0.25;
 
 /**
  * Sends a usage report email for 2RaceWithMe data for the last 24h.
