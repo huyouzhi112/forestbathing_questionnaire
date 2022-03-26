@@ -7,6 +7,43 @@ const { Op } = require("sequelize");
 const global = require("../globals");
 
 /**
+ * A helper function to get the premium end date to filter the data
+ * @param {String} userId The user id from HAM user table 
+ * @returns A list. First item is null if there is no such user. Return the premium end date (date object) if the user is/was a premium user.
+ *          If not, then return the user account first created date + 1 month. The second item is true iff the user is premium user or not
+ */
+ const getPremiumEndDate = async (userId) => {
+  const user = await userDb.findOne({
+    where: {
+      id: userId
+    }
+  });
+  if (!user) {
+    return [null, false];
+  }
+  const email = user.email;
+  const premiumPeriod = await userPremiumPeriodDb.findOne({
+    where: {
+      email
+    }
+  });
+  // If the user has premiumPeriod
+  if (premiumPeriod && premiumPeriod.getPremiumEndDate) {
+    return [new Date(premiumPeriod.getPremiumEndDate), true]
+  } else {
+    // If user does not have the premium period, this implies it's a freemium user
+    // Thus, return the date when freemium user first created + 1 month
+    const createdDate = new Date(user.createdAt);
+    createdDate.setMonth(createdDate.getMonth() + 1); // Add 1 month since first month is free
+    return [createdDate, false];
+  }
+}
+
+
+
+
+
+/**
  * Signup a user for the healthy age mart. In addition, it will active any paid user's period so they
  * can start using the data dashboard.
  * Precondition: all the data are valid and passed through the joi celebrate middleware
@@ -158,5 +195,6 @@ const updatePremiumPeriod = async (email, lineItems, res) => {
 module.exports = {
   signUpHamUser,
   updateHamUser,
-  updatePremiumPeriod
+  updatePremiumPeriod,
+  getPremiumEndDate
 };

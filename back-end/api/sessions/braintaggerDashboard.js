@@ -5,8 +5,8 @@
 const express = require('express');
 const router = express.Router();
 const { getUserData, getScoreData, getAccuracyAndReactionTimeData, getLTCInfo } = require('../../controllers/braintagger/dashboardController');
-
-// TODO: when authentication is done, add authentication middleware
+const { getPremiumEndDate } = require('../../controllers/braintagger/hamController');
+const global = require("../../controllers/globals");
 const checkAuth = require("../../middleware/check-auth");
 
 
@@ -92,6 +92,16 @@ router.get('/user-data/:participantNumber', checkAuth, must_authorized, async (r
   } = req.query;
 
   try {
+    if (req.userData.user_type === global.hamUser) {
+      const endDateRes = await getPremiumEndDate(participantNumber);
+      console.log(endDateRes);
+      return res.status(200).json({
+        success: true,
+        data: await getUserData(req.userData.user_type, ltcName, tabletId, participantNumber),
+        premiumEndDate: endDateRes[0],
+        isPremium: endDateRes[1]
+      });
+    }
     return res.status(200).json({
       success: true,
       data: await getUserData(req.userData.user_type, ltcName, tabletId, participantNumber),

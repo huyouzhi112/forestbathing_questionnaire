@@ -68,7 +68,7 @@ router.put('/:userId', checkAuth, (req, res) => {
 });
 
 
-router.post('/webhook/user', shopifyVertify, async (req, res) => {
+router.post('/webhook/payment', shopifyVertify, async (req, res) => {
   // Grab the info we need
   const { email } = req.body.customer;
   const lineItems = req.body.line_items; // we can grab the product id and variant id
