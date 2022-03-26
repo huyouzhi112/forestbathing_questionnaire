@@ -152,6 +152,7 @@ const battleShip = require("./api/battleShip/index");
 // Creat the server
 const app = express();
 const router = express.Router();
+const global = require("./controllers/globals");
 app.set("trust proxy", true);
 // app.use (function (req, res, next) {
 //     console.log('wihiw')
@@ -201,6 +202,7 @@ app.use(helmet.frameguard({ action: "deny" }));
 //   }))
 
 // Set up bodyParser
+app.use(`/api/${global.hamUser}/webhook`, bodyParser.raw({ type: 'application/json'}));
 app.use(bodyParser.json({ limit: "10MB" }));
 app.use(bodyParser.urlencoded({ extended: true }));
 
@@ -353,7 +355,7 @@ router.use(function (req, res, next) {
 router.get("/", function (req, res) {
   return res.status(200).send("Welcome to Centivizer API!");
 });
-const global = require("./controllers/globals");
+
 // Set up the route
 // app.use('/', router);
 function replaceEPWithResident(req, res, next) {

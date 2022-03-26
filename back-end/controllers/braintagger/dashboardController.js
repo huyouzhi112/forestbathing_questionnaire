@@ -10,6 +10,9 @@ const sequelize = require('sequelize');
 const tabletDb = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/braintagger_ltc_tablets');
 const { getLTCs } = require('./ltcController');
 const global = require('../globals');
+const { getPremiumEndDate } = require("./hamController");
+
+
 
 /**
  * Get the user related data
@@ -28,6 +31,13 @@ const getUserData = async (user_type, ltcName, tabletId, participantNumber) => {
   if (user_type === global.hamUser) {
     // HAM
     db = dbHam;
+    // Get the date
+    const endDate = (await getPremiumEndDate(participantNumber))[0]; // Since for ham, the participant number will be the user id
+    if (endDate) {
+       filterOptions.createdAt = {
+          [Op.lte]: endDate
+       }
+    }
   } else {
     // LTC
     db = dbLtc;
@@ -59,8 +69,16 @@ const getScoreData = async (user_type, ltcName, tabletId, gameName, participantN
   let scoreData;
   // HAM
   if (user_type === global.hamUser) {
+    // Get the date
+    const endDate = (await getPremiumEndDate(participantNumber))[0];
+    let filterOptions = { name: gameName};
+    if (endDate) {
+      filterOptions.createdAt = {
+        [Op.lte]: endDate
+      }
+    }
     scoreData = await dbHam.findAll({
-      where: { name: gameName },
+      where: filterOptions,
       attributes: [
         'userId',
         'hamUser.nick_name',
@@ -80,7 +98,6 @@ const getScoreData = async (user_type, ltcName, tabletId, gameName, participantN
       raw: true,
       nest: false
     });
-
     const returnUserData = scoreData.find(d => d.userId === participantNumber); // will be undefined if no such user
     const returnScoreData = scoreData.slice(0, Math.min(scoreData.length, 8));
 
@@ -95,7 +112,6 @@ const getScoreData = async (user_type, ltcName, tabletId, gameName, participantN
       delete d.nick_name;
       delete d.userId;
     })
-
     return {
       userData: returnUserData,
       scoreData: returnScoreData 
@@ -189,6 +205,12 @@ const getAccuracyAndReactionTimeData = async (user_type, ltcName, tabletId, game
     // HAM
     db = dbHam;
     dbTrials = dbHamTrials;
+    const endDate = (await getPremiumEndDate(participantNumber))[0];
+    if (endDate) {
+      filterOptions.createdAt = {
+        [Op.lte]: endDate
+      }
+    }
   } else {
     // LTC
     db = dbLtc;
