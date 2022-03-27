@@ -279,7 +279,7 @@ const data = {
            }
         },
         "product_exists":true,
-        "product_id":6797795590203,
+        "product_id":6804627488827,
         "properties":[
            
         ],
@@ -299,7 +299,7 @@ const data = {
               "currency_code":"CAD"
            }
         },
-        "variant_id":40116146929723,
+        "variant_id":40136412397627,
         "variant_inventory_management":"shopify",
         "variant_title":"",
         "vendor":"Centivizer",

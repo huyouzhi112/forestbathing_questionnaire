@@ -151,7 +151,7 @@ const updatePremiumPeriod = async (email, lineItems, res) => {
     lineItems.forEach(p => {
       // The product id is referring to the premium product
       // The variant id is referring to the monthly subscription
-      if (p.product_id == "6797795590203" && p.variant_id == "40116146929723") {
+      if (p.product_id == "6804627488827" && p.variant_id == "40136412397627") {
         numSub ++;
       }
     });
