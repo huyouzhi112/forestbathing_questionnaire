@@ -9,6 +9,9 @@ body{
     overflow-y:hidden;
     flex-grow: 1;
 }
+input[type=checkbox]{
+    display:none
+}
 .side-bar{
     width:15vw;
     background-color:#FEFEFE;
@@ -58,12 +61,14 @@ body{
     margin-left: 15vw;
 }
 .body{
-    overflow-y:auto;
     background-color:#F6F6F6;
-    width:100%;
     min-height:88vh;
     padding:20px;
-  
+    margin-top: 67px;
+    position: fixed;
+    width: 85%;
+    height: 100px;
+    overflow-y: auto;
 }
 .header{
     /* padding-top:25px; */

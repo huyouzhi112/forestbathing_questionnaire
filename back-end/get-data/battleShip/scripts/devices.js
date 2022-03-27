@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', async function () {
+async function loadDevices(){
     const userType = localStorage.getItem('userType')
     let body_pane = document.getElementById('body_pane');
     body_pane.innerHTML = ''; 
@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     await init()
     document.getElementsByClassName("tablinks")[0].click()
-}, false)
+}
 
 function createTab(){
     let tab = document.createElement('div')
@@ -64,19 +64,30 @@ function createEquipmentTabContent(){
     parent.classList.add('tabcontent')
     parent.setAttribute('id','Equipments')
     parent.innerHTML=''
-    let header = document.createElement('h3')
+    let header = document.createElement('h4')
     header.innerHTML = "Existing Equipments"
     parent.appendChild(header)
     let list = document.createElement('ul')
     list.setAttribute('id',"equipmentList")
     let childDiv = document.createElement('div')
+    childDiv.appendChild(list)
+    let header2 = document.createElement('h4')
+    header2.innerHTML = "Add new"
+    childDiv.appendChild(header2)
     let inputElement = document.createElement('input')
     inputElement.setAttribute('type','text')
     inputElement.setAttribute('id','equipmentName')
-    childDiv.appendChild(list)
     childDiv.appendChild(getLabel('Name'))
     childDiv.appendChild(inputElement)
     childDiv.append(getBreak())
+    let coefficientElement = document.createElement('input')
+    coefficientElement.setAttribute('type','number')
+    coefficientElement.setAttribute('step','any');
+    coefficientElement.setAttribute('id','coefficientName')
+    childDiv.appendChild(getLabel('Power Coefficient'))
+    childDiv.appendChild(coefficientElement)
+    childDiv.append(getBreak())
+    
     childDiv.appendChild(getButton(null,()=>addType(),'Add Equipment'))
     parent.appendChild(childDiv)
     return parent
@@ -100,7 +111,6 @@ async function init() {
     }
 }
 function openItem(evt, item) {
-    console.log(evt,item)
     var i, tabcontent, tablinks;
     tabcontent = document.getElementsByClassName("tabcontent");
     for (i = 0; i < tabcontent.length; i++) {
@@ -127,10 +137,11 @@ async function addDevice() {
 }
 async function addType() {
     const name = document.getElementById('equipmentName').value
-    if (!name)
+    const coefficient = document.getElementById('coefficientName').value
+    if (!name || !coefficient)
         alert('Enter valid details')
     else {
-        const response = await addEquipment({ name })
+        const response = await addEquipment({ name, coefficient })
         alert(response.message)
         document.getElementById('equipmentName').value = ''
         await init();

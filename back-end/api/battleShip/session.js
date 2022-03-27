@@ -164,6 +164,7 @@ router.post('/', checkAuth,
                 message: 'Event recored successfully'
             });
         } catch (error) {
+            console.log(error)
             if ('errors' in error) {
                 return errors_list.validation(res, error);
             } else {

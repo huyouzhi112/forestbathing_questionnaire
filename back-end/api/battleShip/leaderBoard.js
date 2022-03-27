@@ -11,6 +11,7 @@ const BattleShipSessionSQL = require('../../sql/src/models/battleShip/sessions')
 const checkAuth = require('../../middleware/check-auth');
 const global = require('../../controllers/globals');
 const errors_list = require('../../controllers/errors');
+const {Sequelize} = require('sequelize');
 
 /**
  * @swagger
@@ -54,7 +55,8 @@ const errors_list = require('../../controllers/errors');
  *                     username:
  *                       type: string
  *                     hasImproved:
- *                       type: boolean
+ *                       type: string
+ *                       enum: [NONE,YES,NO]
  *                     score:
  *                       type: number
  *       400:
@@ -62,14 +64,8 @@ const errors_list = require('../../controllers/errors');
  *       500:
  *         description: "Internal Server Error"
  */
- router.post('/', checkAuth, async function (req, res) {
+ router.post('/', async function (req, res) {
         try{
-            if (req.userData.user_type != global.battle_ship.user) {
-                return res.status(403).json({
-                    success: false,
-                    message: "Unauthorized"
-                })
-            }
             let leaderBoard = {}
             const users = await UserSQL.findAll()
             if(req.body.mostImproved){
@@ -110,14 +106,15 @@ const errors_list = require('../../controllers/errors');
                     if(!leaderBoard[session.userId]){
                         leaderBoard[session.userId]={
                             score: session.score,
-                            username: users.find(user=>user.id == session.userId).username
+                            username: users.find(user=>user.id == session.userId).username,
+                            hasImproved: 'NONE'
                         }
                     }
-                    else if(leaderBoard[session.userId].hasImproved == null){
+                    else if(leaderBoard[session.userId].hasImproved == 'NONE'){
                         if(leaderBoard[session.userId].score > session.score)
-                            leaderBoard[session.userId].hasImproved = true
-                        else
-                            leaderBoard[session.userId].hasImproved = true
+                            leaderBoard[session.userId].hasImproved = 'YES'
+                        else (leaderBoard[session.userId].score < session.score)
+                            leaderBoard[session.userId].hasImproved = 'NO'
                     }
                 }
             }
@@ -134,8 +131,38 @@ const errors_list = require('../../controllers/errors');
                 return errors_list.general(res, error);
             }
         }
-
     }
 );
 
+async function getDistinctValue(value){
+    return await BattleShipSessionSQL.findAll({
+        attributes: [
+            [Sequelize.fn('DISTINCT', Sequelize.col(value)), value]
+        ]
+    }).filter(item=>item[value]!=null).map(item=>item[value])
+}
+router.get('/get-filters', async function (req, res) {
+    try {
+        let level = await getDistinctValue('level')
+        let division = await getDistinctValue('division')
+        let gender = await getDistinctValue('gender')
+        let unitType = await getDistinctValue('unitType')
+        return res.status(200).json({
+            success: true,
+            message: 'Data fetched successfully',
+            filters :{
+                level,
+                division,
+                gender,
+                unitType
+            }
+        });
+    } catch (error) {
+            if ('errors' in error){
+                return errors_list.validation(res, error);
+            } else {
+                return errors_list.general(res, error);
+            }
+        }
+})
 module.exports = router;

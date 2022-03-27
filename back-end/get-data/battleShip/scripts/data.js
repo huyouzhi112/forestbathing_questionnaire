@@ -58,6 +58,47 @@ async function addEquipment(data) {
         alert(e.message)
     }
 }
+async function getUsers(){
+    try {
+        const response = await noBodyPostData('report/getUsers', 'GET')
+        return response
+    } catch (e) {
+        alert(e.message)
+    }
+}
+async function getUserData() {
+    try {
+        let pathname = ""
+        if(localStorage.getItem('entityType') == global.battleShipUser){
+            pathname = "user-data"
+        }
+        const longID = await noBodyPostData(`report/${pathname}/${localStorage.getItem("longUserID")}`, "GET");
+        if(!longID.userData){
+            alert("User Does not have any data")
+        }
+        else{
+            return longID.userData;
+        }
+    } catch (e) {
+        alert(e.message)
+    }
+}
+async function getLeaderBoard(data) {
+    try {
+        const response = await postData(`leader-board`, "POST",{...data});
+        return response
+    } catch (e) {
+        alert(e.message)
+    }
+}
+async function getLeaderBoardFilters() {
+    try {
+        const response = await noBodyPostData(`leader-board/get-filters`, "GET");
+        return response
+    } catch (e) {
+        alert(e.message)
+    }
+}
 function postData(url = '', method, data = {}) {
     try {
         return fetch(API_PREFIX + url, {
