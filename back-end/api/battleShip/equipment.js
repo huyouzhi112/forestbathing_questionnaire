@@ -230,11 +230,13 @@ router.get('/type', checkAuth, async function (req, res) {
                     success: false,
                     message:"Missing unitId"
                 })
-            const equipment = await EquipmentSQL.findByPk(req.params.unitId);
+            let equipment = await EquipmentSQL.findByPk(req.params.unitId);
+            const equipmentType = await EquipmentTypeSQL.findByPk(equipment.type)
             return res.status(200).json({
                 success: true,
                 message: 'Type fetched successfully',
-                equipment
+                equipment,
+                coefficient: equipmentType.coefficient
             });
         } catch (error) {
             if ('errors' in error){
