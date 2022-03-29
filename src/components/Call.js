@@ -7,6 +7,7 @@ import { BsFillMicMuteFill, BsFillCameraVideoOffFill} from "react-icons/bs";
 import {MdCameraswitch} from "react-icons/md"
 import {SocketContext, useSend, useRevoke, useEnd} from '../socket.js';
 import styled from "styled-components";
+// import ConnectyCube from "react-native-connectycube";
 
 export default function Call(props) {
     const name = "Brenda Nejati"
@@ -16,6 +17,8 @@ export default function Call(props) {
     const [client, setClient] = useState(null);
     const [currStream, setStream] = useState();
     const [callAccepted, setCallAccepted] = useState(false);
+    const [face, setFace] = useState(true);
+    const [muted, setMuted] = useState(false);
 
     const sendCall = useSend()
     const revokeCall = useRevoke()
@@ -28,14 +31,35 @@ export default function Call(props) {
         width: 100%;
         height: 100%;
     `;
+    const VideoFront = styled.video`
+        width: 100%;
+        height: 100%;
+        facingMode: 'user';
+    `;
+    const VideoBack = styled.video`
+        width: 100%;
+        height: 100%;
+        facingMode: {
+            exact: 'environment'
+        }
+    `;
 
     useEffect(()=>{
+        // const session = ConnectyCube.videochat.createNewSession([1], ConnectyCube.videochat.CallType.VIDEO, {});
         navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
             setStream(stream);
             if (userVideo.current) {
               userVideo.current.srcObject = stream;
             }
         })
+        // session
+        //     .getUserMedia({ video: true, audio: true })
+        //     .then((stream) => {
+        //         setStream(stream);
+        //         if (userVideo.current) {
+        //         userVideo.current.srcObject = stream;
+        //         }
+        //     })
         socket.on('BackOffer', FrontAnswer)
         socket.on('BackAnswer', SignalAnswer)
         socket.on('SessionActive', SessionActive)
@@ -160,18 +184,18 @@ export default function Call(props) {
             </View>
             
             <View style={styles.selfie}>
-            {currStream && <Video playsInline muted ref={userVideo} autoPlay />}
-                <View style={styles.cam_bg}>
-                    <MdCameraswitch style={{fontSize: "150%"}}></MdCameraswitch>
+            {currStream && (face ? <VideoFront playsInline muted ref={userVideo} autoPlay /> : <VideoBack playsInline muted ref={userVideo} autoPlay />)}
+                <View style={styles.cam_bg} >
+                    <MdCameraswitch style={{fontSize: "150%"}} onClick={() => setFace(!face)}></MdCameraswitch>
                 </View>
             </View>
 
             <View style={styles.clientVideo}>
-                {callAccepted && <Video playsInline ref={partnerVideo} autoPlay />}
+                {callAccepted && <Video playsInline muted={muted} ref={partnerVideo} autoPlay />}
             </View>
             <View style={styles.icon_group}>
                 <View style={styles.icon_bg}>
-                    <BsFillMicMuteFill style={{fontSize: "2rem"}}></BsFillMicMuteFill>
+                    <BsFillMicMuteFill style={{fontSize: "2rem"}} onClick={()=>setMuted(!muted)}></BsFillMicMuteFill>
                 </View>
                 <View style={[styles.icon_bg, {backgroundColor: "#FF0000"}]}>
                     <ImPhoneHangUp style={{fontSize: "2rem", color: "white"}} onClick={()=>history.goBack()}></ImPhoneHangUp>
