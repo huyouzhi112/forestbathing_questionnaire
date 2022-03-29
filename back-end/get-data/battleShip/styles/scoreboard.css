@@ -1,0 +1,59 @@
+.none-color{
+    margin-top: 12px;
+    color: #000;
+    margin-left: 14px;
+}
+.no-color{
+    color: #E60000;
+    margin-top: -14px;
+}
+.yes-color{
+    color: #237171;
+}
+.body{
+    background-color: white;
+}
+tr{
+    text-align: left;
+    
+}
+td{
+    min-width: 280px;
+    padding: 12px;
+}
+th{
+    padding: 12px;
+}
+table{
+    border-collapse: separate;
+    border-spacing: 0 12px;
+}
+select {
+    width: 268px;
+    padding: 12px;
+    font-size: 16px;
+    line-height: 1;
+    border: 0;
+    background: url(http://cdn1.iconfinder.com/data/icons/cc_mono_icon_set/blacks/16x16/br_down.png) no-repeat right #fff;
+    -webkit-appearance: none;
+    background-position-x: 244px;
+}
+.head {
+    color: #60b4b8;
+    font-weight: bold;
+    padding-right: 40px;
+  }
+.leaderboard {
+    margin-left: 145px;
+    min-height:88vh;
+    padding:20px;
+    margin-top: 67px;
+    position: fixed;
+    width: 85%;
+    height: 100px;
+    overflow-y: auto;
+
+}
+tr{
+    background-color: #F6F6F6;
+}
