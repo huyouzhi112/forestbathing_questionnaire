@@ -7,7 +7,6 @@ const sequelize = require('../../sql/database/connection');
 const {Op} = require("sequelize");
 const global = require('../../controllers/globals');
 const race_with_me_data = require('../../sql/src/models/physical_centivizer/race_with_me_data');
-const RaceWithMeGames = require('../../sql/src/models/physical_centivizer/race_with_me_data');
 const AdminSQL = require('../../sql/src/models/long_term_care_models/admin')
 const AffiliationSQL = require('../../sql/src/models/long_term_care_models/affiliation')
 const GroupSQL = require('../../sql/src/models/long_term_care_models/group')
@@ -28,7 +27,11 @@ async function createGames(data) {
 
         let videos = [];
         let vid = 0;
+        let vidStarti = 0;
         for(let i=0; i<data.length;i++) {
+            if (data[i].unit_id == "") { //Just ignore these for now
+                continue;
+            }
 
             if (vid < videos.length && data[i].session_starts > 0){
                 videos[vid] = updateFinalStats(videos[vid], data[i-1].timestamp);
@@ -47,25 +50,40 @@ async function createGames(data) {
                     users: {}, //For tracking which users appear how many times
                     started_but_not_ended: true,
                 });
+                vidStarti = i;
             }
             
             if (vid < videos.length) {
                 videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
-                if (i > 0 && data[i].timestamp - data[i-1].timestamp < 7000 && data[i].pedals>0) {
+                if (vidStarti > 0 && data[i].timestamp - data[i-1].timestamp < 7000 && data[i].pedals>0) {
                     videos[vid].time_pedaling += data[i].timestamp - data[i-1].timestamp;
                 }
                 if (data[i].user_id){
                     videos[vid].users[data[i].user_id] = (videos[vid].users[data[i].user_id] || 0) + 1;
                 }
                 if (data[i].video_ends > 0){
-                    videos[vid] = updateFinalStats(videos[vid], data[i-1].timestamp);
+                    videos[vid] = updateFinalStats(videos[vid], data[i].timestamp);
                     videos[vid].started_but_not_ended = false;
                     vid++;
                 }
             }
         }
-        return await race_with_me_games.bulkCreate(videos);
-
+        //console.log(videos)
+        try {
+            return await race_with_me_games.bulkCreate(videos);
+        } catch(err) {
+            let dupes = 0;
+            for (let i = 0; i< videos.length; i++) {
+                try{
+                    await race_with_me_games.create(videos[i]);
+                } catch (err) {
+                    dupes++;
+                    continue;
+                }
+            }
+            console.log(`Creating race_with_me_games rows: ${dupes} duplicates out of ${videos.length}`)
+            return dupes, videos.length;
+        }
         //want to fill
         // let game = {
         //     start_time: 
@@ -79,8 +97,6 @@ async function createGames(data) {
         //       pedals_per_min: ,
         //       distance:,
         // }
-
-
 }
 
 /**
@@ -109,7 +125,7 @@ function getMostFrequentUser(users) {
     let user = null;
     for (let key in users) {
         if (user == null || users[key] > user)
-            user = users[key];
+            user = key;
     }
     return user;
 }
@@ -205,6 +221,7 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
             where:{managerId:epau.id},
             attributes:{exclude:['createdAt', 'updatedAt']}
         })
+        unitDetails = unitDetails.map((unit)=>unit.dataValues);
         userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions);
         
     } else if (dataType == "admin-data"){
@@ -214,11 +231,13 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
                 where:{TemporaryAffiliationControllerId:adminDetails.affiliationId},
                 attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
             })
+            residentProfiles = residentProfiles.map((resident)=>resident.dataValues);
         }
         unitDetails = await PhysicalUnitManagerSQL.findAll({
             where:{managerId:adminDetails.id},
             attributes:{exclude:['createdAt', 'updatedAt']}
         })
+        unitDetails = unitDetails.map((unit)=>unit.dataValues);
         userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions);
     } else if (dataType == "") {
         userData = await getUserData(null,null,timeFilterOptions);
@@ -241,17 +260,17 @@ async function getUserData(residentProfiles = null,unitDetails = null,timeFilter
     if (residentProfiles && residentProfiles.length > 0) filterOptions.user_id = residentProfiles.map(resident => resident.id);
     if (unitDetails && unitDetails.length > 0) filterOptions.unit_id = unitDetails.map(unit => unit.id);
     if (filterOptions.user_id && filterOptions.unit_id) {
-        filterOptions[[Op.or]] = [{user_id: filterOptions.user_id}, {unit_id: filterOptions.unit_id}];
+        filterOptions[Op.or] = [{user_id: filterOptions.user_id}, {unit_id: filterOptions.unit_id}];
         delete filterOptions.user_id;
         delete filterOptions.unit_id;
     }
+    //console.log(filterOptions)
     return await race_with_me_games.findAll({
         where: filterOptions,
         order: [
             ['start_time', 'ASC']
         ]
     });
-    //return [];
 }
 
 module.exports.createGames = createGames;

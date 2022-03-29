@@ -4,12 +4,22 @@ module.exports = sequelize.define('race_with_me_game', {
   ip_address: Sequelize.STRING,
   start_time: {
     type: Sequelize.DATE,
-    primaryKey: true
+    primaryKey: true,
+    // unique: 'pKey'
   },
   end_time: Sequelize.DATE,
-  // also has attributes that are primary & foreign keys, but can be NULL
-  // unit_id
-  // user_id
+ 
+  unit_id: {
+    type: Sequelize.UUID,
+    allowNull: false,
+    primaryKey: true,
+    //unique: 'pKey'
+  },
+  user_id: {
+    type: Sequelize.UUID,
+    allowNull: true
+  },
+  
 
   video_title: Sequelize.STRING,
   pedals: Sequelize.INTEGER,

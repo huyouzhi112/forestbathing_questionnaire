@@ -316,20 +316,24 @@ module.exports = () => {
   // 2RaceWithMe data
   const rwm_data = require('../../sql/src/models/physical_centivizer/race_with_me_data.js');
   const rwm_games = require('../../sql/src/models/physical_centivizer/race_with_me_games.js');
-  rwm_games.belongsTo(Resident, {
-    foreignKey: {
-      name:'user_id',
-      //allowNull: true,
-      //primaryKey: true
-    }
-  });
-  rwm_games.belongsTo(PhysicalUnit, {
-    foreignKey: {
-      name:'unit_id',
-      allowNull: false,
-      primaryKey: true
-    }
-  });
+  // These are not being set because they can both be null and there can't be optional foreign keys
+  // rwm_games.belongsTo(Resident, {
+  //   constraints: false,
+  //   //foreignKey: {
+  //     name:'user_id',
+  //     allowNull: true,
+  //     //primaryKey: true
+  //   //}
+  // });
+  // rwm_games.belongsTo(PhysicalUnit, {
+  //   constraints: false,
+  //   //foreignKey: {
+  //     name:'unit_id',
+  //     allowNull: false,
+  //     //defaultValue: "None",
+  //     primaryKey: true
+  //   //}
+  // });
 
   // Braintagger
   const tagme_ltc = require('../../sql/src/models/cognitive_centivizer_research/studies/ltc/tagme_ltc');

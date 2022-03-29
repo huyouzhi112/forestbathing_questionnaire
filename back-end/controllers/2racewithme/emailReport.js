@@ -33,10 +33,9 @@ if (!TEST) {
     full_report_receivers = [tester_email];
 }
 
-// Who will receive ip-specific reports. Has structure ip_address: array of emails, report type name, reciever(s) name or identifier. Last two are optional, only email(s) are needed. 
-
-
 //Should eventually be stored in the db (though at that point these reports will have been replaced by the dashboard)
+
+// Who will receive location-specific reports. has stucture: id(admin or unit), array of emails, report type name, reciever(s) name/identifier. Last two are optional, only id & email(s) are needed.
 let location_specific = [
     {
         adminId: "6b26677d-e4d2-4b72-ba01-84c430d11920",
@@ -76,98 +75,6 @@ async function usage_email(timestamp) {
         race_with_me_data.belongsTo(residents, {
             foreignKey: 'user_id'
         });
-        
-        // const data = await race_with_me_data.findAll({
-        //     attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
-        //     where: {
-        //         timestamp: {
-        //             [Op.between]: [date1.toISOString(), date2.toISOString()]
-        //         }
-        //     },
-        //     include: {
-        //         model: residents,
-        //         attributes: ['username']
-        //         },
-        //     order: [
-        //         ['ip_address', 'ASC'],
-        //         ['unit_id', 'ASC'],
-        //         ['timestamp', 'ASC'],
-        //     ]
-        // });
-        // // Flatten data
-        // for (let i = 0; i < data.length; i++) {
-        //     if(data[i].dataValues.resident) {
-        //         data[i].dataValues.username = data[i].dataValues.resident.username;
-        //     } else {
-        //         data[i].dataValues.username = null;
-        //     }
-        //     data[i] = data[i].dataValues;
-        // }
-
-        // //Process data:
-        // let locations = []
-        // if(data.length > 0){
-        //     locations.push({
-        //         loc: data[0].ip_address,
-        //         start_index: 0
-        //     })
-        // }
-        // let videos = [];
-        // let vid = 0;
-        // for(let i=0; i<data.length;i++) {
-        //     if(data[i].ip_address != locations[locations.length-1].loc) {
-        //         locations.push({
-        //             loc: data[i].ip_address,
-        //             start_index: i
-        //         })
-        //         vid = videos.length;
-        //     }
-
-        //     function updateTimeStats(timeTaken){
-        //         videos[vid].duration = new Date(timeTaken).toISOString().substr(14, 5); //slightly overestimates duration to avoid 0 length showing up
-        //         let timePedaling = new Date(videos[vid].time_pedaling);
-        //         timePedaling = timePedaling.getTime();
-        //         videos[vid].time_pedaling = new Date(videos[vid].time_pedaling).toISOString().substr(14, 5);
-        //         videos[vid].pedals_per_min = timePedaling > 0 ? (videos[vid].pedals / (timePedaling / (1000*60))).toFixed(2) : 0;
-        //         videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier /1000).toFixed(2)+' km';
-                
-        //     }
-
-        //     if (vid < videos.length && data[i].session_starts > 0){
-        //         let timeTaken = (data[i-1].timestamp-videos[vid].start_time)+5000;
-        //         updateTimeStats(timeTaken);
-        //         vid++;
-        //     }
-
-        //     if(data[i].video_starts > 0){// || (videos[vid] && (videos[vid].title != data[i].video_title))){
-        //         videos.push({
-        //             ip_address: data[i].ip_address,
-        //             unit_id: data[i].unit_id,
-        //             user_id: "None",
-        //             username: "None",
-        //             title: data[i].video_title,
-        //             start_time: data[i].timestamp,
-        //             pedals: 0,
-        //             time_pedaling: 0,
-        //         });
-        //     }
-            
-        //     if (vid < videos.length) {
-        //         videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
-        //         if (i > 0 && data[i].timestamp - data[i-1].timestamp < 7000 && data[i].pedals>0) {
-        //             videos[vid].time_pedaling +=data[i].timestamp - data[i-1].timestamp;
-        //         }
-        //         if (data[i].user_id){
-        //             videos[vid].user_id = data[i].user_id;
-        //         }
-        //         if (data[i].username) videos[vid].username = data[i].username;
-        //         if (data[i].video_ends > 0){
-        //             let timeTaken = (data[i].timestamp-videos[vid].start_time)+5000;
-        //             updateTimeStats(timeTaken);
-        //             vid++;
-        //         }
-        //     }
-        // }
 
         // What we want
         /*
@@ -211,10 +118,9 @@ async function usage_email(timestamp) {
             newVid.total_distance = video.distance;
             return newVid;
         }
-
-        videos.forEach((video) => {
-            video = converter(video);
-        })
+        for(let i = 0; i<videos.length; i++) {
+            videos[i] = converter(videos[i]);
+        }
 
         // Send main email:
         let header = ['IP Address','Unit ID','User ID','User','Video Title','Start Time','Pedals','Time Pedaling', 'Duration','Pedals per Minute','Total Distance'];
@@ -247,9 +153,9 @@ async function usage_email(timestamp) {
                 loc_videos = await gameData.getGames(location.unitId, "unit-data", date1.getTime(), date2.getTime());
             }
             if(loc_videos.length == 0) continue;
-            loc_videos.forEach((video) => {
-                video = converter(video);
-            })
+            for(let i = 0; i<loc_videos.length; i++) {
+                loc_videos[i] = converter(loc_videos[i]);
+            }
             let loc_header = ['Unit ID','User','Video Title','Start Time','Pedals','Time Pedaling','Duration','Pedals per Minute','Total Distance'];
             let loc_data_string = makeTableHTML(loc_videos,loc_header,["ip_address","user_id"])
 
