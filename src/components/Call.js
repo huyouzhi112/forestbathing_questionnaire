@@ -14,7 +14,7 @@ export default function Call(props) {
     let params = useParams()
     const history = useHistory();
     const [client, setClient] = useState(null);
-    const [stream, setStream] = useState();
+    const [currStream, setStream] = useState();
     const [callAccepted, setCallAccepted] = useState(false);
 
     const sendCall = useSend()
@@ -84,6 +84,8 @@ export default function Call(props) {
             if (partnerVideo.current) {
                 partnerVideo.current.srcObject = stream;
             }
+            setStream(peer.streams[0])
+            userVideo.current.srcObject = peer.streams[0];
         })
         peer.on('close', function () {
             RemovePeer()
@@ -127,9 +129,7 @@ export default function Call(props) {
             data.token = localStorage.getItem("token").split(" ")[1];
             socket.emit('Answer', data)
         })
-        console.log(444, peer)
         peer.signal(offer)
-        console.log(555)
         setClient({...client, peer})
     }
 
@@ -160,13 +160,13 @@ export default function Call(props) {
             </View>
             
             <View style={styles.selfie}>
-            {stream && <Video playsInline muted ref={userVideo} autoPlay />}
+            {currStream && <Video playsInline muted ref={userVideo} autoPlay />}
                 <View style={styles.cam_bg}>
                     <MdCameraswitch style={{fontSize: "150%"}}></MdCameraswitch>
                 </View>
             </View>
 
-            <View>
+            <View style={styles.clientVideo}>
                 {callAccepted && <Video playsInline ref={partnerVideo} autoPlay />}
             </View>
             <View style={styles.icon_group}>
@@ -241,5 +241,9 @@ const styles = StyleSheet.create({
         backgroundColor: "black",
         borderWidth: "0.5vw",
         borderColor: "white"
+    },
+    clientVideo: {
+        width: "100%",
+        height: "100%"
     }
 })
