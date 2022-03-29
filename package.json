@@ -50,7 +50,6 @@
     "react-native-screens": "~2.15.2",
     "react-native-status-bar-height": "^2.6.0",
     "react-native-web": "^0.17.1",
-    "react-native-webrtc": "^1.98.0",
     "react-notification-timeline": "0.0.9",
     "react-pro-sidebar": "^0.7.1",
     "react-router-dom": "^5.1.2",

@@ -7,7 +7,7 @@ import { BsFillMicMuteFill, BsFillCameraVideoOffFill} from "react-icons/bs";
 import {MdCameraswitch} from "react-icons/md"
 import {SocketContext, useSend, useRevoke, useEnd} from '../socket.js';
 import styled from "styled-components";
-// import ConnectyCube from "react-native-connectycube";
+
 
 export default function Call(props) {
     const name = "Brenda Nejati"
@@ -45,21 +45,33 @@ export default function Call(props) {
     `;
 
     useEffect(()=>{
-        // const session = ConnectyCube.videochat.createNewSession([1], ConnectyCube.videochat.CallType.VIDEO, {});
-        navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
-            setStream(stream);
+        var video = document.createElement('video');
+        video.style.width = '100%';
+        video.style.height = '100%';
+        video.setAttribute('autoplay', '');
+        video.setAttribute('muted', '');
+        video.setAttribute('playsinline', '');
+
+        let constraints = {
+            audio: false,
+            video: face ? "user" : "environment"
+        } 
+
+        // navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
+        //     setStream(stream);
+        //     if (userVideo.current) {
+        //       userVideo.current.srcObject = stream;
+        //     }
+        // })
+        navigator.mediaDevices.getUserMedia(constraints).then(function success(stream) {
+            video.srcObject = stream;
+            setStream(stream)
             if (userVideo.current) {
-              userVideo.current.srcObject = stream;
+                userVideo.current.srcObject = stream;
             }
-        })
-        // session
-        //     .getUserMedia({ video: true, audio: true })
-        //     .then((stream) => {
-        //         setStream(stream);
-        //         if (userVideo.current) {
-        //         userVideo.current.srcObject = stream;
-        //         }
-        //     })
+        });
+          
+          
         socket.on('BackOffer', FrontAnswer)
         socket.on('BackAnswer', SignalAnswer)
         socket.on('SessionActive', SessionActive)
@@ -83,7 +95,7 @@ export default function Call(props) {
                 t.stop()
             })
         }
-    }, [])
+    }, [face])
 
 
     /* SIMPLE PEER CONNECTIONS */

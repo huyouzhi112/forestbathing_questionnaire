@@ -116,7 +116,6 @@ export class ChatMenu extends Component {
                 style={styles.inputText}
                 placeholder="Search Contacts"
                 placeholderTextColor="#737373"
-                autoCapitalize="none"
                 onChangeText={(val) => { this.setState({ searchText: val }) }}
                 value={this.state.searchText}
               />
