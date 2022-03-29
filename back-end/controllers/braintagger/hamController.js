@@ -2,8 +2,46 @@
 const errors_list = require("../errors");
 const helper = require("../../functions/helper");
 const userDb = require("../../sql/src/models/cognitive_centivizer_research/hamUsers");
+const userPremiumPeriodDb = require("../../sql/src/models/cognitive_centivizer_research/hamPremiumPeriod");
 const { Op } = require("sequelize");
 const global = require("../globals");
+
+/**
+ * A helper function to get the premium end date to filter the data
+ * @param {String} userId The user id from HAM user table 
+ * @returns A list. First item is null if there is no such user. Return the premium end date (date object) if the user is/was a premium user.
+ *          If not, then return the user account first created date + 1 month. The second item is true iff the user is premium user or not
+ */
+ const getPremiumEndDate = async (userId) => {
+  const user = await userDb.findOne({
+    where: {
+      id: userId
+    }
+  });
+  if (!user) {
+    return [null, false];
+  }
+  const email = user.email;
+  const premiumPeriod = await userPremiumPeriodDb.findOne({
+    where: {
+      email
+    }
+  });
+  // If the user has premiumPeriod
+  if (premiumPeriod && premiumPeriod.premiumEndDate) {
+    return [new Date(premiumPeriod.premiumEndDate), true]
+  } else {
+    // If user does not have the premium period, this implies it's a freemium user
+    // Thus, return the date when freemium user first created + 1 month
+    const createdDate = new Date(user.createdAt);
+    createdDate.setMonth(createdDate.getMonth() + 1); // Add 1 month since first month is free
+    return [createdDate, false];
+  }
+}
+
+
+
+
 
 /**
  * Signup a user for the healthy age mart. In addition, it will active any paid user's period so they
@@ -35,8 +73,6 @@ const signUpHamUser = async (data, res) => {
     return errors_list.username_email_already_exist(res);
   }
 
-  // TODO: check if the user has paid the item or not
-
   // Create new user
   const newUser = helper.encryptUserPassword(password);
   const user = await userDb.create({
@@ -49,6 +85,19 @@ const signUpHamUser = async (data, res) => {
     last_name: last_name,
     nick_name: first_name // by default
   });
+
+  // Find the premium period
+  const existingPeriod = await userPremiumPeriodDb.findOne({ where: { email } });
+  if (existingPeriod) {
+    // Register the preiod
+    let today = new Date();
+    // the premiumEndDate should be NULL right now so we can set it
+    today.setMonth(today.getMonth() + existingPeriod.numMonthlySubscriptions);
+    existingPeriod.premiumEndDate = today;
+    // Save the premium period
+    await existingPeriod.save();
+  }
+
   return res.status(201).json({
     success: true,
     message: "User created successfully",
@@ -86,7 +135,66 @@ const updateHamUser = async (userId, data, res) => {
 };
 
 
+/**
+ * Update the premium period for the HAM user
+ * @param {String} email The customer email 
+ * @param {Object[]} lineItems A list of product objects where it contains the product ID and variant ID of the product that user has purchased.
+ * @param {res} res The response object
+ */
+const updatePremiumPeriod = async (email, lineItems, res) => {
+  try {
+    const existingUser = await userDb.findOne({ where: { email } });
+    let existingPeriod = await userPremiumPeriodDb.findOne({ where: { email } });
+
+    let numSub = 0;
+    // Get number of subscriptions
+    lineItems.forEach(p => {
+      // The product id is referring to the premium product
+      // The variant id is referring to the monthly subscription
+      if (p.product_id == "6804627488827" && p.variant_id == "40136412397627") {
+        numSub ++;
+      }
+    });
+
+    // If numMonthlySubscriptions is 0 then no need to create the table.
+    if (numSub === 0) {
+      return res.status(200).json({ success: true, message: "No items to save." })
+    }
+
+    if (existingPeriod) {
+      // If we have existing period, then we update the numMonthlySubscriptions
+      existingPeriod.numMonthlySubscriptions += numSub;
+    } else { 
+      // If we do not have, then create one
+      existingPeriod = await userPremiumPeriodDb.create({ email, numMonthlySubscriptions: numSub });
+    };
+
+    // Now if the user exists, then we should active the premium period
+    let today = new Date();
+    if (existingUser) {
+      // If the premiumEndDate is null or is < today, then it means the user is deactived. So we can start the premium period from today.
+      if (!existingPeriod.premiumEndDate || new Date(existingPeriod.premiumEndDate) < today) {
+        today.setMonth(today.getMonth() + existingPeriod.numMonthlySubscriptions);
+      } else {
+        // User is still in the premium period, so we will directly update the months
+        today = new Date(existingPeriod.premiumEndDate);
+        today.setMonth(today.getMonth() + numSub);
+      }
+      // In either case, we should start active the user
+      existingPeriod.premiumEndDate = today;
+    }
+    await existingPeriod.save();
+    return res.status(200).json({ success: true, message: "Updated successfully." })
+  } catch (err) {
+    console.error(err);
+    errors_list.general(res, err);
+  }
+}
+
+
 module.exports = {
   signUpHamUser,
-  updateHamUser
+  updateHamUser,
+  updatePremiumPeriod,
+  getPremiumEndDate
 };

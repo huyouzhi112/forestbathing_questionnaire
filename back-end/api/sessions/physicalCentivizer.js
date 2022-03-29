@@ -518,11 +518,12 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let speedArray=[]
             let videos = {}
 
-            let time = 0
+            let time = userData[0].timestamp
             let startedButNotEnded = false;
 
-            let firstTime = true;
-            let startDate;
+            //let firstTime = true;
+            // set startDate as the Sunday of the week with first recorded data
+            let startDate = time;
             let emptyWeek = new Array(7).fill(0)
 
             let newWeekDataMinutes = [];
@@ -539,11 +540,16 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             let newYearDataSpeedInstances = [];
             newYearDataSpeedInstances.push(new Array(12).fill(0))
 
-            let startYear;
-            let currYear;
+            let startYear = startDate.getUTCFullYear();
+            let currYear = startYear;
             let currYearIndex = 0;
 
             let curVideo = null;
+
+            if (startDate.getUTCDay() !== 0) // not Sunday
+                startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
+            startDate.setHours(0, 0, 0) // set exact time to midnight local time
+            
 
             userData.forEach(data=>{
                 if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
@@ -567,14 +573,14 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     }
 
                     time = data.timestamp
-                    if (firstTime === true) { // set startDate as the Sunday of the week with first recorded data
-                        startDate = time;
-                        startYear = startDate.getUTCFullYear();
-                        currYear = startYear;
-                        if (startDate.getUTCDay() !== 0) // not Sunday
-                            startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
-                        startDate.setHours(0, 0, 0) // set exact time to midnight local time
-                    }
+                    // if (firstTime === true) { // set startDate as the Sunday of the week with first recorded data
+                    //     startDate = time;
+                    //     startYear = startDate.getUTCFullYear();
+                    //     currYear = startYear;
+                    //     if (startDate.getUTCDay() !== 0) // not Sunday
+                    //         startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
+                    //     startDate.setHours(0, 0, 0) // set exact time to midnight local time
+                    // }
 
                     let dateGap = Math.floor(daysBetween(startDate, time)) // calculation based on startDate midnight local time and local time of video event
 
@@ -591,8 +597,8 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     let correspondingDay = dateGap % 7
                     // console.log(dateGap + ": " + correspondingWeek + ", " + correspondingDay)
                     
-                    if (firstTime === true)
-                        firstTime = false;
+                    // if (firstTime === true)
+                    //     firstTime = false;
 
                     if (time > startTime) {
                         newWeekDataMinutes[correspondingWeek][correspondingDay] += (time - startTime)/60000
@@ -680,10 +686,11 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             })
         }
     }
-    catch(e){
-        console.log(e)
+    catch(err){
+        console.log(err)
         return res.status(500).json({
             success: false,
+            message: err.message
         })
     }
 })
