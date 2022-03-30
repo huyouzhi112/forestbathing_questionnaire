@@ -114,8 +114,8 @@ router.post('/data', async function(req, res) {
             game_data.dataList.forEach(row => {
                 row.ip_address = getipaddress.getIp(req)
             })
-            const game_response = await gameData.createGames(game_data.dataList);
             const data_response = await race_with_me_data.bulkCreate(game_data.dataList);
+            const game_response = await gameData.createGames(game_data.dataList);
             if (game_response && data_response) return res.status(201).json({
                 success: true,
                 message: "Data received successfully"

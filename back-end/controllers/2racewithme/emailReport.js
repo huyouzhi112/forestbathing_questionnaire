@@ -44,7 +44,7 @@ let location_specific = [
         name: "Debbie",
     },
     {
-        unitId: "008006",
+        unitId: "007048",
         emails: TEST ? [tester_email] : ['rsaintil@shannex.com',tester_email],
         type: "Moncton",
         name: "Raymonde",
@@ -112,10 +112,10 @@ async function usage_email(timestamp) {
             newVid.title = video.video_title;
             newVid.start_time = video.start_time;
             newVid.pedals = video.pedals;
-            newVid.time_pedaling = video.time_pedaling;
-            newVid.duration = video.total_time;
-            newVid.pedals_per_min = video.pedals_per_min;
-            newVid.total_distance = video.distance;
+            newVid.time_pedaling = new Date(video.time_pedaling).toISOString().slice(14, -5);
+            newVid.duration = new Date(video.total_time).toISOString().slice(14, -5);
+            newVid.pedals_per_min = video.pedals_per_min.toFixed(2);
+            newVid.total_distance = video.distance.toFixed(2);
             return newVid;
         }
         for(let i = 0; i<videos.length; i++) {
@@ -123,7 +123,7 @@ async function usage_email(timestamp) {
         }
 
         // Send main email:
-        let header = ['IP Address','Unit ID','User ID','User','Video Title','Start Time','Pedals','Time Pedaling', 'Duration','Pedals per Minute','Total Distance'];
+        let header = ['IP Address','Unit ID','User ID','User','Video Title','Start Time','Pedals','Time Pedaling', 'Duration','Pedals per Minute','Total Distance (km)'];
         let data_string = makeTableHTML(videos,header);
         
         let email_html = createEmailHTML(date2, data_string, "full 2racewithme", "all");
