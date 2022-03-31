@@ -19,5 +19,5 @@
     "background_color": "#114c70",
     "display": "standalone",
     "scope": "/",
-    "start_url": "http://localhost:8000" 
+    "start_url": "http://localhost:8080" 
 }
