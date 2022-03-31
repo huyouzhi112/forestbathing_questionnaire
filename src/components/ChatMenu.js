@@ -1,87 +1,52 @@
-import React, { Component } from "react";
+import React, { useState, useContext, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import "./style.css";
 import { TouchableOpacity, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
 // import ChatNavigation from "./ChatNavigation"
 import { AiOutlineSearch, AiOutlinePlus } from "react-icons/ai";
+import {SocketContext, OnlinesContext} from '../socket.js';
 import { getResidents } from "../api-calls/data-api-calls"
+export default function ChatMenu({...props}) {
+  const [searchText, setSearchText] = useState("")
+  let { userId } = useParams()
+  let socket = useContext(SocketContext)
+  const onlines = useContext(OnlinesContext);
 
-export class ChatMenu extends Component {
-  constructor(props) {
-    window.addEventListener("beforeunload", (ev) => {
-      ev.preventDefault();
-      return (ev.returnValue = this.onUnload());
-    });
+  useEffect(() => {
+    console.log(onlines)
+  }, [onlines])
 
-    super(props);
-
-    this.state = {
-      // chatList: [],
-      searchText: '',
-      userId: this.props.match.params.userId,
-    };
-  }
-  
-  // async componentDidMount() {
-  //   let res = await getResidentsOfEPAU()
-  //   if (Object.keys(res).length > 0) {
-  //     let chatList = new Array()
-
-  //     // push residents data to chat list
-  //     if (res.residentProfiles){
-  //       res.residentProfiles.forEach(function(resident) {
-  //         chatList.push({
-  //           id: resident.id,
-  //           type: resident.user_type,
-  //           first_name: resident.first_name,
-  //           last_name: resident.last_name,
-  //           image: '/asset/resident.png'
-  //         })
-  //       })
-  //     }
-
-  //     // push unit data to chat list
-  //     if (res.unitDetails) {
-  //       res.unitDetails.forEach(function(unit) {
-  //         chatList.push({
-  //           id: unit.id,
-  //           type: 'unit',
-  //           image: '/asset/resident.png'
-  //         })
-  //       })
-  //     }
-  //     this.setState({ chatList: chatList })
-  //   }
-  //   console.log("chatList:", this.state.chatList)
-  // }
-
-  directToChat(recipient) {
+  const directToChat = (recipient) => {
     if (recipient.id) {
-      const url = `/user/${this.state.userId}/chat/${recipient.id}`
-      this.props.history.push(
-        { pathname: url,
-          state: { 
+      const url = `/user/${userId}/chat/${recipient.id}`
+      let isOnline = onlines.filter((element) => element.id == recipient.id).length > 0? true : false;
+      console.log("user isonline", isOnline);
+      props.history.push(
+        {
+          pathname: url,
+          state: {
             recipient: recipient,
           }
         })
     }
   };
 
-  renderChatList = () => {
-    // let chatList = this.state.chatList.map((chatListItem) => {
-      let chatList = this.props.chatList.map((chatListItem) => {
-      if(chatListItem.type === 'resident') {
+  const renderChatList = () => {
+    let chatList = props.chatList.map((chatListItem) => {
+      if (chatListItem.type === 'resident') {
         return (<TouchableOpacity
-        style={styles.resident_container}
-        onPress={()=>{this.directToChat(chatListItem)}}
-        key={chatListItem.id}
-      >
-        <Image style={styles.photo} source={{ uri: chatListItem.image}}/>
-        <Text style={{fontSize: 20, marginTop: 7, marginLeft: '5vw'}}>{chatListItem.first_name} {chatListItem.last_name}</Text>
-      </TouchableOpacity>)
+          style={styles.resident_container}
+          onPress={() => { directToChat(chatListItem) }}
+          key={chatListItem.id}
+        >
+          <Image style={styles.photo} source={{ uri: chatListItem.image }} />
+          <Text style={{ fontSize: 20, marginTop: 7, marginLeft: '5vw' }}>{chatListItem.first_name} {chatListItem.last_name}</Text>
+        </TouchableOpacity>)
       }
-      if(chatListItem.type === 'unit') {
+      if (chatListItem.type === 'unit') {
         return (<TouchableOpacity
         style={styles.resident_container}
-        onPress={()=>{this.directToChat(chatListItem)}}
+        onPress={()=>{directToChat(chatListItem)}}
         key={chatListItem.id}
       >
         <Image style={styles.photo} source={{ uri: chatListItem.image}}/>
@@ -96,42 +61,39 @@ export class ChatMenu extends Component {
     );
   }
 
-  render() {
-    return (
-      <View style={styles.chatMenu_container}>
-        {/* <ChatNavigation></ChatNavigation> */}
-        <View style={styles.searchBar_container}>
-          <View style={styles.inputContainer}>
-            <View
-              style={styles.inputIcon}
-            >
-              <AiOutlineSearch size={30} color={'#737373'} ></AiOutlineSearch>
-            </View>
-            <View style={styles.inputView}>
-              <TextInput
-                autoCapitalize="none"
-                autoCorrect={false}
-                autoComplete={false}
-                style={styles.inputText}
-                placeholder="Search Contacts"
-                placeholderTextColor="#737373"
-                autoCapitalize="none"
-                onChangeText={(val) => { this.setState({ searchText: val }) }}
-                value={this.state.searchText}
-              />
-            </View>
-            <TouchableOpacity
-              style={styles.plusIcon}
-              onPress={() => { console.log('plus button') }}
-            >
-              <AiOutlinePlus size={30} color={'#2B8D8D'}></AiOutlinePlus>
-            </TouchableOpacity>
+  return (
+    <View style={styles.chatMenu_container}>
+      {/* <ChatNavigation></ChatNavigation> */}
+      <View style={styles.searchBar_container}>
+        <View style={styles.inputContainer}>
+          <View
+            style={styles.inputIcon}
+          >
+            <AiOutlineSearch size={30} color={'#737373'} ></AiOutlineSearch>
           </View>
+          <View style={styles.inputView}>
+            <TextInput
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete={false}
+              style={styles.inputText}
+              placeholder="Search Contacts"
+              placeholderTextColor="#737373"
+              onChangeText={(val) => { setSearchText(val) }}
+              value={searchText}
+            />
+          </View>
+          <TouchableOpacity
+            style={styles.plusIcon}
+            onPress={() => { console.log('plus button'); console.log(socket.onlines) }}
+          >
+            <AiOutlinePlus size={30} color={'#2B8D8D'}></AiOutlinePlus>
+          </TouchableOpacity>
         </View>
-        {this.renderChatList()}
       </View>
-    );
-  }
+      {renderChatList()}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -203,5 +165,3 @@ const styles = StyleSheet.create({
     borderRadius: "50%",
 },
 })
-
-export default ChatMenu;

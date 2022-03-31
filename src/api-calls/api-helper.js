@@ -95,7 +95,7 @@ function createCSV(titles, data) {
 */
 function createCSVFromCompleteArray(titles, data) {
   titles = Object.keys(titles);
-  result = ""
+  let result = ""
   for (const row of data) {
       for (const key of titles) {
           // need to do this incase there's a comma
