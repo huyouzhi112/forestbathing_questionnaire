@@ -46,7 +46,7 @@ export default function ChatMenu({...props}) {
       if (chatListItem.type === 'unit') {
         return (<TouchableOpacity
         style={styles.resident_container}
-        onPress={()=>{this.directToChat(chatListItem)}}
+        onPress={()=>{directToChat(chatListItem)}}
         key={chatListItem.id}
       >
         <Image style={styles.photo} source={{ uri: chatListItem.image}}/>

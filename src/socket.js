@@ -1,7 +1,7 @@
 import socketio from "socket.io-client";
 import React, {useContext, useRef} from 'react'
 
-export const socket = socketio.connect("http://192.168.2.14:3000/", {
+export const socket = socketio.connect("http://localhost:3000/", {
     // below are engine.IO options
     transports: ['websocket'],
     reconnection: true,             // whether to reconnect automatically

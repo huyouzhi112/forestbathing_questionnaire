@@ -18,7 +18,6 @@ export default function Call(props) {
     const [currStream, setStream] = useState();
     const [callAccepted, setCallAccepted] = useState(false);
     const [face, setFace] = useState(true);
-    const [muted, setMuted] = useState(false);
 
     const sendCall = useSend()
     const revokeCall = useRevoke()
@@ -41,7 +40,7 @@ export default function Call(props) {
         height: 100%;
         facingMode: {
             exact: 'environment'
-        }
+        },
     `;
 
     useEffect(()=>{
@@ -69,7 +68,7 @@ export default function Call(props) {
             if (userVideo.current) {
                 userVideo.current.srcObject = stream;
             }
-        });
+        }, [face]);
           
           
         socket.on('BackOffer', FrontAnswer)
@@ -197,23 +196,24 @@ export default function Call(props) {
             
             <View style={styles.selfie}>
             {currStream && (face ? <VideoFront playsInline muted ref={userVideo} autoPlay /> : <VideoBack playsInline muted ref={userVideo} autoPlay />)}
-                <View style={styles.cam_bg} >
+                {/* <View style={[styles.cam_bg, {position: "absolute"}]} >
                     <MdCameraswitch style={{fontSize: "150%"}} onClick={() => setFace(!face)}></MdCameraswitch>
-                </View>
+                </View> */}
             </View>
 
             <View style={styles.clientVideo}>
-                {callAccepted && <Video playsInline muted={muted} ref={partnerVideo} autoPlay />}
+                {callAccepted && <Video playsInline ref={partnerVideo} autoPlay />}
             </View>
             <View style={styles.icon_group}>
                 <View style={styles.icon_bg}>
-                    <BsFillMicMuteFill style={{fontSize: "2rem"}} onClick={()=>setMuted(!muted)}></BsFillMicMuteFill>
+                    <BsFillMicMuteFill style={{fontSize: "2rem"}} onClick={()=>partnerVideo.current.muted = !partnerVideo.current.muted}></BsFillMicMuteFill>
                 </View>
                 <View style={[styles.icon_bg, {backgroundColor: "#FF0000"}]}>
                     <ImPhoneHangUp style={{fontSize: "2rem", color: "white"}} onClick={()=>history.goBack()}></ImPhoneHangUp>
                 </View>
                 <View style={styles.icon_bg}>
-                    <BsFillCameraVideoOffFill style={{fontSize: "2rem"}}></BsFillCameraVideoOffFill>
+                    <BsFillCameraVideoOffFill style={{fontSize: "2rem"}} onClick={() => {
+                        userVideo.current.srcObject.getTracks().forEach((t) => t.stop())}}></BsFillCameraVideoOffFill>
                 </View>
             </View>
         </View>
@@ -265,18 +265,19 @@ const styles = StyleSheet.create({
         alignItems: "center",
         justifyContent: "center",
         // positon: "absolute",
-        // left: "85%",
-        // top: "85%"
+        left: "85%",
+        top: "80%"
     },
     selfie: {
         width: "25%",
-        height: "30%",
+        height: "fit-content",
         position: "absolute",
         right: "0%",
         top: "10%",
         backgroundColor: "black",
         borderWidth: "0.5vw",
-        borderColor: "white"
+        borderColor: "white",
+        zIndex: 3
     },
     clientVideo: {
         width: "100%",
