@@ -5,13 +5,17 @@ import { usernameValidator } from '../helpers/usernameValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { login } from '../api-calls/user-api-calls'
 import './login.css'
+import AddToHomeScreen from "a2hs.js";
+import { DropDownList } from "@progress/kendo-react-dropdowns";
 
 export default function Login(props) {
-    const [usertype, setUsertype] = useState("EPAU")
     const [username, setUsername] = useState({ value: '', error: '' })
     const [password, setPassword] = useState({ value: '', error: '' })
     const usernameRef = useRef()
     const passwordRef = useRef()
+
+    const loginUserTypes = ['EPAU', 'admin'];
+    const [selectedUserType, setSelectedUserType] = useState(loginUserTypes[0]);
 
     const onLoginPressed = async (e) => {
         e.preventDefault()
@@ -30,10 +34,10 @@ export default function Login(props) {
             return
         }
 
-        login(usertype, username.value, password.value)
+        login(selectedUserType, username.value, password.value)
             .then((data) => {
-                setUsername({value: '', error: ''})
-                setPassword({value: '', error: ''})
+                setUsername({ value: '', error: '' })
+                setPassword({ value: '', error: '' })
                 // Do not need this option because after login, setIsLoggedIn is true then it will be redirect by the PublicRoute
                 // const url = `/user/${data.user.id}/chatMenu`
                 // props.history.push(url)
@@ -47,30 +51,18 @@ export default function Login(props) {
     }
 
     return (
-        // <form className="login-container">
-        //     <div className="row">
-        //         <input type="text" classname="inputText"></input>
-        //     </div>
-        //     <div className="row">
-        //         <input type="password" classname="inputText"></input>
-        //     </div>
-        //     <div className="row">
-        //         <a href="/resetPassword" >Forgot password?</a>
-        //     </div>
-        //     <div className="row">
-        //         <input type="submit" value="Login"/>
-        //     </div>
-        //     <div className="row">
-        //         <textare>Don't have an account?</textare>
-        //     </div>
-        //     <div className="row">
-        //         <a href="/register">Learn about Centivizer's 2RaceWithMe</a>
-        //     </div>            
-        // </form>
         <View style={styles.login_container}>
+            {AddToHomeScreen({
+                brandName: "2RaceWithMe",
+                fontFamily: "Tahoma, sans-serif",
+                backgroundColor: "#237171",
+                color: "white",
+                htmlContent: "Install <strong>2RaceWithMe</strong> on your device: tap share and <strong>Add to Home Screen</strong> ↓",
+            })}
             <TouchableWithoutFeedback
-                onPress={() => setUsername({value: username.value, error: ''})}
+                onPress={() => setUsername({ value: username.value, error: '' })}
             >
+<<<<<<< HEAD
                  <View style={styles.inputView}>
                 <TextInput
                     autoCapitalize="none"
@@ -83,12 +75,28 @@ export default function Login(props) {
                     value={username.value}
                     ref={usernameRef}
                 />
+=======
+                <View style={styles.inputView}>
+                    <TextInput
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete={false}
+                        style={styles.inputText}
+                        placeholder={username.error === '' ? "Username" : username.error}
+                        placeholderTextColor={username.error === '' ? "#6C6C6C" : "#FF0000"}
+                        autoCapitalize="none"
+                        onChangeText={(val) => setUsername({ value: val, error: '' })}
+                        value={username.value}
+                        ref={usernameRef}
+                    />
+>>>>>>> 9b8a89deefba8c9aa93a76fc2a902e09cf2481e7
                 </View>
             </TouchableWithoutFeedback>
 
             <TouchableWithoutFeedback
-                onPress={() => setPassword({value: password.value, error: ''})}
+                onPress={() => setPassword({ value: password.value, error: '' })}
             >
+<<<<<<< HEAD
             <View style={styles.inputView}>
                 <TextInput
                     autoCapitalize="none"
@@ -103,7 +111,32 @@ export default function Login(props) {
                     ref={passwordRef}
                 />
             </View>
+=======
+                <View style={styles.inputView}>
+                    <TextInput
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete={false}
+                        style={styles.inputText}
+                        placeholder={password.error === '' ? "Password" : password.error}
+                        placeholderTextColor={password.error === '' ? "#6C6C6C" : "#FF0000"}
+                        autoCapitalize="none"
+                        secureTextEntry={true}
+                        onChangeText={(val) => setPassword({ value: val, error: '' })}
+                        value={password.value}
+                        ref={passwordRef}
+                    />
+                </View>
+>>>>>>> 9b8a89deefba8c9aa93a76fc2a902e09cf2481e7
             </TouchableWithoutFeedback>
+
+            <DropDownList
+              className='input-user-type'
+              data={loginUserTypes}
+              defaultValue={selectedUserType}
+              onChange={e => setSelectedUserType(e.value)}
+              title="input user type"
+            />
 
             <TouchableOpacity
                 onPress={() => console.log('forgot')}
@@ -139,11 +172,12 @@ const styles = StyleSheet.create({
     },
     inputView: {
         width: "80%",
+        maxWidth: "460px",
         borderRadius: 7,
         borderWidth: 2,
-        borderColor: "#2B8D8D",
+        borderColor: "#237171",
         height: 35,
-        marginBottom: "3%",
+        marginBottom: "2vh",
         justifyContent: "center",
         alignItems: "center",
         top: 30,
@@ -155,26 +189,25 @@ const styles = StyleSheet.create({
     },
     forgotContainer: {
         top: "5vh",
-        width: "100%"
+        width: "80%",
+        maxWidth: "460px",
     },
     forgotPassText: {
-        marginTop: "5%",
-        color: "#2B8D8D",
+        color: "#237171",
         textDecorationLine: 'underline',
-        position: "relative",
-        left: "10%",
         fontWeight: "700"
     },
     forgot: {
         fontSize: 13,
     },
     loginButton: {
-        marginTop: "15%",
-        backgroundColor: "#2B8D8D",
+        marginTop: "10vh",
+        backgroundColor: "#237171",
         borderRadius: 30,
         paddingVertical: 10,
         paddingHorizontal: 12,
         width: "35%",
+        maxWidth: "200px",
         alignItems: "center",
         alignSelf: "center",
         justifyContent: "center",
@@ -190,7 +223,7 @@ const styles = StyleSheet.create({
     },
     link: {
         fontWeight: 'bold',
-        color: "#2B8D8D",
+        color: "#237171",
         textDecorationLine: 'underline',
     }
 })

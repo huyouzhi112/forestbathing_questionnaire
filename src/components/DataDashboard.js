@@ -138,7 +138,7 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
     <div className='dashboard-container'>
       { userInfo && <h3 className='title'>{`${userInfo.userType === "user-data" ? "User ID: " : "Unit ID: "} ${userInfo.userId}`}</h3> }
       <div className='summary-cards'>
-        <img src="/asset/dataDashboardBackground2.png" className='bg' />
+        <img src="/asset/dataDashboardBackground2.png" aria-label='background image' className='bg' />
         <div className='data-wrapper'>
           <SummaryCard
             icon={faRoad} 
@@ -198,7 +198,7 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
       </div>
       {residentData &&
 
-          <Row>
+          <div className='graph-data-wrapper'>
             <Leaderboard data={residentData} residentsData={residentsData} userId={userId} />
             <SpeedAnalysisCard data={residentData.speed} /> 
             <FavouriteVideosCard data={residentData.videos} totalMapsDiscovered={residentData.totalMapsDiscovered} />
@@ -225,7 +225,7 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
               dataLabel="Average Speed"
               yUnit="km/h"
             />
-          </Row>
+          </div>
 
       }
       

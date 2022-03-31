@@ -32,6 +32,7 @@ h1 {
 
 .login-container {
     width: 100%;
+    height: 100%;
     background-color: #FFFFFF;
     display: flex;
     justify-content: center;
@@ -42,8 +43,8 @@ h1 {
     width: 100%;
     border-radius: 7;
     border-width: 2;
-    border-color: #2B8D8D;
-    background:#2B8D8D;
+    border-color: var(--primary);
+    background: var(--primary);
     height: 35;
     margin-bottom: 3%;
     /* justifyContent: "center";
@@ -51,6 +52,35 @@ h1 {
     top: 30;
 }
 
+.input-user-type {
+  width: 80%;
+  max-width: 460px;
+  bottom: 30px;
+  top: 30px;
+  height: 35;
+}
+
+.input-user-type .k-input {
+  margin-left: 2.5%;
+}
+
+.input-user-type .k-dropdown-wrap {
+  border-width: 2px;
+  border-radius: 7px;
+  border-color: var(--primary);
+  background-color: transparent;
+}
+
+.k-select {
+  background-color: white;
+  color: #60B4B8;
+}
+
+.k-list .k-item.k-state-selected, 
+.k-list .k-item.k-state-selected:hover,
+.k-list .k-item.k-state-selected:active {
+  background-color:#60B4B8;
+}
 
 /* },
 
@@ -65,7 +95,7 @@ forgotContainer: {
 },
 forgotPassText: {
     marginTop: "5%",
-    color: "#2B8D8D",
+    color: "#237171",
     textDecorationLine: 'underline',
     position: "relative",
     left: "10%",
@@ -76,7 +106,7 @@ forgot: {
 },
 loginButton: {
     marginTop: "15%",
-    backgroundColor: "#2B8D8D",
+    backgroundColor: "#237171",
     borderRadius: 30,
     paddingVertical: 10,
     paddingHorizontal: 12,
@@ -96,6 +126,6 @@ bottomLinkContainer: {
 },
 link: {
     fontWeight: 'bold',
-    color: "#2B8D8D",
+    color: "#237171",
     textDecorationLine: 'underline',
 } */

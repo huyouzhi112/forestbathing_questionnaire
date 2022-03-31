@@ -30,8 +30,11 @@ const Profile = ({ residentList, setSelectedResident, history }) => {
   const unitDataList = residentList.filter(r => r.type === "unit");
 
   useEffect(() => {
-    if (query.get('token')) {
-      postData("signup-resident/accept-request-for-ownership", "POST", { ResidentEPAUToken: query.get('token') })
+
+    const claimResidentToken = query.get('token') ? query.get('token') : localStorage.getItem("__CLAIM_RESIDENT_TOKEN");
+
+    if (claimResidentToken) {
+      postData("signup-resident/accept-request-for-ownership", "POST", { ResidentEPAUToken: claimResidentToken })
       .then(res => {
         alert(res.message);
       })
@@ -39,7 +42,10 @@ const Profile = ({ residentList, setSelectedResident, history }) => {
         alert(`Error: ${err.message}`);
       })
       .finally(() => {
+        // Clear the __CLAIM_RESIDENT_TOKEN
+        localStorage.removeItem("__CLAIM_RESIDENT_TOKEN");
         window.history.replaceState(null, null, window.location.pathname);
+        location.reload();
       })
     }
   }, []);

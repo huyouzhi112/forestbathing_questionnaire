@@ -3,7 +3,8 @@ import "./Layout.css";
 import {
   ProSidebar,
   Menu,
-  MenuItem
+  MenuItem,
+
 } from "react-pro-sidebar";
 import Navbar from "./Navbar";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -17,7 +18,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { logout } from '../api-calls/user-api-calls';
 
-const SidebarMenuItem = ({ icon, title, linkTo, onClick, history, reload }) => {
+const SidebarMenuItem = ({ icon, title, linkTo, onClick, history, reload, setTogged }) => {
   return (
     <MenuItem onClick={() => {
       if (onClick !== undefined) {
@@ -28,6 +29,7 @@ const SidebarMenuItem = ({ icon, title, linkTo, onClick, history, reload }) => {
       } else {
         history.push(linkTo);
       }
+      setTogged(false);
     }}>
       <div className='menu-item'>
         <FontAwesomeIcon className='menu-item-icon' icon={icon} />
@@ -58,22 +60,26 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
             onToggle={setLeftToggled}
           >
             <div className='header'>
-              <img className='header-image' src="/asset/centivizer_logo.png"></img>
+              <img className='header-image' aria-label='Centivizer logo' src="/asset/centivizer_logo.png"></img>
               <p className='header-title'>Centivizer</p>
             </div>
             <Menu>
               {/* <SidebarMenuItem icon={faChartBar} title="Dashboard" linkTo="/dashboard/data" />
               <SidebarMenuItem icon={faGamepad} title="Game" linkTo="/dashboard/data" />
               <SidebarMenuItem icon={faUserFriends} title="Friends" linkTo="/dashboard/data" /> */}
-              <SidebarMenuItem icon={faUser} title="Profile" linkTo="/dashboard/profile" history={history} />
-              <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/dashboard/data" history={history} />
-              <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} history={history} />
+              <SidebarMenuItem icon={faUser} title="Profile" linkTo="/dashboard/profile" history={history} setTogged={setLeftToggled} />
+              <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/dashboard/data" history={history} setTogged={setLeftToggled} />
+              {localStorage.getItem('user_type') !== 'admin' && <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} history={history} setTogged={setLeftToggled} />}
             </Menu>
           </ProSidebar>
         </div>
-        <div className='children'>
-          <Navbar isLoggedIn={isLoggedIn} setLeftToggled={setLeftToggled} title={title} setRightToggled={setRightToggled} />
-          {children}
+        <div className='children-wrapper'>
+          <div className='children'>
+            <Navbar isLoggedIn={isLoggedIn} setLeftToggled={setLeftToggled} title={title} setRightToggled={setRightToggled} />
+            <div className='children-body'>
+              {children}
+            </div>
+          </div>
         </div>
         <div className='sidebar-wrapper profile'>
           {/* Right Sidebar */}
@@ -83,12 +89,12 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
             toggled={rightToggled}
             onToggle={setRightToggled}
             breakPoint="xxl"
-            width={250}
-            collapsedWidth={250}
+            width={270}
+            collapsedWidth={270}
           >
             <Menu iconShape='circle'>
-              <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/dashboard/${userId}/userProfile`} history={history} />
-              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" reload={true} history={history} />
+              <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/dashboard/${userId}/userProfile`} history={history} setTogged={setRightToggled} />
+              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" reload={true} history={history} setTogged={setRightToggled} />
             </Menu>
           </ProSidebar>
         </div>

@@ -7,9 +7,6 @@ import { TouchableOpacity, StyleSheet, View, TextInput, Text } from 'react-nativ
 
 import { MessageList } from "react-chat-elements";
 
-import { Navbar } from "react-chat-elements";
-import { ChatList } from "react-chat-elements";
-import { Avatar } from "react-chat-elements";
 import ImageUploader from "react-images-upload";
 import {
   AiOutlineSmile,
@@ -57,8 +54,6 @@ export class Chat extends Component {
   async componentDidMount() {
     // fetch data from database
     try {
-      console.log("state:", this.state)
-      console.log("context", this.context)
       const chatHistory = await loadChatHistory(this.state.recipientUnitId, this.state.recipientUserId)
       this.setState({ chatHistory: chatHistory })
     } catch (error) {
@@ -67,7 +62,6 @@ export class Chat extends Component {
   }
 
   renderChatHistory(chatHistory) {
-    console.log("render: ", chatHistory)
     const dataSource = chatHistory.map(data => {
       if (!data.type) return
       if (data.type === 'Text') {
@@ -120,11 +114,10 @@ export class Chat extends Component {
         }
       }
     })
-    return dataSource    
+    return dataSource
   }
 
   async handleSendMessage(message) {
-    console.log(this.state)
     let data = {
       userEmail: localStorage.getItem("email"),
       userFirstName: localStorage.getItem("first_name"),
@@ -135,15 +128,17 @@ export class Chat extends Component {
       message: message,
       date: new Date(),
     };
-    console.log("data:", data);
+
     await SendMessage(data)
-    this.setState({chatHistory: [...this.state.chatHistory, {
-      id: "dummyid",
-      message: data.message,
-      sendAt: data.date,
-      sendFrom: `${data.userFirstName} ${data.userLastName}`,
-      type: "Text"
-    }], inputMsg: "" })
+    this.setState({
+      chatHistory: [...this.state.chatHistory, {
+        id: "dummyid",
+        message: data.message,
+        sendAt: data.date,
+        sendFrom: `${data.userFirstName} ${data.userLastName}`,
+        type: "Text"
+      }], inputMsg: ""
+    })
   }
 
   // handle upload image
@@ -155,9 +150,9 @@ export class Chat extends Component {
     const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/sendMediaImage`
     this.props.history.push({
       pathname: url,
-      state: { 
-        data: file, 
-        recipientType: this.state.recipientType, 
+      state: {
+        data: file,
+        recipientType: this.state.recipientType,
         recipientUnitId: this.state.recipientUnitId,
         recipientUserId: this.state.recipientUserId
       }
@@ -167,15 +162,14 @@ export class Chat extends Component {
   // handle upload video
   handleUploadVideo = (e) => {
     const file = e.target.files[0];
-    console.log(e.target)
     if (!file) {
       return;
     }
     const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/sendMediaVideo`
     this.props.history.push({
       pathname: url,
-      state: { 
-        data: file, 
+      state: {
+        data: file,
         recipientType: this.state.recipientType,
         recipientUnitId: this.state.recipientUnitId,
         recipientUserId: this.state.recipientUserId
@@ -185,11 +179,10 @@ export class Chat extends Component {
 
   // handle upload audio
   handleUploadAudio = () => {
-    console.log("handle upload audio 1:", this.state)
     const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/recordAudio`
     this.props.history.push({
       pathname: url,
-      state: { 
+      state: {
         recipientType: this.state.recipientType,
         recipientUnitId: this.state.recipientUnitId,
         recipientUserId: this.state.recipientUserId
@@ -202,29 +195,23 @@ export class Chat extends Component {
     const recordBg = "white";
     let isOnline = this.context.filter((element)=> element.id == this.state.recipient.id).length > 0;
     return (
-      <div>
+      <div style={{overflowX: "hidden", height: "100%"}}>
         <input
           type="file"
           accept="video/*"
           onChange={this.handleUploadVideo}
           ref={(ref) => (this.upload = ref)}
-          style={{ display: "none" }}
+          style={{ width: 0, height: 0, backgroundColor:"red", display: "none" }}
         />
 
         <div
           style={{
+            // height: "100vh", // TODO:
+            height: "100%",
+            width: "100%",
             position: "relative",
-            height: "100vh",
           }}
         >
-          {/* <div
-            style={{
-              height: "70px",
-            }}
-          >
-            <ChatNavigation></ChatNavigation>
-          </div> */}
-
 
           <div
             className="fileupload-container"
@@ -298,7 +285,7 @@ export class Chat extends Component {
                     flexDirection: "row"
                   }}
                 >
-                  <b style={{ fontSize: "0.7em", color: "gray", position: "relative", bottom: "15%" }}>Last online {new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'medium' }).format(this.state.lastOnline)}</b>
+                  <b style={{ fontSize: "0.7em", color: "gray", position: "relative", bottom: "15%", color: "#333333" }}>Last online {new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'medium' }).format(this.state.lastOnline)}</b>
                 </div>
               }
             </div>
@@ -306,16 +293,17 @@ export class Chat extends Component {
 
           <div
             style={{
+              width: "100%",
               height: "calc(100vh - 240px)",
               overflow: "auto",
             }}
           >
-          <div className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12">
+            <div className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12">
               <MessageList
-                 className='message-list'
-                 lockable={true}
-                 toBottomHeight={'100%'}
-                 dataSource={this.renderChatHistory(this.state.chatHistory)}>
+                className='message-list'
+                lockable={true}
+                toBottomHeight={'100%'}
+                dataSource={this.renderChatHistory(this.state.chatHistory)}>
               </MessageList>
             </div>
 
@@ -323,31 +311,28 @@ export class Chat extends Component {
 
           <div
             style={{
-              height: "auto",
-              width: "100vw",
-              position: "fixed",
+              width: "100%",
+              position: "absolute",
               bottom: 0,
             }}
           >
-            <div style={{ marginLeft: "10px", marginRight: "10px", marginBottom: "12px" }}>
-              <table>
-                <tbody>
-                  <tr>
-                    <td style={{ width: "10%" }}>
+            <div style={{ width: "100%", marginLeft: "0px", marginRight: "5px", marginBottom: "12px" }}>
+              <table style={{ width: "100%", height: "100%"}}>
+                <tbody style={{ width: "100%"}}>
+                  <tr style={{ width: "100%", display:"flex"}}>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
                       <button
                         type="button"
                         className="fileupload-button"
                         onClick={() => { 
-                          console.log("click face button")
-                          console.log(this.context)
                           let isOnline = this.context.filter((element)=> element.id == this.state.recipient.id).length > 0;
-                          console.log(isOnline)
-                      }}
+                        }}
+                        aria-label="emoji-button"
                       >
-                        <AiOutlineSmile size={30} color={'#2B8D8D'} />
+                        <AiOutlineSmile size={30} color={'#237171'} />
                       </button>
                     </td>
-                    <td style={{ width: "60%" }}>
+                    <td style={{ width: "60%"}}>
                       <View style={styles.inputContainer}>
                         <View style={styles.inputView}>
                           <TextInput
@@ -375,7 +360,7 @@ export class Chat extends Component {
                         </TouchableOpacity>
                       </View>
                     </td>
-                    <td style={{ width: "10%" }}>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
                       <button
                         onClick={
                           this.handleUploadAudio
@@ -383,11 +368,12 @@ export class Chat extends Component {
                         type="button"
                         className="fileupload-button "
                         style={{ background: recordBg }}
+                        aria-label="record-button"
                       >
-                        <FaMicrophone size={25} color={"#2B8D8D"} />
+                        <FaMicrophone size={25} color={"#237171"} />
                       </button>
                     </td>
-                    <td style={{ width: "10%" }}>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
                       {" "}
                       <ImageUploader
                         onChange={async (pictureFiles) => {
@@ -396,23 +382,24 @@ export class Chat extends Component {
                         singleImage={true}
                         withLabel={false}
                         withIcon={false}
-                        buttonText={<FaCamera size={25} color={"#2B8D8D"} />}
-                        fileContainerStyle={{ all: "initial" }}
+                        buttonText={<FaCamera size={25} color={"#237171"} />}
+                        fileContainerStyle={{ all: "initial", display:"flex", alignItems: "center", justifyContent: "center"}}
                         labelStyles={{ all: "initial" }}
                         errorStyle={{ all: "initial" }}
                         buttonStyles={{ all: "initial" }}
                         buttonClassName="fileupload-button"
                       />
                     </td>
-                    <td style={{ width: "10%" }}>
+                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
                       <button
                         onClick={() => {
                           this.upload.click();
                         }}
                         type="button"
                         className="fileupload-button "
+                        aria-label="file-upload-button"
                       >
-                        <FaPhotoVideo size={25} color={"#2B8D8D"} />
+                        <FaPhotoVideo size={25} color={"#237171"} />
                       </button>
                     </td>
                   </tr>
@@ -439,7 +426,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderLeftWidth: 2,
     borderBottomWidth: 2,
-    borderColor: "#2B8D8D",
+    borderColor: "#237171",
     height: 30,
     paddingLeft: "2vw",
     marginLeft: "2vw",
@@ -455,8 +442,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 30,
     borderBottomRightRadius: 30,
     borderWidth: 2,
-    borderColor: "#2B8D8D",
-    backgroundColor: "#2B8D8D",
+    borderColor: "#237171",
+    backgroundColor: "#237171",
     height: 30,
     alignItems: "center",
   },

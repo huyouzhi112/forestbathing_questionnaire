@@ -90,7 +90,7 @@ export default function ResidentProfile(props) {
 const styles = StyleSheet.create({
     profile_container: {
         width: '100%',
-        height: '100%',
+        height: "calc(100vh - 92px)",
         backgroundColor: "#F6F6F6",
         alignItems: "center",
         justifyContent: 'flex-start'
@@ -101,12 +101,16 @@ const styles = StyleSheet.create({
     },
     photo: {
         width: "60vw",
+        maxWidth: "200px",
         height: "60vw",
+        maxHeight: "200px",
         borderRadius: "50%",
     },
     circle: {
         width: "8vw",
+        maxWidth: "50px",
         height: "8vw",
+        maxHeight: "50px",
         borderRadius: 100 / 2,
         position: 'absolute',
         bottom: "8%",

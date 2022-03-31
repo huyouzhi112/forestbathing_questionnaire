@@ -5,7 +5,7 @@ import { TouchableOpacity, StyleSheet, View, TextInput, SafeAreaView, Text, Imag
 // import ChatNavigation from "./ChatNavigation"
 import { AiOutlineSearch, AiOutlinePlus } from "react-icons/ai";
 import {SocketContext, OnlinesContext} from '../socket.js';
-
+import { getResidents } from "../api-calls/data-api-calls"
 export default function ChatMenu({...props}) {
   const [searchText, setSearchText] = useState("")
   let { userId } = useParams()
@@ -45,13 +45,13 @@ export default function ChatMenu({...props}) {
       }
       if (chatListItem.type === 'unit') {
         return (<TouchableOpacity
-          style={styles.resident_container}
-          onPress={() => { directToChat(chatListItem) }}
-          key={chatListItem.id}
-        >
-          <Image style={styles.photo} source={{ uri: chatListItem.image }} />
-          <Text style={{ fontSize: 20, marginTop: 7, marginLeft: '5vw' }}>{chatListItem.id}</Text>
-        </TouchableOpacity>)
+        style={styles.resident_container}
+        onPress={()=>{this.directToChat(chatListItem)}}
+        key={chatListItem.id}
+      >
+        <Image style={styles.photo} source={{ uri: chatListItem.image}}/>
+        <Text style={{fontSize: 20, marginLeft: '5vw'}}>{chatListItem.id}</Text>
+      </TouchableOpacity>)
       }
     });
     return (
@@ -99,7 +99,7 @@ export default function ChatMenu({...props}) {
 const styles = StyleSheet.create({
   chatMenu_container: {
     width: '100%',
-    height: '100%',
+    height: 'calc(100vh - 92px)',
     backgroundColor: "#F6F6F6",
     alignItems: "center",
     justifyContent: 'flex-start'
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row'
   },
   chatList_container: {
-    width: '100%',
+    width: '80%',
     top: '6vh',
   },
 
@@ -155,11 +155,13 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '8vh',
     flexDirection: 'row',
+    alignItems: 'center'
   },
   photo: {
     width: "10vw",
     height: "10vw",
+    maxWidth: "50px",
+    maxHeight: "50px",
     borderRadius: "50%",
-    marginLeft: "10%"
-  },
+},
 })

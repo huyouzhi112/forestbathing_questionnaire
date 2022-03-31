@@ -5,6 +5,7 @@ import { Text } from 'react-native-paper'
 import { usernameValidator } from '../helpers/usernameValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { nameValidator } from '../helpers/nameValidator'
+import { unitIdValidator } from '../helpers/unitIdValidator'
 import { signup } from '../api-calls/user-api-calls'
 import './login.css'
 import { emailValidator } from '../helpers/emailValidator'
@@ -15,6 +16,7 @@ export default function RegisterScreen(props) {
   const [email, setEmail] = useState({ value: '', error: '' })
   const [username, setUsername] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
+  const [unitId, setUnitId] = useState({ value: '', error: '' })
 
   const onSignUpPressed = async (e) => {
     e.preventDefault()
@@ -23,8 +25,9 @@ export default function RegisterScreen(props) {
     const emailError = emailValidator(email.value)
     const usernameError = usernameValidator(username.value)
     const passwordError = passwordValidator(password.value)
+    const unitIdError = unitIdValidator(unitId.value)
     console.log(firstname, lastname, email.username, password)
-    if (firstNameError || lastNameError || emailError || usernameError || passwordError) {
+    if (firstNameError || lastNameError || emailError || usernameError || passwordError || unitIdError) {
       setPassword({ ...password, error: passwordError })
       if (firstNameError) { 
         setFirstname({ value: '', error: firstNameError })
@@ -41,6 +44,9 @@ export default function RegisterScreen(props) {
       if (passwordError) {
         setPassword({ value: '', error: passwordError })
       }
+      if (passwordError) {
+        setUnitId({ value: '', error: unitIdError })
+      }
       return
     } else {
       let user = {
@@ -48,7 +54,8 @@ export default function RegisterScreen(props) {
         last_name: lastname.value,
         email: email.value,
         username: username.value,
-        password: password.value
+        password: password.value,
+        // unitId: unitId.value,
       }
 
       signup('EPAU', user)
@@ -135,11 +142,28 @@ export default function RegisterScreen(props) {
             autoCapitalize="none"
             autoCorrect={false}
             style={styles.inputText}
-            placeholder={ username.error === '' ? "User ID" : username.error}
+            placeholder={ username.error === '' ? "Username" : username.error}
             placeholderTextColor={ username.error === '' ? "#6C6C6C" : "#FF0000"}
             autoCapitalize="none"
             onChangeText={(val) => setUsername({ value: val, error: '' })}
             value={username.value}
+          />
+        </View>
+        </TouchableWithoutFeedback>
+
+        <TouchableWithoutFeedback
+                onPress={() => setUnitId({value: unitId.value, error: ''})}
+            >
+        <View style={styles.inputView}>
+          <TextInput
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={styles.inputText}
+            placeholder={ unitId.error === '' ? "Unit ID (Optional)" : unitId.error}
+            placeholderTextColor={ unitId.error === '' ? "#6C6C6C" : "#FF0000"}
+            autoCapitalize="none"
+            onChangeText={(val) => setUnitId({ value: val, error: '' })}
+            value={unitId.value}
           />
         </View>
         </TouchableWithoutFeedback>
@@ -190,11 +214,12 @@ const styles = StyleSheet.create({
   },
   inputView: {
     width: "80%",
+    maxWidth: "460px",
     borderRadius: 7,
     borderWidth: 2,
-    borderColor: "#2B8D8D",
+    borderColor: "#237171",
     height: 35,
-    marginBottom: "3%",
+    marginBottom: "2vh",
     justifyContent: "center",
     alignItems: "center",
     top: 30,
@@ -205,12 +230,13 @@ const styles = StyleSheet.create({
     outlineStyle: 'none'
   },
   signupButton: {
-    marginTop: "10%",
-    backgroundColor: "#2B8D8D",
+    marginTop: "8vh",
+    backgroundColor: "#237171",
     borderRadius: 30,
     paddingVertical: 10,
     paddingHorizontal: 12,
     width: "35%",
+    maxWidth: "200px",
     alignItems: "center",
     alignSelf: "center",
     justifyContent: "center",
@@ -227,7 +253,7 @@ const styles = StyleSheet.create({
   },
   link: {
     fontWeight: 'bold',
-    color: "#2B8D8D",
+    color: "#237171",
     textDecorationLine: 'underline',
   }
 })

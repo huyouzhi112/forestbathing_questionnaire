@@ -11,14 +11,12 @@ import {
 
 const GraphCard = ({title, children}) => {
   return (
-    <Col xl={4} lg={6}>
-      <div  className='card'>
+    <div className='card'>
       <h1 className='card-title'>{title}</h1>
       <div className='card-wrapper'>
         {children} 
       </div>
-      </div>
-    </Col>
+    </div>
   )
 };
  

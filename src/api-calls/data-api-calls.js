@@ -7,7 +7,6 @@ let token = localStorage.getItem("token");
 export async function SendMessage(data) {
   const request_url = "progressiveWebApp/message"
   try {
-    console.log("send message data", data)
     const res = await postData(request_url, "POST", data)
     if (!res.success) {
       alert("send message fail")
@@ -36,8 +35,6 @@ export async function getSignedUrl(type, key) {
 
 // upload 
 export async function uploadFile(fileType, fileName, filePath, fileContent, title, recipientUserId, recipientUnitId) {
-    console.log("upload file function called")
-    console.log(fileType)
 
     // get a signed url for upload data
     const current_time = Date.now()
@@ -45,12 +42,10 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
     const signedURL = await getSignedUrl("PUT", filePath + fileName)
 
     if (signedURL) {
-        console.log("signed url: ", signedURL)
 
       let blobData;
       // upload file by the url
       if (fileType == "audio/mp3") {
-        console.log("upload audio")
         blobData = fileContent
       } else {
         blobData = new Blob([fileContent], {type: fileType})
@@ -60,10 +55,6 @@ export async function uploadFile(fileType, fileName, filePath, fileContent, titl
             method: 'PUT',
             body: blobData,
         })
-
-        // console.log("file data:", fileData)
-
-        console.log("res api:", res)
 
         // After upload to s3 bucket, store the record of the upload to database 
         if (res.status == 200) {
@@ -121,7 +112,6 @@ export async function loadChatHistory(unitId, userId) {
   let chatHistory = []
 
   try {
-
     // fetch media record from database
     const res = await fetch(`${API_PREFIX}progressiveWebApp/data?${userId ? "userId="+userId : "userId="}&${unitId ? "unitId="+unitId : "unitId="}`, {
       method: 'GET',
@@ -162,7 +152,6 @@ export async function loadChatHistory(unitId, userId) {
   } catch (err) {
     alert(err)
   }
-  console.log('chatHistory: ', chatHistory)
 
   // get signed url for each file 
   for (let i = 0; i < chatHistory.length; i++) {
@@ -179,7 +168,6 @@ export async function loadChatHistory(unitId, userId) {
          .then(blob => {
             const blobUrl = URL.createObjectURL(blob)
             chatHistory[i].mediaSource = blobUrl
-            console.log(chatHistory[i])
           })
          .catch(err => console.log(err))
       } catch {
@@ -193,11 +181,19 @@ export async function loadChatHistory(unitId, userId) {
 }
 
 
-// get residents of EPAU
-export async function getResidentsOfEPAU() {
+// get all residents of EPAU
+export async function getResidents(userType) {
     try{
-        const res = await noBodyPostData(`EPAU/${localStorage.getItem("_id")}`, "GET")
-        const UnitDetailsResponse = await noBodyPostData(`EPAU/${localStorage.getItem("_id")}/units`, "GET")
+        if (userType === "admin") {
+          const res = await noBodyPostData(`${userType}/${localStorage.getItem("_id")}/residents`, "GET");
+          return {
+            residentProfiles: res.residentProfiles,
+            unitDetails: res.unitDetails
+          }
+        }
+        // EPAU
+        const res = await noBodyPostData(`${userType}/${localStorage.getItem("_id")}`, "GET")
+        const UnitDetailsResponse = await noBodyPostData(`${userType}/${localStorage.getItem("_id")}/units`, "GET")
         return {residentProfiles : res.residentProfiles,
             unitDetails : UnitDetailsResponse.unitDetails
         };

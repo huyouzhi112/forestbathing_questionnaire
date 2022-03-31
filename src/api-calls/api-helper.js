@@ -19,8 +19,7 @@ export function postData(url = "", method, data = {}) {
     .then((response) => {
 
       if (!response.ok && response.status === 401 && !response.url.includes('login')) {
-        console.log(response.url)
-        localStorage.clear();
+        clearStorage();
         window.location.reload();
         throw Error("Unauthorized");
       }
@@ -53,11 +52,10 @@ export function noBodyPostData(url = '', method) {
           .then(response => {
               if (!response.ok && response.status === 401 && !response.url.includes('login')) {
                 console.log(response.url)
-                localStorage.clear();
+                clearStorage();
                 window.location.reload();
                 throw Error("Unauthorized");
               }
-              ////console.log(response)
               return response.json()
           })
           .then(handleErrors)
@@ -86,7 +84,6 @@ function createCSV(titles, data) {
   }
   csvString += "\n"
   let result = createCSVFromCompleteArray(titles, data)
-  // console.log(result)
   csvString += result
 
   let blob = new Blob([csvString], { type: "text/plain;charset=utf-8" })
@@ -137,5 +134,16 @@ export async function downloadCSV(startTime, endTime, userType, userId) {
   } catch (err) {
     console.error(err);
     alert(err.message);
+  }
+}
+
+/**
+ * Clear the local storage except for the __CLAIM_RESIDENT_TOKEN
+ */
+export function clearStorage() {
+  const claimResidentToken = localStorage.getItem("__CLAIM_RESIDENT_TOKEN");
+  localStorage.clear();
+  if (claimResidentToken) {
+    localStorage.setItem("__CLAIM_RESIDENT_TOKEN", claimResidentToken);
   }
 }

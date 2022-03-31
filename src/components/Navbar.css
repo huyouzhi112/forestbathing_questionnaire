@@ -1,3 +1,7 @@
+.navbar-wrapper {
+  flex-wrap: nowrap;
+}
+
 .navbar-wrapper .title,
 .navbar-wrapper .subtitle {
   padding: 0;
@@ -7,16 +11,17 @@
 
 .navbar-wrapper .title {
   font-size: 1.5rem;
-  color: #333;
+  font-weight: bold;
+  color: var(--icon-dark);
 }
 
 .navbar-wrapper .subtitle {
-  color: #60B4B8;
+  color: var(--primary);
 }
 
 .navbar-wrapper .navbar-toggler {
   border: none;
-  color: #333;
+  color: var(--primary);
 }
 
 .navbar-wrapper .navbar-toggler:hover,
@@ -36,3 +41,13 @@
   border-radius: 50%;
 }
 
+
+@media screen and (min-width: 850px) {
+  .navbar-wrapper .title {
+    font-size: 28px;
+  }
+  .navbar-wrapper .navbar-toggler {
+    font-size: 28px;
+    margin-right: 10px;
+  }
+}

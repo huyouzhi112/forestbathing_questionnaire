@@ -1,6 +1,5 @@
 import React from "react";
 import Login from "./Login"
-import "./login.css"
 
 const Landing = (props) => (
     <div className="landing-container">
