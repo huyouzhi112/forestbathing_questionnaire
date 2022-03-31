@@ -221,122 +221,9 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
             })
         }
 
-        Date.prototype.isValid = function () {
-            // An invalid date object returns NaN for getTime() and NaN is the only
-            // object not strictly equal to itself.
-            return this.getTime() === this.getTime();
-        };  
-        
-        // console.log(req.query);
-        let timeFilterOptions;
-        let residentProfiles = []
-        let unitDetails = []
-        // If we have both startTime and endTime
-        if (req.query.startTime && req.query.endTime) {
-            const startTime = new Date(req.query.startTime);
-            const endTime = new Date(req.query.endTime);
-            if (!startTime.isValid() || !endTime.isValid()) {
-                return res.status(200).json({
-                    success: true,
-                    message: "Invalid Time"
-                });
-            }
-            // If valid, we increment the endTime by one day
-            endTime.setHours(0, 0, 0, 0);
-            endTime.setDate(endTime.getDate() + 1);   
-            // console.log(endTime);
-            timeFilterOptions = {
-                [Op.gte]: startTime, // lower bound, inclusive
-                [Op.lt]: endTime // upper bound, exclusive
-                // [Op.between]: [startTime, endTime]
-            }
-        // If we only have the startTime, so get all the data >= startTime
-        } else if (req.query.startTime) {
-            const startTime = new Date(req.query.startTime);
-            if (!startTime.isValid()) {
-                return res.status(200).json({
-                    success: true,
-                    message: "Invalid Time"
-                })
-            }
-            timeFilterOptions = {
-                [Op.gte]: startTime
-            }
-        // If we only have the endTime, so get all the data <= endTime
-        } else if (req.query.endTime) {
-            const endTime = new Date(req.query.endTime);
-            if (!endTime.isValid()) {
-                return res.status(200).json({
-                    success: true,
-                    message: "Invalid Time"
-                });
-            }
-            // If valid, we increment the endTime by one day
-            endTime.setHours(0, 0, 0, 0);
-            endTime.setDate(endTime.getDate() + 1);   
-            timeFilterOptions = {
-                [Op.lt]: endTime
-            }
-        } else {
-            timeFilterOptions = null;
-        }
-        // console.log(timeFilterOptions);
-        let userData = [];
-        const dataType = req.params.dataType;
-        if (dataType == 'user-data') {
-            const filterOptions = (timeFilterOptions === null) ? {user_id: req.params.userId} : 
-                {user_id: req.params.userId, timestamp: timeFilterOptions};
-            // console.log(filterOptions);
-            userData = await race_with_me_data.findAll({
-                where: filterOptions,
-                order: [
-                    ['timestamp', 'ASC']
-                ]
-            });
-        } else if (dataType == 'unit-data') {
-            const filterOptions = (timeFilterOptions === null) ? {unit_id: req.params.userId} :
-                {unit_id: req.params.userId, timestamp: timeFilterOptions};
-            userData = await race_with_me_data.findAll({
-                where: filterOptions,
-                order: [
-                    ['timestamp', 'ASC']
-                ]
-            });
-        } else if (dataType == 'epau-data'){
-            const epau = await EPAUSQL.findByPk(
-                req.params.userId,
-                { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-            );
-            if (!epau) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Unable to fetch account"
-                })
-            }
-            residentProfiles = await epau.getResidents();
-            unitDetails = await PhysicalUnitManagerSQL.findAll({
-                where:{managerId:epau.id},
-                attributes:{exclude:['createdAt', 'updatedAt']}
-            })
-            userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions)
-            
-        } else if (dataType == "admin-data"){
-            const adminDetails = await AdminSQL.findByPk(req.params.userId)
-            if(adminDetails.affiliationId){
-                residentProfiles = await ResidentSQL.findAll({
-                    where:{TemporaryAffiliationControllerId:adminDetails.affiliationId},
-                    attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
-                })
-            }
-            unitDetails = await PhysicalUnitManagerSQL.findAll({
-                where:{managerId:adminDetails.id},
-                attributes:{exclude:['createdAt', 'updatedAt']}
-            })
-            userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions)
-        }
+        let userData = gameData.getGames(req.params.userId, req.params.dataType, req.query.startTime, req.query.endTime);
 
         // Follow the same logic as for the "/:dataType/:userId" route
-        // console.log("user data count", userData.length);
         if (userData.length < 1) {
             return res.status(200).json({
                 success: true,
@@ -344,35 +231,12 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
             });
         } else {
             // We need distanceCovered, timesPlayed, totalTime, and totalMapDiscovered
-            const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).filter(item=>item != null).length
+            const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).filter(item=>item != null && !item.started_but_not_ended).length;
+            // distancePerPedal changes a lot, safer to not use preprocessed distance:
             const distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0) * distancePerPedal;
-            let startTime = 0;
-            let totalTime = 0;
-            let timesPlayed = 0;
-            let video = "";
-            let startedButNotEnded = false;
-            let curVideo = null;
-            userData.forEach(data => {
-                // start the game
-                if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
-                    video = data.video_title;
-                    startTime = data.timestamp;
-                    startedButNotEnded = true;
-                    curVideo = video;
-                }
-                // end the game
-                if (video === data.video_title && data.video_ends > 0) {
-                    totalTime += data.timestamp - startTime;
-                    startTime = 0;
-                    timesPlayed ++;
-                    video = '';
-                    startedButNotEnded = false;
-                }
-                if (startedButNotEnded === true && video !== data.video_title) {
-                    video = '';
-                    startedButNotEnded = false;
-                }
-            });
+            let totalTime = userData.map(data=>data.duration).reduce((a, b) => a + b, 0);
+            let timesPlayed = userData.filter(item=>item != null && !item.started_but_not_ended).length;
+            
             totalTime = 0.001 * totalTime / 60;
             return res.status(200).json({
                 success: true,
@@ -452,79 +316,42 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 message:"Unauthorized"
             })
         }
-        let residentProfiles = []
-        let unitDetails = []
-        let userData = []
-        const dataType = req.params.dataType
-        if (dataType == 'user-data'){
-            userData = await race_with_me_data.findAll({
-            where:{
-                user_id:req.params.userId
-            },
-            order: [
-                ['timestamp', 'ASC']
-            ],
-        })
-        } else if (dataType == 'unit-data'){
-            userData = await race_with_me_data.findAll({
-                where:{
-                    unit_id : req.params.userId
-                },
-                order: [
-                    ['timestamp', 'ASC']
-                ],
-        })
-        } else if (dataType == 'epau-data'){
-            const epau = await EPAUSQL.findByPk(
-                req.params.userId,
-                { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
-            );
-            if (!epau) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Unable to fetch account"
-                })
+
+        let userData = gameData.getGames(req.params.userId, req.params.dataType, req.query.startTime, req.query.endTime);
+
+        // Follow the same logic as for the "/:dataType/:userId" route
+        if (userData.length < 1) {
+            return res.status(200).json({
+                success: true,
+                message: "User does not have any data in this range."
+            });
+        } else {
+            // We need distanceCovered, timesPlayed, totalTime, and totalMapDiscovered
+            const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).filter(item=>item != null && !item.started_but_not_ended).length;
+            // distancePerPedal changes a lot, safer to not use preprocessed distance:
+            const distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0) * distancePerPedal;
+            let totalTime = userData.map(data=>data.duration).reduce((a, b) => a + b, 0);
+            totalTime = 0.001 * totalTime / 60;
+            let timesPlayed = userData.filter(item=>item != null && !item.started_but_not_ended).length;
+            let videoCounts = {};
+            let speedArrays = {};
+            for (const video of userData) {
+                const name = video.video_title;
+                videoCounts[name] = videoCounts[name] ? videoCounts[name] + 1 : 1;
+                speedArrays[name] = gameData.getSpeedArray(video);
             }
-            residentProfiles = await epau.getResidents();
-            unitDetails = await PhysicalUnitManagerSQL.findAll({
-                where:{managerId:epau.id},
-                attributes:{exclude:['createdAt', 'updatedAt']}
-            })
-            userData = await getUserData(residentProfiles,unitDetails)
             
-        } else if (dataType == "admin-data"){
-            const adminDetails = await AdminSQL.findByPk(req.params.userId)
-            if(adminDetails.affiliationId){
-                residentProfiles = await ResidentSQL.findAll({
-                    where:{TemporaryAffiliationControllerId:adminDetails.affiliationId},
-                    attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
-                })
-            }
-            unitDetails = await PhysicalUnitManagerSQL.findAll({
-                where:{managerId:adminDetails.id},
-                attributes:{exclude:['createdAt', 'updatedAt']}
-            })
-            userData = await getUserData(residentProfiles,unitDetails)
-        }
-        if(userData.length >=1)
-        {
-            let timesPlayed = 0 //Array.from(userData.filter(data=>data.video_ends === 1)).length
-            const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).filter(item=>item != null).length
-            let distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0)
-            let startTime = 0
-            let video = ""
-            let totalTime = 0
-            let speed = {}
-            let speedArray=[]
-            let videos = {}
+            
 
-            let time = userData[0].timestamp
-            let startedButNotEnded = false;
-
-            //let firstTime = true;
             // set startDate as the Sunday of the week with first recorded data
-            let startDate = time;
-            let emptyWeek = new Array(7).fill(0)
+            let startDate = userData[0].start_time;
+            if (startDate.getUTCDay() !== 0) // not Sunday
+                startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
+            startDate.setHours(0, 0, 0) // set exact time to midnight local time
+
+            let startYear = startDate.getUTCFullYear();
+
+            let emptyWeek = new Array(7).fill(0);
 
             let newWeekDataMinutes = [];
             let newWeekDataSpeed = [];
@@ -534,125 +361,61 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             newWeekDataSpeedInstances.push(emptyWeek)
 
             let newYearDataMinutes = [];
-            newYearDataMinutes.push(new Array(12).fill(0))
             let newYearDataSpeed = [];
-            newYearDataSpeed.push(new Array(12).fill(0))
             let newYearDataSpeedInstances = [];
-            newYearDataSpeedInstances.push(new Array(12).fill(0))
+            newYearDataMinutes.push(new Array(12).fill(0))
+            newYearDataSpeed.push(new Array(12).fill(0))
+            newYearDataSpeedInstances.push(new Array(7).fill(0))
 
-            let startYear = startDate.getUTCFullYear();
+            
             let currYear = startYear;
             let currYearIndex = 0;
 
-            let curVideo = null;
+            for (const video of userData) {
+                const startTime = video.start_time;
+                const endTime = video.end_time;
 
-            if (startDate.getUTCDay() !== 0) // not Sunday
-                startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
-            startDate.setHours(0, 0, 0) // set exact time to midnight local time
-            
+                //let time = video.start_time;
+                
+                let dateGap = Math.floor(daysBetween(startTime, endTime)) // calculation based on startDate midnight local time and local time of video event
 
-            userData.forEach(data=>{
-                if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
-                //if(video === "" && data.video_starts !== 0){
-                    video = data.video_title
-                    startTime = data.timestamp
-                    startedButNotEnded = true
-                    curVideo = video;
+                let arraysToAppend = 0;
+                if (Math.floor(dateGap/7) + 1 > newWeekDataMinutes.length)
+                    arraysToAppend = Math.floor(dateGap/7) + 1 - newWeekDataMinutes.length
+                for (let i = 0; i < arraysToAppend; i++) {
+                    newWeekDataMinutes.push(new Array(7).fill(0))
+                    newWeekDataSpeed.push(new Array(7).fill(0))
+                    newWeekDataSpeedInstances.push(new Array(7).fill(0))
                 }
-                if(video !== ""){
-                    speedArray.push(data.pedals*distancePerPedal*3600/5)
+                
+                let correspondingWeek = Math.floor(dateGap/7)
+                let correspondingDay = dateGap % 7
+                // console.log(dateGap + ": " + correspondingWeek + ", " + correspondingDay)
+                
+                // if (firstTime === true)
+                //     firstTime = false;
+
+                if (endTime > startTime) {
+                    newWeekDataMinutes[correspondingWeek][correspondingDay] += (endTime - startTime)/60000
+                    newWeekDataSpeed[correspondingWeek][correspondingDay] += video.pedals_per_min*peddleToDistanceMultiplier;
+                    newWeekDataSpeedInstances[correspondingWeek][correspondingDay]++
+
+                    if (endTime.getUTCFullYear() !== currYear) {
+                        newYearDataMinutes.push(new Array(12).fill(0))
+                        newYearDataSpeed.push(new Array(12).fill(0))
+                        newYearDataSpeedInstances.push(new Array(12).fill(0))
+                        currYear = endTime.getUTCFullYear()
+                        currYearIndex++
+                    }
+
+                    newYearDataMinutes[currYearIndex][endTime.getUTCMonth()] += (endTime - startTime)/60000
+                    newYearDataSpeed[currYearIndex][endTime.getUTCMonth()] += video.pedals_per_min*peddleToDistanceMultiplier;
+                    newYearDataSpeedInstances[currYearIndex][endTime.getUTCMonth()]++
+
+                    //totalTime += endTime - startTime
+                    //startTime = 0
                 }
-                if(video === data.video_title && data.video_ends > 0){
-                    speed[video] = speedArray
-                    let averageSpeed = 0;
-                    if (speedArray.length !== 0) {
-                        for (let i = 0; i < speedArray.length; i++) {
-                            averageSpeed += speedArray[i]
-                        }
-                        averageSpeed = averageSpeed / speedArray.length
-                    }
-
-                    time = data.timestamp
-                    // if (firstTime === true) { // set startDate as the Sunday of the week with first recorded data
-                    //     startDate = time;
-                    //     startYear = startDate.getUTCFullYear();
-                    //     currYear = startYear;
-                    //     if (startDate.getUTCDay() !== 0) // not Sunday
-                    //         startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
-                    //     startDate.setHours(0, 0, 0) // set exact time to midnight local time
-                    // }
-
-                    let dateGap = Math.floor(daysBetween(startDate, time)) // calculation based on startDate midnight local time and local time of video event
-
-                    let arraysToAppend = 0;
-                    if (Math.floor(dateGap/7) + 1 > newWeekDataMinutes.length)
-                        arraysToAppend = Math.floor(dateGap/7) + 1 - newWeekDataMinutes.length
-                    for (let i = 0; i < arraysToAppend; i++) {
-                        newWeekDataMinutes.push(new Array(7).fill(0))
-                        newWeekDataSpeed.push(new Array(7).fill(0))
-                        newWeekDataSpeedInstances.push(new Array(7).fill(0))
-                    }
-                    
-                    let correspondingWeek = Math.floor(dateGap/7)
-                    let correspondingDay = dateGap % 7
-                    // console.log(dateGap + ": " + correspondingWeek + ", " + correspondingDay)
-                    
-                    // if (firstTime === true)
-                    //     firstTime = false;
-
-                    if (time > startTime) {
-                        newWeekDataMinutes[correspondingWeek][correspondingDay] += (time - startTime)/60000
-                        newWeekDataSpeed[correspondingWeek][correspondingDay] += averageSpeed
-                        newWeekDataSpeedInstances[correspondingWeek][correspondingDay]++
-
-                        if (time.getUTCFullYear() !== currYear) {
-                            newYearDataMinutes.push(new Array(12).fill(0))
-                            newYearDataSpeed.push(new Array(12).fill(0))
-                            newYearDataSpeedInstances.push(new Array(12).fill(0))
-                            currYear = time.getUTCFullYear()
-                            currYearIndex++
-                        }
-
-                        newYearDataMinutes[currYearIndex][time.getUTCMonth()] += (time - startTime)/60000
-                        newYearDataSpeed[currYearIndex][time.getUTCMonth()] += averageSpeed
-                        newYearDataSpeedInstances[currYearIndex][time.getUTCMonth()]++
-
-                        totalTime += time - startTime
-                        startTime = 0
-                    }
-
-                    speedArray=[]
-                    timesPlayed++
-
-                    if (Object.keys(videos).includes(video)) {
-                        videos[video] += 1
-                    }
-                    else {
-                        videos[video] = 1
-                    }
-                    video = ""
-                    startedButNotEnded = false
-                }
-                if (startedButNotEnded === true && video !== data.video_title) {
-                    video = ""
-                    startedButNotEnded = false
-                }
-            })
-
-            // distance doesn't work for some reason, so it's done in dashboard.js
-            for (let i = 0; i < newWeekDataSpeed.length; i++) {
-                for (let j = 0; j < 7; j++) {
-                    if (newWeekDataSpeedInstances[i][j] !== 0) {
-                        newWeekDataSpeed[i][j] = newWeekDataSpeed[i][j]/newWeekDataSpeedInstances[i][j]
-                    }
-                }
-            }
-            for (let i = 0; i < newYearDataSpeed.length; i++) {
-                for (let j = 0; j < 12; j++) {
-                    if (newYearDataSpeedInstances[i][j] !== 0) {
-                        newYearDataSpeed[i][j] = newYearDataSpeed[i][j]/newYearDataSpeedInstances[i][j]
-                    }
-                }
+                
             }
 
             // List of Sundays, since week data begins on a Sunday
@@ -667,33 +430,271 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 sunday.setDate(sunday.getDate() + 7);
             }
 
-            totalTime = 0.001*totalTime/60
-            distanceCovered = distancePerPedal * distanceCovered
-
             const dateDuration = {
-                startDate: userData[0].timestamp,
-                endDate: userData[userData.length - 1].timestamp
+                startDate: userData[0].start_time,
+                endDate: userData[userData.length - 1].end_time
             }
-
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays, startYear}
-            })
-        }else{
-            return res.status(200).json({
-                success: true,
-                message:"User does not have any data"
-            })
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speedArrays,videoCounts,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays, startYear}
+            });
         }
-    }
-    catch(err){
-        console.log(err)
-        return res.status(500).json({
-            success: false,
-            message: err.message
-        })
+    } catch (err) {
+        console.log(err);
+        return errors.error_to_http(res, err);
     }
 })
+
+// router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
+//     try {
+//         if  (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU ) {
+//             return res.status(403).json({
+//                 success: false,
+//                 message:"Unauthorized"
+//             })
+//         }
+//         let residentProfiles = []
+//         let unitDetails = []
+//         let userData = []
+//         const dataType = req.params.dataType
+//         if (dataType == 'user-data'){
+//             userData = await race_with_me_data.findAll({
+//             where:{
+//                 user_id:req.params.userId
+//             },
+//             order: [
+//                 ['timestamp', 'ASC']
+//             ],
+//         })
+//         } else if (dataType == 'unit-data'){
+//             userData = await race_with_me_data.findAll({
+//                 where:{
+//                     unit_id : req.params.userId
+//                 },
+//                 order: [
+//                     ['timestamp', 'ASC']
+//                 ],
+//         })
+//         } else if (dataType == 'epau-data'){
+//             const epau = await EPAUSQL.findByPk(
+//                 req.params.userId,
+//                 { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+//             );
+//             if (!epau) {
+//                 return res.status(404).json({
+//                     success: false,
+//                     message: "Unable to fetch account"
+//                 })
+//             }
+//             residentProfiles = await epau.getResidents();
+//             unitDetails = await PhysicalUnitManagerSQL.findAll({
+//                 where:{managerId:epau.id},
+//                 attributes:{exclude:['createdAt', 'updatedAt']}
+//             })
+//             userData = await getUserData(residentProfiles,unitDetails)
+            
+//         } else if (dataType == "admin-data"){
+//             const adminDetails = await AdminSQL.findByPk(req.params.userId)
+//             if(adminDetails.affiliationId){
+//                 residentProfiles = await ResidentSQL.findAll({
+//                     where:{TemporaryAffiliationControllerId:adminDetails.affiliationId},
+//                     attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
+//                 })
+//             }
+//             unitDetails = await PhysicalUnitManagerSQL.findAll({
+//                 where:{managerId:adminDetails.id},
+//                 attributes:{exclude:['createdAt', 'updatedAt']}
+//             })
+//             userData = await getUserData(residentProfiles,unitDetails)
+//         }
+//         if(userData.length >=1)
+//         {
+//             let timesPlayed = 0 //Array.from(userData.filter(data=>data.video_ends === 1)).length
+//             const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).filter(item=>item != null).length
+//             let distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0)
+//             let startTime = 0
+//             let video = ""
+//             let totalTime = 0
+//             let speed = {}
+//             let speedArray=[]
+//             let videos = {}
+
+//             let time = userData[0].timestamp
+//             let startedButNotEnded = false;
+
+//             //let firstTime = true;
+//             // set startDate as the Sunday of the week with first recorded data
+//             let startDate = time;
+//             let emptyWeek = new Array(7).fill(0)
+
+//             let newWeekDataMinutes = [];
+//             let newWeekDataSpeed = [];
+//             let newWeekDataSpeedInstances = [];
+//             newWeekDataMinutes.push(emptyWeek)
+//             newWeekDataSpeed.push(emptyWeek)
+//             newWeekDataSpeedInstances.push(emptyWeek)
+
+//             let newYearDataMinutes = [];
+//             newYearDataMinutes.push(new Array(12).fill(0))
+//             let newYearDataSpeed = [];
+//             newYearDataSpeed.push(new Array(12).fill(0))
+//             let newYearDataSpeedInstances = [];
+//             newYearDataSpeedInstances.push(new Array(12).fill(0))
+
+//             let startYear = startDate.getUTCFullYear();
+//             let currYear = startYear;
+//             let currYearIndex = 0;
+
+//             let curVideo = null;
+
+//             if (startDate.getUTCDay() !== 0) // not Sunday
+//                 startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
+//             startDate.setHours(0, 0, 0) // set exact time to midnight local time
+            
+
+//             userData.forEach(data=>{
+//                 if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
+//                 //if(video === "" && data.video_starts !== 0){
+//                     video = data.video_title
+//                     startTime = data.timestamp
+//                     startedButNotEnded = true
+//                     curVideo = video;
+//                 }
+//                 if(video !== ""){
+//                     speedArray.push(data.pedals*distancePerPedal*3600/5)
+//                 }
+//                 if(video === data.video_title && data.video_ends > 0){
+//                     speed[video] = speedArray
+//                     let averageSpeed = 0;
+//                     if (speedArray.length !== 0) {
+//                         for (let i = 0; i < speedArray.length; i++) {
+//                             averageSpeed += speedArray[i]
+//                         }
+//                         averageSpeed = averageSpeed / speedArray.length
+//                     }
+
+//                     time = data.timestamp
+//                     // if (firstTime === true) { // set startDate as the Sunday of the week with first recorded data
+//                     //     startDate = time;
+//                     //     startYear = startDate.getUTCFullYear();
+//                     //     currYear = startYear;
+//                     //     if (startDate.getUTCDay() !== 0) // not Sunday
+//                     //         startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
+//                     //     startDate.setHours(0, 0, 0) // set exact time to midnight local time
+//                     // }
+
+//                     let dateGap = Math.floor(daysBetween(startDate, time)) // calculation based on startDate midnight local time and local time of video event
+
+//                     let arraysToAppend = 0;
+//                     if (Math.floor(dateGap/7) + 1 > newWeekDataMinutes.length)
+//                         arraysToAppend = Math.floor(dateGap/7) + 1 - newWeekDataMinutes.length
+//                     for (let i = 0; i < arraysToAppend; i++) {
+//                         newWeekDataMinutes.push(new Array(7).fill(0))
+//                         newWeekDataSpeed.push(new Array(7).fill(0))
+//                         newWeekDataSpeedInstances.push(new Array(7).fill(0))
+//                     }
+                    
+//                     let correspondingWeek = Math.floor(dateGap/7)
+//                     let correspondingDay = dateGap % 7
+//                     // console.log(dateGap + ": " + correspondingWeek + ", " + correspondingDay)
+                    
+//                     // if (firstTime === true)
+//                     //     firstTime = false;
+
+//                     if (time > startTime) {
+//                         newWeekDataMinutes[correspondingWeek][correspondingDay] += (time - startTime)/60000
+//                         newWeekDataSpeed[correspondingWeek][correspondingDay] += averageSpeed
+//                         newWeekDataSpeedInstances[correspondingWeek][correspondingDay]++
+
+//                         if (time.getUTCFullYear() !== currYear) {
+//                             newYearDataMinutes.push(new Array(12).fill(0))
+//                             newYearDataSpeed.push(new Array(12).fill(0))
+//                             newYearDataSpeedInstances.push(new Array(12).fill(0))
+//                             currYear = time.getUTCFullYear()
+//                             currYearIndex++
+//                         }
+
+//                         newYearDataMinutes[currYearIndex][time.getUTCMonth()] += (time - startTime)/60000
+//                         newYearDataSpeed[currYearIndex][time.getUTCMonth()] += averageSpeed
+//                         newYearDataSpeedInstances[currYearIndex][time.getUTCMonth()]++
+
+//                         totalTime += time - startTime
+//                         startTime = 0
+//                     }
+
+//                     speedArray=[]
+//                     timesPlayed++
+
+//                     if (Object.keys(videos).includes(video)) {
+//                         videos[video] += 1
+//                     }
+//                     else {
+//                         videos[video] = 1
+//                     }
+//                     video = ""
+//                     startedButNotEnded = false
+//                 }
+//                 if (startedButNotEnded === true && video !== data.video_title) {
+//                     video = ""
+//                     startedButNotEnded = false
+//                 }
+//             })
+
+//             // distance doesn't work for some reason, so it's done in dashboard.js
+//             for (let i = 0; i < newWeekDataSpeed.length; i++) {
+//                 for (let j = 0; j < 7; j++) {
+//                     if (newWeekDataSpeedInstances[i][j] !== 0) {
+//                         newWeekDataSpeed[i][j] = newWeekDataSpeed[i][j]/newWeekDataSpeedInstances[i][j]
+//                     }
+//                 }
+//             }
+//             for (let i = 0; i < newYearDataSpeed.length; i++) {
+//                 for (let j = 0; j < 12; j++) {
+//                     if (newYearDataSpeedInstances[i][j] !== 0) {
+//                         newYearDataSpeed[i][j] = newYearDataSpeed[i][j]/newYearDataSpeedInstances[i][j]
+//                     }
+//                 }
+//             }
+
+//             // List of Sundays, since week data begins on a Sunday
+//             // https://stackoverflow.com/questions/53094788/get-a-list-of-sundays-for-next-three-months
+//             let sundays = []
+//             let sunday = startDate
+//             // sunday.setDate(sunday.getDate() + 7 - sunday.getDay());
+
+//             for (let i = 0; i < newWeekDataMinutes.length; i++) {
+//                 // console.log(sunday.toLocaleString());
+//                 sundays.push(new Date(sunday.getTime()));
+//                 sunday.setDate(sunday.getDate() + 7);
+//             }
+
+//             totalTime = 0.001*totalTime/60
+//             distanceCovered = distancePerPedal * distanceCovered
+
+//             const dateDuration = {
+//                 startDate: userData[0].timestamp,
+//                 endDate: userData[userData.length - 1].timestamp
+//             }
+
+//             return res.status(200).json({
+//                 success: true,
+//                 userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays, startYear}
+//             })
+//         }else{
+//             return res.status(200).json({
+//                 success: true,
+//                 message:"User does not have any data"
+//             })
+//         }
+//     }
+//     catch(err){
+//         console.log(err)
+//         return res.status(500).json({
+//             success: false,
+//             message: err.message
+//         })
+//     }
+// })
 
 router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
     try {

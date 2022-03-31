@@ -273,5 +273,31 @@ async function getUserData(residentProfiles = null,unitDetails = null,timeFilter
     });
 }
 
+/**
+ * Gets the speed array for a video given it's details.
+ * @param {JSON} video Represents one video/row of race_with_me_games
+ * @returns An array of that video's speeds
+ */
+async function getSpeedArray(video) {
+    let data = await race_with_me_data.findAll({
+        where: {
+            'unit_id': video.unit_id,
+            'timestamp': {
+                [Op.gte]: video.start_time, // lower bound, inclusive
+                [Op.lte]: video.end_time // upper bound, inclusive
+            }
+        },
+        order: [
+            ['timesamp', 'ASC']
+        ]
+    });
+    let speedArray = [];
+    for(let i = 0; i < data.length; i++) {
+        speedArray.push(data.pedals*peddleToDistanceMultiplier*3600/5);
+    }
+    return speedArray;
+}
+
 module.exports.createGames = createGames;
 module.exports.getGames = getGames;
+module.exports.getSpeedArray = getSpeedArray;
