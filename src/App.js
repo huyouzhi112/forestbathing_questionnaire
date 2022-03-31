@@ -7,7 +7,7 @@ import Layout from "./components/Layout";
 import PublicRoute from "./routes/PublicRoute";
 import PrivateRoute from "./routes/PrivateRoute";
 // import socketio from 'socket.io-client';
-import {SocketContext, socket, SocketProvider} from './socket.js';
+import {SocketContext, socket, SocketProvider, OnlinesContext, onlines} from './socket.js';
 import { getResidentsOfEPAU } from "./api-calls/data-api-calls";
 
 //Import all components
@@ -41,6 +41,8 @@ const App = function () {
     const [isLoggedIn, setIsLoggedIn] = useState(token !== undefined && token !== null);
     // Resident list, used in ChatMenu, Profile, and DataDashboard
     const [residentList, setResidentList] = useState([]);
+    // onlines
+    const [onlines, setOnlines] = useState([]);
     // Selected resident to read the data, used in Profile and DataDashboard
     const [selectedResident, setSelectedResident] = useState({});
     const userId = localStorage.getItem('_id');
@@ -78,13 +80,69 @@ const App = function () {
         setResidentList([]);
         setSelectedResident({});
       }
-
+      socket.on('friends_online', (friends_online) => {
+        console.log("friends_online", friends_online);
+        friends_online.onlineContacts.forEach((f) => {
+            try {
+                addFriendOnline(f)
+            } catch (e) {
+                console.log(e)
+            }
+        })
+      })
+      socket.on('friend_login', (friend) => {
+        try {
+            console.log('friend login', friend)
+            addFriendOnline(friend)
+        } catch (e) {
+            console.log(e)
+        }
+      })
+      socket.on('friend_logoff', (friend) => {
+          console.log('friend logoff', friend)
+          try {
+              removeFriendOnline(friend)
+          } catch (e) {
+              console.log(e)
+          }
+      })    
       return ()=>socket.close();
     }, [isLoggedIn])
+
+    function addFriendOnline(friend){
+      let alreadyOnline = false
+      onlines.forEach((u)=>{
+          if(u.user_type && u.user_type == friend.user_type && u.id==friend.id){
+              alreadyOnline = true
+          }
+          if(u.user_type && u.unit_type == friend.user_type && u.id==friend.id){
+              alreadyOnline = true
+          }
+      })
+      if(!alreadyOnline){
+        setOnlines([...onlines, friend])
+      }
+      console.log(47, onlines)
+  }
+  
+  function removeFriendOnline(friend){
+      let alreadyOnline = false
+      let copy = [...onlines]
+      copy.forEach((u,i)=>{
+          if(u.user_type == friend.user_type && u.id==friend.id){
+              alreadyOnline = true
+              copy.splice(i,1)
+          }
+      })
+      setOnlines(copy)
+      console.log(58, onlines)
+  }
+    
   
     return (
     <div className='app-container'>
       <SocketContext.Provider value={socket}>
+        <OnlinesContext.Provider value={onlines}>
         <SocketProvider> 
         <Router>
             {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
@@ -117,6 +175,7 @@ const App = function () {
             </Suspense>
         </Router>
        </SocketProvider>
+       </OnlinesContext.Provider>
        </SocketContext.Provider>
     </div>
 );

@@ -1,5 +1,5 @@
 import socketio from "socket.io-client";
-import React, {useContext, useState} from 'react'
+import React, {useContext, useRef} from 'react'
 
 export const socket = socketio.connect("http://192.168.2.14:3000/", {
     // below are engine.IO options
@@ -11,11 +11,11 @@ export const socket = socketio.connect("http://192.168.2.14:3000/", {
     randomizationFactor: 0.5,
 });
 
-socket.onlines = []
+export const onlines = []
+
 function addFriendOnline(friend){
-    console.log(16, friend)
     let alreadyOnline = false
-    socket.onlines.forEach((u)=>{
+    onlines.forEach((u)=>{
         if(u.user_type && u.user_type == friend.user_type && u.id==friend.id){
             alreadyOnline = true
         }
@@ -24,19 +24,21 @@ function addFriendOnline(friend){
         }
     })
     if(!alreadyOnline){
-        socket.onlines.push(friend)
+        onlines.push(friend)
     }
 }
 
 function removeFriendOnline(friend){
     let alreadyOnline = false
-    socket.onlines.forEach((u,i)=>{
+    onlines.forEach((u,i)=>{
         if(u.user_type == friend.user_type && u.id==friend.id){
             alreadyOnline = true
-            socket.onlines.splice(i,1)
+            onlines.splice(i,1)
         }
     })
 }
+
+
 
 export var mySession;
 
@@ -57,7 +59,6 @@ socket.on('connect', () => {
 })
 socket.on('disconnected', () => {
     console.log(socket.id + " has disconnected")
-    socket.onlines = []
 })
 socket.on('reconnect', () => {
     socket.emit('authentication', { token: localStorage.getItem('token') })
@@ -78,23 +79,6 @@ socket.on('reconnect_error', () => {
 checkSocketAuthenticated()
 setupInitiatorHandling()
 setupReceiverHandling()
-
-socket.on('friend_login', (friend) => {
-    try {
-        console.log('friend login', friend)
-        addFriendOnline(friend)
-    } catch (e) {
-        console.log(e)
-    }
-})
-socket.on('friend_logoff', (friend) => {
-    console.log('friend logoff', friend)
-    try {
-        removeFriendOnline(friend)
-    } catch (e) {
-        console.log(e)
-    }
-})
 
 function checkSocketAuthenticated(){
     if(socket.connected == false){
@@ -188,6 +172,7 @@ export function useEnd() {
 }
 
 export const SocketContext = React.createContext();
+export const OnlinesContext = React.createContext()
 
 export function SocketProvider({children}) {
     function endCall(friend_type, friendId, userId) {

@@ -31,8 +31,10 @@ import {
 import { Image } from "react-native";
 import { SendMessage, loadChatHistory } from "../api-calls/data-api-calls"
 // import ChatNavigation from "./ChatNavigation"
+import {SocketContext, OnlinesContext} from '../socket.js';
 
 export class Chat extends Component {
+  static contextType = OnlinesContext;
   constructor(props) {
     window.addEventListener("beforeunload", (ev) => {
       ev.preventDefault();
@@ -48,7 +50,6 @@ export class Chat extends Component {
       recipient: this.props.location.state.recipient,
       chatHistory: [],
       inputMsg: "",
-      online: false,
       lastOnline: new Date(),
     };
   }
@@ -56,9 +57,8 @@ export class Chat extends Component {
   async componentDidMount() {
     // fetch data from database
     try {
-      // const unitId = "102"
-      // const userId = 'alicec95-3e07-45b3-8a6e-1ae9eef82308'
       console.log("state:", this.state)
+      console.log("context", this.context)
       const chatHistory = await loadChatHistory(this.state.recipientUnitId, this.state.recipientUserId)
       this.setState({ chatHistory: chatHistory })
     } catch (error) {
@@ -200,6 +200,7 @@ export class Chat extends Component {
 
   render() {
     const recordBg = "white";
+    let isOnline = this.context.filter((element)=> element.id == this.state.recipient.id).length > 0;
     return (
       <div>
         <input
@@ -242,8 +243,13 @@ export class Chat extends Component {
                       `/dashboard/${this.state.recipient.id}/residentProfile`
                       :
                        `/dashboard/${this.props.match.params.userId}/residentProfile`
-
-                      this.props.history.push(url)
+                      this.props.history.push({
+                        pathname: url,
+                        state: { 
+                          recipient: this.state.recipient,
+                          recipientId: this.props.match.params.recipientId,
+                        }
+                      })
                     }}
                 > 
               <Image
@@ -256,7 +262,7 @@ export class Chat extends Component {
               />
             </TouchableOpacity>
 
-            {this.state.online &&
+            {isOnline &&
               <View
                 style={{
                   width: "13px",
@@ -285,7 +291,7 @@ export class Chat extends Component {
             {
                (this.state.recipient.type && this.state.recipient.type === "resident") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.first_name} {this.state.recipient.last_name}</b> : null
             }
-              {this.state.online ? <b style={{ color: "green", position: "relative", bottom: "15%" }}>Online</b> :
+              {isOnline ? <b style={{ color: "green", position: "relative", bottom: "15%" }}>Online</b> :
                 <div
                   style={{
                     display: "flex",
@@ -331,7 +337,12 @@ export class Chat extends Component {
                       <button
                         type="button"
                         className="fileupload-button"
-                        onClick={() => { console.log("click face button") }}
+                        onClick={() => { 
+                          console.log("click face button")
+                          console.log(this.context)
+                          let isOnline = this.context.filter((element)=> element.id == this.state.recipient.id).length > 0;
+                          console.log(isOnline)
+                      }}
                       >
                         <AiOutlineSmile size={30} color={'#2B8D8D'} />
                       </button>

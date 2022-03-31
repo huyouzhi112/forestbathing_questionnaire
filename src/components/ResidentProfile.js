@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useContext } from 'react'
 import { TouchableOpacity, StyleSheet, View, Text, Image } from 'react-native'
-import { useHistory, useParams } from "react-router-dom";
+import { useHistory, useParams, useLocation } from "react-router-dom";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSolid, faVideo } from '@fortawesome/free-solid-svg-icons';
 import { AiOutlineLeft } from "react-icons/ai";
+import { SocketContext, OnlinesContext } from '../socket.js';
 
 export default function ResidentProfile(props) {
     const [name, setName] = useState("")
@@ -12,17 +13,32 @@ export default function ResidentProfile(props) {
     const [description, setDescription] = useState("")
     const [jointime, setJointime] = useState("")
     const [status, setStatus] = useState("offline")
+    const [isOnline, setIsOnline] = useState(false)
+    const onlines = useContext(OnlinesContext);
 
-    useEffect(()=>{
+    let location = useLocation();
+
+    useEffect(() => {
         // initialize the resident information
         // TODO: fetch from database
-        setName("Brenda Nejati")
+        console.log(location.state.recipient)
+        setName(location.state.recipient.id)
         setRelationship("My Grandmother")
         setBirthday("1 January 1941")
         setDescription('"Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat."')
         setJointime("1 Octiber 2021")
         setStatus("online")
-    }, []) 
+    }, [])
+
+    useEffect(() => {
+        let isOnline = onlines.filter((element) => element.id == location.state.recipientId).length > 0 ? true : false;
+        if (isOnline)
+            setStatus("online")
+        else
+            setStatus("offline")
+        setIsOnline(isOnline)
+    }, [onlines])
+
 
     let params = useParams()
     let history = useHistory()
@@ -34,13 +50,13 @@ export default function ResidentProfile(props) {
                     style={styles.photo}
                     source={{ uri: "/asset/resident.png" }}
                 />
-                <View style={styles.circle} />
+                <View style={[styles.circle, isOnline ? { color: '#04CA47' } : { color: 'grey' }]} />
             </View>
             <View style={styles.resident_info_container}>
                 <Text style={styles.name}>
                     {name}
                 </Text>
-                <Text style={styles.status}>
+                <Text style={[styles.status, isOnline ? { color: '#04CA47' } : { color: 'grey' }]}>
                     {status}
                 </Text>
                 <Text style={styles.relationship}>
@@ -56,14 +72,17 @@ export default function ResidentProfile(props) {
                     <Text style={{ fontWeight: "700" }}>User since: </Text>{jointime}
                 </Text>
             </View>
-            <TouchableOpacity
-                onPress={()=>(history.push({pathname: `/${localStorage.getItem('_id')}/chat/${params.userId}/videoCall`}))}
-            >
-                <View style={styles.call_btn}>
-                    <FontAwesomeIcon style={{fontSize: "3rem"}} color={"#F6F6F6"} className='icon' icon={faVideo} />
-                    <Text style={styles.call}>Video Call</Text>
-                </View>
-            </TouchableOpacity>
+            {isOnline &&
+                <TouchableOpacity
+                    onPress={() => (history.push({ pathname: `/${localStorage.getItem('_id')}/chat/${params.userId}/videoCall` }))}
+                >
+                    <View style={styles.call_btn}>
+                        <FontAwesomeIcon style={{ fontSize: "3rem" }} color={"#F6F6F6"} className='icon' icon={faVideo} />
+                        <Text style={styles.call}>Video Call</Text>
+                    </View>
+                </TouchableOpacity>
+        }
+
         </View>
     )
 }
@@ -71,7 +90,7 @@ export default function ResidentProfile(props) {
 const styles = StyleSheet.create({
     profile_container: {
         width: '100%',
-        height:'100%',
+        height: '100%',
         backgroundColor: "#F6F6F6",
         alignItems: "center",
         justifyContent: 'flex-start'
@@ -92,7 +111,6 @@ const styles = StyleSheet.create({
         position: 'absolute',
         bottom: "8%",
         left: "78%",
-        backgroundColor: "#04CA47",
     },
     resident_info_container: {
         justifyContent: "center",
@@ -108,7 +126,6 @@ const styles = StyleSheet.create({
     },
     status: {
         fontSize: 15,
-        color: '#04CA47'
     },
     relationship: {
         fontSize: 18,
@@ -134,8 +151,8 @@ const styles = StyleSheet.create({
         padding: "2vh",
         marginTop: "6vh",
     },
-    call: { 
-        fontWeight: "500", 
+    call: {
+        fontWeight: "500",
         color: "#F6F6F6",
         fontSize: "150%",
     }
