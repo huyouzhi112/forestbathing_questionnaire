@@ -82,6 +82,6 @@ module.exports = {
         'react-native$': 'react-native-web',
         },
     },
-    mode: "development",
+    
     devtool: "source-map",
 }
