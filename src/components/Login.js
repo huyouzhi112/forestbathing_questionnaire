@@ -62,20 +62,6 @@ export default function Login(props) {
             <TouchableWithoutFeedback
                 onPress={() => setUsername({ value: username.value, error: '' })}
             >
-<<<<<<< HEAD
-                 <View style={styles.inputView}>
-                <TextInput
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete={false}
-                    style={styles.inputText}
-                    placeholder={ username.error === '' ? "User ID" : username.error}
-                    placeholderTextColor={ username.error === '' ? "#6C6C6C" : "#FF0000"}
-                    onChangeText={(val) => setUsername({ value: val, error: '' })}
-                    value={username.value}
-                    ref={usernameRef}
-                />
-=======
                 <View style={styles.inputView}>
                     <TextInput
                         autoCapitalize="none"
@@ -84,34 +70,16 @@ export default function Login(props) {
                         style={styles.inputText}
                         placeholder={username.error === '' ? "Username" : username.error}
                         placeholderTextColor={username.error === '' ? "#6C6C6C" : "#FF0000"}
-                        autoCapitalize="none"
                         onChangeText={(val) => setUsername({ value: val, error: '' })}
                         value={username.value}
                         ref={usernameRef}
                     />
->>>>>>> 9b8a89deefba8c9aa93a76fc2a902e09cf2481e7
                 </View>
             </TouchableWithoutFeedback>
 
             <TouchableWithoutFeedback
                 onPress={() => setPassword({ value: password.value, error: '' })}
             >
-<<<<<<< HEAD
-            <View style={styles.inputView}>
-                <TextInput
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    autoComplete={false}
-                    style={styles.inputText}
-                    placeholder={ password.error === '' ? "Password" : password.error}
-                    placeholderTextColor={ password.error === '' ? "#6C6C6C" : "#FF0000"}
-                    secureTextEntry={true}
-                    onChangeText={(val) => setPassword({ value: val, error: '' })}
-                    value={password.value}
-                    ref={passwordRef}
-                />
-            </View>
-=======
                 <View style={styles.inputView}>
                     <TextInput
                         autoCapitalize="none"
@@ -120,14 +88,12 @@ export default function Login(props) {
                         style={styles.inputText}
                         placeholder={password.error === '' ? "Password" : password.error}
                         placeholderTextColor={password.error === '' ? "#6C6C6C" : "#FF0000"}
-                        autoCapitalize="none"
                         secureTextEntry={true}
                         onChangeText={(val) => setPassword({ value: val, error: '' })}
                         value={password.value}
                         ref={passwordRef}
                     />
                 </View>
->>>>>>> 9b8a89deefba8c9aa93a76fc2a902e09cf2481e7
             </TouchableWithoutFeedback>
 
             <DropDownList
