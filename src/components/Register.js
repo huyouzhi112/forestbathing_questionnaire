@@ -44,7 +44,7 @@ export default function RegisterScreen(props) {
       if (passwordError) {
         setPassword({ value: '', error: passwordError })
       }
-      if (passwordError) {
+      if (unitIdError) {
         setUnitId({ value: '', error: unitIdError })
       }
       return
@@ -93,7 +93,6 @@ export default function RegisterScreen(props) {
             style={styles.inputText}
             placeholder={ firstname.error === '' ? "First Name" : firstname.error}
             placeholderTextColor={ firstname.error === '' ? "#6C6C6C" : "#FF0000"}
-            autoCapitalize="none"
             onChangeText={(val) => setFirstname({ value: val, error: '' })}
             value={firstname.value}
           />
@@ -110,7 +109,6 @@ export default function RegisterScreen(props) {
             style={styles.inputText}
             placeholder={ lastname.error === '' ? "Last Name" : lastname.error}
             placeholderTextColor={ lastname.error === '' ? "#6C6C6C" : "#FF0000"}
-            autoCapitalize="none"
             onChangeText={(val) => setLastname({ value: val, error: '' })}
             value={lastname.value}
           />
@@ -127,7 +125,6 @@ export default function RegisterScreen(props) {
             style={styles.inputText}
             placeholder={ email.error === '' ? "Email" : email.error}
             placeholderTextColor={ email.error === '' ? "#6C6C6C" : "#FF0000"}
-            autoCapitalize="none"
             onChangeText={(val) => setEmail({ value: val, error: '' })}
             value={email.value}
           />
@@ -144,14 +141,13 @@ export default function RegisterScreen(props) {
             style={styles.inputText}
             placeholder={ username.error === '' ? "Username" : username.error}
             placeholderTextColor={ username.error === '' ? "#6C6C6C" : "#FF0000"}
-            autoCapitalize="none"
             onChangeText={(val) => setUsername({ value: val, error: '' })}
             value={username.value}
           />
         </View>
         </TouchableWithoutFeedback>
 
-        <TouchableWithoutFeedback
+        {/* <TouchableWithoutFeedback
                 onPress={() => setUnitId({value: unitId.value, error: ''})}
             >
         <View style={styles.inputView}>
@@ -161,12 +157,11 @@ export default function RegisterScreen(props) {
             style={styles.inputText}
             placeholder={ unitId.error === '' ? "Unit ID (Optional)" : unitId.error}
             placeholderTextColor={ unitId.error === '' ? "#6C6C6C" : "#FF0000"}
-            autoCapitalize="none"
             onChangeText={(val) => setUnitId({ value: val, error: '' })}
             value={unitId.value}
           />
         </View>
-        </TouchableWithoutFeedback>
+        </TouchableWithoutFeedback> */}
 
         <TouchableWithoutFeedback
                 onPress={() => setPassword({value: password.value, error: ''})}
@@ -178,7 +173,6 @@ export default function RegisterScreen(props) {
             style={styles.inputText}
             placeholder={ password.error === '' ? "Password" : password.error}
             placeholderTextColor={ password.error === '' ? "#6C6C6C" : "#FF0000"}
-            autoCapitalize="none"
             secureTextEntry={true}
             onChangeText={(val) => setPassword({ value: val, error: '' })}
             value={password.value}
