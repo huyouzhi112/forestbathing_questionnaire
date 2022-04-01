@@ -286,8 +286,10 @@ const styles = StyleSheet.create({
         top: "80%"
     },
     selfie: {
-        width: "25%",
-        height: "fit-content",
+        // width: "fit-content",
+        // height: "fit-content",
+        maxWidth: "35vw",
+        minHeight: "200px",
         position: "absolute",
         right: "0%",
         top: "10%",
