@@ -14,7 +14,7 @@ const errors_list = require('../../controllers/errors');
 
 router.get('/getUsers',checkAuth,
     async function (req, res) {
-        if(req.userData.user_type != global.battle_ship.admin) {
+        if(req.userData.user_type != global.battle_ship.admin && req.userData.user_type != global.system) {
             return res.status(403).json({
                 success: false,
                 message:"Unauthorized"
@@ -55,7 +55,9 @@ function daysBetween(startDate, endDate) {
 router.get('/:dataType/:id',checkAuth,
     async function (req, res) {
         try {
-            if(req.userData.user_type != global.battle_ship.admin) {
+            if( req.userData.user_type != global.battle_ship.admin && 
+                req.userData.user_type != global.system && 
+                req.userData.userID != req.params.id) {
                 return res.status(403).json({
                     success: false,
                     message:"Unauthorized"

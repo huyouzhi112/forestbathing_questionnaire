@@ -3,6 +3,7 @@
 <head>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
     <script src="../scripts/data.js"></script>
+    <script src="../../../../back-end/get-data/units/globals.js"></script>
     <link rel="stylesheet" href="../styles/login.css">
 </head>
 
@@ -17,6 +18,15 @@
         <div class='pair'>
             <p class='label'>Password</p>
             <input type="password" id='password' class='input'>
+        </div>
+        <div class='pair'>
+            <p class='label'>Login Type</p>
+            <select name="" id="logintype" class='input'>
+                <option value="admin">Admin</option>
+                <option value="user">User</option>
+                <option value="system">System</option>
+                
+            </select>
         </div>
         <button id='login'>Log In</button>
     </div>

@@ -1,8 +1,8 @@
 // API url
-// const API_PREFIX = 'http://localhost:8001/api/battle-ship/'
-// const BACKEND_URL = "http//localhost:8001/battle-ship"
-const API_PREFIX = 'https://braintagger.com:3001/api/battle-ship/'
-const BACKEND_URL = "https://braintagger.com:3001"
+// const API_PREFIX = 'http://localhost:8001/api/'
+// const BACKEND_URL = "http//localhost:8001/"
+const API_PREFIX = 'https://braintagger.com:3001/api/'
+const BACKEND_URL = "https://braintagger.com:3001/"
 
 let token = localStorage.getItem('token')
 if (!token) {
@@ -18,7 +18,8 @@ async function login(user_type, username, password) {
             username: username,
             password: password
         }
-        const resp = await postData(`${user_type}/login`, "POST", data);
+        let url = user_type == 'system' ? `${user_type}/login`: `battle-ship/${user_type}/login`
+        const resp = await postData(url, "POST", data);
         if (resp.token) {
             token = 'Bearer ' + resp.token;
             localStorage.setItem('token', token);
@@ -36,7 +37,7 @@ function logout() {
 
 async function getEquipmentTypes() {
     try {
-        const response = await noBodyPostData('equipment/type', 'GET')
+        const response = await noBodyPostData('battle-ship/equipment/type', 'GET')
         return response
     } catch (e) {
         alert(e.message)
@@ -44,7 +45,7 @@ async function getEquipmentTypes() {
 }
 async function addUnits(data) {
     try {
-        const response = await postData('equipment', 'POST', data)
+        const response = await postData('battle-ship/equipment', 'POST', data)
         return response
     } catch (e) {
         alert(e.message)
@@ -52,7 +53,7 @@ async function addUnits(data) {
 }
 async function addEquipment(data) {
     try {
-        const response = await postData('equipment/type', 'POST', data)
+        const response = await postData('battle-ship/equipment/type', 'POST', data)
         return response
     } catch (e) {
         alert(e.message)
@@ -60,7 +61,7 @@ async function addEquipment(data) {
 }
 async function getUsers(){
     try {
-        const response = await noBodyPostData('report/getUsers', 'GET')
+        const response = await noBodyPostData('battle-ship/report/getUsers', 'GET')
         return response
     } catch (e) {
         alert(e.message)
@@ -72,7 +73,7 @@ async function getUserData() {
         if(localStorage.getItem('entityType') == global.battleShipUser){
             pathname = "user-data"
         }
-        const longID = await noBodyPostData(`report/${pathname}/${localStorage.getItem("longUserID")}`, "GET");
+        const longID = await noBodyPostData(`battle-ship/report/${pathname}/${localStorage.getItem("longUserID")}`, "GET");
         if(!longID.userData){
             alert("User Does not have any data")
         }
@@ -85,7 +86,7 @@ async function getUserData() {
 }
 async function getLeaderBoard(data) {
     try {
-        const response = await postData(`leader-board`, "POST",{...data});
+        const response = await postData(`battle-ship/leader-board`, "POST",{...data});
         return response
     } catch (e) {
         alert(e.message)
@@ -93,7 +94,7 @@ async function getLeaderBoard(data) {
 }
 async function getLeaderBoardFilters() {
     try {
-        const response = await noBodyPostData(`leader-board/get-filters`, "GET");
+        const response = await noBodyPostData(`battle-ship/leader-board/get-filters`, "GET");
         return response
     } catch (e) {
         alert(e.message)
