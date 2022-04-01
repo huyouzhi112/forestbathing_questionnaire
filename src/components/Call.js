@@ -191,7 +191,7 @@ export default function Call(props) {
     return (
         <View style={styles.call_container}>
             <View style={styles.header}>
-                <Text style={styles.header_text}>On Call with {name}</Text>
+                <Text style={styles.header_text}>On Call with {params.recipientId}</Text>
             </View>
             
             <View style={styles.selfie}>

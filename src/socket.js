@@ -1,7 +1,8 @@
 import socketio from "socket.io-client";
-import React, {useContext, useRef} from 'react'
+import React, {useContext} from 'react'
+import {STREAM_URL} from './config.js'
 
-export const socket = socketio.connect("http://localhost:3000/", {
+export const socket = socketio.connect(STREAM_URL, {
     // below are engine.IO options
     transports: ['websocket'],
     reconnection: true,             // whether to reconnect automatically
