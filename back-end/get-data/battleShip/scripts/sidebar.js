@@ -22,50 +22,107 @@ function createMenuItem(item, class_name, isActive) {
 var sidebar_items = [];
 
 $(document).ready(function () {
-    sidebar_items = [
-        {
-            item: 'Devices',
-            class_name: "fas fa-home ",
-            defaultActive: window.location.pathname.includes('index.html')? true: false,
-            header_title: "Devices ",
-            header_desc: "Welcome to your MyCentivizer Dashboard!",
-            onclick: ()=>{
-                if(window.location.pathname.includes('index.html'))
-                    loadDevices()
-                else
-                    window.location.assign("index.html");
+    if(localStorage.getItem('userType') == 'system')
+        sidebar_items = [
+            {
+                item: 'Devices',
+                class_name: "fas fa-home ",
+                defaultActive: window.location.pathname.includes('index.html')? true: false,
+                header_title: "Devices ",
+                header_desc: "Welcome to your MyCentivizer Dashboard!",
+                onclick: ()=>{
+                    if(window.location.pathname.includes('index.html'))
+                        loadDevices()
+                    else
+                        window.location.assign("index.html");
+                },
             },
-        },
-        {
-            item: 'Users',
-            class_name: "fas fa-user-friends ",
-            defaultActive: false,
-            header_title: "Profiles ",
-            header_desc: "Welcome to your MyCentivizer Dashboard!",
-            onclick: loadUsers
-        },
-        {
-            item: 'Dashboard',
-            class_name: "fas fa-user-friends ",
-            defaultActive: window.location.pathname.includes('dashboard.html')? true: false,
-            header_title: "Profiles ",
-            header_desc: "Welcome to your MyCentivizer Dashboard!",
-            onclick: ()=>{ window.location.assign("dashboard.html");},
-        },
-        {
-            item: 'Leaderboard',
-            class_name: 'fas fa-medal',
-            defaultActive: window.location.pathname.includes('leaderboard.html')? true: false,
-            header_title: "Leaderboard",
-            header_desc: "Welcome to your MyCentivizer Dashboard!",
-            onclick: ()=>{
-                if(window.location.pathname.includes('leaderboard.html'))
-                    loadBoard()
-                else
-                    window.location.assign("leaderboard.html");
+            {
+                item: 'Users',
+                class_name: "fas fa-user-friends ",
+                defaultActive: false,
+                header_title: "Profiles ",
+                header_desc: "Welcome to your MyCentivizer Dashboard!",
+                onclick: loadUsers
+            },
+            {
+                item: 'Dashboard',
+                class_name: "fas fa-user-friends ",
+                defaultActive: window.location.pathname.includes('dashboard.html')? true: false,
+                header_title: "Profiles ",
+                header_desc: "Welcome to your MyCentivizer Dashboard!",
+                onclick: ()=>{ window.location.assign("dashboard.html");},
+            },
+            {
+                item: 'Leaderboard',
+                class_name: 'fas fa-medal',
+                defaultActive: window.location.pathname.includes('leaderboard.html')? true: false,
+                header_title: "Leaderboard",
+                header_desc: "Welcome to your MyCentivizer Dashboard!",
+                onclick: ()=>{
+                    if(window.location.pathname.includes('leaderboard.html'))
+                        loadBoard()
+                    else
+                        window.location.assign("leaderboard.html");
+                }
             }
-        }
-    ];
+        ];
+    else if(localStorage.getItem('userType') == 'admin')
+        sidebar_items = [
+            {
+                item: 'Users',
+                class_name: "fas fa-user-friends ",
+                defaultActive: window.location.pathname.includes('index.html')? true: false,
+                header_title: "Profiles ",
+                header_desc: "Welcome to your MyCentivizer Dashboard!",
+                onclick: loadUsers
+            },
+            {
+                item: 'Dashboard',
+                class_name: "fas fa-user-friends ",
+                defaultActive: window.location.pathname.includes('dashboard.html')? true: false,
+                header_title: "Profiles ",
+                header_desc: "Welcome to your MyCentivizer Dashboard!",
+                onclick: ()=>{ window.location.assign("dashboard.html");},
+            },
+            {
+                item: 'Leaderboard',
+                class_name: 'fas fa-medal',
+                defaultActive: window.location.pathname.includes('leaderboard.html')? true: false,
+                header_title: "Leaderboard",
+                header_desc: "Welcome to your MyCentivizer Dashboard!",
+                onclick: ()=>{
+                    if(window.location.pathname.includes('leaderboard.html'))
+                        loadBoard()
+                    else
+                        window.location.assign("leaderboard.html");
+                }
+            }
+        ];
+    else if(localStorage.getItem('userType') == 'user')
+        sidebar_items = [
+            {
+                item: 'Dashboard',
+                class_name: "fas fa-user-friends ",
+                defaultActive: window.location.pathname.includes('dashboard.html')? true: false,
+                header_title: "Profiles ",
+                header_desc: "Welcome to your MyCentivizer Dashboard!",
+                onclick: ()=>{ window.location.assign("dashboard.html");},
+            },
+            {
+                item: 'Leaderboard',
+                class_name: 'fas fa-medal',
+                defaultActive: window.location.pathname.includes('leaderboard.html')? true: false,
+                header_title: "Leaderboard",
+                header_desc: "Welcome to your MyCentivizer Dashboard!",
+                onclick: ()=>{
+                    if(window.location.pathname.includes('leaderboard.html'))
+                        loadBoard()
+                    else
+                        window.location.assign("leaderboard.html");
+                }
+            }
+        ];
     var sidebar_container = document.getElementById('main-side-bar');
     var logo = document.createElement('img');
     logo.setAttribute('class', 'menu');
@@ -89,7 +146,7 @@ $(document).ready(function () {
     });
     sidebar_container.appendChild(sidebar_menu);
     if(window.location.pathname.includes('index.html'))
-        sidebar_items.find(item=>item.item == 'Devices').onclick()
+        sidebar_items.find(item=>item.defaultActive == true).onclick()
     else if(window.location.pathname.includes('leaderboard.html'))
         sidebar_items.find(item=>item.item == 'Leaderboard').onclick()
 })
