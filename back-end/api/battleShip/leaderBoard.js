@@ -98,9 +98,7 @@ const {Sequelize} = require('sequelize');
                         ...req.body
                     },
                     order: [
-                        ['timestamp', 'DESC'],
-                        ['score', 'DESC']
-                    ],
+                        ['timestamp', 'DESC']                    ],
                 })
                 for(let session of sessions){
                     if(!leaderBoard[session.userId]){
