@@ -14,10 +14,14 @@ export default function Call(props) {
     const socket = useContext(SocketContext);
     let params = useParams()
     const history = useHistory();
-    const [client, setClient] = useState(null);
+    // const [client, setClient] = useState({});
     const [currStream, setStream] = useState();
     const [callAccepted, setCallAccepted] = useState(false);
     const [face, setFace] = useState(true);
+    // const [currState, setCurrState] = useState({client: {}, peer: {}});
+    var thispeer = {}
+    var gotAnswer = false;
+    var gotOffer = false;
 
     const sendCall = useSend()
     const revokeCall = useRevoke()
@@ -68,7 +72,7 @@ export default function Call(props) {
             if (userVideo.current) {
                 userVideo.current.srcObject = stream;
             }
-        }, [face]);
+        });
           
           
         socket.on('BackOffer', FrontAnswer)
@@ -93,16 +97,19 @@ export default function Call(props) {
             userVideo.current.srcObject.getTracks().forEach((t) => {
                 t.stop()
             })
+            // RemovePeer()
         }
-    }, [face])
+    }, [])
 
 
     /* SIMPLE PEER CONNECTIONS */
     //used to initialize a peer
     function InitPeer(type) {
         console.log("INIT PEER")
-        let peer = new Peer({
-            initiator: (type == 'init') ? true : false, stream: userVideo.current.srcObject, trickle: false, iceTransportPolicy: 'relay',
+        let vid = document.getElementById('streaming-video-id')
+        console.log(vid)
+        thispeer = new Peer({
+            initiator: (type == 'init') ? true : false, stream: vid.srcObject, trickle: false, iceTransportPolicy: 'relay',
             config: {
                 iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478?transport=udp' }, {
                     urls: "turn:turn.braintagger.com:3478",
@@ -112,67 +119,75 @@ export default function Call(props) {
             }
         })
         // if type is true true then we send request, else we wait
-        peer.on('stream', function (stream) {
+        thispeer.on('stream', function (stream) {
             // when we get stream from other user we will create another video
-            console.log("MAKE A NEW VIDEO")
-            setCallAccepted(true)
-            if (partnerVideo.current) {
+            console.log("MAKE A NEW VIDEO", stream)
+            // setCallAccepted(true)
+            // if (partnerVideo.current) {
                 partnerVideo.current.srcObject = stream;
-            }
-            setStream(peer.streams[0])
-            userVideo.current.srcObject = peer.streams[0];
-        })
-        peer.on('close', function () {
-            RemovePeer()
-            peer.destroy()
-        })
-        // peer.on('data', function (data) {
-        //     console.log("INIT PEER DATA")
-        //     let decodedData = new TextDecoder('utf-8').decode(data)
-        //     let peervideo = document.querySelector('#peerVideo')
-        //     peervideo.style.filter = decodedData
-        // })
+            // }
 
-        peer.on('error', err => {
+            let vid = document.getElementById('streaming-video-id2')
+            vid.srcObject = stream
+            setStream(thispeer.streams[0])
+            userVideo.current.srcObject = thispeer.streams[0];
+        })
+
+        thispeer.on('close', function () {
+            // RemovePeer()
+            thispeer.destroy()
+        })
+
+        thispeer.on('error', err => {
             console.log('ERROR DETECTED', err)
         })
-        return peer
+        return thispeer
     }
 
     //for peer of type init
     function MakePeer() {
         console.log("MAKE PEER")
-        setClient({...client, gotAnswer: false})
-        let peer = InitPeer('init')
-        peer.on('signal', function (data) {
+        // setClient({...client, gotAnswer: false})
+        InitPeer('init')
+        gotAnswer = false
+        thispeer.on('signal', function (data) {
             console.log("makepeer signal")
-            if (!client.gotAnswer) {
+            if (!gotAnswer) {
                 data.token = localStorage.getItem("token").split(" ")[1];
                 socket.emit('Offer', data)
             }
         })
-        setClient({...client, peer})
+        // setClient({...client, peer})
+        // setPeer(peer)
+        // thispeer = peer
 }
 
     //for peer of type not init
     function FrontAnswer(offer) {
-        console.log("FRONT ANSWER")
-        let peer = InitPeer('notInit')
-
-        peer.on('signal', (data) => {
-            console.log("frontanswer signal")
-            data.token = localStorage.getItem("token").split(" ")[1];
-            socket.emit('Answer', data)
-        })
-        peer.signal(offer)
-        setClient({...client, peer})
+        if (!gotOffer) {
+            console.log("FRONT ANSWER")
+            InitPeer('notInit')
+            
+            thispeer.on('signal', (data) => {
+                
+                    console.log("frontanswer signal", data)
+                    data.token = localStorage.getItem("token").split(" ")[1];
+                    socket.emit('Answer', data)
+                    
+                
+            })
+            gotOffer = true
+            thispeer.signal(offer)
+        }
+        // thispeer = peer
     }
 
     function SignalAnswer(answer) {
         console.log("Signal ANSWER")
-        setClient({...client, gotAnswer: true})
-        let peer = client.peer
-        peer.signal(answer)
+        // setClient({...client, gotAnswer: true})
+        gotAnswer = true
+        // currState.peer.signal(answer)
+        thispeer.signal(answer)
     }
 
     function SessionActive() {
@@ -181,10 +196,9 @@ export default function Call(props) {
     }
 
     function RemovePeer() {
-        console.log("REMOVE PEER")
-        if (client.peer) {
-            client.peer.destroy()
-        }
+        console.log("REMOVE PEER", thispeer)
+        thispeer.destroy()
+        console.log("REMOVE PEER FINISH")
     }
     
 
@@ -195,21 +209,24 @@ export default function Call(props) {
             </View>
             
             <View style={styles.selfie}>
-            {currStream && (face ? <VideoFront playsInline muted ref={userVideo} autoPlay /> : <VideoBack playsInline muted ref={userVideo} autoPlay />)}
+            {currStream && (face ? <VideoFront id='streaming-video-id' playsInline muted ref={userVideo} autoPlay /> : <VideoBack id='streaming-video-id' playsInline muted ref={userVideo} autoPlay />)}
                 {/* <View style={[styles.cam_bg, {position: "absolute"}]} >
                     <MdCameraswitch style={{fontSize: "150%"}} onClick={() => setFace(!face)}></MdCameraswitch>
                 </View> */}
             </View>
 
             <View style={styles.clientVideo}>
-                {callAccepted && <Video playsInline ref={partnerVideo} autoPlay />}
+                {/* {callAccepted &&  */}
+                <Video id='streaming-video-id2' playsInline ref={partnerVideo} autoPlay />
+                 {/* } */}
             </View>
             <View style={styles.icon_group}>
                 <View style={styles.icon_bg}>
                     <BsFillMicMuteFill style={{fontSize: "2rem"}} onClick={()=>partnerVideo.current.muted = !partnerVideo.current.muted}></BsFillMicMuteFill>
                 </View>
                 <View style={[styles.icon_bg, {backgroundColor: "#FF0000"}]}>
-                    <ImPhoneHangUp style={{fontSize: "2rem", color: "white"}} onClick={()=>history.goBack()}></ImPhoneHangUp>
+                    <ImPhoneHangUp style={{fontSize: "2rem", color: "white"}} onClick={
+                        ()=>{history.goBack()}}></ImPhoneHangUp>
                 </View>
                 <View style={styles.icon_bg}>
                     <BsFillCameraVideoOffFill style={{fontSize: "2rem"}} onClick={() => {
