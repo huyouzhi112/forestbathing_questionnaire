@@ -6,7 +6,7 @@ module.exports = {
     entry:  path.join(__dirname, "src", "index.js"),
     output: {
         path: path.join(__dirname, "build"),
-        filename: 'index_bundle.js',
+        filename: '[name].[contenthash].js',
         publicPath: '/'
     },
     module: {
@@ -64,11 +64,24 @@ module.exports = {
     ],
     watch: false,
     mode: "production",
-
+    optimization: {
+      moduleIds: 'deterministic',
+      runtimeChunk: 'single',
+      splitChunks: {
+        cacheGroups: {
+          vendor: {
+            test: /[\\/]node_modules[\\/]/,
+            name: 'vendors',
+            chunks: 'all',
+          },
+        },
+      },
+    },
     resolve: {
         alias: {
         'react-native$': 'react-native-web',
         },
     },
+    
     devtool: "source-map",
 }

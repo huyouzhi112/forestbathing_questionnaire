@@ -28,8 +28,10 @@ import {
 import { Image } from "react-native";
 import { SendMessage, loadChatHistory } from "../api-calls/data-api-calls"
 // import ChatNavigation from "./ChatNavigation"
+import {SocketContext, OnlinesContext} from '../socket.js';
 
 export class Chat extends Component {
+  static contextType = OnlinesContext;
   constructor(props) {
     window.addEventListener("beforeunload", (ev) => {
       ev.preventDefault();
@@ -45,7 +47,6 @@ export class Chat extends Component {
       recipient: this.props.location.state.recipient,
       chatHistory: [],
       inputMsg: "",
-      online: false,
       lastOnline: new Date(),
     };
   }
@@ -53,9 +54,6 @@ export class Chat extends Component {
   async componentDidMount() {
     // fetch data from database
     try {
-      // const unitId = "102"
-      // const userId = 'alicec95-3e07-45b3-8a6e-1ae9eef82308'
-      console.log("state:", this.state)
       const chatHistory = await loadChatHistory(this.state.recipientUnitId, this.state.recipientUserId)
       this.setState({ chatHistory: chatHistory })
     } catch (error) {
@@ -64,7 +62,6 @@ export class Chat extends Component {
   }
 
   renderChatHistory(chatHistory) {
-    console.log("render: ", chatHistory)
     const dataSource = chatHistory.map(data => {
       if (!data.type) return
       if (data.type === 'Text') {
@@ -121,7 +118,6 @@ export class Chat extends Component {
   }
 
   async handleSendMessage(message) {
-    console.log(this.state)
     let data = {
       userEmail: localStorage.getItem("email"),
       userFirstName: localStorage.getItem("first_name"),
@@ -132,7 +128,7 @@ export class Chat extends Component {
       message: message,
       date: new Date(),
     };
-    console.log("data:", data);
+
     await SendMessage(data)
     this.setState({
       chatHistory: [...this.state.chatHistory, {
@@ -166,7 +162,6 @@ export class Chat extends Component {
   // handle upload video
   handleUploadVideo = (e) => {
     const file = e.target.files[0];
-    console.log(e.target)
     if (!file) {
       return;
     }
@@ -184,7 +179,6 @@ export class Chat extends Component {
 
   // handle upload audio
   handleUploadAudio = () => {
-    console.log("handle upload audio 1:", this.state)
     const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/recordAudio`
     this.props.history.push({
       pathname: url,
@@ -199,6 +193,7 @@ export class Chat extends Component {
 
   render() {
     const recordBg = "white";
+    let isOnline = this.context.filter((element)=> element.id == this.state.recipient.id).length > 0;
     return (
       <div style={{overflowX: "hidden", height: "100%"}}>
         <input
@@ -228,13 +223,22 @@ export class Chat extends Component {
             }}
           >
             <TouchableOpacity
-              onPress={() => {
-                console.log("click resident image")
-
-                let url = `/dashboard/${this.props.match.params.userId}/residentProfile`
-                this.props.history.push(url)
-              }}
-            >
+                    onPress={()=>{
+                      console.log("click resident image")
+                      
+                      let url = (this.state.recipient.type && this.state.recipient.type === "unit") ? 
+                      `/dashboard/${this.state.recipient.id}/residentProfile`
+                      :
+                       `/dashboard/${this.props.match.params.userId}/residentProfile`
+                      this.props.history.push({
+                        pathname: url,
+                        state: { 
+                          recipient: this.state.recipient,
+                          recipientId: this.props.match.params.recipientId,
+                        }
+                      })
+                    }}
+                > 
               <Image
                 style={{
                   width: "60px",
@@ -245,7 +249,7 @@ export class Chat extends Component {
               />
             </TouchableOpacity>
 
-            {this.state.online &&
+            {isOnline &&
               <View
                 style={{
                   width: "13px",
@@ -267,14 +271,14 @@ export class Chat extends Component {
                 display: "flex",
                 flexDirection: "column"
               }}
-            >
-              {
-                (this.state.recipient.type && this.state.recipient.type === "unit") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.id}</b> : null
-              }
-              {
-                (this.state.recipient.type && this.state.recipient.type === "resident") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.first_name} {this.state.recipient.last_name}</b> : null
-              }
-              {this.state.online ? <b style={{ color: "green", position: "relative", bottom: "15%" }}>Online</b> :
+            > 
+            {
+               (this.state.recipient.type && this.state.recipient.type === "unit") ? <b style={{ fontSize: "1.25em" }}>{ this.state.recipient.id }</b> : null
+            }
+            {
+               (this.state.recipient.type && this.state.recipient.type === "resident") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.first_name} {this.state.recipient.last_name}</b> : null
+            }
+              {isOnline ? <b style={{ color: "green", position: "relative", bottom: "15%" }}>Online</b> :
                 <div
                   style={{
                     display: "flex",
@@ -320,7 +324,9 @@ export class Chat extends Component {
                       <button
                         type="button"
                         className="fileupload-button"
-                        onClick={() => { console.log("click face button") }}
+                        onClick={() => { 
+                          let isOnline = this.context.filter((element)=> element.id == this.state.recipient.id).length > 0;
+                        }}
                         aria-label="emoji-button"
                       >
                         <AiOutlineSmile size={30} color={'#237171'} />
@@ -336,7 +342,6 @@ export class Chat extends Component {
                             style={styles.inputText}
                             placeholder="Type your message"
                             placeholderTextColor="#737373"
-                            autoCapitalize="none"
                             onChangeText={(val) => {
                               this.setState({
                                 inputMsg: val,

@@ -19,7 +19,6 @@ export function postData(url = "", method, data = {}) {
     .then((response) => {
 
       if (!response.ok && response.status === 401 && !response.url.includes('login')) {
-        console.log(response.url)
         clearStorage();
         window.location.reload();
         throw Error("Unauthorized");
@@ -57,7 +56,6 @@ export function noBodyPostData(url = '', method) {
                 window.location.reload();
                 throw Error("Unauthorized");
               }
-              ////console.log(response)
               return response.json()
           })
           .then(handleErrors)
@@ -86,7 +84,6 @@ function createCSV(titles, data) {
   }
   csvString += "\n"
   let result = createCSVFromCompleteArray(titles, data)
-  // console.log(result)
   csvString += result
 
   let blob = new Blob([csvString], { type: "text/plain;charset=utf-8" })
@@ -98,7 +95,7 @@ function createCSV(titles, data) {
 */
 function createCSVFromCompleteArray(titles, data) {
   titles = Object.keys(titles);
-  result = ""
+  let result = ""
   for (const row of data) {
       for (const key of titles) {
           // need to do this incase there's a comma

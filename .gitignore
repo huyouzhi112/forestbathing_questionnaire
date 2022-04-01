@@ -1,4 +1,6 @@
 node_modules
+.history
+.vscode
 certification
 build
 .env
