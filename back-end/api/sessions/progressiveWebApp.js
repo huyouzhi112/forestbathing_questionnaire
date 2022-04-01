@@ -38,8 +38,11 @@ router.get('/data', async (req, res) => {
     console.log("which one");
     textData = await progressiveWebAppMsgs.findAll({
       where: {
-        recipientUnitId: unitId,
-        recipientUserId: userId
+        // Either the recipientUnitId matches or the recipientUserId matches
+        [Op.or]: {
+          recipientUnitId: unitId,
+          recipientUserId: userId
+        }
       },
       // We will do the sorting on frontend
       // order: [
@@ -53,8 +56,11 @@ router.get('/data', async (req, res) => {
 
     mediaData = await progressiveWebAppFiles.findAll({
       where: {
-        recipientUnitId: unitId,
-        recipientUserId: userId
+        // Either the recipientUnitId matches or the recipientUserId matches
+        [Op.or]: {
+          recipientUnitId: unitId,
+          recipientUserId: userId
+        }
       },
     });
   } else if (unitId) {

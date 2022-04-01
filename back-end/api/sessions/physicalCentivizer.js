@@ -34,8 +34,11 @@ const EPAUSQL = require('../../sql/src/models/external_paying_autonomous_user');
 const PhysicalUnitManagerSQL = require('../../sql/src/models/physical_unit_manager')
 const ResidentSQL = require('../../sql/src/models/long_term_care_models/resident')
 const {Op} = require("sequelize");
-const { peddleToDistanceMultiplier } = require('../../controllers/2racewithme/emailReport');
-
+const peddleToDistanceMultiplier = global.peddleToDistanceMultiplier;
+// So we can use it in two places
+const distancePerPedal =  global.peddleToDistanceMultiplier / 1000 // in km
+const gameData = require('../../controllers/2racewithme/gameData');
+const errors = require('../../controllers/errors');
 
 /**
  * Old route for recieving 2RaceWithMe event data.
@@ -112,7 +115,8 @@ router.post('/data', async function(req, res) {
                 row.ip_address = getipaddress.getIp(req)
             })
             const data_response = await race_with_me_data.bulkCreate(game_data.dataList);
-            return res.status(201).json({
+            const game_response = await gameData.createGames(game_data.dataList);
+            if (game_response && data_response) return res.status(201).json({
                 success: true,
                 message: "Data received successfully"
             })
@@ -376,16 +380,12 @@ router.get('/timeFilter/:dataType/:userId', checkAuth, async function(req, res) 
             });
         }
 
-    } catch(e){
-        console.log(e)
-        return res.status(500).json({
-            success: false,
-        })
+    } catch (err) {
+        console.log(err);
+        return errors.error_to_http(res, err);
     }
 });
 
-// So we can use it in two places
-const distancePerPedal = 0.010 // previously 0.00675 km
 async function getUserData(residentProfiles,unitDetails,timeFilterOptions = null){
     if( residentProfiles && residentProfiles.length > 0 && unitDetails && unitDetails.length > 0)
     {
@@ -523,7 +523,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
 
             //let firstTime = true;
             // set startDate as the Sunday of the week with first recorded data
-            let startDate = time;
+            let startDate = new Date(time);
             let emptyWeek = new Array(7).fill(0)
 
             let newWeekDataMinutes = [];
@@ -550,7 +550,6 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
             startDate.setHours(0, 0, 0) // set exact time to midnight local time
             
-
             userData.forEach(data=>{
                 if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
                 //if(video === "" && data.video_starts !== 0){
@@ -674,7 +673,6 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 startDate: userData[0].timestamp,
                 endDate: userData[userData.length - 1].timestamp
             }
-
             return res.status(200).json({
                 success: true,
                 userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays, startYear}
@@ -696,6 +694,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
 })
 
 router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
+
     try {
         if (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU) {
             return res.status(403).json({
@@ -711,82 +710,40 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
         }
         let date1 = new Date(req.query.startTime)
         let date2 = new Date(req.query.endTime)
-        // Next day
-        date2.setHours(0, 0, 0, 0);
-        date2.setDate(date2.getDate() + 1);
-        let data = [] 
+        // Next day (no need since alread handle in the gameData.getGames)
+        // date2.setHours(0, 0, 0, 0);
+        // date2.setDate(date2.getDate() + 1);
         const dataType = req.params.dataType
-        if (dataType == 'user-data') {
-            data = await race_with_me_data.findAll({
-                attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
-                where: {
-                    user_id: req.params.userId,
-                    timestamp: {
-                        // [Op.between]: [date1.toISOString(), date2.toISOString()]
-                        // Op.between: date1 <= data <= date2 but we want date1 <= data < date2 + 1
-                        [Op.gte]: date1, // lower bound, inclusive
-                        [Op.lt]: date2 // upper bound, exclusive 
-                    }
-                },
-                order: [
-                    ['timestamp', 'ASC']
-                ],
-            })
-        } else if (dataType == 'unit-data') {
-            data = await race_with_me_data.findAll({
-                attributes: ['ip_address', 'unit_id', 'user_id', 'video_title', 'timestamp', 'session_starts', 'video_starts', 'video_ends', 'pedals'],
-                where: {
-                    unit_id: req.params.userId,
-                    timestamp: {
-                        // [Op.between]: [date1.toISOString(), date2.toISOString()]
-                        [Op.gte]: date1, // lower bound, inclusive
-                        [Op.lt]: date2 // upper bound, exclusive 
-                    }
-                },
-                order: [
-                    ['timestamp', 'ASC']
-                ],
-            })
-        }
-        //Process data:
-        let videos = [];
-        let vid = 0;
-        for (let i = 0; i < data.length; i++) {
-            if (data[i].video_starts > 0) {
-                videos.push({
-                    ip_address: data[i].ip_address,
-                    unit_id: data[i].unit_id,
-                    user_id: data[i].user_id || "None",
-                    title: data[i].video_title,
-                    start_time: data[i].timestamp,
-                    pedals: data[i].pedals,
-                });
-            }
+        let videos = await gameData.getGames(req.params.userId, dataType, date1.getTime(), date2.getTime());
+        /* videos needs (TODO remove)
+        pedals_per_min
+        total_distance
+        duration
+        user_id
+        pedals
+        ip_address
+        user_id
+        title
+        start_time
+        */
+       // Rename properties
+       videos.forEach((vid) => {
+           vid.total_distance = vid.distance;
+           delete vid.distance;
+           vid.duration = vid.time_pedaling;
+           delete vid.time_pedaling;
+           vid.title = vid.video_title;
+           delete vid.video_title;
 
-            if (vid < videos.length) {
-                videos[vid].pedals += data[i].pedals; //slightly underestimates pedals
-                if (data[i].user_id) {
-                    videos[vid].user_id = data[i].user_id;
-                }
-                if (data[i].video_ends > 0) {
-                    let timeTaken = (data[i].timestamp - videos[vid].start_time) + 5000;
-                    videos[vid].duration = new Date(timeTaken).toISOString().substr(11, 8); //slightly overestimates duration to avoid 0 length showing up
-                    videos[vid].pedals_per_min = (videos[vid].pedals / (timeTaken / (1000 * 60))).toFixed(2);
-                    videos[vid].total_distance = (videos[vid].pedals * peddleToDistanceMultiplier).toFixed(2) + ' m';
-                    vid++;
-                }
-            }
-        }
+       })
         return res.status(200).json({
             success: true,
             report: videos
         })
     }
-    catch (e) {
-        console.log(e)
-        return res.status(500).json({
-            success: false,
-        })
+    catch (err) {
+        console.log(err);
+        return errors.error_to_http(res, err);
     }
 })
 module.exports = router;

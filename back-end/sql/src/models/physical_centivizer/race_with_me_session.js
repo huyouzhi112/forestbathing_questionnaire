@@ -1,5 +1,7 @@
 const Sequelize = require('sequelize');
 const sequelize = require('../../../database/connection')
+
+// Old table, replaced with race_with_me_games
 module.exports = sequelize.define('race_with_me_session', {
   session_id: {
     type: Sequelize.UUID,
