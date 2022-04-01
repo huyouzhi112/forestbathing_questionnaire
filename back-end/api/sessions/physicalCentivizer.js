@@ -523,7 +523,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
 
             //let firstTime = true;
             // set startDate as the Sunday of the week with first recorded data
-            let startDate = time;
+            let startDate = new Date(time);
             let emptyWeek = new Array(7).fill(0)
 
             let newWeekDataMinutes = [];
@@ -550,7 +550,6 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
             startDate.setHours(0, 0, 0) // set exact time to midnight local time
             
-
             userData.forEach(data=>{
                 if (video === '' && (data.video_starts > 0 || (data.video_title != null && data.video_title != curVideo))) { 
                 //if(video === "" && data.video_starts !== 0){
@@ -674,7 +673,6 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 startDate: userData[0].timestamp,
                 endDate: userData[userData.length - 1].timestamp
             }
-
             return res.status(200).json({
                 success: true,
                 userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays, startYear}
@@ -696,6 +694,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
 })
 
 router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
+
     try {
         if (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU) {
             return res.status(403).json({
@@ -711,9 +710,9 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
         }
         let date1 = new Date(req.query.startTime)
         let date2 = new Date(req.query.endTime)
-        // Next day
-        date2.setHours(0, 0, 0, 0);
-        date2.setDate(date2.getDate() + 1);
+        // Next day (no need since alread handle in the gameData.getGames)
+        // date2.setHours(0, 0, 0, 0);
+        // date2.setDate(date2.getDate() + 1);
         const dataType = req.params.dataType
         let videos = await gameData.getGames(req.params.userId, dataType, date1.getTime(), date2.getTime());
         /* videos needs (TODO remove)
