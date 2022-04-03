@@ -38,20 +38,20 @@ if (!TEST) {
 // Who will receive location-specific reports. has stucture: id(admin or unit), array of emails, report type name, reciever(s) name/identifier. Last two are optional, only id & email(s) are needed.
 let location_specific = [
     {
-        adminId: "6b26677d-e4d2-4b72-ba01-84c430d11920",
+        adminId: ["6b26677d-e4d2-4b72-ba01-84c430d11920"],
         emails: TEST ? [tester_email] : ['dbarton@ycc-cira.ca',tester_email],
         type: "YCC",
         name: "Debbie",
     },
     {
-        unitId: "007048",
-        emails: TEST ? [tester_email] : ['rsaintil@shannex.com',tester_email],
+        unitId: ["007048", "007067", "007066"],
+        emails: TEST ? [tester_email] : ['rsaintil@shannex.com','danica.maillet@umoncton.ca','caroline.lovens@umoncton.ca', tester_email],
         type: "Moncton",
         name: "Raymonde",
     },
     //For testing
     {
-        unitId: "12345678901234",
+        unitId: ["12345678901234"],
         emails: [tester_email],
         type: "LOCAL TEST",
         name: "Tester"
@@ -148,9 +148,13 @@ async function usage_email(timestamp) {
         for (const location of location_specific) {
             let loc_videos = [];
             if (location.adminId) {
-                loc_videos = await gameData.getGames(location.adminId, "admin-data", date1.getTime(), date2.getTime());
+                for(let i = 0; i < location.adminId.length; i++) {
+                    loc_videos.push(...await gameData.getGames(location.adminId[i], "admin-data", date1.getTime(), date2.getTime()));
+                }
             } else if (location.unitId) {
-                loc_videos = await gameData.getGames(location.unitId, "unit-data", date1.getTime(), date2.getTime());
+                for(let i = 0; i < location.unitId.length; i++) {
+                    loc_videos.push(...await gameData.getGames(location.unitId[i], "unit-data", date1.getTime(), date2.getTime()));
+                }
             }
             if(loc_videos.length == 0) continue;
             for(let i = 0; i<loc_videos.length; i++) {

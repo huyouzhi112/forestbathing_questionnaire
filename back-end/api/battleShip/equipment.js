@@ -45,7 +45,7 @@ const errors_list = require('../../controllers/errors');
  */
 router.get('/type', checkAuth, async function (req, res) {
     try {
-            if(req.userData.user_type != global.battle_ship.admin) {
+            if(req.userData.user_type != global.battle_ship.admin && req.userData.user_type != global.system) {
                 return res.status(403).json({
                     success: false,
                     message:"Unauthorized"
@@ -101,7 +101,7 @@ router.get('/type', checkAuth, async function (req, res) {
  */
  router.post('/type', checkAuth, async function (req, res) {
     try {
-            if(req.userData.user_type != global.battle_ship.admin) {
+            if(req.userData.user_type != global.battle_ship.admin && req.userData.user_type != global.system) {
                 return res.status(403).json({
                     success: false,
                     message:"Unauthorized"
@@ -161,7 +161,7 @@ router.get('/type', checkAuth, async function (req, res) {
  */
  router.post('/', checkAuth, async function (req, res) {
     try {
-            if(req.userData.user_type != global.battle_ship.admin) {
+            if(req.userData.user_type != global.battle_ship.admin && req.userData.user_type != global.system) {
                 return res.status(403).json({
                     success: false,
                     message:"Unauthorized"
@@ -219,7 +219,7 @@ router.get('/type', checkAuth, async function (req, res) {
  */
  router.get('/type/:unitId', checkAuth, async function (req, res) {
     try {
-            if(req.userData.user_type != global.battle_ship.user && req.userData.user_type != global.battle_ship.admin) {
+            if(req.userData.user_type != global.battle_ship.user && req.userData.user_type != global.battle_ship.admin && req.userData.user_type != global.system) {
                 return res.status(403).json({
                     success: false,
                     message:"Unauthorized"
