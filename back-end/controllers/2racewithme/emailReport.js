@@ -43,12 +43,12 @@ let location_specific = [
         type: "YCC",
         name: "Debbie",
     },
-    // {
-    //     unitId: ["007067"],
-    //     emails: TEST ? [tester_email] : ['rsaintil@shannex.com',tester_email],
-    //     type: "Moncton",
-    //     name: "Raymonde",
-    // },
+    {
+        unitId: ["007048", "007067", "007066"],
+        emails: TEST ? [tester_email] : ['rsaintil@shannex.com','danica.maillet@umoncton.ca','caroline.lovens@umoncton.ca', tester_email],
+        type: "Moncton",
+        name: "Raymonde",
+    },
     //For testing
     {
         unitId: ["12345678901234"],
