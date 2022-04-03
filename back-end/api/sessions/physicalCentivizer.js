@@ -317,7 +317,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             })
         }
 
-        let userData = gameData.getGames(req.params.userId, req.params.dataType, req.query.startTime, req.query.endTime);
+        let userData = await gameData.getGames(req.params.userId, req.params.dataType, req.query.startTime, req.query.endTime);
 
         // Follow the same logic as for the "/:dataType/:userId" route
         if (userData.length < 1) {
@@ -330,15 +330,15 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             const totalMapsDiscovered = Array.from(new Set(userData.map(data=>data.video_title))).filter(item=>item != null && !item.started_but_not_ended).length;
             // distancePerPedal changes a lot, safer to not use preprocessed distance:
             const distanceCovered = userData.map(data=>data.pedals).reduce((a, b) => a + b, 0) * distancePerPedal;
-            let totalTime = userData.map(data=>data.duration).reduce((a, b) => a + b, 0);
+            let totalTime = userData.map(data=>data.total_time).reduce((a, b) => a + b, 0);
             totalTime = 0.001 * totalTime / 60;
             let timesPlayed = userData.filter(item=>item != null && !item.started_but_not_ended).length;
-            let videoCounts = {};
-            let speedArrays = {};
+            let videos = {};
+            let speed = {};
             for (const video of userData) {
                 const name = video.video_title;
-                videoCounts[name] = videoCounts[name] ? videoCounts[name] + 1 : 1;
-                speedArrays[name] = gameData.getSpeedArray(video);
+                videos[name] = videos[name] ? videos[name] + 1 : 1;
+                speed[name] = await gameData.getSpeedArray(video);
             }
             
             
@@ -350,16 +350,12 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 startDate.setDate(startDate.getUTCDate() - startDate.getUTCDay())
             startDate.setHours(0, 0, 0) // set exact time to midnight local time
 
-            
-
-            let emptyWeek = new Array(7).fill(0);
-
             let newWeekDataMinutes = [];
             let newWeekDataSpeed = [];
             let newWeekDataSpeedInstances = [];
-            newWeekDataMinutes.push(emptyWeek)
-            newWeekDataSpeed.push(emptyWeek)
-            newWeekDataSpeedInstances.push(emptyWeek)
+            newWeekDataMinutes.push(new Array(7).fill(0))
+            newWeekDataSpeed.push(new Array(7).fill(0))
+            newWeekDataSpeedInstances.push(new Array(7).fill(0))
 
             let newYearDataMinutes = [];
             let newYearDataSpeed = [];
@@ -397,8 +393,8 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                 //     firstTime = false;
 
                 if (endTime > startTime) {
-                    newWeekDataMinutes[correspondingWeek][correspondingDay] += (endTime - startTime)/60000
-                    newWeekDataSpeed[correspondingWeek][correspondingDay] += video.pedals_per_min*peddleToDistanceMultiplier;
+                    newWeekDataMinutes[correspondingWeek][correspondingDay] += (endTime - startTime)/60000;
+                    newWeekDataSpeed[correspondingWeek][correspondingDay] += video.pedals_per_min*peddleToDistanceMultiplier/1000*60;
                     newWeekDataSpeedInstances[correspondingWeek][correspondingDay]++
 
                     if (endTime.getUTCFullYear() !== currYear) {
@@ -409,8 +405,8 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                         currYearIndex++
                     }
 
-                    newYearDataMinutes[currYearIndex][endTime.getUTCMonth()] += (endTime - startTime)/60000
-                    newYearDataSpeed[currYearIndex][endTime.getUTCMonth()] += video.pedals_per_min*peddleToDistanceMultiplier;
+                    newYearDataMinutes[currYearIndex][endTime.getUTCMonth()] += (endTime - startTime)/60000;
+                    newYearDataSpeed[currYearIndex][endTime.getUTCMonth()] += video.pedals_per_min*peddleToDistanceMultiplier/1000*60;
                     newYearDataSpeedInstances[currYearIndex][endTime.getUTCMonth()]++
 
                     //totalTime += endTime - startTime
@@ -437,7 +433,9 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             }
             return res.status(200).json({
                 success: true,
-                userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speedArrays,videoCounts,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays, startYear}
+                //userData:{timesPlayed,distanceCovered,totalMapsDiscovered,totalTime,speed,videos,dateDuration, //newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays, startYear}
+ 
+                userData:{timesPlayed,distanceCovered,totalMapsDiscovered, totalTime, speed, videos,dateDuration, newWeekDataMinutes, newWeekDataSpeed, newYearDataMinutes, newYearDataSpeed, sundays, startYear}
             });
         }
     } catch (err) {
@@ -714,22 +712,12 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
         }
         let date1 = new Date(req.query.startTime)
         let date2 = new Date(req.query.endTime)
-        // Next day (no need since alread handle in the gameData.getGames)
-        // date2.setHours(0, 0, 0, 0);
-        // date2.setDate(date2.getDate() + 1);
+        // Next day 
+        date2.setHours(0, 0, 0, 0);
+        date2.setDate(date2.getDate() + 1);
         const dataType = req.params.dataType
         let videos = await gameData.getGames(req.params.userId, dataType, date1.getTime(), date2.getTime());
-        /* videos needs (TODO remove)
-        pedals_per_min
-        total_distance
-        duration
-        user_id
-        pedals
-        ip_address
-        user_id
-        title
-        start_time
-        */
+        
        // Rename properties
        videos.forEach((vid) => {
            vid.total_distance = vid.distance;
@@ -740,6 +728,17 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
            delete vid.video_title;
 
        })
+       /* videos needs to include
+        pedals_per_min
+        total_distance
+        duration
+        user_id
+        pedals
+        ip_address
+        user_id
+        title
+        start_time
+        */
         return res.status(200).json({
             success: true,
             report: videos

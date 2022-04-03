@@ -288,12 +288,14 @@ async function getSpeedArray(video) {
             }
         },
         order: [
-            ['timesamp', 'ASC']
+            ['timestamp', 'ASC']
         ]
     });
+    data = data.map(row => row.dataValues);
     let speedArray = [];
     for(let i = 0; i < data.length; i++) {
-        speedArray.push(data.pedals*peddleToDistanceMultiplier*3600/5);
+        // Distance per second from 5 second interval, converted to m/h then to km/h
+        speedArray.push(data[i].pedals*peddleToDistanceMultiplier/5*3600/1000);
     }
     return speedArray;
 }
