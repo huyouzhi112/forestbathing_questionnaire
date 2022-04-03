@@ -379,7 +379,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
 
                 //let time = video.start_time;
                 
-                let dateGap = Math.floor(daysBetween(startTime, endTime)) // calculation based on startDate midnight local time and local time of video event
+                let dateGap = Math.floor(daysBetween(startDate, new Date(endTime))) // calculation based on startDate midnight local time and local time of video event
 
                 let arraysToAppend = 0;
                 if (Math.floor(dateGap/7) + 1 > newWeekDataMinutes.length)
@@ -418,6 +418,22 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
                     //startTime = 0
                 }
                 
+            }
+
+            // distance doesn't work for some reason, so it's done in dashboard.js
+            for (let i = 0; i < newWeekDataSpeed.length; i++) {
+                for (let j = 0; j < 7; j++) {
+                    if (newWeekDataSpeedInstances[i][j] !== 0) {
+                        newWeekDataSpeed[i][j] = newWeekDataSpeed[i][j]/newWeekDataSpeedInstances[i][j]
+                    }
+                }
+            }
+            for (let i = 0; i < newYearDataSpeed.length; i++) {
+                for (let j = 0; j < 12; j++) {
+                    if (newYearDataSpeedInstances[i][j] !== 0) {
+                        newYearDataSpeed[i][j] = newYearDataSpeed[i][j]/newYearDataSpeedInstances[i][j]
+                    }
+                }
             }
 
             // List of Sundays, since week data begins on a Sunday
