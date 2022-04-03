@@ -24,7 +24,7 @@ exports.battle_ship = {
     admin : "battleShipAdmin"
 }
 
-exports.peddleToDistanceMultiplier = 10;//3.14 * 0.25;
+exports.peddleToDistanceMultiplier = 10;//3.14 * 0.25; // In meters
 exports.physical_unit_status_returned = "Returned"
 exports.physical_unit_status_renter_awaiting_receival = "Awaiting Receival"
 exports.physical_unit_status_being_rented = "Being Rented"

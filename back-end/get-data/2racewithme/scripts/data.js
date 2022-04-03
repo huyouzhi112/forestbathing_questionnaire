@@ -1,15 +1,13 @@
 // API url
-// const API_PREFIX = 'http://localhost:8001/api/'
-// const BACKEND_URL = "http//localhost:8001"
-const API_PREFIX = 'https://braintagger.com:3001/api/'
-const BACKEND_URL = "https://braintagger.com:3001"
+const API_PREFIX = global.API_PREFIX;
+const BACKEND_URL = global.BACKEND_URL;
 
 let token = localStorage.getItem('token')
 if (!token) {
-    if (window.location.pathname.includes('gameData.html')) {
-        alert("Please login");
-        // We don't want to redirect to the dashboardLogin page since we have the login option on the current page
-    } else if(!window.location.pathname.includes('dashboardLogin.html')){
+    if (window.location.pathname.includes('gameData.html')) {
+        alert("Please login");
+        // We don't want to redirect to the dashboardLogin page since we have the login option on the current page
+    } else if(!window.location.pathname.includes('dashboardLogin.html')){
         alert("Please login")
         location.href = '../html/dashboardLogin.html'
     }
