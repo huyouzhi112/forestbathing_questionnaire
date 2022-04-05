@@ -340,6 +340,11 @@ router.get("/getMyProjects/:userID", async (req, res) => {
   };
 });
 
+router.get("/getAllProjects", async (req, res) => {
+  let data = await braintaggerResearcherProjects.findAll();
+  return res.status(200).json({success: true, data: data});
+});
+
 router.get("/deleteProjects/:projectID", async (req, res) => {
   if (req.params.projectID) {
     let data = await braintaggerResearcherProjects.destroy({
