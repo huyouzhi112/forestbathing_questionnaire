@@ -12,6 +12,10 @@ module.exports= sequelize.define("battleShipEquipmentType",{
     type: Sequelize.FLOAT,
     defaultValue: 1.0
   },
+  bluetoothEnabled: {
+    type: Sequelize.BOOLEAN,
+    default: false
+  },
  createdAt:Sequelize.DATE,
  updatedAt:Sequelize.DATE,
 })

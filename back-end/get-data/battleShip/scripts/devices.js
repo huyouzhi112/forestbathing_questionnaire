@@ -87,7 +87,19 @@ function createEquipmentTabContent(){
     childDiv.appendChild(getLabel('Power Coefficient'))
     childDiv.appendChild(coefficientElement)
     childDiv.append(getBreak())
-    
+    // sensor
+    let bluetoothEnaled = document.createElement('select')
+    bluetoothEnaled.setAttribute('id','bluetoothEnabled')
+    for (let item of [true,false]) {
+        var opt = document.createElement("option");
+        opt.value = item;
+        opt.innerHTML = item;
+        bluetoothEnaled.appendChild(opt)
+    }
+    childDiv.appendChild(getLabel('Is Bluetooth Enabled'))
+    childDiv.appendChild(bluetoothEnaled)
+    childDiv.append(getBreak())
+
     childDiv.appendChild(getButton(null,()=>addType(),'Add Equipment'))
     parent.appendChild(childDiv)
     return parent
@@ -138,10 +150,11 @@ async function addDevice() {
 async function addType() {
     const name = document.getElementById('equipmentName').value
     const coefficient = document.getElementById('coefficientName').value
+    const bluetoothEnabled = document.getElementById('bluetoothEnabled').value
     if (!name || !coefficient)
         alert('Enter valid details')
     else {
-        const response = await addEquipment({ name, coefficient })
+        const response = await addEquipment({ name, coefficient, bluetoothEnabled })
         alert(response.message)
         document.getElementById('equipmentName').value = ''
         await init();
