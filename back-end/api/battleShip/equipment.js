@@ -89,6 +89,8 @@ router.get('/type', checkAuth, async function (req, res) {
  *                 type: string
  *               coefficient:
  *                 type: number
+ *               bluetoothEnabled:
+ *                 type: boolean
  *     responses:
  *       200:
  *         description: Equipment type created successfully
@@ -112,7 +114,7 @@ router.get('/type', checkAuth, async function (req, res) {
                     success: false,
                     message:"Missing equipment name or coefficient"
                 })
-            const equipmentType = await EquipmentTypeSQL.create({name:req.body.name.toLowerCase(), coefficient: req.body.coefficient})
+            const equipmentType = await EquipmentTypeSQL.create({name:req.body.name.toLowerCase(), coefficient: req.body.coefficient, bluetoothEnabled: req.body.bluetoothEnabled || false})
             return res.status(200).json({
                 success: true,
                 message: 'Equipment type created successfully',
@@ -236,7 +238,8 @@ router.get('/type', checkAuth, async function (req, res) {
                 success: true,
                 message: 'Type fetched successfully',
                 equipment,
-                coefficient: equipmentType.coefficient
+                coefficient: equipmentType.coefficient,
+                bluetoothEnabled: equipmentType.bluetoothEnabled
             });
         } catch (error) {
             if ('errors' in error){
