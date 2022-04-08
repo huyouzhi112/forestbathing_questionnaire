@@ -131,7 +131,7 @@ export async function loadChatHistory(unitId, userId) {
           sendAt: new Date(record.createdAt)
         })
       } else {
-        const fileType = getMimeType(record.filename)
+        const fileType = getMimeType(record.filename.toLowerCase())
         const fileData = {
           id: record.id,
           title: record.title,
