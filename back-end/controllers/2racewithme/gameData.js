@@ -189,25 +189,12 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
         timeFilterOptions = null;
     }
     let userData = [];
+    let userFilter = null;
+    let unitFilter = null;
     if (dataType == 'user-data') {
-        const filterOptions = (timeFilterOptions === null) ? {user_id: userId} : 
-           {user_id: userId, start_time: timeFilterOptions};
-
-        userData = await race_with_me_games.findAll({
-            where: filterOptions,
-            order: [
-                ['start_time', 'ASC']
-            ]
-        });
+        userFilter = [userId];
     } else if (dataType == 'unit-data') {
-        const filterOptions = (timeFilterOptions === null) ? {unit_id: userId} :
-            {unit_id: userId, start_time: timeFilterOptions};
-        userData = await race_with_me_games.findAll({
-            where: filterOptions,
-            order: [
-                ['start_time', 'ASC']
-            ]
-        });
+        unitFilter = [userId];
     } else if (dataType == 'epau-data'){
         const epau = await EPAUSQL.findByPk(
             userId,
@@ -222,8 +209,8 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
             attributes:{exclude:['createdAt', 'updatedAt']}
         })
         unitDetails = unitDetails.map((unit)=>unit.dataValues);
-        userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions);
-        
+        userFilter = residentProfiles;
+        unitFilter = unitDetails;
     } else if (dataType == "admin-data"){
         const adminDetails = await AdminSQL.findByPk(userId);
         if(adminDetails.affiliationId){
@@ -238,12 +225,14 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
             attributes:{exclude:['createdAt', 'updatedAt']}
         })
         unitDetails = unitDetails.map((unit)=>unit.dataValues);
-        userData = await getUserData(residentProfiles,unitDetails,timeFilterOptions);
+        userFilter = residentProfiles;
+        unitFilter = unitDetails;
     } else if (dataType == "") {
-        userData = await getUserData(null,null,timeFilterOptions);
+        //userData = await getUserData(null,null,timeFilterOptions);
     } else {
         throw errors.unknown_data_type();
     }
+    userData = await getUserData(userFilter,unitFilter,timeFilterOptions);
     return userData;
 }
 
@@ -264,6 +253,7 @@ async function getUserData(residentProfiles = null,unitDetails = null,timeFilter
         delete filterOptions.user_id;
         delete filterOptions.unit_id;
     }
+    filterOptions.started_but_not_ended = 0;
     //console.log(filterOptions)
     return await race_with_me_games.findAll({
         where: filterOptions,
