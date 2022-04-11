@@ -563,7 +563,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                 WHERE studyId=:studyId
                 ) AS game
                 ON data.cognitiveCentivizerId=game.id
-                ORDER BY cognitiveCentivizerId, trialNum, reactionTime;`
+                ORDER BY startTime desc, cognitiveCentivizerId, trialNum, reactionTime;`
             break;
         case "41fbe28e-0def-4c9a-82d2-23a8e74a629b": // TAG-ME-MOOD
             selectQuery = `SELECT * FROM (
@@ -576,7 +576,7 @@ async function getStudyData(user_type, userID, studyId, participant) {
                 WHERE studyId=:studyId
                 ) AS game
                 ON data.cognitiveCentivizerId=game.id
-                ORDER BY cognitiveCentivizerId, trialNum, attemptNum;`
+                ORDER BY startTime desc, cognitiveCentivizerId, trialNum, attemptNum;`
             break;
         case "a0541493-092f-4f68-928d-e648d4d37048": // TAG-ME-BUTTON BOX 
             selectQuery = `SELECT * FROM (SELECT id, participantNumber, sessionNumber, studyId, startTime, endTime, name, finalScore
