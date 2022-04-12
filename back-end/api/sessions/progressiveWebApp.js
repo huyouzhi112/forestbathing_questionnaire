@@ -10,6 +10,7 @@ const getIpAddress = require("../../controllers/getIPaddress");
 const progressiveWebAppMsgs = require("../../sql/src/models/progressiveWebAppMsgs");
 const progressiveWebAppFiles =  require("../../sql/src/models/progressiveWebAppFiles");
 const Sequelize = require("sequelize");
+const {Op} = require("sequelize");
 
 // AWS set up
 const AWS = require('aws-sdk')
