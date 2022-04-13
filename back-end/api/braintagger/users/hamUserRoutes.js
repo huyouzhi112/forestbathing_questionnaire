@@ -14,7 +14,7 @@ const userDb = require("../../../sql/src/models/cognitive_centivizer_research/ha
 const { login: loginValidator, change_password } = require("../../../request-schemas/accounts/authenticate");
 const { celebrate } = require("celebrate");
 const { healthyAgeMart_user_POST_schema } = require("../../../request-schemas/accounts/signup_edit");
-const { signUpHamUser, updateHamUser, updatePremiumPeriod,  } = require("../../../controllers/braintagger/hamController");
+const { signUpHamUser, updateHamUser, updatePremiumPeriod, updatePremiumPeriodForRefund,  } = require("../../../controllers/braintagger/hamController");
 const { logout } = require("../../../controllers/logout");
 const checkAuth = require("../../../middleware/check-auth");
 const shopifyVertify = require("../../../middleware/shopifyVertify");
@@ -73,6 +73,14 @@ router.post('/webhook/payment', shopifyVertify, async (req, res) => {
   const { email } = req.body.customer;
   const lineItems = req.body.line_items; // we can grab the product id and variant id
   updatePremiumPeriod(email, lineItems, res);
+});
+
+router.post('/webhook/refund', shopifyVertify, async (req, res) => {
+  // Grab the email and items
+  const { email } = req.body.customer;
+  // Grab the item in the refund list so we can update the time according to it
+  const refunds = req.body.refunds;
+  updatePremiumPeriodForRefund(email, refunds, res);
 });
 
 
