@@ -172,8 +172,8 @@ const updatePremiumPeriod = async (email, lineItems, res) => {
     // Now if the user exists, then we should active the premium period
     let today = new Date();
     if (existingUser) {
-      // If the premiumEndDate is null or is < today, then it means the user is deactived. So we can start the premium period from today.
-      if (!existingPeriod.premiumEndDate || new Date(existingPeriod.premiumEndDate) < today) {
+      // If the premiumEndDate is null, then it means the user is deactived. So we can start the premium period from today.
+      if (!existingPeriod.premiumEndDate) {
         today.setMonth(today.getMonth() + existingPeriod.numMonthlySubscriptions);
       } else {
         // User is still in the premium period, so we will directly update the months
@@ -192,9 +192,62 @@ const updatePremiumPeriod = async (email, lineItems, res) => {
 }
 
 
+/**
+ * 
+ * @param {String} email Customer's email address
+ * @param {List[Object]} refundList A list of object. Check productCancelledSampleData.js with the refunds field.
+ * @param {Response} res Response object 
+ */
+const updatePremiumPeriodForRefund = async (email, refundList, res) => {
+  try {
+    const existingPeriod = await userPremiumPeriodDb.findOne({ where: { email }});
+
+    if (existingPeriod) {
+      // Number of subscription needs for the refund
+      let numSub = 0;
+
+      // User has not started their premium period yet, then just update the counter by -1
+      for (const refundObject of refundList) {
+        for (const item of refundObject.refund_line_items) {
+          const { product_id, variant_id } = item.line_item;
+          if (product_id == "6804627488827" && variant_id == "40136412397627") {
+            numSub ++;
+          }
+        }
+      }
+
+      // If existingPeriod date - numSub month is still >= today, then update it to the existingPeriod date
+      const today = new Date();
+      // Update the month
+      let premiumEndDate = new Date(existingPeriod.premiumEndDate);
+      if (premiumEndDate > today) {
+        premiumEndDate.setMonth(premiumEndDate.getMonth() - numSub);
+        if (premiumEndDate < today) {
+          existingPeriod.premiumEndDate = today;
+        } else {
+          existingPeriod.premiumEndDate = premiumEndDate;
+        }
+        // Prevents if value is less than 0
+        existingPeriod.numMonthlySubscriptions = Math.max(existingPeriod.numMonthlySubscriptions - numSub, 0);
+        await existingPeriod.save();
+      }
+    }
+    return res.status(200).json({
+      success: true,
+      message: "Updated successfully."
+    });
+  } catch (err) {
+    console.error(err);
+    errors_list.general(res, err);
+  }
+};
+
+
+
 module.exports = {
   signUpHamUser,
   updateHamUser,
   updatePremiumPeriod,
-  getPremiumEndDate
+  getPremiumEndDate,
+  updatePremiumPeriodForRefund
 };
