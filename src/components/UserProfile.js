@@ -19,7 +19,7 @@ export default function UserProfile(props) {
         setRelationship("Brenda's Granddaughter")
         setBirthday("1 January 1999")
         setDescription('"Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat."')
-        setJointime("1 Octiber 2021")
+        setJointime("1 October 2021")
         setStatus("online")
     })
 
