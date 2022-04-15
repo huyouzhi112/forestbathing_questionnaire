@@ -53,7 +53,7 @@ router.route('/:EPAUID/minimized')
                 try {
                     const epau = await EPAUSQL.findByPk(
                         req.params.EPAUID,
-                        { attributes: { exclude: ['createdAt', 'updatedAt', 'salt', 'saltedHash'] } }
+                        { attributes: { exclude: ['updatedAt', 'salt', 'saltedHash'] } }
                     );
                     if (!epau) {
                         return res.status(404).json({
