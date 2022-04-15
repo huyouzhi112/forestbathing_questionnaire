@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { TouchableOpacity, TouchableWithoutFeedback, StyleSheet, View, TextInput, SafeAreaView, Text, Image } from 'react-native'
 import { AiOutlineLeft, AiOutlineSmile, AiTwotoneAudio, AiFillCaretRight, AiFillPlayCircle, AiFillPauseCircle } from "react-icons/ai";
 // import ChatNavigation from "./ChatNavigation"
@@ -6,10 +6,9 @@ import { useLocation, useHistory } from "react-router-dom";
 import { uploadFile } from "../api-calls/data-api-calls";
 
 export default function SendMedia(props) {
-    const [title, setTitle] = useState("")
-
     const location = useLocation();
     const history = useHistory();
+    let inputTextRef = useRef(null);
 
     useEffect(() => {
         console.log("state:", location.state)
@@ -42,6 +41,7 @@ export default function SendMedia(props) {
 
         // uploading to s3 bucket
         let user_id = localStorage.getItem("_id");
+        let title = inputTextRef.current.value
 
         // upload images by loop over all pictures
         try {
@@ -81,6 +81,7 @@ export default function SendMedia(props) {
         let file = location.state.data
         // uploading to s3 bucket
         let userId = localStorage.getItem("_id");
+        let title = inputTextRef.current.value
 
         // upload video
         try {
@@ -117,6 +118,7 @@ export default function SendMedia(props) {
 
         // uploading to s3 bucket
         let userId = localStorage.getItem("_id");
+        let title = inputTextRef.current.value
 
         // upload audio
         try {
@@ -183,19 +185,20 @@ export default function SendMedia(props) {
                 <View style={styles.inputContainer}>
                     <View style={styles.inputView}>
                         <TextInput
+                            ref={inputTextRef}
                             autoCapitalize="none"
                             autoCorrect={false}
                             autoComplete={false}
                             style={styles.inputText}
                             placeholder="Add a title"
                             placeholderTextColor="#737373"
-                            onChangeText={(val) => setTitle(val)}
-                            value={title}
                         />
                     </View>
                     <TouchableOpacity
                         style={styles.inputButton}
-                        onPress={() => { handleUploadFile() }}
+                        onPress={() => { 
+                            handleUploadFile() 
+                        }}
                     >
                         <AiFillCaretRight size={30} color={'white'}></AiFillCaretRight>
                     </TouchableOpacity>
