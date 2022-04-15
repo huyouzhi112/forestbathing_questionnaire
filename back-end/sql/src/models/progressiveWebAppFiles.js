@@ -10,6 +10,10 @@ id: {
     primaryKey: true,
     allowNull: false,
 },
+userId: {
+  type: Sequelize.STRING,
+  allowNull: true
+},
 userEmail: {
     type: Sequelize.STRING,
     allowNull: false
