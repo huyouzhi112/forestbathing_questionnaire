@@ -38,6 +38,7 @@ const peddleToDistanceMultiplier = global.peddleToDistanceMultiplier;
 // So we can use it in two places
 const distancePerPedal =  global.peddleToDistanceMultiplier / 1000 // in km
 const gameData = require('../../controllers/2racewithme/gameData');
+const emailReport = require('../../controllers/2racewithme/emailReport')
 const errors = require('../../controllers/errors');
 
 /**
@@ -322,7 +323,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             })
         }
 
-        let userData = await gameData.getGames(req.params.userId, req.params.dataType, req.query.startTime, req.query.endTime);
+        let userData = await gameData.getGames(req.params.userId, req.params.dataType);
 
         // Follow the same logic as for the "/:dataType/:userId" route
         if (userData.length < 1) {
@@ -343,7 +344,7 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
             for (const video of userData) {
                 const name = video.video_title;
                 videos[name] = videos[name] ? videos[name] + 1 : 1;
-                speed[name] = await gameData.getSpeedArray(video);
+                speed[name] = await gameData.getSpeedArray(video.unit_id,video.start_time,video.end_time);
             }
             
             
@@ -463,8 +464,26 @@ router.get('/:dataType/:userId',checkAuth, async function(req, res)  {
     }
 })
 
-router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
+router.get('/speed/:unitId/:startTime/:endTime',checkAuth, async function(req, res)  {
+    try {
+        if  (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU ) {
+            return res.status(403).json({
+                success: false,
+                message:"Unauthorized"
+            })
+        }
+        let speed = await gameData.getSpeedArray(req.params.unitId,req.params.startTime,req.params.endTime);
+        return res.status(200).json({
+            success: true,
+            speed:{speed}
+        });
+    } catch (err) {
+        console.log(err);
+        return errors.error_to_http(res, err);
+    }
+})
 
+router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
     try {
         if (req.userData.user_type != global.admin && req.userData.user_type != global.EPAU) {
             return res.status(403).json({
@@ -483,33 +502,13 @@ router.get('/report/:dataType/:userId', checkAuth, async function (req, res) {
         // Next day 
         date2.setHours(0, 0, 0, 0);
         date2.setDate(date2.getDate() + 1);
-        const dataType = req.params.dataType
-        let videos = await gameData.getGames(req.params.userId, dataType, date1.getTime(), date2.getTime());
-        
-       // Rename properties
-       videos.forEach((vid) => {
-           vid.total_distance = vid.distance;
-           delete vid.distance;
-           vid.duration = vid.time_pedaling;
-           delete vid.time_pedaling;
-           vid.title = vid.video_title;
-           delete vid.video_title;
 
-       })
-       /* videos needs to include
-        pedals_per_min
-        total_distance
-        duration
-        user_id
-        pedals
-        ip_address
-        user_id
-        title
-        start_time
-        */
+        let videos = await gameData.getGames(req.params.userId, req.params.dataType, date1.getTime(), date2.getTime());
+        let csvString = await emailReport.make2rwmCSV(videos); //TODO move this function out of emailReport
+        
         return res.status(200).json({
             success: true,
-            report: videos
+            report: csvString
         })
     }
     catch (err) {

@@ -167,10 +167,10 @@ function createTitlesForEntity(entity_type, minimized) {
             return { first_name: "First Name", last_name: "Last Name" }
         }
         return { id:'researcherId', first_name: "First Name", last_name: "Last Name", email: "Email" }
-    } else if (entity_type == global.units) {
-        return{ id:"Unit ID" }
     } else if (entity_type == global.battleShipUser) {
         return { id: "User ID", username: "Username" }
+    } else if (entity_type == global.admin) {
+        return { id: "Admin ID", /*username: "Username" */}
     }
 }
 function createListHTML(entities, titles, listId, thereCanOnlyBeOne, buttonClickFunctionCreator, rowClickFunctionCreator) {

@@ -144,7 +144,7 @@ Date.prototype.isValid = function () {
  * @param {number} endTime The end time of the video in ms
  * @returns An array of JSON's desciribing each video watched.
  */
-async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
+async function getGames(userId, dataType, startTime = null, endTime = null) {
     let timeFilterOptions;
     let residentProfiles = []
     let unitDetails = []
@@ -192,9 +192,9 @@ async function getGames(userId, dataType, startTime = 0, endTime = Date.now()) {
     let userFilter = null;
     let unitFilter = null;
     if (dataType == 'user-data') {
-        userFilter = [userId];
+        userFilter = [{id: userId}];
     } else if (dataType == 'unit-data') {
-        unitFilter = [userId];
+        unitFilter = [{id: userId}];
     } else if (dataType == 'epau-data'){
         const epau = await EPAUSQL.findByPk(
             userId,
@@ -264,17 +264,19 @@ async function getUserData(residentProfiles = null,unitDetails = null,timeFilter
 }
 
 /**
- * Gets the speed array for a video given it's details.
- * @param {JSON} video Represents one video/row of race_with_me_games
- * @returns An array of that video's speeds
+ * Gets the speed array for a video playthrough given its details.
+ * @param {String} unit_id
+ * @param {number} start_time 
+ * @param {number} end_time 
+ * @returns An array of that video's speeds (in km/h)
  */
-async function getSpeedArray(video) {
+async function getSpeedArray(unit_id, start_time, end_time) {
     let data = await race_with_me_data.findAll({
         where: {
-            'unit_id': video.unit_id,
+            'unit_id': unit_id,
             'timestamp': {
-                [Op.gte]: video.start_time, // lower bound, inclusive
-                [Op.lte]: video.end_time // upper bound, inclusive
+                [Op.gte]: start_time, // lower bound, inclusive
+                [Op.lte]: end_time // upper bound, inclusive
             }
         },
         order: [

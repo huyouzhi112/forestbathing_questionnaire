@@ -15,12 +15,14 @@ if (!token) {
 
 async function downloadCSV(startTime, endTime) {
     try {
-        const pathname = (localStorage.getItem('entityType') == 'unit') ? 'unit-data' : 'user-data';
+        const pathname = getDataPathname();
         const response = await noBodyPostData(`physical-centivizer/report/${pathname}/${localStorage.getItem("longUserID")}?startTime=${startTime}&endTime=${endTime}`, "GET");
         if (response.report.length != 0) {
-            let titles = {}, report = response.report;
-            Object.keys(report[0]).forEach((title) => titles[title] = title)
-            return createCSV(titles, report, false)
+            // let titles = {}, 
+            // let videos = response.report;
+            // Object.keys(report[0]).forEach((title) => titles[title] = title)
+            let blob = new Blob([response.report], { type: "text/plain;charset=utf-8" });
+            return blob;
         }
         else
             alert("No data found.")
@@ -32,7 +34,7 @@ async function downloadCSV(startTime, endTime) {
 }
 async function getResidentDataWithTimeFilter(startTime = '', endTime = '') {
     try {
-        const pathname = (localStorage.getItem('entityType') == 'unit') ? 'unit-data' : 'user-data';
+        const pathname = getDataPathname();
         const longID = await noBodyPostData(`physical-centivizer/timeFilter/${pathname}/${localStorage.getItem("longUserID")}?startTime=${startTime}&endTime=${endTime}`, "GET");
         if (!longID.userData) {
             // Either no data or invalid date
@@ -45,14 +47,25 @@ async function getResidentDataWithTimeFilter(startTime = '', endTime = '') {
     }
 }
 
+/**
+ * Get's the path value for the current entity's type.
+ * @returns String pathname of data type
+ */
+function getDataPathname() {
+    let pathname = ""
+    if(localStorage.getItem('entityType') == 'unit'){
+        pathname = "unit-data"
+    }else if(localStorage.getItem('entityType') == 'admin'){
+        pathname = "admin-data";
+    } else {
+        pathname = "user-data";
+    }
+    return pathname
+}
+
 async function getResidentData() {
     try {
-        let pathname = ""
-        if(localStorage.getItem('entityType') == 'unit'){
-            pathname = "unit-data"
-        }else{
-            pathname = "user-data"
-        }
+        let pathname = getDataPathname();
         const longID = await noBodyPostData(`physical-centivizer/${pathname}/${localStorage.getItem("longUserID")}`, "GET");
         if(!longID.userData){
             alert("User Does not have any data")
@@ -89,7 +102,8 @@ async function getResidentsOfAdmin() {
         const res = await noBodyPostData(`admin/${localStorage.getItem("userID")}/residents`, "GET")
         console.log(res)
         return { residentProfiles : res.residentProfiles,
-            unitDetails : res.unitDetails
+            unitDetails : res.unitDetails,
+            adminDetails : [{id : localStorage.getItem("userID")}]
         };
     }catch(e){
         alert(e.message)

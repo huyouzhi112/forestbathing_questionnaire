@@ -193,25 +193,10 @@ async function usage_email(timestamp) {
             usernameMap[user.id] = user.username;
         }
 
-        let converter = function (video) {
-            let newVid = {};
-            newVid.ip_address = video.ip_address;
-            newVid.unit_id = video.unit_id;
-            newVid.user_id = video.user_id ? video.user_id : "None";
-            //newVid.username = video.user_id ? usernameMap[video.user_id] : "None";
-            newVid.title = video.video_title;
-            newVid.start_time = video.start_time;
-            newVid.pedals = video.pedals;
-            newVid.time_pedaling = new Date(video.time_pedaling).toISOString().slice(14, -5);
-            //newVid.duration = new Date(video.total_time).toISOString().slice(14, -5);
-            newVid.pedals_per_min = video.pedals_per_min.toFixed(2);
-            newVid.total_distance = video.distance.toFixed(2);
-            return newVid;
-        }
         for(let i = 0; i<videos.length; i++) {
             delete videos[i].username;
-            delete videos[i].duration;
-            videos[i] = converter(videos[i]);
+            //delete videos[i].duration;
+            videos[i] = transformVideoData(videos[i],usernameMap);
         }
 
 
@@ -238,13 +223,8 @@ async function usage_email(timestamp) {
                     }
                 }
                 if(loc_videos.length == 0) continue;
-                for(let i = 0; i<loc_videos.length; i++) {
-                    loc_videos[i] = converter(loc_videos[i]);
-                }
-                
-                let loc_header = ['Unit ID','User ID','Video Title','Start Time','Pedals','Duration','Pedals per Minute','Total Distance'];
 
-                let loc_email_csv = makeCSV(loc_videos, loc_header, ["ip_address"])
+                let loc_email_csv = await make2rwmCSV(loc_videos)
 
                 let email_html = `<!DOCTYPE html>
                     <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -292,6 +272,27 @@ async function usage_email(timestamp) {
 }
 
 /**
+ * Converts one video's info from the output of gameData.getGames to the desired format
+ * @param {Json} video 
+ * @returns Json with the desired properties
+ */
+function transformVideoData (video, usernameMap) {
+    let newVid = {};
+    newVid.ip_address = video.ip_address;
+    newVid.unit_id = video.unit_id;
+    //newVid.user_id = video.user_id ? video.user_id : "None";
+    newVid.username = video.user_id && usernameMap? usernameMap[video.user_id] : "None";
+    newVid.title = video.video_title;
+    newVid.start_time = video.start_time;
+    newVid.pedals = video.pedals;
+    newVid.time_pedaling = new Date(video.time_pedaling).toISOString().slice(14, -5);
+    //newVid.duration = new Date(video.total_time).toISOString().slice(14, -5);
+    newVid.pedals_per_min = video.pedals_per_min.toFixed(2);
+    newVid.total_distance = video.distance.toFixed(2);
+    return newVid;
+}
+
+/**
  * Creates a string representation of a csv given an array of jsons. Note that it only fixes commas, not double quotes or stranger characters.
  * @param {Array.<Json>} arrOfJsons The game data
  * @param {Array.<string>} header The headers for the csv
@@ -321,7 +322,30 @@ function makeCSV(arrOfJsons, header, ignoreCols=[]) {
     arrOfJsons.forEach(function(item){
         csvContent += objectToCSVRow(item);
     }); 
-    return csvContent
+    return csvContent;
+}
+
+/**
+ * Returns a nicely formatted string representation of a csv for an array of 2wrm videos
+ * @param {Array.<JSON>} videos 
+ */
+async function make2rwmCSV(videos) {
+    let residentIds = [];
+    videos.forEach((vid) => {
+        if (!(vid.user_id in residentIds)) residentIds.push(vid.user_id);
+    })
+    let users = await residents.findAll({attributes: ['id', 'username'], where: {id: {[Op.in]: residentIds}}});
+    let usernameMap = {};
+    //console.log(users)
+    for (const user of users) {
+        usernameMap[user.id] = user.username;
+    }
+    for(let i = 0; i<videos.length; i++) {
+        videos[i] = transformVideoData(videos[i], usernameMap);
+    }
+    
+    let loc_header = ['Unit ID','User ID','Video Title','Start Time','Pedals','Duration','Pedals per Minute','Total Distance'];
+    return makeCSV(videos, loc_header, ["ip_address"]);
 }
 
 /**
@@ -420,3 +444,4 @@ function createEmailHTML(date, data_string, type, name = "") {
 
 module.exports.usage_email = usage_email;
 module.exports.custom_csv_email = custom_csv_email;
+module.exports.make2rwmCSV = make2rwmCSV;
