@@ -26,7 +26,7 @@ const swaggerDefinition = {
   },
   servers: [
     {
-      url: 'https://braintagger.com:3001/',
+      url: 'https://api.braintagger.com/',
       description: 'Production server',
     },
   ],

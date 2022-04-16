@@ -1,8 +1,8 @@
 // Can't use .env variables here I don't think
 //  const API_PREFIX = 'http://localhost:3001/api/'
 //  const BACKEND_URL = "http//localhost:3001"
- const API_PREFIX = 'https://braintagger.com:3001/api/'
- const BACKEND_URL = "https://braintagger.com:3001"
+ const API_PREFIX = 'https://api.braintagger.com/api/'
+ const BACKEND_URL = "https://api.braintagger.com"
  let global = {
      cognitiveresearcher:"cognitiveresearcher",
      game_data_list:"game_data_list",
