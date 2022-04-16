@@ -1,0 +1,393 @@
+"use strict";
+
+const express = require('express');
+const router = express.Router();
+
+//Connect to Database
+const EPAUSQL = require('../sql/src/models/external_paying_autonomous_user');
+const AdminSQL = require('../sql/src/models/long_term_care_models/admin')
+const AffiliationSQL = require('../sql/src/models/long_term_care_models/affiliation')
+const ResidentSQL = require('../sql/src/models/long_term_care_models/resident')
+const GroupSQL = require('../sql/src/models/long_term_care_models/group')
+const StaffSQL = require('../sql/src/models/long_term_care_models/staff')
+const canViewGroupsStaffsResidentsInAffiliation = require('../middleware/canViewGroupsStaffsResidentsInAffiliation')
+const {Joi,celebrate} =require('celebrate');
+const RequestValidation = require('../request-schemas/affiliations/affiliation')
+const sequelize = require('../sql/database/connection')
+
+const helper  = require('../functions/helper')
+const errors_list = require('../controllers/errors');
+const global = require('../controllers/globals');
+
+
+const Sequelize = require("sequelize")
+const Op = Sequelize.Op;
+const friendHelper = require('../controllers/friend')
+
+function deleteSaltAndHash(user){
+    user.salt = '';
+    user.saltedHash = '';
+    return user;
+}
+
+
+async function createAffiliation(req){
+    return  await AffiliationSQL.create({
+
+        affiliation_name: req.body.affiliation_name,
+        address: req.body.address || '',
+        num_of_units: req.body.num_of_units || 0,
+        num_of_ppl_dementia: req.body.num_of_ppl_dementia || 0,
+
+        // original_admin_id:req.userData.userID,
+
+        permission_staff_create_group:req.body.permission_staff_create_group,
+        permission_staff_edit_group:req.body.permission_staff_edit_group,
+        permission_staff_delete_group:req.body.permission_staff_delete_group,
+
+        permission_staff_only_view_groups_and_residents_apart_of:req.body.permission_staff_only_view_groups_and_residents_apart_of,
+        
+        permission_staff_create_linked:req.body.permission_staff_create_linked,
+        permission_staff_edit_linked:req.body.permission_staff_edit_linked,
+        permission_staff_delete_linked:req.body.permission_staff_delete_linked,
+
+        permission_staff_create_resident:req.body.permission_staff_create_resident,
+        permission_staff_edit_resident:req.body.permission_staff_edit_resident,
+        permission_staff_delete_resident:req.body.permission_staff_delete_resident,
+        
+        permission_staff_create_staff:req.body.permission_staff_create_staff,
+        permission_staff_edit_staff:req.body.permission_staff_edit_staff,
+        permission_staff_delete_staff:req.body.permission_staff_delete_staff,
+    });
+}
+// Only System admin
+router.route('/')
+    // Add new affiliation
+    .post(celebrate({body:RequestValidation.affiliations_POST_schema}), async function(req, res) {
+        try {
+            if (!req.body.affiliation_name) {
+                return errors_list.affiliation_name_missing(res);
+            }
+            if (req.userData.user_type === global.admin) {
+                    const admin = await AdminSQL.findByPk(req.userData.userID);
+                    if(!admin){
+                        return res.status(404).json({
+                            success:false,
+                            message:"Unable to fetch adminID:" + req.userData.userID
+                        })
+                    }
+                    if (admin.affiliationId) {
+                        return errors_list.affiliation_already_assigned(res);
+                    } 
+                    const affiliation = await createAffiliation(req)
+
+                    await affiliation.setAdmin(admin)
+                    return res.status(200).json({
+                        success: true,
+                        message: 'Affiliation successfully created',
+                        id: affiliation.id,
+                        affiliation_name: affiliation.affiliation_name
+                    });
+            } else if (req.userData.user_type === global.system) {
+                const affiliation = await createAffiliation(req)
+                return res.status(200).json({
+                    success: true,
+                    message: 'Affiliation successfully created',
+                    id: affiliation.id,
+                    affiliation_name: affiliation.affiliation_name
+                });
+
+            } else {
+                return errors_list.unauthorized(res);
+            }
+        } catch (error) {
+            return errors_list.general(res, error);
+        }
+    })
+
+// Only System Admin and Admin
+ router.route('/:affiliation_id')
+    // Get the affiliation
+    .get(celebrate({
+            params: Joi.object().keys({ 
+                affiliation_id :Joi.string().length(36).required()
+            }),
+        }), 
+        
+        async function(req, res) {
+        if (req.userData.user_type === global.system) {
+            try {
+                const affiliation = await AffiliationSQL.findByPk(req.params.affiliation_id);
+                if (!affiliation) {
+                    return res.status(404).json({
+                        success: false,
+                        message: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
+                    });
+                }
+                return res.status(200).json({
+                    success: true,
+                    affiliation: affiliation
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+        } else if (req.userData.user_type) {
+            try {
+                const affiliation = await AffiliationSQL.findByPk(req.params.affiliation_id);
+                if (!affiliation) {
+                    return res.status(404).json({
+                        success: false,
+                        message: 'Unable fetch affiliation ID: ' + req.params.affiliation_id
+                    });
+                }
+                let you 
+                let DB
+                if(req.userData.user_type === global.admin){
+                    DB = AdminSQL
+                }
+                // else if(req.userData.user_type === global.resident){
+                //     DB = ResidentSQL
+                // }
+                // else if(req.userData.user_type === global.staff){
+                //     DB = StaffSQL
+                // }
+                // else if(req.userData.user_type === 'LinkedAccounts'){
+                //     DB = LinkedAccountSQL
+                // }
+                else{
+                    return res.status(401).json({
+                        success: false,
+                        message: 'Unauthorized',
+                    });
+                }
+                you = await DB.findByPk(req.userData.userID)
+                if(!you){
+                    return res.status(404).json({
+                        success: false,
+                        message: 'Unable fetch your ID: ' + req.userData.userID
+                    });
+                }
+                if (you.affiliationId!=req.params.affiliation_id) {
+                    return res.status(401).json({
+                        success: false,
+                        message: 'Unauthorized, wrong / missing affiliation',
+                    });
+                }
+                return res.status(200).json({
+                    success: true,
+                    affiliation: affiliation
+                });
+            } catch (error) {
+                return res.status(500).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+        } else {
+            return res.status(401).json({
+                success: false,
+                message: 'Unauthorized'
+            });
+        }
+    })
+
+    // Edit the affiliation info
+    .put(celebrate({
+            params: Joi.object().keys({ 
+                affiliation_id :Joi.string().length(36).required()
+            }),
+            body:RequestValidation.affiliations_POST_schema
+        }),
+    
+        async function(req,res){
+        // delete original_admin_id
+        if(req.userData.user_type===global.admin){
+            try {
+                //Find affiliation that this admin is super admin of
+                const admin = await AdminSQL.findByPk(req.userData.userID)
+                if (!admin) {
+                    return errors_list.admin_not_found(res, req.userData.userID);
+                }
+
+                if(admin.affiliationId != req.params.affiliation_id){
+                    return errors_list.not_admin_of_affiliation(res, req.userData.userID);
+                }
+                
+                //update and return affiliation
+                const affiliation = AffiliationSQL.update(req.body,{where:{id:req.params.affiliation_id}})
+                
+                if (!affiliation) {
+                    return errors_list.affiliation_not_found(res, req.params.affiliation_id);
+                }          
+
+                return res.status(201).json({
+                    success: true,
+                    message: 'Affiliation updated successfully',
+                    affiliation: affiliation,
+                });
+                
+            } catch (error) {
+                return errors_list.general(res, error);
+            }
+
+        } else {
+            return errors_list.unauthorized(res);
+        }
+    
+    })
+
+// Only System Admin and Admin
+router.get('/:affiliation_id/admin', 
+
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    async function(req,res) {
+        const admins = await AdminSQL.findAll({where:{affiliationId: req.params.affiliation_id}
+            ,attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']}
+        });
+        if (req.userData.user_type === global.system) {
+
+        } else if (req.userData.user_type === global.admin) {
+            try {
+                const you = await AdminSQL.findByPk(req.userData.userID)
+                if(you.affiliationId != req.params.affiliation_id){
+                    return errors_list.not_admin_of_affiliation(res, req.params.affiliation_id);
+                }
+
+            } catch (error) {
+                return errors_list.general(res, error);
+            }
+        } else {
+            return errors_list.unauthorized(res);
+        }
+
+        return res.status(200).json({
+            success: true,
+            admin: admins
+        });
+    }
+);
+
+// Only System Admin, Admin, and Staff (?)
+router.get('/:affiliation_id/staff',
+
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    canViewGroupsStaffsResidentsInAffiliation, 
+
+    async function(req,res) {
+        try{
+            const staffs = await StaffSQL.findAll(
+                {where:{affiliationId: req.params.affiliation_id},
+                attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
+                include:[
+                    {model:GroupSQL, as:global.group,through:{attributes:[]},attributes:['id']}
+                ],
+            });
+            if (!staffs) {
+                return errors_list.unable_to_fetch_staffs_of_affiliation(res, req.params.affiliation_id);
+            }
+            
+            return res.status(200).json({
+                success: true,
+                staff: staffs
+            });
+
+        } catch (error) {
+            return errors_list.general(res, error);
+        }
+    }
+);
+
+// TODO: Check if eagerloading of linked accounts and groups needs to be fixed
+router.get('/:affiliation_id/resident', 
+
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    canViewGroupsStaffsResidentsInAffiliation, 
+    
+    async function(req,res) {
+        try{
+            const affiliation = await AffiliationSQL.findByPk(req.params.affiliation_id)
+            const residents = await affiliation.getResident(
+                {
+                attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
+                include:[
+                    {model:GroupSQL, as:global.group,through:{attributes:[]},attributes:['id']},
+                    { model: EPAUSQL, foreignKey: 'ResidentControllerId', as: 'ResidentController', attributes: ['id', 'first_name', 'last_name','email'] },
+                ],
+            });
+            let promises = []
+            residents.forEach((r)=>{
+                promises.push(friendHelper.getAllFriends(r))
+            })
+            const residentsFriends = await Promise.all(promises)
+            if (!residents) {
+                return errors_list.unable_to_fetch_residents_of_affiliation(res, req.params.affiliation_id);
+            }
+
+            return res.status(200).json({
+                success: true,
+                resident: residents,
+                residentsFriends: residentsFriends
+            });
+
+        } catch (error) {
+            console.log(error)
+            return errors_list.general(res, error);
+        }
+    }
+);
+
+router.get('/:affiliation_id/group',
+
+    celebrate({
+        params: Joi.object().keys({ 
+            affiliation_id :Joi.string().length(36).required()
+        }),
+    }),
+
+    canViewGroupsStaffsResidentsInAffiliation, 
+
+    async function(req,res) {
+        try {
+            const groups = await GroupSQL.findAll({
+                where:{affiliationId: req.params.affiliation_id},
+                attributes:{exclude:['createdAt', 'updatedAt','salt','saltedHash']},
+                include:[
+                    {model:ResidentSQL, as:global.resident,through:{attributes:[]},attributes:['id','first_name','last_name','birth_date']},
+                    {model:StaffSQL, as:global.staff,through:{attributes:[]},attributes:['id','first_name','last_name','birth_date']}
+                ],
+            });
+            if (!groups) {
+                return errors_list.unable_to_fetch_groups_of_affiliation(res, req.params.affiliation_id);
+            }
+
+            return res.status(200).json({
+                success: true,
+                group: groups
+            });
+
+        } catch (error) {
+            return errors_list.general(res, error);
+        }
+    }
+);
+
+
+module.exports = router;
