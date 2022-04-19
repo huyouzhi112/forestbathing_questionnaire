@@ -11,45 +11,46 @@ const cors = require("cors");
 const cron = require("node-cron");
 const checkAuth = require("./middleware/check-auth");
 const path = require("path");
+const fs = require("fs");
 //swagger specifications
-const swaggerJSDoc = require('swagger-jsdoc');
-const swaggerUi = require('swagger-ui-express');
+// const swaggerJSDoc = require('swagger-jsdoc');
+// const swaggerUi = require('swagger-ui-express');
 
-const swaggerDefinition = {
-  openapi: '3.0.0',
-  info: {
-    title: 'Documentation of Centivizer Backend Server',
-    version: '1.0.0',
-  },
-  tags: {
-    name: 'Centivizer Backend'
-  },
-  servers: [
-    {
-      url: 'https://api.braintagger.com/',
-      description: 'Production server',
-    },
-  ],
-  components:{
-    securitySchemes:{
-      bearerAuth: {
-        type: "http",
-        scheme: "bearer",
-        in: "header",
-        bearerFormat: "JWT",
-      }
-    }
-  }
-};
-const options = {
-  swaggerDefinition,
-  // Paths to files containing OpenAPI definitions
-  apis: [path.join(__dirname, './api/battleShip/*.js'), 
-        path.join(__dirname, './api/sessions/braintaggerDashboard.js'),
-        path.join(__dirname, './api/sessions/cognitivecentivizer.js'),
-      ]
-};
-const swaggerSpec = swaggerJSDoc(options);
+// const swaggerDefinition = {
+//   openapi: '3.0.0',
+//   info: {
+//     title: 'Documentation of Centivizer Backend Server',
+//     version: '1.0.0',
+//   },
+//   tags: {
+//     name: 'Centivizer Backend'
+//   },
+//   servers: [
+//     {
+//       url: 'https://api.braintagger.com/',
+//       description: 'Production server',
+//     },
+//   ],
+//   components:{
+//     securitySchemes:{
+//       bearerAuth: {
+//         type: "http",
+//         scheme: "bearer",
+//         in: "header",
+//         bearerFormat: "JWT",
+//       }
+//     }
+//   }
+// };
+// const options = {
+//   swaggerDefinition,
+//   // Paths to files containing OpenAPI definitions
+//   apis: [path.join(__dirname, './api/battleShip/*.js'), 
+//         path.join(__dirname, './api/sessions/braintaggerDashboard.js'),
+//         path.join(__dirname, './api/sessions/cognitivecentivizer.js'),
+//       ]
+// };
+// const swaggerSpec = swaggerJSDoc(options);
 
 const port = process.env.PORT || 8000;
 const dbPort = process.env.DB_PORT || 27017;
@@ -65,8 +66,8 @@ const dbPort = process.env.DB_PORT || 27017;
 //     console.log('Connect to DB successfully');
 // });
 
-require("./sql/database/connection");
-require("./sql/database/relations")();
+// require("./sql/database/connection");
+// require("./sql/database/relations")();
 // require("./sql/database/setupParanoid")()
 // require("./redis/connection")
 
@@ -153,6 +154,8 @@ const battleShip = require("./api/battleShip/index");
 const app = express();
 const router = express.Router();
 const global = require("./controllers/globals");
+const { pathToFileURL } = require("url");
+const { url } = require("inspector");
 app.set("trust proxy", true);
 // app.use (function (req, res, next) {
 //     console.log('wihiw')
@@ -202,27 +205,27 @@ app.use(helmet.frameguard({ action: "deny" }));
 //   }))
 
 // Set up bodyParser
-app.use(`/api/${global.hamUser}/webhook`, bodyParser.raw({ type: 'application/json'}));
+// app.use(`/api/${global.hamUser}/webhook`, bodyParser.raw({ type: 'application/json'}));
 app.use(bodyParser.json({ limit: "10MB" }));
 app.use(bodyParser.urlencoded({ extended: true }));
 
-app.use(
-  "/back-end/cognitivefriday-files",
-  express.static(path.join("back-end/cognitivefriday-files"))
-);
+// app.use(
+//   "/back-end/cognitivefriday-files",
+//   express.static(path.join("back-end/cognitivefriday-files"))
+// );
 
-app.use(
-  "/back-end/friday-lab-files",
-  express.static(path.join("back-end/friday-lab-files"))
-);
-app.use(
-  "/back-end/cognitivefmri-files",
-  express.static(path.join("back-end/cognitivefmri-files"))
-);
-app.use(
-  "/back-end/chinarural-files",
-  express.static(path.join("back-end/chinarural-files"))
-);
+// app.use(
+//   "/back-end/friday-lab-files",
+//   express.static(path.join("back-end/friday-lab-files"))
+// );
+// app.use(
+//   "/back-end/cognitivefmri-files",
+//   express.static(path.join("back-end/cognitivefmri-files"))
+// );
+// app.use(
+//   "/back-end/chinarural-files",
+//   express.static(path.join("back-end/chinarural-files"))
+// );
 // app.use("/back-end/forJapan-files", checkAuth);
 // // app.use("/back-end/forJapan-files", isResearcher);
 // app.use("/back-end/forJapan-files", express.static(path.join("back-end/forJapan-files")));
@@ -232,13 +235,87 @@ app.use(
 // app.use("/back-end/psy100-files", checkAuth);
 // app.use("/back-end/psy100-files", isResearcher);
 // app.use("/back-end/psy100-files", express.static(path.join("back-end/psy100-files")));
-app.use("/back-end/get-data", express.static(path.join("back-end/get-data")));
+app.use("/", express.static(path.join("back-end/get-data")));
+//app.use("/cognitive_testing", express.static(path.join("back-end/get-data/cognitive_testing.html")));
 // app.use("/back-end/bin/centivizer_newbrunswick", checkAuth);
 // app.use("/back-end/bin/centivizer_newbrunswick", isResearcher);
-app.use(
-  "/back-end/bin/centivizer_newbrunswick",
-  express.static(path.join("back-end/bin/centivizer_newbrunswick"))
-);
+// app.use(
+//   "/back-end/bin/centivizer_newbrunswick",
+//   express.static(path.join("back-end/bin/centivizer_newbrunswick"))
+// );
+let urlToPath = {};
+function createHTMLRoutes(dirpath) {
+  let files = fs.readdirSync(dirpath, {withFileTypes: true});
+  for( const file of files) {
+    let filepath = path.join(dirpath,file.name).replace(/\\/g, '/');
+    if (file.isDirectory()) {
+      createHTMLRoutes(filepath);
+    } else {
+      if (filepath.split('.').pop() == 'html') {
+        filepath = filepath.replace("back-end/get-data/", '');
+        
+        //console.log(filepath.indexOf('battleShip'));
+        if (filepath.indexOf('battleShip') > -1) {
+          // consol
+          //console.log("/battleship/" + file.name.split('.')[0], filepath);
+          urlToPath["/battleship/" + file.name.split('.')[0]] = filepath;
+          //app.use("/battleship/" + file.name.split('.')[0], express.static(filepath));
+        } else {
+          //console.log("/" + file.name.split('.')[0], filepath);
+          urlToPath["/" + file.name.split('.')[0]] = filepath;
+          //app.use("/" + file.name.split('.')[0], express.static(filepath));
+        }
+        
+      }
+      
+    }
+  }
+}
+
+// From https://stackoverflow.com/a/64513040
+function changeUrl(req, url) {
+  const parsedUrl = new URL(url);
+  req.url = url;
+  req.originalUrl = url;
+  //console.log(parsedUrl.pathname)
+  //req.path = parsedUrl.pathname;
+  req.search = parsedUrl.search;
+  req._parsedUrl = parsedUrl;
+  const query = {};
+  for(const entry of parsedUrl.searchParams) {
+      query[entry[0]] = entry[1];
+  }
+  req.query = query;
+}
+
+var request = require('request');
+createHTMLRoutes('back-end/get-data');
+console.log(urlToPath);
+// app.use("/", express.static(path.join("back-end/get-data/2racewithme")));
+app.use(function(req, res, next) {
+ 
+  console.log('Middleware says %s %s', req.method, req.url);
+  if (req.url in urlToPath) {
+    let newURL = req.protocol + '://' + req.get('host') +'/'+ urlToPath[req.url];
+    console.log(newURL)
+    console.log(req.url, urlToPath[req.url])
+    //changeUrl(req, newURL);
+    let p = req.pipe(request({ qs: req.query , uri: newURL })).pipe(res);
+    // req.url = urlToPath[req.url];
+    // const parsedUrl = new URL(newURL);
+    // req.originalUrl = urlToPath[req.url];
+    // req.url = urlToPath[req.url];
+    //console.log(parsedUrl.pathname)
+    //req.path = urlToPath[req.url];
+
+    console.log(req.url);
+    res.end();
+  } else {
+    console.log("no short version", req.url);
+    next()
+  }
+  //next();
+})
 app.use(
   "/affiliation-dashboard",
   express.static(path.join("affiliation-dashboard"))
@@ -358,56 +435,56 @@ router.get("/", function (req, res) {
 
 // Set up the route
 // app.use('/', router);
-function replaceEPWithResident(req, res, next) {
-  if (req.params.user_type == "EP") {
-    req.params.user_type = global.resident;
-  }
-  next();
-}
-app.use(
-  "/api/cognitive-centivizer" /* , reqLogging ,checkAuth,*/,
-  cognitiveCentivizer
-);
-// app.use('/api/physical-centivizer', reqLogging,checkAuth, physicalCentivizer);
-// app.use('/api/experiential-centivizer', reqLogging,checkAuth, experientialCentivizer);
-// app.use('/api/experiential-centivizer-vr', reqLogging,checkAuth, virtualReality);
-// app.use('/api/travel-video', checkAuth, travelVideo);
-// app.use('/api/personal-tv', checkAuth, personalTv);
-const physicalCentivizer = require("./api/sessions/physicalCentivizer");
-app.use(`/api/physical-centivizer`, physicalCentivizer);
-const email = require("./api/email");
-app.use(`/api/email`, email);
-app.use(`/api/${global.system}`, system);
-app.use(`/api/${global.EPAU}`, EPAUroutes);
-app.use(`/api/${global.ENPAU}`, ENPAUroutes);
-app.use(`/api/${global.centivizerpeople}`, CentivizerPeopleRoutes);
-app.use("/api/friends", friendRoutes);
-app.use("/api/physical-units", physicalUnitsAPI);
-app.use("/api/notifications", notifications);
-app.use("/api/search", checkAuth, search);
+// function replaceEPWithResident(req, res, next) {
+//   if (req.params.user_type == "EP") {
+//     req.params.user_type = global.resident;
+//   }
+//   next();
+// }
+// app.use(
+//   "/api/cognitive-centivizer" /* , reqLogging ,checkAuth,*/,
+//   cognitiveCentivizer
+// );
+// // app.use('/api/physical-centivizer', reqLogging,checkAuth, physicalCentivizer);
+// // app.use('/api/experiential-centivizer', reqLogging,checkAuth, experientialCentivizer);
+// // app.use('/api/experiential-centivizer-vr', reqLogging,checkAuth, virtualReality);
+// // app.use('/api/travel-video', checkAuth, travelVideo);
+// // app.use('/api/personal-tv', checkAuth, personalTv);
+// const physicalCentivizer = require("./api/sessions/physicalCentivizer");
+// app.use(`/api/physical-centivizer`, physicalCentivizer);
+// const email = require("./api/email");
+// app.use(`/api/email`, email);
+// app.use(`/api/${global.system}`, system);
+// app.use(`/api/${global.EPAU}`, EPAUroutes);
+// app.use(`/api/${global.ENPAU}`, ENPAUroutes);
+// app.use(`/api/${global.centivizerpeople}`, CentivizerPeopleRoutes);
+// app.use("/api/friends", friendRoutes);
+// app.use("/api/physical-units", physicalUnitsAPI);
+// app.use("/api/notifications", notifications);
+// app.use("/api/search", checkAuth, search);
 
-app.use(`/api/${global.admin}`, admin);
-app.use(`/api/${global.staff}`, staffs);
-app.use(`/api/${global.resident}`, resident);
-app.use('/api/battle-ship', battleShip);
-app.use(`/api/${global.hamUser}`, HAMroutes);
+// app.use(`/api/${global.admin}`, admin);
+// app.use(`/api/${global.staff}`, staffs);
+// app.use(`/api/${global.resident}`, resident);
+// app.use('/api/battle-ship', battleShip);
+// app.use(`/api/${global.hamUser}`, HAMroutes);
 
-app.use(`/api/signup-resident`, signupResidentRoutes);
-app.use(`/api/${global.group}`, checkAuth, groups);
-app.use(`/api/${global.affiliation}`, checkAuth, affiliations);
-app.use("/api/potentialFriendsList", checkAuth, potentialFriendsList);
-app.use("/api/cognitiveresearcher", checkAuth, cognitveResearcherRoutes);
-app.use("/api/media", mediaRoutes);
-app.use("/api/profile", replaceEPWithResident, temporaryProfileLogin);
-app.use("/api/video-streaming", replaceEPWithResident, videoStreamingAPI);
-app.use("/api/game-videos", game_videos);
-app.use("/api/to-race-with-me", replaceEPWithResident, toRaceWithMeRoutes);
-app.use("/api/progressiveWebApp", progressiveWebApp);
-app.use("/api/braintaggerResearcher", braintaggerResearcher);
-app.use("/api/braintaggerDashboard", braintaggerDashboard);
+// app.use(`/api/signup-resident`, signupResidentRoutes);
+// app.use(`/api/${global.group}`, checkAuth, groups);
+// app.use(`/api/${global.affiliation}`, checkAuth, affiliations);
+// app.use("/api/potentialFriendsList", checkAuth, potentialFriendsList);
+// app.use("/api/cognitiveresearcher", checkAuth, cognitveResearcherRoutes);
+// app.use("/api/media", mediaRoutes);
+// app.use("/api/profile", replaceEPWithResident, temporaryProfileLogin);
+// app.use("/api/video-streaming", replaceEPWithResident, videoStreamingAPI);
+// app.use("/api/game-videos", game_videos);
+// app.use("/api/to-race-with-me", replaceEPWithResident, toRaceWithMeRoutes);
+// app.use("/api/progressiveWebApp", progressiveWebApp);
+// app.use("/api/braintaggerResearcher", braintaggerResearcher);
+// app.use("/api/braintaggerDashboard", braintaggerDashboard);
 
 app.use(errors());
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+// app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Handler for 404 - Resource Not Found
 router.use(function (req, res, next) {
@@ -425,35 +502,35 @@ router.use(function (err, req, res, next) {
 // app.listen(port, function() {
 //     console.log('Magic happens on port ' + port);
 // });
-const raceWithMeEmailReport = require("./controllers/2racewithme/emailReport");
-const braintaggerEmailReport = require("./controllers/braintagger/emailReport");
-//cron Scheduler (currently just emails)
-cron.schedule("0 4 * * *", function () {
-  let date = new Date();
-  let timeStamp = date.getTime();
-  timeStamp -= (timeStamp % (24 * 60 * 60 * 1000)) + 1;
-  raceWithMeEmailReport.usage_email(timeStamp);
-  braintaggerEmailReport.usage_email(timeStamp);
-});
-//Send monthly reports to Gabriel (YCC only)
-cron.schedule("0 4 1 * *", function () {
-  let dates = [new Date()];
-  dates[0].setDate(dates[0].getDate() - 2);
-  for(let i = 0; i < dates.length; i++) {
-    let firstDay = new Date(dates[i].getFullYear(), dates[i].getMonth(), 1);
-    let lastDay = new Date(dates[i].getFullYear(), dates[i].getMonth() + 1, 0);
-    let timeStamp0 = firstDay.getTime();
-    let timeStamp1 = lastDay.getTime();
-    raceWithMeEmailReport.custom_csv_email(timeStamp0, timeStamp1);
-  }
-});
-// For testing email reports:
-// if (process.env.ISDEV) {
-//   // let dates = [new Date('2021-08-02'), new Date('2021-09-02'), new Date('2021-10-02'), new Date('2021-11-02')];
-//   let date = new Date('2022-01-25');
+// const raceWithMeEmailReport = require("./controllers/2racewithme/emailReport");
+// const braintaggerEmailReport = require("./controllers/braintagger/emailReport");
+// //cron Scheduler (currently just emails)
+// cron.schedule("0 4 * * *", function () {
+//   let date = new Date();
 //   let timeStamp = date.getTime();
+//   timeStamp -= (timeStamp % (24 * 60 * 60 * 1000)) + 1;
 //   raceWithMeEmailReport.usage_email(timeStamp);
-// }
+//   braintaggerEmailReport.usage_email(timeStamp);
+// });
+// //Send monthly reports to Gabriel (YCC only)
+// cron.schedule("0 4 1 * *", function () {
+//   let dates = [new Date()];
+//   dates[0].setDate(dates[0].getDate() - 2);
+//   for(let i = 0; i < dates.length; i++) {
+//     let firstDay = new Date(dates[i].getFullYear(), dates[i].getMonth(), 1);
+//     let lastDay = new Date(dates[i].getFullYear(), dates[i].getMonth() + 1, 0);
+//     let timeStamp0 = firstDay.getTime();
+//     let timeStamp1 = lastDay.getTime();
+//     raceWithMeEmailReport.custom_csv_email(timeStamp0, timeStamp1);
+//   }
+// });
+// // For testing email reports:
+// // if (process.env.ISDEV) {
+// //   // let dates = [new Date('2021-08-02'), new Date('2021-09-02'), new Date('2021-10-02'), new Date('2021-11-02')];
+// //   let date = new Date('2022-01-25');
+// //   let timeStamp = date.getTime();
+// //   raceWithMeEmailReport.usage_email(timeStamp);
+// // }
 
 
 module.exports = app;
