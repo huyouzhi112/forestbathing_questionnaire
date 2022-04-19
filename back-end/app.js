@@ -328,7 +328,7 @@ app.use(
 app.use("/demo", express.static(path.join("cognitive-centivizer/build")));
 app.use("/mie242", express.static(path.join("cognitive-centivizer-mie/build")));
 app.use("/coda", express.static(path.join("cognitive-centivizer-coda/build")));
-app.use("/tune", express.static(path.join("cognitive-centivizer-tune/build")));
+//app.use("/tune", express.static(path.join("cognitive-centivizer-tune/build")));
 app.use(
   "/codav2",
   express.static(path.join("cognitive-centivizer-codav2/build"))
