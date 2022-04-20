@@ -4,6 +4,7 @@ import { AiOutlineLeft, AiOutlineSmile, AiTwotoneAudio, AiFillCaretRight, AiFill
 // import ChatNavigation from "./ChatNavigation"
 import { useLocation, useHistory } from "react-router-dom";
 import { uploadFile } from "../api-calls/data-api-calls";
+import { socket } from "../socket.js";
 
 export default function SendMedia(props) {
     const location = useLocation();
@@ -69,6 +70,13 @@ export default function SendMedia(props) {
                 recipientUserId,
                 recipientUnitId,
             );
+            socket.emit("chat message", {
+              fileName: filename,
+              fileType: file.type,
+              title,
+              recipientUserId,
+              recipientUnitId
+            });
 
             history.goBack();
         } catch (e) {
@@ -101,6 +109,13 @@ export default function SendMedia(props) {
             const res = await uploadFile(file.type, filename, filepath, file, title, recipientUserId, recipientUnitId);
             if (res) {
                 alert("upload file success!");
+                socket.emit("chat message", {
+                  fileName: filename,
+                  fileType: file.type,
+                  title,
+                  recipientUserId,
+                  recipientUnitId
+                });
             } else {
                 alert("upload file fail, please upload again!");
             }
@@ -139,6 +154,13 @@ export default function SendMedia(props) {
             const res = await uploadFile(fileType, filename, filepath, file, title, recipientUserId, recipientUnitId);
             if (res) {
                 alert("upload audio success!");
+                socket.emit("chat message", {
+                  fileName: filename,
+                  fileType: file.type,
+                  title,
+                  recipientUserId,
+                  recipientUnitId
+                });
             } else {
                 alert("upload audio fail, please upload again!");
             }

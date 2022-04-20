@@ -28,7 +28,7 @@ import {
 import { Image } from "react-native";
 import { SendMessage, loadChatHistory } from "../api-calls/data-api-calls"
 // import ChatNavigation from "./ChatNavigation"
-import {SocketContext, OnlinesContext} from '../socket.js';
+import {SocketContext, OnlinesContext, socket} from '../socket.js';
 
 export class Chat extends Component {
   static contextType = OnlinesContext;
@@ -129,7 +129,12 @@ export class Chat extends Component {
       date: new Date(),
     };
 
-    await SendMessage(data)
+    await SendMessage(data);
+    socket.emit("chat message", {
+      message,
+      recipientUserId: data.recipientUserId,
+      recipientUnitId: data.recipientUnitId
+    });
     this.setState({
       chatHistory: [...this.state.chatHistory, {
         id: "dummyid",
