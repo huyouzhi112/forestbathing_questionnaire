@@ -1,0 +1,125 @@
+// Can't use .env variables here I don't think
+
+global = {
+     cognitiveresearcher:"cognitiveresearcher",
+     game_data_list:"game_data_list",
+     cognitive_centivizer:"cognitive_centivizer",
+     misses:"misses",
+     trials:"trials",
+     interactions:"interactions",
+     table_modal:"table_modal"
+ }
+ // Prefixes
+let token = localStorage.getItem('researchToken');
+if(!localStorage.getItem('researchToken')){
+    alert("Please login")
+}else{
+    token = localStorage.getItem('researchToken')
+    alert("You are already logged in. Remember to re-log every 100 hours!")
+}
+async function fetchGameDataForStudy(studyId, participantNum, isCoda){
+    try{
+        var response;
+        if (isCoda) { //The route for coda
+            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/coda`,"GET")
+        }
+        else if (participantNum == "") { //The route for all other studies
+            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET")
+        } else {
+            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/participant/${participantNum}`,"GET")
+        }
+        return response.sessions
+    }catch(e){
+        throw e
+    }
+}
+async function login(username, password){
+    try{
+        const response = await fetch(API_PREFIX + `${global.cognitiveresearcher}/login`, {
+            method: "POST", // *GET, POST, PUT, DELETE, etc.
+            mode: 'cors', // no-cors, cors, *same-origin
+            cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+            credentials: 'same-origin', // include, *same-origin, omit
+            headers: {
+                'Content-Type': 'application/json',
+                // 'Authorization': token
+                // 'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            redirect: 'follow', // manual, *follow, error
+            referrer: 'no-referrer', // no-referrer, *client
+            body: JSON.stringify({
+                username:username,
+                password:password
+            }), // body data type must match "Content-Type" header
+        })
+            .then(handleErrors)
+    
+            .then(response => {
+                ////console.log(response)
+                return response.json()
+            })
+        token = 'Bearer ' + response.token;
+        localStorage.clear();
+        localStorage.setItem('researchToken', token);
+    }catch(e){
+        throw e
+    }
+}
+function postData(url = '', method, data = {}) {
+    return fetch(API_PREFIX + url, {
+        method: method, // *GET, POST, PUT, DELETE, etc.
+        mode: 'cors', // no-cors, cors, *same-origin
+        cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+        credentials: 'same-origin', // include, *same-origin, omit
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token
+            // 'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        redirect: 'follow', // manual, *follow, error
+        referrer: 'no-referrer', // no-referrer, *client
+        body: JSON.stringify(data), // body data type must match "Content-Type" header
+    })
+        .then(handleErrors)
+
+        .then(response => {
+            ////console.log(response)
+            return response.json()
+        })
+        .catch(err => {
+            ////console.log(err, 'saodfj');
+            throw err;
+        })  // parses JSON response into native JavaScript objects 
+}
+function noBodyPostData(url = '', method) {
+    return fetch(API_PREFIX + url, {
+        method: method, // *GET, POST, PUT, DELETE, etc.
+        mode: 'cors', // no-cors, cors, *same-origin
+        cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+        credentials: 'same-origin', // include, *same-origin, omit
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': token
+
+            // 'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        redirect: 'follow', // manual, *follow, error
+        referrer: 'no-referrer', // no-referrer, *client
+        //   body: JSON.stringify(data), // body data type must match "Content-Type" header
+    }).then(handleErrors)
+
+        .then(response => {
+            ////console.log(response)
+            return response.json()
+        })
+        .catch(err => {
+            throw err;
+        })  // parses JSON response into native JavaScript objects 
+}
+function handleErrors(response) {
+    if (!response.ok) {
+        throw Error(response.statusText);
+    }
+    return response;
+}
+

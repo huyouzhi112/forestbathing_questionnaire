@@ -112,9 +112,9 @@ const io = require('socket.io')(server, {
   pingTimeout: 5000,
   cookie: false
 });
-const friendHelper = require('./back-end/controllers/friend')
+// const friendHelper = require('./back-end/controllers/friend')
 const jwt = require('jsonwebtoken')
-const NotificationSQL = require('./back-end/sql/src/models/notification')
+// const NotificationSQL = require('./back-end/sql/src/models/notification')
 io.on('check',()=>{
   console.log(socket_clients)
 })
@@ -154,7 +154,7 @@ require('socketio-auth')(io, {
       // Send notifications to all their friends that they logged on
       socket.join(userData.userID)
       socket.client.user = userData
-      const friends = await friendHelper.getAllFriends({id:userData.userID,user_type:userData.user_type})
+      const friends = []; //await friendHelper.getAllFriends({id:userData.userID,user_type:userData.user_type})
 
       // friend_ids = []
       // friends.forEach((f)=>{
@@ -170,42 +170,42 @@ require('socketio-auth')(io, {
       }     
 
 
-      let promises = []
-      friends.forEach((f)=>{
-        f=f.friend
-        promises.push(NotificationSQL.create({
-          userType: f.user_type,             
-          userId: f.id,
+      // let promises = []
+      // friends.forEach((f)=>{
+      //   f=f.friend
+      //   promises.push(NotificationSQL.create({
+      //     userType: f.user_type,             
+      //     userId: f.id,
 
-          hasLinkedRequest:  false,    
-          requestType:  '',          
-          requestId: '',
+      //     hasLinkedRequest:  false,    
+      //     requestType:  '',          
+      //     requestId: '',
 
-          senderType: userData.user_type,
-          senderId: userData.userID,
-          [`${userData.user_type}_sender`]:userData.userID,
-          [`${f.user_type}_receiver`]:f.id,
+      //     senderType: userData.user_type,
+      //     senderId: userData.userID,
+      //     [`${userData.user_type}_sender`]:userData.userID,
+      //     [`${f.user_type}_receiver`]:f.id,
 
-          hasBeenRead: false, 
+      //     hasBeenRead: false, 
 
-          message: `Your friend ${decodedToken.first_name} ${decodedToken.last_name} has logged on!`,              
+      //     message: `Your friend ${decodedToken.first_name} ${decodedToken.last_name} has logged on!`,              
 
-          hasRedirect: false,         
-          redirect: '',
-        }))
-      })
-      const newNotifications = await Promise.all(promises)
-      newNotifications.forEach((n)=>{
-        io.to(n.userId).emit('receive_notification',n)
-        io.to(n.userId).emit('friend_login',decodedToken)
-      })
-      // Determine this user's friends that are online
+      //     hasRedirect: false,         
+      //     redirect: '',
+      //   }))
+      // })
+      // const newNotifications = await Promise.all(promises)
+      // newNotifications.forEach((n)=>{
+      //   io.to(n.userId).emit('receive_notification',n)
+      //   io.to(n.userId).emit('friend_login',decodedToken)
+      // })
+      // // Determine this user's friends that are online
       let onlineFriends = []
-      friends.forEach((f)=>{
-        if(socket_clients[f.friend.id]){
-          onlineFriends.push(f.friend)
-        }
-      })
+      // friends.forEach((f)=>{
+      //   if(socket_clients[f.friend.id]){
+      //     onlineFriends.push(f.friend)
+      //   }
+      // })
       io.to(userData.userID).emit('friends_online',onlineFriends)
       return callback(null, true)
 
