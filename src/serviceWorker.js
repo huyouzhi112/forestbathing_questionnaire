@@ -23,7 +23,7 @@ const islocalhost = Boolean(
 export function register(config) {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
         // The URL constructor is available in all browsers that support SW.
-        const publicUrl = new URL("https://braintagger.com:3001", window.location.href);
+        const publicUrl = new URL("https://api.braintagger.com", window.location.href);
         if (publicUrl.origin !== window.location.origin) {
             // Our service worker won't work if PUBLIC_URL is on a different origin
             // from what our page is served on. This might happen if a CDN is used to
@@ -32,7 +32,7 @@ export function register(config) {
         }
 
         window.addEventListener("load", () => {
-            const swUrl = `${"https://braintagger.com:3001"}/service-worker.js`;
+            const swUrl = `${"https://api.braintagger.com"}/service-worker.js`;
 
             if (islocalhost) {
                 // This is running on localhost. Let's check if a service worker still exists or not.
