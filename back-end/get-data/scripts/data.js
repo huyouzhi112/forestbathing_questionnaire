@@ -6,7 +6,7 @@ if (!token) {
         // We don't want to redirect to the login page since we have the login option on the current page
     } else if(!window.location.pathname.includes('login.html')){
         alert("Please login")
-        location.href = '../html/login.html'
+        location.href = './login.html'
     }
 }
 

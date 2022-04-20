@@ -10,7 +10,7 @@ $(document).ready(function () {
                 localStorage.setItem('username', response.user.first_name + " " + response.user.last_name)
                 localStorage.setItem('lastName', response.user.last_name);
                 localStorage.setItem('userID', response.user.id)  
-                location.href = "../html/profiles.html"
+                location.href = "./profiles.html"
             }
             else{
                 alert("Error occured during Login. Please verify the username and password")
