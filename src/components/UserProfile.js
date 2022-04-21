@@ -137,6 +137,7 @@ const styles = StyleSheet.create({
     },
     description: {
         marginTop: "2vh",
+        maxWidth: 600
     },
     join_time: {
         marginTop: "2vh",

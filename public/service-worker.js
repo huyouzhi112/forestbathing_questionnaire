@@ -1,4 +1,4 @@
-const cacheName = "v25";
+const cacheName = "2RaceWithMe";
 
 // Install a service worker
 self.addEventListener("install", (event) => {
