@@ -35,16 +35,30 @@ export default function Call(props) {
         height: 100%;
     `;
     const VideoFront = styled.video`
-        width: 100%;
-        height: 100%;
         facingMode: 'user';
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        border: 3px solid white;
+        transform: translate(-50%,-50%);
     `;
     const VideoBack = styled.video`
-        width: 100%;
-        height: 100%;
         facingMode: {
             exact: 'environment'
         },
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        border: 3px solid white;
+        transform: translate(-50%,-50%);
     `;
 
     useEffect(()=>{
@@ -208,7 +222,7 @@ export default function Call(props) {
                 <Text style={styles.header_text}>On Call with {params.recipientId}</Text>
             </View>
             
-            <View style={styles.selfie}>
+            <View style={[styles.selfie, {position: "absolute",right: "1vw",top: "5vh",width: "40vw",height: "40vh"}]}>
             {currStream && (face ? <VideoFront id='streaming-video-id' playsInline muted ref={userVideo} autoPlay /> : <VideoBack id='streaming-video-id' playsInline muted ref={userVideo} autoPlay />)}
                 {/* <View style={[styles.cam_bg, {position: "absolute"}]} >
                     <MdCameraswitch style={{fontSize: "150%"}} onClick={() => setFace(!face)}></MdCameraswitch>
@@ -253,7 +267,7 @@ const styles = StyleSheet.create({
     },
     call_container: {
         width: '100%',
-        height:'80%',
+        height:'100%',
         backgroundColor: "#F6F6F6",
         alignItems: "center",
         justifyContent: 'flex-start'
@@ -286,14 +300,16 @@ const styles = StyleSheet.create({
     },
     selfie: {
         // width: "fit-content",
-        height: "fit-content",
-        maxWidth: "35vw",
+        // height: "fit-content",
+        // maxWidth: "35vw",
         position: "absolute",
-        right: "0%",
-        top: "20%",
-        backgroundColor: "black",
-        borderWidth: "0.5vw",
-        borderColor: "white",
+        right: "1vw",
+        top: "5vh",
+        width: "40vw",
+        height: "40vh",
+        backgroundColor: "rgba(0,0,0,0)",
+        overflow: "hidden",
+        border: "none",
         zIndex: 3
     },
     clientVideo: {
