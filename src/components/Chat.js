@@ -57,7 +57,6 @@ export class Chat extends Component {
     try {
       const chatHistory = await loadChatHistory(this.state.recipientUnitId, this.state.recipientUserId)
       this.setState({ chatHistory: chatHistory })
-      console.log("ref:", this.messagesEndRef)
       this.scrollToBottom()
     } catch (error) {
       console.log(error);
@@ -69,8 +68,7 @@ export class Chat extends Component {
   }
 
   scrollToBottom = () => {
-    console.log("this.messageListReferance:", this.messageListReferance)
-    // this.messageListReferance.current.scrollIntoView({ behavior: 'smooth' })
+    this.messagesEnd.scrollIntoView({ behavior: 'smooth' })
   }
 
   renderChatHistory(chatHistory) {
@@ -329,7 +327,9 @@ export class Chat extends Component {
                 dataSource={this.renderChatHistory(this.state.chatHistory)}>
               </MessageList>
             </div>
-
+            <div style={{ float:"left", clear: "both" }}
+             ref={(el) => { this.messagesEnd = el; }}>
+            </div>
           </div>
 
           <div
