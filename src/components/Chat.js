@@ -57,14 +57,15 @@ export class Chat extends Component {
     try {
       const chatHistory = await loadChatHistory(this.state.recipientUnitId, this.state.recipientUserId)
       this.setState({ chatHistory: chatHistory })
-      this.scrollToBottom()
     } catch (error) {
       console.log(error);
     }
   }
 
-  componentDidUpdate() {
-    this.scrollToBottom()
+  componentDidUpdate(prevProps, prevState) {
+    if (prevState.chatHistory !== this.state.chatHistory) {
+      setTimeout(this.scrollToBottom, 100)
+    }
   }
 
   scrollToBottom = () => {
@@ -159,6 +160,7 @@ export class Chat extends Component {
     } else {
       alert("send message fail")
     }
+    this.scrollToBottom()
   }
 
   // handle upload image
@@ -177,6 +179,7 @@ export class Chat extends Component {
         recipientUserId: this.state.recipientUserId
       }
     })
+    this.scrollToBottom()
   }
 
   // handle upload video
@@ -195,6 +198,7 @@ export class Chat extends Component {
         recipientUserId: this.state.recipientUserId
       }
     })
+    this.scrollToBottom()
   }
 
   // handle upload audio
@@ -208,6 +212,7 @@ export class Chat extends Component {
         recipientUserId: this.state.recipientUserId
       }
     })
+    this.scrollToBottom()
   }
 
 
@@ -321,10 +326,10 @@ export class Chat extends Component {
             <div className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12">
               <MessageList
                 className='message-list'
-                referance={this.messageListReferance}
                 lockable={true}
                 toBottomHeight={'100%'}
-                dataSource={this.renderChatHistory(this.state.chatHistory)}>
+                dataSource={this.renderChatHistory(this.state.chatHistory)}
+                >
               </MessageList>
             </div>
             <div style={{ float:"left", clear: "both" }}
