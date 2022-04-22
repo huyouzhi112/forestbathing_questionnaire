@@ -56,11 +56,19 @@ module.exports = {
             template: './public/index.html',
         }),
         new CopyPlugin({
-          patterns: [{
-            from: path.resolve(__dirname, 'public', 'asset'),
-            to: path.resolve(__dirname, 'build', 'asset')
-          }]
-        })
+            patterns: [{
+                from: path.resolve(__dirname, 'public', 'asset'),
+                to: path.resolve(__dirname, 'build', 'asset')
+            },
+            {
+                from: path.resolve(__dirname, 'public', 'favicon.ico'),
+                to: path.resolve(__dirname, 'build')
+            },
+            {
+                from: path.resolve(__dirname, 'public', 'manifest.json'),
+                to: path.resolve(__dirname, 'build')
+            }]
+        }),
     ],
     watch: false,
     mode: "production",
