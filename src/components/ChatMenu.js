@@ -40,7 +40,7 @@ export default function ChatMenu({...props}) {
           key={chatListItem.id}
         >
           <Image style={styles.photo} source={{ uri: chatListItem.image }} />
-          <Text style={{ fontSize: 20, marginTop: 7, marginLeft: '5vw' }}>{chatListItem.first_name} {chatListItem.last_name}</Text>
+          <Text style={{ fontSize: 20, marginTop: 7, marginLeft: '5vw', fontWeight:700 }}>{chatListItem.first_name} {chatListItem.last_name}</Text>
         </TouchableOpacity>)
       }
       if (chatListItem.type === 'unit') {
@@ -50,7 +50,7 @@ export default function ChatMenu({...props}) {
         key={chatListItem.id}
       >
         <Image style={styles.photo} source={{ uri: chatListItem.image}}/>
-        <Text style={{fontSize: 20, marginLeft: '5vw'}}>{chatListItem.id}</Text>
+        <Text style={{fontSize: 20, marginLeft: '5vw', fontWeight:700}}>{chatListItem.id}</Text>
       </TouchableOpacity>)
       }
     });

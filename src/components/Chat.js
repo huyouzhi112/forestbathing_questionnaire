@@ -1,7 +1,7 @@
-import React, { Component, useState, useEffect } from "react";
+import React, { Component } from "react";
 import "./style.css";
 import "react-chat-elements/dist/main.css";
-import { TouchableOpacity, StyleSheet, View, TextInput, Text } from 'react-native'
+import { TouchableOpacity, StyleSheet, View, TextInput } from 'react-native'
 
 // @ts-ignore
 
@@ -49,6 +49,7 @@ export class Chat extends Component {
       inputMsg: "",
       lastOnline: new Date(),
     };
+    this.messagesEndRef = React.createRef()
   }
 
   async componentDidMount() {
@@ -59,6 +60,16 @@ export class Chat extends Component {
     } catch (error) {
       console.log(error);
     }
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    if (prevState.chatHistory !== this.state.chatHistory) {
+      setTimeout(this.scrollToBottom, 100)
+    }
+  }
+
+  scrollToBottom = () => {
+    this.messagesEnd.scrollIntoView({ behavior: 'smooth' })
   }
 
   renderChatHistory(chatHistory) {
@@ -129,21 +140,27 @@ export class Chat extends Component {
       date: new Date(),
     };
 
-    await SendMessage(data);
-    socket.emit("chat message", {
-      message,
-      recipientUserId: data.recipientUserId,
-      recipientUnitId: data.recipientUnitId
-    });
-    this.setState({
-      chatHistory: [...this.state.chatHistory, {
-        id: "dummyid",
-        message: data.message,
-        sendAt: data.date,
-        sendFrom: `${data.userFirstName} ${data.userLastName}`,
-        type: "Text"
-      }], inputMsg: ""
-    })
+    let res = await SendMessage(data)
+    if (res && res.success) {
+      socket.emit("chat message", {
+        message,
+        recipientUserId: data.recipientUserId,
+        recipientUnitId: data.recipientUnitId
+      });
+      this.setState({
+        chatHistory: [...this.state.chatHistory, {
+          id: "dummyid",
+          message: data.message,
+          sendAt: data.date,
+          sendFrom: `${data.userFirstName} ${data.userLastName}`,
+          type: "Text"
+        }], 
+        inputMsg: ""
+      })
+    } else {
+      alert("send message fail")
+    }
+    this.scrollToBottom()
   }
 
   // handle upload image
@@ -162,6 +179,7 @@ export class Chat extends Component {
         recipientUserId: this.state.recipientUserId
       }
     })
+    this.scrollToBottom()
   }
 
   // handle upload video
@@ -180,6 +198,7 @@ export class Chat extends Component {
         recipientUserId: this.state.recipientUserId
       }
     })
+    this.scrollToBottom()
   }
 
   // handle upload audio
@@ -193,6 +212,7 @@ export class Chat extends Component {
         recipientUserId: this.state.recipientUserId
       }
     })
+    this.scrollToBottom()
   }
 
 
@@ -308,10 +328,13 @@ export class Chat extends Component {
                 className='message-list'
                 lockable={true}
                 toBottomHeight={'100%'}
-                dataSource={this.renderChatHistory(this.state.chatHistory)}>
+                dataSource={this.renderChatHistory(this.state.chatHistory)}
+                >
               </MessageList>
             </div>
-
+            <div style={{ float:"left", clear: "both" }}
+             ref={(el) => { this.messagesEnd = el; }}>
+            </div>
           </div>
 
           <div
