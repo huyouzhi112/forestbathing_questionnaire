@@ -64,7 +64,7 @@ export class Chat extends Component {
 
   componentDidUpdate(prevProps, prevState) {
     if (prevState.chatHistory !== this.state.chatHistory) {
-      setTimeout(this.scrollToBottom, 100)
+      setTimeout(this.scrollToBottom, 300)
     }
   }
 
