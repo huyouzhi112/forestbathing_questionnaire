@@ -68,7 +68,7 @@ module.exports = {
                 from: path.resolve(__dirname, 'public', 'manifest.json'),
                 to: path.resolve(__dirname, 'build')
             }]
-        }),
+        })
     ],
     watch: false,
     mode: "production",
@@ -90,6 +90,5 @@ module.exports = {
         'react-native$': 'react-native-web',
         },
     },
-    mode: "development",
     devtool: "source-map",
 }
