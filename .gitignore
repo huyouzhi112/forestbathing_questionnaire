@@ -1,8 +1,0 @@
-# Node modules
-# To install all modules: npm install
-./node_modules
-
-package-lock.json
-.env
-node_modules
-*.DS_Store
