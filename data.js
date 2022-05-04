@@ -1,6 +1,3 @@
-// API url
-const API_PREFIX = global.API_PREFIX;
-const BACKEND_URL = global.BACKEND_URL
 
 let token = localStorage.getItem('token')
 if (!token) {
