@@ -1,0 +1,100 @@
+.layout-wrapper
+.layout-inner-wrapper
+.children-wrapper {
+  display: block;
+  flex: 1;
+}
+
+.layout-wrapper .layout-inner-wrapper {
+  display: flex;
+}
+
+.children-wrapper
+.children {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100vh;
+}
+
+.children-wrapper
+.children
+.children-body {
+  flex: 1;
+}
+
+/* Change the background of sidebar and color */
+.layout-wrapper .sidebar-wrapper .pro-sidebar-inner {
+  background-color: white;
+  color: black;
+}
+
+/* Make sidebar position fixed */
+.pro-sidebar > .pro-sidebar-inner > .pro-sidebar-layout {
+  position: fixed;
+  width: 270px;
+  min-width: 270px;
+}
+.sidebar-wrapper.profile .pro-sidebar > .pro-sidebar-inner > .pro-sidebar-layout {
+  position: fixed;
+  width: 270px;
+  min-width: 270px;
+}
+
+.layout-wrapper .header {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.layout-wrapper .header .header-image {
+  width: 80px;
+}
+
+.layout-wrapper .header .header-title {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+
+.layout-wrapper .sidebar-wrapper .menu-item {
+  text-align: center;
+  color: #4e4e4e;
+  display: flex;
+  align-items: center;
+}
+
+.layout-wrapper .sidebar-wrapper .menu-item:hover {
+  /* color: #31E79A; */
+  color: var(--primary);
+}
+
+.layout-wrapper .sidebar-wrapper .menu-item-icon {
+  font-size: 2rem;
+  margin: 0 10px;
+}
+
+.layout-wrapper .sidebar-wrapper .menu-item-body {
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+/* Copy from the react-pro-sidebar source code so it won't toggle the sidebar when it reaches to the breakpoint */
+.pro-sidebar.xxl {
+  position: fixed;
+  left: -270px; }
+  .pro-sidebar.xxl.collapsed {
+    left: -80px; }
+  .pro-sidebar.xxl.toggled {
+    left: 0; }
+    .pro-sidebar.xxl.toggled .overlay {
+      display: block; }
+  .pro-sidebar.xxl.rtl {
+    left: auto;
+    right: -270px; }
+    .pro-sidebar.xxl.rtl.collapsed {
+      left: auto;
+      right: -80px; }
+    .pro-sidebar.xxl.rtl.toggled {
+      left: auto;
+      right: 0;
+}
