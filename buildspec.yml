@@ -1,20 +1,16 @@
 version: 0.2
-
 phases:
-  install:
-    runtime-versions:
-      nodejs: 14
   pre_build:
     commands:
-      - npm install
+      - yarn
   build:
-    commands:
-      - npm run build
-  post_build:
-    commands:
-      - echo Build completed on `date`
+   commands:
+      # - yarn run server
+      - yarn build
+# Artifacts will specify what files will be uploaded to s3
+# This will include all files within the "build" folder
 artifacts:
   files:
-    - "**/*"
+    - '**/*'
   discard-paths: no
   base-directory: build
