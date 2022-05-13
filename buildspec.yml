@@ -6,10 +6,10 @@ phases:
       nodejs: 14
   pre_build:
     commands:
-      - npm install
+      - yarn
   build:
     commands:
-      - npm run build
+      - yarn build
   post_build:
     commands:
       - echo Build completed on `date`
