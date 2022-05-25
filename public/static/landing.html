@@ -1,0 +1,69 @@
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1,minimum-scale=1" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/downloadjs/1.4.8/download.js"></script>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="./moment-with-locales.js"></script>
+    <script src="./list.js"></script>
+    <script src="./globals.js"></script>
+
+</head>
+
+<body>
+    <h1>Landing Page</h1>
+    <br>
+<div id='body_pane'>
+</div><br>
+</body>
+<script>
+    "use strict";
+    function makeLink(htmlPath) {
+        return "<a href=" + htmlPath + ">" + htmlPath + "</a>"
+    }
+    const tablets = [
+        { "link": makeLink('buttonbox.html'), "description": "" }, 
+        { "link": makeLink('chinarural.html'), "description": "" },
+        { "link": makeLink('coda.html'), "description": "" },
+        { "link": makeLink('cognitive_display.html'), "description": "" },
+        { "link": makeLink('cognitive_testing.html'), "description": "" },
+        { "link": makeLink('create-affiliation.html'), "description": "" },
+        { "link": makeLink('dashboard.html'), "description": "" },
+        { "link": makeLink('engagement_codes.html'), "description": "" },
+        { "link": makeLink('engagement_pnums.html'), "description": "" },
+        { "link": makeLink('engagement_study.html'), "description": "" },
+        { "link": makeLink('fmri.html'), "description": "" },
+        { "link": makeLink('gameData.html'), "description": "" },
+        { "link": makeLink('ham.html'), "description": "" },
+        { "link": makeLink('login.html'), "description": "" },
+        { "link": makeLink('ltc.html'), "description": "" },
+        { "link": makeLink('ltcRegistration.html'), "description": "" },
+        { "link": makeLink('media.html'), "description": "" },
+        { "link": makeLink('mie242.html'), "description": "" },
+        { "link": makeLink('mood.html'), "description": "" },
+        { "link": makeLink('physical.html'), "description": "" },
+        { "link": makeLink('populate.html'), "description": "" },
+        { "link": makeLink('profiles.html'), "description": "" },
+        { "link": makeLink('psy100.html'), "description": "" },
+        { "link": makeLink('restart.html'), "description": "" },
+        { "link": makeLink('signup.html'), "description": "" },
+        { "link": makeLink('startserver.html'), "description": "" },
+        { "link": makeLink('testing.html'), "description": "" },
+        { "link": makeLink('tune.html'), "description": "" },
+        { "link": makeLink('unit-manager.html'), "description": "" },
+        { "link": makeLink('unit-register.html'), "description": "" },
+        { "link": makeLink('uwo_adversity.html'), "description": "" },
+        { "link": makeLink('uwo_clinical.html'), "description": "" },
+        { "link": makeLink('uwo_reliability.html'), "description": "" },
+    ]
+    const table =  makeTableHTML(tablets, ['Link', 'Description']);
+           
+    let body_pane = document.getElementById('body_pane');
+    body_pane.innerHTML = table;
+ 
+</script>
+
+</html>
