@@ -1,0 +1,89 @@
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1,minimum-scale=1" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/downloadjs/1.4.8/download.js"></script>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="./moment-with-locales.js"></script>
+    <script src="./list.js"></script>
+    <script src="./globals.js"></script>
+
+</head>
+
+<body>
+    <h1>Landing Page</h1>
+    <br>
+<div id='body_pane' style="padding: 20px;">
+</div><br>
+</body>
+<script>
+    "use strict";
+    function makeLink(htmlPath) {
+        return "<a href=" + htmlPath + ">" + htmlPath + "</a>"
+    }
+    function makeTablet(htmlPath, description) {
+        return { "link": makeLink(htmlPath), "description": description }
+    }
+    function makeTable(title, tablets) {
+        return '<h3>' + title + '</h3>' +makeTableHTML(tablets, ['Link', 'Description']);
+    }
+    const braintaggerGetData = [
+        makeTablet('buttonbox.html', "Get the data of the buttonbox study."),
+        makeTablet('chinarural.html', "Outdated: Get the data of the china rural study."),
+        makeTablet('coda.html', "Get the data of the coda study."), 
+        makeTablet('cognitive_display.html', "Get the data of any study, given the id."),
+        makeTablet('engagement_study.html', "Get the data of the engagement study."),
+        makeTablet('fmri.html', "Outdated: Get the data of the FMRI, AGEWELL, etc."),
+        makeTablet('mie242.html', "Get the data of the MIE242 study and its validation study."),
+        makeTablet('mood.html', "Get the data of the braintagger mood study."),
+        makeTablet('psy100.html', "Get the data of the PSY100 study."),
+        makeTablet('tune.html', "Get the data of the braintagger tune study."),
+        makeTablet('uwo_adversity.html', "Get the data of the UWO adversity study."),
+        makeTablet('uwo_clinical.html', "Get the data of the UWO clinical study."),
+        makeTablet('uwo_reliability.html', "Get the data of the UWO reliability study."),
+    ]
+    const braintaggerGeneral = [
+        makeTablet('cognitive_testing.html', "Create new cognitive studies and researcher accounts."),
+        makeTablet('cognitive_testing.html', "Create new cognitive studies and researcher accounts."),
+        makeTablet('engagement_codes.html', "Get invitation code for SONA engagement study given participant number."),
+        makeTablet('engagement_pnums.html', "Get SONA engagement study participant number given student number."),
+        makeTablet('ham.html', "Get all health age mart play data."),
+        makeTablet('ltc.html', "Get all long term care play data."),
+        makeTablet('ltcRegistration.html', "Register and display LTCs and LTC tablets."),
+    ]
+    const raceWithMe = [
+        makeTablet('create-affiliation.html', "Create admins and associated affiliations."),
+        makeTablet('gameData.html', "Get raw use data for all units."),
+        makeTablet('media.html', "Outdated: Manage media sent between users, etc."),
+        makeTablet('signup.html', "Sign up EPAUs and admins."),
+        makeTablet('testing.html', "Create New Family Member Account and Profile Account"),
+        makeTablet('unit-manager.html', "Display units and affiliations, create/rent/delete units."),
+        makeTablet('unit-register.html', "Register a unit for an admin/EPAU (via physicalUnitManagers)."),
+    ]
+    const old2rwmDashboard = [
+        makeTablet('dashboard.html', "Data visualization page."),
+        makeTablet('login.html', "Login page."),
+        makeTablet('profiles.html', "Profile page."),
+    ]
+    const veryOutdated = [
+        makeTablet('physical.html', "Very Outdated: (something about a japan data?)."),
+        makeTablet('populate.html', "Very Outdated: populate local DB with EPAUs and EPs that are friends."),
+        makeTablet('startserver.html', "Very Outdated: (something about cognitive centivizer)."),
+    ]
+           
+    let body_pane = document.getElementById('body_pane');
+    body_pane.innerHTML = '<section>' + '<h2>' + 'Braintagger' + '</h2>' + 
+        makeTable("General", braintaggerGeneral) + 
+        makeTable("Get Data Links", braintaggerGetData) + 
+        '<h2>' + '2RaceWithMe' + '</h2>' + 
+        makeTable("General", raceWithMe) + 
+        makeTable("Old 2rwm web dashboard", old2rwmDashboard) +
+        makeTable("Nonfunctional", veryOutdated) +
+        '</section>';
+ 
+</script>
+
+</html>
