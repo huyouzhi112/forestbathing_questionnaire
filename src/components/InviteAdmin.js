@@ -2,7 +2,7 @@ import React, { useState, useRef} from 'react'
 import { TouchableOpacity, TouchableWithoutFeedback, View, StyleSheet, TextInput } from 'react-native'
 import { Text } from 'react-native-paper'
 
-import { login } from '../api-calls/user-api-calls'
+import { login, inviteRegister } from '../api-calls/user-api-calls'
 import './login.css'
 import { emailValidator } from '../helpers/emailValidator'
 import { usernameValidator } from '../helpers/usernameValidator'
@@ -75,7 +75,8 @@ export default function RegisterScreen(props) {
         email: email.value,
       }
 
-      //TODO: Call the API for admin invitation
+      // Call the API for admin invitation
+      inviteRegister(user)
           .then(() => {
             alert("Invite successfully!")
           }

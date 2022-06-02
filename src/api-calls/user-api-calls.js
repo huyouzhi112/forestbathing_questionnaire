@@ -37,6 +37,15 @@ export async function signup(user_type, user) {
   }
 }
 
+export async function inviteRegister(user) {
+  try {
+    const res = await postData(`signup-admin/signup`, "POST", user);
+    return res;
+  } catch (err) {
+    throw err;
+  }
+}
+
 export async function logout() {
   let user_type = localStorage.getItem("user_type");
   let user_id = localStorage.getItem("_id");
