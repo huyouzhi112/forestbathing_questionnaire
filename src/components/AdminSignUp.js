@@ -6,7 +6,7 @@ import { usernameValidator } from '../helpers/usernameValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { nameValidator } from '../helpers/nameValidator'
 import { unitIdValidator } from '../helpers/unitIdValidator'
-import { signup } from '../api-calls/user-api-calls'
+import { signup, vertifyToken, inviteRegister } from '../api-calls/user-api-calls'
 import './login.css'
 import { emailValidator } from '../helpers/emailValidator'
 import { useLocation } from "react-router-dom";
@@ -54,7 +54,7 @@ export default function RegisterScreen(props) {
         }
         )
         .catch(() => {
-          alert("Error occur on sign up new EPAU account!")
+          alert("Error occur on sign up new admin account!")
         }
         )
     }
@@ -77,8 +77,18 @@ export default function RegisterScreen(props) {
     handleInvalid()
   }
 
-  // TODO: Send to back-end and 
+  // Send to back-end and 
   // check if the query string is valid
+  vertifyToken({token: queryString})
+          .then(() => {
+            alert("valid link")
+          }
+        )
+          .catch(() => {
+            alert("Invalid or expired Link, please contact centivizer")
+            handleInvalid()
+          }
+        )
 
   return (
     <div className="landing-container">
