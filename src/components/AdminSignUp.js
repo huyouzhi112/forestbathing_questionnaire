@@ -9,6 +9,7 @@ import { unitIdValidator } from '../helpers/unitIdValidator'
 import { signup } from '../api-calls/user-api-calls'
 import './login.css'
 import { emailValidator } from '../helpers/emailValidator'
+import { useLocation } from "react-router-dom";
 
 export default function RegisterScreen(props) {
   const [email, setEmail] = useState({ value: '', error: '' })
@@ -59,6 +60,25 @@ export default function RegisterScreen(props) {
     }
   }
 
+  const useQuery = () => {
+    return new URLSearchParams(useLocation().search);
+  }
+
+  const handleInvalid = () => {
+    alert("This invitation is not valid!")
+    window.location = '/'
+  }
+
+  // Check if the query string is valid
+  const query = useQuery();
+  const queryString = query.get('id');
+
+  if (queryString == null) {
+    handleInvalid()
+  }
+
+  // TODO: Send to back-end and 
+  // check if the query string is valid
 
   return (
     <div className="landing-container">
