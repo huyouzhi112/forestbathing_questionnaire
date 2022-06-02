@@ -13,6 +13,7 @@ import { getResidents } from "./api-calls/data-api-calls";
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
 const ResetPassword = lazy(() => import("./components/ResetPassword"));
+const InviteAdmin = lazy(() => import("./components/InviteAdmin"));
 const Register = lazy(() => import("./components/Register"));
 const Chat = lazy(() => import("./components/Chat"));
 const Call = lazy(() => import("./components/Call"));
@@ -150,6 +151,7 @@ const App = function () {
               <Switch>
                 <PublicRoute isLoggedIn={isLoggedIn} path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
                 <PrivateRoute isLoggedIn={isLoggedIn} path="/resetPassword" exact component={ResetPassword} />
+                <PublicRoute isLoggedIn={isLoggedIn} path="/inviteAdmin" exact component={InviteAdmin} />
                 <PublicRoute isLoggedIn={isLoggedIn} path="/register" exact component={Register} />
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
