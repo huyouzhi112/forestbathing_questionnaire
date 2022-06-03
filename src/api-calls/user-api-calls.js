@@ -48,7 +48,7 @@ export async function inviteRegister(user) {
 
 export async function vertifyToken(data) {
   try {
-    const res = await postData(`signup-admin/vertify`, "POST", data);
+    const res = await postData(`signup-admin/verify`, "POST", data);
     return res;
   } catch (err) {
     throw err;
