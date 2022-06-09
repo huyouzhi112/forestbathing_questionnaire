@@ -78,11 +78,6 @@ function handleErrors(response) {
 
 function createCSV(titles, data) {
   let csvString = ''
-  for (let title in titles) {
-      csvString += titles[title] + ','
-
-  }
-  csvString += "\n"
   let result = createCSVFromCompleteArray(titles, data)
   csvString += result
 
@@ -98,16 +93,9 @@ function createCSVFromCompleteArray(titles, data) {
   let result = ""
   for (const row of data) {
       for (const key of titles) {
-          // need to do this incase there's a comma
           let field = String(row[key])
-          if (field.includes(',')) {
-              // Do this to escape the commas and quotes
-              field = field.replace(/"/g, '')
-              field = "\"" + field + "\""
-          }
-          result += field + ',';
+          result += field;
       }
-      result += "\n";
   }
   return result
 }
