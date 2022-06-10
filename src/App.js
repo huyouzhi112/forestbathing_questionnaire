@@ -9,6 +9,7 @@ import PrivateRoute from "./routes/PrivateRoute";
 // import socketio from 'socket.io-client';
 import {SocketContext, socket, SocketProvider, OnlinesContext, onlines} from './socket.js';
 import { getResidents } from "./api-calls/data-api-calls";
+import DeviceDetector from "device-detector-js";
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
@@ -49,8 +50,13 @@ const App = function () {
     // Selected resident to read the data, used in Profile and DataDashboard
     const [selectedResident, setSelectedResident] = useState({});
     const userId = localStorage.getItem('_id');
+    const deviceDetector = new DeviceDetector();
+    const userAgent = navigator.userAgent;
+    const device = deviceDetector.parse(userAgent);
+    
     // Get the resident data, used in Profile, ChatMenu, DataDashboard 
     useEffect(() => {
+      console.log("device:", device)
       if (isLoggedIn) {
         getResidents(localStorage.getItem('user_type'))
         .then(data => {
@@ -151,7 +157,7 @@ const App = function () {
             {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
             <Suspense fallback={renderLoader()}>
               <Switch>
-                <PublicRoute isLoggedIn={isLoggedIn} path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, ...routeProps }}/>} />
+                <PublicRoute isLoggedIn={isLoggedIn} path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, device, ...routeProps }}/>} />
                 <PrivateRoute isLoggedIn={isLoggedIn} path="/resetPassword" exact component={ResetPassword} />
                 <PublicRoute isLoggedIn={isLoggedIn} path="/inviteAdmin" exact component={InviteAdmin} />
                 <PublicRoute isLoggedIn={isLoggedIn} path="/adminSignUp" exact component={AdminSignUp} />

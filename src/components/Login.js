@@ -5,7 +5,7 @@ import { usernameValidator } from '../helpers/usernameValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { login } from '../api-calls/user-api-calls'
 import './login.css'
-import AddToHomeScreen from "a2hs.js";
+import AddToHomeScreen from "./AddToHomeScreen.js";
 import { DropDownList } from "@progress/kendo-react-dropdowns";
 
 export default function Login(props) {
@@ -52,12 +52,13 @@ export default function Login(props) {
 
     return (
         <View style={styles.login_container}>
-            {AddToHomeScreen({
+             {AddToHomeScreen({
                 brandName: "2RaceWithMe",
                 fontFamily: "Tahoma, sans-serif",
                 backgroundColor: "#237171",
                 color: "white",
-                htmlContent: "Install <strong>2RaceWithMe</strong> on your device: tap share and <strong>Add to Home Screen</strong> ↓",
+                logoImage: "/asset/centivizer_logo.png",
+                device: props.device,
             })}
             <TouchableWithoutFeedback
                 onPress={() => setUsername({ value: username.value, error: '' })}

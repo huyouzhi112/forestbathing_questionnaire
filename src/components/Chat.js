@@ -1,33 +1,13 @@
 import React, { Component } from "react";
 import "./style.css";
-import "react-chat-elements/dist/main.css";
-import { TouchableOpacity, StyleSheet, View, TextInput } from 'react-native'
-
-// @ts-ignore
-
-import { MessageList } from "react-chat-elements";
-
+import "./Chat.css"
+import { TouchableOpacity, StyleSheet, View, TextInput, Image } from 'react-native'
+import MessageList from "./MessageList/MessageList.js";
 import ImageUploader from "react-images-upload";
-import {
-  AiOutlineSmile,
-  AiFillCamera,
-  AiFillVideoCamera,
-  AiFillAudio,
-  AiOutlineCheck,
-  AiOutlineSend,
-  AiFillCaretRight
-} from "react-icons/ai";
-
-import {
-  FaSmile,
-  FaMicrophone,
-  FaCamera,
-  FaPhotoVideo
-} from "react-icons/fa";
-
-import { Image } from "react-native";
+import { AiOutlineSmile, AiFillCaretRight } from "react-icons/ai";
+import { BsThreeDotsVertical } from "react-icons/bs";
+import { FaMicrophone, FaCamera, FaPhotoVideo, FaVideo } from "react-icons/fa";
 import { SendMessage, loadChatHistory } from "../api-calls/data-api-calls"
-// import ChatNavigation from "./ChatNavigation"
 import {SocketContext, OnlinesContext, socket} from '../socket.js';
 
 export class Chat extends Component {
@@ -125,7 +105,26 @@ export class Chat extends Component {
         }
       }
     })
-    return dataSource
+    const dataSourceByDate = dataSource.reduce((dataSourceByDate, data) => {
+      let strYear = data.date.getFullYear().toString()
+      let strMonth = data.date.getMonth().toString()
+      let strDay = data.date.getDate().toString()
+      const date = strYear + '-' + strMonth + '-' + strDay
+      if (!dataSourceByDate[date]) {
+        dataSourceByDate[date] = [];
+      }
+      dataSourceByDate[date].push(data);
+      return dataSourceByDate;
+    }, {});
+
+    const groupDataSource = Object.keys(dataSourceByDate).map((date) => {
+      return {
+        date,
+        data: dataSourceByDate[date]
+      };
+    });
+    
+    return groupDataSource
   }
 
   async handleSendMessage(message) {
@@ -217,53 +216,39 @@ export class Chat extends Component {
 
 
   render() {
-    const recordBg = "white";
-    let isOnline = this.context.filter((element)=> element.id == this.state.recipient.id).length > 0;
+    let isOnline = this.context.filter((element) => element.id == this.state.recipient.id).length > 0;
     return (
-      <div style={{overflowX: "hidden", height: "100%"}}>
+      <div className="chat-wrapper">
         <input
+          className="video-input-box"
           type="file"
           accept="video/*"
           onChange={this.handleUploadVideo}
           ref={(ref) => (this.upload = ref)}
-          style={{ width: 0, height: 0, backgroundColor:"red", display: "none" }}
         />
 
-        <div
-          style={{
-            // height: "100vh", // TODO:
-            height: "100%",
-            width: "100%",
-            position: "relative",
-          }}
-        >
-
-          <div
-            className="fileupload-container"
+        <div className="chat-wrapper-inner">
+          <div className="status-wrapper"
             style={{
-              height: "70px",
-              background: "#D2EAEA",
-              padding: "5px",
-              justifyContent: "left",
+              justifyContent: isOnline ? "space-between" : "start",
             }}
           >
             <TouchableOpacity
-                    onPress={()=>{
-                      console.log("click resident image")
-                      
-                      let url = (this.state.recipient.type && this.state.recipient.type === "unit") ? 
-                      `/dashboard/${this.state.recipient.id}/residentProfile`
-                      :
-                       `/dashboard/${this.props.match.params.userId}/residentProfile`
-                      this.props.history.push({
-                        pathname: url,
-                        state: { 
-                          recipient: this.state.recipient,
-                          recipientId: this.props.match.params.recipientId,
-                        }
-                      })
-                    }}
-                > 
+              onPress={() => {
+                let url = (this.state.recipient.type && this.state.recipient.type === "unit") ?
+                  `/dashboard/${this.state.recipient.id}/residentProfile`
+                  :
+                  `/dashboard/${this.props.match.params.userId}/residentProfile`
+                this.props.history.push({
+                  pathname: url,
+                  state: {
+                    recipient: this.state.recipient,
+                    recipientId: this.props.match.params.recipientId,
+                  }
+                })
+              }}
+              style={{ left: "3%" }}
+            >
               <Image
                 style={{
                   width: "60px",
@@ -272,95 +257,73 @@ export class Chat extends Component {
                 }}
                 source={{ uri: "/asset/resident.png" }}
               />
+              <div className="status-circle" style={{ backgroundColor: isOnline ? "#04CA47" : "grey" }}></div>
             </TouchableOpacity>
 
+            <div className="text-info-wrapper">
+              {
+                (this.state.recipient.type && this.state.recipient.type === "unit") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.id}</b> : null
+              }
+              {
+                (this.state.recipient.type && this.state.recipient.type === "resident") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.first_name} {this.state.recipient.last_name}</b> : null
+              }
+              {isOnline && <b style={{ color: "green", position: "relative", bottom: "15%" }}>Online</b>}
+            </div>
             {isOnline &&
-              <View
-                style={{
-                  width: "13px",
-                  height: "13px",
-                  borderRadius: "50%",
-                  backgroundColor: "green",
-                  position: "absolute",
-                  bottom: "10%",
-                  left: "50px",
-                }}
-              ></View>}
-
-            <div
-              style={{
-                width: "90%",
-                height: "60px",
-                padding: "12px",
-                marginLeft: "5px",
-                display: "flex",
-                flexDirection: "column"
-              }}
-            > 
-            {
-               (this.state.recipient.type && this.state.recipient.type === "unit") ? <b style={{ fontSize: "1.25em" }}>{ this.state.recipient.id }</b> : null
-            }
-            {
-               (this.state.recipient.type && this.state.recipient.type === "resident") ? <b style={{ fontSize: "1.25em" }}>{this.state.recipient.first_name} {this.state.recipient.last_name}</b> : null
-            }
-              {isOnline ? <b style={{ color: "green", position: "relative", bottom: "15%" }}>Online</b> :
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "row"
+              <div
+                className="buttons-wrapper">
+                <TouchableOpacity
+                  onPress={() => {
+                    console.log("click video calling icon")
+                    history.push({ pathname: `/${localStorage.getItem('_id')}/chat/${this.props.match.params.userId}/videoCall` })
+                  }}
+                  style={{ right: "2vw" }}
+                >
+                  <FaVideo size={35} color={"#237171"}></FaVideo>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    console.log("click three dot icon")
                   }}
                 >
-                  <b style={{ fontSize: "0.7em", color: "gray", position: "relative", bottom: "15%", color: "#333333" }}>Last online {new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'medium' }).format(this.state.lastOnline)}</b>
-                </div>
-              }
-            </div>
+                  <BsThreeDotsVertical size={35} color={"#237171"}></BsThreeDotsVertical>
+                </TouchableOpacity>
+              </div>}
           </div>
 
-          <div
-            style={{
-              width: "100%",
-              height: "calc(100vh - 240px)",
-              overflow: "auto",
-            }}
-          >
-            <div className="container p-2 chat-bg col-md-8 col-sm-12 col-xs-12">
+          <div className="messages-wrapper">
+            <div className="container p-2 chat-bg col-md-12 col-sm-12 col-xs-12">
               <MessageList
                 className='message-list'
                 lockable={true}
                 toBottomHeight={'100%'}
                 dataSource={this.renderChatHistory(this.state.chatHistory)}
-                >
+              >
               </MessageList>
             </div>
-            <div style={{ float:"left", clear: "both" }}
-             ref={(el) => { this.messagesEnd = el; }}>
+            <div style={{ float: "left", clear: "both" }}
+              ref={(el) => { this.messagesEnd = el; }}>
             </div>
           </div>
 
-          <div
-            style={{
-              width: "100%",
-              position: "absolute",
-              bottom: 0,
-            }}
-          >
-            <div style={{ width: "100%", marginLeft: "0px", marginRight: "5px", marginBottom: "12px" }}>
-              <table style={{ width: "100%", height: "100%"}}>
-                <tbody style={{ width: "100%"}}>
-                  <tr style={{ width: "100%", display:"flex"}}>
-                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
+          <div className="bottom-bar-wrapper">
+            <div className="bottom-bar-wrapper-inner">
+              <table>
+                <tbody>
+                  <tr>
+                    <td className="icon-wrapper">
                       <button
                         type="button"
                         className="fileupload-button"
-                        onClick={() => { 
-                          let isOnline = this.context.filter((element)=> element.id == this.state.recipient.id).length > 0;
+                        onClick={() => {
+                          console.log("click emoji icon")
                         }}
                         aria-label="emoji-button"
                       >
                         <AiOutlineSmile size={30} color={'#237171'} />
                       </button>
                     </td>
-                    <td style={{ width: "60%"}}>
+                    <td className="input-text-wrapper">
                       <View style={styles.inputContainer}>
                         <View style={styles.inputView}>
                           <TextInput
@@ -380,28 +343,23 @@ export class Chat extends Component {
                         </View>
                         <TouchableOpacity
                           style={styles.inputButton}
-                          onPress={() => {
-                            this.handleSendMessage(this.state.inputMsg)
-                          }}
+                          onPress={() => { this.handleSendMessage(this.state.inputMsg) }}
                         >
                           <AiFillCaretRight size={30} color={'white'}></AiFillCaretRight>
                         </TouchableOpacity>
                       </View>
                     </td>
-                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
+                    <td className="icon-wrapper">
                       <button
-                        onClick={
-                          this.handleUploadAudio
-                        }
+                        onClick={ this.handleUploadAudio }
                         type="button"
-                        className="fileupload-button "
-                        style={{ background: recordBg }}
+                        className="fileupload-button"
                         aria-label="record-button"
                       >
                         <FaMicrophone size={25} color={"#237171"} />
                       </button>
                     </td>
-                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
+                    <td className="icon-wrapper">
                       {" "}
                       <ImageUploader
                         onChange={async (pictureFiles) => {
@@ -411,20 +369,18 @@ export class Chat extends Component {
                         withLabel={false}
                         withIcon={false}
                         buttonText={<FaCamera size={25} color={"#237171"} />}
-                        fileContainerStyle={{ all: "initial", display:"flex", alignItems: "center", justifyContent: "center"}}
+                        fileContainerStyle={{ all: "initial", display: "flex", alignItems: "center", justifyContent: "center" }}
                         labelStyles={{ all: "initial" }}
                         errorStyle={{ all: "initial" }}
                         buttonStyles={{ all: "initial" }}
                         buttonClassName="fileupload-button"
                       />
                     </td>
-                    <td style={{ width: "10%", display:"flex", alignItems: "center", justifyContent: "center"}}>
+                    <td className="icon-wrapper">
                       <button
-                        onClick={() => {
-                          this.upload.click();
-                        }}
+                        onClick={() => { this.upload.click() }}
                         type="button"
-                        className="fileupload-button "
+                        className="fileupload-button"
                         aria-label="file-upload-button"
                       >
                         <FaPhotoVideo size={25} color={"#237171"} />

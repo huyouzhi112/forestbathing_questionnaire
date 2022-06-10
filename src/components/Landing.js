@@ -10,7 +10,7 @@ const Landing = (props) => (
         />
         <div className="title">Centivizer</div>
         <div className="introduction">2RaceWithMe Chat</div>
-        <Login setIsLoggedIn={props.setIsLoggedIn} history={props.history}></Login>
+        <Login setIsLoggedIn={props.setIsLoggedIn} device={props.device} history={props.history}></Login>
     </div>
 );
 
