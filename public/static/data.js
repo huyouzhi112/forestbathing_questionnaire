@@ -1,3 +1,7 @@
+import "./globals"
+
+const API_PREFIX = 'https://api.braintagger.com/api/'
+
 let token = localStorage.getItem('token')
 if (!token) {
     alert("Please login")
@@ -73,7 +77,7 @@ async function rentOutPhysicalUnit(unitId, renter_type, renterId) {
 async function postRegisterUnit(data) {
     return await postData(`physical-units/register`, "POST", data);
 }
-async function registerUnit(email, phone, unitId, managerId) {
+export async function registerUnit(email, phone, unitId, managerId) {
     let message = ""
     try {
         const res = await postRegisterUnit({ email, phone, unitId, managerId })
@@ -130,7 +134,7 @@ async function downloadData() {
     }
 }
 
-function postData(url = '', method, data = {}) {
+export function postData(url = '', method, data = {}) {
     try {
         return fetch(API_PREFIX + url, {
             method: method, // *GET, POST, PUT, DELETE, etc.

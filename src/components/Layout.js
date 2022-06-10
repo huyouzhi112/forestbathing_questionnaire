@@ -45,7 +45,7 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
   const [leftToggled, setLeftToggled] = useState(false);
   const [rightToggled, setRightToggled] = useState(false);
   const history = useHistory();
-
+  console.log("userid is", userId)
   return (
     <div className='layout-wrapper'>
       <div className='layout-inner-wrapper'>
@@ -69,6 +69,7 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
               <SidebarMenuItem icon={faUserFriends} title="Friends" linkTo="/dashboard/data" /> */}
               <SidebarMenuItem icon={faUser} title="Profile" linkTo="/dashboard/profile" history={history} setTogged={setLeftToggled} />
               <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/dashboard/data" history={history} setTogged={setLeftToggled} />
+              {localStorage.getItem('user_type') == 'admin' && <SidebarMenuItem icon={faCog} title="Register Unit" linkTo={`/dashboard/unitRegister`} history={history} setTogged={setLeftToggled} />}
               {localStorage.getItem('user_type') !== 'admin' && <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} history={history} setTogged={setLeftToggled} />}
             </Menu>
           </ProSidebar>

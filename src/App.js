@@ -26,6 +26,7 @@ const SendMedia = lazy(()=>import("./components/SendMedia"))
 const ChatMenu = lazy(() => import("./components/ChatMenu"));
 const DataDashboard = lazy(() => import("./components/DataDashboard"));
 const Profile = lazy(()=>import("./components/Profile"));
+const UnitRegister = lazy(()=>import("./components/UnitRegister"));
 
 //wait for render
 const renderLoader = () => (
@@ -173,6 +174,7 @@ const App = function () {
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/:userId/userProfile" exact component={UserProfile} />
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/:userId/residentProfile" exact component={ResidentProfile} />
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/profile" exact render={(props) => <Profile setSelectedResident={setSelectedResident} residentList={residentList} {...props} />} />
+                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/unitRegister" exact component={UnitRegister} />
                   </Layout>
                 </Route> 
               </Switch>
