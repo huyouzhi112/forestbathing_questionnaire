@@ -45,7 +45,6 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
   const [leftToggled, setLeftToggled] = useState(false);
   const [rightToggled, setRightToggled] = useState(false);
   const history = useHistory();
-  console.log("userid is", userId)
   return (
     <div className='layout-wrapper'>
       <div className='layout-inner-wrapper'>
