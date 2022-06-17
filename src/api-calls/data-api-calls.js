@@ -117,6 +117,7 @@ export async function loadChatHistory(unitId, userId) {
       mode: 'cors',
     })
     const data = (await res.json()).data
+    console.log(data)
 
     for (let i = 0; i < data.length; i++) {
       const record = data[i]
@@ -127,7 +128,8 @@ export async function loadChatHistory(unitId, userId) {
           message: record.message,
           sendFrom: `${record.userFirstName} ${record.userLastName}`,
           type: record.type,
-          sendAt: new Date(record.createdAt)
+          sendAt: new Date(record.createdAt),
+          isNew: record.isNew
         })
       } else {
         const fileData = {
@@ -138,7 +140,8 @@ export async function loadChatHistory(unitId, userId) {
           sentFrom: `${record.userFirstName} ${record.userLastName}`,
           path: record.path,
           filename: record.filename,
-          mediaSource: null
+          mediaSource: null,
+          isNew: record.isNew
         };
         chatHistory.push(fileData)
       }

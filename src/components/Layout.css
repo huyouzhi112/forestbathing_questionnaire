@@ -23,6 +23,10 @@
   flex: 1;
 }
 
+.layout-wrapper .sidebar-wrapper {
+  z-index: 998;
+}
+
 /* Change the background of sidebar and color */
 .layout-wrapper .sidebar-wrapper .pro-sidebar-inner {
   background-color: white;

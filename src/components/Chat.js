@@ -60,7 +60,8 @@ export class Chat extends Component {
           position: 'right',
           type: 'text',
           text: data.message,
-          date: data.sendAt
+          date: data.sendAt,
+          status: data.isNew ? 'sent' : 'read'
         }
       } else if (data.type === 'Photo') {
         return {
@@ -70,7 +71,8 @@ export class Chat extends Component {
           date: data.sendAt,
           data: {
             uri: data.mediaSource,
-          }
+          },
+          status: data.isNew ? 'sent' : 'read'
         }
       } else if (data.type === 'Video') {
         return {
@@ -85,7 +87,8 @@ export class Chat extends Component {
               loading: 100,
               download: true
             }
-          }
+          },
+          status: data.isNew ? 'sent' : 'read'
         }
       }
       else if (data.type === 'Sound') {
@@ -101,7 +104,8 @@ export class Chat extends Component {
               loading: 100,
               download: true
             }
-          }
+          },
+          status: data.isNew ? 'sent' : 'read'
         }
       }
     })

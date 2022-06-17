@@ -1,11 +1,23 @@
-import React from 'react';
+import React from 'react'
 import './PhotoMessage.css';
 import { FaCloudDownload, FaError } from 'react-icons/fa';
+import { useState } from 'react'
+import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 
 const ProgressBar = require('react-progress-bar.js');
 const Circle = ProgressBar.Circle;
 
 function PhotoMessage(props) {
+  const [click, setClick] = useState(false)
+
+  const setFlag = () => {
+    setClick(true)
+  }
+
+  const unsetFlag = () => {
+    setClick(false)
+  }
+
   var progressOptions = {
     strokeWidth: 2.3,
     color: '#efe',
@@ -22,7 +34,6 @@ function PhotoMessage(props) {
         circle.setText(value);
     }
   };
-
   const error = props.data.status && props.data.status.error === true;
 
   return (
@@ -33,18 +44,40 @@ function PhotoMessage(props) {
           width: props.data.width,
           height: props.data.height,
         }}>
-        <img
+        {/* <img
           src={props.data.uri}
           alt={props.data.alt}
           onClick={props.onOpen}
           onLoad={props.onLoad}
-          onError={props.onPhotoError}/>
+          onError={props.onPhotoError}/> */}
+        {click && (
+          <div onClick={unsetFlag} className="lightbox show relative">
+            <TransformWrapper>
+              <TransformComponent>
+                <img className="show_image"
+                  src={props.data.uri}
+                  alt={props.data.alt}
+                  onLoad={props.onLoad}
+                  onError={props.onPhotoError}
+                  onClick={setFlag}
+                ></img>
+              </TransformComponent>
+            </TransformWrapper>
+          </div>
+        )}
+        <img
+          src={props.data.uri}
+          alt={props.data.alt}
+          onLoad={props.onLoad}
+          onError={props.onPhotoError}
+          onClick={setFlag}></img>
+
         {
           error &&
           <div className='rce-mbox-photo--img__block'>
             <span
               className='rce-mbox-photo--img__block-item rce-mbox-photo--error'>
-              <FaError/>
+              <FaError />
             </span>
           </div>
         }
@@ -58,7 +91,7 @@ function PhotoMessage(props) {
               <button
                 onClick={props.onDownload}
                 className='rce-mbox-photo--img__block-item rce-mbox-photo--download'>
-                <FaCloudDownload/>
+                <FaCloudDownload />
               </button>
             }
             {

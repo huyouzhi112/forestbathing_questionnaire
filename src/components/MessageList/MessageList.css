@@ -58,6 +58,7 @@
 
 .messages-group-date .date-text {
     width: 50%;
+    max-width: 300px;
     border-radius: 25px;
     border: 2px solid grey;
     text-align: center;

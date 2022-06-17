@@ -5,8 +5,7 @@ import VideoMessage from './VideoMessage';
 import AudioMessage from './AudioMessage';
 import Avatar from './Avatar';
 import { FaForward } from 'react-icons/fa';
-import { IoDoneAll } from 'react-icons/io';
-import { MdIosTime, MdCheck, MdMessage, MdRemove, MdBlock } from 'react-icons/md';
+import { MdCheck, MdDoneAll, MdMessage, MdRemove, MdBlock } from 'react-icons/md';
 import {
     format,
 } from 'timeago.js';
@@ -19,15 +18,23 @@ export default function MessageBox(props) {
 
     var positionCls = classNames('rce-mbox', { 'rce-mbox-right': props.position === 'right' });
     var thatAbsoluteTime = !/(text|video|file|meeting|audio)/g.test(props.type) && !(props.type === 'location' && props.text);
-    let strHour = props.date.getHours().toString()
-    if(strHour.length == 1){
-        strHour = "0" + strHour;
+    function formatTime(time) {
+        let hours = time.getHours()
+        let AmOrPm = hours >= 12 ? 'pm' : 'am';
+        hours = (hours % 12) || 12;
+        var minutes = time.getMinutes() ;
+        let strHour =  hours.toString()
+        if(strHour.length == 1){
+            strHour = "0" + strHour;
+        }
+        let strMin =  minutes.toString()
+        if(strMin.length == 1){
+            strMin = "0" + strMin;
+        }
+        return strHour + ":" + strMin + " " + AmOrPm
     }
-    let strMin = props.date.getMinutes().toString()
-    if(strMin.length == 1){
-        strMin = "0" + strMin;
-    }
-    const dateText = props.date && !isNaN(props.date) && (props.dateString || strHour + ':' + strMin)
+   
+    const dateText = props.date && !isNaN(props.date) && (props.dateString || formatTime(props.date))
 
     useEffect(() => {
         if (prevProps.current.focus !== props.focus && prevProps.current.focus === true) {
@@ -202,23 +209,12 @@ export default function MessageBox(props) {
                             props.status &&
                             <span className='rce-mbox-status'>
                                 {
-                                    props.status === 'waiting' &&
-                                    <MdIosTime />
-                                }
-
-                                {
                                     props.status === 'sent' &&
-                                    <MdCheck />
+                                    <MdCheck color={"#237171"} />
                                 }
-
-                                {
-                                    props.status === 'received' &&
-                                    <IoDoneAll />
-                                }
-
                                 {
                                     props.status === 'read' &&
-                                    <IoDoneAll color='#4FC3F7' />
+                                    <MdDoneAll color={"#237171"} />
                                 }
                             </span>
                         }
