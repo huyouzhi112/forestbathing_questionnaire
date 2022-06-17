@@ -12,35 +12,6 @@ export const socket = socketio.connect(STREAM_URL, {
     randomizationFactor: 0.5,
 });
 
-export const onlines = []
-
-function addFriendOnline(friend){
-    let alreadyOnline = false
-    onlines.forEach((u)=>{
-        if(u.user_type && u.user_type == friend.user_type && u.id==friend.id){
-            alreadyOnline = true
-        }
-        if(u.user_type && u.unit_type == friend.user_type && u.id==friend.id){
-            alreadyOnline = true
-        }
-    })
-    if(!alreadyOnline){
-        onlines.push(friend)
-    }
-}
-
-function removeFriendOnline(friend){
-    let alreadyOnline = false
-    onlines.forEach((u,i)=>{
-        if(u.user_type == friend.user_type && u.id==friend.id){
-            alreadyOnline = true
-            onlines.splice(i,1)
-        }
-    })
-}
-
-
-
 export var mySession;
 
 function updateMySession(response) {
@@ -82,7 +53,7 @@ setupInitiatorHandling()
 setupReceiverHandling()
 
 function checkSocketAuthenticated(){
-    if(socket.connected == false){
+    if(socket.connected == false && localStorage.getItem("token") != null){
         console.log("Attempting token reconnection")
         socket.emit("authentication", {token:localStorage.getItem("token")})
         socket.connect()
