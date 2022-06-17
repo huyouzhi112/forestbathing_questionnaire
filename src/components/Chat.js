@@ -279,7 +279,7 @@ export class Chat extends Component {
                 <TouchableOpacity
                   onPress={() => {
                     console.log("click video calling icon")
-                    this.props.history.push({ pathname: `/${localStorage.getItem('_id')}/chat/${this.props.match.params.userId}/videoCall` })
+                    this.props.history.push({ pathname: `/${localStorage.getItem('_id')}/chat/${this.props.match.params.recipientId}/videoCall` })
                   }}
                   style={{ right: "2vw" }}
                 >
