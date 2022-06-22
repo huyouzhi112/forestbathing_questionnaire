@@ -81,7 +81,6 @@ export default function RegisterScreen(props) {
   // check if the query string is valid
   vertifyToken({token: queryString})
           .then(() => {
-            alert("valid link")
           }
         )
           .catch(() => {
