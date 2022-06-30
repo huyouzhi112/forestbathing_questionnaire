@@ -47,7 +47,7 @@ export default function RegisterScreen(props) {
         unitId: unitId.value
       }
 
-      signup('admin', user)
+      signup(user)
         .then(() => {
           alert("sign up successfully!")
           props.history.push('/')
