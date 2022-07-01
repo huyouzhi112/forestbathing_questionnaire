@@ -66,7 +66,7 @@ export default function RegisterScreen(props) {
         }
         )
         .catch((e) => {
-          // alert(e.message)
+          alert(e.message)
           alert("Error occur on sign up new admin account!")
         }
         )
