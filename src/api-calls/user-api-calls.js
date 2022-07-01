@@ -28,9 +28,9 @@ export async function login(user_type, username, password) {
   }
 }
 
-export async function signup(user_type, user) {
+export async function signup(user) {
   try {
-    const res = await postData(`${user_type}/signup`, "POST", user);
+    const res = await postData(`signup-admin/signup`, "POST", user);
     return res;
   } catch (err) {
     throw err;
