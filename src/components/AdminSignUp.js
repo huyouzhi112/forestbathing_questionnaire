@@ -12,6 +12,8 @@ import { emailValidator } from '../helpers/emailValidator'
 import { useLocation } from "react-router-dom";
 
 export default function RegisterScreen(props) {
+  const [firstname, setFirstname] = useState({ value: '', error: '' })
+  const [lastname, setLastname] = useState({ value: '', error: '' })
   const [email, setEmail] = useState({ value: '', error: '' })
   const [username, setUsername] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
@@ -19,13 +21,21 @@ export default function RegisterScreen(props) {
 
   const onSignUpPressed = async (e) => {
     e.preventDefault()
+    const firstNameError = nameValidator(firstname.value)
+    const lastNameError = nameValidator(lastname.value)
     const emailError = emailValidator(email.value)
     const usernameError = usernameValidator(username.value)
     const passwordError = passwordValidator(password.value)
     const unitIdError = unitIdValidator(unitId.value)
     console.log(email.username, password)
-    if (emailError || usernameError || passwordError || unitIdError) {
+    if (firstNameError || lastNameError || emailError || usernameError || passwordError || unitIdError) {
       setPassword({ ...password, error: passwordError })
+      if (firstNameError) { 
+        setFirstname({ value: '', error: firstNameError })
+      }
+      if (lastNameError) {
+        setLastname({ value: '', error: lastNameError })
+      }
       if (emailError) {
         setEmail({ value: '', error: emailError })
       }
@@ -41,6 +51,8 @@ export default function RegisterScreen(props) {
       return
     } else {
       let user = {
+        first_name: firstname.value,
+        last_name: lastname.value,
         email: email.value,
         username: username.value,
         password: password.value,
@@ -53,7 +65,8 @@ export default function RegisterScreen(props) {
           props.history.push('/')
         }
         )
-        .catch(() => {
+        .catch((e) => {
+          // alert(e.message)
           alert("Error occur on sign up new admin account!")
         }
         )
@@ -65,7 +78,7 @@ export default function RegisterScreen(props) {
   }
 
   const handleInvalid = () => {
-    alert("This invitation is not valid!")
+    alert("Invalid or expired Link, please contact centivizer")
     window.location = '/'
   }
 
@@ -84,7 +97,6 @@ export default function RegisterScreen(props) {
           }
         )
           .catch(() => {
-            alert("Invalid or expired Link, please contact centivizer")
             handleInvalid()
           }
         )
@@ -100,6 +112,38 @@ export default function RegisterScreen(props) {
       <div className="introduction">2RaceWithMe Admin SignUp</div>
   
       <View style={styles.signup_container}>
+        <TouchableWithoutFeedback
+                onPress={() => setFirstname({value: firstname.value, error: ''})}
+        >
+          <View style={styles.inputView}>
+            <TextInput
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={styles.inputText}
+              placeholder={ firstname.error === '' ? "First Name" : firstname.error}
+              placeholderTextColor={ firstname.error === '' ? "#6C6C6C" : "#FF0000"}
+              onChangeText={(val) => setFirstname({ value: val, error: '' })}
+              value={firstname.value}
+            />
+           </View>
+        </TouchableWithoutFeedback>
+
+        <TouchableWithoutFeedback
+                onPress={() => setLastname({value: lastname.value, error: ''})}
+        >
+          <View style={styles.inputView}>
+            <TextInput
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={styles.inputText}
+              placeholder={ lastname.error === '' ? "Last Name" : lastname.error}
+              placeholderTextColor={ lastname.error === '' ? "#6C6C6C" : "#FF0000"}
+              onChangeText={(val) => setLastname({ value: val, error: '' })}
+              value={lastname.value}
+            />
+          </View>
+        </TouchableWithoutFeedback>
+
         <TouchableWithoutFeedback
                 onPress={() => setEmail({value: email.value, error: ''})}
             >
