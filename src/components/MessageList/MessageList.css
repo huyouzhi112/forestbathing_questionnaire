@@ -5,7 +5,7 @@
 
 .rce-mlist {
     display: block;
-    overflow: auto;
+    overflow: scroll;
     position: relative;
     flex: 1;
 }

@@ -3,6 +3,8 @@ import './PhotoMessage.css';
 import { FaCloudDownload, FaError } from 'react-icons/fa';
 import { useState } from 'react'
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
+import { AiOutlineDownload } from "react-icons/ai";
+import { TouchableOpacity } from 'react-native'
 
 const ProgressBar = require('react-progress-bar.js');
 const Circle = ProgressBar.Circle;
@@ -10,12 +12,20 @@ const Circle = ProgressBar.Circle;
 function PhotoMessage(props) {
   const [click, setClick] = useState(false)
 
+
   const setFlag = () => {
     setClick(true)
   }
 
   const unsetFlag = () => {
     setClick(false)
+  }
+
+  const download = () => {
+    let link = document.createElement('a');
+    link.download = "example.png";
+    link.href = props.data.uri;
+    link.click();
   }
 
   var progressOptions = {
@@ -44,16 +54,21 @@ function PhotoMessage(props) {
           width: props.data.width,
           height: props.data.height,
         }}>
-        {/* <img
-          src={props.data.uri}
-          alt={props.data.alt}
-          onClick={props.onOpen}
-          onLoad={props.onLoad}
-          onError={props.onPhotoError}/> */}
         {click && (
           <div onClick={unsetFlag} className="lightbox show relative">
-            <TransformWrapper>
-              <TransformComponent>
+            <TransformWrapper
+              initialPositionX={0}
+              initialPositionY={0}          
+              initialScale={1}
+              minScale={1}
+              maxScale={4}
+              centerOnInit={true}
+              >
+              <TransformComponent
+                wrapperStyle={{
+                  width: "100%",
+                  height: "100%"
+                }}>
                 <img className="show_image"
                   src={props.data.uri}
                   alt={props.data.alt}
@@ -63,6 +78,23 @@ function PhotoMessage(props) {
                 ></img>
               </TransformComponent>
             </TransformWrapper>
+            <TouchableOpacity
+                style={{ 
+                  display: "flex",
+                  position: "absolute",
+                  bottom: 25, 
+                  right: 25, 
+                  backgroundColor: "grey", 
+                  height: "35px",
+                  width: "35px",
+                  borderRadius: "50%",
+                  justifyContent: "center",
+                  alignItems: "center"
+                }}
+                onPress={download}
+            >
+              <AiOutlineDownload size={25} color={"white"} ></AiOutlineDownload>
+            </TouchableOpacity>
           </div>
         )}
         <img
@@ -71,7 +103,6 @@ function PhotoMessage(props) {
           onLoad={props.onLoad}
           onError={props.onPhotoError}
           onClick={setFlag}></img>
-
         {
           error &&
           <div className='rce-mbox-photo--img__block'>

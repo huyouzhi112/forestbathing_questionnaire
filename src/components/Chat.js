@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, { Component, useCallback } from "react";
 import "./style.css";
 import "./Chat.css"
 import { TouchableOpacity, StyleSheet, View, TextInput, Image } from 'react-native'
@@ -8,7 +8,7 @@ import { AiOutlineSmile, AiFillCaretRight } from "react-icons/ai";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { FaMicrophone, FaCamera, FaPhotoVideo, FaVideo } from "react-icons/fa";
 import { SendMessage, loadChatHistory } from "../api-calls/data-api-calls"
-import {SocketContext, OnlinesContext, socket} from '../socket.js';
+import { SocketContext, OnlinesContext, socket } from '../socket.js';
 
 export class Chat extends Component {
   static contextType = OnlinesContext;
@@ -29,7 +29,7 @@ export class Chat extends Component {
       inputMsg: "",
       lastOnline: new Date(),
     };
-    this.messagesEndRef = React.createRef()
+    this.messageListElement = React.createRef()
   }
 
   async componentDidMount() {
@@ -40,16 +40,6 @@ export class Chat extends Component {
     } catch (error) {
       console.log(error);
     }
-  }
-
-  componentDidUpdate(prevProps, prevState) {
-    if (prevState.chatHistory !== this.state.chatHistory) {
-      setTimeout(this.scrollToBottom, 300)
-    }
-  }
-
-  scrollToBottom = () => {
-    this.messagesEnd.scrollIntoView({ behavior: 'smooth' })
   }
 
   renderChatHistory(chatHistory) {
@@ -127,7 +117,7 @@ export class Chat extends Component {
         data: dataSourceByDate[date]
       };
     });
-    
+
     return groupDataSource
   }
 
@@ -157,13 +147,12 @@ export class Chat extends Component {
           sendAt: data.date,
           sendFrom: `${data.userFirstName} ${data.userLastName}`,
           type: "Text"
-        }], 
+        }],
         inputMsg: ""
       })
     } else {
       alert("send message fail")
     }
-    this.scrollToBottom()
   }
 
   // handle upload image
@@ -182,7 +171,6 @@ export class Chat extends Component {
         recipientUserId: this.state.recipientUserId
       }
     })
-    this.scrollToBottom()
   }
 
   // handle upload video
@@ -201,7 +189,6 @@ export class Chat extends Component {
         recipientUserId: this.state.recipientUserId
       }
     })
-    this.scrollToBottom()
   }
 
   // handle upload audio
@@ -215,7 +202,6 @@ export class Chat extends Component {
         recipientUserId: this.state.recipientUserId
       }
     })
-    this.scrollToBottom()
   }
 
 
@@ -295,20 +281,14 @@ export class Chat extends Component {
               </div>}
           </div>
 
-          <div className="messages-wrapper">
-            <div className="container p-2 chat-bg col-md-12 col-sm-12 col-xs-12">
-              <MessageList
-                className='message-list'
-                lockable={true}
-                toBottomHeight={'100%'}
-                dataSource={this.renderChatHistory(this.state.chatHistory)}
-              >
-              </MessageList>
-            </div>
-            <div style={{ float: "left", clear: "both" }}
-              ref={(el) => { this.messagesEnd = el; }}>
-            </div>
-          </div>
+          <MessageList
+            referance={this.messageListElement}
+            className='message-list'
+            lockable={true}
+            toBottomHeight={'100%'}
+            dataSource={this.renderChatHistory(this.state.chatHistory)}
+          >
+          </MessageList>
 
           <div className="bottom-bar-wrapper">
             <div className="bottom-bar-wrapper-inner">
@@ -355,7 +335,7 @@ export class Chat extends Component {
                     </td>
                     <td className="icon-wrapper">
                       <button
-                        onClick={ this.handleUploadAudio }
+                        onClick={this.handleUploadAudio}
                         type="button"
                         className="fileupload-button"
                         aria-label="record-button"

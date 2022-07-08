@@ -14,7 +14,6 @@ export default function MessageList(props) {
     var e = props.referance;
     if (!e || !e.current)
       return;
-
     if (props.toBottomHeight === '100%' || scrollBottom < props.toBottomHeight) {
       e.current.scrollTop = e.current.scrollHeight; // scroll to bottom
     } else {
@@ -27,18 +26,22 @@ export default function MessageList(props) {
   useEffect(() => {
     if (!props.referance)
       return;
-
-    if (prevProps.current.dataSource.length !== props.dataSource.length) {
+    prevLength = prevProps.current.dataSource.length
+    currLength = props.dataSource.length
+    if ( prevLength !== currLength) {
+      setScrollBottom(getBottom(props.referance));
+      checkScroll();
+    } else if (prevLength > 0 && currLength > 0 && prevProps.current.dataSource[prevLength-1].data.length !== props.dataSource[currLength-1].data.length) {
       setScrollBottom(getBottom(props.referance));
       checkScroll();
     }
-
     prevProps.current = props;
   }, [prevProps, props.dataSource]);
 
   const getBottom = (e) => {
-    if (e.current)
+    if (e.current){
       return e.current.scrollHeight - e.current.scrollTop - e.current.offsetHeight;
+    }
     return e.scrollHeight - e.scrollTop - e.offsetHeight;
   }
 
@@ -171,6 +174,7 @@ export default function MessageList(props) {
       <div
         ref={props.referance}
         onScroll={onScroll}
+        id="scroll-message-list"
         className='rce-mlist'>
         {
           props.dataSource.map((group, index) => (

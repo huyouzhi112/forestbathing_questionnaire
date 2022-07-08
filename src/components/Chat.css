@@ -48,11 +48,16 @@
     justify-content: right;
 }
 
-.chat-wrapper .chat-wrapper-inner .messages-wrapper {
+/* .chat-wrapper .chat-wrapper-inner .messages-wrapper {
     width: 100%;
     height: calc(100vh - 216px);
     overflow: auto;
 }
+
+.messages-wrapper .container {
+    width: 100%;
+    height: 100%;
+} */
 
 .chat-wrapper .chat-wrapper-inner .bottom-bar-wrapper {
     width: 100%;
@@ -84,4 +89,9 @@
 
 .bottom-bar-wrapper .input-text-wrapper {
     width: 60%;
+}
+
+.message-list {
+    width: 100%;
+    height: calc(100vh - 216px);
 }
