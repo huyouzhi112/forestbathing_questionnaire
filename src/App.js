@@ -7,7 +7,7 @@ import Layout from "./components/Layout";
 import PublicRoute from "./routes/PublicRoute";
 import PrivateRoute from "./routes/PrivateRoute";
 // import socketio from 'socket.io-client';
-import {SocketContext, socket, SocketProvider, OnlinesContext, onlines} from './socket.js';
+import {SocketContext, socket, SocketProvider, OnlinesContext} from './socket.js';
 import { getResidents } from "./api-calls/data-api-calls";
 import DeviceDetector from "device-detector-js";
 
