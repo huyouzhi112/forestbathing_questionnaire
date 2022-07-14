@@ -70,7 +70,7 @@ export default function Call(props) {
         video.setAttribute('playsinline', '');
 
         let constraints = {
-            audio: false,
+            audio: true,
             video: face ? "user" : "environment"
         } 
 
