@@ -1,4 +1,4 @@
-import { postData, noBodyPostData } from './api-helper';
+import { postData, noBodyPostData, noBodyPostDataForResearch } from './api-helper';
 import "../config"
 const API_PREFIX = global.config.BACKEND_URL;
 
@@ -31,6 +31,54 @@ export async function getSignedUrl(type, key) {
   }
 }
 
+export async function loginResearch(username, password){
+  try{
+      const response = await fetch(API_PREFIX + `cognitiveresearcher/login`, {
+          method: "POST", // *GET, POST, PUT, DELETE, etc.
+          mode: 'cors', // no-cors, cors, *same-origin
+          cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+          credentials: 'same-origin', // include, *same-origin, omit
+          headers: {
+              'Content-Type': 'application/json',
+              // 'Authorization': token
+              // 'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          redirect: 'follow', // manual, *follow, error
+          referrer: 'no-referrer', // no-referrer, *client
+          body: JSON.stringify({
+              username:username,
+              password:password
+          }), // body data type must match "Content-Type" header
+      })
+  
+          .then(response => {
+              ////console.log(response)
+              return response.json()
+          })
+      token = 'Bearer ' + response.token;
+      localStorage.clear();
+      localStorage.setItem('researchToken', token);
+  }catch(e){
+      throw e
+  }
+}
+
+export async function fetchGameDataForStudy(studyId, participantNum, isCoda){
+  try{
+      var response;
+      if (isCoda) { //The route for coda
+          response = await noBodyPostDataForResearch(`cognitiveresearcher/study/${studyId}/coda`,"GET")
+      }
+      else if (participantNum == "") { //The route for all other studies
+          response = await noBodyPostDataForResearch(`cognitiveresearcher/study/${studyId}`,"GET")
+      } else {
+          response = await noBodyPostDataForResearch(`cognitiveresearcher/study/${studyId}/participant/${participantNum}`,"GET")
+      }
+      return response.sessions
+  }catch(e){
+      throw e
+  }
+}
 // upload 
 export async function uploadFile(fileType, fileName, filePath, fileContent, title, recipientUserId, recipientUnitId) {
 

@@ -15,6 +15,7 @@ import DeviceDetector from "device-detector-js";
 const Landing = lazy(() => import("./components/Landing"));
 const ResetPassword = lazy(() => import("./components/ResetPassword"));
 const InviteAdmin = lazy(() => import("./components/InviteAdmin"));
+const mie242 = lazy(() => import("./components/mie242"));
 const AdminSignUp = lazy(() => import("./components/AdminSignUp"));
 const Register = lazy(() => import("./components/Register"));
 const Chat = lazy(() => import("./components/Chat"));
@@ -162,6 +163,7 @@ const App = function () {
                 <PublicRoute isLoggedIn={isLoggedIn} path="/inviteAdmin" exact component={InviteAdmin} />
                 <PublicRoute isLoggedIn={isLoggedIn} path="/adminSignUp" exact component={AdminSignUp} />
                 <PublicRoute isLoggedIn={isLoggedIn} path="/register" exact component={Register} />
+                <PublicRoute path="/mie" exact component={mie242} />
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
                     <PrivateRoute isLoggedIn={isLoggedIn} userTypes={["EPAU"]} path="/user/:userId/chat/:recipientId" exact component={Chat} />
