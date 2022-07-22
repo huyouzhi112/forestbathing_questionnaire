@@ -34,7 +34,8 @@ export default function RegisterScreen(props) {
 
     registerUnit(email.value, phone.value, unitId.value, userId)
       .then(() => {
-        alert("Add unit successfully!")
+        alert("Add unit successfully!");
+        window.location = "/"
         }
       )
       .catch((error) => {
