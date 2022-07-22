@@ -1,6 +1,6 @@
 import socketio from "socket.io-client";
-import React, {useContext} from 'react'
-import {STREAM_URL} from './config.js'
+import React, { useContext } from 'react'
+import { STREAM_URL } from './config.js'
 
 export const socket = socketio.connect(STREAM_URL, {
     // below are engine.IO options
@@ -15,14 +15,16 @@ export const socket = socketio.connect(STREAM_URL, {
 export var mySession;
 
 function updateMySession(response) {
-  mySession = response.user.session
-  mySession.sentCallRequests = response.user.sentCallRequests
-  mySession.receivedCallRequests = response.user.receivedCallRequests
+    if (response.user) {
+        mySession = response.user.session
+        mySession.sentCallRequests = response.user.sentCallRequests
+        mySession.receivedCallRequests = response.user.receivedCallRequests
+    }
 }
 
 function inCall() {
-  // if (!mySession) return false;
-  return mySession.personCallingId != 'null' || mySession.personCallingType != 'null'
+    // if (!mySession) return false;
+    return mySession.personCallingId != 'null' || mySession.personCallingType != 'null'
 }
 
 socket.on('connect', () => {
@@ -52,10 +54,10 @@ checkSocketAuthenticated()
 setupInitiatorHandling()
 setupReceiverHandling()
 
-function checkSocketAuthenticated(){
-    if(socket.connected == false && localStorage.getItem("token") != null){
+function checkSocketAuthenticated() {
+    if (socket.connected == false && localStorage.getItem("token") != null) {
         console.log("Attempting token reconnection")
-        socket.emit("authentication", {token:localStorage.getItem("token")})
+        socket.emit("authentication", { token: localStorage.getItem("token") })
         socket.connect()
     } else {
         setTimeout(checkSocketAuthenticated, 500)
@@ -146,7 +148,7 @@ export function useEnd() {
 export const SocketContext = React.createContext();
 export const OnlinesContext = React.createContext()
 
-export function SocketProvider({children}) {
+export function SocketProvider({ children }) {
     function endCall(friend_type, friendId, userId) {
         console.log("endCall", mySession)
         if (!inCall()) return
@@ -191,7 +193,7 @@ export function SocketProvider({children}) {
             token: localStorage.getItem("token"),
         })
 
-      }
+    }
 
     return (
         <sendCallContext.Provider value={sendCallRequest}>
