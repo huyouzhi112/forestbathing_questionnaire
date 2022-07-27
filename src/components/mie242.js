@@ -108,7 +108,9 @@ function createCSV(titles, data) {
   
   const onFetchPressed = async (e) => {
     e.preventDefault()
-    const gameData = await fetchGameDataForStudy("919e7262-b06c-4d9d-88ba-a6cf2b52e45d", "", false /*aka isCoda*/)
+    const select = document.getElementById('studyIdText');
+    const value = select.options[select.selectedIndex].value;
+    const gameData = await fetchGameDataForStudy(value, "", false /*aka isCoda*/)
     createCSV(researchTitles, gameData)
   }
 
@@ -159,6 +161,7 @@ function createCSV(titles, data) {
     <br/>
     Lab:
     <select name="" id="studyIdText">
+        <option value="7d33bb65-0b29-4c58-b6fd-7ff4f2fb6434">lab1</option>
         <option value="919e7262-b06c-4d9d-88ba-a6cf2b52e45d">lab2</option>
     </select>
     <TouchableOpacity
