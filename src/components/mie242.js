@@ -16,6 +16,7 @@ export default function RegisterScreen(props) {
     cognitiveCentivizerId: "cognitiveCentivizerId",
     sessionNumber: "sessionNumber",
     participantNumber: "participantNumber",
+    blockNumber: "blockNumber",
     language: "language",
     congruentChance: "probability",
     consecutiveCount: "consecutiveCount",
