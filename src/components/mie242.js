@@ -165,6 +165,7 @@ function createCSV(titles, data) {
     <select name="" id="studyIdText">
         <option value="7d33bb65-0b29-4c58-b6fd-7ff4f2fb6434">lab1</option>
         <option value="919e7262-b06c-4d9d-88ba-a6cf2b52e45d">lab2</option>
+        <option value="7aabbf45-55a1-4fee-92db-6c5687af6227">lab3</option>
     </select>
     <TouchableOpacity
            style={styles.fetchButton} 
