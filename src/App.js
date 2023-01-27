@@ -16,6 +16,7 @@ const Landing = lazy(() => import("./components/Landing"));
 const ResetPassword = lazy(() => import("./components/ResetPassword"));
 const InviteAdmin = lazy(() => import("./components/InviteAdmin"));
 const mie242 = lazy(() => import("./components/mie242"));
+const vr = lazy(() => import("./components/vr"));
 const AdminSignUp = lazy(() => import("./components/AdminSignUp"));
 const Register = lazy(() => import("./components/Register"));
 const Chat = lazy(() => import("./components/Chat"));
@@ -164,6 +165,7 @@ const App = function () {
                 <PublicRoute isLoggedIn={isLoggedIn} path="/adminSignUp" exact component={AdminSignUp} />
                 <PublicRoute isLoggedIn={isLoggedIn} path="/register" exact component={Register} />
                 <PublicRoute path="/mie" exact component={mie242} />
+                <PublicRoute path="/vr" exact component={vr} />
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId" exact component={Chat} />
