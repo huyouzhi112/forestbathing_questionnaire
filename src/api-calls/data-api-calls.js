@@ -79,6 +79,16 @@ export async function fetchGameDataForStudy(studyId, participantNum, isCoda){
       throw e
   }
 }
+
+export async function fetchGameDataForHAM(studyId){
+  try{
+      var response = await noBodyPostDataForResearch(`cognitiveresearcher/study/ham/${studyId}`,"GET");
+      return response.sessions
+  }catch(e){
+      throw e
+  }
+}
+
 // upload 
 export async function uploadFile(fileType, fileName, filePath, fileContent, title, recipientUserId, recipientUnitId) {
 
