@@ -163,7 +163,7 @@ function createCSV(titles, data) {
     <br/>
     Lab:
     <select name="" id="studyIdText">
-        <option value="e3556c6c-3ac2-4d09-a768-1853b27539ba">HAM Basic</option>
+        <option value="ddccd217-63e5-4b16-ab76-0cc09a714941">HAM Basic</option>
     </select>
     <TouchableOpacity
            style={styles.fetchButton} 
