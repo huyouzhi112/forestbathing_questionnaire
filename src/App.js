@@ -167,7 +167,7 @@ const App = function () {
                 <PublicRoute isLoggedIn={isLoggedIn} path="/register" exact component={Register} />
                 <PublicRoute path="/mie" exact component={mie242} />
                 <PublicRoute path="/vr" exact component={vr} />
-                <PublicRoute path="/ham" exact component={ham} />
+                <PublicRoute path="/hamart" exact component={ham} />
                 <Route path="/user">
                   <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId" exact component={Chat} />
