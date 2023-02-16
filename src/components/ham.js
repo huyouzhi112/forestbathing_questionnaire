@@ -112,6 +112,7 @@ function createCSV(titles, data) {
     e.preventDefault()
     const select = document.getElementById('studyIdText');
     const value = select.options[select.selectedIndex].value;
+    console.log(value)
     const gameData = await fetchGameDataForHAM(value)
     createCSV(researchTitles, gameData)
   }

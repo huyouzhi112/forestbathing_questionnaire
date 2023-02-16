@@ -82,6 +82,7 @@ export async function fetchGameDataForStudy(studyId, participantNum, isCoda){
 
 export async function fetchGameDataForHAM(studyId){
   try{
+      console.log(studyId);
       var response = await noBodyPostDataForResearch(`cognitiveresearcher/study/ham/${studyId}`,"GET");
       return response.sessions
   }catch(e){
