@@ -61,6 +61,10 @@ module.exports = {
                 to: path.resolve(__dirname, 'build', 'asset')
             },
             {
+                from: path.resolve(__dirname, 'public', 'static'),
+                to: path.resolve(__dirname, 'build', 'static')
+            },
+            {
                 from: path.resolve(__dirname, 'public', 'favicon.ico'),
                 to: path.resolve(__dirname, 'build')
             },
