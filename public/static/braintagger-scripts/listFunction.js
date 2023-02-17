@@ -254,6 +254,17 @@ function createTitles(entity_type, study) {
                 ruleSwitch: "ruleSwitch",
                 moleDuration: "moleDuration"
             };
+        } else if (study === "4VRYoung") {
+          return {
+            participant_number: "participantNumber",
+            video_title: "videoTitle",
+            num_seconds_played: "numSecondsPlayed (s)",
+            total_seconds: "totalSeconds (s)",
+            proportion: "pedalProportion (%)",
+            num_pedals: "numPedals",
+            pedals_per_minutes: "pedalsPerMinutes",
+            total_distance: "totalDistance (km)"
+          }
         }
         return {
             studyId: "studyId",

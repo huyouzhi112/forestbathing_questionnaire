@@ -30,6 +30,8 @@ $(document).ready(async function () {
                 study = "LTC" 
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch HealthyAgeMart Data") !== -1) {
                 study = "HAM" 
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch 4VRYoung Data") !== 1) {
+                study = "4VRYoung"
             }
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
