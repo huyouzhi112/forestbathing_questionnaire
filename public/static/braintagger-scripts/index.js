@@ -38,7 +38,15 @@ $(document).ready(async function () {
             if ($('#participantNumText').length > 0) {
                 participantNum = document.getElementById('participantNumText').value
             }
-            const gameData = await fetchGameDataForStudy(studyId, participantNum, study == "coda" /*aka isCoda*/)
+            let gameData = await fetchGameDataForStudy(studyId, participantNum, study == "coda" /*aka isCoda*/)
+            if (study === "4VRYoung") {
+              gameData = gameData.map(data => ({
+                ...data,
+                createdAt: (new Date(data.createdAt)).toLocaleString('en-US', { timeZone: 'America/New_York' }),
+                proportion: data.video_total_seconds === 0 ? 0 : (data.video_num_seconds_played / data.video_total_seconds * 100).toFixed(2),
+                total_distance: (data.num_pedals / 100).toFixed(2)
+              }))
+            }
             createCSV(createTitles(global.cognitive_centivizer, study), gameData)
         } catch (e) {
             console.log(e)

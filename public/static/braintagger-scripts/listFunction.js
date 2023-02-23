@@ -258,12 +258,13 @@ function createTitles(entity_type, study) {
           return {
             participant_number: "participantNumber",
             video_title: "videoTitle",
-            num_seconds_played: "numSecondsPlayed (s)",
-            total_seconds: "totalSeconds (s)",
+            createdAt: "startTime",
+            num_seconds_played: "pedaledTime (s)",
+            total_seconds: "totalTime (s)",
             proportion: "pedalProportion (%)",
             num_pedals: "numPedals",
             pedals_per_minutes: "pedalsPerMinutes",
-            total_distance: "totalDistance (km)"
+            total_distance: "totalDistance (km)",
           }
         }
         return {
