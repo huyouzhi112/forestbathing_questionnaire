@@ -261,10 +261,11 @@ function createTitles(entity_type, study) {
             createdAt: "startTime",
             num_seconds_played: "pedaledTime (s)",
             total_seconds: "totalTime (s)",
-            proportion: "pedalProportion (%)",
+            proportion: "videoPlaythrough (%)",
             num_pedals: "numPedals",
             pedals_per_minutes: "pedalsPerMinutes",
             total_distance: "totalDistance (km)",
+            headset_number: "headsetNumber",
           }
         }
         return {

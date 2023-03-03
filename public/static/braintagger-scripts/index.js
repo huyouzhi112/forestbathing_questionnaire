@@ -44,7 +44,8 @@ $(document).ready(async function () {
                 ...data,
                 createdAt: (new Date(data.createdAt)).toLocaleString('en-US', { timeZone: 'America/New_York' }),
                 proportion: data.video_total_seconds === 0 ? 0 : (data.video_num_seconds_played / data.video_total_seconds * 100).toFixed(2),
-                total_distance: (data.num_pedals / 100).toFixed(2)
+                total_distance: (data.num_pedals / 100).toFixed(2),
+                headset_number: data.headset_number || ''
               }))
             }
             createCSV(createTitles(global.cognitive_centivizer, study), gameData)
