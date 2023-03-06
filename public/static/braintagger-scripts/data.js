@@ -33,6 +33,15 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda){
         throw e
     }
 }
+async function fetchGameDataForHAM(studyId){
+    try{
+        console.log(studyId);
+        var response = await noBodyPostDataForResearch(`cognitiveresearcher/study/ham/${studyId}`,"GET");
+        return response.sessions
+    }catch(e){
+        throw e
+    }
+}
 async function login(username, password){
     try{
         const response = await fetch(API_PREFIX + `${global.cognitiveresearcher}/login`, {
