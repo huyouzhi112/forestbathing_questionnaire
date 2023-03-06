@@ -33,6 +33,7 @@ $(document).ready(async function () {
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch 4VRYoung Data") !== 1) {
                 study = "4VRYoung"
             }
+            console.log(study)
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
             if ($('#participantNumText').length > 0) {
