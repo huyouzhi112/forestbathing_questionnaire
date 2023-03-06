@@ -8,6 +8,7 @@ $(document).ready(async function () {
         }
     })
     document.getElementById('fetchDataButton').addEventListener('click', async () => {
+        console.log("click button")
         try {
             let study = ""
             if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Coda Data") !== -1) {
@@ -55,11 +56,12 @@ $(document).ready(async function () {
         }
     })
     document.getElementById('fetchHAMDataButton').addEventListener('click', async () => {
+        console.log("click ham button")
         try {
             let studyId = document.getElementById('studyIdText').value;
-            let gameData = await fetchGameDataForHAM(studyId);
             console.log(studyId);
-            console.log(gameData);
+            let gameData = await fetchGameDataForHAM(studyId);
+            // console.log(gameData);
             createCSV(createTitles(global.cognitive_centivizer, "HAM Basic Plan"), gameData)
         } catch (e) {
             console.log(e);
