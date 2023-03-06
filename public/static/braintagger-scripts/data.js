@@ -24,7 +24,8 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda){
             response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/coda`,"GET")
         }
         else if (participantNum == "") { //The route for all other studies
-            if (studyId in ["ddccd217-63e5-4b16-ab76-0cc09a714941"]) { // fetch ham data
+            hamIds = ["ddccd217-63e5-4b16-ab76-0cc09a714941"]
+            if (hamIds.includes(studyId)) { // fetch ham data
                 response = await noBodyPostData(`${global.cognitiveresearcher}/study/ham/${studyId}`,"GET");
             } else { // other types
                 response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET")
