@@ -57,6 +57,8 @@ $(document).ready(async function () {
         try {
             let studyId = document.getElementById('studyIdText').value;
             let gameData = await fetchGameDataForHAM(studyId);
+            console.log(studyId);
+            console.log(gameData);
             createCSV(createTitles(global.cognitive_centivizer, "HAM Basic Plan"), gameData)
         } catch (e) {
             console.log(e);
