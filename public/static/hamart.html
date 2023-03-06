@@ -1,0 +1,54 @@
+<html>
+
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/braintagger-styles.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/karen.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/ciel.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/ryan.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/annie.css">
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.2/dist/FileSaver.min.js"></script>
+    <script src="./braintagger-scripts/moment-with-locales.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="https://kit.fontawesome.com/0e82f7c742.js" crossorigin="anonymous"></script>
+    <script src="./braintagger-scripts/helpers.js"></script>
+
+    <script src="./globals.js"></script>
+    <script src="./braintagger-scripts/data.js"></script>
+    <script src="./braintagger-scripts/listFunction.js"></script>
+    <script src="./braintagger-scripts/list.js"></script>
+    <script src="./braintagger-scripts/index.js"></script>
+
+</head>
+
+<body>
+    <div id='modal-parent'></div>
+
+    <div id='body_pane'>
+        <h1>Healthy Age Mart Data</h1>
+        <br>
+        <input type="text" placeholder="username" id='loginusername'>
+        <input type="password" placeholder="password" id='loginpassword'>
+        <button id='loginButton'>Login</button>
+        LOGIN TYPE
+        <select name="" id="logintype">
+            <option value="system">System</option>
+            <option value="cognitiveresearcher">Researcher</option>
+        </select>
+        <!-- Hide this studyID Field, we fix the HAM StudyID -->
+        <br>
+        STUDY TYPE
+        <select name="" id="studyIdText">
+            <option value="ddccd217-63e5-4b16-ab76-0cc09a714941">Basic Plan</option>
+            <!-- <option value="a493d656-0ca4-4a16-86ed-61fbeeb3ced9">Validation</option> -->
+        </select>
+        <br>
+        <button id='fetchHAMDataButton'>Fetch Data</button>
+    </div>
+</body>
+
+
+</html>

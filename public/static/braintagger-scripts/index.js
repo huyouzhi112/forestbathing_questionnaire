@@ -53,6 +53,15 @@ $(document).ready(async function () {
             console.log(e)
         }
     })
+    document.getElementById('fetchHAMDataButton').addEventListener('click', async () => {
+        try {
+            let studyId = document.getElementById('studyIdText').value;
+            let gameData = await fetchGameDataForHAM(studyId);
+            createCSV(createTitles(global.cognitive_centivizer, "HAM Basic Plan"), gameData)
+        } catch (e) {
+            console.log(e);
+        }
+    })
 })
 
 function displayInnerArray(data,array_type){
