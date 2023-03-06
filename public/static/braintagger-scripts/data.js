@@ -24,7 +24,11 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda){
             response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/coda`,"GET")
         }
         else if (participantNum == "") { //The route for all other studies
-            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET")
+            if (studyId in ["ddccd217-63e5-4b16-ab76-0cc09a714941"]) { // fetch ham data
+                response = await noBodyPostData(`${global.cognitiveresearcher}/study/ham/${studyId}`,"GET");
+            } else { // other types
+                response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET")
+            }
         } else {
             response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/participant/${participantNum}`,"GET")
         }
@@ -33,15 +37,15 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda){
         throw e
     }
 }
-async function fetchGameDataForHAM(studyId){
-    try{
-        // console.log(studyId);
-        var response = await noBodyPostData(`${global.cognitiveresearcher}/study/ham/${studyId}`,"GET");
-        return response.sessions
-    }catch(e){
-        throw e
-    }
-}
+// async function fetchGameDataForHAM(studyId){
+//     try{
+//         // console.log(studyId);
+//         var response = await noBodyPostData(`${global.cognitiveresearcher}/study/ham/${studyId}`,"GET");
+//         return response.sessions
+//     }catch(e){
+//         throw e
+//     }
+// }
 async function login(username, password){
     try{
         const response = await fetch(API_PREFIX + `${global.cognitiveresearcher}/login`, {
