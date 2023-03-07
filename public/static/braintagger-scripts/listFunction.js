@@ -309,18 +309,21 @@ function createTitles(entity_type, study) {
                 updatedAt: "updatedAt",
                 waitTime: "waitTime",
             }
-        }
+        } 
         return {
             studyId: "studyId",
             cognitiveCentivizerId: "cognitiveCentivizerId",
             sessionNumber: "sessionNumber",
             participantNumber: "participantNumber",
+            blockNumber: "blockNumber",
             language: "language",
             congruentChance: "probability",
             consecutiveCount: "consecutiveCount",
             createdAt: "createdAt",
             endTime: "endTime",
             finalScore: "finalScore",
+            isCongruent: "isCongruent",
+            emotion: "emotion",
             greaterNumber: "isCongruent",
             hatChange: "hatChange",
             highProbHole: "highProbHole",

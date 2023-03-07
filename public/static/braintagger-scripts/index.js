@@ -35,6 +35,10 @@ $(document).ready(async function () {
                 study = "4VRYoung"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch HAM Data") !== -1) {
                 study = "HAMART"
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch MIE242 Data") !== -1) {
+                study = "MIE242"
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch VR Data") !== -1) {
+                study = "VR"
             } 
             console.log(study)
             let studyId = document.getElementById('studyIdText').value
