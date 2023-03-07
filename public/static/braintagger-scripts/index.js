@@ -8,7 +8,7 @@ $(document).ready(async function () {
         }
     })
     document.getElementById('fetchDataButton').addEventListener('click', async () => {
-        console.log("click button")
+        console.log("ver 1")
         try {
             let study = ""
             if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Coda Data") !== -1) {
