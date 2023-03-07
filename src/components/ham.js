@@ -23,6 +23,7 @@ export default function RegisterScreen(props) {
     createdAt: "createdAt",
     endTime: "endTime",
     finalScore: "finalScore",
+    isPractice: "isPractice",
     isCongruent: "isCongruent",
     emotion: "emotion",
     hatChange: "hatChange",
