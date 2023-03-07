@@ -31,9 +31,11 @@ $(document).ready(async function () {
                 study = "LTC" 
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch HealthyAgeMart Data") !== -1) {
                 study = "HAM" 
-            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch 4VRYoung Data") !== 1) {
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch 4VRYoung Data") !== -1) {
                 study = "4VRYoung"
-            }
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch HAM Data") !== -1) {
+                study = "HAMART"
+            } 
             console.log(study)
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
