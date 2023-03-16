@@ -71,7 +71,7 @@ export default function Call(props) {
 
         let constraints = {
             audio: true,
-            video: face ? "user" : "environment"
+            video: { facingMode: face ? "user" : "environment" }
         } 
 
         // navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(stream => {
@@ -125,11 +125,15 @@ export default function Call(props) {
         thispeer = new Peer({
             initiator: (type == 'init') ? true : false, stream: vid.srcObject, trickle: false, iceTransportPolicy: 'relay',
             config: {
-                iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478?transport=udp' }, {
-                    urls: "turn:turn.braintagger.com:3478",
-                    username: "System",
-                    credential: "Pass1@"
-                }]
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    // { urls: 'stun:global.stun.twilio.com:3478?transport=udp' },
+                    {
+                        urls: "turn:turn.braintagger.com:3478",
+                        username: "System",
+                        credential: "Pass1@"
+                    }
+                ]
             }
         })
         // if type is true true then we send request, else we wait
