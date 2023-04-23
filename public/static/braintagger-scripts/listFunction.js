@@ -267,6 +267,14 @@ function createTitles(entity_type, study) {
             total_distance: "totalDistance (km)",
             headset_number: "headsetNumber",
           }
+        } else if (study === "ForestBathing") {
+          return {
+            participant_number: "participantNumber",
+            session_number: "sessionNumber",
+            start_time: "startTime",
+            check_point_time: "checkPointTime",
+            check_point_id: "checkPointId",
+          }
         } else if (study === "HAMART") {
             return {
                 studyId: "studyId",

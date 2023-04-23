@@ -39,7 +39,9 @@ $(document).ready(async function () {
                 study = "MIE242"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch VR Data") !== -1) {
                 study = "VR"
-            } 
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Forest Bathing Data") !== -1) {
+                study = "ForestBathing"
+            }
             console.log(study)
             let studyId = document.getElementById('studyIdText').value
             let participantNum = ""
@@ -54,6 +56,12 @@ $(document).ready(async function () {
                 proportion: data.video_total_seconds === 0 ? 0 : (data.video_num_seconds_played / data.video_total_seconds * 100).toFixed(2),
                 total_distance: (data.num_pedals / 100).toFixed(2),
                 headset_number: data.headset_number || ''
+              }))
+            } else if (study === "ForestBathing") {
+              gameData = gameData.map(data => ({
+                ...data,
+                start_time: (new Date(data.start_time)).toLocaleString('en-US', { timeZone: 'America/New_York' }),
+                check_point_time: (new Date(data.check_point_time)).toLocaleString('en-US', { timeZone: 'America/New_York' }),
               }))
             }
             createCSV(createTitles(global.cognitive_centivizer, study), gameData)
