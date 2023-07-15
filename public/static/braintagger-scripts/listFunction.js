@@ -332,7 +332,7 @@ function createTitles(entity_type, study) {
             finalScore: "finalScore",
             isCongruent: "isCongruent",
             emotion: "emotion",
-            greaterNumber: "isCongruent",
+            greaterNumber: "greaterNumber",
             hatChange: "hatChange",
             highProbHole: "highProbHole",
             holeProb: "holeProb",
