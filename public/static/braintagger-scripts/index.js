@@ -43,6 +43,8 @@ $(document).ready(async function () {
                 study = "ForestBathing"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Tag Me Quicks Data") !== -1) {
                 study = "TMQ"
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Senior Braintagger Data") !== -1) {
+                study = "TMQ"
             }
             console.log(study)
             let studyId = document.getElementById('studyIdText').value
