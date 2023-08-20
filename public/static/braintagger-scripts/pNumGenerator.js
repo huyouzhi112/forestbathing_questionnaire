@@ -33,8 +33,8 @@ $(document).ready(async function () {
  */
 async function fetchParticipantNumber(studentNumber){
     console.log('fetch')
-    let min = 3000;
-    let max = 3999;
+    let min = 7000;
+    let max = 7999;
     
     let response = await fetch(API_PREFIX + 'cognitiveresearcher/participantnumber/'+ studentNumber +'/'+ min +'/'+ max +'/', {
         method: "GET", // *GET, POST, PUT, DELETE, etc.
