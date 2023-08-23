@@ -44,7 +44,7 @@ $(document).ready(async function () {
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Tag Me Quicks Data") !== -1) {
                 study = "TMQ"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Senior Braintagger Data") !== -1) {
-                study = "TMQ"
+                study = "Senior"
             }
             console.log(study)
             let studyId = document.getElementById('studyIdText').value
