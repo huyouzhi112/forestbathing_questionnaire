@@ -47,6 +47,17 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda){
 //         throw e
 //     }
 // }
+
+async function fetchGameScoreDataForStudy(studyId){
+    try{
+        var response;
+        response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/score`,"GET")
+        return response.sessions
+    }catch(e){
+        throw e
+    }
+}
+
 async function login(username, password){
     try{
         const response = await fetch(API_PREFIX + `${global.cognitiveresearcher}/login`, {

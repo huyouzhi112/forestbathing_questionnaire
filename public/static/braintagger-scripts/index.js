@@ -73,6 +73,20 @@ $(document).ready(async function () {
             console.log(e)
         }
     })
+    document.getElementById('fetchScoreDataButton').addEventListener('click', async () => {
+        console.log("Get Score Data")
+        try {
+            let study = ""
+            if (document.getElementById('fetchScoreDataButton').innerHTML.indexOf("Fetch MIE242 Score Data") !== -1) {
+                study = "MIE242"
+            }
+            let studyId = document.getElementById('studyIdText').value
+            let gameData = await fetchGameScoreDataForStudy(studyId);
+            createCSV(createScoreTitles(global.cognitive_centivizer, study), gameData)
+        } catch (e) {
+            console.log(e);
+        }
+    })
     document.getElementById('fetchHAMDataButton').addEventListener('click', async () => {
         console.log("click ham button")
         try {

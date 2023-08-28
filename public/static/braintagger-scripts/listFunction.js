@@ -394,6 +394,24 @@ function createTitles(entity_type, study) {
         };
     }
 }
+
+function createScoreTitles(entity_type, study) {
+    if (entity_type == global.cognitive_centivizer) {
+        return {
+            id: "id",
+            studyId: "studyId",
+            participantNumber: "participantNumber",
+            blockNumber: "blockNumber",
+            name: "name",
+            totalTrials: "totalTrials",
+            finalScore: "finalScore",
+            startTime: "startTime",
+            endTime: "endTime"
+        }
+    }
+}
+
+
 function valueFromTitles(title, entity) {
     // console.log(title,entity)
     if (title == "startTime" || title == "endTime") {
