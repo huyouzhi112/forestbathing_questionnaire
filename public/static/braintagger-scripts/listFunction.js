@@ -51,7 +51,7 @@ function sortData(data, title) {
     }
 
 }
-function createTitles(entity_type, study) {
+function createTitles(entity_type, study, studyId = null) {
     if (entity_type == global.cognitive_centivizer) {
         if (study === "coda") {
             return {
@@ -317,7 +317,7 @@ function createTitles(entity_type, study) {
                 updatedAt: "updatedAt",
                 waitTime: "waitTime",
             }
-        } else if (study === "MIE242") {
+        } else if (studyId === "f9bd1341-9280-4d2c-b365-290601faaa95") { // MIE242 2023 Lab3
             return {
                 studyId: "studyId",
                 cognitiveCentivizerId: "cognitiveCentivizerId",
@@ -359,6 +359,57 @@ function createTitles(entity_type, study) {
                 updatedAt: "updatedAt",
                 waitTime: "waitTime",
                 distractor: "distractor",
+            }
+        } else if (studyId === "63e6ca57-c53d-404b-bd17-66269019d1be") { // MIE242 2023 Lab4
+            return {
+                studyId: "studyId",
+                cognitiveCentivizerId: "cognitiveCentivizerId",
+                sessionNumber: "sessionNumber",
+                participantNumber: "participantNumber",
+                blockNumber: "blockNumber",
+                orderNumber: "orderNumber",
+                language: "language",
+                createdAt: "createdAt",
+                updatedAt: "updatedAt",
+                startTime: "startTime",
+                endTime: "endTime",
+                holeIds: "holeIds",
+                holeId: "holeId",
+                holeLayout: "holeLayout",
+                interactionType: "interactionType",
+                moleDuration: "moleDuration",
+                moleInterval: "moleInterval",
+                cryDuration: "cryDuration",
+                moleTypes: "moleTypes",
+                name: "name",
+                numHoles: "numHoles",
+                numRows: "numRows",
+                reactionTime: "reactionTime",
+                position1: "position1",
+                position2: "position2",
+                position3: "position3",
+                position4: "position4",
+                position5: "position5",
+                position6: "position6",
+                cardSelected: "cardSelected",
+                cardSelectedList: "cardSelectedList",
+                cardUnselectedList: "cardUnselectedList",
+                cardShownList: "cardShownList",
+                cardHiddenList: "cardHiddenList",
+                livesChange: "livesChange",
+                livesCurrent: "livesCurrent",
+                scoreChange: "scoreChange",
+                scoreCurrent: "scoreCurrent",
+                finalScore: "finalScore",
+                setChange: "setChange",
+                level: "level",
+                cardList: "cardList",
+                numLives: "numLives",
+                results: "results",
+                gameEnd: "gameEnd",
+                trialNum: "trialNum",
+                totalTrials: "totalTrials",
+                numHitCard: "numHitCard",
             }
         }
         return {

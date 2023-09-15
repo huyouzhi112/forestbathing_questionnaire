@@ -68,7 +68,7 @@ $(document).ready(async function () {
                 check_point_time: (new Date(data.check_point_time)).toLocaleString('en-US', { timeZone: 'America/New_York' }),
               }))
             }
-            createCSV(createTitles(global.cognitive_centivizer, study), gameData)
+            createCSV(createTitles(global.cognitive_centivizer, study, studyId), gameData)
         } catch (e) {
             console.log(e)
         }
