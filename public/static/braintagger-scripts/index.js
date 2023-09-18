@@ -82,7 +82,7 @@ $(document).ready(async function () {
             }
             let studyId = document.getElementById('studyIdText').value
             let gameData = await fetchGameScoreDataForStudy(studyId);
-            createCSV(createScoreTitles(global.cognitive_centivizer, study), gameData)
+            createCSV(createScoreTitles(global.cognitive_centivizer, study, studyId), gameData)
         } catch (e) {
             console.log(e);
         }

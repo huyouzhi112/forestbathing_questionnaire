@@ -410,6 +410,7 @@ function createTitles(entity_type, study, studyId = null) {
                 trialNum: "trialNum",
                 totalTrials: "totalTrials",
                 numHitCard: "numHitCard",
+                levelsPlayed: "levelsPlayed",
             }
         }
         return {
@@ -489,8 +490,23 @@ function createTitles(entity_type, study, studyId = null) {
     }
 }
 
-function createScoreTitles(entity_type, study) {
+function createScoreTitles(entity_type, study, studyId = null) {
     if (entity_type == global.cognitive_centivizer) {
+        if (studyId === "63e6ca57-c53d-404b-bd17-66269019d1be") { // MIE242 2023 Lab4
+            return {
+                id: "id",
+                studyId: "studyId",
+                participantNumber: "participantNumber",
+                blockNumber: "blockNumber",
+                name: "name",
+                totalTrials: "totalTrials",
+                finalScore: "finalScore",
+                startTime: "startTime",
+                endTime: "endTime",
+                numHitCard: "numHitCard",
+                levelsPlayed: "levelsPlayed",
+            }
+        }
         return {
             id: "id",
             studyId: "studyId",
