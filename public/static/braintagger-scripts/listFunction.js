@@ -411,6 +411,7 @@ function createTitles(entity_type, study, studyId = null) {
                 totalTrials: "totalTrials",
                 numHitCard: "numHitCard",
                 levelsPlayed: "levelsPlayed",
+                gameComplete: "gameComplete",
             }
         }
         return {
@@ -505,6 +506,7 @@ function createScoreTitles(entity_type, study, studyId = null) {
                 endTime: "endTime",
                 numHitCard: "numHitCard",
                 levelsPlayed: "levelsPlayed",
+                gameComplete: "gameComplete",
             }
         }
         return {
