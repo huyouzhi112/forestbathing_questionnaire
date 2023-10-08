@@ -58,6 +58,16 @@ async function fetchGameScoreDataForStudy(studyId){
     }
 }
 
+async function fetchDAFLeaderboardData(studyId){
+    try{
+        var response;
+        response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/dafleaderboard`,"GET")
+        return response.sessions
+    }catch(e){
+        throw e
+    }
+}
+
 async function login(username, password){
     try{
         const response = await fetch(API_PREFIX + `${global.cognitiveresearcher}/login`, {

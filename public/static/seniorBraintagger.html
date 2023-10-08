@@ -21,38 +21,37 @@
     <script src="./braintagger-scripts/listFunction.js"></script>
     <script src="./braintagger-scripts/list.js"></script>
     <script src="./braintagger-scripts/index.js"></script>
+    <script src="./braintagger-scripts/DAFLeaderboard.js"></script>
 
 </head>
 <body>
     <div id='modal-parent'></div>
 
-<div id='body_pane'><h1>Senior Braintagger Data</h1>
-    <br>
-    <input type="text" placeholder="username" id='loginusername'>
-    <input type="password" placeholder="password" id='loginpassword'>
-    <button id='loginButton'>Login</button>
-    LOGIN TYPE
-    <select name="" id="logintype">
-        <option value="system">System</option>
-        <option value="cognitiveresearcher">Researcher</option>
-    </select>
-
-    <br>
-    <br>
-    <br>
-    STUDY TYPE 
-    <select name="" id="studyIdText">
-        <!-- <option value="33bafa45-f860-4def-b8ac-0e5d96ee1771">MIE 242</option> -->
-        <!-- <option value="a493d656-0ca4-4a16-86ed-61fbeeb3ced9">Validation</option> -->
-        <option value="382cb9f9-94be-4a68-aadf-fbdc472339ae">Senior Regular</option>
-        <option value="943eead2-3195-4b20-bc8e-be4fbe6db5cd">Senior Emotional</option>
-        <option value="4c7c7f8e-99c7-45e2-a69e-ac9ccc5d06ea">Senior Gardener</option>
-    </select>
-    <br>
-    <br>
-    <br>
-    <!-- <input type="text" placeholder="participantNum" id="participantNumText"></input> -->
-    <button id='fetchDataButton'>Fetch Senior Braintagger Data</button></div>
+<div id='body_pane'><h2 class="mt-4 text-center">Senior Braintagger Data</h1>
+    <div class="input-group col-10 offset-1 mt-4">
+        <input type="text" placeholder="Username" id='loginusername' class="form-control">
+        <input type="password" placeholder="Password" id='loginpassword' class="form-control">
+        <select name="" id="logintype" class="custom-select">
+            <!-- <option selected>Choose Login Type</option> -->
+            <option value="cognitiveresearcher">Researcher</option>
+            <option value="system">System</option>
+        </select>
+        <button id='loginButton' class="btn btn-dark">Login</button>
+    </div>
+    <div class="input-group col-10 offset-1 mt-3">
+        <select name="" id="studyIdText" class="custom-select">
+            <!-- <option selected>Choose Study Type</option> -->
+            <option value="382cb9f9-94be-4a68-aadf-fbdc472339ae">Senior Regular</option>
+            <option value="4c7c7f8e-99c7-45e2-a69e-ac9ccc5d06ea">Senior Gardener</option>
+            <option value="943eead2-3195-4b20-bc8e-be4fbe6db5cd">Senior Card</option>
+        </select>
+        <button id='fetchDataButton' class="btn btn-dark">Fetch Senior Braintagger Data</button>
+    </div>
+    <div id="leaderboardSection" class="mt-4">
+        <div id="leaderboardContainer" class="container-fluid">
+            <div id="rowDiv" class="row"></div>
+        </div>
+    </div>
 </body>
 
 
