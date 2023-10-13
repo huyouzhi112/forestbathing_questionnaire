@@ -274,6 +274,10 @@ function createTitles(entity_type, study, studyId = null) {
             start_time: "startTime",
             check_point_time: "checkPointTime",
             check_point_id: "checkPointId",
+            path_id: "pathId",
+            condition_id: "conditionId",
+            num_pedals: "numPedals",
+            duration: "duration (s)",
           }
         } else if (study === "HAMART") {
             return {
