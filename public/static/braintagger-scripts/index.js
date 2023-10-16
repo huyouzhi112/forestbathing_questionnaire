@@ -62,11 +62,20 @@ $(document).ready(async function () {
                 headset_number: data.headset_number || ''
               }))
             } else if (study === "ForestBathing") {
-              gameData = gameData.map(data => ({
-                ...data,
-                start_time: (new Date(data.start_time)).toLocaleString('en-US', { timeZone: 'America/New_York' }),
-                check_point_time: (new Date(data.check_point_time)).toLocaleString('en-US', { timeZone: 'America/New_York' }),
-              }))
+              gameData = gameData.map(data => {
+                const checkPointInfo = (data.check_point_id || "").split("_");
+                const start_time = new Date(data.start_time)
+                const end_time = new Date(data.check_point_time)
+                return {
+                  ...data,
+                  start_time: start_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
+                  check_point_time: end_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
+                  check_point_id: checkPointInfo[0],
+                  path_id: checkPointInfo[1],
+                  condition_id: data.participant_number.charAt(data.participant_number.length - 1),
+                  duration: (end_time.getTime() - start_time.getTime()) / 1000,
+                }
+              });
             }
             createCSV(createTitles(global.cognitive_centivizer, study, studyId), gameData)
         } catch (e) {
