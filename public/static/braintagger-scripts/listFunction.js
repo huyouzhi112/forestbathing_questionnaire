@@ -317,7 +317,7 @@ function createTitles(entity_type, study, studyId = null) {
                 updatedAt: "updatedAt",
                 waitTime: "waitTime",
             }
-        } else if (studyId === "f9bd1341-9280-4d2c-b365-290601faaa95") { // MIE242 2023 Lab3
+        } else if (studyId === "f9bd1341-9280-4d2c-b365-290601faaa95" || studyId === "943eead2-3195-4b20-bc8e-be4fbe6db5cd") { // MIE242 2023 Lab3 & Senior Card
             return {
                 studyId: "studyId",
                 cognitiveCentivizerId: "cognitiveCentivizerId",
