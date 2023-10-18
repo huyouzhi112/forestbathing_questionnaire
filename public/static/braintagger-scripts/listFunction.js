@@ -492,6 +492,16 @@ function createTitles(entity_type, study, studyId = null) {
             rule: "Rule",
             highProbHole: "High Prob Hole",
         };
+    } else if (studyId === "Demographics") {
+        return {
+            userId: "userId",
+            nickname: "nickname",
+            sex: "sex",
+            age: "age",
+            consent: "consent",
+            createdAt: "createdAt",
+            updatedAt: "updatedAt",
+        };
     }
 }
 
