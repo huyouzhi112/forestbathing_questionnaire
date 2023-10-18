@@ -418,6 +418,17 @@ function createTitles(entity_type, study, studyId = null) {
                 gameComplete: "gameComplete",
             }
         }
+        else if (studyId.trim() === "Demographics") {
+            return {
+                userId: "userId",
+                nickname: "nickname",
+                sex: "sex",
+                age: "age",
+                consent: "consent",
+                createdAt: "createdAt",
+                updatedAt: "updatedAt",
+            };
+        }
         return {
             studyId: "studyId",
             cognitiveCentivizerId: "cognitiveCentivizerId",
@@ -492,17 +503,7 @@ function createTitles(entity_type, study, studyId = null) {
             rule: "Rule",
             highProbHole: "High Prob Hole",
         };
-    } else if (studyId === "Demographics") {
-        return {
-            userId: "userId",
-            nickname: "nickname",
-            sex: "sex",
-            age: "age",
-            consent: "consent",
-            createdAt: "createdAt",
-            updatedAt: "updatedAt",
-        };
-    }
+    } 
 }
 
 function createScoreTitles(entity_type, study, studyId = null) {
