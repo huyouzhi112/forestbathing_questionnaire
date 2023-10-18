@@ -18,6 +18,7 @@ if(!localStorage.getItem('researchToken')){
     alert("You are already logged in. Remember to re-log every 100 hours!")
 }
 async function fetchGameDataForStudy(studyId, participantNum, isCoda){
+    console.log(studyId);
     try{
         var response;
         if (isCoda) { //The route for coda
@@ -28,8 +29,9 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda){
             if (studyId === "ddccd217-63e5-4b16-ab76-0cc09a714941") { // fetch ham data
                 response = await noBodyPostData(`${global.cognitiveresearcher}/study/ham/${studyId}`,"GET");
             } 
-            else if (studyId == "Demographics") { //2023_Agewell_Conference_Demographics
+            else if (studyId.trim() === "Demographics") { //2023_Agewell_Conference_Demographics
                 response = await noBodyPostData(`cognitive-centivizer/braintagger/agewell/demographics`,"GET")
+                return response.studies
             } else { // other types
                 response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET")
             }
