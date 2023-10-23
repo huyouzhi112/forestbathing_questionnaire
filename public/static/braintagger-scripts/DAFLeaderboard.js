@@ -1,8 +1,12 @@
 $(document).ready(async function () {
 
-    updateLeaderboard();
+    // updateLeaderboard();
 
-    setInterval(updateLeaderboard, 5000);
+    // setInterval(updateLeaderboard, 5000);
+
+    document.getElementById('fetchLeaderboardButton').addEventListener('click', async () => {
+        updateLeaderboard();
+    })
 
     async function updateLeaderboard() {
         console.log("Update Leaderboard");
