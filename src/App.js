@@ -31,6 +31,7 @@ const ChatMenu = lazy(() => import("./components/ChatMenu"));
 const DataDashboard = lazy(() => import("./components/DataDashboard"));
 const Profile = lazy(()=>import("./components/Profile"));
 const UnitRegister = lazy(()=>import("./components/UnitRegister"));
+const InternalManagement = lazy(()=>import("./components/InternalManagement.js"));
 
 //wait for render
 const renderLoader = () => (
@@ -189,6 +190,7 @@ const App = function () {
                     <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/unitRegister" exact component={UnitRegister} />
                   </Layout>
                 </Route> 
+                <Route path="/InternalManagement" component={InternalManagement}></Route>
               </Switch>
             </Suspense>
         </Router>
