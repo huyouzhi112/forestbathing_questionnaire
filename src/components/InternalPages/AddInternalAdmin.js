@@ -8,7 +8,7 @@ export default function AddInternalAdmin(props) {
     const [signupType, setSignupType] = useState("centivizerAdmin");
 
     const signup = async function (username, password, email, path) {
-        let response = await fetch(props.API_PREFIX + `${path}/signup`, {
+        let response = await fetch(global.config.BACKEND_URL + `${path}/signup`, {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
             cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached

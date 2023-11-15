@@ -1,4 +1,4 @@
-import React, {useState, useRef} from 'react'
+import React, {useState, useRef, useEffect} from 'react'
 import { Route, Switch } from "react-router-dom"
 import InternalNavbar from "./InternalNavbar"
 import AddLocation from "./InternalPages/AddLocation"
@@ -12,17 +12,23 @@ import EditInternalAdmin from "./InternalPages/EditInternalAdmin"
 import Login from "./InternalPages/Login"
 import "./InternalManagement.css"
 
-let token = localStorage.getItem('researchToken');
-if(!localStorage.getItem('researchToken')){
-    alert("Please login")
-}else{
-    token = localStorage.getItem('researchToken')
-    // alert("You are already logged in. Remember to re-log every 1 hour")
-}
-
-const API_PREFIX = 'http://localhost:3001/api/'
 
 export default function InternalManagement({ match }) {
+    const [token, setToken] = useState("");
+
+    const handleTokenFromChild = (data) => {
+        setToken(data);
+    }
+
+    useEffect(() => {
+        if(!localStorage.getItem('researchToken')){
+            // alert("Please login");
+        }else{
+            setToken(localStorage.getItem('researchToken'));
+            // alert("You are already logged in. Remember to re-log every 1 hour")
+        }
+    }, [])
+
     return (
         <>
             <div className='container-fluid'>
@@ -31,17 +37,20 @@ export default function InternalManagement({ match }) {
                         <InternalNavbar />
                     </div>
                     <div className='col-9'>
+                        <Login token={token} tokenHandler={handleTokenFromChild}/>
+                        { token &&
                         <Switch>
-                            <Route path={`${match.path}/Login`} render={(props) => <Login {...props} API_PREFIX={API_PREFIX} token={token}/>}/>
+                            {/* <Route path={`${match.path}/Login`} render={(props) => <Login {...props} token={token}/>}/> */}
                             <Route path={`${match.path}/AddLocation`} component={AddLocation} />
                             <Route path={`${match.path}/EditLocation`} component={EditLocation} />
                             <Route path={`${match.path}/AddLTCAdmin`} component={AddLTCAdmin} />
                             <Route path={`${match.path}/EditLTCAdmin`} component={EditLTCAdmin} />
                             <Route path={`${match.path}/AddUnit`} component={AddUnit} />
                             <Route path={`${match.path}/EditUnit`} component={EditUnit} />
-                            <Route path={`${match.path}/AddInternalAdmin`} render={(props) => <AddInternalAdmin {...props} API_PREFIX={API_PREFIX} token={token}/>}/>
-                            <Route path={`${match.path}/EditInternalAdmin`} render={(props) => <EditInternalAdmin {...props} API_PREFIX={API_PREFIX} token={token}/>}/>
+                            <Route path={`${match.path}/AddInternalAdmin`} render={(props) => <AddInternalAdmin {...props} token={token}/>}/>
+                            <Route path={`${match.path}/EditInternalAdmin`} render={(props) => <EditInternalAdmin {...props} token={token}/>}/>
                         </Switch>
+                        }
                     </div>
                 </div>
             </div>

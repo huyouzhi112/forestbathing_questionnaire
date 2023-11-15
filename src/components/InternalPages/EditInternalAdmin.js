@@ -13,7 +13,7 @@ export default function EditInternalAdmin(props) {
 
     async function getCentivizerAdmin() {
         try {
-            let response = await fetch(props.API_PREFIX + `centivizerAdmin/getAllAdminUser`, {
+            let response = await fetch(global.config.BACKEND_URL + `centivizerAdmin/getAllAdminUser`, {
                 method: 'GET', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
                 cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -42,7 +42,7 @@ export default function EditInternalAdmin(props) {
     const editSubmit = async (event) =>{
         // event.preventDefault();
         try {
-            let response = await fetch(props.API_PREFIX + `centivizerAdmin/updateAdminUser`, {
+            let response = await fetch(global.config.BACKEND_URL + `centivizerAdmin/updateAdminUser`, {
                 method: 'PUT', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
                 cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -74,7 +74,7 @@ export default function EditInternalAdmin(props) {
     const deleteSubmit = async (event) =>{
         // event.preventDefault();
         try {
-            let response = await fetch(props.API_PREFIX + `centivizerAdmin/deleteAdminUser`, {
+            let response = await fetch(global.config.BACKEND_URL + `centivizerAdmin/deleteAdminUser`, {
                 method: 'DELETE', // *GET, POST, PUT, DELETE, etc.
                 mode: 'cors', // no-cors, cors, *same-origin
                 cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
