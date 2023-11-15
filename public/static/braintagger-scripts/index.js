@@ -70,8 +70,8 @@ $(document).ready(async function () {
                   ...data,
                   start_time: start_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
                   check_point_time: end_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
-                  check_point_id: checkPointInfo[0],
-                  path_id: checkPointInfo[1],
+                  check_point_id: checkPointInfo[1],
+                  path_id: checkPointInfo[0],
                   condition_id: data.participant_number.charAt(data.participant_number.length - 1),
                   duration: (end_time.getTime() - start_time.getTime()) / 1000,
                 }
