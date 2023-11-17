@@ -6,7 +6,7 @@ export default function InternalNavbar(props) {
     return (
         <>
         <div className="ml-3">
-            <Link to="/InternalManagement" className='nav-link nav-element nav-title'>Login</Link>
+            {/* <Link to="/InternalManagement" className='nav-link nav-element nav-title'>Login</Link> */}
             <div className='nav-link nav-title'>Locations</div>
             <Link to="/InternalManagement/AddLocation" className='nav-link nav-element'>Add</Link>
             <Link to="/InternalManagement/EditLocation" className='nav-link nav-element'>Edit</Link>

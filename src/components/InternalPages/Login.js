@@ -30,6 +30,7 @@ export default function Login(props) {
         if (theresponse.success) {
             setToken("Bearer " + theresponse.token);
             localStorage.setItem("researchToken","Bearer " + theresponse.token);
+            localStorage.setItem("username", username);
             alert("You have logged in.");
         } else {
             alert("Login failed");
@@ -41,7 +42,7 @@ export default function Login(props) {
         try {
             await login(username, password, loginType)
             // alert("Successfully Logged In")
-            props.tokenHandler(localStorage.getItem("researchToken"));
+            props.handleDataFromChild(localStorage.getItem("researchToken"), localStorage.getItem("username"));
         } catch (e) {
             console.log(e);
             alert("Unable to Login")
@@ -52,8 +53,9 @@ export default function Login(props) {
         event.preventDefault();
         try {
             localStorage.removeItem("researchToken");
+            localStorage.removeItem("username");
             alert("Successfully Sign Out");
-            props.tokenHandler("");
+            props.handleDataFromChild("", "");
         } catch (e) {
             console.log(e);
             alert("Unable to Sign Out");
@@ -102,7 +104,7 @@ export default function Login(props) {
         :
         <div>
             <div className='container-fluid justify-content-center align-itmes-center row mt-3'>
-            <h4 className="d-flex justify-content-center align-items-center signout-title mr-1">You have logged in</h4>
+            <h4 className="d-flex justify-content-center align-items-center signout-title mr-1">{props.username}</h4>
             <form onSubmit={signoutSubmit} className="">
             <input type="submit" className="btn btn-dark ml-1" value="SIGN OUT" />
             </form>

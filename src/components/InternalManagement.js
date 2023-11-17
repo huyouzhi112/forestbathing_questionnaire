@@ -15,16 +15,19 @@ import "./InternalManagement.css"
 
 export default function InternalManagement({ match }) {
     const [token, setToken] = useState("");
+    const [username, setUsername] = useState("");
 
-    const handleTokenFromChild = (data) => {
-        setToken(data);
+    const handleDataFromChild = (token, username) => {
+        setToken(token);
+        setUsername(username);
     }
 
     useEffect(() => {
-        if(!localStorage.getItem('researchToken')){
+        if(!localStorage.getItem("researchToken")){
             // alert("Please login");
         }else{
-            setToken(localStorage.getItem('researchToken'));
+            setToken(localStorage.getItem("researchToken"));
+            setUsername(localStorage.getItem("username"));
             // alert("You are already logged in. Remember to re-log every 1 hour")
         }
     }, [])
@@ -37,7 +40,7 @@ export default function InternalManagement({ match }) {
                         <InternalNavbar />
                     </div>
                     <div className='col-9'>
-                        <Login token={token} tokenHandler={handleTokenFromChild}/>
+                        <Login token={token} username={username} handleDataFromChild={handleDataFromChild}/>
                         { token &&
                         <Switch>
                             {/* <Route path={`${match.path}/Login`} render={(props) => <Login {...props} token={token}/>}/> */}
