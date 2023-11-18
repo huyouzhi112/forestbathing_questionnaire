@@ -1,0 +1,135 @@
+$(document).ready(async function () {
+
+    let token
+    if(!localStorage.getItem('researchToken')){
+        alert("Please login")
+    }else{
+        token = localStorage.getItem('researchToken')
+        alert("You are already logged in. Remember to re-log every 100 hours!")
+    }
+
+    document.getElementById('loginButton').addEventListener('click', async () => {
+        try {
+            await login(document.getElementById('loginusername').value, document.getElementById('loginpassword').value, document.getElementById('logintype').value)
+            // alert("Successfully Logged In")
+        } catch (e) {
+            console.log(e);
+            alert("Unable to Login")
+        }
+    })
+
+    document.getElementById('fetchDataButton').addEventListener('click', async () => {
+        try {
+            await fetch2rwmData(document.getElementById("dataType").value, document.getElementById("unit").value, document.getElementById("dataDate").value);
+        } catch (e) {
+            console.log(e);
+            alert("Unable to Fetch Data")
+        }
+    })
+})
+
+const login = async function (username, password, path) {
+    let response = await fetch(API_PREFIX + `${path}/login`, {
+        method: 'POST', // *GET, POST, PUT, DELETE, etc.
+        mode: 'cors', // no-cors, cors, *same-origin
+        cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+        credentials: 'same-origin', // include, *same-origin, omit
+        headers: {
+            'Content-Type': 'application/json',
+            // 'Authorization': token
+            // 'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        redirect: 'follow', // manual, *follow, error
+        referrer: 'no-referrer', // no-referrer, *client,
+        body: JSON.stringify({
+            username: username,
+            password: password
+        })
+    })
+    const theresponse = await response.json()
+    console.log(theresponse);
+    if (theresponse.success) {
+        token = "Bearer " + theresponse.token
+        localStorage.setItem("researchToken",token)
+        alert("You have logged in.")
+    } else {
+        alert("Login failed")
+    }
+}
+
+const fetch2rwmData = async function (dataType, unit, dataDate) {
+    let response = await fetch(API_PREFIX + `toRaceWithMeInternal/${dataType}/${unit}/${dataDate}`, {
+        method: 'GET', // *GET, POST, PUT, DELETE, etc.
+        mode: 'cors', // no-cors, cors, *same-origin
+        cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+        credentials: 'same-origin', // include, *same-origin, omit
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': localStorage.getItem('researchToken'),
+            // 'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        redirect: 'follow', // manual, *follow, error
+        referrer: 'no-referrer', // no-referrer, *client,
+    })
+    const theresponse = await response.json()
+    console.log(theresponse);
+    if (theresponse.success) {
+        if (dataType === "game-data") {
+            createCSV(createTitles2rwm(dataType), theresponse.gameData);
+        } else if (dataType === "detailed-data") {
+            createCSV(createTitles2rwm(dataType), theresponse.detailedData);
+        } else {
+            alert("Incorrect Data Type");
+        }
+    } else {
+        alert("Fetch Data Failed")
+    }
+}
+
+const createTitles2rwm = function (dataType) {
+    if (dataType === "game-data") {
+        return {
+            ip_address: "IP Address",
+            start_time: "Start Time",
+            end_time: "End Time",
+            unit_id: "Unit ID",
+            user_id: "User ID",
+            video_title: "Video Title",
+            pedals: "Pedals",
+            time_pedaling: "Time Pedaling",
+            total_time: "Total Time",
+            pedals_per_min: "Pedals Per Min",
+            distance: "Distance",
+            started_but_not_ended: "Start But Not Ended",
+            createdAt: "Created At",
+            updatedAt: "Updated At",
+            video_playthrough: "Video Playthrough",
+        }
+    } else if (dataType === "detailed-data"){
+        return {
+            unit_id: "Unit ID",
+            user_id: "User ID",
+            timestamp: "Timestamp",
+            ip_address: "IP Address",
+            session_starts: "Session Starts",
+            session_ends: "Seesion Ends",
+            video_title: "Video Title",
+            video_starts: "Video Starts",
+            video_ends: "video Ends",
+            pedals: "Pedals",
+            vidcon_starts: "Vidcon Starts",
+            vidcon_ends: "Vidcon Ends",
+            button_presses: "Button Presses",
+            button_locations: "Button Locations",
+            extra_players_unit_ids: "Extra Players Unit IDs",
+            videos_options: "Videos Options",
+            extra_players_joined: "Extra Players Joined",
+            extra_players_left: "Extra Players Left",
+            unit_timestamp: "Unit Timestamp",
+            video_finishes: "Video Finished",
+            version: "Version",
+        }
+    } else {
+        return {};
+    }
+}
