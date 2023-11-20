@@ -136,7 +136,7 @@ export default function EditInternalAdmin(props) {
                 }}
             >
                 <option value="">Select an admin to edit</option>
-                {adminArr.map((admin, index) => (
+                {adminArr && adminArr.map((admin, index) => (
                     <option key={index} value={admin.username}>{admin.username}</option>
                 ))}
             </select>
@@ -195,7 +195,7 @@ export default function EditInternalAdmin(props) {
                 }}
             >
                 <option value="">Select an admin to delete</option>
-                {adminArr.map((admin, index) => (
+                {adminArr && adminArr.map((admin, index) => (
                     <option key={index} value={admin.username}>{admin.username}</option>
                 ))}
             </select>
