@@ -2,7 +2,7 @@ import React, {useState, useRef, useEffect} from 'react'
 import { Route, Switch } from "react-router-dom"
 import InternalNavbar from "./InternalNavbar"
 import AddLocation from "./InternalPages/AddLocation"
-import EditLocation from "./InternalPages/editLocation"
+import EditLocation from "./InternalPages/EditLocation"
 import AddLTCAdmin from "./InternalPages/AddLTCAdmin"
 import EditLTCAdmin from "./InternalPages/EditLTCAdmin"
 import AddUnit from "./InternalPages/AddUnit"
