@@ -123,7 +123,7 @@ export default function EditInternalAdmin(props) {
                     <td>{item.email}</td>
                     <td>{item.first_name}</td>
                     <td>{item.last_name}</td>
-                    <td>{item.isActive.toString()}</td>
+                    <td>{item.isActive?.toString()}</td>
                   </tr>
                 ))}
           </tbody>
