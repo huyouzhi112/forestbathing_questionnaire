@@ -137,7 +137,7 @@ export default function AddLocation(props) {
                     }}
                 >
                     <option>Choose game type</option>
-                    <option>RWM</option>
+                    <option value="RWM">2RaceWithMe</option>
                     <option>Braintagger</option>
                     <option>Both</option>
                 </select>
