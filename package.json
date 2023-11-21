@@ -36,6 +36,7 @@
     "metro-react-native-babel-preset": "^0.68.0",
     "mic-recorder-to-mp3": "^2.2.2",
     "mysql": "^2.18.1",
+    "node-sass": "^6.0.0",
     "react-add-to-homescreen": "^1.1.0",
     "react-chartjs-2": "^4.0.0",
     "react-chat-elements": "^10.16.0",
