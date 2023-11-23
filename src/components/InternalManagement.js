@@ -44,12 +44,12 @@ export default function InternalManagement({ match }) {
                         { token &&
                         <Switch>
                             {/* <Route path={`${match.path}/Login`} render={(props) => <Login {...props} token={token}/>}/> */}
-                            <Route path={`${match.path}/AddLocation`} component={AddLocation} />
-                            <Route path={`${match.path}/EditLocation`} component={EditLocation} />
-                            <Route path={`${match.path}/AddLTCAdmin`} component={AddLTCAdmin} />
-                            <Route path={`${match.path}/EditLTCAdmin`} component={EditLTCAdmin} />
-                            <Route path={`${match.path}/AddUnit`} component={AddUnit} />
-                            <Route path={`${match.path}/EditUnit`} component={EditUnit} />
+                            <Route path={`${match.path}/AddLocation`} render={(props) => <AddLocation {...props} token={token}/>}/>
+                            <Route path={`${match.path}/EditLocation`} render={(props) => <EditLocation {...props} token={token}/>}/>
+                            <Route path={`${match.path}/AddLTCAdmin`} render={(props) => <AddLTCAdmin {...props} token={token}/>}/>
+                            <Route path={`${match.path}/EditLTCAdmin`} render={(props) => <EditLTCAdmin {...props} token={token}/>}/>
+                            <Route path={`${match.path}/AddUnit`} render={(props) => <AddUnit {...props} token={token}/>}/>
+                            <Route path={`${match.path}/EditUnit`} render={(props) => <EditUnit {...props} token={token}/>}/>
                             <Route path={`${match.path}/AddInternalAdmin`} render={(props) => <AddInternalAdmin {...props} token={token}/>}/>
                             <Route path={`${match.path}/EditInternalAdmin`} render={(props) => <EditInternalAdmin {...props} token={token}/>}/>
                         </Switch>
