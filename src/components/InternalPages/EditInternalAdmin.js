@@ -10,7 +10,7 @@ export default function EditInternalAdmin(props) {
     const [newEmail, setNewEmail] = useState("");
     const [newFirstName, setNewFirstName] = useState("");
     const [newLastName, setNewLastName] = useState("");
-    const [newIsActive, setNewIsActive] =  useState("false");
+    const [newIsActive, setNewIsActive] =  useState("");
 
     async function getCentivizerAdmin() {
         try {
@@ -62,7 +62,7 @@ export default function EditInternalAdmin(props) {
                         "first_name": newFirstName,
                         "last_name": newLastName,
                         "email": newEmail,
-                        "isActive": newIsActive === "true" ? true : false,
+                        "isActive": newIsActive === "true" ? true : newIsActive === "false"? false : "",
                     }
                 })
             })
