@@ -39,7 +39,7 @@ $(document).ready(async function () {
                 study = "MIE242"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch VR Data") !== -1) {
                 study = "VR"
-            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Forest Bathing Data") !== -1) {
+            } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Virtual Forest Data") !== -1) {
                 study = "ForestBathing"
             } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Tag Me Quicks Data") !== -1) {
                 study = "TMQ"
@@ -82,32 +82,50 @@ $(document).ready(async function () {
             console.log(e)
         }
     })
-    document.getElementById('fetchScoreDataButton').addEventListener('click', async () => {
-        console.log("Get Score Data")
-        try {
-            let study = ""
-            if (document.getElementById('fetchScoreDataButton').innerHTML.indexOf("Fetch MIE242 Score Data") !== -1) {
-                study = "MIE242"
+    if (document.getElementById('fetchScoreDataButton')) {
+        document.getElementById('fetchScoreDataButton').addEventListener('click', async () => {
+            console.log("Get Score Data")
+            try {
+                let study = ""
+                if (document.getElementById('fetchScoreDataButton').innerHTML.indexOf("Fetch MIE242 Score Data") !== -1) {
+                    study = "MIE242"
+                }
+                let studyId = document.getElementById('studyIdText').value
+                let gameData = await fetchGameScoreDataForStudy(studyId);
+                createCSV(createScoreTitles(global.cognitive_centivizer, study, studyId), gameData)
+            } catch (e) {
+                console.log(e);
             }
-            let studyId = document.getElementById('studyIdText').value
-            let gameData = await fetchGameScoreDataForStudy(studyId);
-            createCSV(createScoreTitles(global.cognitive_centivizer, study, studyId), gameData)
-        } catch (e) {
-            console.log(e);
-        }
-    })
-    document.getElementById('fetchHAMDataButton').addEventListener('click', async () => {
-        console.log("click ham button")
-        try {
-            let studyId = document.getElementById('studyIdText').value;
-            console.log(studyId);
-            let gameData = await fetchGameDataForHAM(studyId);
-            // console.log(gameData);
-            createCSV(createTitles(global.cognitive_centivizer, "HAM Basic Plan"), gameData)
-        } catch (e) {
-            console.log(e);
-        }
-    })
+        })
+    }
+    if (document.getElementById('fetchHAMDataButton')) {
+        document.getElementById('fetchHAMDataButton').addEventListener('click', async () => {
+            console.log("click ham button")
+            try {
+                let studyId = document.getElementById('studyIdText').value;
+                console.log(studyId);
+                let gameData = await fetchGameDataForHAM(studyId);
+                // console.log(gameData);
+                createCSV(createTitles(global.cognitive_centivizer, "HAM Basic Plan"), gameData)
+            } catch (e) {
+                console.log(e);
+            }
+        })
+    }
+    if (document.getElementById("fetchQuestionnaireDataButton")) {
+        document.getElementById("fetchQuestionnaireDataButton").addEventListener("click", async () => {
+            try {
+                const body = await noBodyPostData("forest-bathing/questionnaire", "GET");
+                if (!body.success) {
+                  const err = new Error(body.message ?? "");
+                  throw err;
+                }
+                createCSV(createTitles(global.cognitive_centivizer, "Forest Bathing Questionnaire"), body.records);
+            } catch (e) {
+                console.log(e)
+            }
+        });
+    }
 })
 
 function displayInnerArray(data,array_type){
