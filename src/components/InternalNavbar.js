@@ -5,20 +5,28 @@ import "./InternalNavbar.css"
 export default function InternalNavbar(props) {
     return (
         <>
-        <div className="ml-3">
+        <div className="ml-3 mt-1">
             {/* <Link to="/InternalManagement" className='nav-link nav-element nav-title'>Login</Link> */}
-            <div className='nav-link nav-title'>Locations</div>
-            <Link to="/InternalManagement/AddLocation" className='nav-link nav-element'>Add</Link>
-            <Link to="/InternalManagement/EditLocation" className='nav-link nav-element'>Edit</Link>
-            <div className='nav-link nav-title'>External Admins</div>
-            <Link to="/InternalManagement/AddLTCAdmin" className='nav-link nav-element'>Add</Link>
-            <Link to="/InternalManagement/EditLTCAdmin" className='nav-link nav-element'>Edit</Link>
-            <div className='nav-link nav-title'>Units</div>
-            <Link to="/InternalManagement/AddUnit" className='nav-link nav-element'>Add</Link>
-            <Link to="/InternalManagement/EditUnit" className='nav-link nav-element'>Edit</Link>
-            <div className='nav-link nav-title'>Internal Admins</div>
-            <Link to="/InternalManagement/AddInternalAdmin" className='nav-link nav-element'>Add</Link>
-            <Link to="/InternalManagement/EditInternalAdmin" className='nav-link nav-element'>Edit</Link>
+            <button className='nav-link nav-title btn btn-dark w-100' data-toggle="collapse" type="button" data-target="#locationButton">Locations</button>
+            <div className="collapse" id="locationButton">
+            <Link to="/InternalManagement/AddLocation" className='nav-link btn btn-success mt-1'>Add</Link>
+            <Link to="/InternalManagement/EditLocation" className='nav-link btn btn-primary mt-1'>Edit</Link>
+            </div>
+            <button className='nav-link nav-title btn btn-dark w-100' data-toggle="collapse" type="button" data-target="#externalAdminButton">External Admins</button>
+            <div className="collapse" id="externalAdminButton">
+            <Link to="/InternalManagement/AddLTCAdmin" className='nav-link btn btn-success mt-1'>Add</Link>
+            <Link to="/InternalManagement/EditLTCAdmin" className='nav-link btn btn-primary mt-1'>Edit</Link>
+            </div>
+            <button className='nav-link nav-title btn btn-dark w-100' data-toggle="collapse" type="button" data-target="#unitButton">Units</button>
+            <div className="collapse" id="unitButton">
+            <Link to="/InternalManagement/AddUnit" className='nav-link btn btn-success mt-1'>Add 2RWM Unit</Link>
+            <Link to="/InternalManagement/EditUnit" className='nav-link btn btn-primary mt-1'>Edit 2RWM Unit</Link>
+            </div>
+            <button className='nav-link nav-title btn btn-dark w-100' data-toggle="collapse" type="button" data-target="#internalAdminButton">Internal Admins</button>
+            <div className="collapse" id="internalAdminButton">
+            <Link to="/InternalManagement/AddInternalAdmin" className='nav-link btn btn-success mt-1'>Add</Link>
+            <Link to="/InternalManagement/EditInternalAdmin" className='nav-link btn btn-primary mt-1'>Edit</Link>
+            </div>
         </div>
         </>
     )
