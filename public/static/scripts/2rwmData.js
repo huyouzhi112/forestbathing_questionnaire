@@ -20,7 +20,7 @@ $(document).ready(async function () {
 
     document.getElementById('fetchDataButton').addEventListener('click', async () => {
         try {
-            await fetch2rwmData(document.getElementById("dataType").value, document.getElementById("unit").value, document.getElementById("dataDate").value);
+            await fetch2rwmData(document.getElementById("dataType").value, document.getElementById("unit").value, document.getElementById("startDate").value, document.getElementById("endDate").value);
         } catch (e) {
             console.log(e);
             alert("Unable to Fetch Data")
@@ -57,8 +57,8 @@ const login = async function (username, password, path) {
     }
 }
 
-const fetch2rwmData = async function (dataType, unit, dataDate) {
-    let response = await fetch(API_PREFIX + `toRaceWithMeInternal/${dataType}/${unit}/${dataDate}`, {
+const fetch2rwmData = async function (dataType, unit, startDate, endDate) {
+    let response = await fetch(API_PREFIX + `toRaceWithMeInternal/game-data/${startDate}/${endDate}?` + new URLSearchParams({unitId: unit ? unit : "", detailedVersion: parseInt(dataType)}), {
         method: 'GET', // *GET, POST, PUT, DELETE, etc.
         mode: 'cors', // no-cors, cors, *same-origin
         cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -74,10 +74,10 @@ const fetch2rwmData = async function (dataType, unit, dataDate) {
     const theresponse = await response.json()
     console.log(theresponse);
     if (theresponse.success) {
-        if (dataType === "game-data") {
+        if (dataType === "0") {
             createCSV(createTitles2rwm(dataType), theresponse.gameData);
-        } else if (dataType === "detailed-data") {
-            createCSV(createTitles2rwm(dataType), theresponse.detailedData);
+        } else if (dataType === "1") {
+            createCSV(createTitles2rwm(dataType), theresponse.gameData);
         } else {
             alert("Incorrect Data Type");
         }
@@ -87,7 +87,7 @@ const fetch2rwmData = async function (dataType, unit, dataDate) {
 }
 
 const createTitles2rwm = function (dataType) {
-    if (dataType === "game-data") {
+    if (dataType === "0") {
         return {
             ip_address: "IP Address",
             start_time: "Start Time",
@@ -105,7 +105,7 @@ const createTitles2rwm = function (dataType) {
             updatedAt: "Updated At",
             video_playthrough: "Video Playthrough",
         }
-    } else if (dataType === "detailed-data"){
+    } else if (dataType === "1"){
         return {
             unit_id: "Unit ID",
             user_id: "User ID",
