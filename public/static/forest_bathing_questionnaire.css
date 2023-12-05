@@ -129,7 +129,7 @@ input[type=number] { -moz-appearance: textfield; }
     #page-VRNQ .form-questions .form-question { font-weight: bold; }
 
     #page-SUS .wrapper-top { margin-bottom: 1rem; }
-    #page-SUS .wrapper-bottom { font-weight: bold; }
+    #page-SUS .wrapper-bottom { font-weight: bold; font-style: italic; }
     #page-SUS .form-questions .form-question { margin: var(--section-margin) 0; }
 
     #page-comments .wrapper-top { margin-bottom: 1rem; font-weight: bold; }

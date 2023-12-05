@@ -348,6 +348,8 @@ function createTitles(entity_type, study, studyId = null) {
                 vrnqOrder: "vrnqOrder",
                 susOrder: "susOrder",
                 comments: "comments",
+                startTime: "startTime",
+                endTime: "endTime",
             };
         } else if (study === "HAMART") {
             return {

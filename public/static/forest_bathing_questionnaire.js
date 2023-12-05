@@ -43,6 +43,8 @@ function initState() {
       SUS: [],
     },
     comments: null,
+    startTime: null,
+    endTime: null,
   };
 
   return state;
@@ -134,6 +136,8 @@ $(function () {
       state.participant = $form.find("#participant").val();
       state.session = $form.find("#session").val();
 
+      state.startTime = new Date().toISOString();
+
       try {
         const res = await fetch(
           `${BACKEND_URL}/api/forest-bathing/questionnaire/${state.participant}/${state.session}`,
@@ -147,12 +151,20 @@ $(function () {
           throw err;
         }
 
-        setState(state); // ONLY set state on success
+        if (
+          confirm(
+            `Confirm: Your participant number is ${state.participant} and your session number is ${state.session}.`
+          )
+        ) {
+          setState(state); // ONLY set state on success
 
-        $button.prop("disabled", false);
+          $button.prop("disabled", false);
 
-        $form[0].reset();
-        load();
+          $form[0].reset();
+          load();
+        } else {
+          $button.prop("disabled", false);
+        }
       } catch (err) {
         console.log(err);
         $button.prop("disabled", false);
@@ -310,6 +322,8 @@ $(function () {
 
       const state = getState();
       state.comments = $form.find("#comments").val();
+
+      state.endTime = new Date().toISOString();
 
       try {
         const res = await fetch(
