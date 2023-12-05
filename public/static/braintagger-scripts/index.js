@@ -120,6 +120,10 @@ $(document).ready(async function () {
                   const err = new Error(body.message ?? "");
                   throw err;
                 }
+                for (const record of body.records) {
+                    record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
+                    record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
+                }
                 createCSV(createTitles(global.cognitive_centivizer, "Forest Bathing Questionnaire"), body.records);
             } catch (e) {
                 console.log(e)
