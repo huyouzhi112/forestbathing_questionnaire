@@ -8,6 +8,8 @@ $(document).ready(async function () {
         alert("You are already logged in. Remember to re-log every 100 hours!")
     }
 
+    fetchLocations();
+
     document.getElementById('loginButton').addEventListener('click', async () => {
         try {
             await login(document.getElementById('loginusername').value, document.getElementById('loginpassword').value, document.getElementById('logintype').value)
@@ -20,7 +22,7 @@ $(document).ready(async function () {
 
     document.getElementById('fetchDataButton').addEventListener('click', async () => {
         try {
-            await fetch2rwmData(document.getElementById("dataType").value, document.getElementById("unit").value, document.getElementById("startDate").value, document.getElementById("endDate").value);
+            await fetch2rwmData(document.getElementById("dataType").value, document.getElementById("unit").value, document.getElementById("locationSelect").value, document.getElementById("startDate").value, document.getElementById("endDate").value);
         } catch (e) {
             console.log(e);
             alert("Unable to Fetch Data")
@@ -57,8 +59,8 @@ const login = async function (username, password, path) {
     }
 }
 
-const fetch2rwmData = async function (dataType, unit, startDate, endDate) {
-    let response = await fetch(API_PREFIX + `toRaceWithMeInternal/game-data/${startDate}/${endDate}?` + new URLSearchParams({unitId: unit ? unit : "", detailedVersion: parseInt(dataType)}), {
+const fetch2rwmData = async function (dataType, unit, locationId, startDate, endDate) {
+    let response = await fetch(API_PREFIX + `toRaceWithMeInternal/game-data/${startDate}/${endDate}?` + new URLSearchParams({unitId: unit ? unit : "", locationId: locationId, detailedVersion: parseInt(dataType)}), {
         method: 'GET', // *GET, POST, PUT, DELETE, etc.
         mode: 'cors', // no-cors, cors, *same-origin
         cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
@@ -83,6 +85,35 @@ const fetch2rwmData = async function (dataType, unit, startDate, endDate) {
         }
     } else {
         alert("Fetch Data Failed")
+    }
+}
+
+const fetchLocations = async function () {
+    let response = await fetch(API_PREFIX + `toRaceWithMeInternal/get-locations`, {
+        method: 'GET', // *GET, POST, PUT, DELETE, etc.
+        mode: 'cors', // no-cors, cors, *same-origin
+        cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+        credentials: 'same-origin', // include, *same-origin, omit
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': localStorage.getItem('researchToken'),
+            // 'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        redirect: 'follow', // manual, *follow, error
+        referrer: 'no-referrer', // no-referrer, *client,
+    })
+    const theresponse = await response.json()
+    console.log(theresponse);
+    if (theresponse.success) {
+        const locationSelect = document.getElementById("locationSelect");
+        theresponse.locations.forEach((location) => {
+            const option = document.createElement("option");
+            option.value = location.location_id;
+            option.text = location.acronym;
+            locationSelect.appendChild(option);
+        });
+    } else {
+        alert("Fetch Locations Failed")
     }
 }
 
