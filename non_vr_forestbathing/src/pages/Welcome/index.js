@@ -1,0 +1,39 @@
+import React, {useContext} from 'react';
+import {useNavigate} from 'react-router-dom';
+
+import './index.css';
+import { Context } from '../../context';
+
+export default function Welcome() {
+  // Set login information
+  const {state:{partNum, seNum}, setValue} = useContext(Context);
+  // To the next page
+  const navigate = useNavigate();
+  
+  function handleLogin() {
+    if (partNum && seNum) {
+      navigate('/NonVRForestbathing');
+    };
+  };
+
+  return (
+    <div className='welcome'>
+        <div className = 'welcome-page'>
+            <div className = 'login-container'>
+            <h1 className='welcome-title'>Welcome</h1>
+            <form>
+                <label className='login-lable'>Participant Number</label>
+                <p></p>
+                <input value={partNum} onChange={e => setValue("partNum", e.target.value)} className='login-input' />
+                <p></p>
+                <label className='login-lable'>Session Number</label>
+                <p></p>
+                <input value={seNum} onChange={e => setValue("seNum", e.target.value)} className='login-input' />
+                <p></p>
+                <button className='welcome-button' onClick={handleLogin}>Start</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

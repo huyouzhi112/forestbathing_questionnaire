@@ -1,0 +1,13 @@
+.ref-ins{
+    font-family: 'Source Sans Pro';
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 600;
+    color: #09345B;
+    width: 1000px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -190px;
+    margin-left: -500px;
+}
