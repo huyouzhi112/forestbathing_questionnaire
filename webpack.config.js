@@ -27,7 +27,8 @@ module.exports = {
             },
             {
               test: /\.(jpg|jpeg|png|gif|mp3|svg)$/,
-              use: ["file-loader"]
+              type: 'asset/resource',
+            //   use: ["file-loader"]  (file-loader is deprecated in webpack 5)
             },
             {
                 test: /\.svg$/,

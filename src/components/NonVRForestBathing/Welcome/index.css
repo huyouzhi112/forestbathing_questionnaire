@@ -1,0 +1,100 @@
+.welcome{
+    background: url('../../../../public/asset/NonVRForestBathing/img/bg1.png');
+    background-color: #09345B;
+    width: 100%;
+    height: 100%;
+    top: 0px;
+    left: 0px;
+    padding: 0;
+    border: none;
+    position: fixed;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+.welcome-page{
+    background-color: rgba(212, 230, 236, 0.8);
+    backdrop-filter: blur(4px);
+    height: 435px;
+    width: 900px;
+    border-radius: 35px;
+    position: relative;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    align-items: center;
+}
+
+.welcome-title{
+    text-align: center;
+    font-family: 'Source Sans Pro';
+    font-size: 50px;
+    font-style: normal;
+    font-weight: 900;
+    color: #09345BF0;
+    text-shadow: 2px 6px 16px rgba(0, 0, 0, 0.25);
+    transform: translate(0%, -50%);
+}
+
+.login-container{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+form{
+    text-align: center;
+    transform: translate(0%, -15%);
+}
+
+.login-lable{
+    color: #09345BF0;
+    font-size: 24px;
+    font-family: 'Source Sans Pro';
+    font-style: normal;
+    font-weight: 700;
+    transform: translate(0%, 0%);
+}
+
+.login-input{
+    box-sizing: border-box;
+    background: rgba(209, 214, 216, 0.84);
+    border: 0.5px solid #FFFFFF;
+    box-shadow: 2px 8px 8px rgba(0, 0, 0, 0.25);
+    border-radius: 16px;
+    width: 300px;
+    height: 45px;
+    color: #09345B;
+    font-family: 'Source Sans Pro';
+    font-style: normal;
+    text-align: center;
+    font-size: 18px;
+    padding-left: 5%;
+    padding-right: 5%;
+}
+
+.login-input:focus{
+    outline: none;
+    color: #09345B;
+    font-family: 'Source Sans Pro';
+    font-style: normal;
+    font-weight: 500;
+    font-size: 18px;
+}
+
+.welcome-button{
+    text-align: center;
+    font-family: 'Source Sans Pro';
+    font-size: 26px;
+    font-style: normal;
+    font-weight: 700;
+    height: 48px;
+    color: white;
+    background-color: #09345B;
+    border-radius: 20px;
+    box-shadow: 2px 8px 8px rgba(0, 0, 0, 0.25);
+    transform: translate(-0%, 60%);
+    width: 200px;
+    border: none;
+}
