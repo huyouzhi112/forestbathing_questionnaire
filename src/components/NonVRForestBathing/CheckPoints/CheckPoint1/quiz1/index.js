@@ -38,39 +38,15 @@ export default function CP1Quiz1() {
         };
     };
 
-    // Post quiz data
-    const {state:{partNum, seNum}} = useContext(Context);
-    const saveQuizData = async (endTime) => {
-      await fetch(`${global.config.BACKEND_URL}forest-bathing/game-data/quiz-data`, {
-        method: 'POST',
-        body: JSON.stringify({
-          participantNumber: partNum[0],
-          sessionNumber: seNum[0],
-          startTime: starTime,
-          endTime: endTime,
-          checkPointID: 'c1',
-          pathID: 'NA',
-          conditionID: 'nonVR',
-          questionID: '1',
-          response: choice,
-          accuracy: accuracy
-        }),
-        headers: {
-          'Content-type': 'application/json; charset=UTF-8',
-        },
-      })
-      .then((response) => response.json())
-      .catch((err) => console.log(err.message));
-    };
-
     // Show answer and save quiz data
     const [isShow, setShow] = useState(true);
+    const {setValue} = useContext(Context);
 
     function showAnswer() {
         // eslint-disable-next-line eqeqeq
         if (choice) {
             let endTime = new Date().toLocaleString();
-            saveQuizData(endTime)
+            setValue("cp1quiz1", [starTime, endTime, choice, accuracy]);
             setShow(false);
         };
     };

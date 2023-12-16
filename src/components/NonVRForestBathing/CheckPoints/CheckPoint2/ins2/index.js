@@ -3,6 +3,7 @@ import {useHistory} from 'react-router-dom';
 import {useAudioPlayer} from 'react-use-audio-player';
 
 import audio from '../../../../../../public/asset/NonVRForestBathing/audio/C2_02_Mindfulness.mp3';
+import './index.css';
 
 export default function CP2Ins2() {
   // Load the audio

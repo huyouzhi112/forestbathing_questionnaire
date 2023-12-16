@@ -3,6 +3,7 @@ import {useHistory} from 'react-router-dom';
 import {useGlobalAudioPlayer} from 'react-use-audio-player'
 
 import audio from '../../../../../../public/asset/NonVRForestBathing/audio/forestBackgroundMusic.mp3';
+import './index.css';
 
 export default function CP4() {
   // Load the bgm

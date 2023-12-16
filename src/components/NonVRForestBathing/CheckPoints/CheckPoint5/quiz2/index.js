@@ -14,73 +14,45 @@ export default function CP5Quiz2() {
     // Save selection
     const [choice, setChoice] = useState('');
     const [starTime, setStarTime] = useState('');
-    const correct = {'a':'f','b':'f','c':'t','d':'t'};
 
     useEffect(() => {
         setStarTime(new Date().toLocaleString());
     },[]);
 
-    function handleSelection([question, answer]) {
+    function handleSelection(question, answer) {
         setChoice({...choice, [question]: answer});
-        if (answer === 't'){
+        if (answer === 'true'){
             setColor({...color, [question]: [selected, init]});
         } else {
             setColor({...color, [question]: [init, selected]});
         };
     };
 
-    // Post quiz data
-    const {state:{partNum, seNum}} = useContext(Context);
-    const saveQuizData = async (endTime, question) => {
-        var response = '';
-        var accuracy = '0';
-        let qID = `2${question}`;
-
-        if (choice[question] === 't') {
-            response = 'true';
-        } else {
-            response = 'false';
-        };
-
-        if (choice[question] === correct[question]) {
-            accuracy = '1';
-        };
-
-        await fetch(`${global.config.BACKEND_URL}forest-bathing/game-data/quiz-data`, {
-            method: 'POST',
-            body: JSON.stringify({
-            participantNumber: partNum[0],
-            sessionNumber: seNum[0],
-            startTime: starTime,
-            endTime: endTime,
-            checkPointID: 'c5',
-            pathID: 'NA',
-            conditionID: 'nonVR',
-            questionID: qID,
-            response: response,
-            accuracy: accuracy
-            }),
-            headers: {
-            'Content-type': 'application/json; charset=UTF-8',
-            },
-        })
-        .then((response) => response.json())
-        .catch((err) => console.log(err.message));
-    };
-
     // Show answer and save quiz data
     const [isShowQuestion, setShowQuestion] = useState(true);
     const [isShowAnswer1, setShowAnswer1] = useState(false);
     const [isShowAnswer2, setShowAnswer2] = useState(false);
+    const {setValue} = useContext(Context);
 
     function showAnswer() {
         // eslint-disable-next-line eqeqeq
         if (choice.a && choice.b && choice.c && choice.d) {
+            var accuracy = {'a':'0','b':'0','c':'0','d':'0'};
+            const correct = {'a':'false','b':'false','c':'true','d':'true'};
+            for (var item in accuracy) {
+                if (choice[item] === correct[item]) {
+                    accuracy[item] = '1';
+                };
+            };
             let endTime = new Date().toLocaleString();
-            saveQuizData(endTime, 'a');
-            saveQuizData(endTime, 'b');
-            saveQuizData(endTime, 'c');
-            saveQuizData(endTime, 'd');
+            setValue("cp5quiz2", {
+                'starTime': starTime,
+                'endTime': endTime,
+                'a':[choice.a, accuracy.a],
+                'b':[choice.b, accuracy.b],
+                'c':[choice.c, accuracy.c],
+                'd':[choice.d, accuracy.d]
+            });
             setShowQuestion(false);
             setShowAnswer1(true);
         };
@@ -109,23 +81,23 @@ export default function CP5Quiz2() {
                 <div className='tf-container' style={{'marginTop' : '-100px'}}>
                     <div className='tf-item' style={{'marginTop' : '15px'}}>
                         <div className='tf-instruction'>A. By not raising your hand in this situation, it will make it easier to raise your hand the next time this situation pops up</div>
-                        <button className='tf-button' onClick={()=>handleSelection(['a','t'])} style={{'backgroundColor': color.a[0]}}>true</button>
-                        <button className='tf-button' onClick={()=>handleSelection(['a','f'])} style={{'backgroundColor': color.a[1]}}>false</button>
+                        <button className='tf-button' onClick={()=>handleSelection('a','true')} style={{'backgroundColor': color.a[0]}}>true</button>
+                        <button className='tf-button' onClick={()=>handleSelection('a','false')} style={{'backgroundColor': color.a[1]}}>false</button>
                     </div>
                     <div className='tf-item' style={{'marginTop' : '15px'}}>
                         <div className='tf-instruction'>B. If I say something stupid, everyone is definitely going to judge me and laugh at me.</div>
-                        <button className='tf-button' onClick={()=>handleSelection(['b','t'])} style={{'backgroundColor': color.b[0]}}>true</button>
-                        <button className='tf-button' onClick={()=>handleSelection(['b','f'])} style={{'backgroundColor': color.b[1]}}>false</button>
+                        <button className='tf-button' onClick={()=>handleSelection('b','true')} style={{'backgroundColor': color.b[0]}}>true</button>
+                        <button className='tf-button' onClick={()=>handleSelection('b','false')} style={{'backgroundColor': color.b[1]}}>false</button>
                     </div>
                     <div className='tf-item' style={{'marginTop' : '15px'}}>
                         <div className='tf-instruction'>C. You may have said something that was well-received by the class.</div>
-                        <button className='tf-button' onClick={()=>handleSelection(['c','t'])} style={{'backgroundColor': color.c[0]}}>true</button>
-                        <button className='tf-button' onClick={()=>handleSelection(['c','f'])} style={{'backgroundColor': color.c[1]}}>false</button>
+                        <button className='tf-button' onClick={()=>handleSelection('c','true')} style={{'backgroundColor': color.c[0]}}>true</button>
+                        <button className='tf-button' onClick={()=>handleSelection('c','false')} style={{'backgroundColor': color.c[1]}}>false</button>
                     </div>
                     <div className='tf-item' style={{'marginTop' : '15px'}}>
                         <div className='tf-instruction'>D. You may have said something that was incorrect.</div>
-                        <button className='tf-button' onClick={()=>handleSelection(['d','t'])} style={{'backgroundColor': color.d[0]}}>true</button>
-                        <button className='tf-button' onClick={()=>handleSelection(['d','f'])} style={{'backgroundColor': color.d[1]}}>false</button>
+                        <button className='tf-button' onClick={()=>handleSelection('d','true')} style={{'backgroundColor': color.d[0]}}>true</button>
+                        <button className='tf-button' onClick={()=>handleSelection('d','false')} style={{'backgroundColor': color.d[1]}}>false</button>
                     </div>
                 </div>
                 <button className='cp-button' onClick={showAnswer}>Next</button>

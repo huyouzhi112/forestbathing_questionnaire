@@ -25,7 +25,7 @@ export default function Main() {
       backgroundColor: CPID ? untouchable : avaliable,
     },
     conButton:{
-      backgroundColor: CPID === 'c8' ? untouchable : avaliable,
+      backgroundColor: CPID === 'NA_c8' || !CPID ? untouchable : avaliable,
     }
   };
   
@@ -53,22 +53,17 @@ export default function Main() {
 
   function Continue(){
     if (CPID) {
-      if (CPID === 'c8') {
+      if (CPID === 'NA_c8') {
         ;
       } else {
-        let cp = CPID.substring(CPID.length() - 1);
+        let cp = CPID.substring(CPID.length - 1);
         let url = `/NonVRForestbathing/CheckPoint${cp}`;
         history.push(url);
       };
     } else {
-      history.push('/NonVRForestbathing/CheckPoint1');
+      ;
     };
-  };
-
-  function Tutorial() {
-    console.log(CPID)
-    // Wait to be implemented...
-  };
+  }
 
   function exit() {
     history.push('/NonVRForestbathing/');
@@ -83,8 +78,6 @@ export default function Main() {
           <button className='main-button' onClick={newSession} style={styles.newButton}>New Session</button>
           <p className='main-p'></p>
           <button className='main-button' onClick={Continue} style={styles.conButton}>Continue</button>
-          <p className='main-p'></p>
-          <button className='main-button'onClick={Tutorial}>Tutorial</button>
           <p className='main-p'></p>
           <button className='main-button' onClick={exit}>Exit</button>
         </div>

@@ -3,6 +3,7 @@ import {useHistory} from 'react-router-dom';
 import {useAudioPlayer} from 'react-use-audio-player';
 
 import audio from '../../../../../../public/asset/NonVRForestBathing/audio/C7_02_SelfCompassion.mp3';
+import './index.css';
 
 export default function CP7Ins2() {
   // Load the audio
