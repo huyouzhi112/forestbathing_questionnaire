@@ -75,7 +75,7 @@ export default function CP1Ins1() {
             You may worry that this negative evaluation will occur when interacting with others when you are doing something under observation or even in situations where there is a chance you will attract attention.  
             <br></br>
             <br></br>
-            One of the common symptoms of the fight or flight response is the increase in the rate of respiration or overbreathing, which can contribute to feelings of anxiety. Breathing practices can be used as the foundation of your strategy to manage your anxiety, helping to calm you down so that you can think more clearly and apply the ‘‘straight thinking’’ strategies you will learn in the next few checkpoints. It can also be a useful strategy to shift your focus away from your anxious concerns and towards the breath and your body. 
+            One of the common symptoms of the fight or flight response is the increase in the rate of respiration or overbreathing, which can contribute to feelings of anxiety. Breathing practices can be used as the foundation of your strategy to manage your anxiety, helping to calm you down so that you can think more clearly and apply the "straight thinking" strategies you will learn in the next few checkpoints. It can also be a useful strategy to shift your focus away from your anxious concerns and towards the breath and your body. 
           </text>
         </div>
         {isShow && <button className='cp-button' onClick={next}>Next</button>}

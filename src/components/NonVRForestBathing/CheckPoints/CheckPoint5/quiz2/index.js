@@ -111,7 +111,7 @@ export default function CP5Quiz2() {
                     <div className='tf-answer-item'>
                         <div className='tf-answer-ques'>A. By not raising your hand in this situation, it will make it easier to raise your hand the next time this situation pops up.</div>
                         <button className='tf-button' style={{'backgroundColor': f}}>false</button>
-                        <div className='tf-answer'>Your fear that you will look silly has been reinforced, so your mind will have gathered more “evidence” that proves that you should not raise your hand. It’s like you have a hypothesis that you never put to the test, but it becomes truer and truer every time you do not put it to the test. </div>
+                        <div className='tf-answer'>Your fear that you will look silly has been reinforced, so your mind will have gathered more “evidence” that proves that you should not raise your hand. It's like you have a hypothesis that you never put to the test, but it becomes truer and truer every time you do not put it to the test. </div>
                     </div>
                     <div className='tf-answer-item'>
                         <div className='tf-answer-ques'>B. If I say something stupid, everyone is definitely going to judge me and laugh at me.</div>

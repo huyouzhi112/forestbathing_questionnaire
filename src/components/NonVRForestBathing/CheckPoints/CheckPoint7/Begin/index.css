@@ -27,7 +27,7 @@
 
 .begin-content{
     width: 1000px;
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 30px;
     font-style: normal;
     font-weight: 700;
@@ -40,7 +40,7 @@
 }
 
 .cp-button{
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 24px;
     font-style: normal;
     font-weight: 400;
@@ -59,7 +59,7 @@
 }
 
 .instruction-title{
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 40px;
     font-style: normal;
     font-weight: 800;

@@ -73,7 +73,7 @@ export default function CP4Ins1() {
             Close your eyes and turn your attention to your breath. Feel each breath's natural rhythm and flow.
             <br></br>
             <br></br>
-            Now, focus on a distant mountain. Gradually bring it into your awareness. Notice its shape, lofty peaks, solid base, and any distinctive features – snow-covered summits, trees, granite sides, or cascading streams.
+            Now, focus on a distant mountain. Gradually bring it into your awareness. Notice its shape, lofty peaks, solid base, and any distinctive features - snow-covered summits, trees, granite sides, or cascading streams.
             <br></br>
             <br></br>
             As you observe the mountain, try to merge with it. Envision your body becoming the mountain, with your head as the peak and your body mirroring its form. Feel rooted, grounded, and unmoving, like the mountain. 
@@ -82,7 +82,7 @@ export default function CP4Ins1() {
             With each breath, sense yourself becoming a breathing mountain, alive yet unwavering in your inner stillness.  
             <br></br>
             <br></br>
-            As you sit here, becoming aware of the fact that as the sun travels across the sky, the light and shadows and colours are changing virtually moment by moment in the mountain’s stillness, and the surface teems with life and activity… streams, melting snow, waterfalls, plants and wildlife.   
+            As you sit here, becoming aware of the fact that as the sun travels across the sky, the light and shadows and colours are changing virtually moment by moment in the mountain's stillness, and the surface teems with life and activity… streams, melting snow, waterfalls, plants and wildlife.   
             <br></br>
             <br></br>
             As the mountain sits, seeing and feeling how night follows day and day follows night. The bright warming sun, followed by the cool night sky studded with stars, and the gradual dawning of a new day…  
@@ -103,10 +103,10 @@ export default function CP4Ins1() {
             In any season, it may find itself at times enshrouded in clouds or fog or pelted by freezing rain. 
             <br></br>
             <br></br>
-            People may come to see the mountain and comment on how beautiful it is or how it’s not a good day to see the mountain, that it’s too cloudy or rainy or foggy or dark.
+            People may come to see the mountain and comment on how beautiful it is or how it's not a good day to see the mountain, that it's too cloudy or rainy or foggy or dark.
             <br></br>
             <br></br>
-            None of this matters to the mountain, which remains at all times its essential self. Clouds may come and clouds may go, tourists may like it or not. The mountain’s magnificence and beauty are not changed one bit by whether people see it or not, seen or unseen, in sun or clouds, broiling or frigid, day or night.  
+            None of this matters to the mountain, which remains at all times its essential self. Clouds may come and clouds may go, tourists may like it or not. The mountain's magnificence and beauty are not changed one bit by whether people see it or not, seen or unseen, in sun or clouds, broiling or frigid, day or night.  
             <br></br>
             <br></br>
             It just sits, being itself.  
@@ -124,13 +124,13 @@ export default function CP4Ins1() {
             In the same way, as we sit in meditation, we can learn to experience the mountain, we can embody the same central, unwavering stillness and groundedness in the face of everything that changes in our own lives, over seconds, over hours, over years. In our lives and in our meditation practice, we constantly experience the changing nature of mind and body and of the outer world, we have our own periods of light and darkness, activity and inactivity, our moments of colour and our moments of drabness.   
             <br></br>
             <br></br>
-            It’s true that we experience storms of varying intensity and violence in the outer world and in our own minds and bodies, buffeted by high winds, by cold and rain, we endure periods of darkness and pain, as well as the moments of joy and uplift, even our appearance changes constantly, experiencing a weather of it’s own…  
+            It's true that we experience storms of varying intensity and violence in the outer world and in our own minds and bodies, buffeted by high winds, by cold and rain, we endure periods of darkness and pain, as well as the moments of joy and uplift, even our appearance changes constantly, experiencing a weather of it's own…  
             <br></br>
             <br></br>
             By becoming the mountain in our meditation practice, we can embody its strength and stability and adopt them for our own. We can use its essence to support our energy to encounter each moment with mindfulness and equanimity and clarity.  
             <br></br>
             <br></br>
-            It may help us to see that our thoughts and feelings, our preoccupations, our emotional storms and crises, and even the things that happen to us are very much like the weather on the mountain. We tend to take it all personally, but we can find wisdom in a mountain’s ability to remain stable amid the changing weather around it.
+            It may help us to see that our thoughts and feelings, our preoccupations, our emotional storms and crises, and even the things that happen to us are very much like the weather on the mountain. We tend to take it all personally, but we can find wisdom in a mountain's ability to remain stable amid the changing weather around it.
             <br></br>
             <br></br>
             The weather of our own lives is not to be ignored or denied, it is to be encountered, honoured, felt, known for what it is, and held in awareness… And in holding it in this way, we come to know a deeper silence and stillness and wisdom. 

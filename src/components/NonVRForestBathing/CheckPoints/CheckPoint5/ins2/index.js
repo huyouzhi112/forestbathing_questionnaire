@@ -56,13 +56,13 @@ export default function CP5Ins2() {
         <h2 className='instruction-title'>Avoidance and Aversion (I)</h2>
         <div className='reading' style={{'overflowY': scroll}} ref={text}>
           <text className='reading-content'>
-            Let’s say that your anxiety gets the best of you, and you come up with some excuse as to why you can no longer attend. You then feel much calmer. You may be thinking, “Phew! That was a lucky escape. I would have made a fool of myself”.    
+            Let's say that your anxiety gets the best of you, and you come up with some excuse as to why you can no longer attend. You then feel much calmer. You may be thinking, "Phew! That was a lucky escape. I would have made a fool of myself".    
             <br></br>
             <br></br>
             However, you probably also feel disappointed in yourself and perhaps even quite critical of yourself for not attending the party. You might see pictures of your friends celebrating the party, and this makes you feel ashamed. You also lose the opportunity to discover that maybe you would have had a good time at the party, maybe even meeting some new people. Note, once again, the importance of your appraisal/interpretation, and how it is shaping your behaviour and emotions. Your mind generated a thought, telling you that you were going to look silly if you attended the party, and you took that thought as truth.    
             <br></br>
             <br></br>
-            In this situation, you used avoidance to deal with your anxieties. Acknowledge that your mind chooses avoidance because it appears to be helpful for you; that is you don’t have to risk the chance that you are embarrassed, you feel awkward, weird, etc., when attending the party. It is also important to acknowledge that there are several important consequences of avoidance:  
+            In this situation, you used avoidance to deal with your anxieties. Acknowledge that your mind chooses avoidance because it appears to be helpful for you; that is you don't have to risk the chance that you are embarrassed, you feel awkward, weird, etc., when attending the party. It is also important to acknowledge that there are several important consequences of avoidance:  
             <br></br>
             <br></br>
             First, the original fear is strengthened or reinforced. That is, you strongly believe that had you not avoided the situation you would surely have embarrassed yourself because of your incompetence. It makes it even harder to attend the next party, because your mind has learned to fear that situation even more. “If I do not find an excuse, I am sure to embarrass myself!”. 

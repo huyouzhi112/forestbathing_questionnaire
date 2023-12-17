@@ -102,7 +102,7 @@ export default function CP8Ins2() {
             Expand attention to the body of the whole…as if the whole body could breathe right now. You could be aware of all the sensations in the body from the top of the head to the toes to the fingertips…to the sensations of the skin…and all the sensations inside your body as well. Aware of the whole landscape of sensations in the body. 
             <br></br>
             <br></br>
-            Once again, see if you can allow the sensations to be exactly as find them…not trying to change them in any way. A sense of opening to what’s here right now. 
+            Once again, see if you can allow the sensations to be exactly as find them…not trying to change them in any way. A sense of opening to what's here right now. 
             <br></br>
             <br></br>
             A sense of coming home to the body and allowing yourself to be exactly as you are…moment by moment…breath by breath. 
