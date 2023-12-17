@@ -64,7 +64,7 @@ export default function CP3Quiz2() {
             {isShow && <div className='quiz'>
                 <h2 className='instruction-title'>Quiz Time!</h2>
                 <h4 className="quiz-instruction">
-                    Now let’s review what we have learned.
+                    Now let's review what we have learned.
                     <br></br>
                     <br></br>
                     Question 2. What do you think the correct interpretation of these two situations is?
@@ -89,11 +89,11 @@ export default function CP3Quiz2() {
                     </div>
                     <div className='choice-container'>
                         <button className='answer-choice-3-2' style={{'backgroundColor': wrong}}>B. Sarah was only upset with me in situation A, she was just busy in situation B</button>
-                        <div className='show-answer'>Sarah’s actions in both situations were the exact same, so it would not make sense to say that she was only upset with you in one situation. </div>
+                        <div className='show-answer'>Sarah's actions in both situations were the exact same, so it would not make sense to say that she was only upset with you in one situation. </div>
                     </div>
                     <div className='choice-container'>
                         <button className='answer-choice-3-2' style={{'backgroundColor': wrong}}>C. Sarah was only upset with me in situation B, she was just busy in situation A</button>
-                        <div className='show-answer'>Sarah’s actions in both situations were the exact same, so it would not make sense to say that she was only upset with you in one situation. </div>
+                        <div className='show-answer'>Sarah's actions in both situations were the exact same, so it would not make sense to say that she was only upset with you in one situation. </div>
                     </div>
                     <div className='choice-container'>
                         <button className='answer-choice-3-2' style={{'backgroundColor': correct}}>Correct answer</button>

@@ -32,7 +32,7 @@ export default function CP7() {
       <div className='instruction-container'>
         <div id='ins'>
           <h3 className="begin-content">
-            Welcome to the seventh checkpoint’s module on self-compassion!
+            Welcome to the seventh checkpoint's module on self-compassion!
             <br></br>
             <br></br>
             You can solely listen to the audio instructions, or you can simultaneously read the text while listening to the audio instructions that have the same content.

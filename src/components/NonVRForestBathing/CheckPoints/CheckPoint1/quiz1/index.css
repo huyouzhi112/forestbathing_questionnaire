@@ -1,6 +1,6 @@
 .quiz-instruction{
     width: 1000px;
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 24px;
     font-style: normal;
     font-weight: 700;
@@ -24,7 +24,7 @@
 }
 
 .choice{
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 24px;
     font-style: normal;
     font-weight: 500;
@@ -57,7 +57,7 @@
 }
 
 .show-answer{
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 20px;
     font-style: normal;
     font-weight: 600;
@@ -67,7 +67,7 @@
 }
 
 .answer-choice{
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 24px;
     font-style: normal;
     font-weight: 500;

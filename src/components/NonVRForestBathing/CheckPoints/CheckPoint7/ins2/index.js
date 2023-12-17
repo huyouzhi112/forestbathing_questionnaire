@@ -73,7 +73,7 @@ export default function CP7Ins2() {
             Whenever you are ready, bring your awareness to the breathing and the body as a whole breathing. Resting here for a period of time, establishing a relatively stable platform of moment-to-moment awareness, riding on the waves of the breath. 
             <br></br>
             <br></br>
-            When you feel comfortable resting within the natural flow of your breathing, picturing in your mind’s eye someone in your life who loves you or loved you totally and unconditionally.
+            When you feel comfortable resting within the natural flow of your breathing, picturing in your mind's eye someone in your life who loves you or loved you totally and unconditionally.
             <br></br>
             <br></br>
             Recalling the feeling of the love and kindness they accorded you, the whole aura of their love for you. Breathing with these feelings, bathing in them, resting in their total acceptance and embracing of you just as you are or were. Acknowledging that you are loved and accepted without having to be different, without having to be worthy of their love, without having to be particularly deserving. In fact, you may not feel particularly worthy or deserving. That does not matter. In fact, it is irrelevant. The relevant fact is that you were or are loved wholeheartedly. Their love is or was for you just as you are, for who you are now, already, and perhaps always have been. It is truly unconditional.

@@ -64,7 +64,7 @@ export default function CP1Quiz1() {
             {isShow && <div className='quiz'>
                 <h2 className='instruction-title'>Quiz Time!</h2>
                 <h4 className="quiz-instruction">
-                    Now let’s review what we have learned.
+                    Now let's review what we have learned.
                     <br></br>
                     <br></br>
                     Question 1. When we are feeling stressed, e.g., because of social anxiety, which of these symptoms are we likely to experience?

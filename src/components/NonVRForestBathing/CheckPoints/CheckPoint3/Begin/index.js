@@ -32,7 +32,7 @@ export default function CP2() {
       <div className='instruction-container'>
         <div id='ins'>
           <h3 className="begin-content">
-            Welcome to the third checkpoint’s module on cognitive restructuring!
+            Welcome to the third checkpoint's module on cognitive restructuring!
             <br></br>
             <br></br>
             You can solely listen to the audio instructions, or you can simultaneously read the text while listening to the audio instructions that have the same content.

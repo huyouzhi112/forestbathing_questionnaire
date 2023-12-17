@@ -70,7 +70,7 @@ export default function CP4Ins1() {
             In the previous sessions, we had worked on shifting our awareness to sensations from the five senses and now we will work on shifting our sensations strictly to hearing. 
             <br></br>
             <br></br>
-            To settle ourselves, let’s take one big grounding deep breath in, and a big exhale through the mouth. 
+            To settle ourselves, let's take one big grounding deep breath in, and a big exhale through the mouth. 
             <br></br>
             <br></br>
             Bring your attention to the ears and then allow the awareness to open and expand, so that there is a receptiveness to sounds as they arise, wherever they arise. 

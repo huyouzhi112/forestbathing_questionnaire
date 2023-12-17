@@ -52,7 +52,7 @@ export default function CP5Ins1() {
         <h2 className='instruction-title'>Avoidance and Aversion (I)</h2>
         <div className='reading' style={{'overflowY': scroll}} ref={text}>
           <text className='reading-content'>
-            In this section, we will talk about avoidance. If you recall the fight-or-flight response, you may remember that we have a natural tendency to avoid situations that cause us distress, but if we do this with social situations, it can lead to the development or amplification of a social anxiety disorder. Imagine you are asked to go to a friend’s birthday party, where you only know a few of the 15 invitees. You may immediately think, “Oh no. There’s no way I could do that. Some of them don't want me there. What would I say to all those new people?”. You tell your friend that you will go, but when the day of the party rolls around, you become very anxious about attending the party. 
+            In this section, we will talk about avoidance. If you recall the fight-or-flight response, you may remember that we have a natural tendency to avoid situations that cause us distress, but if we do this with social situations, it can lead to the development or amplification of a social anxiety disorder. Imagine you are asked to go to a friend's birthday party, where you only know a few of the 15 invitees. You may immediately think, "Oh no. There's no way I could do that. Some of them don't want me there. What would I say to all those new people?". You tell your friend that you will go, but when the day of the party rolls around, you become very anxious about attending the party. 
           </text>
         </div>
         {isShow && <button className='cp-button' onClick={next}>Next</button>}

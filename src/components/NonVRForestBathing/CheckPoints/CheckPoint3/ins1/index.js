@@ -62,13 +62,13 @@ export default function CP3Ins1() {
             <br></br>
             Think about how you would feel in this situation. You may experience sadness, isolation, rejection, and resentment. Now think of the thoughts that would appear in your mind, and notice that the flavour of those thoughts is fueled by the emotions you would have felt: 
             <br></br>
-              &#x2022;  “They aren’t actually busy; they just do not want to hang out with me” 
+              &#x2022;  "They aren't actually busy; they just do not want to hang out with me" 
             <br></br>
-              &#x2022;  “I built up the courage to ask, and the result is the same, I’m still lonely” 
+              &#x2022;  "I built up the courage to ask, and the result is the same, I'm still lonely" 
             <br></br>
-              &#x2022;  “No one likes me” 
+              &#x2022;  "No one likes me" 
             <br></br>
-              &#x2022;  “I'm awkward, boring, weird, etc.” 
+              &#x2022;  "I'm awkward, boring, weird, etc." 
             <br></br>
             <br></br>
             When we experience emotions in situations, it is due to how we interpret those situations. In some situations, it is natural to feel stressed or experience emotions like fear because the situation is genuinely dangerous, just like being chased by a grizzly bear. But in most everyday situations, much of the stress and negative emotion that we experience is due to our interpretations of situations. And negative interpretations often happen because of bad habits of thinking that we have built up over time. For instance, think of how stress-inducing ordering food at a restaurant is for you. Notice that your level of stress is not universal; everyone experiences a different amount of stress when ordering food at a restaurant because it is our interpretation of the threat of the situation that causes the anxiety.
@@ -83,13 +83,13 @@ export default function CP3Ins1() {
             Step one: Become aware of the thoughts that populate in your mind, and accept them. These thoughts may be different for you, but for now, we will use the ones that we listed earlier. 
             <br></br>
             <br></br>
-            Step two: Challenge the thoughts, deciding if they represent reasonable assessments of the situation. If you become critical of the first thought, such as “They aren’t actually busy, or they just do not want to hang out with me,” you may realize that it does not consider the possibility that they may have a packed weekend. Maybe their family is visiting, or maybe they are going on a trip, or maybe they have a fear of eating in public. Really, there are an infinite number of reasons that they said that, but the conclusion that your mind focuses on is the one that makes you feel bad about yourself. 
+            Step two: Challenge the thoughts, deciding if they represent reasonable assessments of the situation. If you become critical of the first thought, such as "They aren’t actually busy, or they just do not want to hang out with me," you may realize that it does not consider the possibility that they may have a packed weekend. Maybe their family is visiting, or maybe they are going on a trip, or maybe they have a fear of eating in public. Really, there are an infinite number of reasons that they said that, but the conclusion that your mind focuses on is the one that makes you feel bad about yourself. 
             <br></br>
             <br></br>
             Step three: Reappraise the situation. It may be worth giving yourself a moment to be proud of yourself for asking your friend to hang out - that may have required a lot of courage on your end. Acknowledge your effort and bravery in reaching out to your friend, regardless of their response. It's essential to recognize that taking any step to connect with someone is a significant accomplishment, especially if you feel uncomfortable in social situations. Celebrate the fact that you initiated contact and that alone may have required a lot of courage on your end. 
             <br></br>
             <br></br>
-            Next, you will try to challenge the “No one likes me” thought. Is this a reasonable thought? Why or why not?
+            Next, you will try to challenge the "No one likes me" thought. Is this a reasonable thought? Why or why not?
             <br></br>
             <br></br>
             If you do not know why the other person is unavailable in the example you just thought about, then it is unfair to interpret their response as evidence that they do not like you, and even more unfair to conclude that no one likes you. Even if this particular person does not want to hang out with you, it does not mean that there are no people out there who you can connect with and will value your presence. Sometimes, it can be difficult to find those people, but they are out there. Not everyone is compatible, as every individual has different values, interests, beliefs, etc. It is about finding the people who you share these things with.

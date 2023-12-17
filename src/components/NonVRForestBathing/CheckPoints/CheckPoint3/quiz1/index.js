@@ -64,7 +64,7 @@ export default function CP3Quiz1() {
             {isShow && <div className='quiz'>
                 <h2 className='instruction-title'>Quiz Time!</h2>
                 <h4 className="quiz-instruction">
-                    Now let’s review what we have learned.
+                    Now let's review what we have learned.
                     <br></br>
                     <br></br>
                     Question 1. How do we deal with negative thoughts when they come into our mind?

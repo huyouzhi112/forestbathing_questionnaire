@@ -27,7 +27,7 @@
 
 .welcome-title{
     text-align: center;
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 50px;
     font-style: normal;
     font-weight: 900;
@@ -51,7 +51,7 @@ form{
 .login-lable{
     color: #09345BF0;
     font-size: 24px;
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-style: normal;
     font-weight: 700;
     transform: translate(0%, 0%);
@@ -66,7 +66,7 @@ form{
     width: 300px;
     height: 45px;
     color: #09345B;
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-style: normal;
     text-align: center;
     font-size: 18px;
@@ -77,15 +77,15 @@ form{
 .login-input:focus{
     outline: none;
     color: #09345B;
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-style: normal;
-    font-weight: 500;
+    font-weight: 900;
     font-size: 18px;
 }
 
 .welcome-button{
     text-align: center;
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 26px;
     font-style: normal;
     font-weight: 700;

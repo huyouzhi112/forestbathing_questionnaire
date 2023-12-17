@@ -1,6 +1,6 @@
 .tf-question-ins{
     width: 1100px;
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 24px;
     font-style: normal;
     font-weight: 700;
@@ -27,7 +27,7 @@
 }
 
 .tf-instruction{
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 24px;
     font-style: normal;
     font-weight: 700;
@@ -36,7 +36,7 @@
 }
 
 .tf-button{
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 20px;
     font-style: normal;
     font-weight: 500;
@@ -51,7 +51,7 @@
 
 .tf-answer-ins{
     width: 1100px;
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 20px;
     font-style: normal;
     font-weight: 600;
@@ -77,7 +77,7 @@
 }
 
 .tf-answer-ques{
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 20px;
     font-style: normal;
     font-weight: 600;
@@ -87,7 +87,7 @@
 }
 
 .tf-answer{
-    font-family: 'Source Sans Pro';
+    font-family: sans-serif;
     font-size: 20px;
     font-style: normal;
     font-weight: 600;

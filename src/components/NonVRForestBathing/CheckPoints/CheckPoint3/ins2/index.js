@@ -54,10 +54,10 @@ export default function CP3Ins2() {
             To further illustrate the importance of being aware of your thoughts, consider the following example. Note your reaction to the two situations we are about to present:
             <br></br>
             <br></br>
-            Situation A: “You are feeling down because you’ve just had a quarrel with a colleague, Jim, at work. Shortly afterward, you see another colleague, Sarah, in the General Office, and they rush off quickly, saying they couldn’t stop to chat. What would you think?”
+            Situation A: "You are feeling down because you've just had a quarrel with a colleague, Jim, at work. Shortly afterward, you see another colleague, Sarah, in the General Office, and they rush off quickly, saying they couldn't stop to chat. What would you think?"
             <br></br>
             <br></br>
-            Situation B: “You are feeling happy because you and a work colleague, Jim, have just been praised for good work. Shortly afterward, you see another colleague, Sarah, in the General Office, and they rush off quickly, saying they couldn’t stop to chat. What would you think?”
+            Situation B: "You are feeling happy because you and a work colleague, Jim, have just been praised for good work. Shortly afterward, you see another colleague, Sarah, in the General Office, and they rush off quickly, saying they couldn't stop to chat. What would you think?"
           </text>
         </div>
         {isShow && <button className='cp-button' onClick={next}>Next</button>}
