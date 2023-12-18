@@ -14,7 +14,7 @@ export default function CP4Ins1() {
   const [display, setDisplay] = useState('inline');
 
   // Show scrollbar and next button
-  const startime = 45000;
+  const startime = 45000 - 10000;
   const duration = 435000;
   const scrollInterval = 100;
   const [scroll, setscroll] = useState('hidden');
@@ -39,7 +39,7 @@ export default function CP4Ins1() {
 
   const position = useRef(0)
   function textScroll() {
-    const scrollHeight = text.current.scrollHeight - text.current.clientHeight - 400;
+    const scrollHeight = text.current.scrollHeight - text.current.clientHeight;
     const scrollUnit = (scrollHeight / ((duration - startime) / scrollInterval));
 
     let timer2 = setInterval(() =>{

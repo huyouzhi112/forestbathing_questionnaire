@@ -1,6 +1,6 @@
 
 .reading{
-    overflow-x: hidden;
+    overflow-y: hidden;
     scrollbar-gutter: stable both-edges;
     height:380px;
     width: 1100px;
