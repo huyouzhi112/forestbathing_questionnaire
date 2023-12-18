@@ -68,7 +68,7 @@ export default function CP1Quiz2() {
                 <div className='choices' style={{'marginTop': '-130px'}}>
                     <button className='choice' onClick={()=>handleSelection('a')} style={{'backgroundColor': color.a}}>A. A fear of being judged by others</button>
                     <button className='choice' onClick={()=>handleSelection('b')} style={{'backgroundColor': color.b}}>B. A fear of missing out</button>
-                    <button className='choice' onClick={()=>handleSelection('c')} style={{'backgroundColor': color.c}}>C. Tiredness</button>
+                    <button className='choice' onClick={()=>handleSelection('c')} style={{'backgroundColor': color.c}}>C. Loneliness</button>
                     <button className='choice' onClick={()=>handleSelection('d')} style={{'backgroundColor': color.d}}>D. Depression</button>
                 </div>
                 <button className='cp-button' onClick={showAnswer}>Next</button>
@@ -80,19 +80,19 @@ export default function CP1Quiz2() {
                 </h4>
                 <div className='answer-choices' style={{'marginTop': '-150px'}}>
                     <div className='choice-container'>
-                        <button className='answer-choice' style={{'backgroundColor': correct}}>A. Clear thinking</button>
+                        <button className='answer-choice' style={{'backgroundColor': correct}}>A. A fear of being judged by others</button>
                         <div className='show-answer'>Correct answer</div>
                     </div>
                     <div className='choice-container'>
-                        <button className='answer-choice' style={{'backgroundColor': wrong}}>B. More rapid and shallow breathing</button>
+                        <button className='answer-choice' style={{'backgroundColor': wrong}}>B. A fear of missing out</button>
                         <div className='show-answer'>This is a different concept - the fear that you are not in the know or are missing out on social events or information. </div>
                     </div>
                     <div className='choice-container'>
-                        <button className='answer-choice' style={{'backgroundColor': wrong}}>C. Tiredness</button>
+                        <button className='answer-choice' style={{'backgroundColor': wrong}}>C. Loneliness</button>
                         <div className='show-answer'>You can be lonely without being socially anxious, but lots of people with social anxiety struggle with feelings of loneliness.  </div>
                     </div>
                     <div className='choice-container'>
-                        <button className='answer-choice' style={{'backgroundColor': wrong}}>D. Slower breathing</button>
+                        <button className='answer-choice' style={{'backgroundColor': wrong}}>D. Depression</button>
                         <div className='show-answer'>You can be depressed without being socially anxious, but lots of people with social anxiety struggle with depression. </div>
                     </div>
                 </div>

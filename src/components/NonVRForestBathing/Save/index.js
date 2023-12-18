@@ -62,15 +62,14 @@ export default function Save() {
     const saveGameData = async (checkPoinTime, CPID) => {
       await fetch(`${global.config.BACKEND_URL}forest-bathing/game-data`, {
         method: 'POST',
-        body: JSON.stringify({
+        body: JSON.stringify([{
           participantNumber: partNum[0],
           sessionNumber: seNum[0],
           startTime: gameTime[0],
-          endTime: checkPoinTime,
-          checkPointID: CPID,
-          pathID: 'NA',
-          conditionID: 'nonVR'
-        }),
+          checkPointTime: checkPoinTime,
+          checkPointId: CPID,
+          numPedals: 0
+        }]),
         headers: {
           'Content-type': 'application/json; charset=UTF-8',
         },
@@ -81,19 +80,17 @@ export default function Save() {
 
     // Post quiz data
     const saveQuizData2 = async (cp, qID1, qID2, quizData) => {
-      await fetch(`${global.config.BACKEND_URL}forest-bathing/game-data/quiz-data`, {
+      await fetch(`${global.config.BACKEND_URL}forest-bathing/quiz-data`, {
         method: 'POST',
-        body: JSON.stringify({
+        body: JSON.stringify([{
           participantNumber: partNum[0],
           sessionNumber: seNum[0],
           startTime: quizData[0].startTime,
           endTime: quizData[0].endTime,
-          checkPointID: `NA_c${cp}`,
-          conditionID: 'nonVR',
-          questionID: `${qID1}${qID2}`,
-          response: quizData[0][qID2][0],
-          accuracy: quizData[0][qID2][1]
-        }),
+          checkPointId: `NA_c${cp}`,
+          questionId: `${qID1}${qID2}`,
+          response: quizData[0][qID2][0]
+        }]),
         headers: {
           'Content-type': 'application/json; charset=UTF-8',
         },
@@ -102,19 +99,17 @@ export default function Save() {
       .catch((err) => console.log(err.message));
     };
     const saveQuizData1 = async (cp, qID, quizData) => {
-      await fetch(`${global.config.BACKEND_URL}forest-bathing/game-data/quiz-data`, {
+      await fetch(`${global.config.BACKEND_URL}forest-bathing/quiz-data`, {
         method: 'POST',
-        body: JSON.stringify({
+        body: JSON.stringify([{
           participantNumber: partNum[0],
           sessionNumber: seNum[0],
           startTime: quizData[0][0],
           endTime: quizData[0][1],
-          checkPointID: `NA_c${cp}`,
-          conditionID: 'nonVR',
-          questionID: qID,
-          response: quizData[0][2],
-          accuracy: quizData[0][3]
-        }),
+          checkPointId: `NA_c${cp}`,
+          questionId: qID,
+          response: quizData[0][2]
+        }]),
         headers: {
           'Content-type': 'application/json; charset=UTF-8',
         },
