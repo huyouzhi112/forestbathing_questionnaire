@@ -1,0 +1,93 @@
+.new-confirm-container{
+    background-color: #D4E6EC;
+    border: 1px solid #5A828F;
+    border-radius: 30px;
+    width: 500px;
+    height: 320px;
+    transform: translate(0%, -10%);
+}
+
+.new-title{
+    text-align: center;
+    font-family: sans-serif;
+    font-size: 50px;
+    font-style: normal;
+    font-weight: 900;
+    color: #09345BF0;
+    text-shadow: 2px 6px 16px rgba(0, 0, 0, 0.25);
+    transform: translate(0%, -5%);
+}
+
+
+.new-confirm-title{
+    text-align: center;
+    font-family: sans-serif;
+    font-size: 26px;
+    font-style: normal;
+    font-weight: 900;
+    color: #09345BF0;
+    text-shadow: 2px 6px 16px rgba(0, 0, 0, 0.25);
+    transform: translate(0%, 50%);
+}
+
+.new-confirm-ins{
+    font-family: sans-serif;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 700;
+    color: #09345BF0;
+    width: 400px;
+    transform: translate(15%, 20%);
+}
+
+.input-label{
+    text-align: center;
+    font-family: sans-serif;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 700;
+    color: #09345BF0;
+    transform: translate(0%, 150%);
+}
+
+.new-input{
+    box-sizing: border-box;
+    background: rgba(209, 214, 216, 0.84);
+    border: 0.5px solid #FFFFFF;
+    box-shadow: 2px 8px 8px rgba(0, 0, 0, 0.25);
+    border-radius: 16px;
+    width: 130px;
+    height: 23px;
+    color: #09345B;
+    font-family: sans-serif;
+    font-style: normal;
+    text-align: center;
+    font-size: 16px;
+    transform: translate(143%, 170%);
+}
+
+.new-input:focus{
+    outline: none;
+    color: #09345B;
+    font-family: sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 16px;
+}
+
+.new-button{
+    text-align: center;
+    font-family: sans-serif;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 400;
+    height: 30px;
+    color: white;
+    background-color: #09345B;
+    border-radius: 20px;
+    box-shadow: 2px 6px 6px rgba(0, 0, 0, 0.25);
+    width: 120px;
+    border: none;
+    margin-left: 30px;
+    transform: translate(73%, 150%);
+}

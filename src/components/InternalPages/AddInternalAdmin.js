@@ -6,8 +6,9 @@ export default function AddInternalAdmin(props) {
     const [newPassword, setNewPassword] = useState("");
     const [newEmail, setNewEmail] = useState("");
     const [signupType, setSignupType] = useState("centivizerAdmin");
+    const [newIsActive, setNewIsActive] =  useState("false");
 
-    const signup = async function (username, password, email, path) {
+    const signup = async function (username, password, email, isActive, path) {
         let response = await fetch(global.config.BACKEND_URL + `${path}/signup`, {
             method: 'POST', // *GET, POST, PUT, DELETE, etc.
             mode: 'cors', // no-cors, cors, *same-origin
@@ -23,7 +24,8 @@ export default function AddInternalAdmin(props) {
             body: JSON.stringify({
                 username: username,
                 password: password,
-                email: email
+                email: email,
+                isActive: isActive === "true"? true : false,
             })
         })
         const theresponse = await response.json()
@@ -38,7 +40,7 @@ export default function AddInternalAdmin(props) {
     const signupSubmit = async (event) =>{
         event.preventDefault();
         try {
-            await signup(newUsername, newPassword, newEmail, signupType)
+            await signup(newUsername, newPassword, newEmail, newIsActive, signupType)
         } catch (e) {
             console.log(e);
             alert("Unable to Signup")
@@ -76,6 +78,16 @@ export default function AddInternalAdmin(props) {
                         setNewEmail(e.target.value);
                     }}
                 />
+                 <select
+                className="custom-select mb-3"
+                onChange={(e) => {
+                    setNewIsActive(e.target.value);
+                }}
+                >
+                    <option value="">Select if the admin is active</option>
+                    <option value="true">true</option>
+                    <option value="false">false</option>
+                </select>
                 <select 
                     id="signupType" 
                     className="custom-select mb-3"

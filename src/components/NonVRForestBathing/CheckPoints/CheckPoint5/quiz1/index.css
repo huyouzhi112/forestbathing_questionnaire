@@ -1,0 +1,99 @@
+.tf-question-ins{
+    width: 1100px;
+    font-family: sans-serif;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 700;
+    color: #09345B;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -200px;
+    margin-left: -550px;
+}
+
+.tf-container{
+    width: 1100px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -150px;
+    margin-left: -550px;
+}
+
+.tf-item{
+    display: flex;
+    margin-top: 30px;
+}
+
+.tf-instruction{
+    font-family: sans-serif;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 700;
+    color: #09345B;
+    width: 850px;
+}
+
+.tf-button{
+    font-family: sans-serif;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 500;
+    height: 30px;
+    width: 180px;
+    color: rgb(255, 255, 255);
+    background-color: #5A828F;
+    border-radius: 20px;
+    border: none;
+    margin-left: 20px;
+}
+
+.tf-answer-ins{
+    width: 1100px;
+    font-family: sans-serif;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    color: #09345B;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -200px;
+    margin-left: -520px;
+}
+
+.tf-answer-container{
+    width: 1100px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-top: -180px;
+    margin-left: -520px;
+}
+
+.tf-answer-item{
+    margin-top: 20px;
+}
+
+.tf-answer-ques{
+    font-family: sans-serif;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    color: #09345B;
+    width: 1100px;
+    margin-bottom: 5px;
+}
+
+.tf-answer{
+    font-family: sans-serif;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    color: #09345B;
+    width: 1030px;
+    margin-left: 20px;
+    margin-top: 5px;
+}
+

@@ -142,6 +142,25 @@ $(document).ready(async function () {
         createCSV(createTitles(global.cognitive_centivizer, study, studyId), gameData)
       })
     }
+
+    if (document.getElementById("fetchQuestionnaireDataButton")) {
+      document.getElementById("fetchQuestionnaireDataButton").addEventListener("click", async () => {
+          try {
+              const body = await noBodyPostData("forest-bathing/questionnaire", "GET");
+              if (!body.success) {
+                const err = new Error(body.message ?? "");
+                throw err;
+              }
+              for (const record of body.records) {
+                  record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
+                  record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
+              }
+              createCSV(createTitles(global.cognitive_centivizer, "Forest Bathing Questionnaire"), body.records);
+          } catch (e) {
+              console.log(e)
+          }
+      });
+    }
 })
 
 function displayInnerArray(data,array_type){

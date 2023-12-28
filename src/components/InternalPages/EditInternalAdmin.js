@@ -10,6 +10,7 @@ export default function EditInternalAdmin(props) {
     const [newEmail, setNewEmail] = useState("");
     const [newFirstName, setNewFirstName] = useState("");
     const [newLastName, setNewLastName] = useState("");
+    const [newIsActive, setNewIsActive] =  useState("");
 
     async function getCentivizerAdmin() {
         try {
@@ -60,7 +61,8 @@ export default function EditInternalAdmin(props) {
                         "new_user_name": newUsername,
                         "first_name": newFirstName,
                         "last_name": newLastName,
-                        "email": newEmail
+                        "email": newEmail,
+                        "isActive": newIsActive === "true" ? true : newIsActive === "false"? false : "",
                     }
                 })
             })
@@ -109,6 +111,7 @@ export default function EditInternalAdmin(props) {
               <th>Email</th>
               <th>First Name</th>
               <th>Last Name</th>
+              <th>Active</th>
             </tr>
           </thead>
           <tbody>
@@ -120,6 +123,7 @@ export default function EditInternalAdmin(props) {
                     <td>{item.email}</td>
                     <td>{item.first_name}</td>
                     <td>{item.last_name}</td>
+                    <td>{item.isActive?.toString()}</td>
                   </tr>
                 ))}
           </tbody>
@@ -136,7 +140,7 @@ export default function EditInternalAdmin(props) {
                 }}
             >
                 <option value="">Select an admin to edit</option>
-                {adminArr.map((admin, index) => (
+                {adminArr && adminArr.map((admin, index) => (
                     <option key={index} value={admin.username}>{admin.username}</option>
                 ))}
             </select>
@@ -180,6 +184,16 @@ export default function EditInternalAdmin(props) {
                         setNewLastName(e.target.value);
                     }}
                 />
+                <select
+                className="custom-select mb-3"
+                onChange={(e) => {
+                    setNewIsActive(e.target.value);
+                }}
+                >
+                    <option value="">Select if the admin is active</option>
+                    <option value="true">true</option>
+                    <option value="false">false</option>
+                </select>
                 <input type="submit" className="btn btn-primary w-100" value="UPDATE" />
             </div>
         </form>
@@ -195,7 +209,7 @@ export default function EditInternalAdmin(props) {
                 }}
             >
                 <option value="">Select an admin to delete</option>
-                {adminArr.map((admin, index) => (
+                {adminArr && adminArr.map((admin, index) => (
                     <option key={index} value={admin.username}>{admin.username}</option>
                 ))}
             </select>

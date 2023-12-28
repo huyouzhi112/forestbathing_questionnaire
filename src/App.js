@@ -11,6 +11,8 @@ import {SocketContext, socket, SocketProvider, OnlinesContext} from './socket.js
 import { getResidents } from "./api-calls/data-api-calls";
 import DeviceDetector from "device-detector-js";
 
+import NonVRForestBathingRoutes from "./routes/NonVRForestBathing/routes.js";
+
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
 const ResetPassword = lazy(() => import("./components/ResetPassword"));
@@ -192,6 +194,9 @@ const App = function () {
                 </Route> 
                 <Route path="/InternalManagement" component={InternalManagement}></Route>
               </Switch>
+
+              {/* non-VR forest bathing routes */}
+              <NonVRForestBathingRoutes />
             </Suspense>
         </Router>
        </SocketProvider>
