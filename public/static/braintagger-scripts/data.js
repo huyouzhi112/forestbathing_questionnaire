@@ -131,7 +131,7 @@ function postData(url = '', method, data = {}) {
             throw err;
         })  // parses JSON response into native JavaScript objects 
 }
-function noBodyPostData(url = '', method, queryParams) {
+function noBodyPostData(url = '', method, queryParams={}) {
   const urlWithParams = new URL(API_PREFIX + url);
   Object.entries(queryParams).forEach(([key, value]) => {
     urlWithParams.searchParams.append(key, value);
