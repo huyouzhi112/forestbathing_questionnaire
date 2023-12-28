@@ -17,26 +17,26 @@ if(!localStorage.getItem('researchToken')){
     token = localStorage.getItem('researchToken')
     alert("You are already logged in. Remember to re-log every 100 hours!")
 }
-async function fetchGameDataForStudy(studyId, participantNum, isCoda){
+async function fetchGameDataForStudy(studyId, participantNum, isCoda, queryParams={}){
     console.log(studyId);
     try{
         var response;
         if (isCoda) { //The route for coda
-            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/coda`,"GET")
+            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/coda`,"GET", queryParams)
         }
         else if (participantNum == "") { //The route for all other studies
             hamIds = ["ddccd217-63e5-4b16-ab76-0cc09a714941"]
             if (studyId === "ddccd217-63e5-4b16-ab76-0cc09a714941") { // fetch ham data
-                response = await noBodyPostData(`${global.cognitiveresearcher}/study/ham/${studyId}`,"GET");
+                response = await noBodyPostData(`${global.cognitiveresearcher}/study/ham/${studyId}`,"GET", queryParams);
             } 
             else if (studyId.trim() === "Demographics") { //2023_Agewell_Conference_Demographics
-                response = await noBodyPostData(`cognitive-centivizer/braintagger/agewell/demographics`,"GET")
+                response = await noBodyPostData(`cognitive-centivizer/braintagger/agewell/demographics`,"GET", queryParams)
                 return response.studies
             } else { // other types
-                response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET")
+                response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET", queryParams)
             }
         } else {
-            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/participant/${participantNum}`,"GET")
+            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/participant/${participantNum}`,"GET", queryParams)
         }
         return response.sessions
     }catch(e){
@@ -131,8 +131,12 @@ function postData(url = '', method, data = {}) {
             throw err;
         })  // parses JSON response into native JavaScript objects 
 }
-function noBodyPostData(url = '', method) {
-    return fetch(API_PREFIX + url, {
+function noBodyPostData(url = '', method, queryParams) {
+  const urlWithParams = new URL(API_PREFIX + url);
+  Object.entries(queryParams).forEach(([key, value]) => {
+    urlWithParams.searchParams.append(key, value);
+  });
+    return fetch(urlWithParams, {
         method: method, // *GET, POST, PUT, DELETE, etc.
         mode: 'cors', // no-cors, cors, *same-origin
         cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached

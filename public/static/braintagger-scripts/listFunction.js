@@ -279,6 +279,16 @@ function createTitles(entity_type, study, studyId = null) {
             num_pedals: "numPedals",
             duration: "duration (s)",
           }
+        } else if (study === "ForestBathingQuiz") {
+          return {
+            participant_number: "participantNumber",
+            session_number: "sessionNumber",
+            start_time: "startTime",
+            end_time: "endTime",
+            check_point_id: "checkPointId",
+            question_id: "questionId",
+            response: "response"
+          }
         } else if (study === "HAMART") {
             return {
                 studyId: "studyId",
