@@ -57,7 +57,8 @@ export default function Main() {
         ;
       } else {
         let cp = CPID.substring(CPID.length - 1);
-        let url = `/NonVRForestbathing/CheckPoint${cp}`;
+        let next = parseInt(cp) + 1;
+        let url = `/NonVRForestbathing/CheckPoint${next}`;
         history.push(url);
       };
     } else {
