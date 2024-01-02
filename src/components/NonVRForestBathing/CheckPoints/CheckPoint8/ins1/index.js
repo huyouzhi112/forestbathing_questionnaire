@@ -32,7 +32,7 @@ export default function CP8Ins1() {
 
   const position = useRef(0);
   function textScroll() {
-    const scrollHeight = text.current.scrollHeight - text.current.clientHeight- 40;
+    const scrollHeight = text.current.scrollHeight - text.current.clientHeight - 40;
     const scrollUnit = (scrollHeight / ((duration - startime) / scrollInterval));
 
     let timer2 = setInterval(() =>{

@@ -56,6 +56,7 @@ export default function Main() {
       if (CPID === 'NA_c8') {
         ;
       } else {
+        setValue("gameTime", new Date().toLocaleString());
         let cp = CPID.substring(CPID.length - 1);
         let next = parseInt(cp) + 1;
         let url = `/NonVRForestbathing/CheckPoint${next}`;
