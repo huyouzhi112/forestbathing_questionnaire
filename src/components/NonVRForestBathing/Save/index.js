@@ -85,7 +85,7 @@ export default function Save() {
         body: JSON.stringify([{
           participantNumber: partNum[0],
           sessionNumber: seNum[0],
-          startTime: quizData[0].startTime,
+          startTime: quizData[0].starTime,
           endTime: quizData[0].endTime,
           checkPointId: `NA_c${cp}`,
           questionId: `${qID1}${qID2}`,
