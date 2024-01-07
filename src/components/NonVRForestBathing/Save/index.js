@@ -17,34 +17,19 @@ export default function Save() {
         let checkPoinTime = new Date().toLocaleString();
         saveGameData(checkPoinTime, CPID);
         if (cp ==='1'){
-          saveQuizData1(cp, '1', cp1quiz1);
-          saveQuizData1(cp, '2', cp1quiz2);
+          saveQuizData1();
         };
         if (cp ==='2'){
-          saveQuizData1(cp, '1', cp2quiz1);
+          saveQuizData2();
         };
         if (cp ==='3'){
-          saveQuizData1(cp, '1', cp3quiz1);
-          saveQuizData1(cp, '2', cp3quiz2);
+          saveQuizData3();
         };
         if (cp ==='5'){
-          saveQuizData2(cp, '1', 'a', cp5quiz1);
-          saveQuizData2(cp, '1', 'b', cp5quiz1);
-          saveQuizData2(cp, '1', 'c', cp5quiz1);
-          saveQuizData2(cp, '1', 'd', cp5quiz1);
-          saveQuizData2(cp, '1', 'e', cp5quiz1);
-          saveQuizData2(cp, '2', 'a', cp5quiz2);
-          saveQuizData2(cp, '2', 'b', cp5quiz2);
-          saveQuizData2(cp, '2', 'c', cp5quiz2);
-          saveQuizData2(cp, '2', 'd', cp5quiz2);
+          saveQuizData5();
         };
         if (cp ==='7'){
-          saveQuizData2(cp, '1', 'a', cp7quiz1);
-          saveQuizData2(cp, '1', 'b', cp7quiz1);
-          saveQuizData2(cp, '1', 'c', cp7quiz1);
-          saveQuizData2(cp, '1', 'd', cp7quiz1);
-          saveQuizData2(cp, '1', 'e', cp7quiz1);
-          saveQuizData2(cp, '1', 'f', cp7quiz1);
+          saveQuizData7();
         };
         if (cp === '8'){
           setColor(untouchable);
@@ -79,17 +64,26 @@ export default function Save() {
     };
 
     // Post quiz data
-    const saveQuizData2 = async (cp, qID1, qID2, quizData) => {
+    const saveQuizData1 = async () => {
       await fetch(`${global.config.BACKEND_URL}forest-bathing/quiz-data`, {
         method: 'POST',
         body: JSON.stringify([{
           participantNumber: partNum[0],
           sessionNumber: seNum[0],
-          startTime: quizData[0].starTime,
-          endTime: quizData[0].endTime,
-          checkPointId: `NA_c${cp}`,
-          questionId: `${qID1}${qID2}`,
-          response: quizData[0][qID2][0]
+          startTime: cp1quiz1[0][0],
+          endTime: cp1quiz1[0][1],
+          checkPointId: 'NA_c1',
+          questionId: '1',
+          response: cp1quiz1[0][2]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp1quiz2[0][0],
+          endTime: cp1quiz2[0][1],
+          checkPointId: 'NA_c1',
+          questionId: '2',
+          response: cp1quiz2[0][2]
         }]),
         headers: {
           'Content-type': 'application/json; charset=UTF-8',
@@ -98,17 +92,17 @@ export default function Save() {
       .then((response) => response.json())
       .catch((err) => console.log(err.message));
     };
-    const saveQuizData1 = async (cp, qID, quizData) => {
+    const saveQuizData2 = async () => {
       await fetch(`${global.config.BACKEND_URL}forest-bathing/quiz-data`, {
         method: 'POST',
         body: JSON.stringify([{
           participantNumber: partNum[0],
           sessionNumber: seNum[0],
-          startTime: quizData[0][0],
-          endTime: quizData[0][1],
-          checkPointId: `NA_c${cp}`,
-          questionId: qID,
-          response: quizData[0][2]
+          startTime: cp2quiz1[0][0],
+          endTime: cp2quiz1[0][1],
+          checkPointId: 'NA_c2',
+          questionId: '1',
+          response: cp2quiz1[0][2]
         }]),
         headers: {
           'Content-type': 'application/json; charset=UTF-8',
@@ -117,7 +111,190 @@ export default function Save() {
       .then((response) => response.json())
       .catch((err) => console.log(err.message));
     };
-
+    const saveQuizData3 = async () => {
+      await fetch(`${global.config.BACKEND_URL}forest-bathing/quiz-data`, {
+        method: 'POST',
+        body: JSON.stringify([{
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp3quiz1[0][0],
+          endTime: cp3quiz1[0][1],
+          checkPointId: 'NA_c3',
+          questionId: '1',
+          response: cp2quiz1[0][2]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp3quiz2[0][0],
+          endTime: cp3quiz2[0][1],
+          checkPointId: 'NA_c3',
+          questionId: '2',
+          response: cp3quiz2[0][2]
+        }]),
+        headers: {
+          'Content-type': 'application/json; charset=UTF-8',
+        },
+      })
+      .then((response) => response.json())
+      .catch((err) => console.log(err.message));
+    };
+    const saveQuizData5 = async () => {
+      await fetch(`${global.config.BACKEND_URL}forest-bathing/quiz-data`, {
+        method: 'POST',
+        body: JSON.stringify([{
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp5quiz1[0].starTime,
+          endTime: cp5quiz1[0].endTime,
+          checkPointId: 'NA_c5',
+          questionId: '1a',
+          response: cp5quiz1[0]['a'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp5quiz1[0].starTime,
+          endTime: cp5quiz1[0].endTime,
+          checkPointId: 'NA_c5',
+          questionId: '1b',
+          response: cp5quiz1[0]['b'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp5quiz1[0].starTime,
+          endTime: cp5quiz1[0].endTime,
+          checkPointId: 'NA_c5',
+          questionId: '1c',
+          response: cp5quiz1[0]['c'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp5quiz1[0].starTime,
+          endTime: cp5quiz1[0].endTime,
+          checkPointId: 'NA_c5',
+          questionId: '1d',
+          response: cp5quiz1[0]['d'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp5quiz1[0].starTime,
+          endTime: cp5quiz1[0].endTime,
+          checkPointId: 'NA_c5',
+          questionId: '1e',
+          response: cp5quiz1[0]['e'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp5quiz2[0].starTime,
+          endTime: cp5quiz2[0].endTime,
+          checkPointId: 'NA_c5',
+          questionId: '2a',
+          response: cp5quiz2[0]['a'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp5quiz2[0].starTime,
+          endTime: cp5quiz2[0].endTime,
+          checkPointId: 'NA_c5',
+          questionId: '2b',
+          response: cp5quiz2[0]['b'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp5quiz2[0].starTime,
+          endTime: cp5quiz2[0].endTime,
+          checkPointId: 'NA_c5',
+          questionId: '2c',
+          response: cp5quiz2[0]['c'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp5quiz2[0].starTime,
+          endTime: cp5quiz2[0].endTime,
+          checkPointId: 'NA_c5',
+          questionId: '2d',
+          response: cp5quiz2[0]['d'][0]
+        }]),
+        headers: {
+          'Content-type': 'application/json; charset=UTF-8',
+        },
+      })
+      .then((response) => response.json())
+      .catch((err) => console.log(err.message));
+    };
+    const saveQuizData7 = async () => {
+      await fetch(`${global.config.BACKEND_URL}forest-bathing/quiz-data`, {
+        method: 'POST',
+        body: JSON.stringify([{
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp7quiz1[0].starTime,
+          endTime: cp7quiz1[0].endTime,
+          checkPointId: 'NA_c7',
+          questionId: '1a',
+          response: cp7quiz1[0]['a'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp7quiz1[0].starTime,
+          endTime: cp7quiz1[0].endTime,
+          checkPointId: 'NA_c7',
+          questionId: '1b',
+          response: cp7quiz1[0]['b'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp7quiz1[0].starTime,
+          endTime: cp7quiz1[0].endTime,
+          checkPointId: 'NA_c7',
+          questionId: '1c',
+          response: cp7quiz1[0]['c'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp7quiz1[0].starTime,
+          endTime: cp7quiz1[0].endTime,
+          checkPointId: 'NA_c7',
+          questionId: '1d',
+          response: cp7quiz1[0]['d'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp7quiz1[0].starTime,
+          endTime: cp7quiz1[0].endTime,
+          checkPointId: 'NA_c7',
+          questionId: '1e',
+          response: cp7quiz1[0]['e'][0]
+        },
+        {
+          participantNumber: partNum[0],
+          sessionNumber: seNum[0],
+          startTime: cp7quiz1[0].starTime,
+          endTime: cp7quiz1[0].endTime,
+          checkPointId: 'NA_c7',
+          questionId: '1f',
+          response: cp7quiz1[0]['f'][0]
+        }]),
+        headers: {
+          'Content-type': 'application/json; charset=UTF-8',
+        },
+      })
+      .then((response) => response.json())
+      .catch((err) => console.log(err.message));
+    };
+    
     function Continue(){
         if (cp === '8') {
           ;
