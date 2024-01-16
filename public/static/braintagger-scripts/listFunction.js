@@ -287,7 +287,8 @@ function createTitles(entity_type, study, studyId = null) {
             end_time: "endTime",
             check_point_id: "checkPointId",
             question_id: "questionId",
-            response: "response"
+            response: "response",
+            accuracy: "accuracy"
           }
         } else if (study === "Forest Bathing Questionnaire") {
             return {
