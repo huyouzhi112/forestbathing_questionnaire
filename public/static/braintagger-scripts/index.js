@@ -1,195 +1,267 @@
+const CONSTRUCTIVE = "constructive"
+const DESTRUCTIVE = "destructive"
+const FALSE = "false"
+const TRUE = "true"
+const YES = "yes"
+const NO = "no"
+
+const FOREST_BATHING_QUIZ_SOLUTION = {
+  "c1_1": "b",
+  "c1_2": "a",
+  "c2_1": "d",
+  "c3_1": "b",
+  "c3_2": "d",
+  "c5_1a": CONSTRUCTIVE,
+  "c5_1b": DESTRUCTIVE,
+  "c5_1c": CONSTRUCTIVE,
+  "c5_1d": DESTRUCTIVE,
+  "c5_1e": CONSTRUCTIVE,
+  "c5_2a": FALSE,
+  "c5_2b": FALSE,
+  "c5_2c": TRUE,
+  "c5_2d": TRUE,
+  "c7_1a": YES,
+  "c7_1b": NO,
+  "c7_1c": YES,
+  "c7_1d": YES,
+  "c7_1e": YES,
+  "c7_1f": YES
+}
+
+const getForestBathingAccuracy = (quizId, response) => {
+  if (FOREST_BATHING_QUIZ_SOLUTION[quizId] === response.toLowerCase()) {
+    return 1;
+  }
+  return 0;
+}
+
+
 $(document).ready(async function () {
-    const loginButton = document.getElementById('loginButton');
-    if (loginButton) {
-      loginButton.addEventListener('click', async () => {
-        try {
-          await login(document.getElementById('loginusername').value, document.getElementById('loginpassword').value)
-          alert("Successfully Logged In")
-        } catch (e) {
-          alert("Unable to Login")
-        }
-      })
-    }
+  const loginButton = document.getElementById('loginButton');
+  if (loginButton) {
+    loginButton.addEventListener('click', async () => {
+      try {
+        await login(document.getElementById('loginusername').value, document.getElementById('loginpassword').value)
+        alert("Successfully Logged In")
+      } catch (e) {
+        alert("Unable to Login")
+      }
+    })
+  }
 
-    const fetchDataButton = document.getElementById('fetchDataButton');
-    if (fetchDataButton) {
-      fetchDataButton.addEventListener('click', async () => {
-        console.log("ver 1")
-        try {
-          let study = ""
-          if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Coda Data") !== -1) {
-            study = "coda"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Tune Data") !== -1) {
-            study = "tune"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Mood Data") !== -1) {
-            study = "mood"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Button Box Data") !== -1) {
-            study = "Button Box"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Engagement Study Data") !== -1) {
-            study = "engagement" 
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Clinical Study Data") !== -1) {
-            study = "UWO Clinical" 
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Reliability Study Data") !== -1) {
-            study = "UWO Reliability"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Adversity Study Data") !== -1) {
-            study = "UWO Adversity"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch LTC Data") !== -1) {
-            study = "LTC" 
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch HealthyAgeMart Data") !== -1) {
-            study = "HAM" 
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch 4VRYoung Data") !== -1) {
-            study = "4VRYoung"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch HAM Data") !== -1) {
-            study = "HAMART"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch MIE242 Data") !== -1) {
-            study = "MIE242"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch VR Data") !== -1) {
-            study = "VR"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Forest Bathing Data") !== -1) {
-            study = "ForestBathing"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Tag Me Quicks Data") !== -1) {
-            study = "TMQ"
-          } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Senior Braintagger Data") !== -1) {
-            study = "Senior"
-          }
-          console.log(study)
-          let studyId = document.getElementById('studyIdText').value
-          let participantNum = ""
-          if ($('#participantNumText').length > 0) {
-            participantNum = document.getElementById('participantNumText').value
-          }
-          let gameData = await fetchGameDataForStudy(studyId, participantNum, study == "coda" /*aka isCoda*/)
-          if (study === "4VRYoung") {
-            gameData = gameData.map(data => ({
+  const fetchDataButton = document.getElementById('fetchDataButton');
+  if (fetchDataButton) {
+    fetchDataButton.addEventListener('click', async () => {
+      console.log("ver 1")
+      try {
+        let study = ""
+        if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Coda Data") !== -1) {
+          study = "coda"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Tune Data") !== -1) {
+          study = "tune"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Mood Data") !== -1) {
+          study = "mood"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Button Box Data") !== -1) {
+          study = "Button Box"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Engagement Study Data") !== -1) {
+          study = "engagement"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Clinical Study Data") !== -1) {
+          study = "UWO Clinical"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Reliability Study Data") !== -1) {
+          study = "UWO Reliability"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch UWO Adversity Study Data") !== -1) {
+          study = "UWO Adversity"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch LTC Data") !== -1) {
+          study = "LTC"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch HealthyAgeMart Data") !== -1) {
+          study = "HAM"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch 4VRYoung Data") !== -1) {
+          study = "4VRYoung"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch HAM Data") !== -1) {
+          study = "HAMART"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch MIE242 Data") !== -1) {
+          study = "MIE242"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch VR Data") !== -1) {
+          study = "VR"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Forest Bathing Data") !== -1) {
+          study = "ForestBathing"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Tag Me Quicks Data") !== -1) {
+          study = "TMQ"
+        } else if (document.getElementById('fetchDataButton').innerHTML.indexOf("Fetch Senior Braintagger Data") !== -1) {
+          study = "Senior"
+        }
+        console.log(study)
+        let studyId = document.getElementById('studyIdText').value
+        let participantNum = ""
+        if ($('#participantNumText').length > 0) {
+          participantNum = document.getElementById('participantNumText').value
+        }
+        let gameData = await fetchGameDataForStudy(studyId, participantNum, study == "coda" /*aka isCoda*/)
+        if (study === "4VRYoung") {
+          gameData = gameData.map(data => ({
+            ...data,
+            createdAt: (new Date(data.createdAt)).toLocaleString('en-US', { timeZone: 'America/New_York' }),
+            proportion: data.video_total_seconds === 0 ? 0 : (data.video_num_seconds_played / data.video_total_seconds * 100).toFixed(2),
+            total_distance: (data.num_pedals / 100).toFixed(2),
+            headset_number: data.headset_number || ''
+          }))
+        } else if (study === "ForestBathing") {
+          gameData = gameData.map(data => {
+            const checkPointInfo = (data.check_point_id || "").split("_");
+            const start_time = new Date(data.start_time)
+            const end_time = new Date(data.check_point_time)
+
+            return {
               ...data,
-              createdAt: (new Date(data.createdAt)).toLocaleString('en-US', { timeZone: 'America/New_York' }),
-              proportion: data.video_total_seconds === 0 ? 0 : (data.video_num_seconds_played / data.video_total_seconds * 100).toFixed(2),
-              total_distance: (data.num_pedals / 100).toFixed(2),
-              headset_number: data.headset_number || ''
-            }))
-          } else if (study === "ForestBathing") {
-            gameData = gameData.map(data => {
-              const checkPointInfo = (data.check_point_id || "").split("_");
-              const start_time = new Date(data.start_time)
-              const end_time = new Date(data.check_point_time)
-              return {
-                ...data,
-                start_time: start_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
-                check_point_time: end_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
-                check_point_id: checkPointInfo[1],
-                path_id: checkPointInfo[0],
-                condition_id: data.participant_number.charAt(data.participant_number.length - 1),
-                duration: (end_time.getTime() - start_time.getTime()) / 1000,
-              }
-            });
-          }
-          createCSV(createTitles(global.cognitive_centivizer, study, studyId), gameData)
-        } catch (e) {
-          console.log(e)
+              start_time: start_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
+              check_point_time: end_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
+              check_point_id: checkPointInfo[1],
+              path_id: checkPointInfo[0],
+              condition_id: checkPointInfo[0] === 'NA' ? 'nonVR' : data.participant_number.charAt(data.participant_number.length - 1),
+              duration: (end_time.getTime() - start_time.getTime()) / 1000,
+            }
+          });
         }
-      })
-    }
-
-    const fetchScoreDataButton = document.getElementById('fetchScoreDataButton');
-    if (fetchScoreDataButton) {
-      fetchScoreDataButton.addEventListener('click', async () => {
-        console.log("Get Score Data")
-        try {
-          let study = ""
-          if (document.getElementById('fetchScoreDataButton').innerHTML.indexOf("Fetch MIE242 Score Data") !== -1) {
-            study = "MIE242"
-          }
-          let studyId = document.getElementById('studyIdText').value
-          let gameData = await fetchGameScoreDataForStudy(studyId);
-          createCSV(createScoreTitles(global.cognitive_centivizer, study, studyId), gameData)
-        } catch (e) {
-          console.log(e);
-        }
-      })
-    }
-
-    const fetchHAMDataButton = document.getElementById('fetchHAMDataButton');
-    if (fetchHAMDataButton) {
-      fetchHAMDataButton.addEventListener('click', async () => {
-        console.log("click ham button")
-        try {
-          let studyId = document.getElementById('studyIdText').value;
-          console.log(studyId);
-          let gameData = await fetchGameDataForHAM(studyId);
-          // console.log(gameData);
-          createCSV(createTitles(global.cognitive_centivizer, "HAM Basic Plan"), gameData)
-        } catch (e) {
-          console.log(e);
-        }
-      })
-    }
-
-    const fetchQuizDataButton = document.getElementById('fetchQuizDataButton')
-    if (fetchQuizDataButton) {
-      fetchQuizDataButton.addEventListener('click', async () => {
-        let study = "";
-        console.log('study', study)
-        if (document.getElementById('fetchQuizDataButton').innerHTML.indexOf("Fetch Forest Bathing Quiz Data") !== -1) {
-          study = "ForestBathingQuiz";
-        }
-  
-        if (!study) {
-          return;
-        }
-        const studyId = document.getElementById('studyIdText').value;
-        const gameData = await fetchGameDataForStudy(studyId, "", false, { fetch_quiz_data: true });
-  
         createCSV(createTitles(global.cognitive_centivizer, study, studyId), gameData)
-      })
-    }
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
 
-    if (document.getElementById("fetchQuestionnaireDataButton")) {
-      document.getElementById("fetchQuestionnaireDataButton").addEventListener("click", async () => {
-          try {
-              const body = await noBodyPostData("forest-bathing/questionnaire", "GET");
-              if (!body.success) {
-                const err = new Error(body.message ?? "");
-                throw err;
-              }
-              for (const record of body.records) {
-                  record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
-                  record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
-              }
-              createCSV(createTitles(global.cognitive_centivizer, "Forest Bathing Questionnaire"), body.records);
-          } catch (e) {
-              console.log(e)
-          }
-      });
-    }
+  const fetchScoreDataButton = document.getElementById('fetchScoreDataButton');
+  if (fetchScoreDataButton) {
+    fetchScoreDataButton.addEventListener('click', async () => {
+      console.log("Get Score Data")
+      try {
+        let study = ""
+        if (document.getElementById('fetchScoreDataButton').innerHTML.indexOf("Fetch MIE242 Score Data") !== -1) {
+          study = "MIE242"
+        }
+        let studyId = document.getElementById('studyIdText').value
+        let gameData = await fetchGameScoreDataForStudy(studyId);
+        createCSV(createScoreTitles(global.cognitive_centivizer, study, studyId), gameData)
+      } catch (e) {
+        console.log(e);
+      }
+    })
+  }
+
+  const fetchHAMDataButton = document.getElementById('fetchHAMDataButton');
+  if (fetchHAMDataButton) {
+    fetchHAMDataButton.addEventListener('click', async () => {
+      console.log("click ham button")
+      try {
+        let studyId = document.getElementById('studyIdText').value;
+        console.log(studyId);
+        let gameData = await fetchGameDataForHAM(studyId);
+        // console.log(gameData);
+        createCSV(createTitles(global.cognitive_centivizer, "HAM Basic Plan"), gameData)
+      } catch (e) {
+        console.log(e);
+      }
+    })
+  }
+
+  const fetchQuizDataButton = document.getElementById('fetchQuizDataButton')
+  if (fetchQuizDataButton) {
+    fetchQuizDataButton.addEventListener('click', async () => {
+      let study = "";
+      console.log('study', study)
+      if (document.getElementById('fetchQuizDataButton').innerHTML.indexOf("Fetch Forest Bathing Quiz Data") !== -1) {
+        study = "ForestBathingQuiz";
+      }
+
+      if (!study) {
+        return;
+      }
+      const studyId = document.getElementById('studyIdText').value;
+      let gameData = [];
+      try {
+        gameData = await fetchGameDataForStudy(studyId, "", false, { fetch_quiz_data: true }) || [];
+
+        if (study === "ForestBathingQuiz") {
+          const newData = []
+          gameData.forEach(data => {
+            if (data.response.includes(',')) {
+              const newResponseList = data.response.split(',')
+
+              newResponseList.forEach((newResponse, i) => {
+                const questionId = `${data.question_id}${String.fromCharCode(97 + i)}`
+                const quizId = `${data.check_point_id.split('_')[1]}_${questionId}`
+                newData.push({
+                  ...data,
+                  question_id: questionId,
+                  response: newResponse,
+                  accuracy: getForestBathingAccuracy(quizId, newResponse)
+                })
+              })
+            } else {
+              const quizId = `${data.check_point_id.split('_')[1]}_${data.question_id}`
+              newData.push({
+                ...data,
+                accuracy: getForestBathingAccuracy(quizId, data.response)
+              });
+            }
+          })
+          gameData = newData
+        }
+        createCSV(createTitles(global.cognitive_centivizer, study, studyId), gameData)
+      } catch (err) {
+        console.error(err);
+      }
+
+      
+    })
+  }
+
+  if (document.getElementById("fetchQuestionnaireDataButton")) {
+    document.getElementById("fetchQuestionnaireDataButton").addEventListener("click", async () => {
+      try {
+        const body = await noBodyPostData("forest-bathing/questionnaire", "GET");
+        if (!body.success) {
+          const err = new Error(body.message ?? "");
+          throw err;
+        }
+        for (const record of body.records) {
+          record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
+          record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
+        }
+        createCSV(createTitles(global.cognitive_centivizer, "Forest Bathing Questionnaire"), body.records);
+      } catch (e) {
+        console.log(e)
+      }
+    });
+  }
 })
 
-function displayInnerArray(data,array_type){
-    try {
-        console.log("Displaying",data,array_type)
-        // Create modal for adding displaying groups
-        let table = createListForEntity(global['table_modal'], array_type, data, true, true,null);
-        let title = array_type
+function displayInnerArray(data, array_type) {
+  try {
+    console.log("Displaying", data, array_type)
+    // Create modal for adding displaying groups
+    let table = createListForEntity(global['table_modal'], array_type, data, true, true, null);
+    let title = array_type
 
-        // Check if already created modal
-        // Create it if not already made
-        let action_modal = createModalForActions(global['table_modal'], title, table, null)
+    // Check if already created modal
+    // Create it if not already made
+    let action_modal = createModalForActions(global['table_modal'], title, table, null)
 
 
-        // Check if already created modal
-        if (document.getElementById(global['table_modal'])) {
-            // Replace
-            document.getElementById(global['table_modal'])
-                .parentElement.replaceChild(action_modal, document.getElementById(global['table_modal']))
-            $(`#${global['table_modal']}`).modal('show');
-        } else {
-            // Append new
-            document.getElementById('modal-parent').appendChild(action_modal)
-            $(`#${global['table_modal']}`).modal();
+    // Check if already created modal
+    if (document.getElementById(global['table_modal'])) {
+      // Replace
+      document.getElementById(global['table_modal'])
+        .parentElement.replaceChild(action_modal, document.getElementById(global['table_modal']))
+      $(`#${global['table_modal']}`).modal('show');
+    } else {
+      // Append new
+      document.getElementById('modal-parent').appendChild(action_modal)
+      $(`#${global['table_modal']}`).modal();
 
-        }
-
-    } catch (e) {
-        console.log(e)
-        // displayModalMessage('Error', 'An error occurred. Please try again later. ' + e.message);
     }
+
+  } catch (e) {
+    console.log(e)
+    // displayModalMessage('Error', 'An error occurred. Please try again later. ' + e.message);
+  }
 }
