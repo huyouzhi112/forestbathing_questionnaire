@@ -185,18 +185,20 @@ $(document).ready(async function () {
             if (data.response.includes(',')) {
               const newResponseList = data.response.split(',')
               const questionId = `${data.questionId}${String.fromCharCode(97 + i)}`
+              const quizId = `${data.checkPointId}_${questionId}`
               for (const newResponse of newResponseList) {
                 newData.push({
                   ...data,
                   questionId: questionId,
                   response: newResponse,
-                  accuracy: getForestBathingAccuracy(questionId, newResponse)
+                  accuracy: getForestBathingAccuracy(quizId, newResponse)
                 })
               }
             } else {
+              const quizId = `${data.checkPointId}_${data.questionId}`
               newData.push({
                 ...data,
-                accuracy: getForestBathingAccuracy(data.questionId, data.response)
+                accuracy: getForestBathingAccuracy(quizId, data.response)
               });
             }
           })
