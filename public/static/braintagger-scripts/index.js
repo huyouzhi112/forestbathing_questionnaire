@@ -29,7 +29,7 @@ const FOREST_BATHING_QUIZ_SOLUTION = {
 }
 
 const getForestBathingAccuracy = (quizId, response) => {
-  if (FOREST_BATHING_QUIZ_SOLUTION.get(quizId) === response.toLowerCase()) {
+  if (FOREST_BATHING_QUIZ_SOLUTION[quizId] === response.toLowerCase()) {
     return 1;
   }
   return 0;
@@ -117,7 +117,7 @@ $(document).ready(async function () {
               check_point_time: end_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
               check_point_id: checkPointInfo[1],
               path_id: checkPointInfo[0],
-              condition_id: checkPointInfo[0] === 'N/A' ? 'nonVR' : data.participant_number.charAt(data.participant_number.length - 1),
+              condition_id: checkPointInfo[0] === 'NA' ? 'nonVR' : data.participant_number.charAt(data.participant_number.length - 1),
               duration: (end_time.getTime() - start_time.getTime()) / 1000,
             }
           });
@@ -176,26 +176,28 @@ $(document).ready(async function () {
         return;
       }
       const studyId = document.getElementById('studyIdText').value;
+      let gameData = [];
       try {
-        let gameData = await fetchGameDataForStudy(studyId, "", false, { fetch_quiz_data: true }) || [];
+        gameData = await fetchGameDataForStudy(studyId, "", false, { fetch_quiz_data: true }) || [];
 
         if (study === "ForestBathingQuiz") {
           const newData = []
-          gameData.forEach((data, i) => {
+          gameData.forEach(data => {
             if (data.response.includes(',')) {
               const newResponseList = data.response.split(',')
-              const questionId = `${data.questionId}${String.fromCharCode(97 + i)}`
-              const quizId = `${data.checkPointId}_${questionId}`
-              for (const newResponse of newResponseList) {
+
+              newResponseList.forEach((newResponse, i) => {
+                const questionId = `${data.question_id}${String.fromCharCode(97 + i)}`
+                const quizId = `${data.check_point_id.split('_')[1]}_${questionId}`
                 newData.push({
                   ...data,
-                  questionId: questionId,
+                  question_id: questionId,
                   response: newResponse,
                   accuracy: getForestBathingAccuracy(quizId, newResponse)
                 })
-              }
+              })
             } else {
-              const quizId = `${data.checkPointId}_${data.questionId}`
+              const quizId = `${data.check_point_id.split('_')[1]}_${data.question_id}`
               newData.push({
                 ...data,
                 accuracy: getForestBathingAccuracy(quizId, data.response)
@@ -204,11 +206,12 @@ $(document).ready(async function () {
           })
           gameData = newData
         }
+        createCSV(createTitles(global.cognitive_centivizer, study, studyId), gameData)
       } catch (err) {
         console.error(err);
       }
 
-      createCSV(createTitles(global.cognitive_centivizer, study, studyId), gameData)
+      
     })
   }
 
