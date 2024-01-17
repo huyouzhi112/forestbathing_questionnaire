@@ -16,6 +16,7 @@
     />
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/additional-methods.min.js"></script>
     <script src="/static/globals.js"></script>
     <script src="/static/forest_bathing_questionnaire.js"></script>
   </head>
@@ -38,9 +39,10 @@
             <div class="form-input">
               <label for="participant">Participant Number</label
               ><input
-                type="number"
+                type="text"
                 id="participant"
                 name="participant"
+                pattern="[a-zA-Z0-9]+"
                 required
               />
             </div>

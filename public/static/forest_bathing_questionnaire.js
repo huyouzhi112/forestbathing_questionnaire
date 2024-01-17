@@ -118,6 +118,7 @@ $(function () {
     messages: {
       participant: {
         required: "Please enter your participant number.",
+        pattern: "Please enter a valid participant number (a-z, A-Z, 0-9 only)."
       },
       session: {
         required: "Please enter the session number.",

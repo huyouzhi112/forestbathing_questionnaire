@@ -109,9 +109,9 @@ input[type=number] { -moz-appearance: textfield; }
 
     #page-id main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
     #page-id h1 { margin-top: 0; }
-    #page-id input[type=number] { border-radius: var(--border-radius); font-size: 1rem; width: 220px; padding: 5px 10px; border: 1px solid black; }
-    #page-id input[type=number].error { border: 1px solid red; }
-    #page-id input[type=number].error:focus { outline: 1px solid red; }
+    #page-id input[type=number], #page-id input[type=text] { border-radius: var(--border-radius); font-size: 1rem; width: 220px; padding: 5px 10px; border: 1px solid black; }
+    #page-id input[type=number].error, #page-id input[type=text].error { border: 1px solid red; }
+    #page-id input[type=number].error:focus, #page-id input[type=text].error:focus { outline: 1px solid red; }
     #page-id label { font-size: var(--font-body-l); font-weight: bold; margin-bottom: 10px; }
 
     #page-SIAS .form-table td { width: calc(75% / 5); }
