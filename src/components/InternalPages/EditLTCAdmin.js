@@ -129,7 +129,7 @@ export default function EditLTCAdmin(props) {
     return (
         <>
         <div className="container">
-        <h3 className="p-3 text-center">EXTERNAL ADMINS</h3>
+        <h3 className="p-3 text-center">External Admins</h3>
         <table className="table table-striped table-bordered">
           <thead>
             <tr>
@@ -164,7 +164,7 @@ export default function EditLTCAdmin(props) {
         <hr />
         </div>
         <h3 className="p-3 text-center">Edit Admin</h3>
-        <form onSubmit={updateAdmin} className="row justify-content-md-center">
+        <form onSubmit={updateAdmin} className="row justify-content-md-center" style={{padding: '50px'}}>
         <div className="col-6">
             <select
                 className="custom-select mb-3"

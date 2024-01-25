@@ -86,9 +86,9 @@ export default function AddLocation(props) {
     return (
         <>
         <div className="container-fluid justify-content-center align-itmes-center">
-        <h2 className="text-center mt-5 mb-4">ADD EXTERNAL ADMIN</h2>
+        <h3 className="text-center mt-5 mb-4">Add External Admin</h3>
         </div>
-        <form onSubmit={onSubmit} className="row justify-content-md-center">
+        <form onSubmit={onSubmit} className="row justify-content-md-center" style={{padding: '50px'}}>
             <div className="col-6">
                 <input
                     type="email"

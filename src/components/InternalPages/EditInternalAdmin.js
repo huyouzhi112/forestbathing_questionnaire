@@ -130,8 +130,10 @@ export default function EditInternalAdmin(props) {
         </table>
         <hr />
 
+        <div className="container-fluid justify-content-center align-itmes-center">
         <h3 className="p-3 text-center">Edit Admin</h3>
-        <form onSubmit={editSubmit} className="row justify-content-md-center">
+        </div>
+        <form onSubmit={editSubmit} className="row justify-content-md-center" style={{padding: '50px'}}>
         <div className="col-6">
             <select
                 className="custom-select mb-3"

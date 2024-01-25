@@ -61,9 +61,9 @@ export default function AddLocation(props) {
     return (
         <>
         <div className="container-fluid justify-content-center align-itmes-center">
-        <h2 className="text-center mt-5 mb-4">ADD LOCATION</h2>
+        <h3 className="text-center mt-5 mb-4">Add Location</h3>
         </div>
-        <form onSubmit={addLocation} className="row justify-content-md-center">
+        <form onSubmit={addLocation} className="row justify-content-md-center" style={{padding: '100px'}}>
             <div className="col-6">
                 <input
                     type="text"
