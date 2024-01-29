@@ -1,0 +1,50 @@
+<html>
+
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/braintagger-styles.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/karen.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/ciel.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/ryan.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/annie.css">
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.2/dist/FileSaver.min.js"></script>
+    <script src="./braintagger-scripts/moment-with-locales.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="https://kit.fontawesome.com/0e82f7c742.js" crossorigin="anonymous"></script>
+    <script src="./braintagger-scripts/helpers.js"></script>
+
+    <script src="./globals.js"></script>
+    <script src="./braintagger-scripts/data.js"></script>
+    <script src="./braintagger-scripts/listFunction.js"></script>
+    <script src="./braintagger-scripts/list.js"></script>
+    <script src="./braintagger-scripts/index.js"></script>
+
+</head>
+<body>
+    <div id='modal-parent'></div>
+
+<div id='body_pane'><h2 class="mt-4 text-center">EEG Study Data</h1>
+    <div class="input-group col-10 offset-1 mt-4">
+        <input type="text" placeholder="Username" id='loginusername' class="form-control">
+        <input type="password" placeholder="Password" id='loginpassword' class="form-control">
+        <select name="" id="logintype" class="custom-select">
+            <!-- <option selected>Choose Login Type</option> -->
+            <option value="cognitiveresearcher">Researcher</option>
+            <option value="system">System</option>
+        </select>
+        <button id='loginButton' class="btn btn-dark ml-1">Login</button>
+    </div>
+    <div class="input-group col-10 offset-1 mt-3">
+        <select name="" id="studyIdText" class="custom-select">
+            <!-- <option selected>Choose Study Type</option> -->
+            <option value="0b02ddff-c018-4537-aec9-fea05b85e571">EEG Regular</option>
+        </select>
+        <button id='fetchDataButton' class="btn btn-dark ml-1">Fetch EEG Study Data</button>
+    </div>
+</body>
+
+
+</html>

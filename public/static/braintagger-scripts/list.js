@@ -309,6 +309,11 @@ function createCSVFromCompleteArray(titles, data) {
                 field = field.replace(/"/g, '')
                 field = "\"" + field + "\""
             }
+            if (key === 'trialUnixTime') {
+                // Calculate trailUnixTime if it's trailTime
+                const trialUnixTime = Math.floor(new Date(row["trialTime"]).getTime() / 1000);
+                field = trialUnixTime.toString(); 
+            }
             result += field + ',';
         }
         result += "\n";
