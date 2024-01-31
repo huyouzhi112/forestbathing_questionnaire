@@ -125,9 +125,14 @@ function displayData(gameData) {
   Object.entries(gameData).forEach(([entryKey, entryData]) => {
     const row = document.createElement('tr');
 
-    Object.values(entryData).forEach(value => {
+    Object.entries(entryData).forEach(([property, value]) => {
       const cell = document.createElement('td');
       cell.textContent = value;
+
+      if (property === 'comments') {
+        cell.style.setProperty('white-space', 'nowrap');
+      }
+
       row.appendChild(cell);
     });
 
