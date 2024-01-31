@@ -100,7 +100,7 @@ function displayData(gameData) {
   const dataContainer = document.getElementById('viewForestContainer')
   dataContainer.innerHTML = ''
 
-  if (gameData.size === 0) {
+  if (gameData.length === 0) {
     dataContainer.textContent = 'No data available.';
     return;
   }
