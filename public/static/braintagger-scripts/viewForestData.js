@@ -1,0 +1,144 @@
+$(document).ready(async function () {
+  const viewDataButton = document.getElementById('viewDataButton')
+  if (viewDataButton) {
+    viewDataButton.addEventListener('click', async () => {
+      let study = "";
+      if (document.getElementById('viewDataButton').innerHTML.indexOf("View Forest Bathing Data") !== -1) {
+        study = "ForestBathing";
+      }
+
+      let studyId = document.getElementById('studyIdText').value;
+      let participantNum = "";
+      let gameData = await fetchGameDataForStudy(studyId, participantNum, study == "coda" /*aka isCoda*/)
+      gameData = gameData.map(data => {
+        const checkPointInfo = (data.check_point_id || "").split("_");
+        const start_time = new Date(data.start_time)
+        const end_time = new Date(data.check_point_time)
+
+        return {
+          ...data,
+          start_time: start_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
+          check_point_time: end_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
+          check_point_id: checkPointInfo[1],
+          path_id: checkPointInfo[0],
+          condition_id: checkPointInfo[0] === 'NA' ? 'nonVR' : data.participant_number.charAt(data.participant_number.length - 1),
+          duration: (end_time.getTime() - start_time.getTime()) / 1000,
+        }
+      });
+      displayData(gameData)
+    })
+  }
+
+  const viewQuizDataButton = document.getElementById('viewQuizDataButton')
+  if (viewQuizDataButton) {
+    viewQuizDataButton.addEventListener('click', async () => {
+      let study = "";
+      if (document.getElementById('viewQuizDataButton').innerHTML.indexOf("View Forest Bathing Quiz Data") !== -1) {
+        study = "ForestBathingQuiz";
+      }
+      const studyId = document.getElementById('studyIdText').value;
+      let gameData = [];
+      try {
+        gameData = await fetchGameDataForStudy(studyId, "", false, { fetch_quiz_data: true }) || [];
+
+        if (study === "ForestBathingQuiz") {
+          const newData = []
+          gameData.forEach(data => {
+            if (data.response.includes(',')) {
+              const newResponseList = data.response.split(',')
+
+              newResponseList.forEach((newResponse, i) => {
+                const questionId = `${data.question_id}${String.fromCharCode(97 + i)}`
+                const quizId = `${data.check_point_id.split('_')[1]}_${questionId}`
+                newData.push({
+                  ...data,
+                  question_id: questionId,
+                  response: newResponse,
+                  accuracy: getForestBathingAccuracy(quizId, newResponse)
+                })
+              })
+            } else {
+              const quizId = `${data.check_point_id.split('_')[1]}_${data.question_id}`
+              newData.push({
+                ...data,
+                accuracy: getForestBathingAccuracy(quizId, data.response)
+              });
+            }
+          })
+          gameData = newData
+        }
+        displayData(gameData)
+      } catch (err) {
+        console.error(err);
+      }
+    })
+  }
+
+  const viewQuestionnaireDataButton = document.getElementById('viewQuestionnaireDataButton')
+  if (viewQuestionnaireDataButton) {
+    viewQuestionnaireDataButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest-bathing/questionnaire", "GET");
+        if (!body.success) {
+          const err = new Error(body.message ?? "");
+          throw err;
+        }
+        for (const record of body.records) {
+          record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
+          record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
+        }
+        displayData(body.records)
+        
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+})
+
+function displayData(gameData) {
+  const dataContainer = document.getElementById('viewForestContainer')
+  dataContainer.innerHTML = ''
+
+  if (gameData.length === 0) {
+    dataContainer.textContent = 'No data available.';
+    return;
+  }
+
+  const table = document.createElement('table');
+  table.border = '1';
+
+  const thead = document.createElement('thead');
+  const headerRow = document.createElement('tr');
+
+  const firstEntry = gameData[Object.keys(gameData)[0]];
+  Object.keys(firstEntry).forEach(property => {
+    const headerCell = document.createElement('th');
+    headerCell.textContent = property;
+    headerRow.appendChild(headerCell);
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  Object.entries(gameData).forEach(([entryKey, entryData]) => {
+    const row = document.createElement('tr');
+
+    Object.entries(entryData).forEach(([property, value]) => {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+
+      if (property === 'comments') {
+        cell.style.setProperty('white-space', 'nowrap');
+      }
+
+      row.appendChild(cell);
+    });
+
+    tbody.appendChild(row);
+  });
+
+  table.appendChild(tbody);
+  dataContainer.appendChild(table);
+}
