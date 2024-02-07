@@ -141,4 +141,6 @@ function displayData(gameData) {
 
   table.appendChild(tbody);
   dataContainer.appendChild(table);
+
+  table.style.setProperty('font-size', '10px');
 }
