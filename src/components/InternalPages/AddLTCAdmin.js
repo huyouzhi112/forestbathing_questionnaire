@@ -1,11 +1,9 @@
 import React, { useState, useRef, useEffect} from 'react'
-import getCountries from '../../../public/static/countries';
 
-export default function AddLocation(props) {
+export default function AddLTCAdmin(props) {
     const [email, setEmail] = useState("");
     const [location, setLocation] = useState("");
     const [adminType, setAdminType] = useState("");
-    const [gameType, setGameType] = useState("");
 
     const [locations, setLocations] = useState([])
 
@@ -54,7 +52,6 @@ export default function AddLocation(props) {
             "email": email,
             "admin_type": adminType,
             "locationId": location_id,
-            "game_type": gameType
         }
 
         try {
@@ -128,20 +125,7 @@ export default function AddLocation(props) {
                         <option key={y}>{x["acronym"]}</option> )
                     }
                 </select>
-                <select 
-                    placeholder='Game Type'
-                    id="gameType" 
-                    className="custom-select mb-3"
-                    onChange={(e) => {
-                        setGameType(e.target.value);
-                    }}
-                >
-                    <option>Choose game type</option>
-                    <option value="RWM">2RaceWithMe</option>
-                    <option>Braintagger</option>
-                    <option>Both</option>
-                </select>
-                <input type="submit" className="btn btn-success w-100" value="Add Location" />
+                <input type="submit" className="btn btn-success w-100" value="Add External Admin" />
           </div>
         </form>
         </>
