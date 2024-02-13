@@ -61,7 +61,7 @@ export default function AddUnit(props) {
         console.log(result)
 
         try {
-            let res = await fetch(global.config.BACKEND_URL + "addUnit/",{
+            let res = await fetch(global.config.BACKEND_URL + "unit/",{
                     method: "POST",
                     mode: 'cors', // no-cors, cors, *same-origin
                     cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached

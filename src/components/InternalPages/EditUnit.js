@@ -13,7 +13,7 @@ export default function EditUnit(props) {
 
     async function getUnits() {
         try {
-            const response = await fetch(global.config.BACKEND_URL + "getUnits", {
+            const response = await fetch(global.config.BACKEND_URL + "units", {
                 method: 'GET',
                 mode: 'cors',
                 cache: 'no-cache',
@@ -74,7 +74,7 @@ export default function EditUnit(props) {
         }
 
         try {
-            const response = await fetch(global.config.BACKEND_URL + "updateUnit/" + unitId, {
+            const response = await fetch(global.config.BACKEND_URL + "unit/" + unitId, {
                 method: 'PUT',
                 mode: 'cors',
                 cache: 'no-cache',
@@ -107,7 +107,7 @@ export default function EditUnit(props) {
         }
 
         try {
-            const response = await fetch(global.config.BACKEND_URL + "deleteUnit/" + unitId, {
+            const response = await fetch(global.config.BACKEND_URL + "unit/" + unitId, {
                 method: 'DELETE',
                 mode: 'cors',
                 cache: 'no-cache',
@@ -212,14 +212,14 @@ export default function EditUnit(props) {
                                 setUnitType(e.target.value);
                             }}
                         />
-                        <input
-                            type="text"
-                            className="form-control mb-3"
-                            placeholder="Privacy Category"
-                            onChange={(e) => {
-                                setPrivacyCategory(e.target.value);
-                            }}
-                        />
+                        <select
+                            className="custom-select mb-3"
+                            value={privacyCategory}
+                            onChange={(e) => setPrivacyCategory(e.target.value)}
+                        >
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                        </select>
                         <input type="submit" className="btn btn-primary w-100" value="UPDATE" />
                     </div>
                 </form>
