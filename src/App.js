@@ -1,17 +1,52 @@
 import React, { lazy, Suspense, useState, useEffect } from "react";
-import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
-import "./components/style.css"
+import {
+  BrowserRouter as Router,
+  Route,
+  Routes,
+  Switch,
+} from "react-router-dom";
+import "./components/style.css";
 import "@progress/kendo-theme-default/dist/all.css";
-import 'react-pro-sidebar/dist/css/styles.css';
+import "react-pro-sidebar/dist/css/styles.css";
 import Layout from "./components/Layout";
 import PublicRoute from "./routes/PublicRoute";
 import PrivateRoute from "./routes/PrivateRoute";
 // import socketio from 'socket.io-client';
-import {SocketContext, socket, SocketProvider, OnlinesContext} from './socket.js';
+import {
+  SocketContext,
+  socket,
+  SocketProvider,
+  OnlinesContext,
+} from "./socket.js";
 import { getResidents } from "./api-calls/data-api-calls";
 import DeviceDetector from "device-detector-js";
 
 import NonVRForestBathingRoutes from "./routes/NonVRForestBathing/routes.js";
+
+import { COLORS } from "./core";
+import { createTheme, ThemeProvider } from "@mui/material/styles";
+import "@progress/kendo-theme-default/dist/all.css";
+
+import Private from "./Private";
+import { PrivateDashboardRoute, PublicDashboardRoute } from "./AuthRoute";
+import {
+  SignUp,
+  LogIn,
+  SignUpStatus,
+  ForgotPasswordSendEmail,
+  ResetPassword as DashboardResetPassword,
+  Home,
+  Usage,
+  //Profile,
+  Users,
+  User,
+  Units,
+  Unit,
+  Newsletter,
+  SuccessfullyActivated,
+  SuccessfullyResetPassword,
+  ActivateAccount,
+} from "./pages";
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
@@ -24,186 +59,732 @@ const AdminSignUp = lazy(() => import("./components/AdminSignUp"));
 const Register = lazy(() => import("./components/Register"));
 const Chat = lazy(() => import("./components/Chat"));
 const Call = lazy(() => import("./components/Call"));
-const UserProfile = lazy(()=>import("./components/UserProfile"))
-const ResidentProfile = lazy(()=>import("./components/ResidentProfile"))
+const UserProfile = lazy(() => import("./components/UserProfile"));
+const ResidentProfile = lazy(() => import("./components/ResidentProfile"));
 // const ChatNavigation = lazy(()=>import("./components/ChatNavigation"))
-const RecordAudio = lazy(()=>import("./components/RecordAudio"))
-const SendMedia = lazy(()=>import("./components/SendMedia"))
+const RecordAudio = lazy(() => import("./components/RecordAudio"));
+const SendMedia = lazy(() => import("./components/SendMedia"));
 const ChatMenu = lazy(() => import("./components/ChatMenu"));
 const DataDashboard = lazy(() => import("./components/DataDashboard"));
-const Profile = lazy(()=>import("./components/Profile"));
-const UnitRegister = lazy(()=>import("./components/UnitRegister"));
-const InternalManagement = lazy(()=>import("./components/InternalManagement.js"));
+const Profile = lazy(() => import("./components/Profile"));
+const UnitRegister = lazy(() => import("./components/UnitRegister"));
+const InternalManagement = lazy(() =>
+  import("./components/InternalManagement.js")
+);
 
 //wait for render
 const renderLoader = () => (
-    <div className="spinner-container">
-        <div className="spinner-border" role="status">
-            <span className="sr-only">Loading...</span>
-        </div>
+  <div className="spinner-container">
+    <div className="spinner-border" role="status">
+      <span className="sr-only">Loading...</span>
     </div>
+  </div>
 );
-
 
 const App = function () {
-    const token = localStorage.getItem('token')
-    // True if we are logged in
-    const [isLoggedIn, setIsLoggedIn] = useState(token !== undefined && token !== null);
-    // Resident list, used in ChatMenu, Profile, and DataDashboard
-    const [residentList, setResidentList] = useState([]);
-    // onlines
-    const [onlines, setOnlines] = useState([]);
-    // Selected resident to read the data, used in Profile and DataDashboard
-    const [selectedResident, setSelectedResident] = useState({});
-    const userId = localStorage.getItem('_id');
-    const deviceDetector = new DeviceDetector();
-    const userAgent = navigator.userAgent;
-    const device = deviceDetector.parse(userAgent);
-    
-    // Get the resident data, used in Profile, ChatMenu, DataDashboard 
-    useEffect(() => {
-      console.log("device:", device)
-      if (isLoggedIn) {
-        getResidents(localStorage.getItem('user_type'))
-        .then(data => {
-          const lst = [];
-          if (data.residentProfiles) {
-            data.residentProfiles.forEach(resident => {
-              lst.push({
-                id: resident.id,
-                type: resident.user_type,
-                username: resident.username,
-                first_name: resident.first_name,
-                last_name: resident.last_name,
-                image: '/asset/resident.png'
-              });
+  const token = localStorage.getItem("token");
+  // True if we are logged in
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    token !== undefined && token !== null
+  );
+  // Resident list, used in ChatMenu, Profile, and DataDashboard
+  const [residentList, setResidentList] = useState([]);
+  // onlines
+  const [onlines, setOnlines] = useState([]);
+  // Selected resident to read the data, used in Profile and DataDashboard
+  const [selectedResident, setSelectedResident] = useState({});
+  const userId = localStorage.getItem("_id");
+  const deviceDetector = new DeviceDetector();
+  const userAgent = navigator.userAgent;
+  const device = deviceDetector.parse(userAgent);
+
+  // Get the resident data, used in Profile, ChatMenu, DataDashboard
+  useEffect(() => {
+    console.log("device:", device);
+    if (isLoggedIn) {
+      getResidents(localStorage.getItem("user_type")).then((data) => {
+        const lst = [];
+        if (data.residentProfiles) {
+          data.residentProfiles.forEach((resident) => {
+            lst.push({
+              id: resident.id,
+              type: resident.user_type,
+              username: resident.username,
+              first_name: resident.first_name,
+              last_name: resident.last_name,
+              image: "/asset/resident.png",
             });
-          }
-          if (data.unitDetails) {
-            data.unitDetails.forEach(unit => {
-              lst.push({
-                id: unit.id,
-                type: 'unit',
-                image: '/asset/resident.png'
-              });
-            });
-          }
-          setResidentList(lst);
-        })
-        
-      } else {
-        setResidentList([]);
-        setSelectedResident({});
-      }
-      socket.on('friends_online', (friends_online) => {
-        console.log("friends_online", friends_online);
-        friends_online.onlineContacts.forEach((f) => {
-            try {
-                addFriendOnline(f)
-            } catch (e) {
-                console.log(e)
-            }
-        })
-      })
-      socket.on('friend_login', (friend) => {
-        try {
-            console.log('friend login', friend)
-            addFriendOnline(friend)
-        } catch (e) {
-            console.log(e)
+          });
         }
-      })
-      socket.on('friend_logoff', (friend) => {
-          console.log('friend logoff', friend)
-          try {
-              removeFriendOnline(friend)
-          } catch (e) {
-              console.log(e)
-          }
-      })    
-      return ()=>socket.close();
-    }, [isLoggedIn])
-
-    function addFriendOnline(friend){
-      let alreadyOnline = false
-      onlines.forEach((u)=>{
-          if(u.user_type && u.user_type == friend.user_type && u.id==friend.id){
-              alreadyOnline = true
-          }
-          if(u.user_type && u.unit_type == friend.user_type && u.id==friend.id){
-              alreadyOnline = true
-          }
-      })
-      if(!alreadyOnline){
-        setOnlines([...onlines, friend])
+        if (data.unitDetails) {
+          data.unitDetails.forEach((unit) => {
+            lst.push({
+              id: unit.id,
+              type: "unit",
+              image: "/asset/resident.png",
+            });
+          });
+        }
+        setResidentList(lst);
+      });
+    } else {
+      setResidentList([]);
+      setSelectedResident({});
+    }
+    socket.on("friends_online", (friends_online) => {
+      console.log("friends_online", friends_online);
+      friends_online.onlineContacts.forEach((f) => {
+        try {
+          addFriendOnline(f);
+        } catch (e) {
+          console.log(e);
+        }
+      });
+    });
+    socket.on("friend_login", (friend) => {
+      try {
+        console.log("friend login", friend);
+        addFriendOnline(friend);
+      } catch (e) {
+        console.log(e);
       }
-      console.log(47, onlines)
-  }
-  
-  function removeFriendOnline(friend){
-      let alreadyOnline = false
-      let copy = [...onlines]
-      copy.forEach((u,i)=>{
-          if(u.user_type == friend.user_type && u.id==friend.id){
-              alreadyOnline = true
-              copy.splice(i,1)
-          }
-      })
-      setOnlines(copy)
-      console.log(58, onlines)
-  }
-    
-  
-    return (
-    <div className='app-container'>
-      <SocketContext.Provider value={socket}>
-        <OnlinesContext.Provider value={onlines}>
-        <SocketProvider> 
-        <Router>
-            {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
-            <Suspense fallback={renderLoader()}>
-              <Switch>
-                <PublicRoute isLoggedIn={isLoggedIn} path="/" exact render={(routeProps) => <Landing {...{ setIsLoggedIn, device, ...routeProps }}/>} />
-                <PrivateRoute isLoggedIn={isLoggedIn} path="/resetPassword" exact component={ResetPassword} />
-                <PublicRoute isLoggedIn={isLoggedIn} path="/inviteAdmin" exact component={InviteAdmin} />
-                <PublicRoute isLoggedIn={isLoggedIn} path="/adminSignUp" exact component={AdminSignUp} />
-                <PublicRoute isLoggedIn={isLoggedIn} path="/register" exact component={Register} />
-                <PublicRoute path="/mie" exact component={mie242} />
-                <PublicRoute path="/vr" exact component={vr} />
-                <PublicRoute path="/hamart" exact component={ham} />
-                <Route path="/user">
-                  <Layout isLoggedIn={isLoggedIn} title="Chat" userId={userId}>
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId" exact component={Chat} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chatMenu" exact render={(props) => <ChatMenu chatList={residentList} {...props} />} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/sendMediaImage" exact render={(props) => <SendMedia type={"image"} {...props}></SendMedia>} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/sendMediaVideo" exact render={(props) => <SendMedia type={"video"} {...props}></SendMedia>} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/recordAudio/" exact component={RecordAudio} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/user/:userId/chat/:recipientId/sendMediaAudio" exact render={(props) => <SendMedia type={"audio"} {...props}></SendMedia>} />
-                  </Layout>  
-                </Route>    
-                <Route path="/:userId/chat/:recipientId/videoCall" exact render={(props) => <Call {...{ props }}/>}></Route>
-               
-                <Route path="/dashboard">
-                  <Layout isLoggedIn={isLoggedIn} title="Centivizer Dashboard" userId={userId}>
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/data" exact render={(props) => <DataDashboard userInfo={selectedResident} residentList={residentList} {...props} />} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/:userId/userProfile" exact component={UserProfile} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/:userId/residentProfile" exact component={ResidentProfile} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/profile" exact render={(props) => <Profile setSelectedResident={setSelectedResident} residentList={residentList} {...props} />} />
-                    <PrivateRoute isLoggedIn={isLoggedIn} path="/dashboard/unitRegister" exact component={UnitRegister} />
-                  </Layout>
-                </Route> 
-                <Route path="/InternalManagement" component={InternalManagement}></Route>
-              </Switch>
+    });
+    socket.on("friend_logoff", (friend) => {
+      console.log("friend logoff", friend);
+      try {
+        removeFriendOnline(friend);
+      } catch (e) {
+        console.log(e);
+      }
+    });
+    return () => socket.close();
+  }, [isLoggedIn]);
 
-              {/* non-VR forest bathing routes */}
-              <NonVRForestBathingRoutes />
-            </Suspense>
-        </Router>
-       </SocketProvider>
-       </OnlinesContext.Provider>
-       </SocketContext.Provider>
-    </div>
-);
-}
+  function addFriendOnline(friend) {
+    let alreadyOnline = false;
+    onlines.forEach((u) => {
+      if (u.user_type && u.user_type == friend.user_type && u.id == friend.id) {
+        alreadyOnline = true;
+      }
+      if (u.user_type && u.unit_type == friend.user_type && u.id == friend.id) {
+        alreadyOnline = true;
+      }
+    });
+    if (!alreadyOnline) {
+      setOnlines([...onlines, friend]);
+    }
+    console.log(47, onlines);
+  }
+
+  function removeFriendOnline(friend) {
+    let alreadyOnline = false;
+    let copy = [...onlines];
+    copy.forEach((u, i) => {
+      if (u.user_type == friend.user_type && u.id == friend.id) {
+        alreadyOnline = true;
+        copy.splice(i, 1);
+      }
+    });
+    setOnlines(copy);
+    console.log(58, onlines);
+  }
+
+  const theme = React.useMemo(
+    () =>
+      createTheme({
+        typography: {
+          fontFamily: ["Open Sans", "sans-serif", "Raleway"].join(","),
+          h1: {
+            fontSize: 48,
+            fontWeight: 700,
+            "@media (max-width: 600px)": {
+              fontSize: 32,
+            },
+          },
+          h2: {
+            fontSize: 32,
+            fontWeight: 500,
+            "@media (max-width: 600px)": {
+              fontSize: 24,
+            },
+          },
+          h3: {
+            fontSize: 24,
+            fontWeight: 600,
+            "@media (max-width: 600px)": {
+              fontSize: 18,
+            },
+          },
+          h4: {
+            fontSize: 18,
+            fontWeight: 600,
+            "@media (max-width: 600px)": {
+              fontSize: 14,
+            },
+          },
+          notification: {
+            fontSize: 16,
+            fontWeight: 400,
+            color: COLORS.REPORT_TEXT_HIGHLIGHT_PURPLE,
+            "@media (max-width: 600px)": {
+              fontSize: 14,
+            },
+          },
+          note: {
+            fontSize: 12,
+            fontWeight: 400,
+            color: COLORS.UNSELECTED,
+          },
+          body1: {
+            fontFamily: "Open Sans",
+            fontStyle: "normal",
+            fontWeight: "400",
+            fontSize: "16px",
+            lineHeight: "22px",
+          },
+          body2: {
+            fontFamily: "Open Sans",
+            fontStyle: "normal",
+            fontWeight: "400",
+            fontSize: "14px",
+            lineHeight: "19px",
+          },
+          caption: {
+            fontFamily: "Open Sans",
+            fontStyle: "normal",
+            fontWeight: "600",
+            fontSize: "12px",
+            lineHeight: "16px",
+          },
+          subtitle1: {
+            fontWeight: 600,
+          },
+          checklistTitle: {
+            fontFamily: "Open Sans",
+            fontStyle: "normal",
+            fontWeight: "700",
+            fontSize: "32px",
+            lineHeight: "44px",
+          },
+          checklistButton: {
+            fontFamily: "Open Sans",
+            fontStyle: "normal",
+            fontWeight: "700",
+            fontSize: "16px",
+            lineHeight: "22px",
+          },
+        },
+        components: {
+          MuiCard: {
+            styleOverrides: {
+              root: {
+                borderRadius: 20,
+              },
+            },
+          },
+          MuiAppBar: {
+            styleOverrides: {
+              root: {
+                color: "#000",
+              },
+            },
+          },
+          MuiDatePicker: {
+            styleOverrides: {
+              root: {
+                borderRadius: "15px",
+              },
+            },
+          },
+          MuiButton: {
+            defaultProps: {
+              disableElevation: true,
+              variant: "contained",
+            },
+            styleOverrides: {
+              root: {
+                fontSize: 18,
+                fontWeight: 700,
+                borderRadius: 30,
+                textTransform: "none",
+                "@media (max-width: 600px)": {
+                  fontSize: 16,
+                },
+              },
+              sizeLarge: {
+                fontSize: 20,
+                "@media (max-width: 600px)": {
+                  fontSize: 18,
+                },
+              },
+            },
+          },
+          MuiButtonBase: {
+            defaultProps: {
+              disableRipple: true,
+            },
+          },
+        },
+        palette: {
+          primary: {
+            main: COLORS.BLUE,
+            light: COLORS.BLUE_LIGHT,
+            contrastText: "#FFF",
+          },
+          primaryReverse: {
+            main: COLORS.WHITE,
+            light: COLORS.BLUE,
+            contrastText: COLORS.BLUE,
+          },
+          adminPrimary: {
+            main: "#3B6F70",
+            contrastText: "#FFF",
+          },
+          adminPrimaryReverse: {
+            main: "#FFF",
+            contrastText: "#000",
+          },
+          primaryNewDataPage: {
+            main: COLORS.DARK_BLUE,
+            light: COLORS.BLUE_LIGHT,
+            contrastText: "#FFF",
+          },
+          secondary: {
+            main: COLORS.RED,
+          },
+          tertiary: {
+            main: COLORS.TRANSPARENT_LIGHT_GREEN,
+            contrastText: "#474747",
+          },
+          quaternary: {
+            main: COLORS.WHITE.replace,
+            contrastText: "#474747",
+          },
+          noData: {
+            main: COLORS.WHITE,
+            contrastText: COLORS.CHARCOAL,
+          },
+          hydrationLevel1: {
+            main: COLORS.HYDRATION.HYDRATION_LEVEL_1,
+            contrastText: COLORS.CHARCOAL,
+          },
+          hydrationLevel2: {
+            main: COLORS.HYDRATION.HYDRATION_LEVEL_2,
+            contrastText: COLORS.CHARCOAL,
+          },
+          hydrationLevel3: {
+            main: COLORS.HYDRATION.HYDRATION_LEVEL_3,
+            contrastText: COLORS.WHITE,
+          },
+          hydrationLevel4: {
+            main: COLORS.HYDRATION.HYDRATION_LEVEL_4,
+            contrastText: COLORS.WHITE,
+          },
+          hydrationLevel5: {
+            main: COLORS.HYDRATION.HYDRATION_LEVEL_5,
+            contrastText: COLORS.WHITE,
+          },
+          hydrationLevel6: {
+            main: COLORS.HYDRATION.HYDRATION_LEVEL_6,
+            contrastText: COLORS.WHITE,
+          },
+          sleepLevel1: {
+            main: COLORS.SLEEP.SLEEP_LEVEL_1,
+            contrastText: COLORS.CHARCOAL,
+          },
+          sleepLevel2: {
+            main: COLORS.SLEEP.SLEEP_LEVEL_2,
+            contrastText: COLORS.WHITE,
+          },
+          sleepLevel3: {
+            main: COLORS.SLEEP.SLEEP_LEVEL_3,
+            contrastText: COLORS.WHITE,
+          },
+          sleepLevel4: {
+            main: COLORS.SLEEP.SLEEP_LEVEL_4,
+            contrastText: COLORS.WHITE,
+          },
+          exerciseLevel1: {
+            main: COLORS.EXERCISE.EXERCISE_LEVEL_1,
+            contrastText: COLORS.CHARCOAL,
+          },
+          exerciseLevel2: {
+            main: COLORS.EXERCISE.EXERCISE_LEVEL_2,
+            contrastText: COLORS.CHARCOAL,
+          },
+          exerciseLevel3: {
+            main: COLORS.EXERCISE.EXERCISE_LEVEL_3,
+            contrastText: COLORS.WHITE,
+          },
+          exerciseLevel4: {
+            main: COLORS.EXERCISE.EXERCISE_LEVEL_4,
+            contrastText: COLORS.WHITE,
+          },
+          exerciseLevel5: {
+            main: COLORS.EXERCISE.EXERCISE_LEVEL_5,
+            contrastText: COLORS.WHITE,
+          },
+          socialInteractionLevel1: {
+            main: COLORS.SOCIALINTERACTION.SOCIALINTERACTION_LEVEL_1,
+            contrastText: COLORS.CHARCOAL,
+          },
+          socialInteractionLevel2: {
+            main: COLORS.SOCIALINTERACTION.SOCIALINTERACTION_LEVEL_2,
+            contrastText: COLORS.CHARCOAL,
+          },
+          socialInteractionLevel3: {
+            main: COLORS.SOCIALINTERACTION.SOCIALINTERACTION_LEVEL_3,
+            contrastText: COLORS.WHITE,
+          },
+          socialInteractionLevel4: {
+            main: COLORS.SOCIALINTERACTION.SOCIALINTERACTION_LEVEL_4,
+            contrastText: COLORS.WHITE,
+          },
+          socialInteractionLevel5: {
+            main: COLORS.SOCIALINTERACTION.SOCIALINTERACTION_LEVEL_5,
+            contrastText: COLORS.WHITE,
+          },
+          energyLevel1: {
+            main: COLORS.ENERGY.ENERGY_LEVEL_1,
+            contrastText: COLORS.CHARCOAL,
+          },
+          energyLevel2: {
+            main: COLORS.ENERGY.ENERGY_LEVEL_2,
+            contrastText: COLORS.CHARCOAL,
+          },
+          energyLevel3: {
+            main: COLORS.ENERGY.ENERGY_LEVEL_3,
+            contrastText: COLORS.WHITE,
+          },
+          energyLevel4: {
+            main: COLORS.ENERGY.ENERGY_LEVEL_4,
+            contrastText: COLORS.WHITE,
+          },
+          energyLevel5: {
+            main: COLORS.ENERGY.ENERGY_LEVEL_5,
+            contrastText: COLORS.WHITE,
+          },
+        },
+      }),
+    []
+  );
+
+  return (
+    <ThemeProvider theme={theme}>
+      <div className="app-container">
+        <SocketContext.Provider value={socket}>
+          <OnlinesContext.Provider value={onlines}>
+            <SocketProvider>
+              <Router>
+                {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
+                <Suspense fallback={renderLoader()}>
+                  <Switch>
+                    <PublicRoute
+                      isLoggedIn={isLoggedIn}
+                      path="/"
+                      exact
+                      render={(routeProps) => (
+                        <Landing
+                          {...{ setIsLoggedIn, device, ...routeProps }}
+                        />
+                      )}
+                    />
+                    <PrivateRoute
+                      isLoggedIn={isLoggedIn}
+                      path="/resetPassword"
+                      exact
+                      component={ResetPassword}
+                    />
+                    <PublicRoute
+                      isLoggedIn={isLoggedIn}
+                      path="/inviteAdmin"
+                      exact
+                      component={InviteAdmin}
+                    />
+                    <PublicRoute
+                      isLoggedIn={isLoggedIn}
+                      path="/adminSignUp"
+                      exact
+                      component={AdminSignUp}
+                    />
+                    <PublicRoute
+                      isLoggedIn={isLoggedIn}
+                      path="/register"
+                      exact
+                      component={Register}
+                    />
+                    <PublicRoute path="/mie" exact component={mie242} />
+                    <PublicRoute path="/vr" exact component={vr} />
+                    <PublicRoute path="/hamart" exact component={ham} />
+                    <Route path="/user">
+                      <Layout
+                        isLoggedIn={isLoggedIn}
+                        title="Chat"
+                        userId={userId}
+                      >
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/user/:userId/chat/:recipientId"
+                          exact
+                          component={Chat}
+                        />
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/user/:userId/chatMenu"
+                          exact
+                          render={(props) => (
+                            <ChatMenu chatList={residentList} {...props} />
+                          )}
+                        />
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/user/:userId/chat/:recipientId/sendMediaImage"
+                          exact
+                          render={(props) => (
+                            <SendMedia type={"image"} {...props}></SendMedia>
+                          )}
+                        />
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/user/:userId/chat/:recipientId/sendMediaVideo"
+                          exact
+                          render={(props) => (
+                            <SendMedia type={"video"} {...props}></SendMedia>
+                          )}
+                        />
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/user/:userId/chat/:recipientId/recordAudio/"
+                          exact
+                          component={RecordAudio}
+                        />
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/user/:userId/chat/:recipientId/sendMediaAudio"
+                          exact
+                          render={(props) => (
+                            <SendMedia type={"audio"} {...props}></SendMedia>
+                          )}
+                        />
+                      </Layout>
+                    </Route>
+                    <Route
+                      path="/:userId/chat/:recipientId/videoCall"
+                      exact
+                      render={(props) => <Call {...{ props }} />}
+                    ></Route>
+
+                    <Route path="/dashboard">
+                      <Layout
+                        isLoggedIn={isLoggedIn}
+                        title="Centivizer Dashboard"
+                        userId={userId}
+                      >
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/dashboard/data"
+                          exact
+                          render={(props) => (
+                            <DataDashboard
+                              userInfo={selectedResident}
+                              residentList={residentList}
+                              {...props}
+                            />
+                          )}
+                        />
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/dashboard/:userId/userProfile"
+                          exact
+                          component={UserProfile}
+                        />
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/dashboard/:userId/residentProfile"
+                          exact
+                          component={ResidentProfile}
+                        />
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/dashboard/profile"
+                          exact
+                          render={(props) => (
+                            <Profile
+                              setSelectedResident={setSelectedResident}
+                              residentList={residentList}
+                              {...props}
+                            />
+                          )}
+                        />
+                        <PrivateRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/dashboard/unitRegister"
+                          exact
+                          component={UnitRegister}
+                        />
+                      </Layout>
+                    </Route>
+                    <Route
+                      path="/InternalManagement"
+                      component={InternalManagement}
+                    ></Route>
+                  </Switch>
+
+                  {/* non-VR forest bathing routes */}
+                  <NonVRForestBathingRoutes />
+                </Suspense>
+
+                {/* ------------------------ Register Login ------------------------ */}
+                <Route
+                  path="/signup"
+                  element={
+                    <PublicDashboardRoute>
+                      <SignUp />
+                    </PublicDashboardRoute>
+                  }
+                />
+                <Route
+                  path="/login"
+                  element={
+                    <PublicDashboardRoute>
+                      <LogIn />
+                    </PublicDashboardRoute>
+                  }
+                />
+                <Route
+                  /* Doesn't work */
+                  path="/status"
+                  element={
+                    <PublicDashboardRoute>
+                      <SignUpStatus />
+                    </PublicDashboardRoute>
+                  }
+                />
+                <Route
+                  path="/forgotpassword"
+                  element={
+                    <PublicDashboardRoute>
+                      <ForgotPasswordSendEmail />
+                    </PublicDashboardRoute>
+                  }
+                />
+
+                {/* This page should only be accessible with a custom link sent to the user through email */}
+                <Route
+                  path="/customresetpasswordlink"
+                  element={
+                    <PublicDashboardRoute>
+                      <DashboardResetPassword />
+                    </PublicDashboardRoute>
+                  }
+                />
+
+                <Route
+                  path="/successfullyactivated"
+                  element={
+                    <PublicDashboardRoute>
+                      <SuccessfullyActivated />
+                    </PublicDashboardRoute>
+                  }
+                />
+
+                <Route
+                  path="/successfullyresetpassword"
+                  element={
+                    <PublicDashboardRoute>
+                      <SuccessfullyResetPassword />
+                    </PublicDashboardRoute>
+                  }
+                />
+
+                <Route
+                  path="/activateaccount"
+                  element={
+                    <PublicDashboardRoute>
+                      <ActivateAccount />
+                    </PublicDashboardRoute>
+                  }
+                />
+
+                {/* ------------------------ Admin Dashboard ------------------------ */}
+                <Route
+                  path="/home"
+                  element={
+                    <PublicDashboardRoute>
+                      <Home />
+                    </PublicDashboardRoute>
+                  }
+                />
+                <Route
+                  path="/usage"
+                  element={
+                    <PublicDashboardRoute>
+                      <Usage />
+                    </PublicDashboardRoute>
+                  }
+                />
+                {/*<Route
+                    path="/profile"
+                    element={
+                      <PublicDashboardRoute>
+                        <Profile />
+                      </PublicDashboardRoute>
+                    }
+                  />*/}
+                <Route
+                  path="/users"
+                  element={
+                    <PublicDashboardRoute>
+                      <Users />
+                    </PublicDashboardRoute>
+                  }
+                />
+                <Route
+                  path="/users/:rfid"
+                  element={
+                    <PublicDashboardRoute>
+                      <User />
+                    </PublicDashboardRoute>
+                  }
+                />
+                <Route
+                  path="/units"
+                  element={
+                    <PublicDashboardRoute>
+                      <Units />
+                    </PublicDashboardRoute>
+                  }
+                />
+                <Route
+                  path="/units/:unitId"
+                  element={
+                    <PublicDashboardRoute>
+                      <Unit />
+                    </PublicDashboardRoute>
+                  }
+                />
+                <Route
+                  path="/newsletter"
+                  element={
+                    <PublicDashboardRoute>
+                      <Newsletter />
+                    </PublicDashboardRoute>
+                  }
+                />
+                <Route
+                  path="/*"
+                  element={
+                    <PrivateDashboardRoute>
+                      <Private />
+                    </PrivateDashboardRoute>
+                  }
+                />
+              </Router>
+            </SocketProvider>
+          </OnlinesContext.Provider>
+        </SocketContext.Provider>
+      </div>
+    </ThemeProvider>
+  );
+};
 export default App;
-
