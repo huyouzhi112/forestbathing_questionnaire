@@ -640,6 +640,7 @@ function createTitles(entity_type, study, studyId = null) {
                 consent: "consent",
                 createdAt: "createdAt",
                 updatedAt: "updatedAt",
+                tabletId: "tabletId",
             };
         } else if (studyId === "0b02ddff-c018-4537-aec9-fea05b85e571") { // EEG
             return {
