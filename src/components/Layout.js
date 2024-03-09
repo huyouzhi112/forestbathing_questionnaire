@@ -63,12 +63,12 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
               <p className='header-title'>Centivizer</p>
             </div>
             <Menu>
-              {/* <SidebarMenuItem icon={faChartBar} title="Dashboard" linkTo="/dashboard/data" />
-              <SidebarMenuItem icon={faGamepad} title="Game" linkTo="/dashboard/data" />
-              <SidebarMenuItem icon={faUserFriends} title="Friends" linkTo="/dashboard/data" /> */}
-              <SidebarMenuItem icon={faUser} title="Profile" linkTo="/dashboard/profile" history={history} setTogged={setLeftToggled} />
-              <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/dashboard/data" history={history} setTogged={setLeftToggled} />
-              {localStorage.getItem('user_type') == 'admin' && <SidebarMenuItem icon={faCog} title="Register Unit" linkTo={`/dashboard/unitRegister`} history={history} setTogged={setLeftToggled} />}
+              {/* <SidebarMenuItem icon={faChartBar} title="Dashboard" linkTo="/video-conferencing-call/dashboard/data" />
+              <SidebarMenuItem icon={faGamepad} title="Game" linkTo="/video-conferencing-call/dashboard/data" />
+              <SidebarMenuItem icon={faUserFriends} title="Friends" linkTo="/video-conferencing-call/dashboard/data" /> */}
+              <SidebarMenuItem icon={faUser} title="Profile" linkTo="/video-conferencing-call/dashboard/profile" history={history} setTogged={setLeftToggled} />
+              <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/video-conferencing-call/dashboard/data" history={history} setTogged={setLeftToggled} />
+              {localStorage.getItem('user_type') == 'admin' && <SidebarMenuItem icon={faCog} title="Register Unit" linkTo={`/video-conferencing-call/dashboard/unitRegister`} history={history} setTogged={setLeftToggled} />}
               <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} history={history} setTogged={setLeftToggled} />
             </Menu>
           </ProSidebar>
@@ -93,7 +93,7 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
             collapsedWidth={270}
           >
             <Menu iconShape='circle'>
-              <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/dashboard/${userId}/userProfile`} history={history} setTogged={setRightToggled} />
+              <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/video-conferencing-call/dashboard/${userId}/userProfile`} history={history} setTogged={setRightToggled} />
               <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" reload={true} history={history} setTogged={setRightToggled} />
             </Menu>
           </ProSidebar>

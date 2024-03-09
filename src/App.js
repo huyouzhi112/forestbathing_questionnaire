@@ -478,157 +478,159 @@ const App = function () {
               <Router>
                 {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
                 <Suspense fallback={renderLoader()}>
-                  <Switch>
-                    <PublicRoute
-                      isLoggedIn={isLoggedIn}
-                      path="/"
-                      exact
-                      render={(routeProps) => (
-                        <Landing
-                          {...{ setIsLoggedIn, device, ...routeProps }}
-                        />
-                      )}
-                    />
-                    <PrivateRoute
-                      isLoggedIn={isLoggedIn}
-                      path="/resetPassword"
-                      exact
-                      component={ResetPassword}
-                    />
-                    <PublicRoute
-                      isLoggedIn={isLoggedIn}
-                      path="/inviteAdmin"
-                      exact
-                      component={InviteAdmin}
-                    />
-                    <PublicRoute
-                      isLoggedIn={isLoggedIn}
-                      path="/adminSignUp"
-                      exact
-                      component={AdminSignUp}
-                    />
-                    <PublicRoute
-                      isLoggedIn={isLoggedIn}
-                      path="/register"
-                      exact
-                      component={Register}
-                    />
-                    <PublicRoute path="/mie" exact component={mie242} />
-                    <PublicRoute path="/vr" exact component={vr} />
-                    <PublicRoute path="/hamart" exact component={ham} />
-                    <Route path="/user">
-                      <Layout
+                  <Route path="/video-conferencing-call">
+                    <Switch>
+                      <PublicRoute
                         isLoggedIn={isLoggedIn}
-                        title="Chat"
-                        userId={userId}
-                      >
-                        <PrivateRoute
+                        path="/video-conferencing-call"
+                        exact
+                        render={(routeProps) => (
+                          <Landing
+                            {...{ setIsLoggedIn, device, ...routeProps }}
+                          />
+                        )}
+                      />
+                      <PrivateRoute
+                        isLoggedIn={isLoggedIn}
+                        path="/video-conferencing-call/resetPassword"
+                        exact
+                        component={ResetPassword}
+                      />
+                      <PublicRoute
+                        isLoggedIn={isLoggedIn}
+                        path="/video-conferencing-call/inviteAdmin"
+                        exact
+                        component={InviteAdmin}
+                      />
+                      <PublicRoute
+                        isLoggedIn={isLoggedIn}
+                        path="/video-conferencing-call/adminSignUp"
+                        exact
+                        component={AdminSignUp}
+                      />
+                      <PublicRoute
+                        isLoggedIn={isLoggedIn}
+                        path="/video-conferencing-call/register"
+                        exact
+                        component={Register}
+                      />
+                      <PublicRoute path="/video-conferencing-call/mie" exact component={mie242} />
+                      <PublicRoute path="/video-conferencing-call/vr" exact component={vr} />
+                      <PublicRoute path="/video-conferencing-call/hamart" exact component={ham} />
+                      <Route path="/video-conferencing-call/user">
+                        <Layout
                           isLoggedIn={isLoggedIn}
-                          path="/user/:userId/chat/:recipientId"
-                          exact
-                          component={Chat}
-                        />
-                        <PrivateRoute
-                          isLoggedIn={isLoggedIn}
-                          path="/user/:userId/chatMenu"
-                          exact
-                          render={(props) => (
-                            <ChatMenu chatList={residentList} {...props} />
-                          )}
-                        />
-                        <PrivateRoute
-                          isLoggedIn={isLoggedIn}
-                          path="/user/:userId/chat/:recipientId/sendMediaImage"
-                          exact
-                          render={(props) => (
-                            <SendMedia type={"image"} {...props}></SendMedia>
-                          )}
-                        />
-                        <PrivateRoute
-                          isLoggedIn={isLoggedIn}
-                          path="/user/:userId/chat/:recipientId/sendMediaVideo"
-                          exact
-                          render={(props) => (
-                            <SendMedia type={"video"} {...props}></SendMedia>
-                          )}
-                        />
-                        <PrivateRoute
-                          isLoggedIn={isLoggedIn}
-                          path="/user/:userId/chat/:recipientId/recordAudio/"
-                          exact
-                          component={RecordAudio}
-                        />
-                        <PrivateRoute
-                          isLoggedIn={isLoggedIn}
-                          path="/user/:userId/chat/:recipientId/sendMediaAudio"
-                          exact
-                          render={(props) => (
-                            <SendMedia type={"audio"} {...props}></SendMedia>
-                          )}
-                        />
-                      </Layout>
-                    </Route>
-                    <Route
-                      path="/:userId/chat/:recipientId/videoCall"
-                      exact
-                      render={(props) => <Call {...{ props }} />}
-                    ></Route>
+                          title="Chat"
+                          userId={userId}
+                        >
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/user/:userId/chat/:recipientId"
+                            exact
+                            component={Chat}
+                          />
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/user/:userId/chatMenu"
+                            exact
+                            render={(props) => (
+                              <ChatMenu chatList={residentList} {...props} />
+                            )}
+                          />
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/user/:userId/chat/:recipientId/sendMediaImage"
+                            exact
+                            render={(props) => (
+                              <SendMedia type={"image"} {...props}></SendMedia>
+                            )}
+                          />
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/user/:userId/chat/:recipientId/sendMediaVideo"
+                            exact
+                            render={(props) => (
+                              <SendMedia type={"video"} {...props}></SendMedia>
+                            )}
+                          />
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/user/:userId/chat/:recipientId/recordAudio/"
+                            exact
+                            component={RecordAudio}
+                          />
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/user/:userId/chat/:recipientId/sendMediaAudio"
+                            exact
+                            render={(props) => (
+                              <SendMedia type={"audio"} {...props}></SendMedia>
+                            )}
+                          />
+                        </Layout>
+                      </Route>
+                      <Route
+                        path="/video-conferencing-call/:userId/chat/:recipientId/videoCall"
+                        exact
+                        render={(props) => <Call {...{ props }} />}
+                      ></Route>
 
-                    <Route path="/dashboard">
-                      <Layout
-                        isLoggedIn={isLoggedIn}
-                        title="Centivizer Dashboard"
-                        userId={userId}
-                      >
-                        <PrivateRoute
+                      <Route path="/video-conferencing-call/dashboard">
+                        <Layout
                           isLoggedIn={isLoggedIn}
-                          path="/dashboard/data"
-                          exact
-                          render={(props) => (
-                            <DataDashboard
-                              userInfo={selectedResident}
-                              residentList={residentList}
-                              {...props}
-                            />
-                          )}
-                        />
-                        <PrivateRoute
-                          isLoggedIn={isLoggedIn}
-                          path="/dashboard/:userId/userProfile"
-                          exact
-                          component={UserProfile}
-                        />
-                        <PrivateRoute
-                          isLoggedIn={isLoggedIn}
-                          path="/dashboard/:userId/residentProfile"
-                          exact
-                          component={ResidentProfile}
-                        />
-                        <PrivateRoute
-                          isLoggedIn={isLoggedIn}
-                          path="/dashboard/profile"
-                          exact
-                          render={(props) => (
-                            <Profile
-                              setSelectedResident={setSelectedResident}
-                              residentList={residentList}
-                              {...props}
-                            />
-                          )}
-                        />
-                        <PrivateRoute
-                          isLoggedIn={isLoggedIn}
-                          path="/dashboard/unitRegister"
-                          exact
-                          component={UnitRegister}
-                        />
-                      </Layout>
-                    </Route>
-                    <Route
-                      path="/InternalManagement"
-                      component={InternalManagement}
-                    ></Route>
-                  </Switch>
+                          title="Centivizer Dashboard"
+                          userId={userId}
+                        >
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/dashboard/data"
+                            exact
+                            render={(props) => (
+                              <DataDashboard
+                                userInfo={selectedResident}
+                                residentList={residentList}
+                                {...props}
+                              />
+                            )}
+                          />
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/dashboard/:userId/userProfile"
+                            exact
+                            component={UserProfile}
+                          />
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/dashboard/:userId/residentProfile"
+                            exact
+                            component={ResidentProfile}
+                          />
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/dashboard/profile"
+                            exact
+                            render={(props) => (
+                              <Profile
+                                setSelectedResident={setSelectedResident}
+                                residentList={residentList}
+                                {...props}
+                              />
+                            )}
+                          />
+                          <PrivateRoute
+                            isLoggedIn={isLoggedIn}
+                            path="/video-conferencing-call/dashboard/unitRegister"
+                            exact
+                            component={UnitRegister}
+                          />
+                        </Layout>
+                      </Route>
+                      <Route
+                        path="/video-conferencing-call/InternalManagement"
+                        component={InternalManagement}
+                      ></Route>
+                    </Switch>
+                  </Route>
 
                   {/* non-VR forest bathing routes */}
                   <NonVRForestBathingRoutes />

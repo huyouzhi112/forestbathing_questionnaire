@@ -226,9 +226,9 @@ export class Chat extends Component {
             <TouchableOpacity
               onPress={() => {
                 let url = (this.state.recipient.type && this.state.recipient.type === "unit") ?
-                  `/dashboard/${this.state.recipient.id}/residentProfile`
+                  `/video-conferencing-call/dashboard/${this.state.recipient.id}/residentProfile`
                   :
-                  `/dashboard/${this.props.match.params.userId}/residentProfile`
+                  `/video-conferencing-call/dashboard/${this.props.match.params.userId}/residentProfile`
                 this.props.history.push({
                   pathname: url,
                   state: {

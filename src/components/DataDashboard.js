@@ -88,7 +88,7 @@ const DataDashboard = ({ userInfo, residentList, history }) => {
       .then(data => {
         console.log('game data', data);
         if (data === undefined) {
-          history.push('/dashboard/profile');
+          history.push('/video-conferencing-call/dashboard/profile');
         } else {
           setResidentData(data);
           setSelectedStartTime(convertTime(data.dateDuration.startDate.split('T')[0]));
