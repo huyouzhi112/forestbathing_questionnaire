@@ -161,7 +161,7 @@ export class Chat extends Component {
     if (!file) {
       return;
     }
-    const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/sendMediaImage`
+    const url = `/video-conferencing-call/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/sendMediaImage`
     this.props.history.push({
       pathname: url,
       state: {
@@ -179,7 +179,7 @@ export class Chat extends Component {
     if (!file) {
       return;
     }
-    const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/sendMediaVideo`
+    const url = `/video-conferencing-call/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/sendMediaVideo`
     this.props.history.push({
       pathname: url,
       state: {
@@ -193,7 +193,7 @@ export class Chat extends Component {
 
   // handle upload audio
   handleUploadAudio = () => {
-    const url = `/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/recordAudio`
+    const url = `/video-conferencing-call/user/${this.props.match.params.userId}/chat/${this.props.match.params.recipientId}/recordAudio`
     this.props.history.push({
       pathname: url,
       state: {
@@ -265,7 +265,7 @@ export class Chat extends Component {
                 <TouchableOpacity
                   onPress={() => {
                     console.log("click video calling icon")
-                    this.props.history.push({ pathname: `/${localStorage.getItem('_id')}/chat/${this.props.match.params.recipientId}/videoCall` })
+                    this.props.history.push({ pathname: `/video-conferencing-call/${localStorage.getItem('_id')}/chat/${this.props.match.params.recipientId}/videoCall` })
                   }}
                   style={{ right: "2vw" }}
                 >

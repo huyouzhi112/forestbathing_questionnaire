@@ -17,7 +17,7 @@ export default function RecordAudio(props) {
         console.log("audio update", isRecording, audioData)
         if (isRecording === false && audioData && audioBlob) {
             console.log("push url")
-            let url = `/user/${params.userId}/chat/${params.recipientId}/sendMediaAudio`
+            let url = `/video-conferencing-call/user/${params.userId}/chat/${params.recipientId}/sendMediaAudio`
 
             history.push({
                 pathname: url,

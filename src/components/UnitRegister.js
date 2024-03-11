@@ -35,7 +35,7 @@ export default function RegisterScreen(props) {
     registerUnit(email.value, phone.value, unitId.value, userId)
       .then(() => {
         alert("Add unit successfully!");
-        window.location = "/"
+        window.location = "/video-conferencing-call/"
         }
       )
       .catch((error) => {

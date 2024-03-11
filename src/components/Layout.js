@@ -69,7 +69,7 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
               <SidebarMenuItem icon={faUser} title="Profile" linkTo="/video-conferencing-call/dashboard/profile" history={history} setTogged={setLeftToggled} />
               <SidebarMenuItem icon={faChartBar} title="Usage Report" linkTo="/video-conferencing-call/dashboard/data" history={history} setTogged={setLeftToggled} />
               {localStorage.getItem('user_type') == 'admin' && <SidebarMenuItem icon={faCog} title="Register Unit" linkTo={`/video-conferencing-call/dashboard/unitRegister`} history={history} setTogged={setLeftToggled} />}
-              <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/user/${userId}/chatMenu`} history={history} setTogged={setLeftToggled} />
+              <SidebarMenuItem icon={faComment} title="Chat" linkTo={`/video-conferencing-call/user/${userId}/chatMenu`} history={history} setTogged={setLeftToggled} />
             </Menu>
           </ProSidebar>
         </div>
@@ -94,7 +94,7 @@ const Layout = ({ isLoggedIn, children, title, userId }) => {
           >
             <Menu iconShape='circle'>
               <SidebarMenuItem icon={faCog} title="Profile Setting" linkTo={`/video-conferencing-call/dashboard/${userId}/userProfile`} history={history} setTogged={setRightToggled} />
-              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/" reload={true} history={history} setTogged={setRightToggled} />
+              <SidebarMenuItem onClick={() => logout()} icon={faSignOutAlt} title="Logout" linkTo="/video-conferencing-call" reload={true} history={history} setTogged={setRightToggled} />
             </Menu>
           </ProSidebar>
         </div>

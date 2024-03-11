@@ -514,9 +514,6 @@ const App = function () {
                         exact
                         component={Register}
                       />
-                      <PublicRoute path="/video-conferencing-call/mie" exact component={mie242} />
-                      <PublicRoute path="/video-conferencing-call/vr" exact component={vr} />
-                      <PublicRoute path="/video-conferencing-call/hamart" exact component={ham} />
                       <Route path="/video-conferencing-call/user">
                         <Layout
                           isLoggedIn={isLoggedIn}
@@ -625,12 +622,23 @@ const App = function () {
                           />
                         </Layout>
                       </Route>
-                      <Route
-                        path="/video-conferencing-call/InternalManagement"
-                        component={InternalManagement}
-                      ></Route>
                     </Switch>
                   </Route>
+
+                  {/* internal management routes */}
+                  <Route
+                    path="/InternalManagement"
+                    component={InternalManagement}
+                  />
+
+                  {/* HAM routes */}
+                  <PublicRoute path="/hamart" exact component={ham} />
+
+                  {/* MIE242 routes */}
+                  <PublicRoute path="/mie" exact component={mie242} />
+
+                  {/* VR forest bathing routes */}
+                  <PublicRoute path="/vr" exact component={vr} />
 
                   {/* non-VR forest bathing routes */}
                   <NonVRForestBathingRoutes />
