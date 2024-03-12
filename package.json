@@ -112,10 +112,11 @@
     "web-vitals": "^2.1.0"
   },
   "scripts": {
-    "start": "cross-env NODE_ENV=production webpack serve",
-    "build": "webpack",
+    "start": "yarn run dev",
+    "build": "cross-env NODE_ENV=production webpack",
     "server": "node server/server.js",
-    "dev": "cross-env NODE_ENV=development webpack server",
+    "dev": "cross-env NODE_ENV=development webpack serve",
+    "prod": "cross-env NODE_ENV=production webpack serve",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
