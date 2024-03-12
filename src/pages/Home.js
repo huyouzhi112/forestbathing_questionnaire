@@ -5,10 +5,10 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import Typography from "@mui/material/Typography";
 import Grid from "@mui/material/Grid";
 import { decodeToken } from "react-jwt";
-import { ReactComponent as UsersIcon } from "../../public/asset/icons/racewithme/users.svg";
-import { ReactComponent as MinutesIcon } from "../../public/asset/icons/racewithme/minutesPlay.svg";
-import { ReactComponent as TravelIcon } from "../../public/asset/icons/racewithme/distanceTraveled.svg";
-import { ReactComponent as EarthIcon } from "../../public/asset/icons/racewithme/earth.svg";
+import UsersIcon from "../../public/asset/icons/racewithme/users.svg";
+import MinutesIcon from "../../public/asset/icons/racewithme/minutesPlay.svg";
+import TravelIcon from "../../public/asset/icons/racewithme/distanceTraveled.svg";
+import EarthIcon from "../../public/asset/icons/racewithme/earth.svg";
 
 const Card = styled("div")(({ theme }) => ({
   color: COLORS.BLUE,

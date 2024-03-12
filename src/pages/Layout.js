@@ -1,7 +1,7 @@
 import React from "react";
 import { HStack, VStack, SideNav, COLORS } from "../core";
 
-import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router-dom-v5-compat";
 
 const Layout = () => {
   return (

@@ -1,4 +1,5 @@
-import { ReactComponent as LogoSVG } from "../../../public/asset/logoNew.svg";
+import React from "react";
+import LogoSVG from "../../../public/asset/logoNew.svg";
 import moleHome from "../../../public/asset/mole_home.png";
 import homePlayBackground from "../../../public/asset/home_play_background.png";
 import centivizerProducts from "../../../public/asset/centivizer_products.png";

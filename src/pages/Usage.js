@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import USAGE_REPORTS from "../backend/mockData/usageReports";
 import HOURLY_STATS from "../backend/mockData/statistics/hourlyData";
 import DAILY_STATS from "../backend/mockData/statistics/dailyData";
@@ -24,9 +24,9 @@ import MenuItem from "@mui/material/MenuItem";
 import UsageReportRow from "../components/UsageReportRow";
 import UsageStatisticsReportRow from "../components/UsageStatisticsReportRow";
 import UsageVideoReportRow from "../components/UsageVideoReportRow";
-import { ReactComponent as SortDescIcon } from "../../public/asset/icons/triangleUp.svg";
-import { ReactComponent as SortAscIcon } from "../../public/asset/icons/triangleDown.svg";
-import { ReactComponent as FilterSearchIcon } from "../../public/asset/icons/filterSearch.svg";
+import SortDescIcon from "../../public/asset/icons/triangleUp.svg";
+import SortAscIcon from "../../public/asset/icons/triangleDown.svg";
+import FilterSearchIcon from "../../public/asset/icons/filterSearch.svg";
 import {
   DownloadIcon,
   LeftArrowIcon,

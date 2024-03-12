@@ -5,6 +5,7 @@ import {
   Routes,
   Switch,
 } from "react-router-dom";
+import { CompatRouter, CompatRoute } from "react-router-dom-v5-compat";
 import "./components/style.css";
 import "@progress/kendo-theme-default/dist/all.css";
 import "react-pro-sidebar/dist/css/styles.css";
@@ -476,319 +477,335 @@ const App = function () {
           <OnlinesContext.Provider value={onlines}>
             <SocketProvider>
               <Router>
-                {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
-                <Suspense fallback={renderLoader()}>
-                  <Route path="/video-conferencing-call">
-                    <Switch>
-                      <PublicRoute
-                        isLoggedIn={isLoggedIn}
-                        path="/video-conferencing-call"
-                        exact
-                        render={(routeProps) => (
-                          <Landing
-                            {...{ setIsLoggedIn, device, ...routeProps }}
-                          />
-                        )}
-                      />
-                      <PrivateRoute
-                        isLoggedIn={isLoggedIn}
-                        path="/video-conferencing-call/resetPassword"
-                        exact
-                        component={ResetPassword}
-                      />
-                      <PublicRoute
-                        isLoggedIn={isLoggedIn}
-                        path="/video-conferencing-call/inviteAdmin"
-                        exact
-                        component={InviteAdmin}
-                      />
-                      <PublicRoute
-                        isLoggedIn={isLoggedIn}
-                        path="/video-conferencing-call/adminSignUp"
-                        exact
-                        component={AdminSignUp}
-                      />
-                      <PublicRoute
-                        isLoggedIn={isLoggedIn}
-                        path="/video-conferencing-call/register"
-                        exact
-                        component={Register}
-                      />
-                      <Route path="/video-conferencing-call/user">
-                        <Layout
+                <CompatRouter>
+                  {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
+                  <Suspense fallback={renderLoader()}>
+                    <Route path="/video-conferencing-call">
+                      <Switch>
+                        <PublicRoute
                           isLoggedIn={isLoggedIn}
-                          title="Chat"
-                          userId={userId}
-                        >
-                          <PrivateRoute
-                            isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/user/:userId/chat/:recipientId"
-                            exact
-                            component={Chat}
-                          />
-                          <PrivateRoute
-                            isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/user/:userId/chatMenu"
-                            exact
-                            render={(props) => (
-                              <ChatMenu chatList={residentList} {...props} />
-                            )}
-                          />
-                          <PrivateRoute
-                            isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/user/:userId/chat/:recipientId/sendMediaImage"
-                            exact
-                            render={(props) => (
-                              <SendMedia type={"image"} {...props}></SendMedia>
-                            )}
-                          />
-                          <PrivateRoute
-                            isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/user/:userId/chat/:recipientId/sendMediaVideo"
-                            exact
-                            render={(props) => (
-                              <SendMedia type={"video"} {...props}></SendMedia>
-                            )}
-                          />
-                          <PrivateRoute
-                            isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/user/:userId/chat/:recipientId/recordAudio/"
-                            exact
-                            component={RecordAudio}
-                          />
-                          <PrivateRoute
-                            isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/user/:userId/chat/:recipientId/sendMediaAudio"
-                            exact
-                            render={(props) => (
-                              <SendMedia type={"audio"} {...props}></SendMedia>
-                            )}
-                          />
-                        </Layout>
-                      </Route>
-                      <Route
-                        path="/video-conferencing-call/:userId/chat/:recipientId/videoCall"
-                        exact
-                        render={(props) => <Call {...{ props }} />}
-                      ></Route>
-
-                      <Route path="/video-conferencing-call/dashboard">
-                        <Layout
+                          path="/video-conferencing-call"
+                          exact
+                          render={(routeProps) => (
+                            <Landing
+                              {...{ setIsLoggedIn, device, ...routeProps }}
+                            />
+                          )}
+                        />
+                        <PrivateRoute
                           isLoggedIn={isLoggedIn}
-                          title="Centivizer Dashboard"
-                          userId={userId}
-                        >
-                          <PrivateRoute
+                          path="/video-conferencing-call/resetPassword"
+                          exact
+                          component={ResetPassword}
+                        />
+                        <PublicRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/video-conferencing-call/inviteAdmin"
+                          exact
+                          component={InviteAdmin}
+                        />
+                        <PublicRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/video-conferencing-call/adminSignUp"
+                          exact
+                          component={AdminSignUp}
+                        />
+                        <PublicRoute
+                          isLoggedIn={isLoggedIn}
+                          path="/video-conferencing-call/register"
+                          exact
+                          component={Register}
+                        />
+                        <Route path="/video-conferencing-call/user">
+                          <Layout
                             isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/dashboard/data"
-                            exact
-                            render={(props) => (
-                              <DataDashboard
-                                userInfo={selectedResident}
-                                residentList={residentList}
-                                {...props}
-                              />
-                            )}
-                          />
-                          <PrivateRoute
+                            title="Chat"
+                            userId={userId}
+                          >
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/user/:userId/chat/:recipientId"
+                              exact
+                              component={Chat}
+                            />
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/user/:userId/chatMenu"
+                              exact
+                              render={(props) => (
+                                <ChatMenu chatList={residentList} {...props} />
+                              )}
+                            />
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/user/:userId/chat/:recipientId/sendMediaImage"
+                              exact
+                              render={(props) => (
+                                <SendMedia
+                                  type={"image"}
+                                  {...props}
+                                ></SendMedia>
+                              )}
+                            />
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/user/:userId/chat/:recipientId/sendMediaVideo"
+                              exact
+                              render={(props) => (
+                                <SendMedia
+                                  type={"video"}
+                                  {...props}
+                                ></SendMedia>
+                              )}
+                            />
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/user/:userId/chat/:recipientId/recordAudio/"
+                              exact
+                              component={RecordAudio}
+                            />
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/user/:userId/chat/:recipientId/sendMediaAudio"
+                              exact
+                              render={(props) => (
+                                <SendMedia
+                                  type={"audio"}
+                                  {...props}
+                                ></SendMedia>
+                              )}
+                            />
+                          </Layout>
+                        </Route>
+                        <Route
+                          path="/video-conferencing-call/:userId/chat/:recipientId/videoCall"
+                          exact
+                          render={(props) => <Call {...{ props }} />}
+                        ></Route>
+
+                        <Route path="/video-conferencing-call/dashboard">
+                          <Layout
                             isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/dashboard/:userId/userProfile"
-                            exact
-                            component={UserProfile}
-                          />
-                          <PrivateRoute
-                            isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/dashboard/:userId/residentProfile"
-                            exact
-                            component={ResidentProfile}
-                          />
-                          <PrivateRoute
-                            isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/dashboard/profile"
-                            exact
-                            render={(props) => (
-                              <Profile
-                                setSelectedResident={setSelectedResident}
-                                residentList={residentList}
-                                {...props}
-                              />
-                            )}
-                          />
-                          <PrivateRoute
-                            isLoggedIn={isLoggedIn}
-                            path="/video-conferencing-call/dashboard/unitRegister"
-                            exact
-                            component={UnitRegister}
-                          />
-                        </Layout>
-                      </Route>
-                    </Switch>
-                  </Route>
+                            title="Centivizer Dashboard"
+                            userId={userId}
+                          >
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/dashboard/data"
+                              exact
+                              render={(props) => (
+                                <DataDashboard
+                                  userInfo={selectedResident}
+                                  residentList={residentList}
+                                  {...props}
+                                />
+                              )}
+                            />
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/dashboard/:userId/userProfile"
+                              exact
+                              component={UserProfile}
+                            />
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/dashboard/:userId/residentProfile"
+                              exact
+                              component={ResidentProfile}
+                            />
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/dashboard/profile"
+                              exact
+                              render={(props) => (
+                                <Profile
+                                  setSelectedResident={setSelectedResident}
+                                  residentList={residentList}
+                                  {...props}
+                                />
+                              )}
+                            />
+                            <PrivateRoute
+                              isLoggedIn={isLoggedIn}
+                              path="/video-conferencing-call/dashboard/unitRegister"
+                              exact
+                              component={UnitRegister}
+                            />
+                          </Layout>
+                        </Route>
+                      </Switch>
+                    </Route>
 
-                  {/* internal management routes */}
-                  <Route
-                    path="/InternalManagement"
-                    component={InternalManagement}
-                  />
+                    {/* internal management routes */}
+                    <Route
+                      path="/InternalManagement"
+                      component={InternalManagement}
+                    />
 
-                  {/* HAM routes */}
-                  <PublicRoute path="/hamart" exact component={ham} />
+                    {/* HAM routes */}
+                    <PublicRoute path="/hamart" exact component={ham} />
 
-                  {/* MIE242 routes */}
-                  <PublicRoute path="/mie" exact component={mie242} />
+                    {/* MIE242 routes */}
+                    <PublicRoute path="/mie" exact component={mie242} />
 
-                  {/* VR forest bathing routes */}
-                  <PublicRoute path="/vr" exact component={vr} />
+                    {/* VR forest bathing routes */}
+                    <PublicRoute path="/vr" exact component={vr} />
 
-                  {/* non-VR forest bathing routes */}
-                  <NonVRForestBathingRoutes />
-                </Suspense>
+                    {/* non-VR forest bathing routes */}
+                    <NonVRForestBathingRoutes />
+                  </Suspense>
 
-                {/* ------------------------ Register Login ------------------------ */}
-                <Route
-                  path="/signup"
-                  element={
-                    <PublicDashboardRoute>
-                      <SignUp />
-                    </PublicDashboardRoute>
-                  }
-                />
-                <Route
-                  path="/login"
-                  element={
-                    <PublicDashboardRoute>
-                      <LogIn />
-                    </PublicDashboardRoute>
-                  }
-                />
-                <Route
-                  /* Doesn't work */
-                  path="/status"
-                  element={
-                    <PublicDashboardRoute>
-                      <SignUpStatus />
-                    </PublicDashboardRoute>
-                  }
-                />
-                <Route
-                  path="/forgotpassword"
-                  element={
-                    <PublicDashboardRoute>
-                      <ForgotPasswordSendEmail />
-                    </PublicDashboardRoute>
-                  }
-                />
+                  {/* new 2RaceWithMe dashboard routes */}
+                  <Switch>
+                    {/* <CompatRoute /> must be in a <Switch /> */}
 
-                {/* This page should only be accessible with a custom link sent to the user through email */}
-                <Route
-                  path="/customresetpasswordlink"
-                  element={
-                    <PublicDashboardRoute>
-                      <DashboardResetPassword />
-                    </PublicDashboardRoute>
-                  }
-                />
+                    {/* ------------------------ Register Login ------------------------ */}
+                    <CompatRoute
+                      path="/signup"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <SignUp />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/login"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <LogIn />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      /* Doesn't work */
+                      path="/status"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <SignUpStatus />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/forgotpassword"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <ForgotPasswordSendEmail />
+                        </PublicDashboardRoute>
+                      )}
+                    />
 
-                <Route
-                  path="/successfullyactivated"
-                  element={
-                    <PublicDashboardRoute>
-                      <SuccessfullyActivated />
-                    </PublicDashboardRoute>
-                  }
-                />
+                    {/* This page should only be accessible with a custom link sent to the user through email */}
+                    <CompatRoute
+                      path="/customresetpasswordlink"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <DashboardResetPassword />
+                        </PublicDashboardRoute>
+                      )}
+                    />
 
-                <Route
-                  path="/successfullyresetpassword"
-                  element={
-                    <PublicDashboardRoute>
-                      <SuccessfullyResetPassword />
-                    </PublicDashboardRoute>
-                  }
-                />
+                    <CompatRoute
+                      path="/successfullyactivated"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <SuccessfullyActivated />
+                        </PublicDashboardRoute>
+                      )}
+                    />
 
-                <Route
-                  path="/activateaccount"
-                  element={
-                    <PublicDashboardRoute>
-                      <ActivateAccount />
-                    </PublicDashboardRoute>
-                  }
-                />
+                    <CompatRoute
+                      path="/successfullyresetpassword"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <SuccessfullyResetPassword />
+                        </PublicDashboardRoute>
+                      )}
+                    />
 
-                {/* ------------------------ Admin Dashboard ------------------------ */}
-                <Route
-                  path="/home"
-                  element={
-                    <PublicDashboardRoute>
-                      <Home />
-                    </PublicDashboardRoute>
-                  }
-                />
-                <Route
-                  path="/usage"
-                  element={
-                    <PublicDashboardRoute>
-                      <Usage />
-                    </PublicDashboardRoute>
-                  }
-                />
-                {/*<Route
+                    <CompatRoute
+                      path="/activateaccount"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <ActivateAccount />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+
+                    {/* ------------------------ Admin Dashboard ------------------------ */}
+                    <CompatRoute
+                      path="/home"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <Home />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/usage"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <Usage />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    {/*<CompatRoute
                     path="/profile"
-                    element={
+                      render={() => (
                       <PublicDashboardRoute>
                         <Profile />
                       </PublicDashboardRoute>
-                    }
+                    )}
                   />*/}
-                <Route
-                  path="/users"
-                  element={
-                    <PublicDashboardRoute>
-                      <Users />
-                    </PublicDashboardRoute>
-                  }
-                />
-                <Route
-                  path="/users/:rfid"
-                  element={
-                    <PublicDashboardRoute>
-                      <User />
-                    </PublicDashboardRoute>
-                  }
-                />
-                <Route
-                  path="/units"
-                  element={
-                    <PublicDashboardRoute>
-                      <Units />
-                    </PublicDashboardRoute>
-                  }
-                />
-                <Route
-                  path="/units/:unitId"
-                  element={
-                    <PublicDashboardRoute>
-                      <Unit />
-                    </PublicDashboardRoute>
-                  }
-                />
-                <Route
-                  path="/newsletter"
-                  element={
-                    <PublicDashboardRoute>
-                      <Newsletter />
-                    </PublicDashboardRoute>
-                  }
-                />
-                <Route
-                  path="/*"
-                  element={
-                    <PrivateDashboardRoute>
-                      <Private />
-                    </PrivateDashboardRoute>
-                  }
-                />
+                    <CompatRoute
+                      path="/users"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <Users />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/users/:rfid"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <User />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/units"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <Units />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/units/:unitId"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <Unit />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/newsletter"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <Newsletter />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/*"
+                      render={() => (
+                        <PrivateDashboardRoute>
+                          <Private />
+                        </PrivateDashboardRoute>
+                      )}
+                    />
+                  </Switch>
+                </CompatRouter>
               </Router>
             </SocketProvider>
           </OnlinesContext.Provider>

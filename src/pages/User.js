@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { useParams, Link } from "react-router-dom-v5-compat";
 import { TopbarNew, VStack, HStack, LineChart, BarChart } from "../core";
 import GraphDataPicker from "../components/GraphDataPicker";
 import {

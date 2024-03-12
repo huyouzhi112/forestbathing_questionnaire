@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import USERS_LIST from "../backend/mockData/usersList";
 import { TopbarNew, SearchBar, HStack } from "../core";
 import { styled } from "@mui/system";
@@ -8,9 +8,9 @@ import Pagination from "@mui/material/Pagination";
 import PaginationItem from "@mui/material/PaginationItem";
 import UserItemRow from "../components/UserItemRow";
 import { DownloadIcon } from "../../public/asset/icons/Icons.jsx";
-import { ReactComponent as SortDescIcon } from "../../public/asset/icons/triangleUp.svg";
-import { ReactComponent as SortAscIcon } from "../../public/asset/icons/triangleDown.svg";
-import { ReactComponent as FilterSearchIcon } from "../../public/asset/icons/filterSearch.svg";
+import SortDescIcon from "../../public/asset/icons/triangleUp.svg";
+import SortAscIcon from "../../public/asset/icons/triangleDown.svg";
+import FilterSearchIcon from "../../public/asset/icons/filterSearch.svg";
 
 const overallLeftRightMargin = 120;
 

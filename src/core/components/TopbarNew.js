@@ -18,10 +18,10 @@ import AccountCircle from "@mui/icons-material/AccountCircle";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import { logout } from "../../backend/user-api-calls";
 import { Link, useLocation } from "react-router-dom";
-import { ReactComponent as UsageIcon } from "../../../public/asset/icons/usage.svg";
-import { ReactComponent as TopbarUsersIcon } from "../../../public/asset/icons/topbarUsers.svg";
-import { ReactComponent as NewsletterIcon } from "../../../public/asset/icons/newsletter.svg";
-import { ReactComponent as UnitsIcon } from "../../../public/asset/icons/topbarUnits.svg";
+import UsageIcon from "../../../public/asset/icons/usage.svg";
+import TopbarUsersIcon from "../../../public/asset/icons/topbarUsers.svg";
+import NewsletterIcon from "../../../public/asset/icons/newsletter.svg";
+import UnitsIcon from "../../../public/asset/icons/topbarUnits.svg";
 
 const StyledTopbar = styled("div")({
   zIndex: 900,

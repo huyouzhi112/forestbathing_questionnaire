@@ -1,4 +1,5 @@
-import { useNavigate } from "react-router-dom";
+import React from "react";
+import { useNavigate } from "react-router-dom-v5-compat";
 import { styled } from "@mui/system";
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";

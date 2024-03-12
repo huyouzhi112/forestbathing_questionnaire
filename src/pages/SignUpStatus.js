@@ -1,5 +1,5 @@
 import React from "react";
-import { useLocation, Link } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom-v5-compat";
 import { styled } from "@mui/system";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";

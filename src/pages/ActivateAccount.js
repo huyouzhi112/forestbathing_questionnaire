@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom-v5-compat";
 import { Formik, Form } from "formik";
 import Typography from "@mui/material/Typography";
 import { VStack, COLORS, OtpInput } from "../core";
