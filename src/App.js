@@ -757,14 +757,6 @@ const App = function () {
                     )}
                   />*/}
                     <CompatRoute
-                      path="/users"
-                      render={() => (
-                        <PublicDashboardRoute>
-                          <Users />
-                        </PublicDashboardRoute>
-                      )}
-                    />
-                    <CompatRoute
                       path="/users/:rfid"
                       render={() => (
                         <PublicDashboardRoute>
@@ -773,10 +765,10 @@ const App = function () {
                       )}
                     />
                     <CompatRoute
-                      path="/units"
+                      path="/users"
                       render={() => (
                         <PublicDashboardRoute>
-                          <Units />
+                          <Users />
                         </PublicDashboardRoute>
                       )}
                     />
@@ -785,6 +777,14 @@ const App = function () {
                       render={() => (
                         <PublicDashboardRoute>
                           <Unit />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/units"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <Units />
                         </PublicDashboardRoute>
                       )}
                     />
