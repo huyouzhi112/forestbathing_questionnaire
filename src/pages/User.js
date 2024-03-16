@@ -100,7 +100,6 @@ const BackButtonRFIDBox = styled(Box)({
 
 const StyledBox = styled(Box)({
   width: "500px",
-  height: "300px",
 
   boxShadow: "0px 4px 4px 0px rgba(0, 0, 0, 0.25)",
   borderRadius: "11px",
@@ -184,7 +183,7 @@ const User = () => {
       </TopStrip>
 
       <VStack
-        alignment="center"
+        alignment="start"
         justification="space-between"
         style={{
           margin: `30px ${overallLeftRightMargin}px`,
@@ -192,7 +191,7 @@ const User = () => {
         }}
       >
         <HStack
-          alignment="center"
+          alignment="stretch"
           justification="space-between"
           style={{
             width: "100%",
@@ -242,10 +241,10 @@ const User = () => {
         </HStack>
 
         <HStack
-          alignment="center"
+          alignment="stretch"
           justification="space-between"
           style={{
-            width: "100%",
+            width: "50%",
             gap: `${cardGap}px`,
           }}
         >
@@ -279,6 +278,7 @@ const SpeedAnalysisCard = ({ speedAnalysisData }) => {
     <StyledBox>
       <VStack
         alignment="center"
+        justification="space-between"
         style={{
           fontSize: "24px",
           fontWeight: "700",
@@ -1148,7 +1148,7 @@ const FavouriteVideosCard = ({ dailyFavouriteVideosData }) => {
   });
 
   return (
-    <StyledBox style={{ width: "420px", height: "250px" }}>
+    <StyledBox>
       <VStack
         alignment="center"
         style={{

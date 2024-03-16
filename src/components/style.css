@@ -1,52 +1,70 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@700&display=swap");
 
 /* Variables for colors */
 :root {
   --primary: #237171;
-  --background3: #D2EAEA;
-  --background2: #F6F6F6;
-  --background1: #FFFFFF;
+  --background3: #d2eaea;
+  --background2: #f6f6f6;
+  --background1: #ffffff;
   --main-text: #000000;
   --icon-dark: #333333;
   --icon-light: #666666;
-  --border: #B9B9B9;
-  --online: #1B7719;
-  --offline: #E60000;
-  --read-message: #9B18EB;
+  --border: #b9b9b9;
+  --online: #1b7719;
+  --offline: #e60000;
+  --read-message: #9b18eb;
   /* Apply it with 50% opacity */
-  --popup-background: #ADADAD;
+  --popup-background: #adadad;
 }
 
 #root {
   margin: 0;
-  font-family: "Open Sans", sans-serif !important;
-  height: 100vh;
-  width: 100vw;
+  font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
+    sans-serif !important;
+}
+
+html {
+  background-color: #fff; /* Default color to remain unchanged during scrolling */
 }
 
 body {
-  height: 100%;
-  width: 100%;
   margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: scroll; /* Always show scrollbar to avoid page jumping */
 }
-.app-container {
-  height: 100%;
-  width: 100%;
-  margin: 0;
+
+/*---------------------SCROLLING-----------------------*/
+@media screen and (-webkit-min-device-pixel-ratio: 0) {
+  body {
+    background-color: inherit;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: background-color 0.5s;
+  }
+  body:hover {
+    background-color: #297f7e;
+  }
+  body::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  body::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background-color: inherit;
+  }
 }
-.rce-mbox-photo--img img {
-  max-height: 300px;
-}
+/*---------------------------------------*/
 
 body .landing-container {
   width: 100%;
   height: 95vh;
   padding-top: 5vh;
-  background-color: #FFFFFF;
+  background-color: #ffffff;
   justify-content: center;
   align-items: center;
 }
-
 
 body .landing-container .landing-logo {
   width: 30%;
@@ -69,6 +87,21 @@ body .landing-container .introduction {
   margin-top: 5px;
   font-size: min(6vh, 46px);
   font-weight: 700;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
+    monospace;
+}
+
+.app-container {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+}
+
+.rce-mbox-photo--img img {
+  max-height: 300px;
 }
 
 .login-type-container label {
@@ -105,7 +138,7 @@ body .landing-container .introduction {
   border-radius: 25%;
 }
 
-.fileUploader input{
+.fileUploader input {
   width: 0%;
   display: none;
 }
