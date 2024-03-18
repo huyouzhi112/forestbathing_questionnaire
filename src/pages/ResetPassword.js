@@ -51,17 +51,17 @@ const ResetPassword = (props) => {
       </VStack>
 
       {/* Page Title */}
-      <VStack
-        alignment="center"
-        style={{ height: "48px" }}
-        padding={{ top: 40 }}
+      <Typography
+        sx={{
+          marginTop: "35px",
+          marginBottom: "20px !important",
+          fontWeight: 700,
+          fontSize: "48px",
+          fontFamily: "Raleway",
+        }}
       >
-        <Typography
-          sx={{ fontWeight: 700, fontSize: "48px", fontFamily: "Raleway" }}
-        >
-          Reset your password
-        </Typography>
-      </VStack>
+        Reset your password
+      </Typography>
 
       <ErrorAlert errorMessage />
 

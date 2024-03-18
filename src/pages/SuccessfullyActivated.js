@@ -16,7 +16,7 @@ const SuccessfullyActivated = (props) => {
       }}
     >
       {/* 2RaceWithMe Logo */}
-      <VStack alignment="center" padding={{ top: 44 }}>
+      <VStack alignment="center" padding={{ top: 40 }}>
         <img
           src={banner}
           id="banner"
@@ -30,17 +30,17 @@ const SuccessfullyActivated = (props) => {
       </VStack>
 
       {/* Page Title */}
-      <VStack
-        alignment="center"
-        style={{ height: "48px" }}
-        padding={{ top: 40 }}
+      <Typography
+        sx={{
+          marginTop: "35px",
+          marginBottom: "20px !important",
+          fontWeight: 700,
+          fontSize: "48px",
+          fontFamily: "Raleway",
+        }}
       >
-        <Typography
-          sx={{ fontWeight: 700, fontSize: "48px", fontFamily: "Raleway" }}
-        >
-          Your account is successfully created
-        </Typography>
-      </VStack>
+        Your account is successfully created
+      </Typography>
 
       <p3>
         Now you can login to your account and explore your personalized

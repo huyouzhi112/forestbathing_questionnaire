@@ -55,19 +55,19 @@ const ActivateAccount = (props) => {
       </VStack>
 
       {/* Page Title */}
-      <VStack
-        alignment="center"
-        style={{ height: "48px" }}
-        padding={{ top: 40 }}
+      <Typography
+        sx={{
+          marginTop: "35px",
+          marginBottom: "20px !important",
+          fontWeight: 700,
+          fontSize: "48px",
+          fontFamily: "Raleway",
+        }}
       >
-        <Typography
-          sx={{ fontWeight: 700, fontSize: "48px", fontFamily: "Raleway" }}
-        >
-          Activate your account
-        </Typography>
-      </VStack>
+        Activate your account
+      </Typography>
 
-      <p3>
+      <p3 style={{ marginBottom: "5px" }}>
         We have sent a verification email to{" "}
         <strong>user's email@mail.com.</strong>
       </p3>
@@ -93,30 +93,9 @@ const ActivateAccount = (props) => {
             <Form>
               <VStack
                 gap={25}
-                padding={{ left: 200, right: 200, top: 16 }}
+                padding={{ left: 200, right: 200, top: 20 }}
                 alignment="center"
               >
-                {/* <LoginInput
-                  name="verificationCode"
-                  label="Verification Code"
-                  placeholder={"#".repeat(otpLength)}
-                  onChange={(e) => {
-                    const otp = e.target.value;
-                    const numericInput = otp.replace(/\D/g, ""); // Remove non-numeric characters
-
-                    if (numericInput.length <= otpLength) {
-                      setFieldValue("verificationCode", numericInput);
-                    }
-                  }}
-                  validate={validators.required}
-                  sx={{
-                    borderRadius: "15px",
-                    height: "45px",
-                    width: "380px",
-                    top: 4,
-                  }}
-                /> */}
-
                 <OtpInput
                   onUpdate={(otpInput) => {
                     setFieldValue("verificationCode", otpInput);
@@ -124,7 +103,7 @@ const ActivateAccount = (props) => {
                 />
               </VStack>
 
-              <VStack alignment="center" padding={{ top: 10 }}>
+              <VStack alignment="center" padding={{ top: 30 }}>
                 <Button
                   type="submit"
                   disabled={values.verificationCode.length < otpLength}

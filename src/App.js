@@ -748,14 +748,6 @@ const App = function () {
                         </PublicDashboardRoute>
                       )}
                     />
-                    {/*<CompatRoute
-                    path="/profile"
-                      render={() => (
-                      <PublicDashboardRoute>
-                        <Profile />
-                      </PublicDashboardRoute>
-                    )}
-                  />*/}
                     <CompatRoute
                       path="/users/:rfid"
                       render={() => (

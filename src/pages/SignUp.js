@@ -73,7 +73,13 @@ export default function SignUp(props) {
         </a>
       </VStack>
 
-      <VStack alignment="center" padding={{ bottom: 15, top: 17 }}>
+      <VStack
+        alignment="center"
+        style={{
+          margin: 0,
+          padding: 0,
+        }}
+      >
         <img
           src={logo}
           id="logo"
@@ -83,18 +89,23 @@ export default function SignUp(props) {
             objectFit: "scale-down",
             width: "407.64px",
             height: "304.6px",
-            marginBottom: "0px",
-            paddingBottom: "0px",
           }}
         />
       </VStack>
 
       <Grid item>
-        <VStack alignment="center" padding={{ top: 30, bottom: 15 }}>
-          <Typography variant="h1" sx={{ fontWeight: 700 }}>
-            Sign Up
-          </Typography>
-        </VStack>
+        <Typography
+          sx={{
+            marginTop: "40px",
+            marginBottom: "40px",
+            fontWeight: 700,
+            fontSize: "48px",
+            fontFamily: "Raleway",
+            textAlign: "center",
+          }}
+        >
+          Sign Up
+        </Typography>
 
         <ErrorAlert errorMessage />
 
