@@ -24,8 +24,10 @@ import MenuItem from "@mui/material/MenuItem";
 import UsageReportRow from "../components/UsageReportRow";
 import UsageStatisticsReportRow from "../components/UsageStatisticsReportRow";
 import UsageVideoReportRow from "../components/UsageVideoReportRow";
-import SortDescIcon from "../../public/asset/icons/triangleUp.svg";
-import SortAscIcon from "../../public/asset/icons/triangleDown.svg";
+import {
+  TriangleUpIcon as SortDescIcon,
+  TriangleDownIcon as SortAscIcon,
+} from "../../public/asset/icons/Icons.jsx";
 import FilterSearchIcon from "../../public/asset/icons/filterSearch.svg";
 import {
   DownloadIcon,

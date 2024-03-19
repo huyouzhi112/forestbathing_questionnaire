@@ -8,8 +8,10 @@ import Pagination from "@mui/material/Pagination";
 import PaginationItem from "@mui/material/PaginationItem";
 import UnitItemRow from "../components/UnitItemRow";
 import { DownloadIcon } from "../../public/asset/icons/Icons.jsx";
-import SortDescIcon from "../../public/asset/icons/triangleUp.svg";
-import SortAscIcon from "../../public/asset/icons/triangleDown.svg";
+import {
+  TriangleUpIcon as SortDescIcon,
+  TriangleDownIcon as SortAscIcon,
+} from "../../public/asset/icons/Icons.jsx";
 import FilterSearchIcon from "../../public/asset/icons/filterSearch.svg";
 
 const overallLeftRightMargin = 120;
