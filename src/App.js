@@ -4,6 +4,7 @@ import {
   Route,
   Routes,
   Switch,
+  Redirect,
 } from "react-router-dom";
 import { CompatRouter, CompatRoute } from "react-router-dom-v5-compat";
 import "./components/style.css";
@@ -480,6 +481,11 @@ const App = function () {
                 <CompatRouter>
                   {/* <Navbar isLoggedIn={isLoggedIn} usertype={usertype}/> */}
                   <Suspense fallback={renderLoader()}>
+                    {/* redirect to existing dashboard for now */}
+                    <Route path="/" exact>
+                      <Redirect to="/video-conferencing-call" />
+                    </Route>
+
                     <Route path="/video-conferencing-call">
                       <Switch>
                         <PublicRoute
