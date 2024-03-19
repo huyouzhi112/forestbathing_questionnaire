@@ -48,6 +48,10 @@ const StyledTab = styled(Tab)({
     fontWeight: 800,
   },
 
+  "&:focus": {
+    outline: "none",
+  },
+
   textTransform: "none",
   color: COLORS.BLACK,
   fontFamily:
@@ -512,6 +516,11 @@ const ReportTab = ({ usageReportsState }) => {
           <PaginationItem
             slots={{ previous: PrevPageButton, next: NextPageButton }}
             {...item}
+            sx={{
+              "&:focus": {
+                outline: "none",
+              },
+            }}
           />
         )}
       />
@@ -1049,6 +1058,11 @@ const StatisticsTab = ({
             <PaginationItem
               slots={{ previous: PrevPageButton, next: NextPageButton }}
               {...item}
+              sx={{
+                "&:focus": {
+                  outline: "none",
+                },
+              }}
             />
           )}
         />
@@ -1361,6 +1375,11 @@ const VideosTab = ({
             <PaginationItem
               slots={{ previous: PrevPageButton, next: NextPageButton }}
               {...item}
+              sx={{
+                "&:focus": {
+                  outline: "none",
+                },
+              }}
             />
           )}
         />

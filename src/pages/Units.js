@@ -280,6 +280,11 @@ const Units = () => {
             <PaginationItem
               slots={{ previous: PrevPageButton, next: NextPageButton }}
               {...item}
+              sx={{
+                "&:focus": {
+                  outline: "none",
+                },
+              }}
             />
           )}
         />

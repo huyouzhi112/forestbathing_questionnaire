@@ -287,6 +287,11 @@ const Users = () => {
             <PaginationItem
               slots={{ previous: PrevPageButton, next: NextPageButton }}
               {...item}
+              sx={{
+                "&:focus": {
+                  outline: "none",
+                },
+              }}
             />
           )}
         />
