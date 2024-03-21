@@ -1,0 +1,61 @@
+.stats_left {
+  height: auto;
+  width: 400px;
+  margin-top: 10px;
+  margin-right: 10px;
+  padding: 10px;
+  float: left;
+  background-color: white;
+  border-radius: 15px;
+}
+
+.stats_right {
+  height: auto;
+  width: 400px;
+  margin-top: 10px;
+  margin-left: 10px;
+  padding: 10px;
+  float: right;
+  background-color: white;
+  border-radius: 15px;
+}
+
+.leaderboard {
+  height: 20px;
+  width: 100%;
+  padding: 30px 20px;
+  font-size: 24px;
+  margin-top: 10px;
+  text-align: center;
+  border-radius: 10px;
+}
+
+.data_label_wrapper {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+}
+
+.data_label {
+  margin-bottom: 15px;
+}
+
+.stats_center {
+  height: auto;
+  width: 80%;
+  margin: 0 auto;
+  padding: 10px;
+  align-items: center;
+  text-align: center;
+  border-radius: 15px;
+}
+
+.Collapsible__trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.Collapsible__trigger.is-open svg {
+  transform: rotate(180deg);
+}

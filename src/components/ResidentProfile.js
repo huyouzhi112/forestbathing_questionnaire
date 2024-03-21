@@ -74,7 +74,7 @@ export default function ResidentProfile(props) {
             </View>
             {isOnline &&
                 <TouchableOpacity
-                    onPress={() => (history.push({ pathname: `/${localStorage.getItem('_id')}/chat/${params.userId}/videoCall` }))}
+                    onPress={() => (history.push({ pathname: `/video-conferencing-call/${localStorage.getItem('_id')}/chat/${params.userId}/videoCall` }))}
                 >
                     <View style={styles.call_btn}>
                         <FontAwesomeIcon style={{ fontSize: "3rem" }} color={"#F6F6F6"} className='icon' icon={faVideo} />

@@ -52,7 +52,7 @@ export default function AddInternalAdmin(props) {
         <div className="container-fluid justify-content-center align-itmes-center">
         <h3 className="text-center mt-5 mb-4">Add Internal Admin</h3>
         </div>
-        <form onSubmit={signupSubmit} className="row justify-content-md-center" style={{padding: '50px'}}>
+        <form onSubmit={signupSubmit} className="row justify-content-md-center" style={{padding: '0 50px'}}>
             <div className="col-6">
                 <input
                     type="text"

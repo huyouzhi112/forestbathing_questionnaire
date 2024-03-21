@@ -9,7 +9,7 @@ export default function ChatNavigation(props) {
 
     const handleClickUserPhoto = () => {
         console.log("click user photo")
-        let url = "/dashboard/" + params.userId + "/userProfile"
+        let url = "/video-conferencing-call/dashboard/" + params.userId + "/userProfile"
         history.push(url)
     }
     

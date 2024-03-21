@@ -167,7 +167,7 @@ export default function EditLocation(props) {
         <hr />
 
         <h3 className="p-3 text-center">Edit Location</h3>
-        <form onSubmit={editLocation} className="row justify-content-md-center" style={{padding: '130px'}}>
+        <form onSubmit={editLocation} className="row justify-content-md-center" style={{padding: '0 130px'}}>
         <div className="col-6">
             <select
                 className="custom-select mb-3"

@@ -26,7 +26,7 @@ export default function UserProfile(props) {
     const onLogoutPressed = () => {
         console.log("logout button pressed")
         logout()
-        window.location = '/';
+        window.location = '/video-conferencing-call/';
     }
 
     return (

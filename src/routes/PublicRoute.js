@@ -6,7 +6,7 @@ const PublicRoute = ({ isLoggedIn, component: Component, ...restProps }) => {
   
   if (isLoggedIn) {
     return (
-      <Route {...restProps} render={props => <Redirect to={`/dashboard/profile`} />} />
+      <Route {...restProps} render={props => <Redirect to={`/video-conferencing-call/dashboard/profile`} />} />
     )
   } else {
     if (Component) {
