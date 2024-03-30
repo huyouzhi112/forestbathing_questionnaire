@@ -404,7 +404,7 @@ function createTitles(entity_type, study, studyId = null) {
                 updatedAt: "updatedAt",
                 waitTime: "waitTime",
             }
-        } else if (studyId === "f9bd1341-9280-4d2c-b365-290601faaa95") { // MIE242 2023 Lab3
+        } else if (studyId === "f9bd1341-9280-4d2c-b365-290601faaa95" || studyId === "0223c4d1-f7f7-454a-8bfd-5dd784a33538	") { // MIE242 2023 Lab3 and US High School
             return {
                 studyId: "studyId",
                 cognitiveCentivizerId: "cognitiveCentivizerId",
