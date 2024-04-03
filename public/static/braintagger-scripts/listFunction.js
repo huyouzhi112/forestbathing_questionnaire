@@ -631,7 +631,7 @@ function createTitles(entity_type, study, studyId = null) {
                 waitTime: "waitTime",
             };
         }
-        else if (studyId.trim() === "Demographics") {
+        else if (studyId.trim().includes("Demographics")) {
             return {
                 userId: "userId",
                 nickname: "nickname",
@@ -641,7 +641,7 @@ function createTitles(entity_type, study, studyId = null) {
                 createdAt: "createdAt",
                 updatedAt: "updatedAt",
                 tabletId: "tabletId",
-                ipAddress: "ipAddress"
+                ipAddress: "ipAddress",
             };
         } else if (studyId === "0b02ddff-c018-4537-aec9-fea05b85e571") { // EEG
             return {
