@@ -29,8 +29,10 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda, queryParam
             if (studyId === "ddccd217-63e5-4b16-ab76-0cc09a714941") { // fetch ham data
                 response = await noBodyPostData(`${global.cognitiveresearcher}/study/ham/${studyId}`,"GET", queryParams);
             } 
-            else if (studyId.trim() === "Demographics") { //2023_Agewell_Conference_Demographics
-                response = await noBodyPostData(`cognitive-centivizer/braintagger/agewell/demographics`,"GET", queryParams)
+            else if (studyId.trim().includes("Demographics")) { //2023_Agewell_Conference_Demographics
+                studyId = studyId.trim().split('_')[1];
+                const url = `cognitive-centivizer/braintagger/agewell/demographics/${studyId}`;
+                response = await noBodyPostData(url,"GET", queryParams)
                 return response.studies
             } else { // other types
                 response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET", queryParams)
