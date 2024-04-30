@@ -34,6 +34,11 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda, queryParam
                 const url = `cognitive-centivizer/braintagger/agewell/demographics/${studyId}`;
                 response = await noBodyPostData(url,"GET", queryParams)
                 return response.studies
+            }
+            else if (studyId.trim() === "ipAddress") { // Senior Ip Address
+                const url = `cognitive-centivizer/braintagger/seniorIpAddress`;
+                response = await noBodyPostData(url,"GET", queryParams)
+                return response.results
             } else { // other types
                 response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET", queryParams)
             }
