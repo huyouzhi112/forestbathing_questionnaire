@@ -642,8 +642,21 @@ function createTitles(entity_type, study, studyId = null) {
                 updatedAt: "updatedAt",
                 tabletId: "tabletId",
                 ipAddress: "ipAddress",
+                InitialIpAddress: "InitialIpAddress",
             };
-        } else if (studyId === "0b02ddff-c018-4537-aec9-fea05b85e571") { // EEG
+        } 
+        else if (studyId.trim() === "ipAddress") {
+            return {
+                id: "id",
+                userId: "userId",
+                studyId: "studyId",
+                ipAddress: "ipAddress",
+                createdAt: "createdAt",
+                updatedAt: "updatedAt",
+            };
+        
+        }
+        else if (studyId === "0b02ddff-c018-4537-aec9-fea05b85e571") { // EEG
             return {
                 studyId: "studyId",
                 cognitiveCentivizerId: "cognitiveCentivizerId",
