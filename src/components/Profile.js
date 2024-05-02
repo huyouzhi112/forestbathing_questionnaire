@@ -14,7 +14,7 @@ const ViewButton = ({ id, type, setSelectedResident, history }) => {
     <button className="view-button" onClick={() => {
       setSelectedResident({ userId: id, userType: type });
       setTimeout(() => {
-        history.push('/dashboard/data')
+        history.push('/video-conferencing-call/dashboard/data')
       }, 0)
     }}>
       View

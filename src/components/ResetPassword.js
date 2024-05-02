@@ -14,7 +14,7 @@ export default function ResetPassword({ navigation }) {
       setEmail({ ...email, error: emailError })
       return
     }
-    window.location = "/login";
+    window.location = "/video-conferencing-call/login";
   }
 
   return (

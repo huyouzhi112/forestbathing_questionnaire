@@ -61,7 +61,7 @@ export default function RegisterScreen(props) {
       signup('EPAU', user)
         .then(() => {
           alert("sign up successfully!")
-          props.history.push('/')
+          props.history.push('/video-conferencing-call/')
         }
         )
         .catch(() => {
@@ -190,7 +190,7 @@ export default function RegisterScreen(props) {
 
         <View style={styles.bottomLinkContainer}>
           <Text>Already have an account? </Text>
-          <TouchableOpacity onPress={() => window.location = "/"}>
+          <TouchableOpacity onPress={() => window.location = "/video-conferencing-call/"}>
             <Text style={styles.link}>Login instead</Text>
           </TouchableOpacity>
         </View>

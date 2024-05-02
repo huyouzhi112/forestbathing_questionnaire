@@ -248,7 +248,7 @@ export default function EditUnit(props) {
                 <hr />
 
                 <h3 className="p-3 text-center">Edit Unit</h3>
-                <form onSubmit={editUnit} className="row justify-content-md-center" style={{ padding: '100px' }}>
+                <form onSubmit={editUnit} className="row justify-content-md-center" style={{ padding: '0 100px' }}>
                     <div className="col-6">
                         <select
                             className="custom-select mb-3"

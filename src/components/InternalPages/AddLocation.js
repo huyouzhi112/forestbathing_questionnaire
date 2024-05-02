@@ -12,6 +12,8 @@ export default function AddLocation(props) {
     const [city, setCity] = useState("");
     const [street, setStreet] = useState("");
     const [postcode, setPostcode] = useState("");
+    const [locationType, setLocationType] = useState("");
+
 
     let countries = getCountries();
 
@@ -40,7 +42,8 @@ export default function AddLocation(props) {
                     "province": province,
                     "city": city,
                     "detailed_address": street,
-                    "postcode": postcode
+                    "postcode": postcode,
+                    "location_type": locationType
                 })
             })
 
@@ -63,7 +66,7 @@ export default function AddLocation(props) {
         <div className="container-fluid justify-content-center align-itmes-center">
         <h3 className="text-center mt-5 mb-4">Add Location</h3>
         </div>
-        <form onSubmit={addLocation} className="row justify-content-md-center" style={{padding: '100px'}}>
+        <form onSubmit={addLocation} className="row justify-content-md-center" style={{padding: '0 100px'}}>
             <div className="col-6">
                 <input
                     type="text"
@@ -150,6 +153,19 @@ export default function AddLocation(props) {
                         setPostcode(e.target.value);
                     }}
                 />
+                <select 
+                    placeholder='Location Type'
+                    id="locationType" 
+                    className="custom-select mb-3"
+                    onChange={(e) => {
+                        setLocationType(e.target.value);
+                    }}
+                >
+                    <option>Choose location type</option>
+                    <option>2RaceWithMe</option>
+                    <option>Braintagger</option>
+                    <option>Both</option>
+                </select>
                 <input type="submit" className="btn btn-success w-100" value="Add Location" />
           </div>
         </form>

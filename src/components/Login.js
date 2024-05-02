@@ -39,7 +39,7 @@ export default function Login(props) {
                 setUsername({ value: '', error: '' })
                 setPassword({ value: '', error: '' })
                 // Do not need this option because after login, setIsLoggedIn is true then it will be redirect by the PublicRoute
-                // const url = `/user/${data.user.id}/chatMenu`
+                // const url = `/video-conferencing-call/user/${data.user.id}/chatMenu`
                 // props.history.push(url)
                 props.setIsLoggedIn(true)
             })
@@ -121,7 +121,7 @@ export default function Login(props) {
 
             <View style={styles.bottomLinkContainer}>
                 <Text>Don’t have an account? </Text>
-                <TouchableOpacity onPress={() => window.location = "/Register"}
+                <TouchableOpacity onPress={() => window.location = "/video-conferencing-call/register"}
                 >
                     <Text style={styles.link}>Make a new account</Text>
                 </TouchableOpacity>

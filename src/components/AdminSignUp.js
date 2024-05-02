@@ -62,7 +62,7 @@ export default function RegisterScreen(props) {
       signup('admin', user)
         .then(() => {
           alert("sign up successfully!")
-          props.history.push('/')
+          props.history.push('/video-conferencing-call/')
         }
         )
         .catch((e) => {
@@ -79,7 +79,7 @@ export default function RegisterScreen(props) {
 
   const handleInvalid = () => {
     alert("Invalid or expired Link, please contact centivizer")
-    window.location = '/'
+    window.location = '/video-conferencing-call/'
   }
 
   // Check if the query string is valid
@@ -219,7 +219,7 @@ export default function RegisterScreen(props) {
 
         <View style={styles.bottomLinkContainer}>
           <Text>Already have an account? </Text>
-          <TouchableOpacity onPress={() => window.location = "/"}>
+          <TouchableOpacity onPress={() => window.location = "/video-conferencing-call/"}>
             <Text style={styles.link}>Login instead</Text>
           </TouchableOpacity>
         </View>

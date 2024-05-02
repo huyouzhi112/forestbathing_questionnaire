@@ -6,8 +6,6 @@ export default function EditLTCAdmin(props) {
     const [adminEmail, setAdminEmail] = useState("");
     const [location, setLocation] = useState("");
     const [adminType, setAdminType] = useState("");
-    const [gameType, setGameType] = useState("");
-
     const [locations, setLocations] = useState([])
 
     const getLocationAcronymn = async (id) => {
@@ -65,7 +63,6 @@ export default function EditLTCAdmin(props) {
       let updateFields = {}
       location && (updateFields["locationId"] = location);
       adminType && (updateFields["admin_type"] = adminType);
-      gameType && (updateFields["game_type"] = gameType);
 
       let data = {}
       adminEmail && (data["email"] = adminEmail);
@@ -95,6 +92,7 @@ export default function EditLTCAdmin(props) {
           let responseJson = await response.json();
           if (responseJson.success) {
                 alert(responseJson.message)
+                getAdmins();
           } else {
                 alert(responseJson.message)
           }
@@ -140,7 +138,6 @@ export default function EditLTCAdmin(props) {
               <th>Verified</th>
               <th>Admin Type</th>
               <th>Location(Acronym)</th>
-              <th>Game Type</th>
             </tr>
           </thead>
           <tbody>
@@ -156,7 +153,6 @@ export default function EditLTCAdmin(props) {
                     <td>{item.verified}</td>
                     <td>{item.admin_type}</td>
                     <td>{item.acronym}</td>
-                    <td>{item.game_type}</td>
                   </tr>
                 ))}
           </tbody>
@@ -164,7 +160,7 @@ export default function EditLTCAdmin(props) {
         <hr />
         </div>
         <h3 className="p-3 text-center">Edit Admin</h3>
-        <form onSubmit={updateAdmin} className="row justify-content-md-center" style={{padding: '50px'}}>
+        <form onSubmit={updateAdmin} className="row justify-content-md-center" style={{padding: '0 50px'}}>
         <div className="col-6">
             <select
                 className="custom-select mb-3"
@@ -206,19 +202,6 @@ export default function EditLTCAdmin(props) {
                     locations.map((x,y) => 
                         <option key={y} value={x["location_id"]}>{x["acronym"]}</option> )
                     }
-            </select>
-            <select 
-                    placeholder='Game Type'
-                    id="gameType" 
-                    className="custom-select mb-3"
-                    onChange={(e) => {
-                        setGameType(e.target.value);
-                    }}
-                >
-                    <option>Choose game type</option>
-                    <option value="RWM">2RaceWithMe</option>
-                    <option>Braintagger</option>
-                    <option>Both</option>
             </select>
                 <input type="submit" className="btn btn-primary w-100" value="UPDATE" />
             </div>
