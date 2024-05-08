@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import getCountries from '../../../public/static/countries';
 
 export default function EditUnit(props) {
     const [unitId, setUnitId] = useState("");
@@ -96,7 +95,7 @@ export default function EditUnit(props) {
             const filteredUnits = unitArr.filter(unit => unit.location_id === selectedLocationId);
             setSelectedLocationUnits(filteredUnits);
         }
-        setCurrentPage(1); // Reset current page when location changes
+        setCurrentPage(1); 
     };
 
     const editUnit = async (event) => {
@@ -235,12 +234,12 @@ export default function EditUnit(props) {
                         Previous
                     </button>
                     <div className="m-1">
-                        Page {currentPage} of {Math.ceil(selectedLocationUnits.length / itemsPerPage)}
+                        Page {currentPage} of {Math.max(1, Math.ceil(selectedLocationUnits.length / itemsPerPage))}
                     </div>
                     <button
                         className="btn btn-primary m-1"
                         onClick={() => setCurrentPage(currentPage + 1)}
-                        disabled={currentPage === Math.ceil(selectedLocationUnits.length / itemsPerPage)}
+                        disabled={currentPage === Math.max(1, Math.ceil(selectedLocationUnits.length / itemsPerPage))}
                     >
                         Next
                     </button>
@@ -248,7 +247,7 @@ export default function EditUnit(props) {
                 <hr />
 
                 <h3 className="p-3 text-center">Edit Unit</h3>
-                <form onSubmit={editUnit} className="row justify-content-md-center" style={{ padding: '0 100px' }}>
+                <form onSubmit={editUnit} className="row justify-content-md-center" style={{ padding: '100px' }}>
                     <div className="col-6">
                         <select
                             className="custom-select mb-3"
