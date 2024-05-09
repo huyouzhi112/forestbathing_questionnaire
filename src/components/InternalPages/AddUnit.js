@@ -115,7 +115,7 @@ export default function AddUnit(props) {
             <div className="container-fluid justify-content-center align-items-center">
                 <h3 className="text-center mt-5 mb-4">Add Unit</h3>
             </div>
-            <form onSubmit={onSubmit} className="row justify-content-md-center" style={{ padding: '0 100px' }}>
+            <form onSubmit={onSubmit} className="row justify-content-md-center" style={{ padding: '100px' }}>
                 <div className="col-6">
                     <input
                         type="text"
