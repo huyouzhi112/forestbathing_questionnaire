@@ -11,6 +11,8 @@ export default function EditInternalAdmin(props) {
     const [newFirstName, setNewFirstName] = useState("");
     const [newLastName, setNewLastName] = useState("");
     const [newIsActive, setNewIsActive] =  useState("");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(5);
 
     async function getCentivizerAdmin() {
         try {
@@ -99,6 +101,11 @@ export default function EditInternalAdmin(props) {
         }
     }
     
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const currentItems = adminArr.slice(indexOfFirstItem, indexOfLastItem);
+
+    const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
     return (
         <>
@@ -115,9 +122,7 @@ export default function EditInternalAdmin(props) {
             </tr>
           </thead>
           <tbody>
-            {adminArr &&
-              adminArr
-                .map((item) => (
+            {currentItems.map((item) => (
                   <tr key={item.username}>
                     <td>{item.username}</td>
                     <td>{item.email}</td>
@@ -128,12 +133,31 @@ export default function EditInternalAdmin(props) {
                 ))}
           </tbody>
         </table>
+        <div className="d-flex justify-content-center">
+                <button
+                    className="btn btn-primary m-1"
+                    onClick={() => paginate(currentPage - 1)}
+                    disabled={currentPage === 1}
+                >
+                    Previous
+                </button>
+                <div className="m-1">
+                    Page {currentPage} of {Math.max(1, Math.ceil(adminArr.length / itemsPerPage))}
+                </div>
+                <button
+                    className="btn btn-primary m-1"
+                    onClick={() => paginate(currentPage + 1)}
+                    disabled={currentPage === Math.max(1, Math.ceil(adminArr.length / itemsPerPage))}
+                >
+                    Next
+                </button>
+        </div>
         <hr />
 
         <div className="container-fluid justify-content-center align-itmes-center">
         <h3 className="p-3 text-center">Edit Admin</h3>
         </div>
-        <form onSubmit={editSubmit} className="row justify-content-md-center" style={{padding: '0 50px'}}>
+        <form onSubmit={editSubmit} className="row justify-content-md-center" style={{padding: '50px'}}>
         <div className="col-6">
             <select
                 className="custom-select mb-3"

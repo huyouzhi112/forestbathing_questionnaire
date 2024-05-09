@@ -6,7 +6,9 @@ export default function EditLTCAdmin(props) {
     const [adminEmail, setAdminEmail] = useState("");
     const [location, setLocation] = useState("");
     const [adminType, setAdminType] = useState("");
-    const [locations, setLocations] = useState([])
+    const [locations, setLocations] = useState([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(5);
 
     const getLocationAcronymn = async (id) => {
       let loc = await fetch(global.config.BACKEND_URL + "getLocation/" + id
@@ -124,10 +126,17 @@ export default function EditLTCAdmin(props) {
       }
   }
 
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const currentItems = adminArr.slice(indexOfFirstItem, indexOfLastItem);
+
+    const paginate = (pageNumber) => setCurrentPage(pageNumber);
+
     return (
         <>
         <div className="container">
         <h3 className="p-3 text-center">External Admins</h3>
+        </div>
         <table className="table table-striped table-bordered">
           <thead>
             <tr>
@@ -141,10 +150,7 @@ export default function EditLTCAdmin(props) {
             </tr>
           </thead>
           <tbody>
-            {adminArr &&
-              adminArr
-                .map((item) => (
-                  
+            {currentItems.map((item) => (
                   <tr key={item.id}>
                     <td>{item.username}</td>
                     <td>{item.first_name}</td>
@@ -157,10 +163,28 @@ export default function EditLTCAdmin(props) {
                 ))}
           </tbody>
         </table>
-        <hr />
+        <div className="d-flex justify-content-center">
+                <button
+                    className="btn btn-primary m-1"
+                    onClick={() => paginate(currentPage - 1)}
+                    disabled={currentPage === 1}
+                >
+                    Previous
+                </button>
+                <div className="m-1">
+                    Page {currentPage} of {Math.max(1, Math.ceil(adminArr.length / itemsPerPage))}
+                </div>
+                <button
+                    className="btn btn-primary m-1"
+                    onClick={() => paginate(currentPage + 1)}
+                    disabled={currentPage === Math.max(1, Math.ceil(adminArr.length / itemsPerPage))}
+                >
+                    Next
+                </button>
         </div>
+                <hr />
         <h3 className="p-3 text-center">Edit Admin</h3>
-        <form onSubmit={updateAdmin} className="row justify-content-md-center" style={{padding: '0 50px'}}>
+        <form onSubmit={updateAdmin} className="row justify-content-md-center" style={{padding: '50px'}}>
         <div className="col-6">
             <select
                 className="custom-select mb-3"
