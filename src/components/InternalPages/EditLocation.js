@@ -16,6 +16,8 @@ export default function EditLocation(props) {
     const [locationId, setLocationId] = useState("");
     const [locationIdDel, setLocationIdDel] = useState("");
     const [locationType, setLocationType] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(5);
 
     let countries = getCountries();
 
@@ -121,6 +123,12 @@ export default function EditLocation(props) {
         }
     }
 
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const currentItems = locArr.slice(indexOfFirstItem, indexOfLastItem);
+
+    const paginate = (pageNumber) => setCurrentPage(pageNumber);
+
     return (
         
         <>
@@ -144,9 +152,7 @@ export default function EditLocation(props) {
             </tr>
           </thead>
           <tbody>
-            {locArr &&
-              locArr
-                .map((item) => (
+            {currentItems.map((item) => (
                   <tr key={item.location_id}>
                     <td>{item.location_id}</td>
                     <td>{item.company}</td>
@@ -164,10 +170,28 @@ export default function EditLocation(props) {
                 ))}
           </tbody>
         </table>
+        <div className="d-flex justify-content-center">
+                <button
+                    className="btn btn-primary m-1"
+                    onClick={() => paginate(currentPage - 1)}
+                    disabled={currentPage === 1}
+                >
+                    Previous
+                </button>
+                <div className="m-1">
+                    Page {currentPage} of {Math.max(1, Math.ceil(locArr.length / itemsPerPage))}
+                </div>
+                <button
+                    className="btn btn-primary m-1"
+                    onClick={() => paginate(currentPage + 1)}
+                    disabled={currentPage === Math.max(1, Math.ceil(locArr.length / itemsPerPage))}
+                >
+                    Next
+                </button>
+        </div>
         <hr />
-
-        <h3 className="p-3 text-center">Edit Location</h3>
-        <form onSubmit={editLocation} className="row justify-content-md-center" style={{padding: '0 130px'}}>
+        <h3 className="p-3 text-center" style={{marginBottom: '50px'}}>Edit Location</h3>
+        <form onSubmit={editLocation} className="row justify-content-md-center" style={{padding: '120px'}}>
         <div className="col-6">
             <select
                 className="custom-select mb-3"
