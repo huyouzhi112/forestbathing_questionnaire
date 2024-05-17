@@ -196,7 +196,7 @@ const NextPageButton = () => {
   return "Next page";
 };
 
-const Usage = () => {
+const Usage = ({ notificationsCount, setNotificationsCount }) => {
   const [selectedTab, setSelectedTab] = useState(0);
   const [usageReports, setUsageReports] = useState([]);
   const [hourlyStats, setHourlyStats] = useState([]);
@@ -333,7 +333,7 @@ const Usage = () => {
 
   return (
     <>
-      <TopbarNew />
+      <TopbarNew notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
 
       <StyledTabs
         value={selectedTab}
@@ -913,18 +913,18 @@ const StatisticsTab = ({
               backgroundColor: "#E6E6E6",
               cursor:
                 (barChartTimeframe === "Hourly" && currentDayIdx === 0) ||
-                (barChartTimeframe === "Daily" && currentWeekIdx === 0) ||
-                (barChartTimeframe === "Weekly" && currentMonthIdx === 0) ||
-                (barChartTimeframe === "Monthly" && currentYearIdx === 0) ||
-                (barChartTimeframe === "Quarterly" && currentYearIdx === 0)
+                  (barChartTimeframe === "Daily" && currentWeekIdx === 0) ||
+                  (barChartTimeframe === "Weekly" && currentMonthIdx === 0) ||
+                  (barChartTimeframe === "Monthly" && currentYearIdx === 0) ||
+                  (barChartTimeframe === "Quarterly" && currentYearIdx === 0)
                   ? "auto"
                   : "pointer",
               opacity:
                 (barChartTimeframe === "Hourly" && currentDayIdx === 0) ||
-                (barChartTimeframe === "Daily" && currentWeekIdx === 0) ||
-                (barChartTimeframe === "Weekly" && currentMonthIdx === 0) ||
-                (barChartTimeframe === "Monthly" && currentYearIdx === 0) ||
-                (barChartTimeframe === "Quarterly" && currentYearIdx === 0)
+                  (barChartTimeframe === "Daily" && currentWeekIdx === 0) ||
+                  (barChartTimeframe === "Weekly" && currentMonthIdx === 0) ||
+                  (barChartTimeframe === "Monthly" && currentYearIdx === 0) ||
+                  (barChartTimeframe === "Quarterly" && currentYearIdx === 0)
                   ? 0.5
                   : 1,
             }}
@@ -955,27 +955,27 @@ const StatisticsTab = ({
               cursor:
                 (barChartTimeframe === "Hourly" &&
                   currentDayIdx >= hourlyStats.length - 1) ||
-                (barChartTimeframe === "Daily" &&
-                  currentWeekIdx >= dailyStats.length - 1) ||
-                (barChartTimeframe === "Weekly" &&
-                  currentMonthIdx >= weeklyStats.length - 1) ||
-                (barChartTimeframe === "Monthly" &&
-                  currentYearIdx >= monthlyStats.length - 1) ||
-                (barChartTimeframe === "Quarterly" &&
-                  currentYearIdx >= quarterlyStats.length - 1)
+                  (barChartTimeframe === "Daily" &&
+                    currentWeekIdx >= dailyStats.length - 1) ||
+                  (barChartTimeframe === "Weekly" &&
+                    currentMonthIdx >= weeklyStats.length - 1) ||
+                  (barChartTimeframe === "Monthly" &&
+                    currentYearIdx >= monthlyStats.length - 1) ||
+                  (barChartTimeframe === "Quarterly" &&
+                    currentYearIdx >= quarterlyStats.length - 1)
                   ? "auto"
                   : "pointer",
               opacity:
                 (barChartTimeframe === "Hourly" &&
                   currentDayIdx >= hourlyStats.length - 1) ||
-                (barChartTimeframe === "Daily" &&
-                  currentWeekIdx >= dailyStats.length - 1) ||
-                (barChartTimeframe === "Weekly" &&
-                  currentMonthIdx >= weeklyStats.length - 1) ||
-                (barChartTimeframe === "Monthly" &&
-                  currentYearIdx >= monthlyStats.length - 1) ||
-                (barChartTimeframe === "Quarterly" &&
-                  currentYearIdx >= quarterlyStats.length - 1)
+                  (barChartTimeframe === "Daily" &&
+                    currentWeekIdx >= dailyStats.length - 1) ||
+                  (barChartTimeframe === "Weekly" &&
+                    currentMonthIdx >= weeklyStats.length - 1) ||
+                  (barChartTimeframe === "Monthly" &&
+                    currentYearIdx >= monthlyStats.length - 1) ||
+                  (barChartTimeframe === "Quarterly" &&
+                    currentYearIdx >= quarterlyStats.length - 1)
                   ? 0.5
                   : 1,
             }}

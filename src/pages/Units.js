@@ -145,7 +145,7 @@ const NextPageButton = () => {
   return "Next page";
 };
 
-const Units = () => {
+const Units = ({ notificationsCount, setNotificationsCount }) => {
   const [unitsList, setUnitsList] = useState([]);
   const [sortedByRecentTimePlayed, setSortedByRecentTimePlayed] =
     useState(true);
@@ -180,7 +180,7 @@ const Units = () => {
 
   return (
     <>
-      <TopbarNew />
+      <TopbarNew notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
 
       <DownloadButtonStrip>
         <DownloadButtonBox>

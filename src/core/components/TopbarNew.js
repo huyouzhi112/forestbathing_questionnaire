@@ -22,6 +22,7 @@ import UsageIcon from "../../../public/asset/icons/usage.svg";
 import TopbarUsersIcon from "../../../public/asset/icons/topbarUsers.svg";
 import NewsletterIcon from "../../../public/asset/icons/newsletter.svg";
 import UnitsIcon from "../../../public/asset/icons/topbarUnits.svg";
+import Divider from '@mui/material/Divider';
 
 const StyledTopbar = styled("div")({
   zIndex: 900,
@@ -75,7 +76,7 @@ const ProfileButton = styled(Button)({
   padding: 0,
 });
 
-export const TopbarNew = ({ subtitle, h1, back }) => {
+export const TopbarNew = ({ notificationsCount, setNotificationsCount, subtitle, h1, back }) => {
   const location = useLocation();
   const mobile = useMediaQuery(BREAK.mdDown);
   const firstName = localStorage.getItem("first_name") || "John";
@@ -85,7 +86,7 @@ export const TopbarNew = ({ subtitle, h1, back }) => {
     firstName && lastName ? `${firstName} ${lastName.charAt(0)}` + "." : email;
   const profilePicture = localStorage.getItem("profile_picture") || "";
 
-  const [notificationsCount, setNotificationsCount] = useState(5);
+
 
   const [profileAnchor, setProfileAnchor] = useState(null);
   const isProfileOpen = Boolean(profileAnchor);
@@ -211,7 +212,7 @@ export const TopbarNew = ({ subtitle, h1, back }) => {
                 whiteSpace: "nowrap",
               }}
             >
-              <Link to="/">
+              <Link to="/home">
                 <Logo
                   height="65"
                   width="65"
@@ -357,14 +358,16 @@ export const TopbarNew = ({ subtitle, h1, back }) => {
                   anchorEl={profileAnchor}
                   open={isProfileOpen}
                   onClose={handleProfileClose}
-                  style={{
+                  sx={{
                     flexShrink: 0,
-                    borderRadius: "0px 0px 20px 20px",
+                    borderRadius: "2em",
                     boxShadow: "0px 4px 4px 0px rgba(0, 0, 0, 0.25)",
                   }}
                 >
                   <MenuItem>User Info</MenuItem>
+                  <Divider />
                   <MenuItem>Manage Account</MenuItem>
+                  <Divider />
                   <MenuItem onClick={() => setSignOutModalOpen(true)}>
                     Sign out
                   </MenuItem>
@@ -373,7 +376,7 @@ export const TopbarNew = ({ subtitle, h1, back }) => {
             </Box>
           </Toolbar>
         </AppBar>
-      </StyledTopbar>
+      </StyledTopbar >
     </>
   );
 };

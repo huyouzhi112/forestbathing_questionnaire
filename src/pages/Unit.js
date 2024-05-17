@@ -106,9 +106,10 @@ const StyledBox = styled(Box)({
   borderTop: "1px solid #0000001A",
 
   padding: "40px",
+  alignContent: "center"
 });
 
-const Unit = () => {
+const Unit = ({ notificationsCount, setNotificationsCount }) => {
   const { unitId } = useParams();
   const [speedAnalysisData, setSpeedAnalysisData] = useState([]);
 
@@ -153,7 +154,7 @@ const Unit = () => {
 
   return (
     <>
-      <TopbarNew />
+      <TopbarNew notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
 
       <TopStrip>
         <BackButtonUnitIdBox>
@@ -183,7 +184,7 @@ const Unit = () => {
 
       <VStack
         alignment="start"
-        justification="space-between"
+        justification="center"
         style={{
           margin: `30px ${overallLeftRightMargin}px`,
           gap: "30px",
@@ -191,7 +192,7 @@ const Unit = () => {
       >
         <HStack
           alignment="stretch"
-          justification="space-between"
+          justification="center"
           style={{
             width: "100%",
             gap: `${cardGap}px`,
@@ -213,7 +214,7 @@ const Unit = () => {
 
         <HStack
           alignment="center"
-          justification="space-between"
+          justification="center"
           style={{
             width: "100%",
             gap: `${cardGap}px`,
@@ -240,10 +241,10 @@ const Unit = () => {
         </HStack>
 
         <HStack
-          alignment="stretch"
-          justification="space-between"
+          alignment="center"
+          justification="center"
           style={{
-            width: "50%",
+            width: "100%",
             gap: `${cardGap}px`,
           }}
         >
@@ -567,8 +568,8 @@ const MinutesPlayedCard = ({
             selectedTimeframeType === "week"
               ? formattedDailyMinutesPlayedData
               : selectedTimeframeType === "month"
-              ? formattedWeeklyMinutesPlayedData
-              : formattedMonthlyMinutesPlayedData
+                ? formattedWeeklyMinutesPlayedData
+                : formattedMonthlyMinutesPlayedData
           }
           chartOptions={{
             scales: {
@@ -841,8 +842,8 @@ const DistancePedalledCard = ({
             selectedTimeframeType === "week"
               ? formattedDailyDistancePedalledData
               : selectedTimeframeType === "month"
-              ? formattedWeeklyDistancePedalledData
-              : formattedMonthlyDistancePedalledData
+                ? formattedWeeklyDistancePedalledData
+                : formattedMonthlyDistancePedalledData
           }
           chartOptions={{
             scales: {
@@ -1084,8 +1085,8 @@ const AverageSpeedCard = ({
             selectedTimeframeType === "week"
               ? formattedDailyAverageSpeedData
               : selectedTimeframeType === "month"
-              ? formattedWeeklyAverageSpeedData
-              : formattedMonthlyAverageSpeedData
+                ? formattedWeeklyAverageSpeedData
+                : formattedMonthlyAverageSpeedData
           }
           chartOptions={{
             scales: {
@@ -1194,7 +1195,7 @@ const FavouriteVideosCard = ({ dailyFavouriteVideosData }) => {
           }}
         />
       </VStack>
-    </StyledBox>
+    </StyledBox >
   );
 };
 

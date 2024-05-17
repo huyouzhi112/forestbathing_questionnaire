@@ -470,6 +470,7 @@ const App = function () {
       }),
     []
   );
+  const [notificationsCount, setNotificationsCount] = useState(5);
 
   return (
     <ThemeProvider theme={theme}>
@@ -742,7 +743,7 @@ const App = function () {
                       path="/home"
                       render={() => (
                         <PublicDashboardRoute>
-                          <Home />
+                          <Home notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
                         </PublicDashboardRoute>
                       )}
                     />
@@ -750,7 +751,7 @@ const App = function () {
                       path="/usage"
                       render={() => (
                         <PublicDashboardRoute>
-                          <Usage />
+                          <Usage notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
                         </PublicDashboardRoute>
                       )}
                     />
@@ -758,7 +759,7 @@ const App = function () {
                       path="/users/:rfid"
                       render={() => (
                         <PublicDashboardRoute>
-                          <User />
+                          <User notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
                         </PublicDashboardRoute>
                       )}
                     />
@@ -766,7 +767,7 @@ const App = function () {
                       path="/users"
                       render={() => (
                         <PublicDashboardRoute>
-                          <Users />
+                          <Users notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
                         </PublicDashboardRoute>
                       )}
                     />
@@ -774,7 +775,7 @@ const App = function () {
                       path="/units/:unitId"
                       render={() => (
                         <PublicDashboardRoute>
-                          <Unit />
+                          <Unit notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
                         </PublicDashboardRoute>
                       )}
                     />
@@ -782,7 +783,7 @@ const App = function () {
                       path="/units"
                       render={() => (
                         <PublicDashboardRoute>
-                          <Units />
+                          <Units notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
                         </PublicDashboardRoute>
                       )}
                     />
@@ -790,7 +791,7 @@ const App = function () {
                       path="/newsletter"
                       render={() => (
                         <PublicDashboardRoute>
-                          <Newsletter />
+                          <Newsletter notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
                         </PublicDashboardRoute>
                       )}
                     />

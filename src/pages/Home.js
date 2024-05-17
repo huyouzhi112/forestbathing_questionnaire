@@ -60,7 +60,7 @@ const HomeCard = ({ title, body, img }) => (
   </Card>
 );
 
-const Home = () => {
+const Home = ({ notificationsCount, setNotificationsCount }) => {
   const mobile = useMediaQuery(BREAK.mdDown);
   const firstName = localStorage.getItem("first_name");
   const lastName = localStorage.getItem("last_name");
@@ -93,7 +93,7 @@ const Home = () => {
 
   return (
     <>
-      <TopbarNew />
+      <TopbarNew notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
 
       <VStack
         justification="center"

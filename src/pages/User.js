@@ -108,7 +108,7 @@ const StyledBox = styled(Box)({
   padding: "40px",
 });
 
-const User = () => {
+const User = ({ notificationsCount, setNotificationsCount }) => {
   const { rfid } = useParams();
   const [speedAnalysisData, setSpeedAnalysisData] = useState([]);
 
@@ -153,7 +153,7 @@ const User = () => {
 
   return (
     <>
-      <TopbarNew />
+      <TopbarNew notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
 
       <TopStrip>
         <BackButtonRFIDBox>
@@ -184,7 +184,7 @@ const User = () => {
 
       <VStack
         alignment="start"
-        justification="space-between"
+        justification="center"
         style={{
           margin: `30px ${overallLeftRightMargin}px`,
           gap: "30px",
@@ -192,7 +192,7 @@ const User = () => {
       >
         <HStack
           alignment="stretch"
-          justification="space-between"
+          justification="center"
           style={{
             width: "100%",
             gap: `${cardGap}px`,
@@ -214,7 +214,7 @@ const User = () => {
 
         <HStack
           alignment="center"
-          justification="space-between"
+          justification="center"
           style={{
             width: "100%",
             gap: `${cardGap}px`,
@@ -241,10 +241,10 @@ const User = () => {
         </HStack>
 
         <HStack
-          alignment="stretch"
-          justification="space-between"
+          alignment="center"
+          justification="center"
           style={{
-            width: "50%",
+            width: "100%",
             gap: `${cardGap}px`,
           }}
         >
@@ -278,7 +278,7 @@ const SpeedAnalysisCard = ({ speedAnalysisData }) => {
     <StyledBox>
       <VStack
         alignment="center"
-        justification="space-between"
+        justification="center"
         style={{
           fontSize: "24px",
           fontWeight: "700",
@@ -568,8 +568,8 @@ const MinutesPlayedCard = ({
             selectedTimeframeType === "week"
               ? formattedDailyMinutesPlayedData
               : selectedTimeframeType === "month"
-              ? formattedWeeklyMinutesPlayedData
-              : formattedMonthlyMinutesPlayedData
+                ? formattedWeeklyMinutesPlayedData
+                : formattedMonthlyMinutesPlayedData
           }
           chartOptions={{
             scales: {
@@ -842,8 +842,8 @@ const DistancePedalledCard = ({
             selectedTimeframeType === "week"
               ? formattedDailyDistancePedalledData
               : selectedTimeframeType === "month"
-              ? formattedWeeklyDistancePedalledData
-              : formattedMonthlyDistancePedalledData
+                ? formattedWeeklyDistancePedalledData
+                : formattedMonthlyDistancePedalledData
           }
           chartOptions={{
             scales: {
@@ -1085,8 +1085,8 @@ const AverageSpeedCard = ({
             selectedTimeframeType === "week"
               ? formattedDailyAverageSpeedData
               : selectedTimeframeType === "month"
-              ? formattedWeeklyAverageSpeedData
-              : formattedMonthlyAverageSpeedData
+                ? formattedWeeklyAverageSpeedData
+                : formattedMonthlyAverageSpeedData
           }
           chartOptions={{
             scales: {
