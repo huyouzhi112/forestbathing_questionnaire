@@ -35,6 +35,11 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda, queryParam
                 response = await noBodyPostData(url,"GET", queryParams)
                 return response.studies
             }
+            else if (studyId.trim().includes("mie242")) { // MIE242 2024
+                const url = `cognitive-centivizer/braintagger/mie242/demographics`;
+                response = await noBodyPostData(url,"GET", queryParams)
+                return response.studies
+            }
             else if (studyId.trim() === "ipAddress") { // Senior Ip Address
                 const url = `cognitive-centivizer/braintagger/seniorIpAddress`;
                 response = await noBodyPostData(url,"GET", queryParams)
