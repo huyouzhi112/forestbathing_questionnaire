@@ -631,6 +631,18 @@ function createTitles(entity_type, study, studyId = null) {
                 waitTime: "waitTime",
             };
         }
+        else if (studyId.trim() === "mie242_demographics") {
+            return {
+                userId: "userId",
+                labNumber: "labNumber",
+                sex: "sex",
+                age: "age",
+                ipAddress: "ipAddress",
+                createdAt: "createdAt",
+                updatedAt: "updatedAt",
+            };
+        
+        }
         else if (studyId.trim().includes("Demographics")) {
             return {
                 userId: "userId",
