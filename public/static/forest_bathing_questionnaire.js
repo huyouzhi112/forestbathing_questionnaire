@@ -1,4 +1,207 @@
-function setState(state) {
+let partNum = '';
+let seNum = '';
+let currentPageIndex = 0;
+let shuffledPages = [];
+
+// Function to save the session and participant number
+function saveSessionAndParticipant(participant, session) {
+  localStorage.setItem('participant', participant);
+  localStorage.setItem('session', session);
+}
+
+/* // Function to save the current page index
+function savePageProgress(index) {
+  localStorage.setItem('currentPageIndex', index);
+}
+
+function saveShuffledPages() {
+  const pageIds = shuffledPages.map(page => page.id);
+  localStorage.setItem('shuffledPages', JSON.stringify(pageIds));
+}
+
+// Function to load saved data from localStorage
+function loadSavedData() {
+  const participant = localStorage.getItem('participant');
+  const session = localStorage.getItem('session');
+  const savedPageIndex = localStorage.getItem('currentPageIndex');
+  const savedShuffledPages = localStorage.getItem('shuffledPages');
+
+  if (participant && session) {
+    document.getElementById('participant').value = participant;
+    document.getElementById('session').value = session;
+  }
+
+  if (savedPageIndex !== null) {
+    currentPageIndex = parseInt(savedPageIndex, 10);
+  }
+
+  if (savedShuffledPages) {
+    const pageIds = JSON.parse(savedShuffledPages);
+    shuffledPages = pageIds.map(id => document.getElementById(id));
+  } else {
+    shuffledPages = Array.from(document.querySelectorAll('.page'));
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  
+  // Load saved data
+  loadSavedData();
+  
+  // Show the appropriate page based on the saved progress
+  showNextPage();
+}); */
+
+function savePageData(formId){
+  
+}
+
+function handleNextPage(formId){
+  const form = document.getElementById(formId);
+
+  if(form.checkValidity()){
+    console.log('ok')
+    savePageData(formId).then(() => {
+      showNextPage();
+    }).catch(error => {
+      console.error('Form submission failed:', error);
+    })
+    showNextPage();
+  } else {
+    form.reportValidity();
+    form.querySelector('.form-submit-error').classList.add('active');
+  }
+}
+
+
+
+function toConfrim(type) {
+  let partInput = document.getElementById('participant');
+  let seInput = document.getElementById('session');
+
+  if(!partInput.checkValidity() || !seInput.checkValidity()){
+    partInput.reportValidity();
+    seInput.reportValidity();
+    document.querySelector('.form-submit-error').classList.add('active');
+  } else {
+    // Display user input
+    partNum = partInput.value;
+    seNum = seInput.value;
+    document.getElementById('main-page').classList.remove('active');
+    document.getElementById(`${type}-page`).classList.add('active');
+    document.getElementById(`${type}Part-show`).innerText = `${partNum}`;
+    document.getElementById(`${type}Se-show`).innerText = `${seNum}`;
+
+    // Save input
+    saveSessionAndParticipant(partNum, seNum);
+  
+    // Initialize the progress bar
+    document.querySelector(`#${type}-page .progress-bar`).setAttribute("data-progress", 0);
+  }
+  
+}
+
+function backMain(type) {
+  document.getElementById(`${type}-page`).classList.remove('active');
+  document.getElementById('main-page').classList.add('active');
+}
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+function postStart() {
+  document.getElementById('post-page').classList.remove('active');
+  
+  // Select the parts
+  const parts = Array.from(document.querySelectorAll(".postPart"));
+  shuffle(parts);
+
+  // Get the fixed order pages
+  const motionPage = document.getElementById('postPart-motion');
+  const usablityPage = document.getElementById('postPart-usability');
+  const commentsPage = document.getElementById('postPart-comments');
+  const submitPage = document.getElementById('post-submit');
+
+  // Shuffle the pages within the selected part
+  parts.forEach(part => {
+    const pages = Array.from(part.querySelectorAll(".page"));
+    shuffle(pages);
+
+    // Remove the 'active' class from all pages
+    pages.forEach(page => page.classList.remove('active'));
+
+    // Append shuffled pages back to the part
+    pages.forEach(page => part.appendChild(page));
+  });
+
+  // Create a flat list of all pages in the shuffled order
+  shuffledPages = [motionPage, ...parts.flatMap(part => Array.from(part.querySelectorAll(".page"))), usablityPage, commentsPage, submitPage];
+
+  // Display the first page
+  showNextPage();
+}
+
+function preStart() {
+  document.getElementById('pre-page').classList.remove('active');
+  
+  const submitPage = document.getElementById('pre-submit');
+
+  // Select the parts
+  const parts = Array.from(document.querySelectorAll(".prePart"));
+  shuffle(parts);
+
+  // Shuffle the pages within the selected part
+  parts.forEach(part => {
+    const pages = Array.from(part.querySelectorAll(".page"));
+    shuffle(pages);
+
+    // Remove the 'active' class from all pages
+    pages.forEach(page => page.classList.remove('active'));
+
+    // Append shuffled pages back to the part
+    pages.forEach(page => part.appendChild(page));
+  });
+
+  // Create a flat list of all pages in the shuffled order
+  shuffledPages = [...parts.flatMap(part => Array.from(part.querySelectorAll(".page"))), submitPage];
+
+  // Display the first page
+  showNextPage();
+}
+
+function showNextPage() {
+  let previousProgress = 0;
+
+  if (currentPageIndex > 0) {
+    
+    const previousPage = shuffledPages[currentPageIndex - 1];
+    previousPage.classList.remove('active');
+
+    // Get the progress bar of the previous page
+    const previousProgressBar = previousPage.querySelector('.progress-bar');
+    previousProgress = parseInt(previousProgressBar.getAttribute("data-progress")) || 0;
+  }
+
+  if (currentPageIndex < shuffledPages.length) {
+    const currentPage = shuffledPages[currentPageIndex];
+    currentPage.classList.add('active');
+
+    // Update progress bar
+    const currentProgressBar = currentPage.querySelector('.progress-bar');
+    currentProgressBar.setAttribute("data-progress", previousProgress + 1);
+
+/*     // Save the current page index
+    savePageProgress(currentPageIndex); */
+
+    currentPageIndex++;
+  }
+}
+
+/* function setState(state) {
   window.localStorage.setItem("__FOREST_BATHING_STATE", JSON.stringify(state));
 }
 
@@ -362,3 +565,4 @@ $(function () {
 
   load();
 });
+ */
