@@ -27,6 +27,11 @@ export default function InternalNavbar(props) {
             <Link to="/InternalManagement/AddInternalAdmin" className='nav-link btn btn-success mt-1'>Add</Link>
             <Link to="/InternalManagement/EditInternalAdmin" className='nav-link btn btn-primary mt-1'>Edit</Link>
             </div>
+            <button className='nav-link nav-title btn btn-dark w-100' data-toggle="collapse" type="button" data-target="#reportTaskButton">Report Tasks</button>
+            <div className="collapse" id="reportTaskButton">
+            <Link to="/InternalManagement/AddReportTask" className='nav-link btn btn-success mt-1'>Add</Link>
+            <Link to="/InternalManagement/EditReportTask" className='nav-link btn btn-primary mt-1'>Edit</Link>
+            </div>
         </div>
         </>
     )
