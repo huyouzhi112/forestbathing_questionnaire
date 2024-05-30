@@ -25,7 +25,6 @@ export default function AddReportTask(props) {
                 units = units['units'];
                 let unit_ids = units.map(unit => unit.unit_id);
                 setUnitIds(unit_ids);
-                console.log("unit id:", unit_ids)
             } catch (error) {
                 console.error('Failed to fetch units ids:', error);
             }
@@ -51,7 +50,7 @@ export default function AddReportTask(props) {
     };
 
     const addEmailField = () => {
-        setEmails([...emails, { email: '', email_owner: '', type: '' }]);
+        setEmails([...emails, { email: '', email_owner: '', type: '', record_id: null, status: null}]);
     };
 
     const handleRemoveEmail = (index) => {
@@ -83,6 +82,10 @@ export default function AddReportTask(props) {
             alert('Please enter at least one email');
             return;
         }
+        if (emails.some(email => email.status === null)) {
+            alert('Please select status for all emails');
+            return;
+        }
 
         try {
             let response = await fetch(global.config.BACKEND_URL + "/task", {
@@ -103,10 +106,11 @@ export default function AddReportTask(props) {
                     "emails": emails
                 })
             });
-            console.log(response);
-            console.log('Task Created:', response.data);
+            if (response.ok) {
+                alert('Task created successfully');
+            }
         } catch (error) {
-            console.error('Failed to create task:', error);
+            alert('Failed to create task', error);
         }
     };
 
@@ -155,62 +159,64 @@ export default function AddReportTask(props) {
                         </span>
                     ))}
                 </div>
-            {emails.map((email, index) => (
-                <div key={index} className="form-group">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <p style={{ marginBottom: 0, marginRight: '10px' }}>Receiver Email {index}</p>
-                        <button
-                            type="button"
-                            className="btn btn-danger btn-sm mb-1"
-                            onClick={() => handleRemoveEmail(index)}
+                {emails.map((email, index) => (
+                    <div key={index} className="form-group">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <p style={{ marginBottom: 0, marginRight: '10px' }}>Receiver Email {index}</p>
+                            <button
+                                type="button"
+                                className="btn btn-danger btn-sm mb-1"
+                                onClick={() => handleRemoveEmail(index)}
+                            >
+                                Delete Email
+                            </button>
+                        </div>
+                        <input
+                            type="email"
+                            className="form-control mb-3"
+                            value={email.email}
+                            onChange={(e) => handleEmailChange(index, 'email', e.target.value)}
+                            placeholder="Email address (Required)"
+                        />
+                        <input
+                            className="form-control mb-3"
+                            value={email.email_owner}
+                            onChange={(e) => handleEmailChange(index, 'email_owner', e.target.value)}
+                            placeholder="Email owner"
+                        />
+                        <input
+                            className="form-control mb-3"
+                            value={email.organization}
+                            onChange={(e) => handleEmailChange(index, 'organization', e.target.value)}
+                            placeholder="Organization (Required)"
+                        />
+                        <input
+                            className="form-control mb-3"
+                            value={email.type}
+                            onChange={(e) => handleEmailChange(index, 'type', e.target.value)}
+                            placeholder="Type"
+                        />
+                        <select 
+                            className="form-control mb-3"
+                            onChange={(e) => handleEmailChange(index, 'status', +e.target.value)}
+                            placeholder="Status"
+                            value={email.status}
                         >
-                            Delete Email
-                        </button>
+                            <option value="">Please select</option>
+                            <option value="1">Valid</option>
+                            <option value="0">Invalid</option>
+                        </select>
+                        
                     </div>
-                    <input
-                        type="email"
-                        className="form-control mb-3"
-                        value={email.email}
-                        onChange={(e) => handleEmailChange(index, 'email', e.target.value)}
-                        placeholder="Email address (Required)"
-                    />
-                    <input
-                        className="form-control mb-3"
-                        value={email.email_owner}
-                        onChange={(e) => handleEmailChange(index, 'email_owner', e.target.value)}
-                        placeholder="Email owner"
-                    />
-                    <input
-                        className="form-control mb-3"
-                        value={email.organization}
-                        onChange={(e) => handleEmailChange(index, 'organization', e.target.value)}
-                        placeholder="Organization (Required)"
-                    />
-                    <input
-                        className="form-control mb-3"
-                        value={email.type}
-                        onChange={(e) => handleEmailChange(index, 'type', e.target.value)}
-                        placeholder="Type"
-                    />
-                    <select 
-                        className="form-control mb-3"
-                        onChange={(e) => handleEmailChange(index, 'status', e.target.value)}
-                        placeholder="Status"
-                    >
-                        <option value="1">Valid</option>
-                        <option value="0">Invalid</option>
-                    </select>
-                    
-                </div>
-            ))}
-            <button
-                type="button"
-                onClick={addEmailField}
-                className="btn btn-primary w-100 mb-5"
-            >
-                Add More Emails
-            </button>
-            <input type="submit" className="btn btn-success w-100" value="Add Daily Report Task" />
+                ))}
+                <button
+                    type="button"
+                    onClick={addEmailField}
+                    className="btn btn-primary w-100 mb-5"
+                >
+                    Add More Emails
+                </button>
+                <input type="submit" className="btn btn-success w-100" value="Add Daily Report Task" />
             </div>
         </form>
         </>

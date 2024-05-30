@@ -1,226 +1,210 @@
 import React, { useState, useEffect } from 'react';
 
 export default function EditReportTask(props) {
-    const [unitId, setUnitId] = useState("");
-    const [locationId, setLocationId] = useState("");
-    const [ipAddress, setIpAddress] = useState("");
-    const [privacyCategory, setPrivacyCategory] = useState("");
-    const [buttonBox, setButtonBox] = useState("");
-    const [pedal, setPedal] = useState("");
-    const [wirelessPedals, setWirelessPedals] = useState("");
-    const [basePlate, setBasePlate] = useState("");
-    const [webCamera, setWebCamera] = useState("");
-    const [monitor, setMonitor] = useState("");
-    const [unitArr, setUnitArr] = useState([]);
-    const [locArr, setLocArr] = useState([]);
-    const [selectedLocationUnits, setSelectedLocationUnits] = useState([]);
-    const [paginatedUnits, setPaginatedUnits] = useState([]);
+    const [tasks, setTasks] = useState([]);
+    const [selectedTask, setSelectedTask] = useState(null);
+    const [paginatedTasks, setPaginatedTasks] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(5);
 
-    async function getUnits() {
+    const fetchTasks = async () => {
         try {
-            const response = await fetch(global.config.BACKEND_URL + "units", {
-                method: 'GET',
-                mode: 'cors',
-                cache: 'no-cache',
-                credentials: 'same-origin',
+            const response = await fetch(global.config.BACKEND_URL + "/task", {
+                method: 'GET', // *GET, POST, PUT, DELETE, etc.
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': props.token,
                 },
-                redirect: 'follow',
-                referrer: 'no-referrer'
+                redirect: 'follow', // manual, *follow, error
+                referrer: 'no-referrer', // no-referrer, *client,
             });
-            const responseJson = await response.json();
-            setUnitArr(responseJson.units);
-            setSelectedLocationUnits(responseJson.units);
-        } catch (e) {
-            console.log(e);
-        }
-    }
-
-    async function getLocations() {
-        try {
-            const response = await fetch(global.config.BACKEND_URL + "getLocations", {
-                method: 'GET',
-                mode: 'cors',
-                cache: 'no-cache',
-                credentials: 'same-origin',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': props.token,
-                },
-                redirect: 'follow',
-                referrer: 'no-referrer'
-            });
-            const responseJson = await response.json();
-            setLocArr(responseJson.locations);
-        } catch (e) {
-            console.log(e);
-        }
-    }
-
-    async function getUserIpAddress() {
-        try {
-            const response = await fetch('https://api.ipify.org?format=json');
             const data = await response.json();
-            setIpAddress(data.ip);
+            setTasks(data.tasks);
         } catch (error) {
-            console.error('Error fetching IP address:', error);
+            console.error('Failed to fetch tasks:', error);
         }
-    }
-
+    };
     useEffect(() => {
-        getUnits();
-        getLocations();
+        fetchTasks();
     }, []);
 
     useEffect(() => {
         const indexOfLastItem = currentPage * itemsPerPage;
         const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-        setPaginatedUnits(selectedLocationUnits.slice(indexOfFirstItem, indexOfLastItem));
-    }, [currentPage, selectedLocationUnits]);
+        setPaginatedTasks(tasks.slice(indexOfFirstItem, indexOfLastItem));
+    }, [currentPage, tasks]);
 
-    const handleGetIpAddressClick = () => {
-        getUserIpAddress();
+    const renderDeviceIds = (devices) => {
+        return devices.map(device => <div key={device.unit_id}>{device.unit_id}</div>);
     };
 
-    const handleLocationChange = (e) => {
-        const selectedLocationId = e.target.value;
-        setLocationId(selectedLocationId);
-        if (selectedLocationId === "") {
-            setSelectedLocationUnits(unitArr);
+    const renderEmailAddresses = (mails) => {
+        return mails.map(mail => <div key={mail.record_id}>{mail.email}</div>);
+    };
+
+    const handleClickTask = (task) => {
+        let newTask = JSON.parse(JSON.stringify(task));
+        newTask.units = newTask.devices.map(device => device.unit_id);
+        delete newTask.devices;
+        setSelectedTask(newTask)
+    };
+
+    const handleSelectedTaskIdType = (value) => {
+        const newTask = { ...selectedTask };
+        newTask['id_type'] = value;
+        setSelectedTask(newTask);
+    };
+
+    const handleSelectedTaskUnit = (action, unitId) => {
+        const newTask = { ...selectedTask };
+        if (action == "add" && unitId && !selectedTask.units.includes(unitId)) {
+            newTask.units.push(unitId);
+        }
+        else if (action == "remove" && unitId) {
+            newTask.units = newTask.units.filter(unit => unit !== unitId);
+        }
+        setSelectedTask(newTask);
+    };
+
+    const handleSelectedTaskEmail = (index, action, field, value) => {
+        const newTask = { ...selectedTask };
+        if (action == "add") {
+            newTask.mails.push({ email: '', email_owner: '', organization: '', type: '', status: null, record_id: null});
+        }
+        else if (action == "remove") {
+            newTask.mails = newTask.mails.filter((mail, i) => i !== index);
         } else {
-            const filteredUnits = unitArr.filter(unit => unit.location_id === selectedLocationId);
-            setSelectedLocationUnits(filteredUnits);
+            newTask.mails[index][field] = value;
         }
-        setCurrentPage(1); 
+        setSelectedTask(newTask);
     };
 
-    const editUnit = async (event) => {
-        event.preventDefault();
-        const result = {
-            locationId,
-            ipAddress,
-            privacyCategory,
-            buttonBox, 
-            pedal,
-            wirelessPedals,
-            basePlate,
-            webCamera,
-            monitor
-        };
+    const handleDeleteTask = async (taskId) => {
+        try {
+            const response = await fetch(`${global.config.BACKEND_URL}/task`, {
+                method: 'DELETE', // *GET, POST, PUT, DELETE, etc.
+                    mode: 'cors', // no-cors, cors, *same-origin
+                    cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                    credentials: 'same-origin', // include, *same-origin, omit
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': props.token,
+                    },
+                    redirect: 'follow', // manual, *follow, error
+                    referrer: 'no-referrer', // no-referrer, *client,
+                    body: JSON.stringify({ task_id: taskId})
+            });
+            if (response.ok) {
+                setTasks(tasks.filter(task => task.task_id !== taskId));
+                if (selectedTask && selectedTask.task_id === taskId) {
+                    setSelectedTask(null); // Deselect task if it's being deleted
+                }
+                alert('Task deleted successfully');
+            }
+        } catch (error) {
+            alert('Failed to delete the task.', error);
+        }
+    };
 
-        if (!unitId) {
-            alert("Please choose a unit to edit");
+    const isValidEmail = (email) => {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        const emailsValid = selectedTask.mails.map(email => isValidEmail(email.email));
+        if (!emailsValid.every(Boolean)) {
+            let invalidEmails = selectedTask.mails.filter((email, index) => !emailsValid[index]);
+            alert('Please enter valid email addresses: ' + invalidEmails.map(email => email.email).join(', '));
+            return;
+        }
+        if (!selectedTask.id_type) {
+            alert('Please enter an ID type');
+            return;
+        }
+        if (selectedTask.units.length === 0) {
+            alert('Please select at least one unit');
+            return;
+        }
+        if (selectedTask.mails.length === 0) {
+            alert('Please enter at least one email');
+            return;
+        }
+        if (selectedTask.mails.some(email => email.status === null)) {
+            alert('Please select status for all emails');
             return;
         }
 
         try {
-            const response = await fetch(global.config.BACKEND_URL + "unit/" + unitId, {
-                method: 'PUT',
-                mode: 'cors',
-                cache: 'no-cache',
-                credentials: 'same-origin',
+            let response = await fetch(global.config.BACKEND_URL + "/task", {
+                method: "PUT",
+                mode: 'cors', // no-cors, cors, *same-origin
+                cache: 'no-cache', // *default, no-cache, reload, force-cache, only-if-cached
+                credentials: 'same-origin', // include, *same-origin, omit
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': props.token,
+                    // 'Content-Type': 'application/x-www-form-urlencoded',
                 },
-                redirect: 'follow',
+                redirect: 'follow', // manual, *follow, error
                 referrer: 'no-referrer',
-                body: JSON.stringify(result)
+                body: JSON.stringify({
+                    "task_id": selectedTask.task_id,
+                    "id_type": selectedTask.id_type,
+                    "unit_ids": selectedTask.units,
+                    "emails": selectedTask.mails
+                })
             });
-            const responseJson = await response.json();
-            if (responseJson.success) {
-                alert(responseJson.message);
-                getUnits();
+            if (response.ok) {
+                alert('Task updated successfully');
+                fetchTasks();
+                setSelectedTask(null); // Deselect task if it's being deleted
             } else {
-                alert(responseJson.message);
+                alert('Failed to delete the task.');
             }
-        } catch (e) {
-            alert("Unit could not be edited");
+        } catch (error) {
+            console.error('Failed to create task:', error);
         }
     };
-
-    const deleteUnit = async (event) => {
-        event.preventDefault();
-        if (!unitId) {
-            alert("Please choose a unit to delete");
-            return;
-        }
-
-        try {
-            const response = await fetch(global.config.BACKEND_URL + "unit/" + unitId, {
-                method: 'DELETE',
-                mode: 'cors',
-                cache: 'no-cache',
-                credentials: 'same-origin',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': props.token,
-                },
-                redirect: 'follow',
-                referrer: 'no-referrer'
-            });
-            const responseJson = await response.json();
-            if (responseJson.success) {
-                alert(responseJson.message);
-                getUnits();
-            } else {
-                alert(responseJson.message);
-            }
-        } catch (e) {
-            alert("Failed to delete unit");
-        }
-    };
+    
 
     return (
         <>
             <div className="container">
-                <h3 className="p-3 text-center">Units</h3>
-                <div className="mb-3">
-                    <label htmlFor="location">Select Location:</label>
-                    <select
-                        id="location"
-                        className="custom-select"
-                        onChange={handleLocationChange}
-                        value={locationId}
-                    >
-                        <option value="">All Locations</option>
-                        {locArr.map((loc) => (
-                            <option key={loc.location_id} value={loc.location_id}>{loc.acronym}</option>
-                        ))}
-                    </select>
-                </div>
-                <table className="table table-striped table-bordered">
+                <h3 className="text-center mt-5">Edit Report Tasks</h3>
+                <table className="table table-hover table-bordered">
                     <thead>
                         <tr>
-                            <th>Unit ID</th>
-                            <th>Location</th>
-                            <th>IP Address</th>
-                            <th>Privacy Category</th>
-                            <th>Button Box</th> 
-                            <th>Pedal</th> 
-                            <th>Wireless Pedals</th> 
-                            <th>Base Plate</th> 
-                            <th>Web Camera</th> 
-                            <th>Monitor</th> 
+                            <th>Task ID</th>
+                            <th>Devices</th>
+                            <th>Emails</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {paginatedUnits.map((item) => (
-                            <tr key={item.unit_id}>
-                                <td>{item.unit_id}</td>
-                                <td>{locArr.find(loc => loc.location_id === item.location_id)?.acronym}</td>
-                                <td>{item.ip_address}</td>
-                                <td>{item.privacy_category}</td>
-                                <td>{item.buttonBox}</td> 
-                                <td>{item.pedal}</td> 
-                                <td>{item.wirelessPedals}</td> 
-                                <td>{item.basePlate}</td> 
-                                <td>{item.webCamera}</td> 
-                                <td>{item.monitor}</td> 
+                        {paginatedTasks.map(task => (
+                            <tr key={task.task_id}
+                                onClick={() => handleClickTask(task)}
+                                style={selectedTask && task.task_id === selectedTask.task_id ? { backgroundColor: '#f0f0f0' } : {}}
+                            >
+                                <td>{task.task_id}</td>
+                                <td>{renderDeviceIds(task.devices)}</td>
+                                <td>{renderEmailAddresses(task.mails)}</td>
+                                <td>
+                                    <button 
+                                        type="button"
+                                        className="btn btn-danger"
+                                        onClick={(e) => {
+                                            e.stopPropagation(); // Stop the click from selecting the row
+                                            handleDeleteTask(task.task_id);
+                                        }}
+                                    >
+                                        Delete
+                                    </button>
+                                </td>
                             </tr>
                         ))}
                     </tbody>
@@ -234,146 +218,122 @@ export default function EditReportTask(props) {
                         Previous
                     </button>
                     <div className="m-1">
-                        Page {currentPage} of {Math.max(1, Math.ceil(selectedLocationUnits.length / itemsPerPage))}
+                        Page {currentPage} of {Math.max(1, Math.ceil(tasks.length / itemsPerPage))}
                     </div>
                     <button
                         className="btn btn-primary m-1"
                         onClick={() => setCurrentPage(currentPage + 1)}
-                        disabled={currentPage === Math.max(1, Math.ceil(selectedLocationUnits.length / itemsPerPage))}
+                        disabled={currentPage === Math.max(1, Math.ceil(tasks.length / itemsPerPage))}
                     >
                         Next
                     </button>
                 </div>
                 <hr />
-
-                <h3 className="p-3 text-center">Edit Unit</h3>
-                <form onSubmit={editUnit} className="row justify-content-md-center" style={{ padding: '100px' }}>
-                    <div className="col-6">
-                        <select
-                            className="custom-select mb-3"
-                            onChange={(e) => {
-                                setUnitId(e.target.value);
-                            }}
-                        >
-                            <option value="">Select a unit to edit</option>
-                            {unitArr && unitArr.map((loc) => (
-                                <option key={loc.unit_id} value={loc.unit_id}>{loc.unit_id}</option>
-                            ))}
-                        </select>
-                        <select
-                            className="custom-select mb-3"
-                            onChange={(e) => {
-                                setLocationId(e.target.value);
-                            }}
-                        >
-                            <option value="">Select a location</option>
-                            {locArr && locArr.map((loc) => (
-                                <option key={loc.location_id} value={loc.location_id}>{loc.acronym}</option>
-                            ))}
-                        </select>
-                        <div className="d-flex align-items-center">
+            
+                {selectedTask && (
+                    <form onSubmit={handleSubmit} className="row justify-content-md-center">
+                    <div className="justify-content-md-center" style={{ padding: '20px' }}>
+                        <h3 className="p-3 text-center">Edit Task {selectedTask.task_id}</h3>
+                        <div>
+                            <p>Detailed type:</p>
                             <input
                                 type="text"
                                 className="form-control mb-3"
-                                placeholder="IP Address"
-                                value={ipAddress}
-                                onChange={(e) => {
-                                    setIpAddress(e.target.value);
-                                }}
-                            />
-                            <button
-                                type="button"
-                                className="btn btn-primary btn-sm ml-2"
-                                onClick={handleGetIpAddressClick}
-                            >
-                                Get IP Address
-                            </button>
+                                placeholder={selectedTask.id_type}
+                                value={selectedTask.id_type}
+                                onChange={(e) => handleSelectedTaskIdType(e.target.value)}>
+                            </input>
                         </div>
-                        <select
-                        className="custom-select mb-3"
-                        value={privacyCategory}
-                        onChange={(e) => setPrivacyCategory(e.target.value)}
-                        >
-                        <option value="">Privacy category</option>
-                        <option value="0">0</option>
-                        <option value="1">1</option>
-                        </select>
-                        <select
-                            className="custom-select mb-3"
-                            value={buttonBox}
-                            onChange={(e) => setButtonBox(e.target.value)}
-                        >
-                            <option value="">Button box</option>
-                            <option value="RFID">RFID</option>
-                            <option value="Regular">Regular</option>
-                        </select>
-                        <select
-                            className="custom-select mb-3"
-                            value={pedal}
-                            onChange={(e) => setPedal(e.target.value)}
-                        >
-                            <option value="">Pedal</option>
-                            <option value="Crossover Stepper">Crossover Stepper</option>
-                            <option value="Regular">Regular</option>
-                        </select>
-                        <select
-                            className="custom-select mb-3"
-                            value={wirelessPedals}
-                            onChange={(e) => setWirelessPedals(e.target.value)}
-                        >
-                            <option value="">Wireless pedals</option>
-                            <option value="Yes">Yes</option>
-                            <option value="No">No</option>
-                        </select>
-                        <select
-                            className="custom-select mb-3"
-                            value={basePlate}
-                            onChange={(e) => setBasePlate(e.target.value)}
-                        >
-                            <option value="">Base plate</option>
-                            <option value="Yes">Yes</option>
-                            <option value="No">No</option>
-                        </select>
-                        <select
-                            className="custom-select mb-3"
-                            value={webCamera}
-                            onChange={(e) => setWebCamera(e.target.value)}
-                        >
-                            <option value="">Web camera</option>
-                            <option value="Yes">Yes</option>
-                            <option value="No">No</option>
-                        </select>
-                        <select
-                            className="custom-select mb-3"
-                            value={monitor}
-                            onChange={(e) => setMonitor(e.target.value)}
-                        >
-                            <option value="">Monitor</option>
-                            <option value="Centivizer-provided">Centivizer-provided</option>
-                            <option value="Their own">Their own</option>
-                        </select>
-                        <input type="submit" className="btn btn-primary w-100" value="UPDATE" />
-                    </div>
-                </form>
-
-                <hr />
-                <h3 className="p-3 text-center">Delete report task</h3>
-                <form onSubmit={deleteUnit} className="row justify-content-md-center">
-                    <div className="col-6">
-                        <select
-                            className="custom-select mb-3"
-                            onChange={(e) => {
-                                setUnitId(e.target.value);
-                            }}
-                        >
-                            <option value="">Select a task to delete</option>
-                            {unitArr && unitArr.map((loc) => (
-                                <option key={loc.unit_id} value={loc.unit_id}>{loc.unit_id}</option>
+                        <div>
+                            <p>Select Unit IDs:</p>
+                            <select 
+                                className="form-control mb-3"
+                                onChange={(e) => handleSelectedTaskUnit("add", e.target.value)}
+                            >
+                                <option value="">Unit ID</option>
+                                {selectedTask.units.map(unit => (
+                                    <option key={unit} value={unit}>{unit}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div>
+                            <p>Selected Units:</p>
+                            {selectedTask.units.map(unit => (
+                                <span key={unit} style={{ margin: '0 10px' }}>
+                                    {unit}
+                                    <button
+                                        type="button"
+                                        className='btn btn-danger btn-sm mb-2 ml-1'
+                                        onClick={() => handleSelectedTaskUnit("remove", unit)}
+                                        style={{ borderRadius: '50%', width: '20px', height: '20px', textAlign: 'center', padding: '0', lineHeight: '20px' }}
+                                    >
+                                        &times;
+                                    </button>
+                                </span>
                             ))}
-                        </select>
-                        <input type="submit" className="btn btn-danger w-100 mb-5" value="DELETE" />
+                        </div>
+                        {selectedTask.mails.map((email, index) => (
+                            <div key={index} className="form-group">
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <p style={{ marginBottom: 0, marginRight: '10px' }}>Receiver Email {index}</p>
+                                    <button
+                                        type="button"
+                                        className="btn btn-danger btn-sm mb-1"
+                                        onClick={() => handleSelectedTaskEmail(index, "remove", null, null)}
+                                    >
+                                        Delete Email
+                                    </button>
+                                </div>
+                                <input
+                                    type="email"
+                                    className="form-control mb-3"
+                                    value={email.email}
+                                    onChange={(e) => handleSelectedTaskEmail(index, null, 'email', e.target.value)}
+                                    placeholder="Email address (Required)"
+                                />
+                                <input
+                                    className="form-control mb-3"
+                                    value={email.email_owner}
+                                    onChange={(e) => handleSelectedTaskEmail(index, null, 'email_owner', e.target.value)}
+                                    placeholder="Email owner"
+                                />
+                                <input
+                                    className="form-control mb-3"
+                                    value={email.organization}
+                                    onChange={(e) => handleSelectedTaskEmail(index, null, 'organization', e.target.value)}
+                                    placeholder="Organization (Required)"
+                                />
+                                <input
+                                    className="form-control mb-3"
+                                    value={email.type}
+                                    onChange={(e) => handleSelectedTaskEmail(index, null, 'type', e.target.value)}
+                                    placeholder="Type"
+                                />
+                                <select 
+                                    className="form-control mb-3"
+                                    onChange={(e) => handleSelectedTaskEmail(index, null, 'status', +e.target.value)}
+                                    placeholder="Status"
+                                    value={email.status}
+                                >
+                                    <option value="">Please select</option>
+                                    <option value="1">Valid</option>
+                                    <option value="0">Invalid</option>
+                                </select>
+                                
+                            </div>
+                        ))}
+                        <button
+                            type="button"
+                            onClick={() => handleSelectedTaskEmail(null, "add", null, null)}
+                            className="btn btn-primary w-100 mb-5"
+                        >
+                            Add More Emails
+                        </button>
+                        <input type="submit" className="btn btn-success w-100" value="Add Daily Report Task" />
+
                     </div>
-                </form>
+                    </form>
+                )}
             </div>
         </>
     );
