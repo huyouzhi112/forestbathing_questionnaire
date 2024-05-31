@@ -3,10 +3,58 @@ let seNum = '';
 let currentPageIndex = 0;
 let shuffledPages = [];
 
-// Function to save the session and participant number
-function saveSessionAndParticipant(participant, session) {
-  localStorage.setItem('participant', participant);
-  localStorage.setItem('session', session);
+function setState(state) {
+  window.localStorage.setItem("__FOREST_BATHING_STATE", JSON.stringify(state));
+}
+
+function getState() {
+  if (!window.localStorage.getItem("__FOREST_BATHING_STATE")) {
+    const state = initState();
+    setState(state);
+  }
+  return JSON.parse(window.localStorage.getItem("__FOREST_BATHING_STATE"));
+}
+
+function delState() {
+  window.localStorage.removeItem("__FOREST_BATHING_STATE");
+}
+
+// Initialize data
+function initState() {
+  const state = {
+    participant: null,
+    session: null,
+    phase:null,
+    order: [],
+    data: {},
+    comments: null,
+    startTime: null,
+    endTime: null,
+  };
+
+  return state;
+}
+
+async function postData() {
+  const state = getState();
+  state.endTime = new Date().toISOString();
+  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/questionnaire`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "Cache-Control": "no-cache",
+    },
+    body: JSON.stringify(state)
+  });
+
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.message || 'Form submission error');
+  }
+  setState(state);
+  console.log('Form submitted successfully:', result);
+  delState();
 }
 
 /* // Function to save the current page index
@@ -51,31 +99,188 @@ document.addEventListener('DOMContentLoaded', function() {
   // Show the appropriate page based on the saved progress
   showNextPage();
 }); */
-
-function savePageData(formId){
-  
+function saveInitData(phase){
+  const state = getState();
+  state.phase = phase;
+  state.participant = document.getElementById(`${phase}Part-show`).innerText;
+  state.session = document.getElementById(`${phase}Se-show`).innerText;
+  state.startTime = new Date().toISOString();
+  setState(state);
+  console.log('initial data updated', getState());
 }
 
-function handleNextPage(formId){
+function savePageData(formId){
   const form = document.getElementById(formId);
+  const state = getState();
+  if (formId == 'preForm-SIAS') {
+    state.order.push('SIAS');
+    if (!state.data.SIAS) {
+      state.data.SIAS = [];
+    }
+    for (let i = 1; i <= 6; i++) {
+      state.data.SIAS.push(form.querySelector(`[id^='pre-SIAS-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'preForm-SPS') {
+    state.order.push('SPS');
+    if (!state.data.SPS) {
+      state.data.SPS = [];
+    }
+    for (let i = 1; i <= 6; i++) {
+      state.data.SPS.push(form.querySelector(`[id^='pre-SPS-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'preForm-SPIN') {
+    state.order.push('SPIN');
+    if (!state.data.SPIN) {
+      state.data.SPIN = [];
+    }
+    for (let i = 1; i <= 17; i++) {
+      state.data.SPIN.push(form.querySelector(`[id^='pre-SPIN-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'preForm-SMSAD') {
+    state.order.push('SMSAD');
+    if (!state.data.SMSAD) {
+      state.data.SMSAD = [];
+    }
+    for (let i = 1; i <= 10; i++) {
+      state.data.SMSAD.push(form.querySelector(`[id^='pre-SMSAD-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'preForm-ROS') {
+    state.order.push('ROS');
+    if (!state.data.ROS) {
+      state.data.ROS = [];
+    }
+    for (let i = 1; i <= 6; i++) {
+      state.data.ROS.push(form.querySelector(`[id^='pre-ROS-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'preForm-STAI') {
+    state.order.push('STAI');
+    if (!state.data.STAI) {
+      state.data.STAI = [];
+    }
+    for (let i = 1; i <= 20; i++) {
+      state.data.STAI.push(form.querySelector(`[id^='pre-STAI-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'postForm-VRISE') {
+    state.order.push('VRISE');
+    if (!state.data.VRISE) {
+      state.data.VRISE = [];
+    }
+    for (let i = 1; i <= 5; i++) {
+      state.data.VRISE.push(form.querySelector(`[id^='post-VRISE-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'postForm-SIAS') {
+    state.order.push('SIAS');
+    if (!state.data.SIAS) {
+      state.data.SIAS = [];
+    }
+    for (let i = 1; i <= 6; i++) {
+      state.data.SIAS.push(form.querySelector(`[id^='post-SIAS-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'postForm-SPS') {
+    state.order.push('SPS');
+    if (!state.data.SPS) {
+      state.data.SPS = [];
+    }
+    for (let i = 1; i <= 6; i++) {
+      state.data.SPS.push(form.querySelector(`[id^='post-SPS-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'postForm-SPIN') {
+    state.order.push('SPIN');
+    if (!state.data.SPIN) {
+      state.data.SPIN = [];
+    }
+    for (let i = 1; i <= 17; i++) {
+      state.data.SPIN.push(form.querySelector(`[id^='post-SPIN-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'postForm-SMSAD') {
+    state.order.push('SMSAD');
+    if (!state.data.SMSAD) {
+      state.data.SMSAD = [];
+    }
+    for (let i = 1; i <= 10; i++) {
+      state.data.SMSAD.push(form.querySelector(`[id^='post-SMSAD-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'postForm-ROS') {
+    state.order.push('ROS');
+    if (!state.data.ROS) {
+      state.data.ROS = [];
+    }
+    for (let i = 1; i <= 6; i++) {
+      state.data.ROS.push(form.querySelector(`[id^='post-ROS-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'postForm-STAI') {
+    state.order.push('STAI');
+    if (!state.data.STAI) {
+      state.data.STAI = [];
+    }
+    for (let i = 1; i <= 20; i++) {
+      state.data.STAI.push(form.querySelector(`[id^='post-STAI-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'postForm-IEQ') {
+    state.order.push('IEQ');
+    if (!state.data.IEQ) {
+      state.data.IEQ = [];
+    }
+    for (let i = 1; i <= 28; i++) {
+      state.data.IEQ.push(form.querySelector(`[id^='post-IEQ-q${i}-']:checked`).value);
+    }
+  } else if (formId == 'postForm-comments') {
+    state.comments = form.querySelector('#comments').value;
+  }
 
-  if(form.checkValidity()){
-    console.log('ok')
-    savePageData(formId).then(() => {
-      showNextPage();
-    }).catch(error => {
-      console.error('Form submission failed:', error);
-    })
-    showNextPage();
-  } else {
-    form.reportValidity();
-    form.querySelector('.form-submit-error').classList.add('active');
+  setState(state);
+  console.log(`${formId} updated:`, getState());
+
+  // Submit data if reach the last page
+  if (currentPageIndex == shuffledPages.length - 1) {
+    postData();
   }
 }
 
+const validateCellForm = (formId) => {
+  const form = document.getElementById(formId);
+  const questions = form.querySelectorAll(".form-question");
+  let isValid = true;
+
+  questions.forEach(question => {
+    const inputs = question.querySelectorAll("input[type=radio]");
+    const isQuestionValid = Array.from(inputs).some(input => input.checked);
+
+    if (!isQuestionValid) {
+      inputs.forEach(input => input.closest('ol').classList.add("error"));
+      isValid = false;
+    } else {
+      inputs.forEach(input => input.closest('ol').classList.remove("error"));
+    }
+  });
+
+  return isValid;
+};
+
+function handleNextPage(formId){
+  const form = document.getElementById(formId);
+  if (formId == 'postForm-VRISE'|| formId == 'postForm-IEQ') {
+    if (validateCellForm(formId)) {
+      savePageData(formId);
+      showNextPage();
+    } else {
+      form.querySelector(".form-submit-error").classList.add("active");
+    }
+  } else {
+    if(form.checkValidity()){
+      savePageData(formId);
+      showNextPage();
+    } else {
+      form.reportValidity();
+      form.querySelector('.form-submit-error').classList.add('active');
+    }
+  }
+
+  
+}
 
 
-function toConfrim(type) {
+function toConfrim(phase) {
   let partInput = document.getElementById('participant');
   let seInput = document.getElementById('session');
 
@@ -88,21 +293,18 @@ function toConfrim(type) {
     partNum = partInput.value;
     seNum = seInput.value;
     document.getElementById('main-page').classList.remove('active');
-    document.getElementById(`${type}-page`).classList.add('active');
-    document.getElementById(`${type}Part-show`).innerText = `${partNum}`;
-    document.getElementById(`${type}Se-show`).innerText = `${seNum}`;
-
-    // Save input
-    saveSessionAndParticipant(partNum, seNum);
+    document.getElementById(`${phase}-page`).classList.add('active');
+    document.getElementById(`${phase}Part-show`).innerText = `${partNum}`;
+    document.getElementById(`${phase}Se-show`).innerText = `${seNum}`;
   
     // Initialize the progress bar
-    document.querySelector(`#${type}-page .progress-bar`).setAttribute("data-progress", 0);
+    document.querySelector(`#${phase}-page .progress-bar`).setAttribute("data-progress", 0);
   }
   
 }
 
-function backMain(type) {
-  document.getElementById(`${type}-page`).classList.remove('active');
+function backMain(phase) {
+  document.getElementById(`${phase}-page`).classList.remove('active');
   document.getElementById('main-page').classList.add('active');
 }
 
@@ -114,8 +316,13 @@ function shuffle(array) {
 }
 
 function postStart() {
+  delState();
+
   document.getElementById('post-page').classList.remove('active');
   
+  // Save initial info
+  saveInitData('post');
+
   // Select the parts
   const parts = Array.from(document.querySelectorAll(".postPart"));
   shuffle(parts);
@@ -146,8 +353,13 @@ function postStart() {
 }
 
 function preStart() {
+  delState();
+  
   document.getElementById('pre-page').classList.remove('active');
   
+  // Save phase info
+  saveInitData('pre');
+
   const submitPage = document.getElementById('pre-submit');
 
   // Select the parts
@@ -200,6 +412,57 @@ function showNextPage() {
     currentPageIndex++;
   }
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+  const formTableCells = document.querySelectorAll(".form-table tr td:not(:first-child)");
+  const formQuestions = document.querySelectorAll(".form-questions .form-question ol li");
+
+  formTableCells.forEach(cell => {
+    cell.addEventListener("click", handleCellClick);
+    cell.addEventListener("touchstart", handleCellClick);
+  });
+
+  formQuestions.forEach(question => {
+    question.addEventListener("click", handleQuestionClick);
+    question.addEventListener("touchstart", handleQuestionClick);
+  });
+
+  function handleCellClick(event) {
+    const cell = event.currentTarget;
+    const row = cell.closest("tr");
+    const form = cell.closest("form");
+
+    row.classList.remove("error");
+    row.querySelectorAll("input[type=radio].error").forEach(input => {
+      input.classList.remove("error");
+    });
+    cell.querySelector("input[type=radio]").checked = true;
+    if (!form.querySelector("input[type=radio].error")) {
+      form.querySelector(".form-submit-error").classList.remove("active");
+    }
+  }
+
+  function handleQuestionClick(event) {
+    const question = event.currentTarget;
+    const listItem = question.closest("li");
+    const list = question.closest("ol");
+    const form = question.closest("form");
+
+    list.querySelectorAll("li").forEach(li => {
+      li.classList.remove("active");
+    });
+    list.classList.remove("error");
+    list.querySelectorAll("input[type=radio].error").forEach(input => {
+      input.classList.remove("error");
+    });
+    listItem.classList.add("active");
+    question.querySelector("input[type=radio]").checked = true;
+    if (!form.querySelector("input[type=radio].error")) {
+      form.querySelector(".form-submit-error").classList.remove("active");
+    }
+  }
+});
+
 
 /* function setState(state) {
   window.localStorage.setItem("__FOREST_BATHING_STATE", JSON.stringify(state));

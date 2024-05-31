@@ -87,7 +87,7 @@ input[type=number] { -moz-appearance: textfield; }
     .form-submit-error { visibility: hidden; color: red; margin-bottom: 25px; font-weight: bold; }
     .form-submit-error.active { visibility: visible; }
 
-    .progress-bar { position: relative; width: 100%; max-width: 600px; margin: 0 auto 80px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; }
+   /*  .progress-bar { position: relative; width: 100%; max-width: 600px; margin: 0 auto 80px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; }
     .progress-bar .progress-line { position: absolute; z-index: -1; left: 12.5px; right: 12.5px; height: 5px; background-color: var(--color-grey-light); }
     .progress-bar[data-progress="0"] .progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(0 / 6 * 100%), var(--color-grey-light) calc(0 / 6 * 100%), var(--color-grey-light) 100%); }
     .progress-bar[data-progress="1"] .progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(1 / 6 * 100%), var(--color-grey-light) calc(1 / 6 * 100%), var(--color-grey-light) 100%); }
@@ -111,7 +111,35 @@ input[type=number] { -moz-appearance: textfield; }
     .progress-bar[data-progress="5"] .progress-circle:nth-child(-n + 5) { background-color: var(--color-blue); }
     .progress-bar[data-progress="6"] .progress-circle:nth-child(-n + 7) { border-color: var(--color-blue); }
     .progress-bar[data-progress="6"] .progress-circle:nth-child(-n + 6) { background-color: var(--color-blue); }
-    .progress-bar[data-progress="7"] .progress-circle:nth-child(-n + 7) { border-color: var(--color-blue); background-color: var(--color-blue); }
+    .progress-bar[data-progress="7"] .progress-circle:nth-child(-n + 7) { border-color: var(--color-blue); background-color: var(--color-blue); } */
+
+    .progress-bar { position: relative; width: 100%; max-width: 600px; margin: 0 auto 80px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; }
+    .progress-bar .progress-line { position: absolute; z-index: -1; left: 12.5px; right: 12.5px; height: 5px; background-color: var(--color-grey-light); }
+    .progress-bar[data-progress="0"] .progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(0 / 7 * 100%), var(--color-grey-light) calc(0 / 7 * 100%), var(--color-grey-light) 100%); }
+    .progress-bar[data-progress="1"] .progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(1 / 7 * 100%), var(--color-grey-light) calc(1 / 7 * 100%), var(--color-grey-light) 100%); }
+    .progress-bar[data-progress="2"] .progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(2 / 7 * 100%), var(--color-grey-light) calc(2 / 7 * 100%), var(--color-grey-light) 100%); }
+    .progress-bar[data-progress="3"] .progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(3 / 7 * 100%), var(--color-grey-light) calc(3 / 7 * 100%), var(--color-grey-light) 100%); }
+    .progress-bar[data-progress="4"] .progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(4 / 7 * 100%), var(--color-grey-light) calc(4 / 7 * 100%), var(--color-grey-light) 100%); }
+    .progress-bar[data-progress="5"] .progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(5 / 7 * 100%), var(--color-grey-light) calc(5 / 7 * 100%), var(--color-grey-light) 100%); }
+    .progress-bar[data-progress="6"] .progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(6 / 7 * 100%), var(--color-grey-light) calc(6 / 7 * 100%), var(--color-grey-light) 100%); }
+    .progress-bar[data-progress="7"] .progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(7 / 7 * 100%), var(--color-grey-light) calc(7 / 7 * 100%), var(--color-grey-light) 100%); }
+    .progress-bar .progress-circle { width: 25px; height: 25px; background-color: white; border-radius: 50%; border: 2px solid var(--color-grey-light); }
+    .progress-bar[data-progress="0"] .progress-circle:nth-child(-n + 1) { border-color: var(--color-blue); }
+    .progress-bar[data-progress="1"] .progress-circle:nth-child(-n + 2) { border-color: var(--color-blue); }
+    .progress-bar[data-progress="1"] .progress-circle:nth-child(-n + 1) { background-color: var(--color-blue); }
+    .progress-bar[data-progress="2"] .progress-circle:nth-child(-n + 3) { border-color: var(--color-blue); }
+    .progress-bar[data-progress="2"] .progress-circle:nth-child(-n + 2) { background-color: var(--color-blue); }
+    .progress-bar[data-progress="3"] .progress-circle:nth-child(-n + 4) { border-color: var(--color-blue); }
+    .progress-bar[data-progress="3"] .progress-circle:nth-child(-n + 3) { background-color: var(--color-blue); }
+    .progress-bar[data-progress="4"] .progress-circle:nth-child(-n + 5) { border-color: var(--color-blue); }
+    .progress-bar[data-progress="4"] .progress-circle:nth-child(-n + 4) { background-color: var(--color-blue); }
+    .progress-bar[data-progress="5"] .progress-circle:nth-child(-n + 6) { border-color: var(--color-blue); }
+    .progress-bar[data-progress="5"] .progress-circle:nth-child(-n + 5) { background-color: var(--color-blue); }
+    .progress-bar[data-progress="6"] .progress-circle:nth-child(-n + 7) { border-color: var(--color-blue); }
+    .progress-bar[data-progress="6"] .progress-circle:nth-child(-n + 6) { background-color: var(--color-blue); }
+    .progress-bar[data-progress="7"] .progress-circle:nth-child(-n + 8) { border-color: var(--color-blue); }
+    .progress-bar[data-progress="7"] .progress-circle:nth-child(-n + 7) { background-color: var(--color-blue); }
+    .progress-bar[data-progress="8"] .progress-circle:nth-child(-n + 8) { border-color: var(--color-blue); background-color: var(--color-blue); }
 
     /* #page-id main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
     #page-id h1 { margin-top: 0; }
