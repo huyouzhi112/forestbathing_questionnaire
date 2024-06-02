@@ -290,7 +290,19 @@ function createTitles(entity_type, study, studyId = null) {
             response: "response",
             accuracy: "accuracy"
           }
-        } else if (study === "Forest Bathing Questionnaire") {
+        } else if (study === "socialGameData") {
+            return {
+              id: "id",
+              participant_number: "participantNumber",
+              session_number: "sessionNumber",
+              start_time: "startTime",
+              check_point_time: "check_point_time",
+              check_point_id: "checkPointId",
+              num_pedals: "num_pedals",
+              createdAt: "createdAt",
+              updatedAt: "updatedAt"
+            }
+          } else if (study === "Forest Bathing Questionnaire") {
             return {
                 participantNumber: "participantNumber",
                 sessionNumber: "sessionNumber",
