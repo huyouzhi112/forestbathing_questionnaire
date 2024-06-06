@@ -255,45 +255,46 @@ function createTitles(entity_type, study, studyId = null) {
                 moleDuration: "moleDuration"
             };
         } else if (study === "4VRYoung") {
-          return {
-            participant_number: "participantNumber",
-            video_title: "videoTitle",
-            createdAt: "startTime",
-            num_seconds_played: "pedaledTime (s)",
-            total_seconds: "totalTime (s)",
-            proportion: "videoPlaythrough (%)",
-            num_pedals: "numPedals",
-            pedals_per_minutes: "pedalsPerMinutes",
-            total_distance: "totalDistance (km)",
-            headset_number: "headsetNumber",
-          }
+            return {
+                participant_number: "participantNumber",
+                video_title: "videoTitle",
+                createdAt: "startTime",
+                num_seconds_played: "pedaledTime (s)",
+                total_seconds: "totalTime (s)",
+                proportion: "videoPlaythrough (%)",
+                num_pedals: "numPedals",
+                pedals_per_minutes: "pedalsPerMinutes",
+                total_distance: "totalDistance (km)",
+                headset_number: "headsetNumber",
+            }
         } else if (study === "ForestBathing") {
-          return {
-            participant_number: "participantNumber",
-            session_number: "sessionNumber",
-            start_time: "startTime",
-            check_point_time: "checkPointTime",
-            check_point_id: "checkPointId",
-            path_id: "pathId",
-            condition_id: "conditionId",
-            num_pedals: "numPedals",
-            duration: "duration (s)",
-          }
+            return {
+                participant_number: "participantNumber",
+                session_number: "sessionNumber",
+                start_time: "startTime",
+                check_point_time: "checkPointTime",
+                check_point_id: "checkPointId",
+                path_id: "pathId",
+                condition_id: "conditionId",
+                num_pedals: "numPedals",
+                duration: "duration (s)",
+            }
         } else if (study === "ForestBathingQuiz") {
-          return {
-            participant_number: "participantNumber",
-            session_number: "sessionNumber",
-            start_time: "startTime",
-            end_time: "endTime",
-            check_point_id: "checkPointId",
-            question_id: "questionId",
-            response: "response",
-            accuracy: "accuracy"
-          }
+            return {
+                participant_number: "participantNumber",
+                session_number: "sessionNumber",
+                start_time: "startTime",
+                end_time: "endTime",
+                check_point_id: "checkPointId",
+                question_id: "questionId",
+                response: "response",
+                accuracy: "accuracy"
+            }
         } else if (study === "Forest Bathing Questionnaire") {
             return {
                 participantNumber: "participantNumber",
                 sessionNumber: "sessionNumber",
+                phase: "phase",
                 sias1: "sias1",
                 sias2: "sias2",
                 sias3: "sias3",
@@ -336,8 +337,8 @@ function createTitles(entity_type, study, studyId = null) {
                 vrnq4: "vrnq4",
                 vrnq5: "vrnq5",
                 vrnq6: "vrnq6",
-                vrnq7: "vrnq7",
                 vrnq8: "vrnq8",
+                vrnq7: "vrnq7",
                 vrnq9: "vrnq9",
                 vrnq10: "vrnq10",
                 vrnq11: "vrnq11",
@@ -353,12 +354,106 @@ function createTitles(entity_type, study, studyId = null) {
                 sus4: "sus4",
                 sus5: "sus5",
                 sus6: "sus6",
+                sps1: "sps1",
+                sps2: "sps2",
+                sps3: "sps3",
+                sps4: "sps4",
+                sps5: "sps5",
+                sps6: "sps6",
+                spin1: "spin1",
+                spin2: "spin2",
+                spin3: "spin3",
+                spin4: "spin4",
+                spin5: "spin5",
+                spin6: "spin6",
+                spin7: "spin7",
+                spin8: "spin8",
+                spin9: "spin9",
+                spin10: "spin10",
+                spin11: "spin11",
+                spin12: "spin12",
+                spin13: "spin13",
+                spin14: "spin14",
+                spin15: "spin15",
+                spin16: "spin16",
+                spin17: "spin17",
+                smsad1: "smsad1",
+                smsad2: "smsad2",
+                smsad3: "smsad3",
+                smsad4: "smsad4",
+                smsad5: "smsad5",
+                smsad6: "smsad6",
+                smsad7: "smsad7",
+                smsad8: "smsad8",
+                smsad9: "smsad9",
+                smsad10: "smsad10",
+                stai1: "stai1",
+                stai2: "stai2",
+                stai3: "stai3",
+                stai4: "stai4",
+                stai5: "stai5",
+                stai6: "stai6",
+                stai7: "stai7",
+                stai8: "stai8",
+                stai9: "stai9",
+                stai10: "stai10",
+                stai11: "stai11",
+                stai12: "stai12",
+                stai13: "stai13",
+                stai14: "stai14",
+                stai15: "stai15",
+                stai16: "stai16",
+                stai17: "stai17",
+                stai18: "stai18",
+                stai19: "stai19",
+                stai20: "stai20",
+                vrise1: "vrise1",
+                vrise2: "vrise2",
+                vrise3: "vrise3",
+                vrise4: "vrise4",
+                vrise5: "vrise5",
+                ieq1: "ieq1",
+                ieq2: "ieq2",
+                ieq3: "ieq3",
+                ieq4: "ieq4",
+                ieq5: "ieq5",
+                ieq6: "ieq6",
+                ieq7: "ieq7",
+                ieq8: "ieq8",
+                ieq9: "ieq9",
+                ieq10: "ieq10",
+                ieq11: "ieq11",
+                ieq12: "ieq12",
+                ieq13: "ieq13",
+                ieq14: "ieq14",
+                ieq15: "ieq15",
+                ieq16: "ieq16",
+                ieq17: "ieq17",
+                ieq18: "ieq18",
+                ieq19: "ieq19",
+                ieq20: "ieq20",
+                ieq21: "ieq21",
+                ieq22: "ieq22",
+                ieq23: "ieq23",
+                ieq24: "ieq24",
+                ieq25: "ieq25",
+                ieq26: "ieq26",
+                ieq27: "ieq27",
+                ieq28: "ieq28",
                 siasOrder: "siasOrder",
                 panasOrder: "panasOrder",
                 rosOrder: "rosOrder",
+                spsOrder: "spsOrder",
+                spinOrder: "spinOrder",
+                smsadOrder: "smsadOrder",
+                staiOrder: "staiOrder",
+                vriseOrder: "vriseOrder",
+                ieqOrder: "ieqOrder",
                 vrnqOrder: "vrnqOrder",
                 susOrder: "susOrder",
                 comments: "comments",
+                createdAt: "createdAt",
+                updatedAt: "updatedAt",
                 startTime: "startTime",
                 endTime: "endTime",
             };
@@ -586,7 +681,7 @@ function createTitles(entity_type, study, studyId = null) {
                 updatedAt: "updatedAt",
                 waitTime: "waitTime",
                 distractor: "distractor",
-            } 
+            }
         } else if (studyId === "69554d6f-8c9e-4c31-bccd-b2e039f54e89") { // Florida Study
             return {
                 studyId: "studyId",
@@ -686,7 +781,7 @@ function createTitles(entity_type, study, studyId = null) {
                 distractor: "distractor",
                 trialTime: "trialTime",
                 trialUnixTime: "trialUnixTime",
-            } 
+            }
         }
         return {
             studyId: "studyId",
@@ -762,7 +857,7 @@ function createTitles(entity_type, study, studyId = null) {
             rule: "Rule",
             highProbHole: "High Prob Hole",
         };
-    } 
+    }
 }
 
 function createScoreTitles(entity_type, study, studyId = null) {
@@ -801,15 +896,15 @@ function createScoreTitles(entity_type, study, studyId = null) {
 function valueFromTitles(title, entity) {
     // console.log(title,entity)
     if (title == "startTime" || title == "endTime") {
-        if(entity['session']){
+        if (entity['session']) {
             return moment(entity['session'][title]).format('MM/DD/YY');
         }
         return moment(entity[title]).format('MM/DD/YY');
     } else if (title == 'misses' || title == 'trials' || title == 'interactions') {
         return entity[title].length
-    } else if(entity['session']){
+    } else if (entity['session']) {
         return entity['session'][title]
-    }else {
+    } else {
         return entity[title]
     }
 }

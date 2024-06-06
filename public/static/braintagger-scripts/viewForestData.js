@@ -25,6 +25,8 @@ $(document).ready(async function () {
           duration: (end_time.getTime() - start_time.getTime()) / 1000,
         }
       });
+      //sorted by endtime
+      gameData.sort((a, b) => new Date(b.end_time) - new Date(a.end_time));
       displayData(gameData)
     })
   }
@@ -67,6 +69,7 @@ $(document).ready(async function () {
           })
           gameData = newData
         }
+        gameData.sort((a, b) => new Date(b.end_time) - new Date(a.end_time));
         displayData(gameData)
       } catch (err) {
         console.error(err);
@@ -87,8 +90,9 @@ $(document).ready(async function () {
           record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
           record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
         }
+        //sorted by endtime
+        body.records.sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
         displayData(body.records)
-        
       } catch (e) {
         console.log(e)
       }

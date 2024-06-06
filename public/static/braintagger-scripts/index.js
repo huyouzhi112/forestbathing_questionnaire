@@ -227,6 +227,10 @@ $(document).ready(async function () {
           record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
           record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
         }
+        
+        // sorted by endtime
+        body.records.sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
+
         createCSV(createTitles(global.cognitive_centivizer, "Forest Bathing Questionnaire"), body.records);
       } catch (e) {
         console.log(e)
