@@ -31,6 +31,7 @@ import "@progress/kendo-theme-default/dist/all.css";
 
 import Private from "./Private";
 import { PrivateDashboardRoute, PublicDashboardRoute } from "./AuthRoute";
+
 import {
   SignUp,
   LogIn,
@@ -49,6 +50,11 @@ import {
   SuccessfullyResetPassword,
   ActivateAccount,
 } from "./pages";
+import FamilyHome from './pages/FamilyHome';
+import FamilyChat from './pages/FamilyChat';
+import FamilyNewsletter from './pages/FamilyNewsletter';
+import FamilyUsage from './pages/FamilyUsage';
+import FamilyUser from './pages/FamilyUser';
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
@@ -662,6 +668,7 @@ const App = function () {
                     <NonVRForestBathingRoutes />
                   </Suspense>
 
+
                   {/* new 2RaceWithMe dashboard routes */}
                   <Switch>
                     {/* <CompatRoute /> must be in a <Switch /> */}
@@ -737,7 +744,47 @@ const App = function () {
                         </PublicDashboardRoute>
                       )}
                     />
-
+                    {/* ------------------------ Family Dashboard ------------------------ */}
+                    <CompatRoute
+                      exact path="/family"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <FamilyHome notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      exact path="/family/users/:rfid"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <FamilyUser notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      exact path="/family/users"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <FamilyUsage notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      exact path="/family/chat"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <FamilyChat notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      exact path="/family/newsletter"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <FamilyNewsletter notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PublicDashboardRoute>
+                      )}
+                    />
                     {/* ------------------------ Admin Dashboard ------------------------ */}
                     <CompatRoute
                       path="/home"
@@ -803,6 +850,7 @@ const App = function () {
                         </PrivateDashboardRoute>
                       )}
                     />
+
                   </Switch>
                 </CompatRouter>
               </Router>
