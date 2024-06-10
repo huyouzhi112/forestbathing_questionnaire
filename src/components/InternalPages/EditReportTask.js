@@ -6,6 +6,7 @@ export default function EditReportTask(props) {
     const [paginatedTasks, setPaginatedTasks] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(5);
+    const [units, setUnits] = useState([]); // add state for all available units
 
     const fetchTasks = async () => {
         try {
@@ -27,8 +28,30 @@ export default function EditReportTask(props) {
             console.error('Failed to fetch tasks:', error);
         }
     };
+    const fetchUnits = async () => {
+        try {
+            const response = await fetch(global.config.BACKEND_URL + "/units", {
+                method: 'GET',
+                mode: 'cors',
+                cache: 'no-cache',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': props.token,
+                },
+                redirect: 'follow',
+                referrer: 'no-referrer',
+            });
+            const data = await response.json();
+            setUnits(data.units);
+        } catch (error) {
+            console.error('Failed to fetch units:', error);
+        }
+    }; // add fetching all available units
+    
     useEffect(() => {
         fetchTasks();
+        fetchUnits(); // add fetching all available units
     }, []);
 
     useEffect(() => {
@@ -251,8 +274,11 @@ export default function EditReportTask(props) {
                                 onChange={(e) => handleSelectedTaskUnit("add", e.target.value)}
                             >
                                 <option value="">Unit ID</option>
-                                {selectedTask.units.map(unit => (
+                                {/* {selectedTask.units.map(unit => (
                                     <option key={unit} value={unit}>{unit}</option>
+                                ))} */}
+                                {units.map(unit => (   // removed "selectedTask" bc it only shows units selected
+                                    <option key={unit.unit_id} value={unit.unit_id}>{unit.unit_id}</option>
                                 ))}
                             </select>
                         </div>
