@@ -76,7 +76,7 @@ const FamilyChatItemRow = ({ familyChatItem }) => {
       </StyledCell>
       {onlineStatus ? <StyledCell item xs={1}>
         <StyledBox>
-          <StyledLink to={`/users/${rfid}`}><VideoIcon /></StyledLink>
+          <StyledLink to={`/video-conferencing-call/ecd3afb5-c68f-4858-a7bb-200f12292738/chat/centitestunit/videoCall`}><VideoIcon /></StyledLink>
         </StyledBox>
       </StyledCell> : <StyledCell item xs={1}></StyledCell>}
 

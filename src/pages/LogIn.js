@@ -16,6 +16,7 @@ export default function LogIn(props) {
   const [errorMessage, setErrorMessage] = useState(null);
 
   const onLoginPressed = async (usertype, username, password) => {
+    console.log(usertype);
     login(usertype, username, password)
       .then((data) => {
         console.log("data:", data);
@@ -88,7 +89,7 @@ export default function LogIn(props) {
           showPassword: false,
         }}
         onSubmit={async (values) => {
-          onLoginPressed(values.userType, values.username, values.password);
+          onLoginPressed(values.usertype, values.username, values.password);
         }}
       >
         {({ values, setFieldValue }) => {
