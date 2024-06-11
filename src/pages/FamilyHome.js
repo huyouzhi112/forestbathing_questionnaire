@@ -130,14 +130,14 @@ const FamilyHome = ({ notificationsCount, setNotificationsCount }) => {
             </Grid>
             <Grid item sm={2} md={2} lg={2}>
               <HomeCard
-                title="Today's Pedal rotations "
+                title="Today's pedal rotations "
                 body="79.63"
                 img={<TravelIcon />}
               />
             </Grid>
             <Grid item sm={2} md={2} lg={2}>
               <HomeCard
-                title="Unique Videos Played"
+                title="Unique videos played"
                 body="7"
                 img={<EarthIcon />}
               />
