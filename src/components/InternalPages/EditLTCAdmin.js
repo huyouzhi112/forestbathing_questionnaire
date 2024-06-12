@@ -6,9 +6,9 @@ export default function EditLTCAdmin(props) {
     const [adminEmail, setAdminEmail] = useState("");
     const [location, setLocation] = useState("");
     const [adminType, setAdminType] = useState("");
-    const [gameType, setGameType] = useState("");
-
-    const [locations, setLocations] = useState([])
+    const [locations, setLocations] = useState([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(5);
 
     const getLocationAcronymn = async (id) => {
       let loc = await fetch(global.config.BACKEND_URL + "getLocation/" + id
@@ -65,7 +65,6 @@ export default function EditLTCAdmin(props) {
       let updateFields = {}
       location && (updateFields["locationId"] = location);
       adminType && (updateFields["admin_type"] = adminType);
-      gameType && (updateFields["game_type"] = gameType);
 
       let data = {}
       adminEmail && (data["email"] = adminEmail);
@@ -95,6 +94,7 @@ export default function EditLTCAdmin(props) {
           let responseJson = await response.json();
           if (responseJson.success) {
                 alert(responseJson.message)
+                getAdmins();
           } else {
                 alert(responseJson.message)
           }
@@ -126,10 +126,17 @@ export default function EditLTCAdmin(props) {
       }
   }
 
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const currentItems = adminArr.slice(indexOfFirstItem, indexOfLastItem);
+
+    const paginate = (pageNumber) => setCurrentPage(pageNumber);
+
     return (
         <>
         <div className="container">
         <h3 className="p-3 text-center">External Admins</h3>
+        </div>
         <table className="table table-striped table-bordered">
           <thead>
             <tr>
@@ -140,14 +147,10 @@ export default function EditLTCAdmin(props) {
               <th>Verified</th>
               <th>Admin Type</th>
               <th>Location(Acronym)</th>
-              <th>Game Type</th>
             </tr>
           </thead>
           <tbody>
-            {adminArr &&
-              adminArr
-                .map((item) => (
-                  
+            {currentItems.map((item) => (
                   <tr key={item.id}>
                     <td>{item.username}</td>
                     <td>{item.first_name}</td>
@@ -156,13 +159,30 @@ export default function EditLTCAdmin(props) {
                     <td>{item.verified}</td>
                     <td>{item.admin_type}</td>
                     <td>{item.acronym}</td>
-                    <td>{item.game_type}</td>
                   </tr>
                 ))}
           </tbody>
         </table>
-        <hr />
+        <div className="d-flex justify-content-center">
+                <button
+                    className="btn btn-primary m-1"
+                    onClick={() => paginate(currentPage - 1)}
+                    disabled={currentPage === 1}
+                >
+                    Previous
+                </button>
+                <div className="m-1">
+                    Page {currentPage} of {Math.max(1, Math.ceil(adminArr.length / itemsPerPage))}
+                </div>
+                <button
+                    className="btn btn-primary m-1"
+                    onClick={() => paginate(currentPage + 1)}
+                    disabled={currentPage === Math.max(1, Math.ceil(adminArr.length / itemsPerPage))}
+                >
+                    Next
+                </button>
         </div>
+                <hr />
         <h3 className="p-3 text-center">Edit Admin</h3>
         <form onSubmit={updateAdmin} className="row justify-content-md-center" style={{padding: '50px'}}>
         <div className="col-6">
@@ -206,19 +226,6 @@ export default function EditLTCAdmin(props) {
                     locations.map((x,y) => 
                         <option key={y} value={x["location_id"]}>{x["acronym"]}</option> )
                     }
-            </select>
-            <select 
-                    placeholder='Game Type'
-                    id="gameType" 
-                    className="custom-select mb-3"
-                    onChange={(e) => {
-                        setGameType(e.target.value);
-                    }}
-                >
-                    <option>Choose game type</option>
-                    <option value="RWM">2RaceWithMe</option>
-                    <option>Braintagger</option>
-                    <option>Both</option>
             </select>
                 <input type="submit" className="btn btn-primary w-100" value="UPDATE" />
             </div>

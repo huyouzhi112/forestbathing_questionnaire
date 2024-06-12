@@ -14,8 +14,10 @@ export default function EditLocation(props) {
     const [street, setStreet] = useState("");
     const [postcode, setPostcode] = useState("");
     const [locationId, setLocationId] = useState("");
-
     const [locationIdDel, setLocationIdDel] = useState("");
+    const [locationType, setLocationType] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(5);
 
     let countries = getCountries();
 
@@ -58,6 +60,7 @@ export default function EditLocation(props) {
         city && (result["city"] = city);
         street && (result["detailed_address"] = street);
         postcode && (result["postcode"] = postcode);
+        locationType && (result["location_type"] = locationType);
 
         if(locationId == ""){
             alert("Please choose a location to edit")
@@ -82,6 +85,7 @@ export default function EditLocation(props) {
             console.log(responseJson)
             if (responseJson.success) {
                 alert(responseJson.message)
+                getLocations();
             } else {
                 alert(responseJson.message)
             }
@@ -110,6 +114,7 @@ export default function EditLocation(props) {
             console.log(responseJson)
             if (responseJson.success) {
                 alert(responseJson.message)
+                getLocations();
             } else {
                 alert("This location is being used for one of the external admins. Please remove the location reference before deleting it")
             }
@@ -117,6 +122,12 @@ export default function EditLocation(props) {
             console.log(e);
         }
     }
+
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const currentItems = locArr.slice(indexOfFirstItem, indexOfLastItem);
+
+    const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
     return (
         
@@ -137,12 +148,11 @@ export default function EditLocation(props) {
               <th>City</th>
               <th>Street Address</th>
               <th>Postal Code</th>
+              <th>Location Type</th>
             </tr>
           </thead>
           <tbody>
-            {locArr &&
-              locArr
-                .map((item) => (
+            {currentItems.map((item) => (
                   <tr key={item.location_id}>
                     <td>{item.location_id}</td>
                     <td>{item.company}</td>
@@ -155,14 +165,33 @@ export default function EditLocation(props) {
                     <td>{item.city}</td>
                     <td>{item.detailed_address}</td>
                     <td>{item.postcode}</td>
+                    <td>{item.location_type}</td>
                   </tr>
                 ))}
           </tbody>
         </table>
+        <div className="d-flex justify-content-center">
+                <button
+                    className="btn btn-primary m-1"
+                    onClick={() => paginate(currentPage - 1)}
+                    disabled={currentPage === 1}
+                >
+                    Previous
+                </button>
+                <div className="m-1">
+                    Page {currentPage} of {Math.max(1, Math.ceil(locArr.length / itemsPerPage))}
+                </div>
+                <button
+                    className="btn btn-primary m-1"
+                    onClick={() => paginate(currentPage + 1)}
+                    disabled={currentPage === Math.max(1, Math.ceil(locArr.length / itemsPerPage))}
+                >
+                    Next
+                </button>
+        </div>
         <hr />
-
-        <h3 className="p-3 text-center">Edit Location</h3>
-        <form onSubmit={editLocation} className="row justify-content-md-center" style={{padding: '130px'}}>
+        <h3 className="p-3 text-center" style={{marginBottom: '50px'}}>Edit Location</h3>
+        <form onSubmit={editLocation} className="row justify-content-md-center" style={{padding: '120px'}}>
         <div className="col-6">
             <select
                 className="custom-select mb-3"
@@ -261,6 +290,19 @@ export default function EditLocation(props) {
                         setPostcode(e.target.value);
                     }}
                 />
+                <select 
+                    placeholder='Location Type'
+                    id="locationType" 
+                    className="custom-select mb-3"
+                    onChange={(e) => {
+                        setLocationType(e.target.value);
+                    }}
+                >
+                    <option>Choose game type</option>
+                    <option>2RaceWithMe</option>
+                    <option>Braintagger</option>
+                    <option>Both</option>
+            </select>
                 <input type="submit" className="btn btn-primary w-100" value="UPDATE" />
             </div>
         </form>

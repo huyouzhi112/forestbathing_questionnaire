@@ -18,7 +18,7 @@ export default function ChatMenu({...props}) {
 
   const directToChat = (recipient) => {
     if (recipient.id) {
-      const url = `/user/${userId}/chat/${recipient.id}`
+      const url = `/video-conferencing-call/user/${userId}/chat/${recipient.id}`
       let isOnline = onlines.filter((element) => element.id == recipient.id).length > 0? true : false;
       console.log("user isonline", isOnline);
       props.history.push(

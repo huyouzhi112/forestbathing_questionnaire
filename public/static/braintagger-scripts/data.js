@@ -29,9 +29,21 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda, queryParam
             if (studyId === "ddccd217-63e5-4b16-ab76-0cc09a714941") { // fetch ham data
                 response = await noBodyPostData(`${global.cognitiveresearcher}/study/ham/${studyId}`,"GET", queryParams);
             } 
-            else if (studyId.trim() === "Demographics") { //2023_Agewell_Conference_Demographics
-                response = await noBodyPostData(`cognitive-centivizer/braintagger/agewell/demographics`,"GET", queryParams)
+            else if (studyId.trim().includes("Demographics")) { //2023_Agewell_Conference_Demographics
+                studyId = studyId.trim().split('_')[1];
+                const url = `cognitive-centivizer/braintagger/agewell/demographics/${studyId}`;
+                response = await noBodyPostData(url,"GET", queryParams)
                 return response.studies
+            }
+            else if (studyId.trim().includes("mie242")) { // MIE242 2024
+                const url = `cognitive-centivizer/braintagger/mie242/demographics`;
+                response = await noBodyPostData(url,"GET", queryParams)
+                return response.studies
+            }
+            else if (studyId.trim() === "ipAddress") { // Senior Ip Address
+                const url = `cognitive-centivizer/braintagger/seniorIpAddress`;
+                response = await noBodyPostData(url,"GET", queryParams)
+                return response.results
             } else { // other types
                 response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}`,"GET", queryParams)
             }

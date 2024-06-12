@@ -280,17 +280,29 @@ function createTitles(entity_type, study, studyId = null) {
                 duration: "duration (s)",
             }
         } else if (study === "ForestBathingQuiz") {
+          return {
+            participant_number: "participantNumber",
+            session_number: "sessionNumber",
+            start_time: "startTime",
+            end_time: "endTime",
+            check_point_id: "checkPointId",
+            question_id: "questionId",
+            response: "response",
+            accuracy: "accuracy"
+          }
+        } else if (study === "socialGameData") {
             return {
-                participant_number: "participantNumber",
-                session_number: "sessionNumber",
-                start_time: "startTime",
-                end_time: "endTime",
-                check_point_id: "checkPointId",
-                question_id: "questionId",
-                response: "response",
-                accuracy: "accuracy"
+              id: "id",
+              participant_number: "participantNumber",
+              session_number: "sessionNumber",
+              start_time: "startTime",
+              check_point_time: "check_point_time",
+              check_point_id: "checkPointId",
+              num_pedals: "num_pedals",
+              createdAt: "createdAt",
+              updatedAt: "updatedAt"
             }
-        } else if (study === "Forest Bathing Questionnaire") {
+          } else if (study === "Forest Bathing Questionnaire") {
             return {
                 participantNumber: "participantNumber",
                 sessionNumber: "sessionNumber",
@@ -499,7 +511,7 @@ function createTitles(entity_type, study, studyId = null) {
                 updatedAt: "updatedAt",
                 waitTime: "waitTime",
             }
-        } else if (studyId === "f9bd1341-9280-4d2c-b365-290601faaa95") { // MIE242 2023 Lab3
+        } else if (studyId === "f9bd1341-9280-4d2c-b365-290601faaa95") { // MIE242 2023 Lab3 
             return {
                 studyId: "studyId",
                 cognitiveCentivizerId: "cognitiveCentivizerId",
@@ -595,7 +607,7 @@ function createTitles(entity_type, study, studyId = null) {
                 levelsPlayed: "levelsPlayed",
                 gameComplete: "gameComplete",
             }
-        } else if (studyId === "382cb9f9-94be-4a68-aadf-fbdc472339ae" || studyId === "4c7c7f8e-99c7-45e2-a69e-ac9ccc5d06ea") { // Senior Regular and Senior Gardener
+        } else if (studyId === "382cb9f9-94be-4a68-aadf-fbdc472339ae" || studyId === "4c7c7f8e-99c7-45e2-a69e-ac9ccc5d06ea"  || studyId === "0223c4d1-f7f7-454a-8bfd-5dd784a33538") { // Senior Regular and Senior Gardener and US High School
             return {
                 studyId: "studyId",
                 cognitiveCentivizerId: "cognitiveCentivizerId",
@@ -726,7 +738,19 @@ function createTitles(entity_type, study, studyId = null) {
                 waitTime: "waitTime",
             };
         }
-        else if (studyId.trim() === "Demographics") {
+        else if (studyId.trim() === "mie242_demographics") {
+            return {
+                userId: "userId",
+                labNumber: "labNumber",
+                sex: "sex",
+                age: "age",
+                ipAddress: "ipAddress",
+                createdAt: "createdAt",
+                updatedAt: "updatedAt",
+            };
+        
+        }
+        else if (studyId.trim().includes("Demographics")) {
             return {
                 userId: "userId",
                 nickname: "nickname",
@@ -735,8 +759,23 @@ function createTitles(entity_type, study, studyId = null) {
                 consent: "consent",
                 createdAt: "createdAt",
                 updatedAt: "updatedAt",
+                tabletId: "tabletId",
+                ipAddress: "ipAddress",
+                InitialIpAddress: "InitialIpAddress",
             };
-        } else if (studyId === "0b02ddff-c018-4537-aec9-fea05b85e571") { // EEG
+        } 
+        else if (studyId.trim() === "ipAddress") {
+            return {
+                id: "id",
+                userId: "userId",
+                studyId: "studyId",
+                ipAddress: "ipAddress",
+                createdAt: "createdAt",
+                updatedAt: "updatedAt",
+            };
+        
+        }
+        else if (studyId === "0b02ddff-c018-4537-aec9-fea05b85e571") { // EEG
             return {
                 studyId: "studyId",
                 cognitiveCentivizerId: "cognitiveCentivizerId",

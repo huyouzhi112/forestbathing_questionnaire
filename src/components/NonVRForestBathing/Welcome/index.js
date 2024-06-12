@@ -21,7 +21,7 @@ export default function Welcome() {
         <div className = 'welcome-page'>
             <div className = 'login-container'>
             <h1 className='welcome-title'>Welcome</h1>
-            <form>
+            <form style={{ textAlign: 'center', transform: 'translateY(-15%)' }}>
                 <label className='login-lable'>Participant Number</label>
                 <p></p>
                 <input value={partNum} onChange={e => setValue("partNum", e.target.value)} className='login-input' />

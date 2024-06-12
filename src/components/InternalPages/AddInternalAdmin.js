@@ -33,7 +33,7 @@ export default function AddInternalAdmin(props) {
         if (theresponse.success) {
             alert("Signup succeeded")
         } else {
-            alert("Signup failed")
+            alert(theresponse.message)
         }
     }
 
@@ -43,7 +43,7 @@ export default function AddInternalAdmin(props) {
             await signup(newUsername, newPassword, newEmail, newIsActive, signupType)
         } catch (e) {
             console.log(e);
-            alert("Unable to Signup")
+            alert(e)
         }
     }
 
