@@ -95,8 +95,8 @@ module.exports = {
       safe: true,
     }),
   ],
-  watch: true,
-  mode: "development",
+  watch: false,
+  mode: "production",
   optimization: {
     moduleIds: "deterministic",
     runtimeChunk: "single",
