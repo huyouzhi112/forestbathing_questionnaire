@@ -1,5 +1,4 @@
-let partNum = '';
-let seNum = '';
+let partNum, seNum ;
 let currentPageIndex = 0;
 let shuffledPages = [];
 
@@ -37,7 +36,6 @@ function initState() {
 
 async function postData() {
   const state = getState();
-  state.endTime = new Date().toISOString();
   const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/questionnaire`, {
     method: "POST",
     headers: {
@@ -54,7 +52,27 @@ async function postData() {
   }
   setState(state);
   console.log('Form submitted successfully:', result);
-  delState();
+}
+
+async function putData() {
+  const state = getState();
+  state.endTime = new Date().toISOString();
+  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/questionnaire`, {
+    method: "PUT",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "Cache-Control": "no-cache",
+    },
+    body: JSON.stringify(state)
+  });
+
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.message || 'Form submission error');
+  }
+  setState(state);
+  console.log('Form submitted successfully:', result);
 }
 
 /* // Function to save the current page index
@@ -99,6 +117,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Show the appropriate page based on the saved progress
   showNextPage();
 }); */
+
 function saveInitData(phase){
   const state = getState();
   state.phase = phase;
@@ -112,7 +131,7 @@ function saveInitData(phase){
 function savePageData(formId){
   const form = document.getElementById(formId);
   const state = getState();
-  if (formId == 'preForm-SIAS') {
+  if (formId === 'preForm-SIAS') {
     state.order.push('SIAS');
     if (!state.data.SIAS) {
       state.data.SIAS = [];
@@ -120,7 +139,7 @@ function savePageData(formId){
     for (let i = 1; i <= 6; i++) {
       state.data.SIAS.push(form.querySelector(`[id^='pre-SIAS-q${i}-']:checked`).value);
     }
-  } else if (formId == 'preForm-SPS') {
+  } else if (formId === 'preForm-SPS') {
     state.order.push('SPS');
     if (!state.data.SPS) {
       state.data.SPS = [];
@@ -128,7 +147,7 @@ function savePageData(formId){
     for (let i = 1; i <= 6; i++) {
       state.data.SPS.push(form.querySelector(`[id^='pre-SPS-q${i}-']:checked`).value);
     }
-  } else if (formId == 'preForm-SPIN') {
+  } else if (formId === 'preForm-SPIN') {
     state.order.push('SPIN');
     if (!state.data.SPIN) {
       state.data.SPIN = [];
@@ -136,7 +155,7 @@ function savePageData(formId){
     for (let i = 1; i <= 17; i++) {
       state.data.SPIN.push(form.querySelector(`[id^='pre-SPIN-q${i}-']:checked`).value);
     }
-  } else if (formId == 'preForm-SMSAD') {
+  } else if (formId === 'preForm-SMSAD') {
     state.order.push('SMSAD');
     if (!state.data.SMSAD) {
       state.data.SMSAD = [];
@@ -144,7 +163,7 @@ function savePageData(formId){
     for (let i = 1; i <= 10; i++) {
       state.data.SMSAD.push(form.querySelector(`[id^='pre-SMSAD-q${i}-']:checked`).value);
     }
-  } else if (formId == 'preForm-ROS') {
+  } else if (formId === 'preForm-ROS') {
     state.order.push('ROS');
     if (!state.data.ROS) {
       state.data.ROS = [];
@@ -152,7 +171,7 @@ function savePageData(formId){
     for (let i = 1; i <= 6; i++) {
       state.data.ROS.push(form.querySelector(`[id^='pre-ROS-q${i}-']:checked`).value);
     }
-  } else if (formId == 'preForm-STAI') {
+  } else if (formId === 'preForm-STAI') {
     state.order.push('STAI');
     if (!state.data.STAI) {
       state.data.STAI = [];
@@ -160,7 +179,7 @@ function savePageData(formId){
     for (let i = 1; i <= 20; i++) {
       state.data.STAI.push(form.querySelector(`[id^='pre-STAI-q${i}-']:checked`).value);
     }
-  } else if (formId == 'postForm-VRISE') {
+  } else if (formId === 'postForm-VRISE') {
     state.order.push('VRISE');
     if (!state.data.VRISE) {
       state.data.VRISE = [];
@@ -168,7 +187,7 @@ function savePageData(formId){
     for (let i = 1; i <= 5; i++) {
       state.data.VRISE.push(form.querySelector(`[id^='post-VRISE-q${i}-']:checked`).value);
     }
-  } else if (formId == 'postForm-SIAS') {
+  } else if (formId === 'postForm-SIAS') {
     state.order.push('SIAS');
     if (!state.data.SIAS) {
       state.data.SIAS = [];
@@ -176,7 +195,7 @@ function savePageData(formId){
     for (let i = 1; i <= 6; i++) {
       state.data.SIAS.push(form.querySelector(`[id^='post-SIAS-q${i}-']:checked`).value);
     }
-  } else if (formId == 'postForm-SPS') {
+  } else if (formId === 'postForm-SPS') {
     state.order.push('SPS');
     if (!state.data.SPS) {
       state.data.SPS = [];
@@ -184,7 +203,7 @@ function savePageData(formId){
     for (let i = 1; i <= 6; i++) {
       state.data.SPS.push(form.querySelector(`[id^='post-SPS-q${i}-']:checked`).value);
     }
-  } else if (formId == 'postForm-SPIN') {
+  } else if (formId === 'postForm-SPIN') {
     state.order.push('SPIN');
     if (!state.data.SPIN) {
       state.data.SPIN = [];
@@ -192,7 +211,7 @@ function savePageData(formId){
     for (let i = 1; i <= 17; i++) {
       state.data.SPIN.push(form.querySelector(`[id^='post-SPIN-q${i}-']:checked`).value);
     }
-  } else if (formId == 'postForm-SMSAD') {
+  } else if (formId === 'postForm-SMSAD') {
     state.order.push('SMSAD');
     if (!state.data.SMSAD) {
       state.data.SMSAD = [];
@@ -200,7 +219,7 @@ function savePageData(formId){
     for (let i = 1; i <= 10; i++) {
       state.data.SMSAD.push(form.querySelector(`[id^='post-SMSAD-q${i}-']:checked`).value);
     }
-  } else if (formId == 'postForm-ROS') {
+  } else if (formId === 'postForm-ROS') {
     state.order.push('ROS');
     if (!state.data.ROS) {
       state.data.ROS = [];
@@ -208,7 +227,7 @@ function savePageData(formId){
     for (let i = 1; i <= 6; i++) {
       state.data.ROS.push(form.querySelector(`[id^='post-ROS-q${i}-']:checked`).value);
     }
-  } else if (formId == 'postForm-STAI') {
+  } else if (formId === 'postForm-STAI') {
     state.order.push('STAI');
     if (!state.data.STAI) {
       state.data.STAI = [];
@@ -216,7 +235,7 @@ function savePageData(formId){
     for (let i = 1; i <= 20; i++) {
       state.data.STAI.push(form.querySelector(`[id^='post-STAI-q${i}-']:checked`).value);
     }
-  } else if (formId == 'postForm-IEQ') {
+  } else if (formId === 'postForm-IEQ') {
     state.order.push('IEQ');
     if (!state.data.IEQ) {
       state.data.IEQ = [];
@@ -224,17 +243,18 @@ function savePageData(formId){
     for (let i = 1; i <= 28; i++) {
       state.data.IEQ.push(form.querySelector(`[id^='post-IEQ-q${i}-']:checked`).value);
     }
-  } else if (formId == 'postForm-comments') {
+  } else if (formId === 'postForm-comments') {
     state.comments = form.querySelector('#comments').value;
   }
 
   setState(state);
   console.log(`${formId} updated:`, getState());
 
+  putData();
   // Submit data if reach the last page
-  if (currentPageIndex == shuffledPages.length - 1) {
+  /* if (currentPageIndex === shuffledPages.length - 1) {
     postData();
-  }
+  } */
 }
 
 const validateCellForm = (formId) => {
@@ -257,19 +277,19 @@ const validateCellForm = (formId) => {
   return isValid;
 };
 
-function handleNextPage(formId){
+function handleNextPage(phase, formId){
   const form = document.getElementById(formId);
-  if (formId == 'postForm-VRISE'|| formId == 'postForm-IEQ') {
+  if (formId === 'postForm-VRISE'|| formId === 'postForm-IEQ') {
     if (validateCellForm(formId)) {
       savePageData(formId);
-      showNextPage();
+      showNextPage(phase);
     } else {
       form.querySelector(".form-submit-error").classList.add("active");
     }
   } else {
     if(form.checkValidity()){
       savePageData(formId);
-      showNextPage();
+      showNextPage(phase);
     } else {
       form.reportValidity();
       form.querySelector('.form-submit-error').classList.add('active');
@@ -279,26 +299,61 @@ function handleNextPage(formId){
   
 }
 
+async function fetchAllRecords() {
+  try {
+    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/questionnaire`);
+    if (response.ok) {
+      const result = await response.json();
+      return result.records;
+    } else {
+      throw new Error('Failed to fetch records');
+    }
+  } catch (error) {
+    console.error('Error fetching records:', error);
+    return [];
+  }
+}
 
-function toConfrim(phase) {
+async function checkPrimaryKeyExists(participant, session, phase) {
+  const records = await fetchAllRecords();
+  console.log(records[0].participantNumber)
+  const exists = records.some(record => 
+    record.participantNumber === participant && record.sessionNumber === session && record.phase === phase
+  );
+
+  if (exists) {
+    document.querySelector('.form-submit-error').classList.add('active');
+    return false;
+  } else {
+    document.querySelector('.form-submit-error').classList.remove('active');
+    return true;
+  }
+}
+
+async function toConfrim(phase) {
   let partInput = document.getElementById('participant');
   let seInput = document.getElementById('session');
 
-  if(!partInput.checkValidity() || !seInput.checkValidity()){
+  // Chcek if participant number and session number already exsit in this phase
+  const validInfo = await checkPrimaryKeyExists(partInput.value, seInput.value, phase);
+  console.log(validInfo)
+  if(!partInput.checkValidity() || !seInput.checkValidity() || !validInfo){
+    console.log('no')
     partInput.reportValidity();
     seInput.reportValidity();
     document.querySelector('.form-submit-error').classList.add('active');
   } else {
     // Display user input
-    partNum = partInput.value;
-    seNum = seInput.value;
+    console.log('go')
+    partNum = document.getElementById('participant').value;
+    seNum = document.getElementById('session').value;
     document.getElementById('main-page').classList.remove('active');
     document.getElementById(`${phase}-page`).classList.add('active');
     document.getElementById(`${phase}Part-show`).innerText = `${partNum}`;
     document.getElementById(`${phase}Se-show`).innerText = `${seNum}`;
   
     // Initialize the progress bar
-    document.querySelector(`#${phase}-page .progress-bar`).setAttribute("data-progress", 0);
+    document.querySelector(`#${phase}-page .${phase}-progress-bar`).setAttribute("data-progress", 0);
   }
   
 }
@@ -315,7 +370,7 @@ function shuffle(array) {
   }
 }
 
-function postStart() {
+async function postStart() {
   delState();
 
   document.getElementById('post-page').classList.remove('active');
@@ -348,11 +403,13 @@ function postStart() {
   // Create a flat list of all pages in the shuffled order
   shuffledPages = [motionPage, ...parts.flatMap(part => Array.from(part.querySelectorAll(".page"))), usablityPage, commentsPage, submitPage];
 
+  postData();
+
   // Display the first page
-  showNextPage();
+  showNextPage('post');
 }
 
-function preStart() {
+async function preStart() {
   delState();
   
   document.getElementById('pre-page').classList.remove('active');
@@ -381,11 +438,13 @@ function preStart() {
   // Create a flat list of all pages in the shuffled order
   shuffledPages = [...parts.flatMap(part => Array.from(part.querySelectorAll(".page"))), submitPage];
 
+  postData();
+
   // Display the first page
-  showNextPage();
+  showNextPage('pre');
 }
 
-function showNextPage() {
+function showNextPage(phase) {
   let previousProgress = 0;
 
   if (currentPageIndex > 0) {
@@ -394,7 +453,7 @@ function showNextPage() {
     previousPage.classList.remove('active');
 
     // Get the progress bar of the previous page
-    const previousProgressBar = previousPage.querySelector('.progress-bar');
+    const previousProgressBar = previousPage.querySelector(`.${phase}-progress-bar`);
     previousProgress = parseInt(previousProgressBar.getAttribute("data-progress")) || 0;
   }
 
@@ -403,7 +462,7 @@ function showNextPage() {
     currentPage.classList.add('active');
 
     // Update progress bar
-    const currentProgressBar = currentPage.querySelector('.progress-bar');
+    const currentProgressBar = currentPage.querySelector(`.${phase}-progress-bar`);
     currentProgressBar.setAttribute("data-progress", previousProgress + 1);
 
 /*     // Save the current page index
