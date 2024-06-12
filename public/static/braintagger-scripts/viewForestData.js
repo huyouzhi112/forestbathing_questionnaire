@@ -114,7 +114,7 @@ $(document).ready(async function () {
         }
 
         // sorted by endTime
-        gameData.sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
+        body.records.sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
 
         displayData(body.records)
         
