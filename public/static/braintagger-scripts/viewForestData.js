@@ -26,7 +26,7 @@ $(document).ready(async function () {
         }
       });
       //sorted by endtime
-      gameData.sort((a, b) => new Date(b.check_point_time) - new Date(a.check_point_time));
+      gameData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       displayData(gameData)
     })
   }
@@ -69,7 +69,7 @@ $(document).ready(async function () {
           })
           gameData = newData
         }
-        gameData.sort((a, b) => new Date(b.end_time) - new Date(a.end_time));
+        gameData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         displayData(gameData)
       } catch (err) {
         console.error(err);
@@ -90,8 +90,8 @@ $(document).ready(async function () {
           record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
           record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
         }
-        //sorted by endtime
-        body.records.sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
+        //sorted by createdAt
+        body.records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         displayData(body.records)
       } catch (e) {
         console.log(e)
@@ -108,13 +108,9 @@ $(document).ready(async function () {
           const err = new Error(body.message ?? "");
           throw err;
         }
-        for (const record of body.records) {
-          record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
-          record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
-        }
 
-        // sorted by endTime
-        body.records.sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
+        // sorted by createdAt
+        body.records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
         displayData(body.records)
         
