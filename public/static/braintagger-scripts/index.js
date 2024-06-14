@@ -113,8 +113,8 @@ $(document).ready(async function () {
 
             return {
               ...data,
-              start_time: start_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
-              check_point_time: end_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
+              start_time: start_time.toISOString(),
+              check_point_time: end_time.toISOString(),
               check_point_id: checkPointInfo[1],
               path_id: checkPointInfo[0],
               condition_id: checkPointInfo[0] === 'NA' ? 'nonVR' : data.participant_number.charAt(data.participant_number.length - 1),
@@ -231,8 +231,8 @@ $(document).ready(async function () {
           throw err;
         }
         for (const record of body.records) {
-          record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
-          record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
+          record.startTime = new Date(record.startTime).toISOString();
+          record.endTime = new Date(record.endTime).toISOString();
         }
         
         // sorted by endtime

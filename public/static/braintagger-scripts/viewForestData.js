@@ -10,6 +10,8 @@ $(document).ready(async function () {
       let studyId = document.getElementById('studyIdText').value;
       let participantNum = "";
       let gameData = await fetchGameDataForStudy(studyId, participantNum, study == "coda" /*aka isCoda*/)
+      
+      
       gameData = gameData.map(data => {
         const checkPointInfo = (data.check_point_id || "").split("_");
         const start_time = new Date(data.start_time)
@@ -17,8 +19,8 @@ $(document).ready(async function () {
 
         return {
           ...data,
-          start_time: start_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
-          check_point_time: end_time.toLocaleString('en-US', { timeZone: 'America/New_York' }),
+          start_time: start_time.toISOString(),
+          check_point_time: end_time.toISOString(),
           check_point_id: checkPointInfo[1],
           path_id: checkPointInfo[0],
           condition_id: checkPointInfo[0] === 'NA' ? 'nonVR' : data.participant_number.charAt(data.participant_number.length - 1),
@@ -85,10 +87,6 @@ $(document).ready(async function () {
         if (!body.success) {
           const err = new Error(body.message ?? "");
           throw err;
-        }
-        for (const record of body.records) {
-          record.startTime = new Date(record.startTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
-          record.endTime = new Date(record.endTime).toLocaleString("en-US", { timeZone: "America/Toronto" });
         }
         //sorted by createdAt
         body.records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
