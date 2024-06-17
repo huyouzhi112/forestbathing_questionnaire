@@ -9,6 +9,8 @@ import AddUnit from "./InternalPages/AddUnit"
 import EditUnit from "./InternalPages/EditUnit"
 import AddInternalAdmin from "./InternalPages/AddInternalAdmin"
 import EditInternalAdmin from "./InternalPages/EditInternalAdmin"
+import AddReportTask from './InternalPages/AddReportTask'
+import EditReportTask from './InternalPages/EditReportTask'
 import Login from "./InternalPages/Login"
 import "./InternalManagement.css"
 
@@ -52,6 +54,8 @@ export default function InternalManagement({ match }) {
                             <Route path={`${match.path}/EditUnit`} render={(props) => <EditUnit {...props} token={token}/>}/>
                             <Route path={`${match.path}/AddInternalAdmin`} render={(props) => <AddInternalAdmin {...props} token={token}/>}/>
                             <Route path={`${match.path}/EditInternalAdmin`} render={(props) => <EditInternalAdmin {...props} token={token}/>}/>
+                            <Route path={`${match.path}/AddReportTask`} render={(props) => <AddReportTask {...props} token={token}/>}/>
+                            <Route path={`${match.path}/EditReportTask`} render={(props) => <EditReportTask {...props} token={token}/>}/>
                         </Switch>
                         }
                     </div>
