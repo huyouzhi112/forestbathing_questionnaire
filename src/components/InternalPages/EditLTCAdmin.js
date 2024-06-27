@@ -10,6 +10,10 @@ export default function EditLTCAdmin(props) {
     const [currentPage, setCurrentPage] = useState(1);
     const [itemsPerPage] = useState(5);
 
+    const [username, setUsername] = useState("");
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+
     const getLocationAcronymn = async (id) => {
       let loc = await fetch(global.config.BACKEND_URL + "getLocation/" + id
               , {
@@ -65,6 +69,9 @@ export default function EditLTCAdmin(props) {
       let updateFields = {}
       location && (updateFields["locationId"] = location);
       adminType && (updateFields["admin_type"] = adminType);
+      username && (updateFields["username"] = username);
+      firstName && (updateFields["first_name"] = firstName);
+      lastName && (updateFields["last_name"] = lastName);
 
       let data = {}
       adminEmail && (data["email"] = adminEmail);
@@ -197,6 +204,27 @@ export default function EditLTCAdmin(props) {
                     <option key={index} value={admin.email}>{admin.email}</option>
                 ))}
             </select>
+            <input
+                type="text"
+                className="form-control mb-3"
+                placeholder="Username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+            />
+            <input
+                type="text"
+                className="form-control mb-3"
+                placeholder="First Name"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+            />
+            <input
+                type="text"
+                className="form-control mb-3"
+                placeholder="Last Name"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+            />
             <select 
                     placeholder='Admin Type'
                     id="admin_type" 
