@@ -215,11 +215,11 @@ export default function EditUnit(props) {
                                 <td>{locArr.find(loc => loc.location_id === item.location_id)?.acronym}</td>
                                 <td>{item.ip_address}</td>
                                 <td>{item.privacy_category}</td>
-                                <td>{item.buttonBox}</td> 
+                                <td>{item.button_box}</td> 
                                 <td>{item.pedal}</td> 
-                                <td>{item.wirelessPedals}</td> 
-                                <td>{item.basePlate}</td> 
-                                <td>{item.webCamera}</td> 
+                                <td>{item.wireless_pedals}</td> 
+                                <td>{item.base_plate}</td> 
+                                <td>{item.web_camera}</td> 
                                 <td>{item.monitor}</td> 
                             </tr>
                         ))}
