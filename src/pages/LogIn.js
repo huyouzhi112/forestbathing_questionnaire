@@ -153,7 +153,8 @@ export default function LogIn(props) {
                   options={[
                     { name: "Admin", value: "admin" },
                     { name: "User", value: "hamUser" },
-                    { name: "Family", value: "centivizerpeople" },
+                    //{ name: "Family", value: "centivizerpeople" },
+                    { name: "Family", value: "family" },
                     { name: "Other", value: "other" },
                   ]}
                 />

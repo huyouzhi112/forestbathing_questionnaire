@@ -168,7 +168,7 @@ export default function SignUp(props) {
                       options={[
                         { name: "Select User Type", value: "default" },
                         { name: "Admin", value: "admin" },
-                        //{ name: "User", value: "hamUser" },
+                        { name: "User", value: "hamUser" },
                         { name: "Family", value: "centivizerpeople" },
                         { name: "Other", value: "other" },
                       ]}

@@ -20,7 +20,7 @@ const StyledLink = styled(Link)({
   color: "#237171",
   fontWeight: 700,
   textDecoration: "underline",
-  textDecorationThickness: "0px",
+  textDecorationThickness: "1px",
   textUnderlineOffset: "1px",
 
   "&:hover": {
@@ -48,7 +48,7 @@ const UserItemRow = ({ userItem }) => {
     <Grid
       className="row-grid-container"
       container
-      columns={8}
+      columns={9}
       sx={{
         height: "50px",
         borderTop: "1px solid #E9ECEF",
@@ -101,6 +101,12 @@ const UserItemRow = ({ userItem }) => {
       <StyledCell item xs={1}>
         <StyledBox>
           <StyledLink to={`/users/${rfid}`}>View</StyledLink>
+        </StyledBox>
+      </StyledCell>
+
+      <StyledCell item xs={1}>
+        <StyledBox>
+          <StyledLink to={`/users/${rfid}/invite`}>Invite</StyledLink>
         </StyledBox>
       </StyledCell>
     </Grid>

@@ -20,7 +20,7 @@ const StyledLink = styled(Link)({
   color: "#237171",
   fontWeight: 700,
   textDecoration: "underline",
-  textDecorationThickness: "0px",
+  textDecorationThickness: "1px",
   textUnderlineOffset: "1px",
 
   "&:hover": {

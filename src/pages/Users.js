@@ -241,7 +241,7 @@ const Users = ({ notificationsCount, setNotificationsCount }) => {
           <Grid
             className="row-grid-container"
             container
-            columns={8}
+            columns={9}
             sx={{
               height: "50px",
               backgroundColor: "#F6F9FC",
@@ -272,6 +272,10 @@ const Users = ({ notificationsCount, setNotificationsCount }) => {
 
             <StyledCell item xs={1}>
               <StyledBox>{/* Column for "View" buttons */}</StyledBox>
+            </StyledCell>
+
+            <StyledCell item xs={1}>
+              <StyledBox>Family</StyledBox>
             </StyledCell>
           </Grid>
 
