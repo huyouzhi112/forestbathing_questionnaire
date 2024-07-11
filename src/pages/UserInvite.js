@@ -11,6 +11,8 @@ import {
   TripleDotsIcon,
   PhoneNumberIcon,
   EmailIcon,
+  EditIcon,
+  TrashIcon,
 } from "../../public/asset/icons/Icons.jsx";
 import Box from "@mui/material/Box";
 import TextField from '@mui/material/TextField';
@@ -91,6 +93,18 @@ const StyledPhoneNumberIcon = styled(PhoneNumberIcon)({
   width: "36px",
   height: "36px",
   marginRight: "20px",
+});
+
+const StyledEditIcon = styled(EditIcon)({
+  width: "32px",
+  height: "32px",
+  margin: "0 20px 0 0",
+});
+
+const StyledTrashIcon = styled(TrashIcon)({
+  width: "27px",
+  height: "30px",
+  margin: "0 20px 0 0",
 });
 
 const StyledEmailIcon = styled(EmailIcon)({
@@ -392,7 +406,7 @@ const Invite = ({ rfid, resetStep, nextStep, addFamilyMember }) => {
           }
         }}
         error={phoneError && attempted}
-        helperText={phoneError && attempted ? 'Invalid phone number format' : ''}
+        helperText={phoneError && attempted ? 'Must be a 10 digit number' : ''}
       />
       <StyledTextField
         type="email"
@@ -489,7 +503,7 @@ const Edit = ({ rfid, resetStep, familyNum, editFamilyMember }) => {
           }
         }}
         error={phoneError && attempted}
-        helperText={phoneError && attempted ? 'Invalid phone number format' : ''}
+        helperText={phoneError && attempted ? 'Must be a 10 digit number' : ''}
       />
       <StyledTextField
         type="email"
@@ -632,11 +646,13 @@ const FamilyList = ({ familyList, setStep, deleteFamilyMember, selectedMember, s
                       boxShadow: "0px 4px 4px 0px rgba(0, 0, 0, 0.25)",
                   }}
               >
-                  <MenuItem onClick={() => setDeleteContactModalOpen(true)}>
+                  <MenuItem onClick={() => setDeleteContactModalOpen(true)} style={{fontWeight:700, fontSize:"24px"}}>
+                    <StyledTrashIcon />
                     Delete contact
                   </MenuItem>
                   <Divider />
-                  <MenuItem onClick={() => onEditContact()}>
+                  <MenuItem onClick={() => onEditContact()} style={{fontWeight:700, fontSize:"24px"}}>
+                    <StyledEditIcon />
                     Edit contact
                   </MenuItem>
               </Menu>
