@@ -49,12 +49,14 @@ import {
   SuccessfullyActivated,
   SuccessfullyResetPassword,
   ActivateAccount,
+  FamilyHome,
+  FamilyChat,
+  FamilyNewsletter,
+  FamilyUsage,
+  FamilyUser,
+  UserInvite,
 } from "./pages";
-import FamilyHome from './pages/FamilyHome';
-import FamilyChat from './pages/FamilyChat';
-import FamilyNewsletter from './pages/FamilyNewsletter';
-import FamilyUsage from './pages/FamilyUsage';
-import FamilyUser from './pages/FamilyUser';
+
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
@@ -799,6 +801,14 @@ const App = function () {
                       render={() => (
                         <PublicDashboardRoute>
                           <Usage notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PublicDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/users/:rfid/invite"
+                      render={() => (
+                        <PublicDashboardRoute>
+                          <UserInvite notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
                         </PublicDashboardRoute>
                       )}
                     />

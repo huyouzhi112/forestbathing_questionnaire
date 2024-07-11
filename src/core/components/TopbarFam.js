@@ -225,8 +225,8 @@ export const TopbarFam = ({ notificationsCount, setNotificationsCount, subtitle,
 
                             <Link to="/family/users">
                                 <ColListItem
-                                    key="Usage"
-                                    setActive={location.pathname === "/usage"}
+                                    key="Users"
+                                    setActive={location.pathname === "/family/users"}
                                     activeColor={COLORS.ADMIN_GREEN}
                                 >
                                     <UsageIcon />
@@ -236,8 +236,8 @@ export const TopbarFam = ({ notificationsCount, setNotificationsCount, subtitle,
 
                             <Link to="/family/chat">
                                 <ColListItem
-                                    key="Users"
-                                    setActive={location.pathname === "/users"}
+                                    key="Chat"
+                                    setActive={location.pathname === "/family/chat"}
                                     activeColor={COLORS.ADMIN_GREEN}
                                 >
                                     <TopbarUsersIcon />
@@ -248,7 +248,7 @@ export const TopbarFam = ({ notificationsCount, setNotificationsCount, subtitle,
                             <Link to="/family/newsletter">
                                 <ColListItem
                                     key="Report"
-                                    setActive={location.pathname === "/newsletter"}
+                                    setActive={location.pathname === "/family/newsletter"}
                                     activeColor={COLORS.ADMIN_GREEN}
                                 >
                                     <NewsletterIcon />

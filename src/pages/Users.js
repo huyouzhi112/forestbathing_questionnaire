@@ -271,7 +271,7 @@ const Users = ({ notificationsCount, setNotificationsCount }) => {
             </StyledCell>
 
             <StyledCell item xs={1}>
-              <StyledBox>{/* Column for "View" buttons */}</StyledBox>
+              <StyledBox>Usage Report</StyledBox>
             </StyledCell>
 
             <StyledCell item xs={1}>
