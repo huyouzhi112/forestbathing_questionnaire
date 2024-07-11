@@ -220,8 +220,12 @@ export default function Call(props) {
     }
     const handleEndCall = () => {
         console.log("Ending call and navigating back");
-        endCall("unit", params.recipientId, params.userId)
-        revokeCall("unit", params.recipientId, params.userId)
+        if (gotOffer){
+            endCall("unit", params.recipientId, params.userId)
+        }
+        else{
+            revokeCall("unit", params.recipientId, params.userId)
+        }
         history.goBack()
     }
 
