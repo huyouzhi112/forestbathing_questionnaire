@@ -85,11 +85,7 @@ export default function Call(props) {
         //     if (response.update_type === "video_streaming_initiated_end_call") history.goBack();
         // }))
 
-        socket.on("receiver update", ((response) => {
-            if (response.update_type === "video_streaming_received_reject_call_request") history.goBack();
-            else if (response.update_type === "video_streaming_received_end_call") history.goBack();
-            else if (response.update_type === "video_streaming_received_unexpect_disconnection") history.goBack();
-        }))
+        socket.on("receiver update", peerReceiverUpdate)
         sendCall("unit", params.recipientId, params.userId)
         return () => {
             console.log("disconnect stream=>thispeer: ", thispeer);
@@ -104,8 +100,26 @@ export default function Call(props) {
                     track.stop()
                 });
             }
+            socket.off("BackOffer");
+            socket.off("BackAnswer");
+            socket.off("SessionActive");
+            socket.off("CreatePeer");
+            socket.off("RemovePeer");
+            socket.off("receiver update", peerReceiverUpdate)
         }
     }, [])
+
+    function peerReceiverUpdate(response){
+        if (response.update_type === "video_streaming_received_reject_call_request") {
+            history.goBack();
+        }
+        else if (response.update_type === "video_streaming_received_end_call") {
+            history.goBack();
+        }
+        else if (response.update_type === "video_streaming_received_unexpect_disconnection") {
+            history.goBack();
+        }
+    }
 
     /* SIMPLE PEER CONNECTIONS */
     //used to initialize a peer
@@ -198,8 +212,11 @@ export default function Call(props) {
 
     function RemovePeer() {
         console.log("REMOVE PEER", thispeer)
-        thispeer.destroy()
+        if (JSON.stringify(thispeer) !== '{}') {
+            thispeer.destroy()
+        }
         console.log("REMOVE PEER FINISH")
+
     }
     const handleEndCall = () => {
         console.log("Ending call and navigating back");
