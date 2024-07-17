@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { styled } from "@mui/system";
-import { COLORS, Spacer, BREAK, Logo, AccountMenu } from "../";
+import { COLORS, Spacer, BREAK, Logo, AccountMenu, HStack, VStack } from "../";
 import Box from "@mui/material/Box";
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
@@ -23,6 +23,7 @@ import TopbarUsersIcon from "../../../public/asset/icons/topbarUsers.svg";
 import NewsletterIcon from "../../../public/asset/icons/newsletter.svg";
 import UnitsIcon from "../../../public/asset/icons/topbarUnits.svg";
 import Divider from '@mui/material/Divider';
+import { ManageIcon } from "../../../public/asset/icons/Icons.jsx";
 
 const StyledTopbar = styled("div")({
   zIndex: 900,
@@ -76,14 +77,23 @@ const ProfileButton = styled(Button)({
   padding: 0,
 });
 
+const StyledManageIcon = styled(ManageIcon)({
+  width: "22px",
+  height: "21px",
+  margin: "0 10px 0 0",
+});
+
 export const TopbarNew = ({ notificationsCount, setNotificationsCount, subtitle, h1, back }) => {
   const location = useLocation();
   const mobile = useMediaQuery(BREAK.mdDown);
   const firstName = localStorage.getItem("first_name") || "John";
   const lastName = localStorage.getItem("last_name") || "Doe";
-  const email = localStorage.getItem("email") || "john.doe@mail.ca";
+  const email = localStorage.getItem("email") || "john.doe@gmail.ca";
+  const userId = localStorage.getItem("user_id") || "User ID";
   const displayName =
     firstName && lastName ? `${firstName} ${lastName.charAt(0)}` + "." : email;
+  const displayFullName =
+    firstName && lastName ? `${firstName} ${lastName}` : email;
   const profilePicture = localStorage.getItem("profile_picture") || "";
 
 
@@ -360,13 +370,47 @@ export const TopbarNew = ({ notificationsCount, setNotificationsCount, subtitle,
                   onClose={handleProfileClose}
                   sx={{
                     flexShrink: 0,
-                    borderRadius: "2em",
                     boxShadow: "0px 4px 4px 0px rgba(0, 0, 0, 0.25)",
+                    '& .MuiPaper-root': {
+                      borderRadius: "1em",
+                    },
                   }}
                 >
-                  <MenuItem>User Info</MenuItem>
+                  <MenuItem>
+                    <HStack>
+                      {profilePicture ? (
+                        <img
+                          src={profilePicture}
+                          alt={firstName + lastName + " profile picture"}
+                          style={{
+                            borderRadius: "50%",
+                            padding: 0,
+                            margin: 0,
+                          }}
+                        />
+                      ) : (
+                        <AccountCircle
+                          sx={{
+                            width: "57px",
+                            height: "60px",
+                          }}
+                        />
+                      )}
+                      <Box style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "flex-start",
+                        margin: "0 0 0 10px",
+                      }}>
+                        <span style={{fontWeight:700}}>{displayFullName ? displayFullName : "--"}</span>
+                        <span style={{color: 'rgba(0,0,0,0.65)'}}>{email ? email : "--"}</span>
+                        <span style={{color: 'rgba(0,0,0,0.65)'}}>{userId ? userId : "--"}</span>
+                      </Box>
+                      
+                    </HStack>
+                  </MenuItem>
                   <Divider />
-                  <MenuItem>Manage Account</MenuItem>
+                  <MenuItem><StyledManageIcon />Manage Account</MenuItem>
                   <Divider />
                   <MenuItem onClick={() => setSignOutModalOpen(true)}>
                     Sign out
