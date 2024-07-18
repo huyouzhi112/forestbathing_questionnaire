@@ -121,7 +121,7 @@ export default function Save() {
           endTime: cp3quiz1[0][1],
           checkPointId: 'NA_c3',
           questionId: '1',
-          response: cp2quiz1[0][2]
+          response: cp3quiz1[0][2]
         },
         {
           participantNumber: partNum[0],
