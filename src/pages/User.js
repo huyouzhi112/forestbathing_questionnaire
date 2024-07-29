@@ -327,17 +327,17 @@ const MinutesPlayedCard = ({
       labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
       datasets: [
         {
-          label: "Solo",
+          label: "Minutes played",
           data: dailyMinutesPlayedData[0].soloMinutesPlayedArray,
           backgroundColor: barColors[0],
           barThickness: barThickness,
         },
-        {
-          label: "With Family",
-          data: dailyMinutesPlayedData[0].withFamilyMinutesPlayedArray,
-          backgroundColor: barColors[1],
-          barThickness: barThickness,
-        },
+        // { //sample code if you want to display another dataset side by side on the bar graph
+        //   label: "With Family",
+        //   data: dailyMinutesPlayedData[0].withFamilyMinutesPlayedArray,
+        //   backgroundColor: barColors[1],
+        //   barThickness: barThickness,
+        // },
       ],
     });
 
@@ -348,15 +348,9 @@ const MinutesPlayedCard = ({
     labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
     datasets: [
       {
-        label: "Solo",
+        label: "Minutes played",
         data: weeklyMinutesPlayedData[0].soloMinutesPlayedArray,
         backgroundColor: barColors[0],
-        barThickness: barThickness,
-      },
-      {
-        label: "With Family",
-        data: weeklyMinutesPlayedData[0].withFamilyMinutesPlayedArray,
-        backgroundColor: barColors[1],
         barThickness: barThickness,
       },
     ],
@@ -382,15 +376,9 @@ const MinutesPlayedCard = ({
     ],
     datasets: [
       {
-        label: "Solo",
+        label: "Minutes played",
         data: monthlyMinutesPlayedData[0].soloMinutesPlayedArray,
         backgroundColor: barColors[0],
-        barThickness: barThickness,
-      },
-      {
-        label: "With Family",
-        data: monthlyMinutesPlayedData[0].withFamilyMinutesPlayedArray,
-        backgroundColor: barColors[1],
         barThickness: barThickness,
       },
     ],
@@ -405,15 +393,9 @@ const MinutesPlayedCard = ({
         labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
         datasets: [
           {
-            label: "Solo",
+            label: "Minutes played",
             data: dailyMinutesPlayedData[0].soloMinutesPlayedArray,
             backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-          {
-            label: "With Family",
-            data: dailyMinutesPlayedData[0].withFamilyMinutesPlayedArray,
-            backgroundColor: barColors[1],
             barThickness: barThickness,
           },
         ],
@@ -424,15 +406,9 @@ const MinutesPlayedCard = ({
         labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
         datasets: [
           {
-            label: "Solo",
+            label: "Minutes played",
             data: weeklyMinutesPlayedData[0].soloMinutesPlayedArray,
             backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-          {
-            label: "With Family",
-            data: weeklyMinutesPlayedData[0].withFamilyMinutesPlayedArray,
-            backgroundColor: barColors[1],
             barThickness: barThickness,
           },
         ],
@@ -443,15 +419,9 @@ const MinutesPlayedCard = ({
         labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"],
         datasets: [
           {
-            label: "Solo",
+            label: "Minutes played",
             data: monthlyMinutesPlayedData[0].soloMinutesPlayedArray,
             backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-          {
-            label: "With Family",
-            data: monthlyMinutesPlayedData[0].withFamilyMinutesPlayedArray,
-            backgroundColor: barColors[1],
             barThickness: barThickness,
           },
         ],
@@ -470,17 +440,10 @@ const MinutesPlayedCard = ({
         labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
         datasets: [
           {
-            label: "Solo",
+            label: "Minutes played",
             data: dailyMinutesPlayedData[timeIndex + incrOrDecr]
               .soloMinutesPlayedArray,
             backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-          {
-            label: "With Family",
-            data: dailyMinutesPlayedData[timeIndex + incrOrDecr]
-              .withFamilyMinutesPlayedArray,
-            backgroundColor: barColors[1],
             barThickness: barThickness,
           },
         ],
@@ -503,17 +466,10 @@ const MinutesPlayedCard = ({
         labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
         datasets: [
           {
-            label: "Solo",
+            label: "Minutes played",
             data: weeklyMinutesPlayedData[timeIndex + incrOrDecr]
               .soloMinutesPlayedArray,
             backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-          {
-            label: "With Family",
-            data: weeklyMinutesPlayedData[timeIndex + incrOrDecr]
-              .withFamilyMinutesPlayedArray,
-            backgroundColor: barColors[1],
             barThickness: barThickness,
           },
         ],
@@ -532,17 +488,10 @@ const MinutesPlayedCard = ({
         labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"],
         datasets: [
           {
-            label: "Solo",
+            label: "Minutes played",
             data: monthlyMinutesPlayedData[timeIndex + incrOrDecr]
               .soloMinutesPlayedArray,
             backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-          {
-            label: "With Family",
-            data: monthlyMinutesPlayedData[timeIndex + incrOrDecr]
-              .withFamilyMinutesPlayedArray,
-            backgroundColor: barColors[1],
             barThickness: barThickness,
           },
         ],

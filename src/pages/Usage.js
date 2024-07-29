@@ -532,7 +532,7 @@ const ReportTab = ({ usageReportsState }) => {
 
 const StatisticsTab = ({
   usageReportsState,
-  hourlyStatsState,
+  //hourlyStatsState, not needed
   dailyStatsState,
   weeklyStatsState,
   monthlyStatsState,
@@ -546,32 +546,6 @@ const StatisticsTab = ({
   const barColors = ["#63BEB2", "#FFDE88"];
   const barThickness = 16;
 
-  const [hourlyStats, setHourlyStats] = hourlyStatsState; //Assume sorted by date
-  const [currentDayIdx, setCurrentDayIdx] = useState(0);
-  const [formattedHourlyStats, setFormattedHourlyStats] = useState({
-    labels: [
-      "12AM",
-      "2AM",
-      "4AM",
-      "6AM",
-      "8AM",
-      "10AM",
-      "12PM",
-      "2PM",
-      "4PM",
-      "6PM",
-      "8PM",
-      "10PM",
-    ],
-    datasets: [
-      {
-        label: "Distance Travelled",
-        data: hourlyStats[0].totalDistanceTravelledArray,
-        backgroundColor: barColors,
-        barThickness: barThickness,
-      },
-    ],
-  });
 
   const [dailyStats, setDailyStats] = dailyStatsState; //Assume sorted by weekStartDate
   const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
@@ -658,31 +632,6 @@ const StatisticsTab = ({
     setPage(newPage);
   };
 
-  const onChangeDay = (e, nextDay) => {
-    e.preventDefault();
-
-    let newCurrentDayIdx = currentDayIdx;
-    if (nextDay) {
-      if (currentDayIdx + 1 < hourlyStats.length) {
-        newCurrentDayIdx = currentDayIdx + 1;
-      }
-    } else {
-      if (currentDayIdx - 1 >= 0) {
-        newCurrentDayIdx = currentDayIdx - 1;
-      }
-    }
-
-    setFormattedHourlyStats((prev) => ({
-      ...prev,
-      datasets: [
-        {
-          ...prev.datasets[0],
-          data: hourlyStats[newCurrentDayIdx].totalDistanceTravelledArray,
-        },
-      ],
-    }));
-    setCurrentDayIdx(newCurrentDayIdx);
-  };
 
   const onChangeWeek = (e, nextWeek) => {
     e.preventDefault();
@@ -781,7 +730,6 @@ const StatisticsTab = ({
     e.preventDefault();
 
     //Reset all the indices
-    setCurrentDayIdx(0);
     setCurrentWeekIdx(0);
     setCurrentMonthIdx(0);
     setCurrentYearIdx(0);
@@ -841,7 +789,6 @@ const StatisticsTab = ({
             inputProps={{ "aria-label": "Without label" }}
             displayEmpty
           >
-            <MenuItem value={"Hourly"}>Hourly</MenuItem>
             <MenuItem value={"Daily"} default>
               Daily
             </MenuItem>
@@ -861,7 +808,6 @@ const StatisticsTab = ({
         >
           <BarChart
             chartData={
-              (barChartTimeframe === "Hourly" && formattedHourlyStats) ||
               (barChartTimeframe === "Daily" && formattedDailyStats) ||
               (barChartTimeframe === "Weekly" && formattedWeeklyStats) ||
               (barChartTimeframe === "Monthly" && formattedMonthlyStats) ||
@@ -912,7 +858,6 @@ const StatisticsTab = ({
               fill: "#4C4C4C",
               backgroundColor: "#E6E6E6",
               cursor:
-                (barChartTimeframe === "Hourly" && currentDayIdx === 0) ||
                   (barChartTimeframe === "Daily" && currentWeekIdx === 0) ||
                   (barChartTimeframe === "Weekly" && currentMonthIdx === 0) ||
                   (barChartTimeframe === "Monthly" && currentYearIdx === 0) ||
@@ -920,7 +865,6 @@ const StatisticsTab = ({
                   ? "auto"
                   : "pointer",
               opacity:
-                (barChartTimeframe === "Hourly" && currentDayIdx === 0) ||
                   (barChartTimeframe === "Daily" && currentWeekIdx === 0) ||
                   (barChartTimeframe === "Weekly" && currentMonthIdx === 0) ||
                   (barChartTimeframe === "Monthly" && currentYearIdx === 0) ||
@@ -929,8 +873,6 @@ const StatisticsTab = ({
                   : 1,
             }}
             onClick={
-              (barChartTimeframe === "Hourly" &&
-                ((e) => onChangeDay(e, false))) ||
               (barChartTimeframe === "Daily" &&
                 ((e) => onChangeWeek(e, false))) ||
               (barChartTimeframe === "Weekly" &&
@@ -953,8 +895,6 @@ const StatisticsTab = ({
               fill: "#4C4C4C",
               backgroundColor: "#E6E6E6",
               cursor:
-                (barChartTimeframe === "Hourly" &&
-                  currentDayIdx >= hourlyStats.length - 1) ||
                   (barChartTimeframe === "Daily" &&
                     currentWeekIdx >= dailyStats.length - 1) ||
                   (barChartTimeframe === "Weekly" &&
@@ -966,8 +906,6 @@ const StatisticsTab = ({
                   ? "auto"
                   : "pointer",
               opacity:
-                (barChartTimeframe === "Hourly" &&
-                  currentDayIdx >= hourlyStats.length - 1) ||
                   (barChartTimeframe === "Daily" &&
                     currentWeekIdx >= dailyStats.length - 1) ||
                   (barChartTimeframe === "Weekly" &&
@@ -980,14 +918,12 @@ const StatisticsTab = ({
                   : 1,
             }}
             onClick={
-              (barChartTimeframe === "Hourly" &&
-                ((e) => onChangeDay(e, true))) ||
               (barChartTimeframe === "Daily" &&
                 ((e) => onChangeWeek(e, true))) ||
               (barChartTimeframe === "Weekly" &&
                 ((e) => onChangeMonth(e, true))) ||
               (barChartTimeframe === "Monthly" &&
-                ((e) => onChangeYear(e, true, true))) ||
+                ((e) => onChangeYear(e, true, false))) ||
               (barChartTimeframe === "Quarterly" &&
                 ((e) => onChangeYear(e, true, true)))
             }
