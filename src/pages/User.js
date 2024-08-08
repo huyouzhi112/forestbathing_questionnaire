@@ -106,6 +106,7 @@ const StyledBox = styled(Box)({
   borderTop: "1px solid #0000001A",
 
   padding: "40px",
+  alignContent: "center",
 });
 
 const User = ({ notificationsCount, setNotificationsCount }) => {
@@ -130,6 +131,217 @@ const User = ({ notificationsCount, setNotificationsCount }) => {
   const [monthlyAverageSpeedData, setMonthlyAverageSpeedData] = useState([]);
 
   const [dailyFavouriteVideosData, setDailyFavouriteVideosData] = useState([]);
+  //temp test data
+  const [totalMaps, setTotalMaps] = useState(89);
+  const [videos, setVideos] = useState({
+    "Algonquin Drive 1": 10,
+    "Vieux Montréal 1": 6,
+    "Aegean Islands": 17,
+    "Grey County 2": 3,
+    "Chicago 1, Michigan Avenue": 12,
+    "Fredericton to YCC": 2,
+    "Grey County 3": 2,
+    "Grey County 4": 2,
+    "Grey County 5": 1,
+    "Grey County 6": 1,
+    "Grey County 7": 2,
+    "Arnprior": 4,
+    "Chinatown 1": 2,
+    "Chinatown 2": 1,
+    "Atholville Lunch Stop": 4,
+    "Granville Island": 70,
+    "San Francisco 4": 10,
+    "O'Leary Drive": 1,
+    "Austria": 14,
+    "Hiking Trails": 18,
+    "San Francisco 2": 33,
+    "Chicago 2, To the Art Institute": 4,
+    "Country Inn": 1,
+    "Charlottetown": 2,
+    "Pyramids 1": 19,
+    "Highway Rock Cuts": 14,
+    "Stanley Park 1": 11,
+    "UBC Vancouver": 10,
+    "Sphinx 2": 26,
+    "San Francisco 1": 18,
+    "Zurich Bike Ride 1": 6,
+    "Past Beddeck": 2,
+    "Mt St Helens 2": 3,
+    "Stanley Park 2": 8,
+    "Cabot Trail 1": 8,
+    "Queen St West 2": 2,
+    "Green Lake 2": 1,
+    "2 Montreal Parks": 3,
+    "Montreal Streets": 1,
+    "To Baddeck and the Bell Museum": 1,
+    "Farmers Market North Bay": 2,
+    "Amusement Park North Bay": 5,
+    "Amalfi Drive 2": 1,
+    "Eastern Canada": 16,
+    "2 Shinto Shrines": 24,
+    "Nice": 13,
+    "Pont Jacques Cartier Bridge": 4,
+    "Seattle Waterfront 1": 1,
+    "Brockville": 1,
+    "Paris 6": 7,
+    "Bailieboro Fall Drive": 1,
+    "New London > Seaview": 6,
+    "Aragonese Castle 1": 2,
+    "Akihabara 1": 14,
+    "San Francisco 3": 4,
+    "Assisi 1": 1,
+    "North Near Edmundston": 1,
+    "La Dune de Bouctouche": 5,
+    "St John Reversing Falls": 2,
+    "Portugal 1": 21,
+    "Vieux Montréal 3": 7,
+    "Zurich Bike Ride 4": 13,
+    "Portugal 7": 13,
+    "South Korea 4": 7,
+    "Malpeque > Kensington": 4,
+    "Fredericton 3": 1,
+    "Portugal 3": 4,
+    "South Korea 1": 4,
+    "Seattle Waterfront 2": 5,
+    "Naples Via Chiaia 1": 1,
+    "South Korea 2": 1,
+    "Pyramids 2": 6,
+    "Paris 3": 7,
+    "Vancouver 3 - Capilano": 10,
+    "Vancouver 1": 20,
+    "Portugal 6": 14,
+    "Fredericton 1": 5,
+    "O'Leary from Above": 5,
+    "Cape Breton Highlands": 2,
+    "Collingwood 2": 1,
+    "Cloudy Bewdley": 3,
+    "Paris 4": 4,
+    "St Lawrence / St Laurent": 6,
+    "Venice Canals 2": 2,
+    "Venice Night Walk 3": 1,
+    "Path of the Gods 2": 2,
+    "Matera 2": 1,
+    "Confederation Bridge": 1,
+    "Herculaneum 1": 1,
+    "Christmas Lights": 1,
+    "Portugal 5": 2,
+    "At the Ballgame": 2,
+    "Glace Bay Museums": 4,
+    "Skyline Trail": 1,
+    "Lucca Wall": 1,
+    "South Korea 3": 6,
+    "Portugal 11": 1,
+    "Florence 1": 1,
+    "Aqueduct Park 1": 2,
+    "Middlehead Trail": 3,
+    "BANFF ALBERTA": 6,
+    "MORAINE LAKE": 5,
+    "LAKE LOUISE": 5,
+    "TUNNEL MOUNTAIN TRAIL": 9,
+    "Crests of Kennisis 2": 2,
+    "Autumn Bike Ride": 1,
+    "Portugal 2": 6,
+    "Seattle Waterfront 3": 2,
+    "South Korea 6": 4,
+    "To Stanley Bridge": 2,
+    "Portugal 4": 2,
+    "Procida Bike Ride 2": 1,
+    "Campbellton": 1,
+    "Portugal 10": 3,
+    "Autumn by the Water": 1,
+    "Vieux Montréal 2": 2,
+    "North of Meaford": 2,
+    "Phoenician Steps 2": 1,
+    "Green Lake 1": 3,
+    "Nagoya Expressways": 10,
+    "Fredericton 9": 5,
+    "Niagara Drive": 2,
+    "McDougall Mill Museum": 2,
+    "Winter Trail Walk": 4,
+    "Martin Goodman Trail 4": 1,
+    "Toward Margaree": 1,
+    "South toward Moncton": 1,
+    "Tumwater Falls 2": 1,
+    "Portofino 1": 4,
+    "A Walk in Venice": 2,
+    "Aqueduct Park 2": 2,
+    "Autumn in High Park 1": 2,
+    "Koreatown 1": 1,
+    "Gravenhurst": 3,
+    "Akihabara 2": 8,
+    "Zurich Bike Ride 2": 5,
+    "Through Moncton and South": 2,
+    "Sermoneta 1": 1,
+    "Naples Via Chiaia 2": 3,
+    "Venice Night Walk 1": 3,
+    "Sant Angelo 2": 2,
+    "Paris 8": 3,
+    "Paestum": 2,
+    "Colosseum": 1,
+    "Sphinx 1": 1,
+    "Autumn in High Park 2": 2,
+    "Paris 5": 5,
+    "Philosopher's Walk": 2,
+    "Portugal 9": 3,
+    "Fall Colours Toronto": 2,
+    "Afternoon in Niagara Falls": 3,
+    "Island Ferry": 5,
+    "Centre Island": 1,
+    "Centreville": 1,
+    "Hwy 30 to Cheticamp": 2,
+    "Capri 1": 2,
+    "Ward's Island": 1,
+    "Sunset Park, North Bay": 1,
+    "St Lawrence Market": 1,
+    "Pitigliano 1": 1,
+    "Sorrento 2": 2,
+    "Seal Island Bridge": 2,
+    "Amalfi Walk": 6,
+    "Pompeii 2": 1,
+    "Herculaneum 2": 1,
+    "Perth 1": 1,
+    "Canso Causeway": 1,
+    "Fredericton 8": 1,
+    "Zurich Bike Ride 3": 5,
+    "Koreatown 2": 1,
+    "Whycocomagh Bay": 1,
+    "Campbellton Prov Border": 1,
+    "North Central TCH, NS": 1,
+    "At the Cottage": 1,
+    "Ball's Falls": 1,
+    "Roundhouse Park": 1,
+    "Venice Canals 1": 2,
+    "Burano": 5,
+    "Paris 1": 3,
+    "University of Toronto": 13,
+    "To Hunter River": 6,
+    "Fredericton 6": 1,
+    "Paris 7": 5,
+    "Kingsbrae Garden 1": 1,
+    "Fredericton 5": 2,
+    "Into Truro": 2,
+    "Vancouver 2": 3,
+    "Heritage Architecture Toronto": 1,
+    "Fredericton 7": 1,
+    "Queen St West 1": 1,
+    "Uisge Ban Falls Trail": 1,
+    "South Korea 5": 1,
+    "Tumwater Falls 1": 5,
+    "Kingsbrae Garden 2": 1,
+    "Rivière Matapédia River": 1,
+    "Meaford": 1,
+    "Toward Truro": 1,
+    "Kleinburg Sculpture": 1,
+    "Bangkok Markets": 1,
+    "Mt St Helens 1": 1,
+    "South Korea 7": 1,
+    "Mont Royal Park": 4,
+    "Cabot Trail 2": 2,
+    "Appian Way": 2,
+    "Naples Waterfront 2": 1,
+    "Crests of Kennisis 1": 1
+});
+
 
   useEffect(() => {
     setSpeedAnalysisData(SPEED_ANALYSIS_DATA);
@@ -198,9 +410,9 @@ const User = ({ notificationsCount, setNotificationsCount }) => {
             gap: `${cardGap}px`,
           }}
         >
-          {speedAnalysisData.length > 0 && (
+          {/* {speedAnalysisData.length > 0 && (
             <SpeedAnalysisCard speedAnalysisData={speedAnalysisData} />
-          )}
+          )} */}
           {dailyMinutesPlayedData.length > 0 &&
             weeklyMinutesPlayedData.length > 0 &&
             monthlyMinutesPlayedData.length > 0 && (
@@ -210,6 +422,14 @@ const User = ({ notificationsCount, setNotificationsCount }) => {
                 monthlyMinutesPlayedData={monthlyMinutesPlayedData}
               />
             )}
+            {/* {dailyFavouriteVideosData.length > 0 && (
+            <FavouriteVideosCard
+              dailyFavouriteVideosData={dailyFavouriteVideosData}
+            /> 
+            
+          )} */}
+          <FavouriteVideosCard data={videos}/>
+          
         </HStack>
 
         <HStack
@@ -240,7 +460,7 @@ const User = ({ notificationsCount, setNotificationsCount }) => {
             )}
         </HStack>
 
-        <HStack
+        {/* <HStack
           alignment="center"
           justification="center"
           style={{
@@ -248,12 +468,8 @@ const User = ({ notificationsCount, setNotificationsCount }) => {
             gap: `${cardGap}px`,
           }}
         >
-          {dailyFavouriteVideosData.length > 0 && (
-            <FavouriteVideosCard
-              dailyFavouriteVideosData={dailyFavouriteVideosData}
-            />
-          )}
-        </HStack>
+          
+        </HStack> */}
       </VStack>
     </>
   );
@@ -1080,69 +1296,130 @@ const AverageSpeedCard = ({
   );
 };
 
-const FavouriteVideosCard = ({ dailyFavouriteVideosData }) => {
-  const [
-    formattedDailyFavouriteVideosData,
-    setFormattedDailyFavouriteVideosData,
-  ] = useState({
-    labels: dailyFavouriteVideosData.map((video) => video.favouriteVideoName),
+const FavouriteVideosCard = ({ data }) => {
+  const [chartData, setChartData] = useState({
+    labels: [],
     datasets: [
       {
-        label: "Time Played",
-        data: dailyFavouriteVideosData.map((video) => video.timePlayed),
+        label: "Video count",
+        data: [],
         backgroundColor: [barColors[0], barColors[2]],
         barThickness: barThickness,
       },
     ],
   });
+  useEffect(() => {
+    let labels = Object.keys(data);
+    let values = Object.values(data);
+    const valueSum = values.reduce((a, b) => a + b, 0);
+    const thresholdPercent = 0; // point at which entries should be grouped under "Other"
+    const slices = values.map((v, i) => ({ label: labels[i], value: v }))
+      .reduce((accumulator, currObj) => {
+        const percent = 100 * currObj.value / valueSum;
+        if (percent < thresholdPercent) {
+          const others = accumulator.find(o => o.label == 'Others');
+          if (!others) {
+            return accumulator.concat({ label: 'Others', value: currObj.value });
+          }
+          others.value += currObj.value;
+        } else {
+          accumulator.push(currObj);
+        }
+        return accumulator;
+      }, []);
+    let myLabels = slices.map(o => o.label);
+    let myData = slices.map(o => o.value);
+
+    const arrayOfObj = myLabels.map(function(d, i) {
+      return {
+        label: d,
+        data: myData[i] || 0
+      };
+    });
+    const sortedArrayOfObj = arrayOfObj.sort(function(a, b) {
+      return b.data - a.data;
+    });
+    const newArrayLabel = [];
+    const newArrayData = [];
+    sortedArrayOfObj.forEach(function(d){
+      newArrayLabel.push(d.label);
+      newArrayData.push(d.data);
+    });
+    setChartData({
+      labels: newArrayLabel,
+      datasets: [{
+        label: "Video count",
+        data: newArrayData,
+        backgroundColor: [barColors[0], barColors[2]],
+        barThickness: barThickness,
+      }]
+    });
+  }, [data]); // process the data whenever 'data' prop changes
+  const entriesToShow = 8;
+  const adjustedHeight = (325 * (Object.keys(data).length +1) / entriesToShow).toFixed(0);
 
   return (
-    <StyledBox>
+    <StyledBox style={{maxHeight: '400px', overflowY: 'auto'}}>
+      
       <VStack
         alignment="center"
         style={{
           fontSize: "24px",
           fontWeight: "700",
-          color: "#464255",
+          
         }}
       >
-        Favourite Videos
-        <BarChart
-          chartData={formattedDailyFavouriteVideosData}
-          chartOptions={{
-            indexAxis: "y",
-            scales: {
-              y: {
-                grid: {
-                  display: false,
-                },
-                ticks: {
-                  padding: 7,
-                },
-              },
-              x: {
-                ticks: {
-                  stepSize: 20,
-                  callback: (label, index, labels) => {
-                    if (index === labels.length - 1) {
-                      return `${label}(Min)`;
-                    }
-                    return label;
+        <div style={{height: `${adjustedHeight}px`, width: '100%'}}>
+          <BarChart
+            chartData={chartData}
+            chartOptions={{
+              animation: false,
+              maintainAspectRatio: false,
+              responsive: true,
+              indexAxis: "y",
+              scales: {
+                y: {
+                  grid: {
+                    display: false,
                   },
-                  padding: 20,
+                  ticks: {
+                    padding: 7,
+                  },
                 },
-                border: {
+                x: {
+                  ticks: {
+                    stepSize: 20,
+                    callback: (label, index, labels) => {
+                      if (index === labels.length - 1) {
+                        return `${label}(Min)`;
+                      }
+                      return label;
+                    },
+                    padding: 20,
+                  },
+                  border: {
+                    display: false,
+                  },
+                },
+              },
+              plugins: {
+                legend: {
                   display: false,
                 },
+                title: {
+                  text: 'Favourite Videos',
+                  display: true,
+                  align: 'center',
+                  color: "#464255",
+                  font:{
+                    size: 24,
+                    weight: 'bold',
+                  }
+                }
               },
-            },
-            plugins: {
-              legend: {
-                display: false,
-              },
-            },
-          }}
-        />
+            }}
+          />
+        </div>
       </VStack>
     </StyledBox>
   );

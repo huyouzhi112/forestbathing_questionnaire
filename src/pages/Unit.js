@@ -198,9 +198,9 @@ const Unit = ({ notificationsCount, setNotificationsCount }) => {
             gap: `${cardGap}px`,
           }}
         >
-          {speedAnalysisData.length > 0 && (
+          {/* {speedAnalysisData.length > 0 && (
             <SpeedAnalysisCard speedAnalysisData={speedAnalysisData} />
-          )}
+          )} */}
           {dailyMinutesPlayedData.length > 0 &&
             weeklyMinutesPlayedData.length > 0 &&
             monthlyMinutesPlayedData.length > 0 && (
@@ -210,6 +210,11 @@ const Unit = ({ notificationsCount, setNotificationsCount }) => {
                 monthlyMinutesPlayedData={monthlyMinutesPlayedData}
               />
             )}
+            {dailyFavouriteVideosData.length > 0 && (
+            <FavouriteVideosCard
+              dailyFavouriteVideosData={dailyFavouriteVideosData}
+            />
+          )}
         </HStack>
 
         <HStack
@@ -240,7 +245,7 @@ const Unit = ({ notificationsCount, setNotificationsCount }) => {
             )}
         </HStack>
 
-        <HStack
+        {/* <HStack
           alignment="center"
           justification="center"
           style={{
@@ -248,12 +253,8 @@ const Unit = ({ notificationsCount, setNotificationsCount }) => {
             gap: `${cardGap}px`,
           }}
         >
-          {dailyFavouriteVideosData.length > 0 && (
-            <FavouriteVideosCard
-              dailyFavouriteVideosData={dailyFavouriteVideosData}
-            />
-          )}
-        </HStack>
+          
+        </HStack> */}
       </VStack>
     </>
   );
