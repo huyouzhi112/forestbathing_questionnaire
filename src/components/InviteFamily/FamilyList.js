@@ -131,7 +131,7 @@ const FamilyList = ({ familyList, setStep, deleteFamilyMember, selectedMember, s
             <li key={index}>
               <StyledRowFamily>
                 <NumberedCircle>{index + 1}</NumberedCircle>
-                <div><StyledPhoneNumberIcon />{member.phone}</div>
+                {member.phone && (<div><StyledPhoneNumberIcon />{member.phone}</div>)}
                 <div><StyledEmailIcon />{member.email}</div>
                 <StyledTripleDotsIcon onClick={(event) => handleMenuClick(event, member, index+1)}/>
                 <Menu

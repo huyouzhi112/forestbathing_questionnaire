@@ -10,6 +10,9 @@ const Edit = ({ rfid, resetStep, familyNum, editFamilyMember }) => {
     const validatePhone = (value) => {
       // Regular expression for a basic 10-digit US phone number format
       const phoneRegex = /^\d{10}$/;
+      if (!value) {
+        return true;
+      }
       return phoneRegex.test(value);
     };
   
@@ -35,7 +38,7 @@ const Edit = ({ rfid, resetStep, familyNum, editFamilyMember }) => {
       const isPhoneValid = validatePhone(phone);
       const isEmailValid = validateEmail(email);
   
-      const newPhoneError = phone.trim() === '' || !isPhoneValid;
+      const newPhoneError = !isPhoneValid;
       const newEmailError = email.trim() === '' || !isEmailValid;
   
       setPhoneError(newPhoneError);
@@ -56,19 +59,6 @@ const Edit = ({ rfid, resetStep, familyNum, editFamilyMember }) => {
           <span>{rfid.slice(-3)}</span>
         </div>
         <StyledTextField
-          type="tel"
-          onChange={(e) => handlePhoneChange(e)}
-          placeholder="Phone Number"
-          variant = "outlined"
-          InputProps={{
-            style: {
-              borderRadius: "15px",
-            }
-          }}
-          error={phoneError && attempted}
-          helperText={phoneError && attempted ? 'Must be a 10 digit number' : ''}
-        />
-        <StyledTextField
           type="email"
           onChange={(e) => handleEmailChange(e)}
           placeholder="Email"
@@ -81,6 +71,20 @@ const Edit = ({ rfid, resetStep, familyNum, editFamilyMember }) => {
           error={emailError && attempted}
           helperText={emailError && attempted ? 'Invalid email format' : ''}
         />
+        <StyledTextField
+          type="tel"
+          onChange={(e) => handlePhoneChange(e)}
+          placeholder="Phone Number (optional)"
+          variant = "outlined"
+          InputProps={{
+            style: {
+              borderRadius: "15px",
+            }
+          }}
+          error={phoneError && attempted}
+          helperText={phoneError && attempted ? 'Must be a 10 digit number' : ''}
+        />
+        
         
         <StyledButton onClick={handlerEdit}>Confirm</StyledButton>
       </StyledBox>
