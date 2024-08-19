@@ -277,7 +277,7 @@ function get_checked_names_and_ids(listId) {
     })
     return selectedKeys;
 }
-function createCSV(titles, data, save = true) {
+function createCSV(titles, data, fileNameOrSave = true) {
     let csvString = ''
     for (let title in titles) {
         csvString += titles[title] + ','
@@ -289,8 +289,18 @@ function createCSV(titles, data, save = true) {
     csvString += result
 
     let blob = new Blob([csvString], { type: "text/plain;charset=utf-8" })
+
+    let save = true;  // default save
+    let fileName = "study.csv";  // default file name
+
+    if (typeof fileNameOrSave === 'boolean') {
+        save = fileNameOrSave;
+    } else if (typeof fileNameOrSave === 'string') {
+        fileName = fileNameOrSave;
+    }
+
     if (save)
-        saveAs(blob, "study.csv");
+        saveAs(blob, fileName);
     else
         return blob
 }

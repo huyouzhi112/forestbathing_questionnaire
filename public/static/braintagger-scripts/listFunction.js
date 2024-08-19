@@ -901,10 +901,11 @@ function createTitles(entity_type, study, studyId = null) {
 
 function createScoreTitles(entity_type, study, studyId = null) {
     if (entity_type == global.cognitive_centivizer) {
-        if (studyId === "63e6ca57-c53d-404b-bd17-66269019d1be") { // MIE242 2023 Lab4
+        if (studyId === "63e6ca57-c53d-404b-bd17-66269019d1be" || studyId === "d5d66bcc-e94d-4896-be01-4cd7577ebe1c") { // MIE242 2023 Lab4 & MIE242 2024 Lab4
             return {
                 id: "id",
                 studyId: "studyId",
+                sessionNumber: "sessionNumber",
                 participantNumber: "participantNumber",
                 blockNumber: "blockNumber",
                 name: "name",
@@ -920,6 +921,7 @@ function createScoreTitles(entity_type, study, studyId = null) {
         return {
             id: "id",
             studyId: "studyId",
+            sessionNumber: "sessionNumber",
             participantNumber: "participantNumber",
             blockNumber: "blockNumber",
             name: "name",
