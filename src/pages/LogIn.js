@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom-v5-compat";
+import { Link, useNavigate } from "react-router-dom-v5-compat";
 import { Formik, Form } from "formik";
 import IconButton from "@mui/material/IconButton";
 import VisibilityIcon from "@mui/icons-material/Visibility";
@@ -9,25 +9,41 @@ import InputAdornment from "@mui/material/InputAdornment";
 import { COLORS, VStack, LoginInput, Dropdown, validators } from "../core";
 import Button from "@mui/material/Button";
 import banner from "../../public/asset/login.png";
-import { login } from "../backend/user-api-calls";
+import { login } from "../api-calls/user-api-calls";
 import { Alert } from "@mui/material";
 
 export default function LogIn(props) {
   const [errorMessage, setErrorMessage] = useState(null);
+  const navigate = useNavigate();
 
   const onLoginPressed = async (usertype, username, password) => {
-    console.log(usertype);
     login(usertype, username, password)
       .then((data) => {
-        console.log("data:", data);
-        localStorage.setItem("current_ltcs", data["user"]["ltcs"]);
-      })
-      .then(() => {
-        if (localStorage.getItem("token")) {
-          // console.log(window.location.pathname);
-          setTimeout(window.location.reload(), 300);
+        localStorage.setItem("token", data["token"]);
+        document.cookie = `__TOKEN=${encodeURIComponent(data["token"])}; path=/;`;
+        if(data["user"]["user_type"] === "admin" || data["user"]["user_type"] === "EPAU"){
+          localStorage.setItem("user_type", "admin");
+          localStorage.setItem("user_id", data["user"]["id"]);
+          localStorage.setItem("first_name", data["user"]["first_name"]);
+          localStorage.setItem("last_name", data["user"]["last_name"]);
+          localStorage.setItem("email", data["user"]["email"]);
+          navigate('/home')
+        }
+        if(data["user"]["usertype"] === "family"){
+          localStorage.setItem("user_type", "family");
+          localStorage.setItem("user_id", data["user"]["id"]);
+          localStorage.setItem("first_name", data["user"]["first_name"]);
+          localStorage.setItem("last_name", data["user"]["last_name"]);
+          localStorage.setItem("email", data["user"]["email"]);
+          navigate('/family')
         }
       })
+      // .then(() => {
+      //   if (localStorage.getItem("token")) {
+      //     // console.log(window.location.pathname);
+      //     setTimeout(window.location.reload(), 300);
+      //   }
+      // })
       .catch((err) => {
         setErrorMessage(err.message);
         console.log("Login Error:", err.message);
@@ -102,7 +118,7 @@ export default function LogIn(props) {
               >
                 <LoginInput
                   name="username"
-                  label="Email"
+                  label="Username"
                   validate={validators.required}
                   sx={{
                     borderRadius: "15px",
@@ -155,6 +171,7 @@ export default function LogIn(props) {
                     { name: "User", value: "hamUser" },
                     //{ name: "Family", value: "centivizerpeople" },
                     { name: "Family", value: "family" },
+                    { name: "EPAU", value: "EPAU" },
                     { name: "Other", value: "other" },
                   ]}
                 />
