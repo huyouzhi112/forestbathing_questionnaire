@@ -97,6 +97,9 @@ const App = function () {
   const [isLoggedIn, setIsLoggedIn] = useState(
     token !== undefined && token !== null
   );
+  const [isLoggedInNew, setIsLoggedInNew] = useState(
+    token !== undefined && token !== null
+  );
   // Resident list, used in ChatMenu, Profile, and DataDashboard
   const [residentList, setResidentList] = useState([]);
   // onlines
@@ -679,7 +682,7 @@ const App = function () {
                     <CompatRoute
                       path="/signup"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <SignUp />
                         </PublicDashboardRoute>
                       )}
@@ -687,8 +690,8 @@ const App = function () {
                     <CompatRoute
                       path="/login"
                       render={() => (
-                        <PublicDashboardRoute>
-                          <LogIn />
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <LogIn setIsLoggedInNew={setIsLoggedInNew}/>
                         </PublicDashboardRoute>
                       )}
                     />
@@ -696,7 +699,7 @@ const App = function () {
                       /* Doesn't work */
                       path="/status"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <SignUpStatus />
                         </PublicDashboardRoute>
                       )}
@@ -704,7 +707,7 @@ const App = function () {
                     <CompatRoute
                       path="/forgotpassword"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <ForgotPasswordSendEmail />
                         </PublicDashboardRoute>
                       )}
@@ -714,7 +717,7 @@ const App = function () {
                     <CompatRoute
                       path="/customresetpasswordlink"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <DashboardResetPassword />
                         </PublicDashboardRoute>
                       )}
@@ -723,7 +726,7 @@ const App = function () {
                     <CompatRoute
                       path="/successfullyactivated"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <SuccessfullyActivated />
                         </PublicDashboardRoute>
                       )}
@@ -732,7 +735,7 @@ const App = function () {
                     <CompatRoute
                       path="/successfullyresetpassword"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <SuccessfullyResetPassword />
                         </PublicDashboardRoute>
                       )}
@@ -741,7 +744,7 @@ const App = function () {
                     <CompatRoute
                       path="/activateaccount"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <ActivateAccount />
                         </PublicDashboardRoute>
                       )}
@@ -750,112 +753,112 @@ const App = function () {
                     <CompatRoute
                       exact path="/family"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <FamilyHome notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       exact path="/family/users/:rfid"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <FamilyUser notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       exact path="/family/users"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <FamilyUsage notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       exact path="/family/chat"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <FamilyChat notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       exact path="/family/newsletter"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <FamilyNewsletter notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     {/* ------------------------ Admin Dashboard ------------------------ */}
                     <CompatRoute
                       path="/home"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <Home notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/usage"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <Usage notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/users/:rfid/invite"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <UserInvite notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/users/:rfid"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <User notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/users"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <Users notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/units/:unitId"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <Unit notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/units"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <Units notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/newsletter"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <Newsletter notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
-                        </PublicDashboardRoute>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/*"
                       render={() => (
-                        <PrivateDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <Private />
                         </PrivateDashboardRoute>
                       )}

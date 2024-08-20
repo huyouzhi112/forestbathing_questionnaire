@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom-v5-compat";
+import { Link } from "react-router-dom-v5-compat";
 import { Formik, Form } from "formik";
 import IconButton from "@mui/material/IconButton";
 import VisibilityIcon from "@mui/icons-material/Visibility";
@@ -12,31 +12,12 @@ import banner from "../../public/asset/login.png";
 import { login } from "../api-calls/user-api-calls";
 import { Alert } from "@mui/material";
 
-export default function LogIn(props) {
+export default function LogIn({setIsLoggedInNew}) {
   const [errorMessage, setErrorMessage] = useState(null);
-  const navigate = useNavigate();
-
   const onLoginPressed = async (usertype, username, password) => {
     login(usertype, username, password)
-      .then((data) => {
-        localStorage.setItem("token", data["token"]);
-        document.cookie = `__TOKEN=${encodeURIComponent(data["token"])}; path=/;`;
-        if(data["user"]["user_type"] === "admin" || data["user"]["user_type"] === "EPAU"){
-          localStorage.setItem("user_type", "admin");
-          localStorage.setItem("user_id", data["user"]["id"]);
-          localStorage.setItem("first_name", data["user"]["first_name"]);
-          localStorage.setItem("last_name", data["user"]["last_name"]);
-          localStorage.setItem("email", data["user"]["email"]);
-          navigate('/home')
-        }
-        if(data["user"]["usertype"] === "family"){
-          localStorage.setItem("user_type", "family");
-          localStorage.setItem("user_id", data["user"]["id"]);
-          localStorage.setItem("first_name", data["user"]["first_name"]);
-          localStorage.setItem("last_name", data["user"]["last_name"]);
-          localStorage.setItem("email", data["user"]["email"]);
-          navigate('/family')
-        }
+      .then(() => {
+        setIsLoggedInNew(true);
       })
       // .then(() => {
       //   if (localStorage.getItem("token")) {
