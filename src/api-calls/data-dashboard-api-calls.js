@@ -74,3 +74,44 @@ export const getResidentsData = async (userId, residentList) => {
   }
   return [];
 }
+
+// New dashboards: admin, family
+export const getHomeData = async () => {
+  try {
+    const homeData = await noBodyPostData('toRaceWithMe/dashboard/home', 'GET');
+    return homeData;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+};
+
+export const getReportsData = async (period) => {
+  try{
+    const reportsData = await noBodyPostData(`toRaceWithMe/dashboard/usage?period=${period}`, 'GET');
+    return reportsData;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+};
+
+export const getUsersList = async () => {
+  try {
+    const usersList = await noBodyPostData('toRaceWithMe/dashboard/users', 'GET');
+    return usersList;
+  } catch(err) {
+    console.error(err);
+  }
+  return [];
+};
+
+export const getUnitsList = async () => {
+  try {
+    const unitsList = await noBodyPostData('toRaceWithMe/dashboard/units', 'GET');
+    return unitsList;
+  } catch(err) {
+    console.error(err);
+  }
+  return [];
+};

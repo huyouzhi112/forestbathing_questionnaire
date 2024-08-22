@@ -34,6 +34,7 @@ import {
   LeftArrowIcon,
   RightArrowIcon,
 } from "../../public/asset/icons/Icons.jsx";
+import { getReportsData } from "../api-calls/data-dashboard-api-calls";
 
 const overallLeftRightMargin = 40;
 
@@ -199,7 +200,6 @@ const NextPageButton = () => {
 const Usage = ({ notificationsCount, setNotificationsCount }) => {
   const [selectedTab, setSelectedTab] = useState(0);
   const [usageReports, setUsageReports] = useState([]);
-  const [hourlyStats, setHourlyStats] = useState([]);
   const [dailyStats, setDailyStats] = useState([]);
   const [weeklyStats, setWeeklyStats] = useState([]);
   const [monthlyStats, setMonthlyStats] = useState([]);
@@ -223,87 +223,113 @@ const Usage = ({ notificationsCount, setNotificationsCount }) => {
   };
 
   useEffect(() => {
-    //TODO: fetch data from backend and use useEffect to set the states
-    setUsageReports(USAGE_REPORTS.sort((a, b) => a.startTime - b.startTime));
-    setHourlyStats(HOURLY_STATS.sort((a, b) => a.date - b.date));
-    setDailyStats(
-      DAILY_STATS.sort((a, b) => a.weekStartDate - b.weekStartDate)
-    );
-    setWeeklyStats(
-      WEEKLY_STATS.sort((a, b) => a.monthStartDate - b.monthStartDate)
-    );
-    setMonthlyStats(
-      MONTHLY_STATS.sort((a, b) => a.yearStartDate - b.yearStartDate)
-    );
-    setQuarterlyStats(
+    getReportsData('monthly').then((resp) => {
+      const monthlyData = resp.data;
+      setUsageReports(monthlyData.usageReports.sort((a, b) => new Date(a.startTime) - new Date(b.startTime)));
+      setFavouriteVideosUserData(monthlyData.allTimeFavUserData.sort((a, b) => {
+        if (a.favouriteVideoName === b.favouriteVideoName) {
+          if (a.timePlayed >= b.timePlayed) {
+            return -1;
+          } else {
+            return 1;
+          }
+        } else {
+          return 0;
+        }
+      }));
+      setMonthlyStats(monthlyData.statistics.sort((a, b) => a.yearStartDate - b.yearStartDate));
+      setMonthFavouriteVideosGraphData(monthlyData.favouriteVideoGraphData);
+    });
+    getReportsData('weekly').then((resp) => {
+      const weeklyData = resp.data;
+      setWeeklyStats(weeklyData.statistics.sort((a, b) => a.monthStartDate - b.monthStartDate));
+      setWeekFavouriteVideosGraphData(weeklyData.favouriteVideoGraphData);
+    });
+    getReportsData('daily').then((resp) => {
+      const dailyData = resp.data;
+      setDailyStats(dailyData.statistics.sort((a, b) => a.weekStartDate - b.weekStartDate));
+      setTodayFavouriteVideosGraphData(dailyData.favouriteVideoGraphData);
+    });
+    // setUsageReports(USAGE_REPORTS.sort((a, b) => a.startTime - b.startTime));
+    // setHourlyStats(HOURLY_STATS.sort((a, b) => a.date - b.date));
+    // setDailyStats(
+    //   DAILY_STATS.sort((a, b) => a.weekStartDate - b.weekStartDate)
+    // );
+    // setWeeklyStats(
+    //   WEEKLY_STATS.sort((a, b) => a.monthStartDate - b.monthStartDate)
+    // );
+    // setMonthlyStats(
+    //   MONTHLY_STATS.sort((a, b) => a.yearStartDate - b.yearStartDate)
+    // );
+    setQuarterlyStats( //keep quarterly as mock data until StatisticsTab is modified or backend is ready
       QUARTERLY_STATS.sort((a, b) => a.yearStartDate - b.yearStartDate)
     );
-    setFavouriteVideosUserData(
-      FAV_VIDEOS_USER_DATA.sort((a, b) => {
-        if (a.favouriteVideoName === b.favouriteVideoName) {
-          if (a.timePlayed >= b.timePlayed) {
-            return -1;
-          } else {
-            return 1;
-          }
-        } else {
-          return 0;
-        }
-      })
-    );
-    setHourFavouriteVideosGraphData(
-      HOURLY_FAV_VIDEOS.sort((a, b) => {
-        if (a.favouriteVideoName === b.favouriteVideoName) {
-          if (a.timePlayed >= b.timePlayed) {
-            return -1;
-          } else {
-            return 1;
-          }
-        } else {
-          return 0;
-        }
-      })
-    );
-    setTodayFavouriteVideosGraphData(
-      DAILY_FAV_VIDEOS.sort((a, b) => {
-        if (a.favouriteVideoName === b.favouriteVideoName) {
-          if (a.timePlayed >= b.timePlayed) {
-            return -1;
-          } else {
-            return 1;
-          }
-        } else {
-          return 0;
-        }
-      })
-    );
-    setWeekFavouriteVideosGraphData(
-      WEEKLY_FAV_VIDEOS.sort((a, b) => {
-        if (a.favouriteVideoName === b.favouriteVideoName) {
-          if (a.timePlayed >= b.timePlayed) {
-            return -1;
-          } else {
-            return 1;
-          }
-        } else {
-          return 0;
-        }
-      })
-    );
-    setMonthFavouriteVideosGraphData(
-      MONTHLY_FAV_VIDEOS.sort((a, b) => {
-        if (a.favouriteVideoName === b.favouriteVideoName) {
-          if (a.timePlayed >= b.timePlayed) {
-            return -1;
-          } else {
-            return 1;
-          }
-        } else {
-          return 0;
-        }
-      })
-    );
-    setQuarterFavouriteVideosGraphData(
+    // setFavouriteVideosUserData(
+    //   FAV_VIDEOS_USER_DATA.sort((a, b) => {
+    //     if (a.favouriteVideoName === b.favouriteVideoName) {
+    //       if (a.timePlayed >= b.timePlayed) {
+    //         return -1;
+    //       } else {
+    //         return 1;
+    //       }
+    //     } else {
+    //       return 0;
+    //     }
+    //   })
+    // );
+    // setHourFavouriteVideosGraphData(
+    //   HOURLY_FAV_VIDEOS.sort((a, b) => {
+    //     if (a.favouriteVideoName === b.favouriteVideoName) {
+    //       if (a.timePlayed >= b.timePlayed) {
+    //         return -1;
+    //       } else {
+    //         return 1;
+    //       }
+    //     } else {
+    //       return 0;
+    //     }
+    //   })
+    // );
+    // setTodayFavouriteVideosGraphData(
+    //   DAILY_FAV_VIDEOS.sort((a, b) => {
+    //     if (a.favouriteVideoName === b.favouriteVideoName) {
+    //       if (a.timePlayed >= b.timePlayed) {
+    //         return -1;
+    //       } else {
+    //         return 1;
+    //       }
+    //     } else {
+    //       return 0;
+    //     }
+    //   })
+    // );
+    // setWeekFavouriteVideosGraphData(
+    //   WEEKLY_FAV_VIDEOS.sort((a, b) => {
+    //     if (a.favouriteVideoName === b.favouriteVideoName) {
+    //       if (a.timePlayed >= b.timePlayed) {
+    //         return -1;
+    //       } else {
+    //         return 1;
+    //       }
+    //     } else {
+    //       return 0;
+    //     }
+    //   })
+    // );
+    // setMonthFavouriteVideosGraphData(
+    //   MONTHLY_FAV_VIDEOS.sort((a, b) => {
+    //     if (a.favouriteVideoName === b.favouriteVideoName) {
+    //       if (a.timePlayed >= b.timePlayed) {
+    //         return -1;
+    //       } else {
+    //         return 1;
+    //       }
+    //     } else {
+    //       return 0;
+    //     }
+    //   })
+    // );
+    setQuarterFavouriteVideosGraphData( //keep quarterly as mock for now
       QUARTERLY_FAV_VIDEOS.sort((a, b) => {
         if (a.favouriteVideoName === b.favouriteVideoName) {
           if (a.timePlayed >= b.timePlayed) {
@@ -316,20 +342,7 @@ const Usage = ({ notificationsCount, setNotificationsCount }) => {
         }
       })
     );
-  }, [
-    usageReports,
-    hourlyStats,
-    dailyStats,
-    weeklyStats,
-    monthlyStats,
-    quarterlyStats,
-    favouriteVideosUserData,
-    hourFavouriteVideosGraphData,
-    todayFavouriteVideosGraphData,
-    weekFavouriteVideosGraphData,
-    monthFavouriteVideosGraphData,
-    quarterFavouriteVideosGraphData,
-  ]);
+  }, []);
 
   return (
     <>
@@ -364,7 +377,7 @@ const Usage = ({ notificationsCount, setNotificationsCount }) => {
       {selectedTab === 1 && (
         <StatisticsTab
           usageReportsState={[usageReports, setUsageReports]}
-          hourlyStatsState={[hourlyStats, setHourlyStats]}
+          // hourlyStatsState={[hourlyStats, setHourlyStats]}
           dailyStatsState={[dailyStats, setDailyStats]}
           weeklyStatsState={[weeklyStats, setWeeklyStats]}
           monthlyStatsState={[monthlyStats, setMonthlyStats]}
@@ -377,10 +390,10 @@ const Usage = ({ notificationsCount, setNotificationsCount }) => {
             favouriteVideosUserData,
             setFavouriteVideosUserData,
           ]}
-          hourFavouriteVideosGraphDataState={[
-            hourFavouriteVideosGraphData,
-            setHourFavouriteVideosGraphData,
-          ]}
+          // hourFavouriteVideosGraphDataState={[
+          //   hourFavouriteVideosGraphData,
+          //   setHourFavouriteVideosGraphData,
+          // ]}
           todayFavouriteVideosGraphDataState={[
             todayFavouriteVideosGraphData,
             setTodayFavouriteVideosGraphData,
@@ -411,11 +424,13 @@ const ReportTab = ({ usageReportsState }) => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const onSortReportsByStartTime = () => {
+    const sortedReports = [...usageReports];
     if (sortedByStartTimeAsc) {
-      setUsageReports(usageReports.sort((a, b) => b.startTime - a.startTime));
+      sortedReports.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
     } else {
-      setUsageReports(usageReports.sort((a, b) => a.startTime - b.startTime));
+      sortedReports.sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
     }
+    setUsageReports(sortedReports);
     setSortByStartTimeAsc(!sortedByStartTimeAsc);
   };
 
@@ -619,11 +634,13 @@ const StatisticsTab = ({
   const [barChartTimeframe, setBarChartTimeframe] = useState("Daily");
 
   const onSortReportsByStartTime = () => {
+    const sortedReports = [...usageReports];
     if (sortedByStartTimeAsc) {
-      setUsageReports(usageReports.sort((a, b) => b.startTime - a.startTime));
+      sortedReports.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
     } else {
-      setUsageReports(usageReports.sort((a, b) => a.startTime - b.startTime));
+      sortedReports.sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
     }
+    setUsageReports(sortedReports);
     setSortByStartTimeAsc(!sortedByStartTimeAsc);
   };
 
@@ -1011,7 +1028,7 @@ const StatisticsTab = ({
 
 const VideosTab = ({
   favouriteVideosUserDataState,
-  hourFavouriteVideosGraphDataState,
+  // hourFavouriteVideosGraphDataState,
   todayFavouriteVideosGraphDataState,
   weekFavouriteVideosGraphDataState,
   monthFavouriteVideosGraphDataState,
@@ -1025,8 +1042,8 @@ const VideosTab = ({
   const barColors = ["#63BEB2", "#FFDE88"];
   const barThickness = 16;
 
-  const [hourFavouriteVideosGraphData, setHourFavouriteVideosGraphData] =
-    hourFavouriteVideosGraphDataState;
+  // const [hourFavouriteVideosGraphData, setHourFavouriteVideosGraphData] =
+  //   hourFavouriteVideosGraphDataState;
   const [todayFavouriteVideosGraphData, setTodayFavouriteVideosGraphData] =
     todayFavouriteVideosGraphDataState;
   const [weekFavouriteVideosGraphData, setWeekFavouriteVideosGraphData] =
@@ -1063,21 +1080,21 @@ const VideosTab = ({
     e.preventDefault();
 
     switch (e.target.value) {
-      case "Hourly":
-        setFormattedFavouriteVideosGraphData((prev) => ({
-          labels: hourFavouriteVideosGraphData.map(
-            (video) => video.favouriteVideoName
-          ),
-          datasets: [
-            {
-              ...prev.datasets[0],
-              data: hourFavouriteVideosGraphData.map(
-                (video) => video.timePlayed
-              ),
-            },
-          ],
-        }));
-        break;
+      // case "Hourly":
+      //   setFormattedFavouriteVideosGraphData((prev) => ({
+      //     labels: hourFavouriteVideosGraphData.map(
+      //       (video) => video.favouriteVideoName
+      //     ),
+      //     datasets: [
+      //       {
+      //         ...prev.datasets[0],
+      //         data: hourFavouriteVideosGraphData.map(
+      //           (video) => video.timePlayed
+      //         ),
+      //       },
+      //     ],
+      //   }));
+      //   break;
 
       case "Daily":
         setFormattedFavouriteVideosGraphData((prev) => ({
@@ -1200,7 +1217,6 @@ const VideosTab = ({
             inputProps={{ "aria-label": "Without label" }}
             displayEmpty
           >
-            <MenuItem value={"Hourly"}>Hourly</MenuItem>
             <MenuItem value={"Daily"} default>
               Daily
             </MenuItem>

@@ -13,6 +13,8 @@ import {
   TriangleDownIcon as SortAscIcon,
 } from "../../public/asset/icons/Icons.jsx";
 import FilterSearchIcon from "../../public/asset/icons/filterSearch.svg";
+import { getUsersList } from "../api-calls/data-dashboard-api-calls";
+import { set } from "date-fns";
 
 const overallLeftRightMargin = 120;
 
@@ -156,15 +158,13 @@ const Users = ({ notificationsCount, setNotificationsCount }) => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const onSortUsersByRecentTimePlayed = () => {
+    const sortedUsersList = [...usersList];
     if (sortedByRecentTimePlayed) {
-      setUsersList(
-        usersList.sort((a, b) => b.recentTimePlayed - a.recentTimePlayed)
-      );
+      sortedUsersList.sort((a, b) => new Date(b.recentTimePlayed) - new Date(a.recentTimePlayed))
     } else {
-      setUsersList(
-        usersList.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
-      );
+      sortedUsersList.sort((a, b) => new Date(a.recentTimePlayed) - new Date(b.recentTimePlayed))
     }
+    setUsersList(sortedUsersList);
     setSortedByRecentTimePlayed(!sortedByRecentTimePlayed);
   };
 
@@ -174,11 +174,16 @@ const Users = ({ notificationsCount, setNotificationsCount }) => {
   };
 
   useEffect(() => {
-    //TODO: fetch data from backend and use useEffect to set the states
-    setUsersList(
-      USERS_LIST.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
-    );
-  }, [usersList]);
+    getUsersList().then((resp) => {
+      const usersLst = resp.data;
+      setUsersList(
+        usersLst.sort((a, b) => new Date(a.recentTimePlayed) - new Date(b.recentTimePlayed))
+      );
+    });
+    // setUsersList(
+    //   USERS_LIST.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
+    // );
+  }, []);
 
   return (
     <>

@@ -30,7 +30,8 @@ const StyledLink = styled(Link)({
 });
 
 const UserItemRow = ({ userItem }) => {
-  const { userId, rfid, recentlyUsedUnitId, recentTimePlayed } = userItem;
+  const { userId, rfid, recentlyUsedUnitId, recentTimePlayed: recentTimePlayedNoDate } = userItem;
+  const recentTimePlayed = new Date(recentTimePlayedNoDate);
 
   const maskUserId = (userId, firstToShow, lastToShow) => {
     if (typeof userId === "string") {
@@ -60,14 +61,22 @@ const UserItemRow = ({ userItem }) => {
     >
       <StyledCell item xs={1}>
         <StyledBox>
-          <span>{maskUserId(userId, 1, 3).slice(0, -3)}</span>
-          <span
-            style={{
-              fontWeight: 700,
+          <Box
+            sx={{
+              display: "inline-block",
+              wordBreak: "break-all",
+              paddingLeft: "9px",
             }}
           >
-            {maskUserId(userId, 1, 3).slice(-3)}
-          </span>
+            <span>{maskUserId(userId, 1, 3).slice(0, -3)}</span>
+            <span
+              style={{
+                fontWeight: 700,
+              }}
+            >
+              {maskUserId(userId, 1, 3).slice(-3)}
+            </span>
+          </Box>
         </StyledBox>
       </StyledCell>
 

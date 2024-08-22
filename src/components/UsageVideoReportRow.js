@@ -19,7 +19,7 @@ const StyledBox = styled(Box)({
 const UsageVideoReportRow = ({ report }) => {
   const navigate = useNavigate();
 
-  const { userId, favouriteVideoName, timePlayed } = report;
+  const { user_id: userId, favouriteVideoName, timePlayed } = report;
 
   const maskUserId = (userId, firstToShow, lastToShow) => {
     if (typeof userId === "string") {

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { styled } from "@mui/system";
 import { VStack, COLORS, Topbar, TopbarNew, Spacer, BREAK } from "../core";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -9,6 +9,7 @@ import UsersIcon from "../../public/asset/icons/racewithme/users.svg";
 import MinutesIcon from "../../public/asset/icons/racewithme/minutesPlay.svg";
 import TravelIcon from "../../public/asset/icons/racewithme/distanceTraveled.svg";
 import EarthIcon from "../../public/asset/icons/racewithme/earth.svg";
+import { getHomeData } from "../api-calls/data-dashboard-api-calls";
 
 const Card = styled("div")(({ theme }) => ({
   color: COLORS.BLUE,
@@ -60,7 +61,7 @@ const HomeCard = ({ title, body, img }) => (
   </Card>
 );
 
-const Home = ({ notificationsCount, setNotificationsCount }) => {
+const Home = ({ isLoggedInNew, notificationsCount, setNotificationsCount }) => {
   const mobile = useMediaQuery(BREAK.mdDown);
   const firstName = localStorage.getItem("first_name");
   const lastName = localStorage.getItem("last_name");
@@ -77,6 +78,18 @@ const Home = ({ notificationsCount, setNotificationsCount }) => {
     }
   }
   const decode = decodeToken(token);
+  const [todayInfo, setTodayInfo] = useState({
+    users: 0,
+    minutes: 0,
+    pedals: 0,
+    videos: 0,
+  });
+  const [orgInfo, setOrgInfo] = useState({
+    users: 0,
+    hours: 0,
+    pedals: 0,
+    videos: 0,
+  });
   // let game_site = "";
   // if (decode?.subscription_info === "Basic_Hamuser") {
   //   console.log("Basic_Hamuser game site ");
@@ -90,7 +103,15 @@ const Home = ({ notificationsCount, setNotificationsCount }) => {
   //console.log("user_type", user_type);
 
   // const { subscription_info } = decode;
-
+  useEffect(() => {
+    if(isLoggedInNew){
+      getHomeData().then((resp) => {
+        const data = resp.data;
+        setTodayInfo(data.today_info);
+        setOrgInfo(data.organization_info);
+      });
+    }
+  }, []);
   return (
     <>
       <TopbarNew notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
@@ -116,28 +137,28 @@ const Home = ({ notificationsCount, setNotificationsCount }) => {
               <HomeCard
                 title="Today’s users"
                 // get number from dataset
-                body="10"
+                body={todayInfo.users}
                 img={<UsersIcon />}
               />
             </Grid>
             <Grid item sm={2} md={2} lg={2}>
               <HomeCard
                 title="minutes played"
-                body="1459"
+                body={todayInfo.minutes}
                 img={<MinutesIcon />}
               />
             </Grid>
             <Grid item sm={2} md={2} lg={2}>
               <HomeCard
                 title="Today's Pedal rotations "
-                body="79.63"
+                body={todayInfo.pedals}
                 img={<TravelIcon />}
               />
             </Grid>
             <Grid item sm={2} md={2} lg={2}>
               <HomeCard
                 title="Unique Videos Played"
-                body="7"
+                body={todayInfo.videos}
                 img={<EarthIcon />}
               />
             </Grid>
@@ -153,7 +174,7 @@ const Home = ({ notificationsCount, setNotificationsCount }) => {
               <HomeCard
                 title="Total users"
                 // get number from dataset
-                body="87"
+                body={orgInfo.users}
                 img={<UsersIcon />}
               />
             </Grid>
@@ -161,19 +182,19 @@ const Home = ({ notificationsCount, setNotificationsCount }) => {
             <Grid item sm={2} md={2} lg={2}>
               <HomeCard
                 title="Total hours played "
-                body="500"
+                body={Math.round(orgInfo.hours)}
                 img={<MinutesIcon />}
               />
             </Grid>
             <Grid item sm={2} md={2} lg={2}>
               <HomeCard
                 title="Pedal rotations"
-                body="947"
+                body={orgInfo.pedals}
                 img={<TravelIcon />}
               />
             </Grid>
             <Grid item sm={2} md={2} lg={2}>
-              <HomeCard title="Videos played" body="200" img={<EarthIcon />} />
+              <HomeCard title="Videos played" body={orgInfo.videos} img={<EarthIcon />} />
             </Grid>
           </Grid>
         </Grid>

@@ -13,6 +13,7 @@ import {
   TriangleDownIcon as SortAscIcon,
 } from "../../public/asset/icons/Icons.jsx";
 import FilterSearchIcon from "../../public/asset/icons/filterSearch.svg";
+import { getUnitsList } from "../api-calls/data-dashboard-api-calls";
 
 const overallLeftRightMargin = 120;
 
@@ -172,11 +173,14 @@ const Units = ({ notificationsCount, setNotificationsCount }) => {
   };
 
   useEffect(() => {
-    //TODO: fetch data from backend and use useEffect to set the states
-    setUnitsList(
-      UNITS_LIST.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
-    );
-  }, [unitsList]);
+    getUnitsList().then((resp) => {
+      const unitsLst = resp.data;
+      setUnitsList(unitsLst.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed));
+    });
+    // setUnitsList(
+    //   UNITS_LIST.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
+    // );
+  }, []);
 
   return (
     <>

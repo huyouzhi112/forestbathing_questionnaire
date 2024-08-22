@@ -795,7 +795,7 @@ const App = function () {
                       path="/home"
                       render={() => (
                         <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
-                          <Home notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                          <Home isLoggedInNew={isLoggedInNew} notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
                         </PrivateDashboardRoute>
                       )}
                     />
