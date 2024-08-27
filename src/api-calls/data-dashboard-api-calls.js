@@ -86,15 +86,34 @@ export const getHomeData = async () => {
   return {};
 };
 
-export const getReportsData = async (period) => {
+export const getReportsData = async () => {
   try{
-    const reportsData = await noBodyPostData(`toRaceWithMe/dashboard/usage?period=${period}`, 'GET');
+    // const reportsData = await noBodyPostData(`toRaceWithMe/dashboard/usage?period=${period}`, 'GET');
+    const reportsData = await noBodyPostData(`toRaceWithMe/dashboard/usage/usageReports`, 'GET');
     return reportsData;
   } catch(err) {
     console.error(err);
   }
   return {};
 };
+export const getAllTimeFav = async () => {
+  try{
+    const allTimeFav = await noBodyPostData(`toRaceWithMe/dashboard/usage/allTimeFav`, 'GET');
+    return allTimeFav;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+}
+export const getStatistics = async (period) => {
+  try{
+    const statistics = await noBodyPostData(`toRaceWithMe/dashboard/usage/statistics?period=${period}`, 'GET');
+    return statistics;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+}
 
 export const getUsersList = async () => {
   try {
