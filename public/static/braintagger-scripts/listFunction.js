@@ -554,7 +554,7 @@ function createTitles(entity_type, study, studyId = null) {
                 waitTime: "waitTime",
                 distractor: "distractor",
             }
-        } else if (studyId === "63e6ca57-c53d-404b-bd17-66269019d1be" || studyId === "d5d66bcc-e94d-4896-be01-4cd7577ebe1c") { // MIE242 2023/2024 Lab4
+        } else if (studyId === "63e6ca57-c53d-404b-bd17-66269019d1be" || studyId === "d5d66bcc-e94d-4896-be01-4cd7577ebe1c") { // MIE242 2023 and 2024 Lab4
             return {
                 studyId: "studyId",
                 cognitiveCentivizerId: "cognitiveCentivizerId",
