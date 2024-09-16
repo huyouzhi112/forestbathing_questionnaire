@@ -105,9 +105,10 @@ export const getAllTimeFav = async () => {
   }
   return {};
 }
-export const getStatistics = async (period) => {
+export const getStatistics = async (period, currentDate) => {
   try{
-    const statistics = await noBodyPostData(`toRaceWithMe/dashboard/usage/statistics?period=${period}`, 'GET');
+    const ISOdate = currentDate.toISOString().slice(0, 10);
+    const statistics = await noBodyPostData(`toRaceWithMe/dashboard/usage/statistics?period=${period}&date=${ISOdate}`, 'GET');
     return statistics;
   } catch(err) {
     console.error(err);

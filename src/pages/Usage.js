@@ -655,6 +655,7 @@ const StatisticsTab = ({
   const [sortedByStartTimeAsc, setSortByStartTimeAsc] = useState(true);
   const [page, setPage] = useState(1);
   const maxReportsPerPage = 4; //TODO: make this dynamic for responsiveness
+  const [currentDate, setCurrentDate] = useState(new Date(new Date().setFullYear(new Date().getFullYear() - 1)));
 
   const barColors = ["#63BEB2", "#FFDE88"];
   const barThickness = 16;
@@ -737,7 +738,7 @@ const StatisticsTab = ({
   });
   useEffect(() => {
     if(barChartTimeframe === "Monthly" && monthlyStats[0].yearStartDate === 0) { // default of useState has startdate of 0 indicating not fetched
-      getStatistics("monthly").then((resp) => {
+      getStatistics("monthly", currentDate).then((resp) => {
         const monthlyStatistics = resp.data;
         const sortedMonthlyStats = monthlyStatistics.statistics.sort((a, b) => a.yearStartDate - b.yearStartDate);
         setMonthlyStats(sortedMonthlyStats);
@@ -829,13 +830,18 @@ const StatisticsTab = ({
     e.preventDefault();
 
     let newCurrentWeekIdx = currentWeekIdx;
+    const newDate = new Date(currentDate);
     if (nextWeek) {
-      if (currentWeekIdx + 1 < dailyStats.length) {
+      if (currentWeekIdx + 1 < dailyStats.length) { //we may not know dailyStats.length with loading by startDate.
         newCurrentWeekIdx = currentWeekIdx + 1;
+        newDate.setDate(newDate.getDate() + 7);
+        setCurrentDate(newDate);
       }
     } else {
       if (currentWeekIdx - 1 >= 0) {
         newCurrentWeekIdx = currentWeekIdx - 1;
+        newDate.setDate(newDate.getDate() - 7);
+        setCurrentDate(newDate);
       }
     }
 
@@ -855,13 +861,18 @@ const StatisticsTab = ({
     e.preventDefault();
 
     let newCurrentMonthIdx = currentMonthIdx;
+    const newDate = new Date(currentDate);
     if (nextMonth) {
       if (currentMonthIdx + 1 < weeklyStats.length) {
         newCurrentMonthIdx = currentMonthIdx + 1;
+        newDate.setMonth(newDate.getMonth() + 1);
+        setCurrentDate(newDate);
       }
     } else {
       if (currentMonthIdx - 1 >= 0) {
         newCurrentMonthIdx = currentMonthIdx - 1;
+        newDate.setMonth(newDate.getMonth() - 1);
+        setCurrentDate(newDate);
       }
     }
 
@@ -881,16 +892,21 @@ const StatisticsTab = ({
     e.preventDefault();
 
     let newCurrentYearIdx = currentYearIdx;
+    const newDate = new Date(currentDate);
     if (nextYear) {
       if (
         currentYearIdx + 1 <
         (isQuarterly ? quarterlyStats.length : monthlyStats.length)
       ) {
         newCurrentYearIdx = currentYearIdx + 1;
+        newDate.setFullYear(newDate.getFullYear() + 1);
+        setCurrentDate(newDate);
       }
     } else {
       if (currentYearIdx - 1 >= 0) {
         newCurrentYearIdx = currentYearIdx - 1;
+        newDate.setFullYear(newDate.getFullYear() - 1);
+        setCurrentDate(newDate);
       }
     }
 
@@ -1038,11 +1054,22 @@ const StatisticsTab = ({
               },
             }}
           />
+        </div>
+        <HStack
+          justification="space-around"
+          alignment="center"
+          style={{
+            width: "100%",
+            fontSize: "24px",
+            fontWeight: "700",
+            color: "#464255",
+          }}
+        >
           <LeftArrowIcon
             style={{
-              position: "absolute",
-              top: "90%",
-              left: "1rem",
+              // position: "absolute",
+              // top: "90%",
+              // left: "1rem",
               width: "14px",
               height: "14px",
               padding: "2px",
@@ -1075,11 +1102,27 @@ const StatisticsTab = ({
                 ((e) => onChangeYear(e, false, true)))
             }
           />
+          <span
+            style={{
+              // position: "absolute",
+              // top: "90%",
+              // left: "2.5rem",
+              fontSize: "16px",
+              fontWeight: "700",
+              color: "#464255",
+            }}
+          >
+            {currentDate.toLocaleString("default", {
+              month: "short",
+              year: "numeric",
+              day: "2-digit",
+            })}
+          </span>
           <RightArrowIcon
             style={{
-              position: "absolute",
-              top: "90%",
-              right: "0.5rem",
+              // position: "absolute",
+              // top: "90%",
+              // right: "0.5rem",
               width: "14px",
               height: "14px",
               padding: "2px",
@@ -1120,7 +1163,7 @@ const StatisticsTab = ({
                 ((e) => onChangeYear(e, true, true)))
             }
           />
-        </div>
+        </HStack>
       </Box>
 
       <Box
