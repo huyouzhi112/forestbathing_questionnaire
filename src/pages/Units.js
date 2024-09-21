@@ -157,11 +157,11 @@ const Units = ({ notificationsCount, setNotificationsCount }) => {
   const onSortUsersByRecentTimePlayed = () => {
     if (sortedByRecentTimePlayed) {
       setUnitsList(
-        unitsList.sort((a, b) => b.recentTimePlayed - a.recentTimePlayed)
+        unitsList.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
       );
     } else {
       setUnitsList(
-        unitsList.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
+        unitsList.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
       );
     }
     setSortedByRecentTimePlayed(!sortedByRecentTimePlayed);
@@ -175,7 +175,7 @@ const Units = ({ notificationsCount, setNotificationsCount }) => {
   useEffect(() => {
     getUnitsList().then((resp) => {
       const unitsLst = resp.data;
-      setUnitsList(unitsLst.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed));
+      setUnitsList(unitsLst.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)));
     });
     // setUnitsList(
     //   UNITS_LIST.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)

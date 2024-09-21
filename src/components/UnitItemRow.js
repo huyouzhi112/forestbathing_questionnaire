@@ -30,7 +30,8 @@ const StyledLink = styled(Link)({
 });
 
 const UnitItemRow = ({ unitItem }) => {
-  const { unitId, versionNumber, wifiConnection, recentTimePlayed } = unitItem;
+  const { unitId, versionNumber, wifiConnection, timestamp: timestampNoDate } = unitItem;
+  const timestamp = new Date(timestampNoDate);
 
   const maskUnitId = (unitId, firstToShow, lastToShow) => {
     if (typeof unitId === "string") {
@@ -84,7 +85,7 @@ const UnitItemRow = ({ unitItem }) => {
 
       <StyledCell item xs={2}>
         <StyledBox>
-          {recentTimePlayed.toLocaleString("en-US", {
+          {timestamp.toLocaleString("en-US", {
             year: "numeric",
             month: "numeric",
             day: "numeric",
