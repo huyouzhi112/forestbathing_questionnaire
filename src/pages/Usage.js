@@ -655,7 +655,7 @@ const StatisticsTab = ({
   const [sortedByStartTimeAsc, setSortByStartTimeAsc] = useState(true);
   const [page, setPage] = useState(1);
   const maxReportsPerPage = 4; //TODO: make this dynamic for responsiveness
-  const [currentDate, setCurrentDate] = useState(new Date(new Date().setFullYear(new Date().getFullYear() - 1)));
+  const [currentDate, setCurrentDate] = useState(new Date(new Date().setMonth(new Date().getMonth() - 11)));
   const now = new Date();
 
   const barColors = ["#63BEB2", "#FFDE88"];
@@ -832,7 +832,7 @@ const StatisticsTab = ({
 
     let newCurrentWeekIdx = currentWeekIdx;
     const newDate = new Date(currentDate);
-    const oneWeekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate()-7);
+    const oneWeekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate()-6);
     if (nextWeek) {
       if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()+7).getTime()<= oneWeekAgo.getTime()) {
         newCurrentWeekIdx = currentWeekIdx - 1;
@@ -864,17 +864,17 @@ const StatisticsTab = ({
 
     let newCurrentMonthIdx = currentMonthIdx;
     const newDate = new Date(currentDate);
-    const oneMonthAgo = new Date(now.getFullYear(), now.getMonth()-1, now.getDate());
+    const oneMonthAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate()-27);
     if (nextMonth) {
-      if (new Date(newDate.getFullYear(), newDate.getMonth() + 1, newDate.getDate()).getTime() <= oneMonthAgo.getTime()) {
+      if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()+28).getTime() <= oneMonthAgo.getTime()) {
         newCurrentMonthIdx = currentMonthIdx - 1;
-        newDate.setMonth(newDate.getMonth() + 1);
+        newDate.setDate(newDate.getDate() + 28);
         setCurrentDate(newDate);
       }
     } else {
-      if (new Date(newDate.getFullYear(), newDate.getMonth() - 1, newDate.getDate()).getTime() >= new Date("2021-01-01").getTime()) { //lower bound: 2021-01-01 is the oldest logged data
+      if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()-28).getTime() >= new Date("2021-01-01").getTime()) { //lower bound: 2021-01-01 is the oldest logged data
         newCurrentMonthIdx = currentMonthIdx + 1;
-        newDate.setMonth(newDate.getMonth() - 1);
+        newDate.setDate(newDate.getDate() - 28);
         setCurrentDate(newDate);
       }
     }
@@ -896,7 +896,7 @@ const StatisticsTab = ({
 
     let newCurrentYearIdx = currentYearIdx;
     const newDate = new Date(currentDate);
-    const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+    const oneYearAgo = new Date(now.getFullYear(), now.getMonth()-11, now.getDate());
     if (nextYear) {
       if (
         new Date(newDate.getFullYear() + 1, newDate.getMonth(), newDate.getDate()).getTime() <= oneYearAgo.getTime() // upper bound; fetches max one year before now to get up to now
@@ -946,13 +946,13 @@ const StatisticsTab = ({
     setCurrentYearIdx(0);
     //Set the correct dates
     if (e.target.value === "Daily") {
-      setCurrentDate(new Date(new Date().setDate(new Date().getDate() - 7)));
+      setCurrentDate(new Date(new Date().setDate(new Date().getDate() - 6))); 
     }
     else if (e.target.value === "Weekly") {
-      setCurrentDate(new Date(new Date().setMonth(new Date().getMonth() - 1)));
+      setCurrentDate(new Date(new Date().setDate(new Date().getDate() - 27)));
     }
     else if (e.target.value === "Monthly") {
-      setCurrentDate(new Date(new Date().setFullYear(new Date().getFullYear() - 1)));
+      setCurrentDate(new Date(new Date().setMonth(new Date().getMonth() - 11)));
     }
 
     setBarChartTimeframe(e.target.value);
@@ -962,7 +962,7 @@ const StatisticsTab = ({
 
     switch (timeframe) {
       case 'Daily':
-        endDate.setDate(currentDate.getDate() + 7);
+        endDate.setDate(currentDate.getDate() + 6);
         return `${currentDate.toLocaleString("default", {
           month: "short",
           year: "numeric",
@@ -974,7 +974,7 @@ const StatisticsTab = ({
         })}`;
 
       case 'Weekly':
-        endDate.setMonth(currentDate.getMonth() + 1);
+        endDate.setDate(currentDate.getDate() + 27);
         return `${currentDate.toLocaleString("default", {
           month: "short",
           year: "numeric",
@@ -985,7 +985,7 @@ const StatisticsTab = ({
           day: "2-digit",
         })}`;
       case 'Monthly':
-        endDate.setFullYear(currentDate.getFullYear() + 1);
+        endDate.setMonth(currentDate.getMonth() + 11);
         return `${currentDate.toLocaleString("default", {
           month: "short",
           year: "numeric",
@@ -1138,14 +1138,14 @@ const StatisticsTab = ({
               backgroundColor: "#E6E6E6",
               cursor:
                   (barChartTimeframe === "Daily" && new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-7).getTime()>= new Date("2021-01-01").getTime()) ||
-                  (barChartTimeframe === "Weekly" && new Date(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime())) ||
+                  (barChartTimeframe === "Weekly" && new Date(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-28).getTime() >= new Date("2021-01-01").getTime())) ||
                   (barChartTimeframe === "Monthly" && new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime()) ||
                   (barChartTimeframe === "Quarterly" && currentYearIdx === 0)
                   ? "pointer"
                   : "auto",
               opacity:
                   (barChartTimeframe === "Daily" && new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-7).getTime()>= new Date("2021-01-01").getTime()) ||
-                  (barChartTimeframe === "Weekly" && new Date(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime())) ||
+                  (barChartTimeframe === "Weekly" && new Date(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-28).getTime() >= new Date("2021-01-01").getTime())) ||
                   (barChartTimeframe === "Monthly" && new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime()) ||
                   (barChartTimeframe === "Quarterly" && currentYearIdx === 0)
                   ? 1
@@ -1187,22 +1187,22 @@ const StatisticsTab = ({
               backgroundColor: "#E6E6E6",
               cursor:
                   (barChartTimeframe === "Daily" &&
-                    new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+7).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-7).getTime()) ||
+                    new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+7).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-6).getTime()) ||
                   (barChartTimeframe === "Weekly" &&
-                  new Date(currentDate.getFullYear(), currentDate.getMonth()+1, currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-1, now.getDate()).getTime()) ||
+                  new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+28).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-27).getTime()) ||
                   (barChartTimeframe === "Monthly" &&
-                    new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).getTime()) ||
+                    new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-11, now.getDate()).getTime()) ||
                   (barChartTimeframe === "Quarterly" &&
                     currentYearIdx >= quarterlyStats.length - 1)
                   ? "pointer"
                   : "auto",
               opacity:
                   (barChartTimeframe === "Daily" &&
-                  new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+7).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-7).getTime()) ||
+                  new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+7).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-6).getTime()) ||
                   (barChartTimeframe === "Weekly" &&
-                  new Date(currentDate.getFullYear(), currentDate.getMonth()+1, currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-1, now.getDate()).getTime()) ||
+                  new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+28).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-27).getTime()) ||
                   (barChartTimeframe === "Monthly" &&
-                  new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).getTime()) ||
+                  new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-11, now.getDate()).getTime()) ||
                   (barChartTimeframe === "Quarterly" &&
                     currentYearIdx >= quarterlyStats.length - 1)
                   ? 1
