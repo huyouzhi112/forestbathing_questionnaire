@@ -737,27 +737,39 @@ const StatisticsTab = ({
       },
     ],
   });
+  const generateNext12MonthsLabels = (currentDate) => {
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let labels = [];
+  
+    for (let i = 0; i<12; i++) {
+      let date = new Date(currentDate.getFullYear(), currentDate.getMonth() + i, 1);
+      console.log(date);
+      labels.push(monthNames[date.getMonth()]);
+    }
+  
+    return labels;
+  };
+  const generateNext7DaysLabels = (currentDate) => {
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    let labels = [];
+  
+    for (let i = 0; i<7; i++) {
+      let date = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + i);
+      labels.push(dayNames[date.getDay()]);
+    }
+  
+    return labels;
+  }
   useEffect(() => {
+    //inital fetch
     if(barChartTimeframe === "Monthly" && monthlyStats[0].yearStartDate === 0) { // default of useState has startdate of 0 indicating not fetched
       getStatistics("monthly", currentDate).then((resp) => {
         const monthlyStatistics = resp.data;
         const sortedMonthlyStats = monthlyStatistics.statistics.sort((a, b) => a.yearStartDate - b.yearStartDate);
         setMonthlyStats(sortedMonthlyStats);
+        const next12MonthsLabels = generateNext12MonthsLabels(currentDate);
         setFormattedMonthlyStats({
-          labels: [
-            "Jan",
-            "Feb",
-            "Mar",
-            "Apr",
-            "May",
-            "Jun",
-            "Jul",
-            "Aug",
-            "Sep",
-            "Oct",
-            "Nov",
-            "Dec",
-          ],
+          labels: next12MonthsLabels,
           datasets: [
             {
               label: "Distance Travelled",
@@ -794,8 +806,9 @@ const StatisticsTab = ({
         const dailyStatistics = resp.data;
         const sortedDailyStats = dailyStatistics.statistics.sort((a, b) => a.weekStartDate - b.weekStartDate);
         setDailyStats(sortedDailyStats);
+        const next7DaysLabels = generateNext7DaysLabels(currentDate);
         setFormattedDailyStats({
-          labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+          labels: next7DaysLabels,
           datasets: [
             {
               label: "Distance Travelled",
@@ -808,7 +821,41 @@ const StatisticsTab = ({
         setTodayFavouriteVideosGraphData(dailyStatistics.favouriteVideoGraphData);
       });
     }
-  }, [barChartTimeframe]);
+    //subsequent fetches
+    if (monthlyStats.length > 0) {
+      setFormattedMonthlyStats((prev) => ({
+        ...prev,
+        datasets: [
+          {
+            ...prev.datasets[0],
+            data: monthlyStats[currentYearIdx]?.totalDistanceTravelledArray || [], // Update with the correct week's data
+          },
+        ],
+      }));
+    }
+    if (weeklyStats.length > 0) {
+      setFormattedWeeklyStats((prev) => ({
+        ...prev,
+        datasets: [
+          {
+            ...prev.datasets[0],
+            data: weeklyStats[currentMonthIdx]?.totalDistanceTravelledArray || [], // Update with the correct week's data
+          },
+        ],
+      }));
+    }
+    if (dailyStats.length > 0) {
+      setFormattedDailyStats((prev) => ({
+        ...prev,
+        datasets: [
+          {
+            ...prev.datasets[0],
+            data: dailyStats[currentWeekIdx]?.totalDistanceTravelledArray || [], // Update with the correct week's data
+          },
+        ],
+      }));
+    }
+  }, [barChartTimeframe, monthlyStats, weeklyStats, dailyStats]);
 
   const onSortReportsByStartTime = () => {
     const sortedReports = [...usageReports];
@@ -844,6 +891,14 @@ const StatisticsTab = ({
         newCurrentWeekIdx = currentWeekIdx + 1; //to go back one week, the array is sorted in descending order
         newDate.setDate(newDate.getDate() - 7); 
         setCurrentDate(newDate);
+
+        //fetch more data
+        if(newCurrentWeekIdx>=dailyStats.length) {
+          getStatistics("daily", newDate).then((resp) => {
+            const newDailyStats = resp.data.statistics;
+            setDailyStats((prevStats) => [...prevStats, ...newDailyStats]); // Append to the existing array
+          });
+        }
       }
     }
 
@@ -852,7 +907,7 @@ const StatisticsTab = ({
       datasets: [
         {
           ...prev.datasets[0],
-          data: dailyStats[newCurrentWeekIdx].totalDistanceTravelledArray,
+          data: dailyStats[newCurrentWeekIdx]?.totalDistanceTravelledArray || [],
         },
       ],
     }));
@@ -876,6 +931,14 @@ const StatisticsTab = ({
         newCurrentMonthIdx = currentMonthIdx + 1;
         newDate.setDate(newDate.getDate() - 28);
         setCurrentDate(newDate);
+
+        //fetch more data
+        if(newCurrentMonthIdx>=weeklyStats.length) {
+          getStatistics("weekly", newDate).then((resp) => {
+            const newWeeklyStats = resp.data.statistics;
+            setWeeklyStats((prevStats) => [...prevStats, ...newWeeklyStats]); // Append to the existing array
+          });
+        }
       }
     }
 
@@ -884,7 +947,7 @@ const StatisticsTab = ({
       datasets: [
         {
           ...prev.datasets[0],
-          data: weeklyStats[newCurrentMonthIdx].totalDistanceTravelledArray,
+          data: weeklyStats[newCurrentMonthIdx]?.totalDistanceTravelledArray || [],
         },
       ],
     }));
@@ -910,6 +973,13 @@ const StatisticsTab = ({
         newCurrentYearIdx = currentYearIdx + 1;
         newDate.setFullYear(newDate.getFullYear() - 1);
         setCurrentDate(newDate);
+        //fetch more data
+        if(newCurrentYearIdx>=monthlyStats.length) {
+          getStatistics("monthly", newDate).then((resp) => {
+            const newMonthlyStats = resp.data.statistics;
+            setMonthlyStats((prevStats) => [...prevStats, ...newMonthlyStats]); // Append to the existing array
+          });
+        }
       }
     }
 
@@ -929,7 +999,7 @@ const StatisticsTab = ({
         datasets: [
           {
             ...prev.datasets[0],
-            data: monthlyStats[newCurrentYearIdx].totalDistanceTravelledArray,
+            data: monthlyStats[newCurrentYearIdx]?.totalDistanceTravelledArray || [],
           },
         ],
       }));
