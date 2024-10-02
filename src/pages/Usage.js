@@ -198,168 +198,31 @@ const NextPageButton = () => {
   return "Next page";
 };
 
-const Usage = ({ notificationsCount, setNotificationsCount }) => {
+const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
   const [selectedTab, setSelectedTab] = useState(0);
-  const [usageReports, setUsageReports] = useState([]);
-  const [dailyStats, setDailyStats] = useState([
-    {
-      weekStartDate: 0,
-      totalDistanceTravelledArray: [0, 0, 0, 0, 0, 0, 0],
-    },
-  ]);
-  const [weeklyStats, setWeeklyStats] = useState([
-    {
-      monthStartDate: 0,
-      totalDistanceTravelledArray: [0, 0, 0, 0],
-    },
-  ]);
-  const [monthlyStats, setMonthlyStats] = useState([
-    {
-      yearStartDate: 0,
-      totalDistanceTravelledArray: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    },
-  ]);
-  const [quarterlyStats, setQuarterlyStats] = useState([]);
-  const [favouriteVideosUserData, setFavouriteVideosUserData] = useState([
-    {
-      user_id: "123456",
-      favouriteVideoName: "",
-      timePlayed: 0,
-    },
-  ]);
-  const [todayFavouriteVideosGraphData, setTodayFavouriteVideosGraphData] =
-    useState([
-      [
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-      ],
-    ]);
-  const [weekFavouriteVideosGraphData, setWeekFavouriteVideosGraphData] =
-    useState([
-      [
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-      ],
-    ]);
-  const [monthFavouriteVideosGraphData, setMonthFavouriteVideosGraphData] =
-    useState([
-      [
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-        {
-          "favouriteVideoName": "",
-          "timePlayed": 0,
-          "startDate": 0,
-        },
-      ],
-    ]);
-  const [quarterFavouriteVideosGraphData, setQuarterFavouriteVideosGraphData] =
-    useState([]);
-
+  const [
+    usageReports,
+    setUsageReports,
+    dailyStats,
+    setDailyStats,
+    weeklyStats,
+    setWeeklyStats,
+    monthlyStats,
+    setMonthlyStats,
+    quarterlyStats,
+    setQuarterlyStats,
+    favouriteVideosUserData,
+    setFavouriteVideosUserData,
+    todayFavouriteVideosGraphData,
+    setTodayFavouriteVideosGraphData,
+    weekFavouriteVideosGraphData,
+    setWeekFavouriteVideosGraphData,
+    monthFavouriteVideosGraphData,
+    setMonthFavouriteVideosGraphData,
+    quarterFavouriteVideosGraphData,
+    setQuarterFavouriteVideosGraphData,
+  ] = usageState;
+  
   const onChangeTab = (e, newTabValue) => {
     e.preventDefault();
 

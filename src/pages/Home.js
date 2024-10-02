@@ -61,7 +61,7 @@ const HomeCard = ({ title, body, img }) => (
   </Card>
 );
 
-const Home = ({ isLoggedInNew, notificationsCount, setNotificationsCount }) => {
+const Home = ({ isLoggedInNew, notificationsCount, setNotificationsCount, homeState}) => {
   const mobile = useMediaQuery(BREAK.mdDown);
   const firstName = localStorage.getItem("first_name");
   const lastName = localStorage.getItem("last_name");
@@ -78,18 +78,7 @@ const Home = ({ isLoggedInNew, notificationsCount, setNotificationsCount }) => {
     }
   }
   const decode = decodeToken(token);
-  const [todayInfo, setTodayInfo] = useState({
-    users: 0,
-    minutes: 0,
-    pedals: 0,
-    videos: 0,
-  });
-  const [orgInfo, setOrgInfo] = useState({
-    users: 0,
-    hours: 0,
-    pedals: 0,
-    videos: 0,
-  });
+  const [todayInfo, setTodayInfo, orgInfo, setOrgInfo] = homeState;
   // let game_site = "";
   // if (decode?.subscription_info === "Basic_Hamuser") {
   //   console.log("Basic_Hamuser game site ");

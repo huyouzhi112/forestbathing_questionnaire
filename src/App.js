@@ -111,6 +111,212 @@ const App = function () {
   const userAgent = navigator.userAgent;
   const device = deviceDetector.parse(userAgent);
 
+  // -- admin dashboard --
+  // Usage Tab
+  const [usageReports, setUsageReports] = useState([]);
+  const [dailyStats, setDailyStats] = useState([
+    {
+      weekStartDate: 0,
+      totalDistanceTravelledArray: [0, 0, 0, 0, 0, 0, 0],
+    },
+  ]);
+  const [weeklyStats, setWeeklyStats] = useState([
+    {
+      monthStartDate: 0,
+      totalDistanceTravelledArray: [0, 0, 0, 0],
+    },
+  ]);
+  const [monthlyStats, setMonthlyStats] = useState([
+    {
+      yearStartDate: 0,
+      totalDistanceTravelledArray: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    },
+  ]);
+  const [quarterlyStats, setQuarterlyStats] = useState([]);
+  const [favouriteVideosUserData, setFavouriteVideosUserData] = useState([
+    {
+      user_id: "123456",
+      favouriteVideoName: "",
+      timePlayed: 0,
+    },
+  ]);
+  const [todayFavouriteVideosGraphData, setTodayFavouriteVideosGraphData] =
+    useState([
+      [
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+      ],
+    ]);
+  const [weekFavouriteVideosGraphData, setWeekFavouriteVideosGraphData] =
+    useState([
+      [
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+      ],
+    ]);
+  const [monthFavouriteVideosGraphData, setMonthFavouriteVideosGraphData] =
+    useState([
+      [
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+      ],
+    ]);
+  const [quarterFavouriteVideosGraphData, setQuarterFavouriteVideosGraphData] =
+    useState([]);
+  const usageState = [
+    usageReports,
+    setUsageReports,
+    dailyStats,
+    setDailyStats,
+    weeklyStats,
+    setWeeklyStats,
+    monthlyStats,
+    setMonthlyStats,
+    quarterlyStats,
+    setQuarterlyStats,
+    favouriteVideosUserData,
+    setFavouriteVideosUserData,
+    todayFavouriteVideosGraphData,
+    setTodayFavouriteVideosGraphData,
+    weekFavouriteVideosGraphData,
+    setWeekFavouriteVideosGraphData,
+    monthFavouriteVideosGraphData,
+    setMonthFavouriteVideosGraphData,
+    quarterFavouriteVideosGraphData,
+    setQuarterFavouriteVideosGraphData,
+  ];
+
+  // Home Tab
+  const [todayInfo, setTodayInfo] = useState({
+    users: 0,
+    minutes: 0,
+    pedals: 0,
+    videos: 0,
+  });
+  const [orgInfo, setOrgInfo] = useState({
+    users: 0,
+    hours: 0,
+    pedals: 0,
+    videos: 0,
+  });
+  const homeState = [todayInfo, setTodayInfo, orgInfo, setOrgInfo];
+  // Users tab
+  const [usersList, setUsersList] = useState([]);
+  // Units tab
+  const [unitsList, setUnitsList] = useState([]);
+
+
+  // -- end of admin dashboard --
+
   // Get the resident data, used in Profile, ChatMenu, DataDashboard
   useEffect(() => {
     console.log("device:", device);
@@ -795,7 +1001,7 @@ const App = function () {
                       path="/home"
                       render={() => (
                         <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
-                          <Home isLoggedInNew={isLoggedInNew} notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                          <Home isLoggedInNew={isLoggedInNew} notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} homeState={homeState} />
                         </PrivateDashboardRoute>
                       )}
                     />
@@ -803,7 +1009,7 @@ const App = function () {
                       path="/usage"
                       render={() => (
                         <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
-                          <Usage notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                          <Usage notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} usageState={usageState} />
                         </PrivateDashboardRoute>
                       )}
                     />
@@ -827,7 +1033,7 @@ const App = function () {
                       path="/users"
                       render={() => (
                         <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
-                          <Users notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                          <Users notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} usersList={usersList} setUsersList={setUsersList}/>
                         </PrivateDashboardRoute>
                       )}
                     />
@@ -843,7 +1049,7 @@ const App = function () {
                       path="/units"
                       render={() => (
                         <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
-                          <Units notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                          <Units notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} unitsList={unitsList} setUnitsList={setUnitsList}/>
                         </PrivateDashboardRoute>
                       )}
                     />

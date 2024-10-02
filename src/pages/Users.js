@@ -149,8 +149,8 @@ const NextPageButton = () => {
   return "Next page";
 };
 
-const Users = ({ notificationsCount, setNotificationsCount }) => {
-  const [usersList, setUsersList] = useState([]);
+const Users = ({ notificationsCount, setNotificationsCount, usersList, setUsersList }) => {
+  
   const [sortedByRecentTimePlayed, setSortedByRecentTimePlayed] =
     useState(true);
   const [page, setPage] = useState(1);
