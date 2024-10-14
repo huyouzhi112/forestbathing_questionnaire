@@ -209,8 +209,6 @@ const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
     setWeeklyStats,
     monthlyStats,
     setMonthlyStats,
-    quarterlyStats,
-    setQuarterlyStats,
     favouriteVideosUserData,
     setFavouriteVideosUserData,
     todayFavouriteVideosGraphData,
@@ -219,8 +217,6 @@ const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
     setWeekFavouriteVideosGraphData,
     monthFavouriteVideosGraphData,
     setMonthFavouriteVideosGraphData,
-    quarterFavouriteVideosGraphData,
-    setQuarterFavouriteVideosGraphData,
   ] = usageState;
   
   const onChangeTab = (e, newTabValue) => {
@@ -262,22 +258,6 @@ const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
       setUsageReports(usageReports.sort((a, b) => new Date(a.startTime) - new Date(b.startTime)));
     });
     
-    setQuarterlyStats( //keep quarterly as mock data until StatisticsTab is modified or backend is ready
-      QUARTERLY_STATS.sort((a, b) => a.yearStartDate - b.yearStartDate)
-    );
-    setQuarterFavouriteVideosGraphData( //keep quarterly as mock for now
-      QUARTERLY_FAV_VIDEOS.sort((a, b) => {
-        if (a.favouriteVideoName === b.favouriteVideoName) {
-          if (a.timePlayed >= b.timePlayed) {
-            return -1;
-          } else {
-            return 1;
-          }
-        } else {
-          return 0;
-        }
-      })
-    );
   }, []);
 
   return (
@@ -317,7 +297,6 @@ const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
           dailyStatsState={[dailyStats, setDailyStats]}
           weeklyStatsState={[weeklyStats, setWeeklyStats]}
           monthlyStatsState={[monthlyStats, setMonthlyStats]}
-          quarterlyStatsState={[quarterlyStats, setQuarterlyStats]}
           favVideoGraphState={
             [
               todayFavouriteVideosGraphData,
@@ -326,8 +305,6 @@ const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
               setWeekFavouriteVideosGraphData,
               monthFavouriteVideosGraphData,
               setMonthFavouriteVideosGraphData,
-              quarterFavouriteVideosGraphData,
-              setQuarterFavouriteVideosGraphData,
             ]
           }
         />
@@ -354,10 +331,6 @@ const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
             monthFavouriteVideosGraphData,
             setMonthFavouriteVideosGraphData,
           ]}
-          quarterFavouriteVideosGraphDataState={[
-            quarterFavouriteVideosGraphData,
-            setQuarterFavouriteVideosGraphData,
-          ]}
           statsState = {
             [
               dailyStats,
@@ -366,8 +339,6 @@ const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
               setWeeklyStats,
               monthlyStats,
               setMonthlyStats,
-              quarterlyStats,
-              setQuarterlyStats,
             ]
           }
         />
@@ -511,7 +482,6 @@ const StatisticsTab = ({
   dailyStatsState,
   weeklyStatsState,
   monthlyStatsState,
-  quarterlyStatsState,
   favVideoGraphState,
 }) => {
   const [usageReports, setUsageReports] = usageReportsState;
@@ -534,8 +504,6 @@ const StatisticsTab = ({
     setWeekFavouriteVideosGraphData,
     monthFavouriteVideosGraphData,
     setMonthFavouriteVideosGraphData,
-    quarterFavouriteVideosGraphData,
-    setQuarterFavouriteVideosGraphData,
   ] = favVideoGraphState;
 
   const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
@@ -582,19 +550,6 @@ const StatisticsTab = ({
       {
         label: "Distance Travelled",
         data: monthlyStats[0].totalDistanceTravelledArray,
-        backgroundColor: barColors,
-        barThickness: barThickness,
-      },
-    ],
-  });
-
-  const [quarterlyStats, setQuarterlyStats] = quarterlyStatsState; //Assume sorted by yearStartDate
-  const [formattedQuarterlyStats, setFormattedQuarterlyStats] = useState({
-    labels: ["Q1", "Q2", "Q3", "Q4"],
-    datasets: [
-      {
-        label: "Distance Travelled",
-        data: quarterlyStats[0].totalDistanceTravelledArray,
         backgroundColor: barColors,
         barThickness: barThickness,
       },
@@ -817,7 +772,7 @@ const StatisticsTab = ({
     setCurrentMonthIdx(newCurrentMonthIdx);
   };
 
-  const onChangeYear = (e, nextYear, isQuarterly) => {
+  const onChangeYear = (e, nextYear) => {
     e.preventDefault();
 
     let newCurrentYearIdx = currentYearIdx;
@@ -845,28 +800,15 @@ const StatisticsTab = ({
         }
       }
     }
-
-    if (isQuarterly) {
-      setFormattedQuarterlyStats((prev) => ({
-        ...prev,
-        datasets: [
-          {
-            ...prev.datasets[0],
-            data: quarterlyStats[newCurrentYearIdx].totalDistanceTravelledArray,
-          },
-        ],
-      }));
-    } else {
-      setFormattedMonthlyStats((prev) => ({
-        ...prev,
-        datasets: [
-          {
-            ...prev.datasets[0],
-            data: monthlyStats[newCurrentYearIdx]?.totalDistanceTravelledArray || [],
-          },
-        ],
-      }));
-    }
+    setFormattedMonthlyStats((prev) => ({
+      ...prev,
+      datasets: [
+        {
+          ...prev.datasets[0],
+          data: monthlyStats[newCurrentYearIdx]?.totalDistanceTravelledArray || [],
+        },
+      ],
+    }));
     setCurrentYearIdx(newCurrentYearIdx);
   };
 
@@ -995,7 +937,6 @@ const StatisticsTab = ({
             </MenuItem>
             <MenuItem value={"Weekly"}>Weekly</MenuItem>
             <MenuItem value={"Monthly"} default>Monthly</MenuItem>
-            <MenuItem value={"Quarterly"}>Quarterly</MenuItem>
           </BarChartTimeframeSelector>
         </HStack>
 
@@ -1011,8 +952,7 @@ const StatisticsTab = ({
             chartData={
               (barChartTimeframe === "Daily" && formattedDailyStats) ||
               (barChartTimeframe === "Weekly" && formattedWeeklyStats) ||
-              (barChartTimeframe === "Monthly" && formattedMonthlyStats) ||
-              (barChartTimeframe === "Quarterly" && formattedQuarterlyStats)
+              (barChartTimeframe === "Monthly" && formattedMonthlyStats)
             }
             chartOptions={{
               scales: {
@@ -1072,15 +1012,13 @@ const StatisticsTab = ({
               cursor:
                   (barChartTimeframe === "Daily" && new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-7).getTime()>= new Date("2021-01-01").getTime()) ||
                   (barChartTimeframe === "Weekly" && new Date(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-28).getTime() >= new Date("2021-01-01").getTime())) ||
-                  (barChartTimeframe === "Monthly" && new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime()) ||
-                  (barChartTimeframe === "Quarterly" && currentYearIdx === 0)
+                  (barChartTimeframe === "Monthly" && new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime()) 
                   ? "pointer"
                   : "auto",
               opacity:
                   (barChartTimeframe === "Daily" && new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-7).getTime()>= new Date("2021-01-01").getTime()) ||
                   (barChartTimeframe === "Weekly" && new Date(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-28).getTime() >= new Date("2021-01-01").getTime())) ||
-                  (barChartTimeframe === "Monthly" && new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime()) ||
-                  (barChartTimeframe === "Quarterly" && currentYearIdx === 0)
+                  (barChartTimeframe === "Monthly" && new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime())
                   ? 1
                   : 0.5,
             }}
@@ -1090,9 +1028,7 @@ const StatisticsTab = ({
               (barChartTimeframe === "Weekly" &&
                 ((e) => onChangeMonth(e, false))) ||
               (barChartTimeframe === "Monthly" &&
-                ((e) => onChangeYear(e, false, false))) ||
-              (barChartTimeframe === "Quarterly" &&
-                ((e) => onChangeYear(e, false, true)))
+                ((e) => onChangeYear(e, false)))
             }
           />
           <span
@@ -1124,9 +1060,7 @@ const StatisticsTab = ({
                   (barChartTimeframe === "Weekly" &&
                   new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+28).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-27).getTime()) ||
                   (barChartTimeframe === "Monthly" &&
-                    new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-11, now.getDate()).getTime()) ||
-                  (barChartTimeframe === "Quarterly" &&
-                    currentYearIdx >= quarterlyStats.length - 1)
+                    new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-11, now.getDate()).getTime())
                   ? "pointer"
                   : "auto",
               opacity:
@@ -1135,9 +1069,7 @@ const StatisticsTab = ({
                   (barChartTimeframe === "Weekly" &&
                   new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+28).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-27).getTime()) ||
                   (barChartTimeframe === "Monthly" &&
-                  new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-11, now.getDate()).getTime()) ||
-                  (barChartTimeframe === "Quarterly" &&
-                    currentYearIdx >= quarterlyStats.length - 1)
+                  new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-11, now.getDate()).getTime())
                   ? 1
                   : 0.5,
             }}
@@ -1147,9 +1079,7 @@ const StatisticsTab = ({
               (barChartTimeframe === "Weekly" &&
                 ((e) => onChangeMonth(e, true))) ||
               (barChartTimeframe === "Monthly" &&
-                ((e) => onChangeYear(e, true, false))) ||
-              (barChartTimeframe === "Quarterly" &&
-                ((e) => onChangeYear(e, true, true)))
+                ((e) => onChangeYear(e, true)))
             }
           />
         </HStack>
@@ -1239,7 +1169,6 @@ const VideosTab = ({
   todayFavouriteVideosGraphDataState,
   weekFavouriteVideosGraphDataState,
   monthFavouriteVideosGraphDataState,
-  quarterFavouriteVideosGraphDataState,
   statsState,
 }) => {
   const [favouriteVideosUserData, setFavouriteVideosUserData] =
@@ -1258,9 +1187,7 @@ const VideosTab = ({
     weekFavouriteVideosGraphDataState;
   const [monthFavouriteVideosGraphData, setMonthFavouriteVideosGraphData] =
     monthFavouriteVideosGraphDataState;
-  const [quarterFavouriteVideosGraphData, setQuarterFavouriteVideosGraphData] =
-    quarterFavouriteVideosGraphDataState;
-  const [dailyStats, setDailyStats, weeklyStats, setWeeklyStats, monthlyStats, setMonthlyStats, quarterlyStats, setQuarterlyStats] = statsState;
+  const [dailyStats, setDailyStats, weeklyStats, setWeeklyStats, monthlyStats, setMonthlyStats] = statsState;
   const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
   const [formattedDailyFavVidGraphData, setFormattedDailyFavVidGraphData] = useState({
     labels: todayFavouriteVideosGraphData[0].map(
@@ -1316,23 +1243,6 @@ const VideosTab = ({
     ],
   });
 
-  const [formattedQuarterlyFavVidGraphData, setFormattedQuarterlyFavVidGraphData] = useState({
-    labels: quarterFavouriteVideosGraphData[0].map(
-      (video) => video.favouriteVideoName
-    ),
-    datasets: [
-      {
-        label: quarterFavouriteVideosGraphData[0].map(
-          (video) => video.startDate
-        ),
-        data: quarterFavouriteVideosGraphData[0].map(
-          (video) => video.timePlayed
-        ),
-        backgroundColor: barColors,
-        //barThickness: barThickness,
-      },
-    ],
-  });
 
   const [barChartTimeframe, setBarChartTimeframe] = useState("Monthly");
 
@@ -1508,14 +1418,14 @@ const VideosTab = ({
     setCurrentMonthIdx(newCurrentMonthIdx);
   };
 
-  const onChangeYear = (e, nextYear, isQuarterly) => {
+  const onChangeYear = (e, nextYear) => {
     e.preventDefault();
 
     let newCurrentYearIdx = currentYearIdx;
     if (nextYear) {
       if (
         currentYearIdx + 1 <
-        (isQuarterly ? quarterlyStats.length : monthlyStats.length)
+        monthlyStats.length
       ) {
         newCurrentYearIdx = currentYearIdx + 1;
       }
@@ -1525,44 +1435,24 @@ const VideosTab = ({
       }
     }
 
-    if (isQuarterly) {
-      setFormattedQuarterlyFavVidGraphData((prev) => ({ //attempting to stop graph from replaying animation on same data. Doesn't work -> TO DO: try to stop user from being able to do the onclick action for videos tab.
-        ...prev,
-        labels: quarterFavouriteVideosGraphData[newCurrentYearIdx].map(
-          (video) => video.favouriteVideoName
-        ),
-        datasets: [
-          {
-            ...prev.datasets[0],
-            label: quarterFavouriteVideosGraphData[newCurrentYearIdx].map(
-              (video) => video.startDate
-            ),
-            data: quarterFavouriteVideosGraphData[newCurrentYearIdx].map(
-              (video) => video.timePlayed
-            ),
-          },
-        ],
-      }));
-    } else {
-      setFormattedMonthlyFavVidGraphData({
-        labels: monthFavouriteVideosGraphData[newCurrentYearIdx].map(
-          (video) => video.favouriteVideoName
-        ),
-        datasets: [
-          {
-            label: "Time played",
-            data: monthFavouriteVideosGraphData[newCurrentYearIdx].map(
-              (video) => video.timePlayed
-            ),
-            backgroundColor: barColors,
-            //barThickness: barThickness,
-            startDates: monthFavouriteVideosGraphData[newCurrentYearIdx].map(
-              (video) => video.startDate
-            ),
-          },
-        ],
-      });
-    }
+    setFormattedMonthlyFavVidGraphData({
+      labels: monthFavouriteVideosGraphData[newCurrentYearIdx].map(
+        (video) => video.favouriteVideoName
+      ),
+      datasets: [
+        {
+          label: "Time played",
+          data: monthFavouriteVideosGraphData[newCurrentYearIdx].map(
+            (video) => video.timePlayed
+          ),
+          backgroundColor: barColors,
+          //barThickness: barThickness,
+          startDates: monthFavouriteVideosGraphData[newCurrentYearIdx].map(
+            (video) => video.startDate
+          ),
+        },
+      ],
+    });
     setCurrentYearIdx(newCurrentYearIdx);
     console.log(newCurrentYearIdx);
   };
@@ -1636,7 +1526,6 @@ const VideosTab = ({
             </MenuItem>
             <MenuItem value={"Weekly"}>Weekly</MenuItem>
             <MenuItem value={"Monthly"} default>Monthly</MenuItem>
-            <MenuItem value={"Quarterly"}>Quarterly</MenuItem>
           </BarChartTimeframeSelector>
         </HStack>
         <div
@@ -1652,8 +1541,7 @@ const VideosTab = ({
             chartData={
               (barChartTimeframe === "Daily" && formattedDailyFavVidGraphData) ||
               (barChartTimeframe === "Weekly" && formattedWeeklyFavVidGraphData) ||
-              (barChartTimeframe === "Monthly" && formattedMonthlyFavVidGraphData) ||
-              (barChartTimeframe === "Quarterly" && formattedQuarterlyFavVidGraphData)
+              (barChartTimeframe === "Monthly" && formattedMonthlyFavVidGraphData)
             }
             chartOptions={{
               indexAxis: "y",
@@ -1715,15 +1603,13 @@ const VideosTab = ({
                 cursor:
                     (barChartTimeframe === "Daily" && currentWeekIdx === 0) ||
                     (barChartTimeframe === "Weekly" && currentMonthIdx === 0) ||
-                    (barChartTimeframe === "Monthly" && currentYearIdx === 0) ||
-                    (barChartTimeframe === "Quarterly" && currentYearIdx === 0)
+                    (barChartTimeframe === "Monthly" && currentYearIdx === 0) 
                     ? "auto"
                     : "pointer",
                 opacity:
                     (barChartTimeframe === "Daily" && currentWeekIdx === 0) ||
                     (barChartTimeframe === "Weekly" && currentMonthIdx === 0) ||
-                    (barChartTimeframe === "Monthly" && currentYearIdx === 0) ||
-                    (barChartTimeframe === "Quarterly" && currentYearIdx === 0)
+                    (barChartTimeframe === "Monthly" && currentYearIdx === 0)
                     ? 0.5
                     : 1,
               }}
@@ -1733,9 +1619,7 @@ const VideosTab = ({
                 (barChartTimeframe === "Weekly" &&
                   ((e) => onChangeMonth(e, false))) ||
                 (barChartTimeframe === "Monthly" &&
-                  ((e) => onChangeYear(e, false, false))) ||
-                (barChartTimeframe === "Quarterly" &&
-                  ((e) => onChangeYear(e, false, true)))
+                  ((e) => onChangeYear(e, false)))
               }
             />
             <RightArrowIcon
@@ -1755,9 +1639,7 @@ const VideosTab = ({
                     (barChartTimeframe === "Weekly" &&
                       currentMonthIdx >= weekFavouriteVideosGraphData.length - 1) ||
                     (barChartTimeframe === "Monthly" &&
-                      currentYearIdx >= monthFavouriteVideosGraphData.length - 1) ||
-                    (barChartTimeframe === "Quarterly" &&
-                      currentYearIdx >= quarterFavouriteVideosGraphData.length - 1)
+                      currentYearIdx >= monthFavouriteVideosGraphData.length - 1)
                     ? "auto"
                     : "pointer",
                 opacity:
@@ -1766,9 +1648,7 @@ const VideosTab = ({
                     (barChartTimeframe === "Weekly" &&
                       currentMonthIdx >= weekFavouriteVideosGraphData.length - 1) ||
                     (barChartTimeframe === "Monthly" &&
-                      currentYearIdx >= monthFavouriteVideosGraphData.length - 1) ||
-                    (barChartTimeframe === "Quarterly" &&
-                      currentYearIdx >= quarterFavouriteVideosGraphData.length - 1)
+                      currentYearIdx >= monthFavouriteVideosGraphData.length - 1)
                     ? 0.5
                     : 1,
               }}
@@ -1778,9 +1658,7 @@ const VideosTab = ({
                 (barChartTimeframe === "Weekly" &&
                   ((e) => onChangeMonth(e, true))) ||
                 (barChartTimeframe === "Monthly" &&
-                  ((e) => onChangeYear(e, true, false))) ||
-                (barChartTimeframe === "Quarterly" &&
-                  ((e) => onChangeYear(e, true, true)))
+                  ((e) => onChangeYear(e, true)))
               }
             />
           </div>

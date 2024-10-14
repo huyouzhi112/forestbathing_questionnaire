@@ -23,6 +23,7 @@ import WEEKLY_AVERAGE_SPEED from "../backend/mockData/sample_user_unit_page_data
 import MONTHLY_AVERAGE_SPEED from "../backend/mockData/sample_user_unit_page_data/average_speed/monthlyAverageSpeed";
 
 import DAILY_FAV_VIDEOS from "../backend/mockData/videos/favourite_video_graph_data/dailyData";
+import { getUnitData } from "../api-calls/data-dashboard-api-calls";
 
 const overallLeftRightMargin = 120;
 const barColors = ["#63BEB2", "#95f0e4", "#FFDE88"];
@@ -148,6 +149,7 @@ const Unit = ({ notificationsCount, setNotificationsCount }) => {
     setMonthlyAverageSpeedData(MONTHLY_AVERAGE_SPEED);
 
     setDailyFavouriteVideosData(DAILY_FAV_VIDEOS);
+    
   }, []);
 
   const cardGap = 40;

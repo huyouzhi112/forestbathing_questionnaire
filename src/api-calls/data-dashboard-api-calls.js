@@ -135,3 +135,14 @@ export const getUnitsList = async () => {
   }
   return [];
 };
+
+export const getUnitData = async (unitId, period, currentDate) => {
+  try {
+    const ISOdate = currentDate.toISOString().slice(0, 10);
+    const unitData = await noBodyPostData(`toRaceWithMe/dashboard/units/${unitId}?period=${period}&date=${ISOdate}`, 'GET');
+    return unitData;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+};

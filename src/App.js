@@ -132,7 +132,6 @@ const App = function () {
       totalDistanceTravelledArray: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     },
   ]);
-  const [quarterlyStats, setQuarterlyStats] = useState([]);
   const [favouriteVideosUserData, setFavouriteVideosUserData] = useState([
     {
       user_id: "123456",
@@ -270,8 +269,6 @@ const App = function () {
         },
       ],
     ]);
-  const [quarterFavouriteVideosGraphData, setQuarterFavouriteVideosGraphData] =
-    useState([]);
   const usageState = [
     usageReports,
     setUsageReports,
@@ -281,8 +278,6 @@ const App = function () {
     setWeeklyStats,
     monthlyStats,
     setMonthlyStats,
-    quarterlyStats,
-    setQuarterlyStats,
     favouriteVideosUserData,
     setFavouriteVideosUserData,
     todayFavouriteVideosGraphData,
@@ -291,8 +286,6 @@ const App = function () {
     setWeekFavouriteVideosGraphData,
     monthFavouriteVideosGraphData,
     setMonthFavouriteVideosGraphData,
-    quarterFavouriteVideosGraphData,
-    setQuarterFavouriteVideosGraphData,
   ];
 
   // Home Tab
