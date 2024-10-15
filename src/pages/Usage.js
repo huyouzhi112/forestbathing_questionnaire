@@ -1175,6 +1175,8 @@ const VideosTab = ({
     favouriteVideosUserDataState;
   const [page, setPage] = useState(1);
   const maxReportsPerPage = 4; //TODO: make this dynamic for responsiveness
+  const [currentDate, setCurrentDate] = useState(new Date(new Date().setMonth(new Date().getMonth() - 11)));
+  const now = new Date();
 
   const barColors = ["#63BEB2", "#FFDE88"];
   const barThickness = 16;
@@ -1252,8 +1254,8 @@ const VideosTab = ({
         setFavouriteVideosUserData(resp.data);
       });
     }
-    if(barChartTimeframe === "Monthly" && monthFavouriteVideosGraphData[0][0].startDate === 0) { // default of useState has startdate of 0 indicating not fetched
-      getStatistics("monthly").then((resp) => {
+    if(barChartTimeframe === "Monthly" && monthFavouriteVideosGraphData[0][0].favouriteVideoName === "") {
+      getStatistics("monthly", currentDate).then((resp) => {
         const monthlyStatistics = resp.data;
         const sortedMonthlyStats = monthlyStatistics.statistics.sort((a, b) => a.yearStartDate - b.yearStartDate);
         setMonthlyStats(sortedMonthlyStats);
@@ -1280,7 +1282,7 @@ const VideosTab = ({
       });
     }
     else if(barChartTimeframe === "Weekly" && weekFavouriteVideosGraphData[0][0].startDate === 0) {
-      getStatistics("weekly").then((resp) => {
+      getStatistics("weekly", currentDate).then((resp) => {
         const weeklyStatistics = resp.data;
         const sortedWeeklyStats = weeklyStatistics.statistics.sort((a, b) => a.monthStartDate - b.monthStartDate);
         setWeeklyStats(sortedWeeklyStats);
@@ -1306,7 +1308,7 @@ const VideosTab = ({
       });
     }
     else if(barChartTimeframe === "Daily" && todayFavouriteVideosGraphData[0][0].startDate === 0) {
-      getStatistics("daily").then((resp) => {
+      getStatistics("daily", currentDate).then((resp) => {
         const dailyStatistics = resp.data;
         const sortedDailyStats = dailyStatistics.statistics.sort((a, b) => a.weekStartDate - b.weekStartDate);
         setDailyStats(sortedDailyStats);
@@ -1331,7 +1333,68 @@ const VideosTab = ({
         });
       });
     }
-  }, [barChartTimeframe]);
+    if (monthFavouriteVideosGraphData.length > 0) { // updating on subsequent fetches
+      setFormattedMonthlyFavVidGraphData({
+        labels: monthFavouriteVideosGraphData[currentYearIdx]?.map(
+          (video) => video.favouriteVideoName
+        ) || [],
+        datasets: [
+          {
+            label: "Time played",
+            data: monthFavouriteVideosGraphData[currentYearIdx]?.map(
+              (video) => video.timePlayed
+            ) || [],
+            backgroundColor: barColors,
+            //barThickness: barThickness,
+            startDates: monthFavouriteVideosGraphData[currentYearIdx]?.map(
+              (video) => video.startDate
+            ) || [],
+          },
+        ],
+      });
+    }
+    if (weekFavouriteVideosGraphData.length > 0) {
+      setFormattedWeeklyFavVidGraphData({
+        labels: weekFavouriteVideosGraphData[currentMonthIdx]?.map(
+          (video) => video.favouriteVideoName
+        ) || [],
+        datasets: [
+          {
+            label: "Time played",
+            data: weekFavouriteVideosGraphData[currentMonthIdx]?.map(
+              (video) => video.timePlayed
+            ) || [],
+            backgroundColor: barColors,
+            //barThickness: barThickness,
+            startDates: weekFavouriteVideosGraphData[currentMonthIdx]?.map(
+              (video) => video.startDate
+            ) || [],
+          },
+        ],
+      });
+    }
+    if (todayFavouriteVideosGraphData.length > 0) {
+      setFormattedDailyFavVidGraphData({
+        labels: todayFavouriteVideosGraphData[currentWeekIdx]?.map(
+          (video) => video.favouriteVideoName
+        ) || [],
+        datasets: [
+          {
+            label: "Time played",
+            data: todayFavouriteVideosGraphData[currentWeekIdx]?.map(
+              (video) => video.timePlayed
+            ) || [],
+            backgroundColor: barColors,
+            //barThickness: barThickness,
+            startDates: todayFavouriteVideosGraphData[currentWeekIdx]?.map(
+              (video) => video.startDate
+            ) || [],
+          },
+        ],
+      });
+    }
+
+  }, [barChartTimeframe, monthFavouriteVideosGraphData, weekFavouriteVideosGraphData, todayFavouriteVideosGraphData]);
 
   const formatDate = (dateString) => {
     const [year, month, day] = dateString.split("-");
@@ -1352,31 +1415,45 @@ const VideosTab = ({
     e.preventDefault();
 
     let newCurrentWeekIdx = currentWeekIdx;
+    const newDate = new Date(currentDate);
+    const oneWeekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate()-6);
     if (nextWeek) {
-      if (currentWeekIdx + 1 < dailyStats.length) {
-        newCurrentWeekIdx = currentWeekIdx + 1;
+      if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()+7).getTime()<= oneWeekAgo.getTime()) {
+        newCurrentWeekIdx = currentWeekIdx - 1;
+        newDate.setDate(newDate.getDate() + 7);
+        setCurrentDate(newDate);
       }
     } else {
-      if (currentWeekIdx - 1 >= 0) {
-        newCurrentWeekIdx = currentWeekIdx - 1;
+      if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()-7).getTime()>= new Date("2021-01-01").getTime()) { //2021-01-01 is the oldest logged data
+        newCurrentWeekIdx = currentWeekIdx + 1; //to go back one week, the array is sorted in descending order
+        newDate.setDate(newDate.getDate() - 7);
+        setCurrentDate(newDate);
+
+        //fetch more data
+        if(newCurrentWeekIdx>=todayFavouriteVideosGraphData.length) {
+          getStatistics("daily", newDate).then((resp) => {
+            const newDailyFavVidGraphData = resp.data.favouriteVideoGraphData;
+            setTodayFavouriteVideosGraphData((prevFavVid) => [...prevFavVid, ...newDailyFavVidGraphData]); // Append to the existing array
+          });
+        }
       }
     }
 
     setFormattedDailyFavVidGraphData({
-      labels: todayFavouriteVideosGraphData[newCurrentWeekIdx].map(
+      labels: todayFavouriteVideosGraphData[newCurrentWeekIdx]?.map(
         (video) => video.favouriteVideoName
-      ),
+      ) || [],
       datasets: [
         {
           label: "Time played",
-          data: todayFavouriteVideosGraphData[newCurrentWeekIdx].map(
+          data: todayFavouriteVideosGraphData[newCurrentWeekIdx]?.map(
             (video) => video.timePlayed
-          ),
+          ) || [],
           backgroundColor: barColors,
           //barThickness: barThickness,
-          startDates: todayFavouriteVideosGraphData[newCurrentWeekIdx].map(
+          startDates: todayFavouriteVideosGraphData[newCurrentWeekIdx]?.map(
             (video) => video.startDate
-          ),
+          ) || [],
         },
       ],
     });
@@ -1387,31 +1464,45 @@ const VideosTab = ({
     e.preventDefault();
 
     let newCurrentMonthIdx = currentMonthIdx;
+    const newDate = new Date(currentDate);
+    const oneMonthAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate()-27);
     if (nextMonth) {
-      if (currentMonthIdx + 1 < weeklyStats.length) {
-        newCurrentMonthIdx = currentMonthIdx + 1;
+      if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()+28).getTime() <= oneMonthAgo.getTime()) {
+        newCurrentMonthIdx = currentMonthIdx - 1;
+        newDate.setDate(newDate.getDate() + 28);
+        setCurrentDate(newDate);
       }
     } else {
-      if (currentMonthIdx - 1 >= 0) {
-        newCurrentMonthIdx = currentMonthIdx - 1;
+      if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()-28).getTime() >= new Date("2021-01-01").getTime()) { //lower bound: 2021-01-01 is the oldest logged data
+        newCurrentMonthIdx = currentMonthIdx + 1;
+        newDate.setDate(newDate.getDate() - 28);
+        setCurrentDate(newDate);
+
+        //fetch more data
+        if(newCurrentMonthIdx>=weekFavouriteVideosGraphData.length) {
+          getStatistics("weekly", newDate).then((resp) => {
+            const newWeeklyFavVidGraphData = resp.data.favouriteVideoGraphData;
+            setWeekFavouriteVideosGraphData((prevFavVid) => [...prevFavVid, ...newWeeklyFavVidGraphData]); // Append to the existing array
+          });
+        }
       }
     }
 
     setFormattedWeeklyFavVidGraphData({
-      labels: weekFavouriteVideosGraphData[newCurrentMonthIdx].map(
+      labels: weekFavouriteVideosGraphData[newCurrentMonthIdx]?.map(
         (video) => video.favouriteVideoName
-      ),
+      ) || [],
       datasets: [
         {
           label: "Time played",
-          data: weekFavouriteVideosGraphData[newCurrentMonthIdx].map(
+          data: weekFavouriteVideosGraphData[newCurrentMonthIdx]?.map(
             (video) => video.timePlayed
-          ),
+          ) || [],
           backgroundColor: barColors,
           //barThickness: barThickness,
-          startDates: weekFavouriteVideosGraphData[newCurrentMonthIdx].map(
+          startDates: weekFavouriteVideosGraphData[newCurrentMonthIdx]?.map(
             (video) => video.startDate
-          ),
+          ) || [],
         },
       ],
     });
@@ -1422,39 +1513,50 @@ const VideosTab = ({
     e.preventDefault();
 
     let newCurrentYearIdx = currentYearIdx;
+    const newDate = new Date(currentDate);
+    const oneYearAgo = new Date(now.getFullYear(), now.getMonth()-11, now.getDate());
     if (nextYear) {
       if (
-        currentYearIdx + 1 <
-        monthlyStats.length
+        new Date(newDate.getFullYear() + 1, newDate.getMonth(), newDate.getDate()).getTime() <= oneYearAgo.getTime() // upper bound; fetches max one year before now to get up to now
       ) {
-        newCurrentYearIdx = currentYearIdx + 1;
+        newCurrentYearIdx = currentYearIdx - 1;
+        newDate.setFullYear(newDate.getFullYear() + 1);
+        setCurrentDate(newDate);
       }
     } else {
-      if (currentYearIdx - 1 >= 0) {
-        newCurrentYearIdx = currentYearIdx - 1;
+      if ( new Date(newDate.getFullYear() - 1, newDate.getMonth(), newDate.getDate()).getTime() >= new Date("2021-01-01").getTime()) { //lower bound: 2021-01-01 is the oldest logged data
+        newCurrentYearIdx = currentYearIdx + 1;
+        newDate.setFullYear(newDate.getFullYear() - 1);
+        setCurrentDate(newDate);
+        //fetch more data
+        if(newCurrentYearIdx>=monthFavouriteVideosGraphData.length) {
+          getStatistics("monthly", newDate).then((resp) => {
+            const newMonthlyFavVidGraphData = resp.data.favouriteVideoGraphData;
+            setMonthFavouriteVideosGraphData((prevFavVid) => [...prevFavVid, ...newMonthlyFavVidGraphData]); // Append to the existing array
+          });
+        }
       }
     }
 
     setFormattedMonthlyFavVidGraphData({
-      labels: monthFavouriteVideosGraphData[newCurrentYearIdx].map(
+      labels: monthFavouriteVideosGraphData[newCurrentYearIdx]?.map(
         (video) => video.favouriteVideoName
-      ),
+      ) || [],
       datasets: [
         {
           label: "Time played",
-          data: monthFavouriteVideosGraphData[newCurrentYearIdx].map(
+          data: monthFavouriteVideosGraphData[newCurrentYearIdx]?.map(
             (video) => video.timePlayed
-          ),
+          ) || [],
           backgroundColor: barColors,
           //barThickness: barThickness,
-          startDates: monthFavouriteVideosGraphData[newCurrentYearIdx].map(
+          startDates: monthFavouriteVideosGraphData[newCurrentYearIdx]?.map(
             (video) => video.startDate
-          ),
+          ) || [],
         },
       ],
     });
     setCurrentYearIdx(newCurrentYearIdx);
-    console.log(newCurrentYearIdx);
   };
 
   const onChangeBarChartTimeframe = (e) => {
@@ -1464,8 +1566,65 @@ const VideosTab = ({
     setCurrentWeekIdx(0);
     setCurrentMonthIdx(0);
     setCurrentYearIdx(0);
+    //Set the correct dates
+    if (e.target.value === "Daily") {
+      setCurrentDate(new Date(new Date().setDate(new Date().getDate() - 6)));
+    }
+    else if (e.target.value === "Weekly") {
+      setCurrentDate(new Date(new Date().setDate(new Date().getDate() - 27)));
+    }
+    else if (e.target.value === "Monthly") {
+      setCurrentDate(new Date(new Date().setMonth(new Date().getMonth() - 11)));
+    }
 
     setBarChartTimeframe(e.target.value);
+  };
+  const getCurrentDateRange = (timeframe) => {
+    let endDate = new Date(currentDate);
+
+    switch (timeframe) {
+      case 'Daily':
+        endDate.setDate(currentDate.getDate() + 6);
+        return `${currentDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })} - ${endDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })}`;
+
+      case 'Weekly':
+        endDate.setDate(currentDate.getDate() + 27);
+        return `${currentDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })} - ${endDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })}`;
+      case 'Monthly':
+        endDate.setMonth(currentDate.getMonth() + 11);
+        return `${currentDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })} - ${endDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })}`;
+
+      default:
+        return currentDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        });
+    }
   };
 
   return (
@@ -1589,11 +1748,20 @@ const VideosTab = ({
               },
             }}
           />
+        </div>
+        <HStack
+          justification="space-around"
+          alignment="center"
+          style={{
+            width: "100%",
+            fontSize: "24px",
+            fontWeight: "700",
+            color: "#464255",
+            marginBottom: "10px",
+          }}
+        >
           <LeftArrowIcon
               style={{
-                position: "absolute",
-                top: "90%",
-                left: "1rem",
                 width: "14px",
                 height: "14px",
                 padding: "2px",
@@ -1601,17 +1769,17 @@ const VideosTab = ({
                 fill: "#4C4C4C",
                 backgroundColor: "#E6E6E6",
                 cursor:
-                    (barChartTimeframe === "Daily" && currentWeekIdx === 0) ||
-                    (barChartTimeframe === "Weekly" && currentMonthIdx === 0) ||
-                    (barChartTimeframe === "Monthly" && currentYearIdx === 0) 
-                    ? "auto"
-                    : "pointer",
+                    (barChartTimeframe === "Daily" && new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-7).getTime()>= new Date("2021-01-01").getTime()) ||
+                    (barChartTimeframe === "Weekly" && new Date(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-28).getTime() >= new Date("2021-01-01").getTime())) ||
+                    (barChartTimeframe === "Monthly" && new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime()) 
+                    ? "pointer"
+                    : "auto",
                 opacity:
-                    (barChartTimeframe === "Daily" && currentWeekIdx === 0) ||
-                    (barChartTimeframe === "Weekly" && currentMonthIdx === 0) ||
-                    (barChartTimeframe === "Monthly" && currentYearIdx === 0)
-                    ? 0.5
-                    : 1,
+                    (barChartTimeframe === "Daily" && new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-7).getTime()>= new Date("2021-01-01").getTime()) ||
+                    (barChartTimeframe === "Weekly" && new Date(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-28).getTime() >= new Date("2021-01-01").getTime())) ||
+                    (barChartTimeframe === "Monthly" && new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime())
+                    ? 1
+                    : 0.5,
               }}
               onClick={
                 (barChartTimeframe === "Daily" &&
@@ -1622,11 +1790,17 @@ const VideosTab = ({
                   ((e) => onChangeYear(e, false)))
               }
             />
+            <span
+              style={{
+                fontSize: "16px",
+                fontWeight: "700",
+                color: "#464255",
+              }}
+            >
+              {getCurrentDateRange(barChartTimeframe)}
+            </span>
             <RightArrowIcon
               style={{
-                position: "absolute",
-                top: "90%",
-                right: "0.5rem",
                 width: "14px",
                 height: "14px",
                 padding: "2px",
@@ -1635,22 +1809,22 @@ const VideosTab = ({
                 backgroundColor: "#E6E6E6",
                 cursor:
                     (barChartTimeframe === "Daily" &&
-                      currentWeekIdx >= todayFavouriteVideosGraphData.length - 1) ||
+                      new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+7).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-6).getTime()) ||
                     (barChartTimeframe === "Weekly" &&
-                      currentMonthIdx >= weekFavouriteVideosGraphData.length - 1) ||
+                    new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+28).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-27).getTime()) ||
                     (barChartTimeframe === "Monthly" &&
-                      currentYearIdx >= monthFavouriteVideosGraphData.length - 1)
-                    ? "auto"
-                    : "pointer",
+                      new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-11, now.getDate()).getTime())
+                    ? "pointer"
+                    : "auto",
                 opacity:
                     (barChartTimeframe === "Daily" &&
-                      currentWeekIdx >= todayFavouriteVideosGraphData.length - 1) ||
+                    new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+7).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-6).getTime()) ||
                     (barChartTimeframe === "Weekly" &&
-                      currentMonthIdx >= weekFavouriteVideosGraphData.length - 1) ||
+                    new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+28).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-27).getTime()) ||
                     (barChartTimeframe === "Monthly" &&
-                      currentYearIdx >= monthFavouriteVideosGraphData.length - 1)
-                    ? 0.5
-                    : 1,
+                    new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-11, now.getDate()).getTime())
+                    ? 1
+                    : 0.5,
               }}
               onClick={
                 (barChartTimeframe === "Daily" &&
@@ -1661,7 +1835,8 @@ const VideosTab = ({
                   ((e) => onChangeYear(e, true)))
               }
             />
-          </div>
+          </HStack>
+        
       </Box>
 
       <Box

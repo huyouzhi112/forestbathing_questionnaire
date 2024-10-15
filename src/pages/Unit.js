@@ -149,6 +149,10 @@ const Unit = ({ notificationsCount, setNotificationsCount }) => {
     setMonthlyAverageSpeedData(MONTHLY_AVERAGE_SPEED);
 
     setDailyFavouriteVideosData(DAILY_FAV_VIDEOS);
+    // getUnitData(unitId, "week", new Date()).then((resp) => {
+    //   console.log(resp.data);
+
+    // });
     
   }, []);
 
