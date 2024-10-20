@@ -117,7 +117,8 @@ $(document).ready(async function () {
       }
     })
   }
-
+  
+  // add view button 
   const viewForestCh3Button = document.getElementById('viewForestCh3Button');
   if (viewForestCh3Button) {
     viewForestCh3Button.addEventListener('click', async () => {
