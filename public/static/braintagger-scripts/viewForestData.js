@@ -117,6 +117,21 @@ $(document).ready(async function () {
       }
     })
   }
+
+  const viewForestCh3Button = document.getElementById('viewForestCh3Button');
+  if (viewForestCh3Button) {
+    viewForestCh3Button.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/checkpoint3/topic", "GET");
+        // sorted by createdAt
+        body.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        displayData(body.data)
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
 })
 
 function displayData(gameData) {

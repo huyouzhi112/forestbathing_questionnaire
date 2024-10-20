@@ -218,7 +218,7 @@ $(document).ready(async function () {
         console.error(err);
       }
 
-      
+
     })
   }
 
@@ -234,7 +234,7 @@ $(document).ready(async function () {
           record.startTime = new Date(record.startTime).toISOString();
           record.endTime = new Date(record.endTime).toISOString();
         }
-        
+
         // sorted by endtime
         body.records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
@@ -263,6 +263,21 @@ $(document).ready(async function () {
       }
     });
   }
+
+  const fetchForestCh3Button = document.getElementById('fetchForestCh3Button');
+  if (fetchForestCh3Button) {
+    fetchForestCh3Button.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/checkpoint3/topic", "GET");
+        // sorted by createdAt
+        body.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        createCSV(createTitles(global.cognitive_centivizer, "Forest Ch3 Order"), body.data, "ForestCh3.csv");
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
 })
 
 function displayInnerArray(data, array_type) {
