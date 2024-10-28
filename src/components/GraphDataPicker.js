@@ -88,7 +88,7 @@ const GraphDataPicker = ({
       >
         <StyledTriangleLeftIcon
           fill={color}
-          disable={disableLeftBtn}
+          disable={!disableLeftBtn}
           onClick={() => {
             if (selectedType === "week") {
               onWeekChange(-1);
@@ -102,7 +102,7 @@ const GraphDataPicker = ({
         {chosenTimeframe}
         <StyledTriangleRightIcon
           fill={color}
-          disable={disableRightBtn}
+          disable={!disableRightBtn}
           onClick={() => {
             if (selectedType === "week") {
               onWeekChange(1);

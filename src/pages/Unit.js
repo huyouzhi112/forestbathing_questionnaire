@@ -23,7 +23,8 @@ import WEEKLY_AVERAGE_SPEED from "../backend/mockData/sample_user_unit_page_data
 import MONTHLY_AVERAGE_SPEED from "../backend/mockData/sample_user_unit_page_data/average_speed/monthlyAverageSpeed";
 
 import DAILY_FAV_VIDEOS from "../backend/mockData/videos/favourite_video_graph_data/dailyData";
-import { getUnitData } from "../api-calls/data-dashboard-api-calls";
+import { getUnitAvgSpeed } from "../api-calls/data-dashboard-api-calls";
+import { getUnit } from "@mui/material/styles/cssUtils.js";
 
 const overallLeftRightMargin = 120;
 const barColors = ["#63BEB2", "#95f0e4", "#FFDE88"];
@@ -127,9 +128,11 @@ const Unit = ({ notificationsCount, setNotificationsCount }) => {
   const [monthlyDistancePedalledData, setMonthlyDistancePedalledData] =
     useState([]);
 
-  const [dailyAverageSpeedData, setDailyAverageSpeedData] = useState([]);
-  const [weeklyAverageSpeedData, setWeeklyAverageSpeedData] = useState([]);
-  const [monthlyAverageSpeedData, setMonthlyAverageSpeedData] = useState([]);
+  const [dailyAverageSpeedData, setDailyAverageSpeedData] = useState([[],]);
+  const [weeklyAverageSpeedData, setWeeklyAverageSpeedData] = useState([[],]);
+  const [monthlyAverageSpeedData, setMonthlyAverageSpeedData] = useState([
+    [],
+  ]);
 
   const [dailyFavouriteVideosData, setDailyFavouriteVideosData] = useState([]);
 
@@ -144,9 +147,6 @@ const Unit = ({ notificationsCount, setNotificationsCount }) => {
     setWeeklyDistancePedalledData(WEEKLY_DISTANCE_PEDALLED);
     setMonthlyDistancePedalledData(MONTHLY_DISTANCE_PEDALLED);
 
-    setDailyAverageSpeedData(DAILY_AVERAGE_SPEED);
-    setWeeklyAverageSpeedData(WEEKLY_AVERAGE_SPEED);
-    setMonthlyAverageSpeedData(MONTHLY_AVERAGE_SPEED);
 
     setDailyFavouriteVideosData(DAILY_FAV_VIDEOS);
     // getUnitData(unitId, "week", new Date()).then((resp) => {
@@ -244,9 +244,10 @@ const Unit = ({ notificationsCount, setNotificationsCount }) => {
             weeklyAverageSpeedData.length > 0 &&
             monthlyAverageSpeedData.length > 0 && (
               <AverageSpeedCard
-                dailyAverageSpeedData={dailyAverageSpeedData}
-                weeklyAverageSpeedData={weeklyAverageSpeedData}
-                monthlyAverageSpeedData={monthlyAverageSpeedData}
+                dailyAverageSpeedState={[dailyAverageSpeedData, setDailyAverageSpeedData]}
+                weeklyAverageSpeedState={[weeklyAverageSpeedData, setWeeklyAverageSpeedData]}
+                monthlyAverageSpeedState={[monthlyAverageSpeedData, setMonthlyAverageSpeedData]}
+                unitId = {unitId}
               />
             )}
         </HStack>
@@ -896,184 +897,392 @@ const DistancePedalledCard = ({
 };
 
 const AverageSpeedCard = ({
-  dailyAverageSpeedData,
-  weeklyAverageSpeedData,
-  monthlyAverageSpeedData,
+  dailyAverageSpeedState,
+  weeklyAverageSpeedState,
+  monthlyAverageSpeedState,
+  unitId,
 }) => {
-  const [selectedTimeframeType, setSelectedTimeframeType] = useState("week");
-  const [chosenTimeframe, setChosenTimeframe] = useState(
-    getWeekLabel(dailyAverageSpeedData[0].weekStartDate)
-  );
+  const [selectedTimeframeType, setSelectedTimeframeType] = useState("year");
+  const [currentDate, setCurrentDate] = useState(new Date(new Date().setMonth(new Date().getMonth() - 11)));
+  const now = new Date();
+  const [dailyAverageSpeedData, setDailyAverageSpeedData] = dailyAverageSpeedState;
+  const [weeklyAverageSpeedData, setWeeklyAverageSpeedData] = weeklyAverageSpeedState;
+  const [monthlyAverageSpeedData, setMonthlyAverageSpeedData] = monthlyAverageSpeedState;
+  const barColors = ["#63BEB2", "#FFDE88"];
+  const barThickness = 16;
 
-  const [formattedDailyAverageSpeedData, setFormattedDailyAverageSpeedData] =
-    useState({
-      labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-      datasets: [
-        {
-          label: "Average Speed",
-          data: dailyAverageSpeedData[0].averageSpeedArray,
-          backgroundColor: barColors[0],
-          barThickness: barThickness,
-        },
-      ],
-    });
+  const getCurrentDateRange = () => {
+    let endDate = new Date(currentDate);
 
-  const [formattedWeeklyAverageSpeedData, setFormattedWeeklyAverageSpeedData] =
-    useState({
-      labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-      datasets: [
-        {
-          label: "Average Speed",
-          data: weeklyAverageSpeedData[0].averageSpeedArray,
-          backgroundColor: barColors[0],
-          barThickness: barThickness,
-        },
-      ],
-    });
+    switch (selectedTimeframeType) {
+      case 'week':
+        endDate.setDate(currentDate.getDate() + 6);
+        return `${currentDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })} - ${endDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })}`;
 
-  const [
-    formattedMonthlyAverageSpeedData,
-    setFormattedMonthlyAverageSpeedData,
-  ] = useState({
-    labels: [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ],
+      case 'month':
+        endDate.setDate(currentDate.getDate() + 27);
+        return `${currentDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })} - ${endDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })}`;
+      case 'year':
+        endDate.setMonth(currentDate.getMonth() + 11);
+        return `${currentDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })} - ${endDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        })}`;
+
+      default:
+        return currentDate.toLocaleString("default", {
+          month: "short",
+          year: "numeric",
+          day: "2-digit",
+        });
+    }
+  };
+
+  // Chart data states
+  const [currentWeekIdx, setCurrentWeekIdx] = useState(0);
+  const [formattedDailyAverageSpeedData, setFormattedDailyAverageSpeedData] = useState({
+    labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     datasets: [
       {
         label: "Average Speed",
-        data: monthlyAverageSpeedData[0].averageSpeedArray,
+        data: dailyAverageSpeedData[0]?.averageSpeedArray || [],
         backgroundColor: barColors[0],
         barThickness: barThickness,
       },
     ],
   });
 
-  const [timeIndex, setTimeIndex] = useState(0);
+  const [currentMonthIdx, setCurrentMonthIdx] = useState(0);
+  const [formattedWeeklyAverageSpeedData, setFormattedWeeklyAverageSpeedData] = useState({
+    labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
+    datasets: [
+      {
+        label: "Average Speed",
+        data: weeklyAverageSpeedData[0]?.averageSpeedArray || [],
+        backgroundColor: barColors[0],
+        barThickness: barThickness,
+      },
+    ],
+  });
+
+  const [currentYearIdx, setCurrentYearIdx] = useState(0);
+  const [formattedMonthlyAverageSpeedData, setFormattedMonthlyAverageSpeedData] = useState({
+    labels: [
+      "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    ],
+    datasets: [
+      {
+        label: "Average Speed",
+        data: monthlyAverageSpeedData[0]?.averageSpeedArray || [],
+        backgroundColor: barColors[0],
+        barThickness: barThickness,
+      },
+    ],
+  });
+
+  const generateNext12MonthsLabels = (currentDate) => {
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    let labels = [];
+  
+    for (let i = 0; i < 12; i++) {
+      let date = new Date(currentDate.getFullYear(), currentDate.getMonth() + i, 1);
+      labels.push(monthNames[date.getMonth()]);
+    }
+  
+    return labels;
+  };
+
+  const generateNext7DaysLabels = (currentDate) => {
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    let labels = [];
+  
+    for (let i = 0; i < 7; i++) {
+      let date = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + i);
+      labels.push(dayNames[date.getDay()]);
+    }
+  
+    return labels;
+  }
+
+  const fetchAndSetAverageSpeedData = () => {
+    switch (selectedTimeframeType) {
+      case "week":
+        //initial state is [[],]
+        if(dailyAverageSpeedData[0].length===0){
+          getUnitAvgSpeed(unitId, "daily", currentDate).then((resp) => {
+            const newData = resp.data.average_speed;
+            setDailyAverageSpeedData([[newData]]);
+            const labels = generateNext7DaysLabels(currentDate);
+            setFormattedDailyAverageSpeedData({
+              labels,
+              datasets: [
+                {
+                  label: "Average Speed",
+                  data: newData,
+                  backgroundColor: barColors[0],
+                  barThickness: barThickness,
+                },
+              ],
+            });
+          });
+        }
+        if (currentWeekIdx>=dailyAverageSpeedData.length) {
+          getUnitAvgSpeed(unitId, "daily", currentDate).then((resp) => {
+            const newData = resp.data.average_speed;
+            setDailyAverageSpeedData((prevData)=>[...prevData, newData]);
+            const labels = generateNext7DaysLabels(currentDate);
+            setFormattedDailyAverageSpeedData({
+              labels,
+              datasets: [
+                {
+                  label: "Average Speed",
+                  data: newData,
+                  backgroundColor: barColors[0],
+                  barThickness: barThickness,
+                },
+              ],
+            });
+          });
+        }else{
+          const labels = generateNext7DaysLabels(currentDate);
+          setFormattedDailyAverageSpeedData({
+            labels,
+            datasets: [
+              {
+                label: "Average Speed",
+                data: dailyAverageSpeedData[currentWeekIdx] || [],
+                backgroundColor: barColors[0],
+                barThickness: barThickness,
+              },
+            ],
+          });
+        }
+        break;
+      case "month":
+        //initial state is [[],]
+        if(weeklyAverageSpeedData[0].length===0){
+          getUnitAvgSpeed(unitId, "weekly", currentDate).then((resp) => {
+            const newData = resp.data.average_speed;
+            setWeeklyAverageSpeedData([[newData]]);
+            setFormattedWeeklyAverageSpeedData({
+              labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
+              datasets: [
+                {
+                  label: "Average Speed",
+                  data: newData,
+                  backgroundColor: barColors[0],
+                  barThickness: barThickness,
+                },
+              ],
+            });
+          });
+        }
+        if (currentMonthIdx>=weeklyAverageSpeedData.length) {
+          getUnitAvgSpeed(unitId, "weekly", currentDate).then((resp) => {
+            const newData = resp.data.average_speed;
+            setWeeklyAverageSpeedData((prevData)=>[...prevData, newData]);
+            setFormattedWeeklyAverageSpeedData({
+              labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
+              datasets: [
+                {
+                  label: "Average Speed",
+                  data: newData,
+                  backgroundColor: barColors[0],
+                  barThickness: barThickness,
+                },
+              ],
+            });
+          });
+        }else{
+          setFormattedWeeklyAverageSpeedData({
+            labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
+            datasets: [
+              {
+                label: "Average Speed",
+                data: weeklyAverageSpeedData[currentMonthIdx] || [],
+                backgroundColor: barColors[0],
+                barThickness: barThickness,
+              },
+            ],
+          });
+        }
+        break;
+      case "year":
+        //initial state is [[],]
+        if(monthlyAverageSpeedData[0].length===0){
+          getUnitAvgSpeed(unitId, "monthly", currentDate).then((resp) => {
+            const newData = resp.data.average_speed;
+            setMonthlyAverageSpeedData([[newData]]);
+            const labels = generateNext12MonthsLabels(currentDate);
+            setFormattedMonthlyAverageSpeedData({
+              labels,
+              datasets: [
+                {
+                  label: "Average Speed",
+                  data: newData,
+                  backgroundColor: barColors[0],
+                  barThickness: barThickness,
+                },
+              ],
+            });
+          });
+        }
+        //subsequent loads
+        if (currentYearIdx>=monthlyAverageSpeedData.length) {
+          getUnitAvgSpeed(unitId, "monthly", currentDate).then((resp) => {
+            const newData = resp.data.average_speed;
+            setMonthlyAverageSpeedData((prevData)=>[...prevData, newData]);
+            const labels = generateNext12MonthsLabels(currentDate);
+            setFormattedMonthlyAverageSpeedData({
+              labels,
+              datasets: [
+                {
+                  label: "Average Speed",
+                  data: newData,
+                  backgroundColor: barColors[0],
+                  barThickness: barThickness,
+                },
+              ],
+            });
+          });
+        }else{
+          const labels = generateNext12MonthsLabels(currentDate);
+          setFormattedMonthlyAverageSpeedData({
+            labels,
+            datasets: [
+              {
+                label: "Average Speed",
+                data: monthlyAverageSpeedData[currentYearIdx] || [],
+                backgroundColor: barColors[0],
+                barThickness: barThickness,
+              },
+            ],
+          });
+        }
+        break;
+      default:
+        break;
+    }
+  };
+
+  useEffect(() => {
+    fetchAndSetAverageSpeedData();
+  }, [selectedTimeframeType, currentDate, currentWeekIdx, currentMonthIdx, currentYearIdx]);
+
+  const onChangeTimeframe = (e) => {
+    e.preventDefault();
+    const timeframe = e.target.value;
+    setSelectedTimeframeType(timeframe);
+
+    if (timeframe === "Daily") {
+      setCurrentDate(new Date(new Date().setDate(new Date().getDate() - 6)));
+    } else if (timeframe === "Weekly") {
+      setCurrentDate(new Date(new Date().setDate(new Date().getDate() - 27)));
+    } else if (timeframe === "Monthly") {
+      setCurrentDate(new Date(new Date().setMonth(new Date().getMonth() - 11)));
+    }
+  };
 
   const handleTimeframeTypeChange = (newTimeframe) => {
-    setTimeIndex(0);
+    //Reset all the indices
+    setCurrentWeekIdx(0);
+    setCurrentMonthIdx(0);
+    setCurrentYearIdx(0);
+    //Set the correct dates
     if (newTimeframe === "week") {
-      setFormattedDailyAverageSpeedData({
-        labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-        datasets: [
-          {
-            label: "Average Speed",
-            data: dailyAverageSpeedData[0].averageSpeedArray,
-            backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-        ],
-      });
-      setChosenTimeframe(getWeekLabel(dailyAverageSpeedData[0].weekStartDate));
-    } else if (newTimeframe === "month") {
-      setFormattedWeeklyAverageSpeedData({
-        labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-        datasets: [
-          {
-            label: "Average Speed",
-            data: weeklyAverageSpeedData[0].averageSpeedArray,
-            backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-        ],
-      });
-      setChosenTimeframe(weeklyAverageSpeedData[0].month);
-    } else if (newTimeframe === "year") {
-      setFormattedMonthlyAverageSpeedData({
-        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"],
-        datasets: [
-          {
-            label: "Average Speed",
-            data: monthlyAverageSpeedData[0].averageSpeedArray,
-            backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-        ],
-      });
-      setChosenTimeframe(monthlyAverageSpeedData[0].year);
+      setCurrentDate(new Date(new Date().setDate(new Date().getDate() - 6))); 
+    }
+    else if (newTimeframe === "month") {
+      setCurrentDate(new Date(new Date().setDate(new Date().getDate() - 27)));
+    }
+    else if (newTimeframe === "year") {
+      setCurrentDate(new Date(new Date().setMonth(new Date().getMonth() - 11)));
     }
     setSelectedTimeframeType(newTimeframe);
   };
 
   const handleWeekChange = (incrOrDecr) => {
-    if (timeIndex + incrOrDecr < 0) setTimeIndex(0);
-    else if (timeIndex + incrOrDecr >= dailyAverageSpeedData.length)
-      setTimeIndex(dailyAverageSpeedData.length - 1);
-    else {
-      setFormattedDailyAverageSpeedData({
-        labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-        datasets: [
-          {
-            label: "Average Speed",
-            data: dailyAverageSpeedData[timeIndex + incrOrDecr]
-              .averageSpeedArray,
-            backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-        ],
-      });
-      setChosenTimeframe(
-        getWeekLabel(
-          dailyAverageSpeedData[timeIndex + incrOrDecr].weekStartDate
-        )
-      );
-      setTimeIndex(timeIndex + incrOrDecr);
+    let newCurrentWeekIdx = currentWeekIdx;
+    const newDate = new Date(currentDate);
+    const oneWeekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate()-6);
+    if (incrOrDecr === 1) {
+      if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()+7).getTime()<= oneWeekAgo.getTime()) {
+        newCurrentWeekIdx = currentWeekIdx - 1;
+        newDate.setDate(newDate.getDate() + 7);
+        setCurrentDate(newDate);
+      }
+    } else {
+      if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()-7).getTime()>= new Date("2021-01-01").getTime()) { //2021-01-01 is the oldest logged data
+        newCurrentWeekIdx = currentWeekIdx + 1; //to go back one week, the array is sorted in descending order
+        newDate.setDate(newDate.getDate() - 7); 
+        setCurrentDate(newDate);
+      }
     }
+    setCurrentWeekIdx(newCurrentWeekIdx);
   };
 
   const handleMonthChange = (incrOrDecr) => {
-    if (timeIndex + incrOrDecr < 0) setTimeIndex(0);
-    else if (timeIndex + incrOrDecr >= weeklyAverageSpeedData.length)
-      setTimeIndex(weeklyAverageSpeedData.length - 1);
-    else {
-      setFormattedWeeklyAverageSpeedData({
-        labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
-        datasets: [
-          {
-            label: "Average Speed",
-            data: weeklyAverageSpeedData[timeIndex + incrOrDecr]
-              .averageSpeedArray,
-            backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-        ],
-      });
-      setChosenTimeframe(weeklyAverageSpeedData[timeIndex + incrOrDecr].month);
-      setTimeIndex(timeIndex + incrOrDecr);
+    let newCurrentMonthIdx = currentMonthIdx;
+    const newDate = new Date(currentDate);
+    const oneMonthAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate()-27);
+    if (incrOrDecr===1) {
+      if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()+28).getTime() <= oneMonthAgo.getTime()) {
+        newCurrentMonthIdx = currentMonthIdx - 1;
+        newDate.setDate(newDate.getDate() + 28);
+        setCurrentDate(newDate);
+      }
+    } else {
+      if (new Date(newDate.getFullYear(), newDate.getMonth(), newDate.getDate()-28).getTime() >= new Date("2021-01-01").getTime()) { //lower bound: 2021-01-01 is the oldest logged data
+        newCurrentMonthIdx = currentMonthIdx + 1;
+        newDate.setDate(newDate.getDate() - 28);
+        setCurrentDate(newDate);
+      }
     }
+    setCurrentMonthIdx(newCurrentMonthIdx);
   };
 
   const handleYearChange = (incrOrDecr) => {
-    if (timeIndex + incrOrDecr < 0) setTimeIndex(0);
-    else if (timeIndex + incrOrDecr >= monthlyAverageSpeedData.length)
-      setTimeIndex(monthlyAverageSpeedData.length - 1);
-    else {
-      setFormattedMonthlyAverageSpeedData({
-        labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"],
-        datasets: [
-          {
-            label: "Average Speed",
-            data: monthlyAverageSpeedData[timeIndex + incrOrDecr]
-              .averageSpeedArray,
-            backgroundColor: barColors[0],
-            barThickness: barThickness,
-          },
-        ],
-      });
-      setChosenTimeframe(monthlyAverageSpeedData[timeIndex + incrOrDecr].year);
-      setTimeIndex(timeIndex + incrOrDecr);
+    //console.log(monthlyAverageSpeedData.length);
+    let newCurrentYearIdx = currentYearIdx;
+    const newDate = new Date(currentDate);
+    const oneYearAgo = new Date(now.getFullYear(), now.getMonth()-11, now.getDate());
+    if (incrOrDecr===1) {
+      if (
+        new Date(newDate.getFullYear() + 1, newDate.getMonth(), newDate.getDate()).getTime() <= oneYearAgo.getTime() // upper bound; fetches max one year before now to get up to now
+      ) {
+        newCurrentYearIdx = currentYearIdx - 1;
+        newDate.setFullYear(newDate.getFullYear() + 1);
+        setCurrentDate(newDate);
+      }
+    } else {
+      if ( new Date(newDate.getFullYear() - 1, newDate.getMonth(), newDate.getDate()).getTime() >= new Date("2021-01-01").getTime()) { //lower bound: 2021-01-01 is the oldest logged data
+        newCurrentYearIdx = currentYearIdx + 1;
+        newDate.setFullYear(newDate.getFullYear() - 1);
+        setCurrentDate(newDate);
+      }
     }
+    setCurrentYearIdx(newCurrentYearIdx);
   };
 
   return (
@@ -1116,21 +1325,25 @@ const AverageSpeedCard = ({
           }}
         />
         <GraphDataPicker
-          color={barColors[2]}
+          color={barColors[1]}
           selectedType={selectedTimeframeType}
-          chosenTimeframe={chosenTimeframe}
+          chosenTimeframe={getCurrentDateRange()}
           onTimeframeTypeChange={handleTimeframeTypeChange}
           onWeekChange={handleWeekChange}
           onMonthChange={handleMonthChange}
           onYearChange={handleYearChange}
-          disableLeftBtn={timeIndex <= 0}
+          disableLeftBtn={
+            (selectedTimeframeType === "week" && new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-7).getTime()>= new Date("2021-01-01").getTime()) ||
+            (selectedTimeframeType === "month" && new Date(new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()-28).getTime() >= new Date("2021-01-01").getTime())) ||
+            (selectedTimeframeType === "year" && new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), currentDate.getDate()).getTime() >= new Date("2021-01-01").getTime()) 
+          }
           disableRightBtn={
             (selectedTimeframeType === "week" &&
-              timeIndex >= dailyAverageSpeedData.length - 1) ||
+              new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+7).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-6).getTime()) ||
             (selectedTimeframeType === "month" &&
-              timeIndex >= weeklyAverageSpeedData.length - 1) ||
+            new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()+28).getTime() <= new Date(now.getFullYear(), now.getMonth(), now.getDate()-27).getTime()) ||
             (selectedTimeframeType === "year" &&
-              timeIndex >= monthlyAverageSpeedData.length - 1)
+              new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), currentDate.getDate()).getTime() <= new Date(now.getFullYear(), now.getMonth()-11, now.getDate()).getTime())
           }
         />
       </VStack>
