@@ -179,3 +179,47 @@ export const getUnitFavouriteVideos = async (unitId, period, currentDate) => {
   }
   return {};
 }
+
+export const getUserAvgSpeed = async (userId, period, currentDate) => {
+  try {
+    const ISOdate = currentDate.toISOString().slice(0, 10);
+    const userData = await noBodyPostData(`toRaceWithMe/dashboard/users/${userId}/average_speed?period=${period}&date=${ISOdate}`, 'GET');
+    return userData;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+}
+
+export const getUserMinutesPlayed = async (userId, period, currentDate) => {
+  try {
+    const ISOdate = currentDate.toISOString().slice(0, 10);
+    const userData = await noBodyPostData(`toRaceWithMe/dashboard/users/${userId}/minutes_played?period=${period}&date=${ISOdate}`, 'GET');
+    return userData;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+}
+
+export const getUserDistancePedalled = async (userId, period, currentDate) => {
+  try {
+    const ISOdate = currentDate.toISOString().slice(0, 10);
+    const userData = await noBodyPostData(`toRaceWithMe/dashboard/users/${userId}/distance_pedalled?period=${period}&date=${ISOdate}`, 'GET');
+    return userData;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+}
+
+export const getUserFavouriteVideos = async (userId, period, currentDate) => {
+  try {
+    const ISOdate = currentDate.toISOString().slice(0, 10);
+    const userData = await noBodyPostData(`toRaceWithMe/dashboard/users/${userId}/favourite_video_graph_data?period=${period}&date=${ISOdate}`, 'GET');
+    return userData;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+}

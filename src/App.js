@@ -1015,7 +1015,7 @@ const App = function () {
                       )}
                     />
                     <CompatRoute
-                      path="/users/:rfid"
+                      path="/users/:userid/:rfid"
                       render={() => (
                         <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <User notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />

@@ -109,7 +109,7 @@ const UserItemRow = ({ userItem }) => {
 
       <StyledCell item xs={1}>
         <StyledBox>
-          <StyledLink to={`/users/${rfid}`}>View</StyledLink>
+          <StyledLink to={`/users/${userId}/${rfid}`}>View</StyledLink>
         </StyledBox>
       </StyledCell>
 
