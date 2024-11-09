@@ -1663,7 +1663,7 @@ const VideosTab = ({
             color: "#464255",
           }}
         >
-          Favorite Videos
+          Favourite Videos
           <BarChartTimeframeSelector
             value={barChartTimeframe}
             sx={{

@@ -146,3 +146,36 @@ export const getUnitAvgSpeed = async (unitId, period, currentDate) => {
   }
   return {};
 };
+
+export const getUnitMinutesPlayed = async (unitId, period, currentDate) => {
+  try {
+    const ISOdate = currentDate.toISOString().slice(0, 10);
+    const unitData = await noBodyPostData(`toRaceWithMe/dashboard/units/${unitId}/minutes_played?period=${period}&date=${ISOdate}`, 'GET');
+    return unitData;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+}
+
+export const getUnitDistancePedalled = async (unitId, period, currentDate) => {
+  try {
+    const ISOdate = currentDate.toISOString().slice(0, 10);
+    const unitData = await noBodyPostData(`toRaceWithMe/dashboard/units/${unitId}/distance_pedalled?period=${period}&date=${ISOdate}`, 'GET');
+    return unitData;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+}
+
+export const getUnitFavouriteVideos = async (unitId, period, currentDate) => {
+  try {
+    const ISOdate = currentDate.toISOString().slice(0, 10);
+    const unitData = await noBodyPostData(`toRaceWithMe/dashboard/units/${unitId}/favourite_video_graph_data?period=${period}&date=${ISOdate}`, 'GET');
+    return unitData;
+  } catch(err) {
+    console.error(err);
+  }
+  return {};
+}
