@@ -264,6 +264,7 @@ $(document).ready(async function () {
     });
   }
 
+  // this button is abandoned
   const fetchForestCh3Button = document.getElementById('fetchForestCh3Button');
   if (fetchForestCh3Button) {
     fetchForestCh3Button.addEventListener('click', async () => {
@@ -272,6 +273,63 @@ $(document).ready(async function () {
         // sorted by createdAt
         body.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         createCSV(createTitles(global.cognitive_centivizer, "Forest Ch3 Order"), body.data, "ForestCh3.csv");
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const fetchForestSettingsButton = document.getElementById('fetchSettingButton');
+  if (fetchForestSettingsButton) {
+    fetchForestSettingsButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/pre_settings", "GET");
+        body.data.sort((a, b) => {
+          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
+          if (dateDiff !== 0) {
+              return dateDiff;
+          }
+          return a.Sequence - b.Sequence;
+      });
+        createCSV(createTitles(global.cognitive_centivizer, "ForestSettings"), body.data, "ForestSettings.csv");
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const fetchForestTopicsButton = document.getElementById('fetchTopicsButton');
+  if (fetchForestTopicsButton) {
+    fetchForestTopicsButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/topics", "GET");
+        body.data.sort((a, b) => {
+          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
+          if (dateDiff !== 0) {
+              return dateDiff;
+          }
+          return a.Sequence - b.Sequence;
+      });
+        createCSV(createTitles(global.cognitive_centivizer, "ForestTopics"), body.data, "ForestTopics.csv");
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const fetchForestTimeButton = document.getElementById('fetchTimeButton');
+  if (fetchForestTimeButton) {
+    fetchForestTimeButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/read_notice", "GET");
+        body.data.sort((a, b) => {
+          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
+          if (dateDiff !== 0) {
+              return dateDiff;
+          }
+          return a.Sequence - b.Sequence;
+      });
+        createCSV(createTitles(global.cognitive_centivizer, "ForestPrepareTime"), body.data, "ForestPrepareTime.csv");
       } catch (e) {
         console.log(e)
       }
