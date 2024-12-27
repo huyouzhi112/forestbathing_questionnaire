@@ -119,6 +119,7 @@ $(document).ready(async function () {
   }
   
   // add view button 
+  // This button is abandoned
   const viewForestCh3Button = document.getElementById('viewForestCh3Button');
   if (viewForestCh3Button) {
     viewForestCh3Button.addEventListener('click', async () => {
@@ -126,6 +127,63 @@ $(document).ready(async function () {
         const body = await noBodyPostData("forest_bathing/checkpoint3/topic", "GET");
         // sorted by createdAt
         body.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        displayData(body.data)
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const viewForestSettingsButton = document.getElementById('viewSettingButton');
+  if (viewForestSettingsButton) {
+    viewForestSettingsButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/pre_settings", "GET");
+        body.data.sort((a, b) => {
+          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
+          if (dateDiff !== 0) {
+              return dateDiff;
+          }
+          return a.Sequence - b.Sequence;
+      });
+        displayData(body.data)
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const viewForestTopicsButton = document.getElementById('viewTopicsButton');
+  if (viewForestTopicsButton) {
+    viewForestTopicsButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/topics", "GET");
+        body.data.sort((a, b) => {
+          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
+          if (dateDiff !== 0) {
+              return dateDiff;
+          }
+          return a.Sequence - b.Sequence;
+      });
+        displayData(body.data)
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const viewForestPrepareTimeButton = document.getElementById('viewTimeButton');
+  if (viewForestPrepareTimeButton) {
+    viewForestPrepareTimeButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/read_notice", "GET");
+        body.data.sort((a, b) => {
+          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
+          if (dateDiff !== 0) {
+              return dateDiff;
+          }
+          return a.Sequence - b.Sequence;
+      });
         displayData(body.data)
       } catch (e) {
         console.log(e)

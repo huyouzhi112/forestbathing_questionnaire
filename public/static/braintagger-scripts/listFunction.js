@@ -484,7 +484,39 @@ function createTitles(entity_type, study, studyId = null) {
                 createdAt: "createdAt",
                 updatedAt: "updatedAt"
             }
-        } else if (study === "HAMART") {
+        } else if (study === "ForestTopics") {
+            return {
+                Participant_number: "Participant_number",
+                Session_number: "Session_number",
+                Checkpoint_id: "Checkpoint_id",
+                Sequence: "Sequence",
+                Topic_list: "Topic_list",
+                Topic_chosen: "Topic_chosen",
+                Browse_time: "Browse_time",
+                CreatedAt: "CreatedAt",
+            }
+        } else if (study === "ForestPrepareTime") {
+            return {
+                Participant_number: "Participant_number",
+                Session_number: "Session_number",
+                Checkpoint_id: "Checkpoint_id",
+                Sequence: "Sequence",
+                ReadNoticeTime: "ReadNoticeTime",
+                CreatedAt: "CreatedAt",
+            }
+        }else if (study === "ForestSettings") {
+            return {
+                Participant_number: "Participant_number",
+                Session_number: "Session_number",
+                Checkpoint_id: "Checkpoint_id",
+                Sequence: "Sequence",
+                Environment_setting: "Environment_setting",
+                Audience_size: "Audience_size",
+                Distraction_level: "Distraction_level",
+                Browse_time: "Browse_time",
+                CreatedAt: "CreatedAt",
+            }
+        }else if (study === "HAMART") {
             return {
                 studyId: "studyId",
                 cognitiveCentivizerId: "cognitiveCentivizerId",
