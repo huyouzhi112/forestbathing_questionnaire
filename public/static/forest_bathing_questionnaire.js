@@ -304,6 +304,7 @@ async function fetchAllRecords() {
     const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/questionnaire`);
     if (response.ok) {
       const result = await response.json();
+      console.log(result.records);
       return result.records;
     } else {
       throw new Error('Failed to fetch records');
