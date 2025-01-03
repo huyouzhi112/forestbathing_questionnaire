@@ -504,6 +504,38 @@ function createTitles(entity_type, study, studyId = null) {
                 ReadNoticeTime: "ReadNoticeTime",
                 CreatedAt: "CreatedAt",
             }
+        } else if (study === "ForestComment") {
+            return {
+                participant_number: "participant_number",
+                session_number: "session_number",
+                phase: "phase",
+                condition: "condition",
+                anxiety_group: "anxiety_group",
+                checkpoint: "checkpoint",
+                self_efficacy: "self_efficacy",
+                overall: "overall",
+            }
+        }else if (study === "ForestNewQuestionnaire") {
+            return {
+                participant_number: "participant_number",
+                session_number: "session_number",
+                phase: "phase",
+                condition: "condition",
+                anxiety_group: "anxiety_group",
+                SPIN: "SPIN",
+                PSAS: "PSAS",
+                ROS: "ROS",
+                SUDS: "SUDS",
+                MSQ: "MSQ",
+                MSQ_Sum: "MSQ_Sum",
+                CEQ: "CEQ",
+                IEQ: "IEQ",
+                SEQ: "SEQ",
+                SPIN_order: "SPIN_order",
+                PSAS_order: "PSAS_order",
+                ROS_order: "ROS_order",
+                SEQ_order: "SEQ_order",
+            }
         }else if (study === "ForestSettings") {
             return {
                 Participant_number: "Participant_number",

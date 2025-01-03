@@ -191,6 +191,38 @@ $(document).ready(async function () {
     })
   }
 
+  const viewNewQuestionnaireButton = document.getElementById('viewNewQuestionnaireButton');
+  if (viewNewQuestionnaireButton) {
+    viewNewQuestionnaireButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/newquestionnaire/comment", "GET");
+        body.data.sort((a, b) => {
+          const dateDiff = new Date(b.participant_number) - new Date(a.participant_number);
+          return dateDiff
+        })
+        displayData(body.data)
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const viewCommentButton = document.getElementById('viewCommentButton');
+  if (viewCommentButton) {
+    viewCommentButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/newquestionnaire/questionnaire", "GET");
+        body.data.sort((a, b) => {
+          const dateDiff = new Date(b.participant_number) - new Date(a.participant_number);
+          return dateDiff
+      });
+        displayData(body.data)
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
 })
 
 function displayData(gameData) {
