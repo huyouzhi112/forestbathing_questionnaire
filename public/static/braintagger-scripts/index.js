@@ -336,6 +336,38 @@ $(document).ready(async function () {
     })
   }
 
+  const fetchNewQuestionnaireButton = document.getElementById('fetchNewQuestionnaireButton');
+  if (fetchNewQuestionnaireButton) {
+    fetchNewQuestionnaireButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/newquestionnaire/questionnaire", "GET");
+        body.data.sort((a, b) => {
+          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
+          return dateDiff
+      });
+        createCSV(createTitles(global.cognitive_centivizer, "ForestNewQuestionnaire"), body.data, "ForestNewQuestionnaire.csv");
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const fetchCommentButton = document.getElementById('fetchCommentButton');
+  if (fetchCommentButton) {
+    fetchCommentButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/newquestionnaire/comment", "GET");
+        body.data.sort((a, b) => {
+          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
+          return dateDiff
+      });
+        createCSV(createTitles(global.cognitive_centivizer, "ForestComment"), body.data, "ForestComment.csv");
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
 })
 
 function displayInnerArray(data, array_type) {
