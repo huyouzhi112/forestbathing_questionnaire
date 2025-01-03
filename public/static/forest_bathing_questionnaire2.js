@@ -1,0 +1,915 @@
+let timeInterval;
+
+function setState(state) {
+  window.localStorage.setItem("__FOREST_BATHING_STATE", JSON.stringify(state));
+}
+
+function getState() {
+  if (!window.localStorage.getItem("__FOREST_BATHING_STATE")) {
+    const state = initState();
+    setState(state);
+  }
+  return JSON.parse(window.localStorage.getItem("__FOREST_BATHING_STATE"));
+}
+
+function delState() {
+  window.localStorage.removeItem("__FOREST_BATHING_STATE");
+}
+
+// Initialize data
+function initState() {
+  const state = {
+    exists: false,
+    order: [],
+    progress: 0,
+    dataForm: {
+      baseline: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'Baseline',
+        condition: null,
+        anxiety_group: null,
+        SPIN: [],
+        PSAS: [],
+        ROS: [],
+        SUDS: null,
+        MSQ: [],
+        MSQSum: null,
+        CEQ: [],
+        IEQ: [],
+        SEQ: [],
+        SPIN_order: null,
+        PSAS_order: null,
+        ROS_order: null,
+        SEQ_order: null
+      },
+      pre: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'Pre',
+        condition: null,
+        anxiety_group: null,
+        SPIN: [],
+        PSAS: [],
+        ROS: [],
+        SUDS: null,
+        MSQ: [],
+        MSQSum: null,
+        CEQ: [],
+        IEQ: [],
+        SEQ: [],
+        SPIN_order: null,
+        PSAS_order: null,
+        ROS_order: null,
+        SEQ_order: null
+      },
+      ch1: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'Ch1',
+        condition: null,
+        anxiety_group: null,
+        SPIN: [],
+        PSAS: [],
+        ROS: [],
+        SUDS: null,
+        MSQ: [],
+        MSQSum: null,
+        CEQ: [],
+        IEQ: [],
+        SEQ: [],
+        SPIN_order: null,
+        PSAS_order: null,
+        ROS_order: null,
+        SEQ_order: null
+      },
+      ch2: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'Ch2',
+        condition: null,
+        anxiety_group: null,
+        SPIN: [],
+        PSAS: [],
+        ROS: [],
+        SUDS: null,
+        MSQ: [],
+        MSQSum: null,
+        CEQ: [],
+        IEQ: [],
+        SEQ: [],
+        SPIN_order: null,
+        PSAS_order: null,
+        ROS_order: null,
+        SEQ_order: null
+      }, 
+      ch3: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'Ch3',
+        condition: null,
+        anxiety_group: null,
+        SPIN: [],
+        PSAS: [],
+        ROS: [],
+        SUDS: null,
+        MSQ: [],
+        MSQSum: null,
+        CEQ: [],
+        IEQ: [],
+        SEQ: [],
+        SPIN_order: null,
+        PSAS_order: null,
+        ROS_order: null,
+        SEQ_order: null
+      },
+      postvr: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'PostVR',
+        condition: null,
+        anxiety_group: null,
+        SPIN: [],
+        PSAS: [],
+        ROS: [],
+        SUDS: null,
+        MSQ: [],
+        MSQSum: null,
+        CEQ: [],
+        IEQ: [],
+        SEQ: [],
+        SPIN_order: null,
+        PSAS_order: null,
+        ROS_order: null,
+        SEQ_order: null
+      },
+      post: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'Post',
+        condition: null,
+        anxiety_group: null,
+        SPIN: [],
+        PSAS: [],
+        ROS: [],
+        SUDS: null,
+        MSQ: [],
+        MSQSum: null,
+        CEQ: [],
+        IEQ: [],
+        SEQ: [],
+        SPIN_order: null,
+        PSAS_order: null,
+        ROS_order: null,
+        SEQ_order: null
+      },
+      followup: {
+        participant_number: null,
+        session_number: '2',
+        phase: 'FollowUp',
+        condition: null,
+        anxiety_group: null,
+        SPIN: [],
+        PSAS: [],
+        ROS: [],
+        SUDS: null,
+        MSQ: [],
+        MSQSum: null,
+        CEQ: [],
+        IEQ: [],
+        SEQ: [],
+        SPIN_order: null,
+        PSAS_order: null,
+        ROS_order: null,
+        SEQ_order: null
+      }
+    },
+    dataComment: {
+      ch1: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'Ch1',
+        condition: null,
+        anxiety_group: null,
+        checkpoint: null,
+        self_efficacy: null,
+        overall: null
+      },
+      ch2: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'Ch2',
+        condition: null,
+        anxiety_group: null,
+        checkpoint: null,
+        self_efficacy: null,
+        overall: null
+      },
+      ch3: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'Ch3',
+        condition: null,
+        anxiety_group: null,
+        checkpoint: null,
+        self_efficacy: null,
+        overall: null
+      },
+      post: {
+        participant_number: null,
+        session_number: '1',
+        phase: 'Post',
+        condition: null,
+        anxiety_group: null,
+        checkpoint: null,
+        self_efficacy: null,
+        overall: null
+      },
+      followup: {
+        participant_number: null,
+        session_number: '2',
+        phase: 'FollowUp',
+        condition: null,
+        anxiety_group: null,
+        checkpoint: null,
+        self_efficacy: null,
+        overall: null
+      }
+    }
+  };
+
+  return state;
+}
+
+async function postData(data, type) {
+  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "Cache-Control": "no-cache",
+    },
+    body: JSON.stringify(data)
+  });
+
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.message || 'Form submission error');
+  }
+  console.log('Form submitted successfully:', result);
+}
+
+async function putData(data, type) {
+  const state = getState();
+  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
+    method: "PUT",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "Cache-Control": "no-cache",
+    },
+    body: JSON.stringify(data)
+  });
+
+  const result = await response.json();
+  if (!response.ok) {
+    throw new Error(result.message || 'Form submission error');
+  }
+  setState(state);
+  console.log('Form submitted successfully:', result);
+}
+
+function savePageData(formId){
+  const form = document.getElementById(formId);
+  const state = getState();
+
+  if (formId === 's1baseForm-SPIN') {
+    
+    for (let i = 1; i <= 14; i++) {
+      state.dataForm.baseline.SPIN.push(form.querySelector(`[id^='s1base-SPIN-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.baseline, 'questionnaire');
+  } else if (formId === 's1baseForm-PSAS') {
+    console.log(state);
+    console.log(state.dataForm);
+    console.log(state.dataForm.baseline.PSAS);
+    for (let i = 1; i <= 17; i++) {
+      state.dataForm.baseline.PSAS.push(form.querySelector(`[id^='s1base-PSAS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.baseline, 'questionnaire');
+  } else if (formId === 's1baseForm-ROS') {
+    for (let i = 1; i <= 6; i++) {
+      state.dataForm.baseline.ROS.push(form.querySelector(`[id^='s1base-ROS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.baseline, 'questionnaire');
+  } else if (formId === 's1baseForm-condition') {
+    putData(state.dataForm.baseline, 'questionnaire');
+  } else if (formId === 's1preForm-SUDS') {
+    for (let i = 1; i <= 1; i++) {
+      state.dataForm.pre.SUDS = (form.querySelector(`[id^='s1pre-SUDS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.pre, 'questionnaire');
+  } else if (formId === 's1preForm-PSAS') {
+    for (let i = 1; i <= 17; i++) {
+      state.dataForm.pre.PSAS.push(form.querySelector(`[id^='s1pre-PSAS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.pre, 'questionnaire');
+  } else if (formId === 's1ch1Form-MSQ') {
+    for (let i = 1; i <= 5; i++) {
+      state.dataForm.ch1.MSQ.push(form.querySelector(`[id^='s1ch1-MSQ-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.ch1, 'questionnaire');
+  } else if (formId === 's1ch1Form-CEQ') {
+    for (let i = 1; i <= 12; i++) {
+      state.dataForm.ch1.CEQ.push(form.querySelector(`[id^='s1ch1-CEQ-q${i}-']:checked`).value);
+    }
+    state.dataComment.ch1.checkpoint = (form.querySelector('#s1ch1-Checkpoint').value);
+    setState(state);
+    putData(state.dataForm.ch1, 'questionnaire');
+    putData(state.dataComment.ch1, 'comment');
+  } else if (formId === 's1ch2Form-CEQ') {
+    for (let i = 1; i <= 12; i++) {
+      state.dataForm.ch2.CEQ.push(form.querySelector(`[id^='s1ch2-CEQ-q${i}-']:checked`).value);
+    }
+    state.dataComment.ch2.checkpoint = (form.querySelector('#s1ch2-Checkpoint').value);
+    setState(state);
+    putData(state.dataForm.ch2, 'questionnaire');
+    putData(state.dataComment.ch2, 'comment');
+  } else if (formId === 's1ch3Form-CEQ') {
+    for (let i = 1; i <= 12; i++) {
+      state.dataForm.ch3.CEQ.push(form.querySelector(`[id^='s1ch3-CEQ-q${i}-']:checked`).value);
+    }
+    state.dataComment.ch3.checkpoint = (form.querySelector('#s1ch3-Checkpoint').value);
+    setState(state);
+    putData(state.dataForm.ch3, 'questionnaire');
+    putData(state.dataComment.ch3, 'comment');
+  } else if (formId === 's1postVRForm-ROS') {
+    for (let i = 1; i <= 6; i++) {
+      state.dataForm.postvr.ROS.push(form.querySelector(`[id^='s1postVR-ROS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.baseline, 'questionnaire');
+  } else if (formId === 's1postVRForm-IEQ') {
+    for (let i = 1; i <= 21; i++) {
+      state.dataForm.postvr.IEQ.push(form.querySelector(`[id^='s1postVR-IEQ-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.postvr, 'questionnaire');
+  } else if (formId === 's1postForm-SUDS') {
+    for (let i = 1; i <= 1; i++) {
+      state.dataForm.post.SUDS = (form.querySelector(`[id^='s1post-SUDS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.post, 'questionnaire');
+  } else if (formId === 's1postForm-PSAS') {
+    for (let i = 1; i <= 17; i++) {
+      state.dataForm.post.PSAS.push(form.querySelector(`[id^='s1post-PSAS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.post, 'questionnaire');
+  } else if (formId === 's1postForm-SPIN') {
+    for (let i = 1; i <= 14; i++) {
+      state.dataForm.post.SPIN.push(form.querySelector(`[id^='s1post-SPIN-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.post, 'questionnaire');
+  } else if (formId === 's1postForm-SEQ') {
+    for (let i = 1; i <= 6; i++) {
+      state.dataForm.post.SEQ.push(form.querySelector(`[id^='s1post-SEQ-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.post, 'questionnaire');
+  }  else if (formId === 's1commentForm-selfefficacy') {
+    state.dataComment.post.self_efficacy = (form.querySelector('#s1comment-selfefficacy').value);
+    setState(state);
+    putData(state.dataComment.post, 'comment');
+  }  else if (formId === 's1commentForm-overall') {
+    state.dataComment.post.self_efficacy = (form.querySelector('#s1comment-overall').value);
+    setState(state);
+    putData(state.dataComment.post, 'comment');
+  } else if (formId === 's2Form-SPIN') {
+    for (let i = 1; i <= 14; i++) {
+      state.dataForm.followup.SPIN.push(form.querySelector(`[id^='s2-SPIN-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.followup, 'questionnaire');
+  } else if (formId === 's2Form-PSAS') {
+    for (let i = 1; i <= 17; i++) {
+      state.dataForm.followup.PSAS.push(form.querySelector(`[id^='s2-PSAS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.followup, 'questionnaire');
+  } else if (formId === 's2Form-selfefficacy') {
+    state.dataComment.followup.self_efficacy = (form.querySelector('#s2-selfefficacy').value);
+    setState(state);
+    putData(state.dataComment.followup, 'comment');
+  } else {
+    console.log('Invalid form id.')
+  }
+  console.log(`${formId} updated:`, getState());
+}
+
+const validateCellForm = (formId) => {
+  const form = document.getElementById(formId);
+  const questions = form.querySelectorAll(".form-question");
+  let isValid = true;
+
+  questions.forEach(question => {
+    const inputs = question.querySelectorAll("input[type=radio]");
+    const isQuestionValid = Array.from(inputs).some(input => input.checked);
+
+    if (!isQuestionValid) {
+      inputs.forEach(input => input.closest('ol').classList.add("error"));
+      isValid = false;
+    } else {
+      inputs.forEach(input => input.closest('ol').classList.remove("error"));
+    }
+  });
+
+  return isValid;
+};
+
+function handleNextPage(session, formId){
+  const form = document.getElementById(formId);
+  const state = getState();
+
+  if (formId.includes('SUDS') || formId.includes('MSQ') || formId.includes('EQ')) {
+    if (validateCellForm(formId)) {
+      if (formId.includes('CEQ')) {
+        if (form.checkValidity()) {
+          savePageData(formId);
+          showNextPage();
+        } else {
+          form.reportValidity();
+          form.querySelector('.form-submit-error').classList.add('active');
+        }
+      } else {
+        savePageData(formId);
+        showNextPage();
+      }
+    } else {
+      form.querySelector(".form-submit-error").classList.add("active");
+    }
+  } else {
+    if(form.checkValidity()){
+      savePageData(formId);
+      showNextPage();
+    } else {
+      form.reportValidity();
+      form.querySelector('.form-submit-error').classList.add('active');
+    }
+  }
+
+  
+}
+
+async function fetchLastRecord(participant, session) {
+  if (session === '1') {
+    try {
+      const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/comment/${participant}/${session}/Post`);
+      if (response.ok) {
+        const result = await response.json();
+        return result.records;
+      } else {
+        throw new Error('Failed to fetch records');
+      }
+    } catch (error) {
+      console.error('Error fetching records:', error);
+      return [];
+    }
+  } else {
+    try {
+      const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/comment/${participant}/${session}/FollowUp`);
+      if (response.ok) {
+        const result = await response.json();
+        return result.records;
+      } else {
+        throw new Error('Failed to fetch records');
+      }
+    } catch (error) {
+      console.error('Error fetching records:', error);
+      return [];
+    }
+  }
+}
+
+async function checkComplete(participant, session) {
+  const record = await fetchLastRecord(participant, session);
+  let exists;
+  console.log(record[0]);
+
+  if (session === '1') {
+    exists = record && record.participant_number === participant && record.session_number === session && record.overall;
+  } else {
+    exists = record && record.participant_number === participant && record.session_number === session && record.self_efficacy;
+  }
+  
+  if (exists) {
+    document.querySelector('.form-submit-error').classList.add('active');
+    return false;
+  } else {
+    document.querySelector('.form-submit-error').classList.remove('active');
+    return true;
+  }
+}
+
+async function toConfrim(session) {
+  let partInput = document.getElementById('participant');
+
+  // Chcek if participant number and session number already exsit in this phase
+  const validInfo = await checkComplete(partInput.value, session);
+  console.log(validInfo)
+  if(!partInput.checkValidity() || !validInfo){
+    console.log('no')
+    partInput.reportValidity();
+    document.querySelector('.form-submit-error').classList.add('active');
+  } else {
+    // Display user input
+    console.log('go')
+    document.getElementById('main-page').classList.remove('active');
+    document.getElementById(`s${session}-page`).classList.add('active');
+    document.getElementById(`s${session}Part-show`).innerText = `${partInput.value}`;
+  }
+  
+}
+
+function backMain(phase) {
+  document.getElementById(`s${phase}-page`).classList.remove('active');
+  document.getElementById('main-page').classList.add('active');
+}
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+function s1Start() {
+  const state = getState();
+  
+  // Save initial info
+  const partNum = document.getElementById('s1Part-show').innerText;
+  const SeNum = '1';
+  for (const key in state.dataForm) {
+    state.dataForm[key].participant_number = partNum;
+  }
+  for (const key in state.dataComment) {
+    state.dataComment[key].participant_number = partNum;
+  }
+  console.log('initial data updated', getState());
+
+  document.getElementById('s1-page').classList.remove('active');
+
+  // Confirm shuffled pages
+  const s1BaseShuffle = ['s1base-PSAS', 's1base-SPIN', 's1base-ROS'];
+  shuffle(s1BaseShuffle);
+  state.dataForm.baseline.PSAS_order = s1BaseShuffle.indexOf('s1base-PSAS') + 1;
+  state.dataForm.baseline.SPIN_order = s1BaseShuffle.indexOf('s1base-SPIN') + 1;
+  state.dataForm.baseline.ROS_order = s1BaseShuffle.indexOf('s1base-ROS') + 1;
+
+  const s1PostShuffle = ['s1post-PSAS', 's1post-SPIN']
+  shuffle(s1PostShuffle);
+  state.dataForm.post.PSAS_order = s1BaseShuffle.indexOf('s1base-PSAS') + 1;
+  state.dataForm.post.SPIN_order = s1BaseShuffle.indexOf('s1base-PSAS') + 1;
+
+  // Create a flat list of all pages in the shuffled order
+  const shuffledPages = [...s1BaseShuffle, 's1base-condition', 's1pre-recording', 's1pre-SUDS',
+    's1pre-PSAS', 's1pre-end', 's1ch1-MSQ', 's1ch1-question', 's1ch1-end', 's1ch2-question',
+    's1ch2-end', 's1ch3-question', 's1ch3-end', 's1postVR-ROS', 's1postVR-IEQ', 's1postVR-end',
+    's1post-recording', 's1post-SUDS', ...s1PostShuffle, 's1post-SEQ', 's1post-end', 
+    's1-selfefficacy', 's1-overall', 's1-submit'];
+
+  state.order = shuffledPages;
+  
+
+  for (const key in state.dataForm) {
+    postData(state.dataForm[key], 'questionnaire');
+  }
+  for (const key in state.dataComment) {
+    postData(state.dataComment[key], 'comment');
+  }
+
+  state.exists = true;
+  
+  setState(state);
+  // Display the first page
+  showNextPage();
+}
+
+function s2Start() {
+  const state = getState();
+
+  document.getElementById('s2-page').classList.remove('active');
+
+  // Confirm shuffled pages
+  const s2Shuffle = ['s2-SPIN', 's2-PSAS', 's2-SEQ'];
+  shuffle(s2Shuffle);
+  state.dataComment.followup.SPIN_order = s2Shuffle.indexOf('s2-SPIN') + 1;
+  state.dataComment.followup.PSAS_order = s2Shuffle.indexOf('s2-PSAS') + 1; 
+  state.dataComment.followup.SEQ_order = s2Shuffle.indexOf('s2-SEQ') + 1;
+
+  // Create a flat list of all pages in the shuffled order
+  const shuffledPages = [...s2Shuffle, 's2pre-end', 's2-selfefficacy', 's2-submit'];
+
+  state.order = shuffledPages;
+  state.exists = true;
+  setState(state);
+
+  // Display the first page
+  showNextPage();
+}
+
+function showNextPage() {
+  const state = getState();
+  const currentPageIndex = state.progress;
+  const shuffledPages = state.order;
+  
+  console.log(currentPageIndex);
+  console.log(shuffledPages);
+
+  if (currentPageIndex > 0) {
+    const previousPage = shuffledPages[currentPageIndex - 1];
+    document.getElementById(previousPage).classList.remove('active');
+  }
+
+  if (currentPageIndex < shuffledPages.length) {
+    const currentPage = shuffledPages[currentPageIndex];
+    document.getElementById(currentPage).classList.add('active');
+    displayProgressBar(currentPageIndex);
+    if (shuffledPages[currentPageIndex] === 's1base-condition') {
+      const SPIN = state.dataForm.baseline.SPIN;
+      const avg = SPIN.reduce((acc, num) => acc + num, 0) / 14;
+      if (avg <= 1.6) {
+        document.getElementById('level').innerText = 'L';
+      } else {
+        document.getElementById('level').innerText = 'H';
+      }
+      for (const key in state.dataForm) {
+        if (document.getElementById('level').innerText === 'L') {
+          state.dataForm[key].anxiety_group = 'Low';
+        } else {
+          state.dataForm[key].anxiety_group = 'High';
+        }
+      }
+    }
+
+    state.progress++;
+    setState(state);
+
+    if (currentPageIndex === shuffledPages.length) {
+      delState();
+    }
+  }
+}
+
+function showPreviousPage() {
+  const state = getState();
+  const currentPageIndex = state.progress;
+  const shuffledPages = state.order;
+
+  console.log(currentPageIndex);
+  console.log(shuffledPages);
+  console.log(shuffledPages[currentPageIndex]);
+  console.log(shuffledPages[0]);
+  if (currentPageIndex < 2) {
+    if (shuffledPages[0].includes('s1')){
+      const currentPage = shuffledPages[currentPageIndex - 1];
+      console.log(currentPage);
+      document.getElementById(currentPage).classList.remove('active');
+      document.getElementById('s1-progress-bar').classList.add('hidden');
+      document.getElementById('s1-page').classList.add('active');
+      state.progress--;
+      setState(state);
+    } else {
+      const currentPage = shuffledPages[currentPageIndex - 1];
+      document.getElementById(currentPage).classList.remove('active');
+      document.getElementById('s2-progress-bar').classList.add('hidden');
+      document.getElementById('s2-page').classList.add('active');
+      state.progress--;
+      setState(state);
+    }
+  } else {
+    const currentPage = shuffledPages[currentPageIndex - 1];
+    document.getElementById(currentPage).classList.remove('active');
+    const previousPage = shuffledPages[currentPageIndex - 2];
+    document.getElementById(previousPage).classList.add('active');
+    displayProgressBar(currentPageIndex - 2);
+    state.progress--;
+    setState(state);
+  }
+  closePopUp();
+}
+
+function openPopUp(condition) {
+  if (condition === 'con-forward') {
+    const popup = document.getElementById('forwardPopUp');
+    popup.classList.remove("hidden");
+  } else {
+    const popup = document.getElementById(`${condition}PopUp`);
+    popup.classList.remove("hidden");
+  }
+  
+}
+
+function closePopUp(condition) {
+  const popup = document.getElementById(`${condition}PopUp`);
+  popup.classList.add("hidden");
+  const inputs = popup.querySelectorAll("input");
+  inputs.forEach(input => {input.value="";});
+}
+
+function handlePopUp(condition) {
+  let passcode = 0;
+
+  if (condition ==='back') {
+    passcode = document.getElementById('passcode1').value;
+  } else {
+    passcode = document.getElementById('passcode2').value;
+  }
+  
+  if (passcode === '1357') {
+    closePopUp(condition);
+    if (condition === 'back') {
+      showPreviousPage();
+    } else {
+      if (condition === 'con-forward') {
+        const cond = document.getElementById('condition').value;
+        const state = getState();
+        for (const key in state.dataForm) {
+          state.dataForm[key].condition = cond;
+        }
+        for (const key in state.dataComment) {
+          state.dataComment[key].condition = cond;
+        }
+        setState(state);
+        savePageData('s1baseForm-condition');
+      }
+      showNextPage();
+    }
+  }
+}
+
+function startRec(phase){
+  // Start recording
+
+  // Start dountdown timer
+  startCountdown(`s1${phase}-countdownTimer`);
+  const btnStart = document.getElementById(`${phase}StartRec`);
+  const btnStop = document.getElementById(`${phase}StopRec`);
+  btnStart.innerText = "Restart";
+  btnStart.classList.add("hidden");
+  btnStop.classList.remove("hidden");
+}
+
+function stopRec(phase){
+  // Stop recording
+
+  // Stop countdown timer
+  clearInterval(timeInterval);
+  const btnStop = document.getElementById(`${phase}StopRec`);
+  const btnRes = document.getElementById(`${phase}StartRec`); 
+  const btnDown = document.getElementById(`${phase}DownRec`);
+  const btnNext = document.getElementById(`${phase}NextRec`);
+  btnStop.classList.add('hidden');
+  btnRes.classList.remove('hidden');
+  btnDown.classList.remove('hidden');
+  btnNext.classList.remove('hidden');
+}
+
+function downloadRec(){
+  // Download recording
+}
+
+function startCountdown(timer) {
+  const display = document.getElementById(timer);
+  let timeRemaining = 300;
+
+  function updateTimer() {
+    const min = Math.floor(timeRemaining / 60);
+    const sec = timeRemaining % 60;
+
+    display.textContent = `${min.toString().padStart(2, "0")}:${sec.toString().padStart(2, "0")}`;
+
+    if (timeRemaining <= 0) {
+      clearInterval(timeInterval);
+    } else {
+      timeRemaining--;
+    }
+  }
+
+  updateTimer();
+  timeInterval = setInterval(updateTimer, 1000);
+}
+
+function displayProgressBar(pageIndex) {
+  let data;
+  const state = getState();
+  const shuffledPages = state.order;
+  if (shuffledPages[0].includes('s1')){
+    if (pageIndex <= 3 && pageIndex >= 0){
+      data = 0;
+    } else if (pageIndex <= 7 && pageIndex > 3) {
+      data = 1;
+    } else if (pageIndex <= 10 && pageIndex > 7) {
+      data = 2;
+    } else if (pageIndex <= 12 && pageIndex > 10) {
+      data = 3;
+    } else if (pageIndex <= 14 && pageIndex > 12) {
+      data = 4;
+    } else if (pageIndex <= 17 && pageIndex > 14) {
+      data = 5;
+    } else if (pageIndex <= 25 && pageIndex > 17) {
+      data = 6;
+    } else if (pageIndex === 26) {
+      data = 7;
+    }
+    document.getElementById('s1-progress-bar').classList.remove('hidden');
+    document.getElementById('s1-progress-bar').setAttribute("data-progress", data);
+  } else {
+    document.getElementById('s2-progress-bar').classList.remove('hidden');
+    document.getElementById('s2-progress-bar').setAttribute("data-progress", pageIndex);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+
+
+  // Load the saved state or initialize a new state
+  const state = getState();
+  if (state.exists && state.progress === state.order.length) {
+    delState();
+  }
+  
+  console.log(state);
+
+  // Use the loaded state to set up the application
+  if (state.exists) {
+    document.getElementById('main-page').classList.remove('active');
+    displayProgressBar(state.progress - 1);
+    document.getElementById(state.order[state.progress - 1]).classList.add('active');
+    if (state.order[state.progress - 1] === 's1base-condition') {
+      const SPIN = state.dataForm.baseline.SPIN;
+      const avg = SPIN.reduce((acc, num) => acc + num, 0) / 14;
+      if (avg <= 1.6) {
+        document.getElementById('level').innerText = 'L';
+      } else {
+        document.getElementById('level').innerText = 'H';
+      }
+    }
+  }
+
+  const formTableCells = document.querySelectorAll(".form-table tr td:not(:first-child)");
+  const formQuestions = document.querySelectorAll(".form-questions .form-question ol li");
+
+  formTableCells.forEach(cell => {
+    cell.addEventListener("click", handleCellClick);
+    cell.addEventListener("touchstart", handleCellClick);
+  });
+
+  formQuestions.forEach(question => {
+    question.addEventListener("click", handleQuestionClick);
+    question.addEventListener("touchstart", handleQuestionClick);
+  });
+
+  function handleCellClick(event) {
+    const cell = event.currentTarget;
+    const row = cell.closest("tr");
+    const form = cell.closest("form");
+
+    row.classList.remove("error");
+    row.querySelectorAll("input[type=radio].error").forEach(input => {
+      input.classList.remove("error");
+    });
+    cell.querySelector("input[type=radio]").checked = true;
+    if (!form.querySelector("input[type=radio].error")) {
+      form.querySelector(".form-submit-error").classList.remove("active");
+    }
+  }
+
+  function handleQuestionClick(event) {
+    const question = event.currentTarget;
+    const listItem = question.closest("li");
+    const list = question.closest("ol");
+    const form = question.closest("form");
+
+    list.querySelectorAll("li").forEach(li => {
+      li.classList.remove("active");
+    });
+    list.classList.remove("error");
+    list.querySelectorAll("input[type=radio].error").forEach(input => {
+      input.classList.remove("error");
+    });
+    listItem.classList.add("active");
+    question.querySelector("input[type=radio]").checked = true;
+    if (!form.querySelector("input[type=radio].error")) {
+      form.querySelector(".form-submit-error").classList.remove("active");
+    }
+  }
+});
