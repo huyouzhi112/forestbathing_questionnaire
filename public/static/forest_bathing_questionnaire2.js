@@ -1,4 +1,7 @@
 let timeInterval;
+let mediaRecorder;
+let audioChunks = [];
+let recordingTime = 300;
 
 function setState(state) {
   window.localStorage.setItem("__FOREST_BATHING_STATE", JSON.stringify(state));
@@ -47,6 +50,7 @@ function initState() {
         participant_number: null,
         session_number: '1',
         phase: 'Pre',
+        sequence: 1,
         condition: null,
         anxiety_group: null,
         SPIN: [],
@@ -147,6 +151,7 @@ function initState() {
         participant_number: null,
         session_number: '1',
         phase: 'Post',
+        sequence: 1,
         condition: null,
         anxiety_group: null,
         SPIN: [],
@@ -437,7 +442,6 @@ const validateCellForm = (formId) => {
 
 function handleNextPage(session, formId){
   const form = document.getElementById(formId);
-  const state = getState();
 
   if (formId.includes('SUDS') || formId.includes('MSQ') || formId.includes('EQ')) {
     if (validateCellForm(formId)) {
@@ -756,20 +760,40 @@ function handlePopUp(condition) {
   }
 }
 
-function startRec(phase){
+async function startRec(phase){
   // Start recording
+  try{
+    // Reset data
+    audioChunks = [];
 
-  // Start dountdown timer
-  startCountdown(`s1${phase}-countdownTimer`);
-  const btnStart = document.getElementById(`${phase}StartRec`);
-  const btnStop = document.getElementById(`${phase}StopRec`);
-  btnStart.innerText = "Restart";
-  btnStart.classList.add("hidden");
-  btnStop.classList.remove("hidden");
+    // Get microphone permission and audio stream
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = (e) => {
+      audioChunks.push(e.data);
+    }
+    mediaRecorder.start();
+
+    // Start countdown timer
+    startCountdown(`s1${phase}-countdownTimer`);
+    const btnStart = document.getElementById(`${phase}StartRec`);
+    const btnStop = document.getElementById(`${phase}StopRec`);
+    btnStart.innerText = "Restart";
+    btnStart.classList.add("hidden");
+    btnStop.classList.remove("hidden");
+
+  } catch(error){
+    console.error('Error starting recording:', error);
+    alert('Could not access microphone. Please check your permissions.');
+  }
 }
 
 function stopRec(phase){
   // Stop recording
+  if (mediaRecorder && mediaRecorder.state !== 'inactive'){
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(track => track.stop());
+  }
 
   // Stop countdown timer
   clearInterval(timeInterval);
@@ -783,8 +807,27 @@ function stopRec(phase){
   btnNext.classList.remove('hidden');
 }
 
-function downloadRec(){
+function downloadRec(phase){
   // Download recording
+  if (audioChunks.length == 0){
+    alert('No recording to download.');
+    return;
+  }
+
+  const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+  const url = URL.createObjectURL(audioBlob);
+  const a = document.createElement('a');
+  document.body.appendChild(a);
+  a.style = 'display: none';
+  a.href = url;
+  a.download = `${dataForm[phase].participant_number}_${phase}_${new Date().toISOString()}_${dataForm[phase].sequence}.wav`;
+  a.click();
+  dataForm[phase].sequence ++;
+
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}, 0);
 }
 
 function startCountdown(timer) {
