@@ -340,7 +340,7 @@ $(document).ready(async function () {
   if (fetchNewQuestionnaireButton) {
     fetchNewQuestionnaireButton.addEventListener('click', async () => {
       try {
-        const body = await noBodyPostData("forest_bathing/newquestionnaire/questionnaire", "GET");
+        const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire", "GET");
         body.data.sort((a, b) => {
           const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
           return dateDiff
@@ -356,7 +356,7 @@ $(document).ready(async function () {
   if (fetchCommentButton) {
     fetchCommentButton.addEventListener('click', async () => {
       try {
-        const body = await noBodyPostData("forest_bathing/newquestionnaire/comment", "GET");
+        const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET");
         body.data.sort((a, b) => {
           const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
           return dateDiff
