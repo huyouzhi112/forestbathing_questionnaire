@@ -58,7 +58,16 @@ const SearchDropdown = ({
         onFocus={() => setShowDropdown(true)}
       />
       {showDropdown && filteredItems.length > 0 && (
-        <div className="position-absolute w-full bg-white border rounded-md shadow-lg mt-1 max-h-60 overflow-auto z-50" style={{ top: '40px', left: 0, right: 0 }}>
+        <div className="position-absolute w-full bg-white border rounded-md shadow-lg mt-1 max-h-60 overflow-auto" 
+          style={{ 
+            top: '100%', // Change from fixed 40px to 100%
+            left: 0,
+            right: 0,
+            zIndex: 1050, // Increased z-index to prevent overlap
+            position: 'absolute',
+            backgroundColor: '#fff',
+            marginTop: '-10px' // Negative margin to move up slightly
+          }}>
           {filteredItems.map((item) => (
             <div
               key={item.id}

@@ -6,7 +6,7 @@ export default function AddMedia(props) {
     const [name, setName] = useState("");
     const [type, setType] = useState("");
     const [description, setDescription] = useState("");
-    const [s3Url, setS3Url] = useState("");
+    const [s3Uri, setS3Uri] = useState("");
     const [regions, setRegions] = useState([]);
     const [selectedRegion, setSelectedRegion] = useState("");
     const [tags, setTags] = useState([]);
@@ -76,7 +76,7 @@ export default function AddMedia(props) {
     // Add Media
     const handleAddMedia = async (e) => {
         e.preventDefault();
-        if (!name || !type || !s3Url) {
+        if (!name || !type || !s3Uri) {
             alert("Please fill in all required fields.");
             return;
         }
@@ -85,7 +85,7 @@ export default function AddMedia(props) {
             name,
             type,
             description,
-            s3Url,
+            s3Uri,
             regionId: selectedRegion?.id,
             tags: selectedTags,
         };
@@ -102,7 +102,7 @@ export default function AddMedia(props) {
                 setName("");
                 setType("");
                 setDescription("");
-                setS3Url("");
+                setS3Uri("");
                 setSelectedRegion("");
                 setSelectedTags([]);
                 if (type === "image") {
@@ -180,12 +180,35 @@ export default function AddMedia(props) {
                     {/* Media Fields */}
                     <input type="text" className="form-control mb-3" placeholder="Media Name" value={name} onChange={(e) => setName(e.target.value)} required />
                     <select className="form-control mb-3" value={type} onChange={(e) => setType(e.target.value)} required>
+                        <option value="">Select Type</option>
                         <option value="video">video</option>
                         <option value="image">image</option>
                         <option value="audio">audio</option>
                     </select>
                     <textarea className="form-control mb-3" placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
-                    <input type="url" className="form-control mb-3" placeholder="S3 URL" value={s3Url} onChange={(e) => setS3Url(e.target.value)} required />
+                    <input
+                        type="text"
+                        className="form-control mb-3"
+                        placeholder="S3 URI(e.g. s3://bucket/path/to/file)"
+                        value={s3Uri}
+                        onChange={(e) => setS3Uri(e.target.value)}
+                        pattern="s3://.*"
+                        title="Must be a valid S3 URI starting with s3://"
+                        required
+                    />
+
+                    {/* Poster Selection - Only visible for video type */}
+                    {type !== "image" && (
+                        <div className="mb-3">
+                            <SearchDropdown
+                                placeholder="Select Poster Image"
+                                items={posters}
+                                displayField="name"
+                                selected={selectedPoster}
+                                onSelect={setSelectedPoster}
+                            />
+                        </div>
+                    )}
 
                     {/* Region */}
                     <SearchDropdown
