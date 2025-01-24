@@ -342,7 +342,7 @@ $(document).ready(async function () {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire", "GET");
         body.data.sort((a, b) => {
-          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
+          const dateDiff = new Date(b.created_at) - new Date(a.created_at);
           return dateDiff
       });
         createCSV(createTitles(global.cognitive_centivizer, "ForestNewQuestionnaire"), body.data, "ForestNewQuestionnaire.csv");
@@ -358,10 +358,35 @@ $(document).ready(async function () {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET");
         body.data.sort((a, b) => {
-          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
+          
+          const dateDiff = new Date(b.created_at) - new Date(a.created_at);
           return dateDiff
       });
         createCSV(createTitles(global.cognitive_centivizer, "ForestComment"), body.data, "ForestComment.csv");
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const fetchCopiesLowButton = document.getElementById('fetchCopiesLowButton');
+  if (fetchCopiesLowButton) {
+    fetchCopiesLowButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/copies_low", "GET");
+        createCSV(createTitles(global.cognitive_centivizer, "ForestCopiesLow"), body.data, "ForestCopiesLow.csv");
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const fetchCopiesHighButton = document.getElementById('fetchCopiesHighButton');
+  if (fetchCopiesHighButton) {
+    fetchCopiesHighButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/copies_high", "GET");
+        createCSV(createTitles(global.cognitive_centivizer, "ForestCopies"), body.data, "ForestCopiesHigh.csv");
       } catch (e) {
         console.log(e)
       }
