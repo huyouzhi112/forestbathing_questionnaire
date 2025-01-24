@@ -195,9 +195,9 @@ $(document).ready(async function () {
   if (viewNewQuestionnaireButton) {
     viewNewQuestionnaireButton.addEventListener('click', async () => {
       try {
-        const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET");
+        const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire", "GET");
         body.data.sort((a, b) => {
-          const dateDiff = new Date(b.participant_number) - new Date(a.participant_number);
+          const dateDiff = new Date(b.created_at) - new Date(a.created_at);
           return dateDiff
         })
         displayData(body.data)
@@ -211,11 +211,35 @@ $(document).ready(async function () {
   if (viewCommentButton) {
     viewCommentButton.addEventListener('click', async () => {
       try {
-        const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire", "GET");
+        const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET");
         body.data.sort((a, b) => {
-          const dateDiff = new Date(b.participant_number) - new Date(a.participant_number);
+          const dateDiff = new Date(b.created_at) - new Date(a.created_at);
           return dateDiff
       });
+        displayData(body.data)
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const viewCopiesLowButton = document.getElementById('viewCopiesLowButton');
+  if (viewCopiesLowButton) {
+    viewCopiesLowButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/copies_low", "GET");
+        displayData(body.data)
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const viewCopiesHighButton = document.getElementById('viewCopiesHighButton');
+  if (viewCopiesHighButton) {
+    viewCopiesHighButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/copies_high", "GET");
         displayData(body.data)
       } catch (e) {
         console.log(e)

@@ -514,6 +514,7 @@ function createTitles(entity_type, study, studyId = null) {
                 checkpoint: "checkpoint",
                 self_efficacy: "self_efficacy",
                 overall: "overall",
+                created_at: "created_at",
             }
         }else if (study === "ForestNewQuestionnaire") {
             return {
@@ -535,6 +536,14 @@ function createTitles(entity_type, study, studyId = null) {
                 PSAS_order: "PSAS_order",
                 ROS_order: "ROS_order",
                 SEQ_order: "SEQ_order",
+                created_at: "created_at",
+            }
+        }else if (study === "ForestCopies") {
+            return {
+                id: "id",
+                combination: "combination",
+                max_selections: "max_selections",
+                current_selections: "current_selections",
             }
         }else if (study === "ForestSettings") {
             return {
