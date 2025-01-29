@@ -50,7 +50,7 @@ function initState() {
         participant_number: null,
         session_number: '1',
         phase: 'Pre',
-        sequence: 1,
+        sequence: 0,
         condition: null,
         anxiety_group: null,
         SPIN: [],
@@ -106,7 +106,7 @@ function initState() {
         PSAS_order: null,
         ROS_order: null,
         SEQ_order: null
-      }, 
+      },
       ch3: {
         participant_number: null,
         session_number: '1',
@@ -151,7 +151,7 @@ function initState() {
         participant_number: null,
         session_number: '1',
         phase: 'Post',
-        sequence: 1,
+        sequence: 0,
         condition: null,
         anxiety_group: null,
         SPIN: [],
@@ -282,7 +282,7 @@ async function putData(data, type) {
   console.log('Form submitted successfully:', result);
 }
 
-function savePageData(formId){
+function savePageData(formId) {
   const form = document.getElementById(formId);
   const state = getState();
 
@@ -311,27 +311,27 @@ function savePageData(formId){
     console.log('condition point reach');
     const cond = document.getElementById('condition').value;
     console.log('input condition', cond)
-        for (const key in state.dataForm) {
-          state.dataForm[key].condition = cond;
-        }
-        for (const key in state.dataComment) {
-          state.dataComment[key].condition = cond;
-        }
-        for (const key in state.dataForm) {
-          if (document.getElementById('level').innerText === 'L') {
-            state.dataForm[key].anxiety_group = 'Low';
-          } else {
-            state.dataForm[key].anxiety_group = 'High';
-          }
-        }
-        for (const key in state.dataComment) {
-          if (document.getElementById('level').innerText === 'L') {
-            state.dataComment[key].anxiety_group = 'Low';
-          } else {
-            state.dataComment[key].anxiety_group = 'High';
-          }
-        }
-        putData(state.dataForm.baseline, 'questionnaire');
+    for (const key in state.dataForm) {
+      state.dataForm[key].condition = cond;
+    }
+    for (const key in state.dataComment) {
+      state.dataComment[key].condition = cond;
+    }
+    for (const key in state.dataForm) {
+      if (document.getElementById('level').innerText === 'L') {
+        state.dataForm[key].anxiety_group = 'Low';
+      } else {
+        state.dataForm[key].anxiety_group = 'High';
+      }
+    }
+    for (const key in state.dataComment) {
+      if (document.getElementById('level').innerText === 'L') {
+        state.dataComment[key].anxiety_group = 'Low';
+      } else {
+        state.dataComment[key].anxiety_group = 'High';
+      }
+    }
+    putData(state.dataForm.baseline, 'questionnaire');
     setState(state);
   } else if (formId === 's1preForm-SUDS') {
     for (let i = 1; i <= 1; i++) {
@@ -421,11 +421,11 @@ function savePageData(formId){
     }
     setState(state);
     putData(state.dataForm.post, 'questionnaire');
-  }  else if (formId === 's1commentForm-selfefficacy') {
+  } else if (formId === 's1commentForm-selfefficacy') {
     state.dataComment.post.self_efficacy = (form.querySelector('#s1comment-selfefficacy').value);
     setState(state);
     putData(state.dataComment.post, 'comment');
-  }  else if (formId === 's1commentForm-overall') {
+  } else if (formId === 's1commentForm-overall') {
     state.dataComment.post.overall = (form.querySelector('#s1comment-overall').value);
     setState(state);
     putData(state.dataComment.post, 'comment');
@@ -480,7 +480,7 @@ const validateCellForm = (formId) => {
   return isValid;
 };
 
-async function handleNextPage(session, formId){
+async function handleNextPage(session, formId) {
   const form = document.getElementById(formId);
 
   if (formId.includes('SUDS') || formId.includes('MSQ') || formId.includes('EQ')) {
@@ -505,7 +505,7 @@ async function handleNextPage(session, formId){
       form.querySelector(".form-submit-error").classList.add("active");
     }
   } else {
-    if(form.checkValidity()){
+    if (form.checkValidity()) {
       await savePageData(formId);
       const state = getState();
       console.log('update state now', state);
@@ -516,7 +516,7 @@ async function handleNextPage(session, formId){
     }
   }
 
-  
+
 }
 
 async function fetchLastRecord(participant, session) {
@@ -552,12 +552,12 @@ async function fetchLastRecord(participant, session) {
 async function fetchInfoS2(participant) {
   try {
     const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/questionnaire/${participant}/1/Baseline`);
-      if (response.ok) {
-        const result = await response.json();
-        return {anxiety_group: result.data.anxiety_group, condition: result.data.condition};
-      } else {
-        throw new Error('Failed to fetch records');
-      }
+    if (response.ok) {
+      const result = await response.json();
+      return { anxiety_group: result.data.anxiety_group, condition: result.data.condition };
+    } else {
+      throw new Error('Failed to fetch records');
+    }
   } catch (error) {
     console.error('Error fetching Info:', error);
     return {};
@@ -574,7 +574,7 @@ async function checkComplete(participant, session) {
   } else {
     exists = record && record.participant_number === participant && record.session_number === session && record.self_efficacy;
   }
-  
+
   if (exists) {
     document.querySelector('.form-submit-error').classList.add('active');
     return false;
@@ -590,7 +590,7 @@ async function toConfrim(session) {
   // Chcek if participant number and session number already exsit in this phase
   const validInfo = await checkComplete(partInput.value, session);
   console.log(validInfo)
-  if(!partInput.checkValidity() || !validInfo){
+  if (!partInput.checkValidity() || !validInfo) {
     console.log('no')
     partInput.reportValidity();
     document.querySelector('.form-submit-error').classList.add('active');
@@ -601,7 +601,7 @@ async function toConfrim(session) {
     document.getElementById(`s${session}-page`).classList.add('active');
     document.getElementById(`s${session}Part-show`).innerText = `${partInput.value}`;
   }
-  
+
 }
 
 function backMain(phase) {
@@ -618,7 +618,7 @@ function shuffle(array) {
 
 function s1Start() {
   const state = getState();
-  
+
   // Save initial info
   const partNum = document.getElementById('s1Part-show').innerText;
   for (const key in state.dataForm) {
@@ -646,11 +646,11 @@ function s1Start() {
   const shuffledPages = [...s1BaseShuffle, 's1base-condition', 's1pre-recording', 's1pre-SUDS',
     's1pre-PSAS', 's1pre-end', 's1ch1-MSQ', 's1ch1-question', 's1ch1-end', 's1ch2-question',
     's1ch2-end', 's1ch3-question', 's1ch3-end', 's1postVR-ROS', 's1postVR-IEQ', 's1postVR-end',
-    's1post-recording', 's1post-SUDS', ...s1PostShuffle, 's1post-SEQ', 's1post-end', 
+    's1post-recording', 's1post-SUDS', ...s1PostShuffle, 's1post-SEQ', 's1post-end',
     's1-selfefficacy', 's1-overall', 's1-submit'];
 
   state.order = shuffledPages;
-  
+
   for (const key in state.dataForm) {
     postData(state.dataForm[key], 'questionnaire');
   }
@@ -659,7 +659,7 @@ function s1Start() {
   }
 
   state.exists = true;
-  
+
   setState(state);
   // Display the first page
   showNextPage();
@@ -676,14 +676,14 @@ async function s2Start() {
   state.dataComment.followup.participant_number = partNum;
   state.dataComment.followup.anxiety_group = info.anxiety_group;
   state.dataComment.followup.condition = info.condition;
-  
+
   document.getElementById('s2-page').classList.remove('active');
 
   // Confirm shuffled pages
   const s2Shuffle = ['s2-SPIN', 's2-PSAS', 's2-SEQ'];
   shuffle(s2Shuffle);
   state.dataForm.followup.SPIN_order = s2Shuffle.indexOf('s2-SPIN') + 1;
-  state.dataForm.followup.PSAS_order = s2Shuffle.indexOf('s2-PSAS') + 1; 
+  state.dataForm.followup.PSAS_order = s2Shuffle.indexOf('s2-PSAS') + 1;
   state.dataForm.followup.SEQ_order = s2Shuffle.indexOf('s2-SEQ') + 1;
 
   // Create a flat list of all pages in the shuffled order
@@ -702,39 +702,39 @@ function showNextPage() {
     const state = getState();
     const currentPageIndex = state.progress;
     const shuffledPages = state.order;
-  
+
     console.log('PAGE PAST', currentPageIndex);
     console.log('PAGE LIST', shuffledPages);
     console.log('CURRENT STATE', state);
 
-  if (currentPageIndex > 0) {
-    const previousPage = shuffledPages[currentPageIndex - 1];
-    document.getElementById(previousPage).classList.remove('active');
-  }
+    if (currentPageIndex > 0) {
+      const previousPage = shuffledPages[currentPageIndex - 1];
+      document.getElementById(previousPage).classList.remove('active');
+    }
 
-  if (currentPageIndex < shuffledPages.length) {
-    console.log('now we need to add progress!!!', state.progress+1)
-    const currentPage = shuffledPages[currentPageIndex];
-    document.getElementById(currentPage).classList.add('active');
-    displayProgressBar(currentPageIndex);
-    if (shuffledPages[currentPageIndex] === 's1base-condition') {
-      const SPIN = state.dataForm.baseline.SPIN;
-      const avg = SPIN.reduce((acc, num) => acc + num, 0) / 14;
-      if (avg <= 1.6) {
-        document.getElementById('level').innerText = 'L';
-      } else {
-        document.getElementById('level').innerText = 'H';
+    if (currentPageIndex < shuffledPages.length) {
+      console.log('now we need to add progress!!!', state.progress + 1)
+      const currentPage = shuffledPages[currentPageIndex];
+      document.getElementById(currentPage).classList.add('active');
+      displayProgressBar(currentPageIndex);
+      if (shuffledPages[currentPageIndex] === 's1base-condition') {
+        const SPIN = state.dataForm.baseline.SPIN;
+        const avg = SPIN.reduce((acc, num) => acc + num, 0) / 14;
+        if (avg <= 1.6) {
+          document.getElementById('level').innerText = 'L';
+        } else {
+          document.getElementById('level').innerText = 'H';
+        }
+      }
+
+      state.progress++;
+      console.log('add here!!!')
+      setState(state);
+
+      if (currentPageIndex === shuffledPages.length) {
+        delState();
       }
     }
-
-    state.progress++;
-    console.log('add here!!!')
-    setState(state);
-
-    if (currentPageIndex === shuffledPages.length) {
-      delState();
-    }
-  }
   } catch (error) {
     console.error("Error in SHOWNEXT", error)
   }
@@ -748,7 +748,7 @@ function showPreviousPage() {
   console.log('PAGE PAST', currentPageIndex);
   console.log('PAGE LIST', shuffledPages);
   if (currentPageIndex < 2) {
-    if (shuffledPages[0].includes('s1')){
+    if (shuffledPages[0].includes('s1')) {
       const currentPage = shuffledPages[currentPageIndex - 1];
       console.log('PAGE PAST', currentPage);
       document.getElementById(currentPage).classList.remove('active');
@@ -795,25 +795,25 @@ function openPopUp(condition) {
     const popup = document.getElementById(`${condition}PopUp`);
     popup.classList.remove("hidden");
   }
-  
+
 }
 
 function closePopUp(condition) {
   const popup = document.getElementById(`${condition}PopUp`);
   popup.classList.add("hidden");
   const inputs = popup.querySelectorAll("input");
-  inputs.forEach(input => {input.value="";});
+  inputs.forEach(input => { input.value = ""; });
 }
 
 async function handlePopUp(condition) {
   let passcode = 0;
 
-  if (condition ==='back') {
+  if (condition === 'back') {
     passcode = document.getElementById('passcode1').value;
   } else {
     passcode = document.getElementById('passcode2').value;
   }
-  
+
   if (passcode === '1357') {
     closePopUp(condition);
     if (condition === 'back') {
@@ -833,9 +833,10 @@ async function handlePopUp(condition) {
   }
 }
 
-async function startRec(phase){
+async function startRec(phase) {
   // Start recording
-  try{
+  try {
+    const state = getState();
     // Reset data
     audioChunks = [];
 
@@ -852,18 +853,24 @@ async function startRec(phase){
     const btnStart = document.getElementById(`${phase}StartRec`);
     const btnStop = document.getElementById(`${phase}StopRec`);
     btnStart.innerText = "Restart";
+    
+    // Update sequence number in state
+    if (phase === 'pre' || phase === 'post') {
+      state.dataForm[phase].sequence++;
+      setState(state);
+    }
     btnStart.classList.add("hidden");
     btnStop.classList.remove("hidden");
 
-  } catch(error){
+  } catch (error) {
     console.error('Error starting recording:', error);
     alert('Could not access microphone. Please check your permissions.');
   }
 }
 
-function stopRec(phase){
+function stopRec(phase) {
   // Stop recording
-  if (mediaRecorder && mediaRecorder.state !== 'inactive'){
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
     mediaRecorder.stop();
     mediaRecorder.stream.getTracks().forEach(track => track.stop());
   }
@@ -871,7 +878,7 @@ function stopRec(phase){
   // Stop countdown timer
   clearInterval(timeInterval);
   const btnStop = document.getElementById(`${phase}StopRec`);
-  const btnRes = document.getElementById(`${phase}StartRec`); 
+  const btnRes = document.getElementById(`${phase}StartRec`);
   const btnDown = document.getElementById(`${phase}DownRec`);
   const btnNext = document.getElementById(`${phase}NextRec`);
   btnStop.classList.add('hidden');
@@ -880,27 +887,39 @@ function stopRec(phase){
   btnNext.classList.remove('hidden');
 }
 
-function downloadRec(phase){
+function downloadRec(phase) {
   // Download recording
-  if (audioChunks.length == 0){
+  if (audioChunks.length == 0) {
     alert('No recording to download.');
     return;
   }
 
+  const state = getState();
+  if (!state.dataForm[phase]) {
+    alert('Invalid phase specified');
+    return;
+  }
+
+  console.log("start download");
   const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
   const url = URL.createObjectURL(audioBlob);
   const a = document.createElement('a');
   document.body.appendChild(a);
   a.style = 'display: none';
   a.href = url;
-  a.download = `${dataForm[phase].participant_number}_${phase}_${new Date().toISOString()}_${dataForm[phase].sequence}.wav`;
+
+
+  const sequence = state.dataForm[phase].sequence || 0;
+  // Create filename using state data
+  a.download = `${state.dataForm[phase].participant_number}_${phase}_${new Date().toLocaleDateString()}_${sequence.toString()}.wav`;
   a.click();
-  dataForm[phase].sequence ++;
+
+  
 
   setTimeout(() => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-}, 0);
+  }, 0);
 }
 
 function startCountdown(timer) {
@@ -928,8 +947,8 @@ function displayProgressBar(pageIndex) {
   let data;
   const state = getState();
   const shuffledPages = state.order;
-  if (shuffledPages[0].includes('s1')){
-    if (pageIndex <= 3 && pageIndex >= 0){
+  if (shuffledPages[0].includes('s1')) {
+    if (pageIndex <= 3 && pageIndex >= 0) {
       data = 0;
     } else if (pageIndex <= 7 && pageIndex > 3) {
       data = 1;
@@ -962,7 +981,7 @@ document.addEventListener("DOMContentLoaded", function () {
   if (state.exists && state.progress === state.order.length) {
     delState();
   }
-  
+
   console.log('STATE IS READY', state);
 
   // Use the loaded state to set up the application
@@ -985,7 +1004,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }
     }
-    
+
   }
 
   const formTableCells = document.querySelectorAll(".form-table tr td:not(:first-child)");
