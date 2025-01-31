@@ -2,6 +2,8 @@ let timeInterval;
 let mediaRecorder;
 let audioChunks = [];
 let recordingTime = 300;
+let fileName = '';
+let audioBlob = null;
 
 function setState(state) {
   window.localStorage.setItem("__FOREST_BATHING_STATE", JSON.stringify(state));
@@ -833,6 +835,72 @@ async function handlePopUp(condition) {
   }
 }
 
+function setFileName(phase){
+  const state = getState();
+  const sequence = state.dataForm[phase].sequence || 0;
+  const now = new Date();
+  const formattedDate = now.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).replace(/[\/:]/g, '');
+
+  fileName = `${state.dataForm[phase].participant_number}_${phase}_${formattedDate}_${sequence}`;
+  console.log('filename:', fileName);
+}
+
+async function sendAudioData(phase) {
+  const state = getState();
+  setFileName(phase);
+  const globalData = {
+    participant: state.dataForm[phase].participant_number,
+    session: state.dataForm[phase].session_number,
+    checkpoint: "non_forest",
+    filename: fileName+".wav",
+  }
+  // const formData = new FormData();
+  // formData.append('participant', state.dataForm[phase].participant_number);
+  // formData.append('session', state.dataForm[phase].session_number);
+  // formData.append('checkpoint', "0");
+  // formData.append('filename', fileName);
+  // for (let pair of formData.entries()) {
+  //   console.log(pair[0] + ': ' + pair[1]); 
+  // }
+
+  const url = "https://api.braintagger.com/api/forest_bathing/uploadS3File/get-upload-url";
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(globalData),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to obtain upload URL. HTTP error! status: ${response.status}`);
+  }
+
+  const result = await response.json();
+  audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+  uploadUrl = result.uploadUrl;
+  try {
+    
+    const response = await fetch(uploadUrl, {
+      method: 'PUT',
+      body: audioBlob,
+      mode: 'no-cors',
+    });
+
+    if (!response.ok) {
+      throw new Error(`Upload failed with status: ${response.status}`);
+    }
+    console.log("Audio file uploaded successfully!");
+    return true;
+  } catch (error) {
+    console.error("Failed to upload audio:", error);
+    return false;
+  }
+}
+
 async function startRec(phase) {
   // Start recording
   try {
@@ -868,7 +936,7 @@ async function startRec(phase) {
   }
 }
 
-function stopRec(phase) {
+async function stopRec(phase) {
   // Stop recording
   if (mediaRecorder && mediaRecorder.state !== 'inactive') {
     mediaRecorder.stop();
@@ -885,6 +953,12 @@ function stopRec(phase) {
   btnRes.classList.remove('hidden');
   btnDown.classList.remove('hidden');
   btnNext.classList.remove('hidden');
+  const state = getState();
+  if (!state.dataForm[phase]) {
+    alert('Invalid phase specified');
+    return;
+  }
+  await sendAudioData(phase);
 }
 
 function downloadRec(phase) {
@@ -901,20 +975,14 @@ function downloadRec(phase) {
   }
 
   console.log("start download");
-  const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
   const url = URL.createObjectURL(audioBlob);
   const a = document.createElement('a');
   document.body.appendChild(a);
   a.style = 'display: none';
   a.href = url;
 
-
-  const sequence = state.dataForm[phase].sequence || 0;
-  // Create filename using state data
-  a.download = `${state.dataForm[phase].participant_number}_${phase}_${new Date().toLocaleDateString()}_${sequence.toString()}.wav`;
+  a.download = `${fileName}.wav`;
   a.click();
-
-  
 
   setTimeout(() => {
     document.body.removeChild(a);

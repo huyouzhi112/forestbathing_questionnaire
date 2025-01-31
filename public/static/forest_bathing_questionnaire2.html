@@ -14,6 +14,7 @@
       type="text/css"
       href="/static/forest_bathing_questionnaire2.css"
     />
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/additional-methods.min.js"></script>
@@ -2521,7 +2522,7 @@
             05:00
           </div>
           <div style="display: flex; justify-content: center; gap: 10px;">
-            <button id="preDownRec" class="btn hidden" type="submit" onclick="downloadRec('pre')">
+            <button id="preDownRec" class="btn hidden" type="submit" onclick="downloadRec()">
               Download
             </button>
             <button id="preNextRec" class="btn hidden" type="submit" onclick="showNextPage()">
@@ -8260,7 +8261,7 @@
             05:00
           </div>
           <div style="display: flex; justify-content: center; gap: 10px;">
-            <button id="postDownRec" class="btn hidden" type="submit" onclick="downloadRec('post')">
+            <button id="postDownRec" class="btn hidden" type="submit" onclick="downloadRec()">
               Download
             </button>
             <button id="postNextRec" class="btn hidden" type="submit" onclick="showNextPage()">
