@@ -20,7 +20,7 @@ const MediaViewer = ({ s3Uri, type, className = '', style = {}, token }) => {
                         'Content-Type': 'application/json',
                         Authorization: token,
                     },
-                    body: JSON.stringify({ s3Uri: s3Uri, type: "get" }),
+                    body: JSON.stringify({ s3Uri: s3Uri, opType: "get" }),
                 });
 
                 if (!response.ok) {
@@ -28,6 +28,7 @@ const MediaViewer = ({ s3Uri, type, className = '', style = {}, token }) => {
                 }
 
                 const { signedUrl } = await response.json();
+                console.log('Signed URL:', signedUrl);
                 setMediaUrl(signedUrl);
                 setError(null);
             } catch (err) {
@@ -81,7 +82,7 @@ const MediaViewer = ({ s3Uri, type, className = '', style = {}, token }) => {
             return <img src={mediaUrl} alt="Preview" {...commonProps} />;
         case 'video':
             return (
-                <video {...commonProps} controls>
+                <video {...commonProps} controls controlsList="nodownload">
                     <source src={mediaUrl} type="video/mp4" />
                     Your browser does not support the video tag.
                 </video>

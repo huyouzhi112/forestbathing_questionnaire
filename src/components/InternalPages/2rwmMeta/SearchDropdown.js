@@ -57,28 +57,34 @@ const SearchDropdown = ({
         onChange={handleSearchChange}
         onFocus={() => setShowDropdown(true)}
       />
-      {showDropdown && filteredItems.length > 0 && (
+      {showDropdown && (
         <div className="position-absolute w-full bg-white border rounded-md shadow-lg mt-1 max-h-60 overflow-auto" 
           style={{ 
-            top: '100%', // Change from fixed 40px to 100%
+            top: '100%',
             left: 0,
             right: 0,
-            zIndex: 1050, // Increased z-index to prevent overlap
+            zIndex: 1050,
             position: 'absolute',
             backgroundColor: '#fff',
-            marginTop: '-10px' // Negative margin to move up slightly
+            marginTop: '-10px'
           }}>
-          {filteredItems.map((item) => (
-            <div
-              key={item.id}
-              className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
-                isSelected(item) ? 'bg-gray-100' : ''
-              }`}
-              onClick={() => handleSelect(item)}
-            >
-              {item[displayField]}
+          {filteredItems.length > 0 ? (
+            filteredItems.map((item) => (
+              <div
+                key={item.id}
+                className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${
+                  isSelected(item) ? 'bg-gray-100' : ''
+                }`}
+                onClick={() => handleSelect(item)}
+              >
+                {item[displayField]}
+              </div>
+            ))
+          ) : (
+            <div className="px-4 py-2 text-gray-400 select-none italic">
+              No results found
             </div>
-          ))}
+          )}
         </div>
       )}
     </div>

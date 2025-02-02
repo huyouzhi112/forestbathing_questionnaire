@@ -1,19 +1,25 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Button } from "react-bootstrap";
-import SearchDropdown from "./SearchDropdown";
-import MediaViewer from "./MediaViewer";
+import MediaForm from "./MediaForm";
 
 export default function EditMedia(props) {
     const [mediaType, setMediaType] = useState("video");
     const [mediaList, setMediaList] = useState([]);
     const [selectedMedia, setSelectedMedia] = useState(null);
-    const [name, setName] = useState("");
-    const [description, setDescription] = useState("");
-    const [s3Uri, setS3Uri] = useState("");
-    const [regions, setRegions] = useState([]);
-    const [selectedRegion, setSelectedRegion] = useState("");
-    const [tags, setTags] = useState([]);
-    const [selectedTags, setSelectedTags] = useState([]);
+    const [dropdownData, setDropdownData] = useState({
+        regions: [],
+        tags: [],
+        posters: [] // You'll need to add poster fetching logic
+    });
+    const [formData, setFormData] = useState({
+        name: "",
+        type: "",
+        description: "",
+        s3Uri: "",
+        selectedRegion: null,
+        selectedTags: [],
+        selectedPoster: null
+    });
 
     // Fetch media by type
     const fetchMediaByType = useCallback(async () => {
@@ -41,7 +47,7 @@ export default function EditMedia(props) {
                 }
             );
             const data = await response.json();
-            setRegions(data.regions);
+            setDropdownData(prev => ({ ...prev, regions: data.regions }));
         } catch (error) {
             console.error("Error fetching regions:", error);
         }
@@ -56,7 +62,7 @@ export default function EditMedia(props) {
                 }
             );
             const data = await response.json();
-            setTags(data.tags);
+            setDropdownData(prev => ({ ...prev, tags: data.tags }));
         } catch (error) {
             console.error("Error fetching tags:", error);
         }
@@ -70,11 +76,15 @@ export default function EditMedia(props) {
 
     const handleMediaSelect = (media) => {
         setSelectedMedia(media);
-        setName(media.name);
-        setDescription(media.description || "");
-        setS3Uri(media.s3Uri);
-        setSelectedRegion(media.region || "");
-        setSelectedTags(media.tags || []);
+        setFormData({
+            name: media.name,
+            type: media.type,
+            description: media.description || "",
+            s3Uri: media.s3Uri,
+            selectedRegion: media.region || null,
+            selectedTags: media.tags || [],
+            selectedPoster: media.poster || null
+        });
     };
 
     const handleUpdateMedia = async () => {
@@ -88,11 +98,11 @@ export default function EditMedia(props) {
                         Authorization: props.token
                     },
                     body: JSON.stringify({
-                        name,
-                        description,
-                        s3Uri,
-                        regionId: selectedRegion?.id,
-                        tags: selectedTags
+                        name: formData.name,
+                        description: formData.description,
+                        s3Uri: formData.s3Uri,
+                        regionId: formData.selectedRegion?.id,
+                        tags: formData.selectedTags
                     })
                 }
             );
@@ -109,24 +119,23 @@ export default function EditMedia(props) {
     };
 
     return (
-        <div className="container-fluid mt-5">
-            <div className="row mb-4">
-                <div className="col-12">
-                    <select 
-                        className="form-control w-25"
-                        value={mediaType}
-                        onChange={(e) => setMediaType(e.target.value)}
-                    >
-                        <option value="video">Video</option>
-                        <option value="image">Image</option>
-                        <option value="audio">Audio</option>
-                    </select>
-                </div>
-            </div>
-
+        <div className="container mt-4">
+            <h3 className="mb-4">Edit Media</h3>
             <div className="row">
-                {/* Left Column - Media List */}
-                <div className="col-4">
+                <div className="col-md-4">
+                    <div className="mb-3">
+                        <select 
+                            className="form-control mb-3"
+                            value={mediaType}
+                            onChange={(e) => setMediaType(e.target.value)}
+                        >
+                            <option value="video">Video</option>
+                            <option value="image">Image</option>
+                            <option value="audio">Audio</option>
+                        </select>
+                    </div>
+
+                    {/* Left Column - Media List */}
                     <div className="list-group">
                         {mediaList.map((media) => (
                             <button
@@ -142,87 +151,27 @@ export default function EditMedia(props) {
                     </div>
                 </div>
 
-                {/* Right Column - Media Details */}
-                <div className="col-8">
+                {/* Right Column - Media Form */}
+                <div className="col-md-8">
                     {selectedMedia ? (
                         <div>
-                            <h4>Edit Media</h4>
-                            <div className="form-group mb-3">
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Name"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                />
+                            <MediaForm
+                                formData={formData}
+                                onFormChange={setFormData}
+                                dropdownData={dropdownData}
+                                token={props.token}
+                                onCreateRegion={fetchRegions}
+                                onCreateTag={fetchTags}
+                            />
+                            <div className="mt-3">
+                                <Button variant="primary" onClick={handleUpdateMedia}>
+                                    Update Media
+                                </Button>
                             </div>
-                            <div className="form-group mb-3">
-                                <textarea
-                                    className="form-control"
-                                    placeholder="Description"
-                                    value={description}
-                                    onChange={(e) => setDescription(e.target.value)}
-                                />
-                            </div>
-                            <div className="form-group mb-3">
-                                <input
-                                    type="url"
-                                    className="form-control"
-                                    placeholder="S3 URL"
-                                    value={s3Uri}
-                                    onChange={(e) => setS3Uri(e.target.value)}
-                                />
-                            </div>
-                            <div className="form-group mb-3">
-                                <SearchDropdown
-                                    placeholder="Select Region"
-                                    items={regions}
-                                    displayField="slugName"
-                                    selected={selectedRegion}
-                                    onSelect={setSelectedRegion}
-                                />
-                            </div>
-                            <div className="form-group mb-3">
-                                <SearchDropdown
-                                    placeholder="Select Tags"
-                                    items={tags}
-                                    displayField="slugName"
-                                    selected={selectedTags}
-                                    onSelect={(tag) => setSelectedTags([...selectedTags, tag])}
-                                />
-                                <div className="mt-2">
-                                    {selectedTags.map((tag) => (
-                                        <span
-                                            key={tag.id}
-                                            className="badge bg-secondary me-2"
-                                            style={{ cursor: "pointer" }}
-                                            onClick={() =>
-                                                setSelectedTags(selectedTags.filter((t) => t.id !== tag.id))
-                                            }
-                                        >
-                                            {tag.slugName} ×
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                            <div className="form-group mb-3">
-                                <h5>Preview</h5>
-                                {s3Uri && (
-                                    <MediaViewer 
-                                        s3Uri={s3Uri} 
-                                        type={mediaType}
-                                        className="mb-3"
-                                        token={props.token}
-                                    />
-                                )}
-                            </div>
-                            <Button variant="primary" onClick={handleUpdateMedia}>
-                                Update Media
-                            </Button>
                         </div>
                     ) : (
-                        <div className="text-center">
-                            <p>Select a media item from the list to edit</p>
+                        <div className="alert alert-info">
+                            <p className="mb-0">Select a media item from the list to edit</p>
                         </div>
                     )}
                 </div>
