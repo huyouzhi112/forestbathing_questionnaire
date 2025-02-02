@@ -7,7 +7,7 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
   const {
     name,
     type,
-    s3Uri,
+    s3Key,
     description,
     selectedRegion,
     selectedTags,
@@ -15,49 +15,28 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
   } = formData;
 
   const { regions, tags, posters } = dropdownData;
-  const [s3UriError, setS3UriError] = useState('');
-  const [isEditingUri, setIsEditingUri] = useState(false);
-  const [debouncedUri, setDebouncedUri] = useState(s3Uri);
+  const [isEditingS3Key, setIsEditingS3Key] = useState(false);
+  const [debouncedS3Key, setDebouncedS3Key] = useState(s3Key);
   const [showRegionModal, setShowRegionModal] = useState(false);
   const [showTagModal, setShowTagModal] = useState(false);
   const [newRegionName, setNewRegionName] = useState("");
   const [newTag, setNewTag] = useState({ name: "", description: "" });
 
-  // Update debouncedUri when s3Uri changes and user stops editing
+  // Update debouncedS3Key when s3Key changes and user stops editing
   useEffect(() => {
-    if (!isEditingUri && !s3UriError && s3Uri) {
+    if (!isEditingS3Key && s3Key) {
       const timer = setTimeout(() => {
-        setDebouncedUri(s3Uri);
+        setDebouncedS3Key(s3Key);
       }, 500); // 500ms debounce delay
       return () => clearTimeout(timer);
     }
-  }, [s3Uri, isEditingUri, s3UriError]);
+  }, [s3Key, isEditingS3Key]);
 
   const handleChange = (field, value) => {
     onFormChange({
       ...formData,
       [field]: value,
     });
-  };
-
-  const handleS3UriChange = (e) => {
-    const value = e.target.value;
-    handleChange('s3Uri', value);
-    
-    // Validate S3 URI format
-    if (!value.match(/^s3:\/\/[^/]+\/.+/)) {
-      setS3UriError('Invalid S3 URI format. Must start with s3:// followed by bucket name and path');
-    } else {
-      setS3UriError('');
-    }
-  };
-
-  const handleS3UriFocus = () => {
-    setIsEditingUri(true);
-  };
-
-  const handleS3UriBlur = () => {
-    setIsEditingUri(false);
   };
 
   const handleSelectTag = (tag) => {
@@ -160,23 +139,17 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
         />
       </div>
       <div className="form-group mb-3">
-        <label>S3 URI</label>
+        <label>S3 Key</label>
         <input
           type="text"
           className="form-control"
-          value={s3Uri}
-          onChange={handleS3UriChange}
-          onFocus={handleS3UriFocus}
-          onBlur={handleS3UriBlur}
-          placeholder="s3://bucket-name/path/to/file"
-          title="Must start with s3:// followed by bucket name and key"
+          value={s3Key}
+          onChange={(e) => handleChange('s3Key', e.target.value)}
+          onFocus={() => setIsEditingS3Key(true)}
+          onBlur={() => setIsEditingS3Key(false)}
+          title="Key without bucket name and key"
           required
         />
-        {s3UriError && (
-          <div className="text-danger mt-1 small">
-            {s3UriError}
-          </div>
-        )}
       </div>
       {type !== "image" && (
         <div className="form-group mb-3">
@@ -243,9 +216,9 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
       </div>
       <div className="form-group mb-3">
         <h5>Preview</h5>
-        {debouncedUri && !s3UriError && !isEditingUri && (
+        {debouncedS3Key && !isEditingS3Key && (
           <MediaViewer 
-            s3Uri={debouncedUri}
+            s3Key={debouncedS3Key}
             type={type}
             className="mb-3"
             token={token}

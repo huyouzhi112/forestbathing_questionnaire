@@ -15,7 +15,7 @@ export default function EditMedia(props) {
         name: "",
         type: "",
         description: "",
-        s3Uri: "",
+        s3Key: "",
         selectedRegion: null,
         selectedTags: [],
         selectedPoster: null
@@ -80,7 +80,7 @@ export default function EditMedia(props) {
             name: media.name,
             type: media.type,
             description: media.description || "",
-            s3Uri: media.s3Uri,
+            s3Key: media.s3Key,
             selectedRegion: media.region || null,
             selectedTags: media.tags || [],
             selectedPoster: media.poster || null
@@ -100,7 +100,7 @@ export default function EditMedia(props) {
                     body: JSON.stringify({
                         name: formData.name,
                         description: formData.description,
-                        s3Uri: formData.s3Uri,
+                        s3Key: formData.s3Key,
                         regionId: formData.selectedRegion?.id,
                         tags: formData.selectedTags
                     })

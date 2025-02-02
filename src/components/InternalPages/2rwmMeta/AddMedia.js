@@ -76,7 +76,7 @@ export default function AddMedia(props) {
           name: item.name || '',
           type: item.type || 'image',
           description: item.description || '',
-          s3Uri: item.s3Uri || '',
+          s3Key: item.s3Key || '',
           regionName: item.regionName || '',
           tags: item.tags || [],
           posterName: item.posterName || ''
@@ -98,7 +98,7 @@ export default function AddMedia(props) {
         name: "",
         type: "image",
         description: "",
-        s3Uri: "",
+        s3Key: "",
         selectedRegion: null,
         selectedTags: [],
         selectedPoster: null
@@ -117,7 +117,7 @@ export default function AddMedia(props) {
       name: formData.name,
       type: formData.type,
       description: formData.description,
-      s3Uri: formData.s3Uri,
+      s3Key: formData.s3Key,
       regionId: formData.selectedRegion?.id,
       tags: formData.selectedTags,
       posterId: formData.selectedPoster?.id
@@ -139,7 +139,7 @@ export default function AddMedia(props) {
     const formData = {
       name: item.name,
       type: item.type,
-      s3Uri: item.s3Uri,
+      s3Key: item.s3Key,
       description: item.description,
       selectedRegion: regions.find(r => r.id === item.regionId),
       selectedTags: item.tags,
@@ -298,7 +298,7 @@ export default function AddMedia(props) {
                   <th>Name</th>
                   <th>Type</th>
                   <th>Description</th>
-                  <th>S3 URI</th>
+                  <th>S3 Key</th>
                   <th>Region</th>
                   <th>Tags</th>
                   <th>Poster</th>
@@ -317,7 +317,7 @@ export default function AddMedia(props) {
                       <td>{item.name}</td>
                       <td>{item.type}</td>
                       <td>{item.description}</td>
-                      <td>{item.s3Uri}</td>
+                      <td>{item.s3Key}</td>
                       <td>{item.regionId}</td>
                       <td>
                         {item.tags?.map(tag => (

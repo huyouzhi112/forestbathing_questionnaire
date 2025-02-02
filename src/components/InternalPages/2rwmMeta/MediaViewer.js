@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 
-const MediaViewer = ({ s3Uri, type, className = '', style = {}, token }) => {
+const MediaViewer = ({ s3Key, type, className = '', style = {}, token }) => {
     const [mediaUrl, setMediaUrl] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() => {
         const getPresignedUrl = async () => {
-            if (!s3Uri) {
+            if (!s3Key) {
                 setLoading(false);
                 return;
             }
@@ -20,7 +20,7 @@ const MediaViewer = ({ s3Uri, type, className = '', style = {}, token }) => {
                         'Content-Type': 'application/json',
                         Authorization: token,
                     },
-                    body: JSON.stringify({ s3Uri: s3Uri, opType: "get" }),
+                    body: JSON.stringify({ s3Key: s3Key, opType: "get" }),
                 });
 
                 if (!response.ok) {
@@ -40,7 +40,7 @@ const MediaViewer = ({ s3Uri, type, className = '', style = {}, token }) => {
         };
 
         getPresignedUrl();
-    }, [s3Uri, token]);
+    }, [s3Key, token]);
 
     if (loading) {
         return (
