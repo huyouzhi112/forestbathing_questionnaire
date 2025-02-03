@@ -447,7 +447,7 @@ function savePageData(formId) {
     putData(state.dataForm.followup, 'questionnaire');
   } else if (formId === 's2Form-SEQ') {
     state.dataForm.followup.SEQ = [];
-    for (let i = 1; i <= 6; i++) {
+    for (let i = 1; i <= 8; i++) {
       state.dataForm.followup.SEQ.push(form.querySelector(`[id^='s2-SEQ-q${i}-']:checked`).value);
     }
     setState(state);
@@ -764,7 +764,7 @@ function showPreviousPage() {
       document.getElementById(currentPage).classList.remove('active');
       document.getElementById('s2-progress-bar').classList.add('hidden');
       document.getElementById('s2-page').classList.add('active');
-      document.getElementById('s2Part-show').innerText = `${state.dataForm.baseline.participant_number}`;
+      document.getElementById('s2Part-show').innerText = `${state.dataForm.followup.participant_number}`;
       state.progress--;
       setState(state);
     }
