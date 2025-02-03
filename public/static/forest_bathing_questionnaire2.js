@@ -882,12 +882,14 @@ async function sendAudioData(phase) {
   const result = await response.json();
   audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
   uploadUrl = result.uploadUrl;
+  const formData = new FormData();
+  formData.append('uploadUrl', result.uploadUrl);
+  formData.append('file', audioBlob);
+
   try {
-    
-    const response = await fetch(uploadUrl, {
-      method: 'PUT',
-      body: audioBlob,
-      mode: 'no-cors',
+    const response = await fetch(`${url}/upload`, {
+      method: 'POST',
+      body: formData
     });
 
     if (!response.ok) {
@@ -961,16 +963,10 @@ async function stopRec(phase) {
   await sendAudioData(phase);
 }
 
-function downloadRec(phase) {
+function downloadRec() {
   // Download recording
   if (audioChunks.length == 0) {
     alert('No recording to download.');
-    return;
-  }
-
-  const state = getState();
-  if (!state.dataForm[phase]) {
-    alert('Invalid phase specified');
     return;
   }
 
