@@ -108,7 +108,7 @@ $(document).ready(async function () {
         }
 
         // sorted by createdAt
-        addConditionColumn(body.records)
+        body.records = addConditionColumn(body.records);
         body.records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
         displayData(body.records)
@@ -141,7 +141,7 @@ $(document).ready(async function () {
       try {
         const body = await noBodyPostData("forest_bathing/settings/pre_settings", "GET");
         body.data = addConditionColumn(body.data);
-        body.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        body.data.sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt));
         displayData(body.data)
       } catch (e) {
         console.log(e)
@@ -155,7 +155,7 @@ $(document).ready(async function () {
       try {
         const body = await noBodyPostData("forest_bathing/settings/topics", "GET");
         body.data = addConditionColumn(body.data);
-        body.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        body.data.sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt));
         displayData(body.data)
       } catch (e) {
         console.log(e)
@@ -169,7 +169,7 @@ $(document).ready(async function () {
       try {
         const body = await noBodyPostData("forest_bathing/settings/read_notice", "GET");
         body.data = addConditionColumn(body.data);
-        body.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        body.data.sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt));
         displayData(body.data)
       } catch (e) {
         console.log(e)
@@ -196,7 +196,7 @@ $(document).ready(async function () {
     viewCommentButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET");
-        body.data = addConditionColumn(body.data);
+        // body.data = addConditionColumn(body.data);
         body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         displayData(body.data)
       } catch (e) {
@@ -233,15 +233,24 @@ $(document).ready(async function () {
 
 function addConditionColumn(data) {
   return data.map(item => {
-    const lastChar = item.participant_number.slice(-1);
-    const condition = ["c", "d", "e", "f"].includes(lastChar) ? lastChar : "";
+    const keyName = item.participant_number !== undefined ? "participant_number" 
+                  : item.Participant_number !== undefined ? "Participant_number" 
+                  : null;
+
+    if (!keyName) return item;
+    const lastChar = item[keyName].slice(-1).toLowerCase();
+    const condition = ["b", "c", "d", "e"].includes(lastChar) ? lastChar : "";
+    console.log(keyName)
+    console.log(item[keyName])
+    console.log(item[keyName].slice(-1))
+    console.log(condition)
 
     const entries = Object.entries(item);
     const newEntries = [];
 
     for (const [key, value] of entries) {
       newEntries.push([key, value]);
-      if (key === "participant_number" || key === "Participant_number") {
+      if (key === keyName) {
         newEntries.push(["condition", condition]);
       }
     }
