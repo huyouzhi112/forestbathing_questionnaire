@@ -71,6 +71,7 @@ export default function UploadMedia(props) {
         method: 'PUT',
         headers: {
           'Content-Length': data.byteLength,
+          'If-None-Match': '*',
           // 'Content-Type': 'application/octet-stream'
         },
         body: data
