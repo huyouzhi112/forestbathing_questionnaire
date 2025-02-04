@@ -32,6 +32,13 @@ export default function InternalNavbar(props) {
             <Link to="/InternalManagement/AddReportTask" className='nav-link btn btn-success mt-1'>Add</Link>
             <Link to="/InternalManagement/EditReportTask" className='nav-link btn btn-primary mt-1'>Edit</Link>
             </div>
+            <button className='nav-link nav-title btn btn-dark w-100' data-toggle="collapse" type="button" data-target="#metaButton">2RWM Meta</button>
+            <div className="collapse" id="metaButton">
+            <Link to="/InternalManagement/2rwmMeta/AddMedia" className='nav-link btn btn-success mt-1'>Add</Link>
+            <Link to="/InternalManagement/2rwmMeta/EditMedia" className='nav-link btn btn-primary mt-1'>Edit</Link>
+            <Link to="/InternalManagement/2rwmMeta/UploadMedia" className='nav-link btn btn-primary mt-1'>Upload</Link>
+            </div>
+            
         </div>
         </>
     )

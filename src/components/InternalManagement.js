@@ -11,6 +11,9 @@ import AddInternalAdmin from "./InternalPages/AddInternalAdmin"
 import EditInternalAdmin from "./InternalPages/EditInternalAdmin"
 import AddReportTask from './InternalPages/AddReportTask'
 import EditReportTask from './InternalPages/EditReportTask'
+import AddMedia from './InternalPages/2rwmMeta/AddMedia'
+import EditMedia from './InternalPages/2rwmMeta/EditMedia'
+import UploadMedia from './InternalPages/2rwmMeta/UploadMedia'
 import Login from "./InternalPages/Login"
 import "./InternalManagement.css"
 
@@ -56,6 +59,10 @@ export default function InternalManagement({ match }) {
                             <Route path={`${match.path}/EditInternalAdmin`} render={(props) => <EditInternalAdmin {...props} token={token}/>}/>
                             <Route path={`${match.path}/AddReportTask`} render={(props) => <AddReportTask {...props} token={token}/>}/>
                             <Route path={`${match.path}/EditReportTask`} render={(props) => <EditReportTask {...props} token={token}/>}/>
+                            <Route path={`${match.path}/2rwmMeta/AddMedia`} render={(props) => <AddMedia {...props} token={token}/>}/>
+                            <Route path={`${match.path}/2rwmMeta/EditMedia`} render={(props) => <EditMedia {...props} token={token}/>}/>
+                            {/* <Route path={`${match.path}/2rwmMeta/BatchUpload`} render={(props) => <BatchUpload {...props} token={token}/>}/> */}
+                            <Route path={`${match.path}/2rwmMeta/UploadMedia`} render={(props) => <UploadMedia {...props} token={token}/>}/>
                         </Switch>
                         }
                     </div>
