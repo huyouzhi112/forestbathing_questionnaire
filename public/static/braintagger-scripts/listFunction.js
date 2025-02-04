@@ -294,6 +294,7 @@ function createTitles(entity_type, study, studyId = null) {
             return {
                 id: "id",
                 participant_number: "participantNumber",
+                condition: "condition",
                 session_number: "sessionNumber",
                 start_time: "startTime",
                 check_point_time: "check_point_time",
@@ -487,6 +488,7 @@ function createTitles(entity_type, study, studyId = null) {
         } else if (study === "ForestTopics") {
             return {
                 Participant_number: "Participant_number",
+                condition: "condition",
                 Session_number: "Session_number",
                 Checkpoint_id: "Checkpoint_id",
                 Sequence: "Sequence",
@@ -498,6 +500,7 @@ function createTitles(entity_type, study, studyId = null) {
         } else if (study === "ForestPrepareTime") {
             return {
                 Participant_number: "Participant_number",
+                condition: "condition",
                 Session_number: "Session_number",
                 Checkpoint_id: "Checkpoint_id",
                 Sequence: "Sequence",
@@ -548,6 +551,7 @@ function createTitles(entity_type, study, studyId = null) {
         }else if (study === "ForestSettings") {
             return {
                 Participant_number: "Participant_number",
+                condition: "condition",
                 Session_number: "Session_number",
                 Checkpoint_id: "Checkpoint_id",
                 Sequence: "Sequence",

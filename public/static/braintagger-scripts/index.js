@@ -253,7 +253,7 @@ $(document).ready(async function () {
           const err = new Error(body.message ?? "");
           throw err;
         }
-
+        body.records = addConditionColumn(body.records);
         // sorted by endtime
         body.records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
@@ -284,13 +284,8 @@ $(document).ready(async function () {
     fetchForestSettingsButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/pre_settings", "GET");
-        body.data.sort((a, b) => {
-          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
-          if (dateDiff !== 0) {
-              return dateDiff;
-          }
-          return a.Sequence - b.Sequence;
-      });
+        body.data = addConditionColumn(body.data);
+        body.data.sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt));
         createCSV(createTitles(global.cognitive_centivizer, "ForestSettings"), body.data, "ForestSettings.csv");
       } catch (e) {
         console.log(e)
@@ -303,13 +298,8 @@ $(document).ready(async function () {
     fetchForestTopicsButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/topics", "GET");
-        body.data.sort((a, b) => {
-          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
-          if (dateDiff !== 0) {
-              return dateDiff;
-          }
-          return a.Sequence - b.Sequence;
-      });
+        body.data = addConditionColumn(body.data);
+        body.data.sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt));
         createCSV(createTitles(global.cognitive_centivizer, "ForestTopics"), body.data, "ForestTopics.csv");
       } catch (e) {
         console.log(e)
@@ -322,13 +312,8 @@ $(document).ready(async function () {
     fetchForestTimeButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/read_notice", "GET");
-        body.data.sort((a, b) => {
-          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
-          if (dateDiff !== 0) {
-              return dateDiff;
-          }
-          return a.Sequence - b.Sequence;
-      });
+        body.data = addConditionColumn(body.data);
+        body.data.sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt));
         createCSV(createTitles(global.cognitive_centivizer, "ForestPrepareTime"), body.data, "ForestPrepareTime.csv");
       } catch (e) {
         console.log(e)
@@ -341,10 +326,7 @@ $(document).ready(async function () {
     fetchNewQuestionnaireButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire", "GET");
-        body.data.sort((a, b) => {
-          const dateDiff = new Date(b.created_at) - new Date(a.created_at);
-          return dateDiff
-      });
+        body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         createCSV(createTitles(global.cognitive_centivizer, "ForestNewQuestionnaire"), body.data, "ForestNewQuestionnaire.csv");
       } catch (e) {
         console.log(e)
@@ -356,12 +338,8 @@ $(document).ready(async function () {
   if (fetchCommentButton) {
     fetchCommentButton.addEventListener('click', async () => {
       try {
-        const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET");
-        body.data.sort((a, b) => {
-          
-          const dateDiff = new Date(b.created_at) - new Date(a.created_at);
-          return dateDiff
-      });
+        const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET")
+        body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         createCSV(createTitles(global.cognitive_centivizer, "ForestComment"), body.data, "ForestComment.csv");
       } catch (e) {
         console.log(e)
@@ -397,6 +375,30 @@ $(document).ready(async function () {
   }
 
 })
+
+function addConditionColumn(data) {
+  return data.map(item => {
+    const keyName = item.participant_number !== undefined ? "participant_number" 
+                  : item.Participant_number !== undefined ? "Participant_number" 
+                  : null;
+
+    if (!keyName) return item;
+    const lastChar = item[keyName].slice(-1).toLowerCase();
+    const condition = ["c", "d", "e", "f"].includes(lastChar) ? lastChar : "";
+
+    const entries = Object.entries(item);
+    const newEntries = [];
+
+    for (const [key, value] of entries) {
+      newEntries.push([key, value]);
+      if (key === keyName) {
+        newEntries.push(["condition", condition]);
+      }
+    }
+
+    return Object.fromEntries(newEntries);
+  });
+}
 
 function displayInnerArray(data, array_type) {
   try {
