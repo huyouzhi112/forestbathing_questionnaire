@@ -108,6 +108,7 @@ $(document).ready(async function () {
         }
 
         // sorted by createdAt
+        addConditionColumn(body.records)
         body.records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
         displayData(body.records)
@@ -139,13 +140,8 @@ $(document).ready(async function () {
     viewForestSettingsButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/pre_settings", "GET");
-        body.data.sort((a, b) => {
-          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
-          if (dateDiff !== 0) {
-              return dateDiff;
-          }
-          return a.Sequence - b.Sequence;
-      });
+        body.data = addConditionColumn(body.data);
+        body.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         displayData(body.data)
       } catch (e) {
         console.log(e)
@@ -158,13 +154,8 @@ $(document).ready(async function () {
     viewForestTopicsButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/topics", "GET");
-        body.data.sort((a, b) => {
-          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
-          if (dateDiff !== 0) {
-              return dateDiff;
-          }
-          return a.Sequence - b.Sequence;
-      });
+        body.data = addConditionColumn(body.data);
+        body.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         displayData(body.data)
       } catch (e) {
         console.log(e)
@@ -177,13 +168,8 @@ $(document).ready(async function () {
     viewForestPrepareTimeButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/read_notice", "GET");
-        body.data.sort((a, b) => {
-          const dateDiff = new Date(b.Participant_number) - new Date(a.Participant_number);
-          if (dateDiff !== 0) {
-              return dateDiff;
-          }
-          return a.Sequence - b.Sequence;
-      });
+        body.data = addConditionColumn(body.data);
+        body.data.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         displayData(body.data)
       } catch (e) {
         console.log(e)
@@ -196,10 +182,8 @@ $(document).ready(async function () {
     viewNewQuestionnaireButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire", "GET");
-        body.data.sort((a, b) => {
-          const dateDiff = new Date(b.created_at) - new Date(a.created_at);
-          return dateDiff
-        })
+        body.data = addConditionColumn(body.data);
+        body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         displayData(body.data)
       } catch (e) {
         console.log(e)
@@ -212,10 +196,8 @@ $(document).ready(async function () {
     viewCommentButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET");
-        body.data.sort((a, b) => {
-          const dateDiff = new Date(b.created_at) - new Date(a.created_at);
-          return dateDiff
-      });
+        body.data = addConditionColumn(body.data);
+        body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         displayData(body.data)
       } catch (e) {
         console.log(e)
@@ -248,6 +230,25 @@ $(document).ready(async function () {
   }
 
 })
+
+function addConditionColumn(data) {
+  return data.map(item => {
+    const lastChar = item.participant_number.slice(-1);
+    const condition = ["c", "d", "e", "f"].includes(lastChar) ? lastChar : "";
+
+    const entries = Object.entries(item);
+    const newEntries = [];
+
+    for (const [key, value] of entries) {
+      newEntries.push([key, value]);
+      if (key === "participant_number" || key === "Participant_number") {
+        newEntries.push(["condition", condition]);
+      }
+    }
+
+    return Object.fromEntries(newEntries);
+  });
+}
 
 function displayData(gameData) {
   const dataContainer = document.getElementById('viewForestContainer')
