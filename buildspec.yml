@@ -6,6 +6,7 @@ phases:
       nodejs: 14
   pre_build:
     commands:
+      - yarn cache clean
       - yarn
   build:
     commands:
