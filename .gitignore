@@ -6,4 +6,4 @@ build
 .env
 src/config.js
 webpack.config.js
-
+.DS_Store
