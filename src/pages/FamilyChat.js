@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import USERS_LIST from "../backend/mockData/familyChatList";
 import { TopbarNew, SearchBar, HStack } from "../core";
 import { TopbarFam } from "../core/components/TopbarFam";
@@ -14,6 +14,8 @@ import {
   TriangleDownIcon as SortAscIcon,
 } from "../../public/asset/icons/Icons.jsx";
 import FilterSearchIcon from "../../public/asset/icons/filterSearch.svg";
+import { getUnitsList } from "../api-calls/data-dashboard-api-calls";
+import {SocketContext, OnlinesContext} from '../socket.js';
 
 const overallLeftRightMargin = 120;
 
@@ -155,6 +157,7 @@ const FamilyChat = ({ notificationsCount, setNotificationsCount }) => {
   const [page, setPage] = useState(1);
   const maxReportsPerPage = 5; //TODO: make this dynamic for responsiveness
   const [searchTerm, setSearchTerm] = useState("");
+  const onlines = useContext(OnlinesContext);
 
   const onSortUsersByRecentTimePlayed = () => {
     if (sortedByRecentTimePlayed) {
@@ -176,9 +179,14 @@ const FamilyChat = ({ notificationsCount, setNotificationsCount }) => {
 
   useEffect(() => {
     //TODO: fetch data from backend and use useEffect to set the states
-    setfamilyChatList(
-      USERS_LIST.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
-    );
+    // setfamilyChatList(
+    //   USERS_LIST.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
+    // );
+    getUnitsList().then((resp) => {
+      const unitsLst = resp.data;
+      setfamilyChatList(unitsLst.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)));
+    });
+    console.log(onlines)
   }, [familyChatList]);
 
   return (
@@ -228,7 +236,7 @@ const FamilyChat = ({ notificationsCount, setNotificationsCount }) => {
         </HStack>
 
         <Grid className="table-grid-container" container direction="column">
-          <Grid
+          {/* <Grid
             className="row-grid-container"
             container
             columns={6}
@@ -254,15 +262,70 @@ const FamilyChat = ({ notificationsCount, setNotificationsCount }) => {
             </StyledCell>
 
             <StyledCell item xs={1}>
-              <StyledBox>{/* Column for camera button */}</StyledBox>
+              <StyledBox></StyledBox> this was for the call button
+            </StyledCell>
+          </Grid> */}
+          <Grid
+            className="row-grid-container"
+            container
+            columns={9}
+            sx={{
+              height: "50px",
+              backgroundColor: "#F6F9FC",
+              justifyContent: "space-evenly",
+              alignItems: "center",
+              margin: 0,
+              width: "100%",
+            }}
+          >
+            <StyledCell item xs={1}>
+              <StyledBox>Unit ID</StyledBox>
+            </StyledCell>
+
+            <StyledCell item xs={2}>
+              <StyledBox>Version Number</StyledBox>
+            </StyledCell>
+
+            <StyledCell item xs={2}>
+              <StyledBox>WIFI Connection</StyledBox>
+            </StyledCell>
+
+            <StyledCell item xs={2}>
+              <SortingBox>
+                Recent Time Played
+                {sortedByRecentTimePlayed ? <SortAscIcon /> : <SortDescIcon />}
+              </SortingBox>
+            </StyledCell>
+
+            <StyledCell item xs={1}>
+              <StyledBox>{/* Column for "View" buttons */}</StyledBox>
+            </StyledCell>
+            <StyledCell item xs={1}>
+              <StyledBox></StyledBox>
             </StyledCell>
           </Grid>
 
           {familyChatList &&
             familyChatList
               .slice((page - 1) * maxReportsPerPage, page * maxReportsPerPage)
-              .map((familyChatItem) => <FamilyChatItemRow familyChatItem={familyChatItem} />)}
+              .map((familyChatItem) => <FamilyChatItemRow familyChatItem={familyChatItem} onlines={onlines}/>)}
         </Grid>
+        <StyledPagination
+          count={Math.ceil(familyChatList.length / maxReportsPerPage)}
+          page={page}
+          onChange={onChangePage}
+          renderItem={(item) => (
+            <PaginationItem
+              slots={{ previous: PrevPageButton, next: NextPageButton }}
+              {...item}
+              sx={{
+                "&:focus": {
+                  outline: "none",
+                },
+              }}
+            />
+          )}
+        />
 
       </Box>
     </>
