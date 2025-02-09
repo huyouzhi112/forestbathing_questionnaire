@@ -849,6 +849,78 @@ function setFileName(phase){
   console.log('filename:', fileName);
 }
 
+async function convertWebMToPCM(audioBlob) {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const audioContext = AudioCtx ? new AudioCtx() : null;
+  const arrayBuffer = await audioBlob.arrayBuffer();
+  const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+  const numChannels = audioBuffer.numberOfChannels;
+  const sampleRate = audioBuffer.sampleRate;
+  const length = audioBuffer.length;
+  const pcmData = new Float32Array(length * numChannels);
+
+  for (let channel = 0; channel < numChannels; channel++) {
+      let channelData = audioBuffer.getChannelData(channel);
+      for (let i = 0; i < length; i++) {
+          pcmData[i * numChannels + channel] = channelData[i];
+      }
+  }
+
+  console.log('PCM Data:', pcmData);
+  console.log('Sample Rate:', sampleRate);
+  console.log('Channels:', numChannels);
+
+  return { pcmData, sampleRate, numChannels };
+}
+
+function encodeWAV(pcmData, sampleRate, numChannels) {
+  const bytesPerSample = 2; // 16-bit PCM
+  const blockAlign = numChannels * bytesPerSample;
+  const byteRate = sampleRate * blockAlign;
+  const dataSize = pcmData.length * bytesPerSample;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  // RIFF Chunk
+  writeString(view, 0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeString(view, 8, 'WAVE');
+
+  // fmt Chunk
+  writeString(view, 12, 'fmt ');
+  view.setUint32(16, 16, true); // Subchunk1Size (PCM = 16)
+  view.setUint16(20, 1, true);  // AudioFormat (PCM = 1)
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, byteRate, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bytesPerSample * 8, true);
+
+  // data Chunk
+  writeString(view, 36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  let offset = 44;
+  for (let i = 0; i < pcmData.length; i++) {
+      let s = Math.max(-1, Math.min(1, pcmData[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      offset += 2;
+  }
+
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
+function writeString(view, offset, string) {
+  for (let i = 0; i < string.length; i++) {
+      view.setUint8(offset + i, string.charCodeAt(i));
+  }
+}
+
+async function convertWebMToWAV(audioBlob) {
+  const { pcmData, sampleRate, numChannels } = await convertWebMToPCM(audioBlob);
+  return encodeWAV(pcmData, sampleRate, numChannels);
+}
+
 async function sendAudioData(phase) {
   const state = getState();
   setFileName(phase);
@@ -880,7 +952,8 @@ async function sendAudioData(phase) {
   }
 
   const result = await response.json();
-  audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+  const wavblob = new Blob(audioChunks);
+  audioBlob = await convertWebMToWAV(wavblob)
   uploadUrl = result.uploadUrl;
   const formData = new FormData();
   formData.append('uploadUrl', result.uploadUrl);
