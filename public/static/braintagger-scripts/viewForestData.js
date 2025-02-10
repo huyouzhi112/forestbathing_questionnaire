@@ -210,6 +210,12 @@ $(document).ready(async function () {
     viewCopiesLowButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/copies_low", "GET");
+        body.data.sort((a, b) => {
+          if (b.max_selections !== a.max_selections) {
+              return b.max_selections - a.max_selections;
+          }
+          return a.id - b.id;
+      });
         displayData(body.data)
       } catch (e) {
         console.log(e)
@@ -222,6 +228,12 @@ $(document).ready(async function () {
     viewCopiesHighButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/copies_high", "GET");
+        body.data.sort((a, b) => {
+          if (b.max_selections !== a.max_selections) {
+              return b.max_selections - a.max_selections;
+          }
+          return a.id - b.id;
+      });
         displayData(body.data)
       } catch (e) {
         console.log(e)
