@@ -352,7 +352,13 @@ $(document).ready(async function () {
     fetchCopiesLowButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/copies_low", "GET");
-        createCSV(createTitles(global.cognitive_centivizer, "ForestCopiesLow"), body.data, "ForestCopiesLow.csv");
+        body.data.sort((a, b) => {
+          if (b.max_selections !== a.max_selections) {
+              return b.max_selections - a.max_selections;
+          }
+          return a.id - b.id;
+      });
+        createCSV(createTitles(global.cognitive_centivizer, "ForestCopies"), body.data, "ForestCopiesLow.csv");
       } catch (e) {
         console.log(e)
       }
@@ -367,6 +373,12 @@ $(document).ready(async function () {
     fetchCopiesHighButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/copies_high", "GET");
+        body.data.sort((a, b) => {
+          if (b.max_selections !== a.max_selections) {
+              return b.max_selections - a.max_selections;
+          }
+          return a.id - b.id;
+      });
         createCSV(createTitles(global.cognitive_centivizer, "ForestCopies"), body.data, "ForestCopiesHigh.csv");
       } catch (e) {
         console.log(e)
