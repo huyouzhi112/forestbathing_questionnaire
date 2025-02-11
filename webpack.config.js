@@ -98,8 +98,10 @@ module.exports = {
       process: 'process/browser',
     }),
   ],
-  watch: true,
-  mode: "development",
+  watch: false,
+  mode: "production",
+  // watch: true,
+  // mode: "development",
   optimization: {
     moduleIds: "deterministic",
     runtimeChunk: "single",
