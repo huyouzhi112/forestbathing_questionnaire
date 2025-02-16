@@ -21,7 +21,7 @@ function delState() {
   window.localStorage.removeItem("__FOREST_BATHING_STATE");
 }
 
-// Initialize data
+// Initialize local state
 function initState() {
   const state = {
     exists: false,
@@ -248,6 +248,7 @@ function initState() {
   return state;
 }
 
+// Post data
 async function postData(data, type) {
   const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
     method: "POST",
@@ -266,6 +267,7 @@ async function postData(data, type) {
   console.log('Form submitted successfully:', result);
 }
 
+// Put data
 async function putData(data, type) {
   const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
     method: "PUT",
@@ -284,6 +286,7 @@ async function putData(data, type) {
   console.log('Form submitted successfully:', result);
 }
 
+// Save data of one page and put to database
 function savePageData(formId) {
   const form = document.getElementById(formId);
   const state = getState();
@@ -310,9 +313,7 @@ function savePageData(formId) {
     setState(state);
     putData(state.dataForm.baseline, 'questionnaire');
   } else if (formId === 's1baseForm-condition') {
-    console.log('condition point reach');
     const cond = document.getElementById('condition').value;
-    console.log('input condition', cond)
     for (const key in state.dataForm) {
       state.dataForm[key].condition = cond;
     }
@@ -462,6 +463,7 @@ function savePageData(formId) {
   console.log(`${formId} updated:`);
 }
 
+// Checking validity of cell form
 const validateCellForm = (formId) => {
   const form = document.getElementById(formId);
   const questions = form.querySelectorAll(".form-question");
@@ -490,8 +492,6 @@ async function handleNextPage(session, formId) {
       if (formId.includes('CEQ')) {
         if (form.checkValidity()) {
           await savePageData(formId);
-          const state = getState();
-          console.log('update state now', state);
           showNextPage();
         } else {
           form.reportValidity();
@@ -499,8 +499,6 @@ async function handleNextPage(session, formId) {
         }
       } else {
         await savePageData(formId);
-        const state = getState();
-        console.log('update state now', state);
         showNextPage();
       }
     } else {
@@ -509,8 +507,6 @@ async function handleNextPage(session, formId) {
   } else {
     if (form.checkValidity()) {
       await savePageData(formId);
-      const state = getState();
-      console.log('update state now', state);
       showNextPage();
     } else {
       form.reportValidity();
@@ -521,87 +517,312 @@ async function handleNextPage(session, formId) {
 
 }
 
-async function fetchLastRecord(participant, session) {
-  if (session === '1') {
-    try {
-      const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/comment/${participant}/${session}/Post`);
-      if (response.ok) {
-        const result = await response.json();
-        return result.data;
-      } else {
-        throw new Error('Failed to fetch records');
-      }
-    } catch (error) {
-      console.error('Error fetching records:', error);
-      return [];
-    }
-  } else {
-    try {
-      const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/comment/${participant}/${session}/FollowUp`);
-      if (response.ok) {
-        const result = await response.json();
-        return result.data;
-      } else {
-        throw new Error('Failed to fetch records');
-      }
-    } catch (error) {
-      console.error('Error fetching records:', error);
-      return [];
-    }
-  }
-}
-
-async function fetchInfoS2(participant) {
+async function fetchOneRecord(type, participant, session, phase) {
   try {
-    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/questionnaire/${participant}/1/Baseline`);
+    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}/${phase}`);
     if (response.ok) {
       const result = await response.json();
-      return { anxiety_group: result.data.anxiety_group, condition: result.data.condition };
+      return result.data;
     } else {
       throw new Error('Failed to fetch records');
     }
   } catch (error) {
     console.error('Error fetching Info:', error);
-    return {};
+    return null;
   }
 }
 
+async function fetchLastRecord(participant, type, session) {
+  try {
+    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}`);
+    if (response.ok) {
+      const result = await response.json();
+      return result.data
+    } else {
+      throw new Error('Failed to fetch records');
+    }
+  } catch (error) {
+    console.error('Error fetching Info:', error);
+    return null;
+  }
+} 
+
+// Check if the participant compeleted the questionnaire
 async function checkComplete(participant, session) {
-  const record = await fetchLastRecord(participant, session);
   let exists;
-  console.log('this is check time', record);
 
   if (session === '1') {
+    const record = await fetchOneRecord('comment', participant, session, 'Post');
     exists = record && record.participant_number === participant && record.session_number === session && record.overall;
   } else {
+    const record = await fetchOneRecord('comment', participant, session, 'FollowUp');
     exists = record && record.participant_number === participant && record.session_number === session && record.self_efficacy;
   }
 
   if (exists) {
     document.querySelector('.form-submit-error').classList.add('active');
-    return false;
+    return true;
   } else {
     document.querySelector('.form-submit-error').classList.remove('active');
-    return true;
+    return false;
   }
 }
 
-async function toConfrim(session) {
+// Check a participant's progress of questionnaire and navigate to corresbonding page
+async function navigateTo(session) {
+  // Get participant number
   let partInput = document.getElementById('participant');
 
-  // Chcek if participant number and session number already exsit in this phase
-  const validInfo = await checkComplete(partInput.value, session);
-  console.log(validInfo)
-  if (!partInput.checkValidity() || !validInfo) {
-    console.log('no')
+  // Condition 1: the participant has completed a qeustionnaire of this session
+  // Condition 2: the participant has not started a questionnaire of this session yet
+  // Condition 3: the participant has started a questionnaire of this session but not completed
+
+  // Chcek if participant complete a qustionnaire
+  const completed = await checkComplete(partInput.value, session);
+  if (!partInput.checkValidity() || completed) {
+    // Condition 1
     partInput.reportValidity();
     document.querySelector('.form-submit-error').classList.add('active');
   } else {
-    // Display user input
-    console.log('go')
-    document.getElementById('main-page').classList.remove('active');
-    document.getElementById(`s${session}-page`).classList.add('active');
-    document.getElementById(`s${session}Part-show`).innerText = `${partInput.value}`;
+    const lastQuestionnaire = await fetchLastRecord(partInput.value, 'questionnaire', session);
+    const lastComment = await fetchLastRecord(partInput.value, 'comment', session);
+    
+    if (!lastQuestionnaire || !lastComment) {
+      // Condition 2
+      // Navigate to session confirm page
+      document.getElementById('main-page').classList.remove('active');
+      document.getElementById(`s${session}-page`).classList.add('active');
+      // Display user input
+      document.getElementById(`s${session}Part-show`).innerText = `${partInput.value}`;
+    } else {
+      // Condition 3
+
+      // Innit local state
+      const state = getState();
+      state.exists = true;
+      // Innit participant number
+      for (const key in state.dataForm) {
+        state.dataForm[key].participant_number = partInput.value;
+      }
+      for (const key in state.dataComment) {
+        state.dataComment[key].participant_number = partInput.value;
+      }
+      // Innit pagelist
+      if (session === '1') {
+        const s1BaseData = await fetchOneRecord('questionnaire', partInput.value, '1', 'Baseline');
+        const s1PostData = await fetchOneRecord('questionnaire', partInput.value, '1', 'Post');
+        const s1BaseOrder = {
+          's1base-PSAS': s1BaseData.PSAS_order, 
+          's1base-SPIN': s1BaseData.SPIN_order, 
+          's1base-ROS': s1BaseData.ROS_order
+        }
+        const s1PostOrder = {
+          's1post-PSAS': s1PostData.PSAS_order,
+          's1post-SPIN': s1PostData.SPIN_order
+        }
+        const s1BaseShuffle = Object.entries(s1BaseOrder)
+          .sort((a, b) => a[1] - b[1])
+          .map(entry => entry[0]);   
+        const s1PostShuffle = Object.entries(s1PostOrder)
+          .sort((a, b) => a[1] - b[1])
+          .map(entry => entry[0]);   
+        state.order = [...s1BaseShuffle, 's1base-condition', 's1pre-recording', 's1pre-SUDS',
+          's1pre-PSAS', 's1pre-end', 's1ch1-MSQ', 's1ch1-question', 's1ch1-end', 's1ch2-question',
+          's1ch2-end', 's1ch3-question', 's1ch3-end', 's1postVR-ROS', 's1postVR-IEQ', 's1postVR-end',
+          's1post-recording', 's1post-SUDS', ...s1PostShuffle, 's1post-SEQ', 's1post-end',
+          's1-selfefficacy', 's1-overall', 's1-submit'];
+        // Innit order
+        state.dataForm.baseline.PSAS_order = s1BaseData.PSAS_order;
+        state.dataForm.baseline.SPIN_order = s1BaseData.SPIN_order;
+        state.dataForm.baseline.ROS_order = s1BaseData.ROS_order;
+        state.dataForm.post.PSAS_order = s1PostData.PSAS_order;
+        state.dataForm.post.SPIN_order = s1PostData.SPIN_order;
+      } else {
+        const s2Data = await fetchOneRecord('questionnaire', partInput.value, '2', 'FollowUp')
+        const s2Order = {
+          's2-SPIN': s2Data.SPIN_order, 
+          's2-PSAS': s2Data.PSAS_order, 
+          's2-SEQ': s2Data.SEQ_order
+        }
+        const s2Shuffle = Object.entries(s2Order)
+          .sort((a, b) => a[1] - b[1])
+          .map(entry => entry[0])
+        state.order = [...s2Shuffle, 's2pre-end', 's2-selfefficacy', 's2-submit'];
+        // Innit order
+        state.dataForm.followup.SPIN_order = s2Data.SPIN_order;
+        state.dataForm.followup.PSAS_order = s2Data.PSAS_order;
+        state.dataForm.followup.SEQ_order = s2Data.SEQ_order;
+      }
+      // Innit condition and anxiety_group
+      if (lastQuestionnaire.condition) {
+        for (const key in state.dataForm) {
+          state.dataForm[key].condition = lastQuestionnaire.condition;
+          state.dataForm[key].anxiety_group = lastQuestionnaire.anxiety_group;
+        }
+        for (const key in state.dataComment) {
+          state.dataComment[key].condition = lastQuestionnaire.condition;
+          state.dataComment[key].anxiety_group = lastQuestionnaire.anxiety_group;
+        }
+      }
+      
+      // Setting current page
+      let page = '';
+      if (lastQuestionnaire.phase === 'Baseline') {
+        state.dataForm.baseline = lastQuestionnaire;
+        if (lastQuestionnaire.condtion) {
+          page = 's1pre-recording';
+        } else {
+          const s1BaseOrder = {
+            's1base-PSAS': lastQuestionnaire.PSAS_order, 
+            's1base-SPIN': lastQuestionnaire.SPIN_order, 
+            's1base-ROS': lastQuestionnaire.ROS_order
+          }
+          const s1BaseShuffle = Object.entries(s1BaseOrder)
+            .sort((a, b) => a[1] - b[1])
+            .map(entry => entry[0]);
+          console.log('shuffled page:', s1BaseShuffle)
+          for (const item of s1BaseShuffle) {
+            const parts = item.split('-');
+            const key = parts[parts.length - 1];
+            console.log(key)
+            if (Array.isArray(lastQuestionnaire[key]) && lastQuestionnaire[key].length === 0){
+              page = item;
+              break;
+            }
+          }
+          console.log('now at:', page)
+
+          if (lastQuestionnaire.SPIN.length !== 0) {
+            state.dataForm.baseline.SPIN = lastQuestionnaire.SPIN;
+          }
+          
+          if (!page) {
+            page = 's1base-condition';
+            const SPIN = lastQuestionnaire.SPIN;
+            const avg = SPIN.reduce((acc, num) => acc + num, 0) / 14;
+            if (avg <= 1.6) {
+              document.getElementById('level').innerText = 'L';
+            } else {
+              document.getElementById('level').innerText = 'H';
+            }
+          }
+        }
+      } else if (lastQuestionnaire.phase === 'Pre') {
+        state.dataForm.pre = lastQuestionnaire;
+        if (lastQuestionnaire.PSAS.length !== 0) {
+          page = 's1pre-end';
+        } else {
+          if (lastQuestionnaire.SUDS.length !== 0) {
+            page = 's1pre-PSAS';
+          } else {
+            page = 's1pre-SUDS';
+          }
+        }
+      } else if (lastQuestionnaire.phase === 'Ch1') {
+        state.dataForm.ch1 = lastQuestionnaire;
+        state.dataComment.ch1 = lastComment;
+        if (lastQuestionnaire.CEQ.length !== 0) {
+          page = 's1ch1-end';
+        } else {
+          if (lastQuestionnaire.MSQ.length !== 0) {
+            page = 's1ch1-question';
+          } else {
+            page = 's1ch1-MSQ';
+          }
+        }
+      } else if (lastQuestionnaire.phase === 'Ch2') {
+        state.dataForm.ch2 = lastQuestionnaire;
+        state.dataComment.ch2 = lastComment;
+        if (lastQuestionnaire.CEQ.length !== 0) {
+          page = 's1ch2-end';
+        } else {
+          page = 's1ch2-question';
+        }
+      } else if (lastQuestionnaire.phase === 'Ch3') {
+        state.dataForm.ch3 = lastQuestionnaire;
+        state.dataComment.ch3 = lastComment;
+        if (lastQuestionnaire.CEQ.length !== 0) {
+          page = 's1ch3-end';
+        } else {
+          page = 's1ch3-question';
+        }
+      } else if (lastQuestionnaire.phase === 'PostVR') {
+        state.dataForm.postvr = lastQuestionnaire;
+        if (lastQuestionnaire.IEQ.length !== 0) {
+          page = 's1postVR-end';
+        } else {
+          if (lastQuestionnaire.ROS.length !== 0) {
+            page = 's1postVR-IEQ';
+          } else {
+            page = 's1postVR-ROS';
+          }
+        }
+      } else if (lastQuestionnaire.phase === 'Post') {
+        state.dataForm.post = lastQuestionnaire;
+        state.dataComment.post = lastComment;
+        if (lastQuestionnaire.SEQ.length !== 0) {
+          if (lastComment.self_efficacy) {
+            page = 's1-overall';
+          } else {
+            page = 's1post-end';
+          }
+        } else {
+          if (lastQuestionnaire.SUDS.length === 0) {
+              page = 's1post-SUDS';
+          } else {
+            const s1PostOrder = {
+              's1post-PSAS': lastQuestionnaire.PSAS_order,
+              's1post-SPIN': lastQuestionnaire.SPIN_order
+            }
+            const s1PostShuffle = Object.entries(s1PostOrder)
+              .sort((a, b) => a[1] - b[1])
+              .map(entry => entry[0]);   
+            for (const item of s1PostShuffle) {
+              const parts = item.split('-');
+              const key = parts[parts.length - 1];
+              if (Array.isArray(lastQuestionnaire[key]) && lastQuestionnaire[key].length === 0){
+                page = item;
+                break;
+              }
+            }
+            if (!page) {
+              page = 's1post-SEQ';
+            }
+          }
+        }
+      } else if (lastQuestionnaire.phase === 'FollowUp') {
+        state.dataForm.followup = lastQuestionnaire;
+        state.dataComment.followup = lastComment;
+        const s2Order = {
+          's2-SPIN': lastQuestionnaire.SPIN_order, 
+          's2-PSAS': lastQuestionnaire.PSAS_order, 
+          's2-SEQ': lastQuestionnaire.SEQ_order
+        }
+        const s2Shuffle = Object.entries(s2Order)
+          .sort((a, b) => a[1] - b[1])
+          .map(entry => entry[0])
+        for (const item of s2Shuffle) {
+          const parts = item.split('-');
+          const key = parts[parts.length - 1];
+          if (Array.isArray(lastQuestionnaire[key]) && lastQuestionnaire[key].length === 0){
+            page = item;
+            break;
+          }
+        }
+        if (!page) {
+          page = 's2pre-end';
+        }
+      }
+
+      // Navigate to current page
+      state.progress = state.order.indexOf(page) + 1;
+      displayProgressBar(state.progress - 1, session);
+      setState(state);
+      document.getElementById('main-page').classList.remove('active');
+      document.getElementById(`${page}`).classList.add('active');
+      if (page === 's1base-condition');
+    }
+
   }
 
 }
@@ -654,10 +875,14 @@ function s1Start() {
   state.order = shuffledPages;
 
   for (const key in state.dataForm) {
-    postData(state.dataForm[key], 'questionnaire');
+    if (key !== 'followup') {
+      postData(state.dataForm[key], 'questionnaire');
+    }
   }
   for (const key in state.dataComment) {
-    postData(state.dataComment[key], 'comment');
+    if (key !== 'followup') {
+      postData(state.dataComment[key], 'comment');
+    }
   }
 
   state.exists = true;
@@ -671,7 +896,7 @@ async function s2Start() {
   const state = getState();
 
   const partNum = document.getElementById('s2Part-show').innerText;
-  const info = await fetchInfoS2(partNum);
+  const info = await fetchOneRecord('questionnaire', partNum, '1', 'Baseline');
   state.dataForm.followup.participant_number = partNum;
   state.dataForm.followup.anxiety_group = info.anxiety_group;
   state.dataForm.followup.condition = info.condition;
@@ -693,6 +918,10 @@ async function s2Start() {
 
   state.order = shuffledPages;
   state.exists = true;
+
+  postData(state.dataForm.followup, 'questionnaire');
+  postData(state.dataComment.followup, 'comment');
+
   setState(state);
 
   // Display the first page
@@ -715,7 +944,6 @@ function showNextPage() {
     }
 
     if (currentPageIndex < shuffledPages.length) {
-      console.log('now we need to add progress!!!', state.progress + 1)
       const currentPage = shuffledPages[currentPageIndex];
       document.getElementById(currentPage).classList.add('active');
       displayProgressBar(currentPageIndex);
@@ -730,7 +958,6 @@ function showNextPage() {
       }
 
       state.progress++;
-      console.log('add here!!!')
       setState(state);
 
       if (currentPageIndex === shuffledPages.length) {
@@ -823,12 +1050,8 @@ async function handlePopUp(condition) {
     } else {
       const state = getState();
       const currentPage = state.order[state.progress - 1];
-      console.log('condiiton check page', currentPage);
       if (currentPage === 's1base-condition') {
-        console.log('UPDATE CONDITION!!!')
         await savePageData('s1baseForm-condition');
-        const state = getState();
-        console.log('update state now', state);
       }
       showNextPage();
     }
@@ -1007,11 +1230,12 @@ function startCountdown(timer) {
   timeInterval = setInterval(updateTimer, 1000);
 }
 
-function displayProgressBar(pageIndex) {
+function displayProgressBar(pageIndex, session = null) {
   let data;
   const state = getState();
   const shuffledPages = state.order;
-  if (shuffledPages[0].includes('s1')) {
+  const includeS1 = shuffledPages.length !== 0 ? shuffledPages[0].includes('s1') : false;
+  if (includeS1 || session === '1') {
     if (pageIndex <= 3 && pageIndex >= 0) {
       data = 0;
     } else if (pageIndex <= 7 && pageIndex > 3) {
