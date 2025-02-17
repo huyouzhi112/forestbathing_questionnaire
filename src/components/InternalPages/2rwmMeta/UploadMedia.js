@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Card, Alert, ProgressBar } from 'react-bootstrap';
+import { Button, Card, Alert, ProgressBar, Modal } from 'react-bootstrap';
+import { getS3Uri } from './utils';
 
 export default function UploadMedia(props) {
   const [file, setFile] = useState(null);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
-  const [fileType, setFileType] = useState(null);
+  const [mimeType, setMimeType] = useState(null);  // Full MIME type (e.g., "video/mp4")
+  const [fileType, setFileType] = useState(null);  // Normalized type (e.g., "video")
   const [previewUrl, setPreviewUrl] = useState(null);
   const [customKey, setCustomKey] = useState('');  // New state for custom key
+  const [uploadedUri, setUploadedUri] = useState(null);
+  const [showConfirm, setShowConfirm] = useState(false);  // New state for modal
 
   // Define accepted file types
   const acceptedFileTypes = {
@@ -45,19 +49,24 @@ export default function UploadMedia(props) {
     }
     
     if (selectedFile) {
-      const mimeType = getMimeType(selectedFile.name);
+      const fullMimeType = getMimeType(selectedFile.name);
       
-      if (!mimeType) {
+      if (!fullMimeType) {
         setError('Unsupported file type. Please select an image, video, or audio file.');
         return;
       }
 
-      // Set default key based on file type and name
-      const fileType = mimeType.split('/')[0];
-      setCustomKey(`${fileType}/${selectedFile.name}`);
+      // Extract base type (video, image, audio)
+      const baseType = fullMimeType.split('/')[0];
+      
+      // Set both MIME type and normalized type
+      setMimeType(fullMimeType);
+      setFileType(baseType);
+      
+      // Set default key based on normalized type and name
+      setCustomKey(`${selectedFile.name}`);
 
       setFile(selectedFile);
-      setFileType(mimeType);
       setError(null);
       setSuccess(false);
       setProgress(0);
@@ -77,14 +86,17 @@ export default function UploadMedia(props) {
         body: data
       });
 
+      if (response.status === 412) {
+        throw new Error('File already exists!');
+      }
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       return await response.text();
     } catch (error) {
-      console.error('PUT request failed:', error);
-      throw new Error(`Upload failed: ${error.message}`);
+      throw error;
     }
   };
 
@@ -103,8 +115,9 @@ export default function UploadMedia(props) {
           Authorization: props.token,
         },
         body: JSON.stringify({
-          s3Key: customKey,
-          opType: "put"
+          s3Key: uploadedUri,
+          opType: "put",
+          fileType: fileType  // Using normalized type (video, image, or audio)
         }),
       });
 
@@ -117,25 +130,25 @@ export default function UploadMedia(props) {
       // Read file as ArrayBuffer
       const fileData = await file.arrayBuffer();
 
-      try {
-        setProgress(10); // Starting upload
-        await put(signedUrl, fileData);
-        setSuccess(true);
-        setProgress(100);
-      } catch (uploadError) {
-        console.error('Error uploading to S3:', uploadError);
-        throw new Error('Failed to upload file to S3');
-      }
-
+      setProgress(10); // Starting upload
+      await put(signedUrl, fileData);
+      setSuccess(true);
+      setProgress(100);
+      
     } catch (err) {
-      console.error('Error uploading file:', err);
-      setError('Failed to upload file');
+      setError(err.message);
       setProgress(0);
     }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setUploadedUri(`${getS3Uri(fileType, customKey)}`);
+    setShowConfirm(true);
+  };
+
+  const handleConfirmedUpload = () => {
+    setShowConfirm(false);
     uploadFile();
   };
 
@@ -150,14 +163,41 @@ export default function UploadMedia(props) {
       objectFit: 'contain'
     };
 
-    if (fileType?.startsWith('image/')) {
+    if (fileType === 'image') {
       return <img src={previewUrl} alt="Preview" style={previewStyle} />;
-    } else if (fileType?.startsWith('video/')) {
+    } else if (fileType === 'video') {
       return <video src={previewUrl} controls style={previewStyle} />;
-    } else if (fileType?.startsWith('audio/')) {
+    } else if (fileType === 'audio') {
       return <audio src={previewUrl} controls className="w-100" />;
     }
   };
+
+  // Helper function for formatting file size
+  const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  // Confirmation dialog component
+  const ConfirmUploadModal = ({ show, onHide, onConfirm, fileDetails }) => (
+    <Modal show={show} onHide={onHide}>
+      <Modal.Header closeButton>
+        <Modal.Title>Confirm Upload</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        <p>Please confirm the upload details:</p>
+        <p><strong>Key Path:</strong> {fileDetails.fullPath}</p>
+        <p><strong>File Size:</strong> {fileDetails.size}</p>
+      </Modal.Body>
+      <Modal.Footer>
+        <Button variant="secondary" onClick={onHide}>Cancel</Button>
+        <Button variant="primary" onClick={onConfirm}>Upload</Button>
+      </Modal.Footer>
+    </Modal>
+  );
 
   return (
     <div className="container mt-4">
@@ -188,9 +228,9 @@ export default function UploadMedia(props) {
           </div>
         )}
 
-        {fileType && (
+        {mimeType && (
           <div className="mb-3">
-            <text className="text-muted">File type: {fileType}</text>
+            <text className="text-muted">File type: {mimeType}</text>
           </div>
         )}
 
@@ -203,7 +243,16 @@ export default function UploadMedia(props) {
         )}
 
         {error && <Alert variant="danger">{error}</Alert>}
-        {success && <Alert variant="success">Upload successful!</Alert>}
+        {success && (
+          <Alert variant="success">
+            Upload successful!
+            {uploadedUri && (
+              <div className="mt-2">
+                <small>Full URI: {uploadedUri}</small>
+              </div>
+            )}
+          </Alert>
+        )}
 
         <Button 
           type="submit"
@@ -222,6 +271,16 @@ export default function UploadMedia(props) {
           </Card.Body>
         </Card>
       )}
+
+      <ConfirmUploadModal 
+        show={showConfirm}
+        onHide={() => setShowConfirm(false)}
+        onConfirm={handleConfirmedUpload}
+        fileDetails={{
+          fullPath: uploadedUri,
+          size: file ? formatFileSize(file.size) : '0 Bytes'
+        }}
+      />
     </div>
   );
 }

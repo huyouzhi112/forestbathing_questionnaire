@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Modal, Button } from "react-bootstrap";
 import SearchDropdown from "./SearchDropdown";
 import MediaViewer from "./MediaViewer";
+import { getS3Uri } from "./utils";
 
 const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion, onCreateTag }) => {
   const {
@@ -24,11 +25,12 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
 
   // Update debouncedS3Key when s3Key changes and user stops editing
   useEffect(() => {
-    if (!isEditingS3Key && s3Key) {
-      const timer = setTimeout(() => {
-        setDebouncedS3Key(s3Key);
-      }, 500); // 500ms debounce delay
-      return () => clearTimeout(timer);
+    if (!isEditingS3Key) {
+      // const timer = setTimeout(() => {
+      //   setDebouncedS3Key(s3Key);
+      // }, 500);
+      // return () => clearTimeout(timer);
+      setDebouncedS3Key(s3Key);
     }
   }, [s3Key, isEditingS3Key]);
 
@@ -40,7 +42,13 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
   };
 
   const handleSelectTag = (tag) => {
-    handleChange('selectedTags', [...selectedTags, tag]);
+    // Check if tag already exists in selectedTags
+    const tagExists = selectedTags.some(existingTag => existingTag.id === tag.id);
+    
+    // Only add the tag if it doesn't already exist
+    if (!tagExists) {
+      handleChange('selectedTags', [...selectedTags, tag]);
+    }
   };
 
   const handleRemoveTag = (tagId) => {
@@ -51,7 +59,6 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
 
   // Create Region
   const handleCreateRegion = async () => {
-    console.log(selectedPoster);
     if (!newRegionName || !selectedPoster) {
         alert("Region name and poster are required.");
         return;
@@ -61,7 +68,7 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
       const response = await fetch(global.config.BACKEND_URL + "toRaceWithMe/metadata/region", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: token },
-          body: JSON.stringify({ slug_name: newRegionName, poster_id: selectedPoster.id }),
+          body: JSON.stringify({ name: newRegionName, poster_id: selectedPoster.id }),
       });
 
       if (response.ok) {
@@ -150,6 +157,11 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
           title="Key without bucket name and key"
           required
         />
+        {type && s3Key && (
+          <small className="text-muted">
+            Full path: {getS3Uri(type, s3Key)}
+          </small>
+        )}
       </div>
       {type !== "image" && (
         <div className="form-group mb-3">
@@ -168,7 +180,7 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
         <SearchDropdown
           placeholder="Search Region"
           items={regions}
-          displayField="slugName"
+          displayField="name"
           selected={selectedRegion}
           onSelect={(region) => handleChange('selectedRegion', region)}
         />
@@ -186,14 +198,14 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
         <SearchDropdown
           placeholder="Search Tag"
           items={tags}
-          displayField="slugName"
+          displayField="slug"
           selected={selectedTags}
           onSelect={handleSelectTag}
         />
         <div className="mt-2">
           {selectedTags.map((tag) => (
             <span key={tag.id} className="badge">
-              {tag.slugName}
+              {tag.slug}
               <button
                 type="button"
                 className="close-btn"
@@ -216,13 +228,15 @@ const MediaForm = ({ formData, onFormChange, dropdownData, token, onCreateRegion
       </div>
       <div className="form-group mb-3">
         <h5>Preview</h5>
-        {debouncedS3Key && !isEditingS3Key && (
-          <MediaViewer 
-            s3Key={debouncedS3Key}
-            type={type}
-            className="mb-3"
-            token={token}
-          />
+        {debouncedS3Key && !isEditingS3Key && type && (
+          <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "100px" }}>
+            <MediaViewer 
+              s3Key={debouncedS3Key}
+              type={type}
+              className="mb-3"
+              token={token}
+            />
+          </div>
         )}
     </div>
     
