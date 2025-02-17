@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 
 const SearchDropdown = ({ 
   placeholder,
-  items,
+  items = [], // Add default empty array
   displayField,
   selected,
   onSelect
@@ -11,24 +11,39 @@ const SearchDropdown = ({
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
 
+  // Update searchText when selected prop changes
+  useEffect(() => {
+    if (selected) {
+      if (Array.isArray(selected)) {
+        // For multi-select (tags), don't update searchText
+        setSearchText('');
+      } else {
+        // For single select (region/poster), update searchText
+        setSearchText(selected[displayField] || '');
+      }
+    } else {
+      setSearchText('');
+    }
+  }, [selected, displayField]);
+
+  const handleClickOutside = (event) => {
+    if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      setShowDropdown(false);
+    }
+  };
+
   // Handle clicking outside of dropdown
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setShowDropdown(false);
-      }
-    };
-
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   // Filter items based on search text
-  const filteredItems = items.filter(item =>
-    item[displayField].toLowerCase().includes(searchText.toLowerCase())
-  );
+  const filteredItems = items?.filter(item =>
+    item[displayField]?.toLowerCase().includes(searchText.toLowerCase())
+  ) || [];
 
-  // Handle search input change
+  // Handle search input change 
   const handleSearchChange = (e) => {
     setSearchText(e.target.value);
     setShowDropdown(true);
@@ -36,7 +51,9 @@ const SearchDropdown = ({
 
   // Handle item selection
   const handleSelect = (item) => {
-    setSearchText(item[displayField]);
+    if (!Array.isArray(selected)) {
+      setSearchText(item[displayField]);
+    }
     onSelect(item);
     setShowDropdown(false);
   };
@@ -44,13 +61,25 @@ const SearchDropdown = ({
   const isSelected = (item) => {
     return Array.isArray(selected) 
                 ? selected.some(s => s.id === item.id)
-                : selected?.id === selected.id
+                : selected?.id === item.id;
   };
+
+  if (!items?.length) {
+    return (
+      <input
+        type="text"
+        className="form-control mb-3"
+        placeholder={placeholder}
+        disabled
+        value="No items available"
+      />
+    );
+  }
 
   return (
     <div className="position-relative" ref={dropdownRef}>
       <input
-        type="text"
+        type="text" 
         className="form-control mb-3"
         placeholder={placeholder}
         value={searchText}

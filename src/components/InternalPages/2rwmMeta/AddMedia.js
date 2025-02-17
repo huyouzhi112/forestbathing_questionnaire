@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect} from "react";
 import { Modal, Button, Form } from "react-bootstrap";
 import MediaForm from "./MediaForm";
 import { saveAs } from "file-saver";
+import { fetchRegions, fetchTags, fetchMediaByType } from "./utils";
 
 export default function AddMedia(props) {
   const [jsonFile, setJsonFile] = useState(null);
@@ -13,50 +14,25 @@ export default function AddMedia(props) {
   const [tags, setTags] = useState([]);
   const [posters, setPosters] = useState([]);
 
-  const fetchRegions = useCallback(async () => {
-    try {
-        const response = await fetch(global.config.BACKEND_URL + "toRaceWithMe/metadata/region", {
-            method: "GET",
-            headers: { "Content-Type": "application/json", Authorization: props.token },
-        });
-        const data = await response.json();
-        setRegions(data.regions);
-    } catch (error) {
-        console.error("Error fetching regions:", error);
-    }
-  }, [props.token]);
-
-  const fetchTags = useCallback(async () => {
-      try {
-          const response = await fetch(global.config.BACKEND_URL + "toRaceWithMe/metadata/tag", {
-              method: "GET",
-              headers: { "Content-Type": "application/json", Authorization: props.token },
-          });
-          const data = await response.json();
-          setTags(data.tags);
-      } catch (error) {
-          console.error("Error fetching tags:", error);
-      }
-  }, [props.token]);
-
-  const fetchPosters = useCallback(async () => {
-      try {
-          const response = await fetch(global.config.BACKEND_URL + "toRaceWithMe/metadata/media/type/image", {
-              method: "GET",
-              headers: { "Content-Type": "application/json", Authorization: props.token },
-          });
-          const data = await response.json();
-          setPosters(data.media);
-      } catch (error) {
-          console.error("Error fetching posters:", error);
-      }
-  }, [props.token]);
-
   useEffect(() => {
-      fetchRegions();
-      fetchTags();
-      fetchPosters();
-  }, [props.token, fetchRegions, fetchTags, fetchPosters]);
+    const fetchData = async () => {
+      try {
+        const [regionsData, tagsData, postersData] = await Promise.all([
+          fetchRegions(props.token),
+          fetchTags(props.token),
+          fetchMediaByType("image", props.token)
+        ]);
+  
+        setRegions(regionsData);
+        setTags(tagsData);
+        setPosters(postersData);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    };
+  
+    fetchData();
+  }, [props.token]);
 
   const handleJsonFileChange = (e) => {
     setJsonFile(e.target.files[0]);
@@ -195,6 +171,7 @@ export default function AddMedia(props) {
               originalItem: JSON.stringify(item)
             };
         }
+        fetchMediaByType("image", props.token).then(setPosters);
       } catch (error) {
         newStatus[index] = { 
           status: 'error', 
@@ -281,7 +258,7 @@ export default function AddMedia(props) {
               onClick={handleJsonUpload} 
               disabled={!jsonFile}
             >
-              Load media from File
+              Click to load
             </Button>
           </div>
         </div>
@@ -322,7 +299,7 @@ export default function AddMedia(props) {
                       <td>
                         {item.tags?.map(tag => (
                           <span key={tag.id} className="badge bg-secondary me-1">
-                            {tag.slugName}
+                            {tag.slug}
                           </span>
                         ))}
                       </td>
@@ -370,8 +347,10 @@ export default function AddMedia(props) {
               onFormChange={handleFormChange}
               dropdownData={{ regions, tags, posters }}
               token={props.token}
-              onCreateRegion={fetchRegions}
-              onCreateTag={fetchTags}
+              onCreateRegion={() => {
+                fetchRegions(props.token).then(setRegions);
+              }}
+              onCreateTag={() => fetchTags(props.token).then(setTags)}
             />
           )}
         </Modal.Body>

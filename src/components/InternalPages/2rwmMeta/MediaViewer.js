@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import { getS3Uri } from './utils';
 
 const MediaViewer = ({ s3Key, type, className = '', style = {}, token }) => {
     const [mediaUrl, setMediaUrl] = useState('');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [mediaError, setMediaError] = useState(null);
 
     useEffect(() => {
         const getPresignedUrl = async () => {
+            console.log('Getting signed URL for', type, s3Key);
             if (!s3Key) {
                 setLoading(false);
                 return;
@@ -14,13 +17,14 @@ const MediaViewer = ({ s3Key, type, className = '', style = {}, token }) => {
 
             try {
                 // Call backend API to get signed URL
+                const fullS3Key = getS3Uri(type, s3Key);
                 const response = await fetch(global.config.BACKEND_URL + 'toRaceWithMe/metadata/media/signedUrl', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                         Authorization: token,
                     },
-                    body: JSON.stringify({ s3Key: s3Key, opType: "get" }),
+                    body: JSON.stringify({ s3Key: fullS3Key, opType: "get" }),
                 });
 
                 if (!response.ok) {
@@ -31,6 +35,7 @@ const MediaViewer = ({ s3Key, type, className = '', style = {}, token }) => {
                 console.log('Signed URL:', signedUrl);
                 setMediaUrl(signedUrl);
                 setError(null);
+                setMediaError(null);
             } catch (err) {
                 console.error('Error getting signed URL:', err);
                 setError('Failed to load media');
@@ -40,7 +45,12 @@ const MediaViewer = ({ s3Key, type, className = '', style = {}, token }) => {
         };
 
         getPresignedUrl();
-    }, [s3Key, token]);
+    }, [s3Key, token, type]);
+
+    const handleMediaError = (e) => {
+        console.error('Media loading error:', e);
+        setMediaError(`Failed to load ${type}: ${e.target.error?.message || 'Unknown error'}`);
+    };
 
     if (loading) {
         return (
@@ -52,10 +62,10 @@ const MediaViewer = ({ s3Key, type, className = '', style = {}, token }) => {
         );
     }
 
-    if (error) {
+    if (error || mediaError) {
         return (
             <div className="alert alert-danger" role="alert">
-                {error}
+                {error || mediaError}
             </div>
         );
     }
@@ -72,9 +82,12 @@ const MediaViewer = ({ s3Key, type, className = '', style = {}, token }) => {
         className: `media-viewer ${className}`,
         style: {
             maxWidth: '100%',
-            maxHeight: '300px',
+            maxHeight: '500px',
+            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+            transition: 'transform 0.2s ease-in-out',
             ...style
-        }
+        },
+        onError: handleMediaError
     };
 
     switch (type) {
@@ -83,14 +96,14 @@ const MediaViewer = ({ s3Key, type, className = '', style = {}, token }) => {
         case 'video':
             return (
                 <video {...commonProps} controls controlsList="nodownload">
-                    <source src={mediaUrl} type="video/mp4" />
+                    <source src={mediaUrl} type="video/mp4" onError={handleMediaError} />
                     Your browser does not support the video tag.
                 </video>
             );
         case 'audio':
             return (
                 <audio {...commonProps} controls>
-                    <source src={mediaUrl} type="audio/mpeg" />
+                    <source src={mediaUrl} type="audio/mpeg" onError={handleMediaError} />
                     Your browser does not support the audio tag.
                 </audio>
             );

@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "react-bootstrap";
 import MediaForm from "./MediaForm";
+import { getS3Uri, fetchMediaByType, fetchRegions, fetchTags, fetchTagByMediaId } from "./utils";
 
 export default function EditMedia(props) {
     const [mediaType, setMediaType] = useState("video");
@@ -21,70 +22,60 @@ export default function EditMedia(props) {
         selectedPoster: null
     });
 
-    // Fetch media by type
-    const fetchMediaByType = useCallback(async () => {
-        try {
-            const response = await fetch(
-                `${global.config.BACKEND_URL}toRaceWithMe/metadata/media/type/${mediaType}`,
-                {
-                    headers: { Authorization: props.token }
-                }
-            );
-            const data = await response.json();
-            setMediaList(data.media);
-        } catch (error) {
-            console.error("Error fetching media:", error);
-        }
-    }, [mediaType, props.token]);
-
-    // Fetch regions and tags
-    const fetchRegions = useCallback(async () => {
-        try {
-            const response = await fetch(
-                `${global.config.BACKEND_URL}toRaceWithMe/metadata/region`,
-                {
-                    headers: { Authorization: props.token }
-                }
-            );
-            const data = await response.json();
-            setDropdownData(prev => ({ ...prev, regions: data.regions }));
-        } catch (error) {
-            console.error("Error fetching regions:", error);
-        }
-    }, [props.token]);
-
-    const fetchTags = useCallback(async () => {
-        try {
-            const response = await fetch(
-                `${global.config.BACKEND_URL}toRaceWithMe/metadata/tag`,
-                {
-                    headers: { Authorization: props.token }
-                }
-            );
-            const data = await response.json();
-            setDropdownData(prev => ({ ...prev, tags: data.tags }));
-        } catch (error) {
-            console.error("Error fetching tags:", error);
-        }
+    useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const [posterData, regionsData, tagsData] = await Promise.all([
+                    fetchMediaByType("image", props.token),
+                    fetchRegions(props.token),
+                    fetchTags(props.token)
+                ]);
+    
+                setDropdownData({
+                    regions: regionsData,
+                    tags: tagsData,
+                    posters: posterData,
+                });
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        };
+    
+        fetchData();
     }, [props.token]);
 
     useEffect(() => {
-        fetchMediaByType();
-        fetchRegions();
-        fetchTags();
-    }, [mediaType, fetchMediaByType, fetchRegions, fetchTags]);
+        const fetchTypeData = async () => {
+            try {
+                const mediaData = await fetchMediaByType(mediaType, props.token);
+                setMediaList(mediaData);
+            } catch (error) {
+                console.error("Error fetching data:", error);
+            }
+        };
+    
+        fetchTypeData();
+    }, [mediaType, props.token]);
 
     const handleMediaSelect = (media) => {
         setSelectedMedia(media);
-        setFormData({
+        const region = dropdownData.regions.find(region => region.id === media.regionId);
+        const poster = dropdownData.posters.find(poster => poster.id === media.posterId);
+        fetchTagByMediaId(media.id, props.token).then(tags => {
+            if (!tags || tags.length === 0) {
+                return;
+            }
+            setFormData(prev => ({...prev, selectedTags: tags}));
+        });
+        setFormData(prev => ({
+            ...prev,
             name: media.name,
             type: media.type,
             description: media.description || "",
             s3Key: media.s3Key,
-            selectedRegion: media.region || null,
-            selectedTags: media.tags || [],
-            selectedPoster: media.poster || null
-        });
+            selectedRegion: region,
+            selectedPoster: poster
+        }));
     };
 
     const handleUpdateMedia = async () => {
@@ -100,16 +91,16 @@ export default function EditMedia(props) {
                     body: JSON.stringify({
                         name: formData.name,
                         description: formData.description,
-                        s3Key: formData.s3Key,
+                        s3Key: getS3Uri(formData.type, formData.s3Key),
                         regionId: formData.selectedRegion?.id,
-                        tags: formData.selectedTags
+                        tags: formData.selectedTags.map(tag => tag.id)
                     })
                 }
             );
 
             if (response.ok) {
                 alert("Media updated successfully!");
-                fetchMediaByType();
+                fetchMediaByType(formData.type, props.token).then(setMediaList);
             } else {
                 alert("Failed to update media");
             }
@@ -160,8 +151,8 @@ export default function EditMedia(props) {
                                 onFormChange={setFormData}
                                 dropdownData={dropdownData}
                                 token={props.token}
-                                onCreateRegion={fetchRegions}
-                                onCreateTag={fetchTags}
+                                onCreateRegion={() => fetchRegions(props.token).then(regionData => {setDropdownData(prev => ({...prev, regions: regionData}))})}
+                                onCreateTag={() => fetchTags(props.token).then(tagData => {setDropdownData(prev => ({...prev, tags: tagData}))})}
                             />
                             <div className="mt-3">
                                 <Button variant="primary" onClick={handleUpdateMedia}>
