@@ -20,10 +20,10 @@ const UsageReportRow = ({ report }) => {
   const navigate = useNavigate();
 
   const {
-    unitId,
-    userId,
+    unit_id: unitId,
+    user_id: userId,
     videoTitle,
-    startTime,
+    startTime: startTimeNoDate,
     pedals,
     timePedalling,
     duration,
@@ -31,6 +31,7 @@ const UsageReportRow = ({ report }) => {
     totalDistanceInKm,
     videoPlaythroughPercentage,
   } = report;
+  const startTime = new Date(startTimeNoDate);
 
   const maskUserId = (userId, firstToShow, lastToShow) => {
     if (typeof userId === "string") {
@@ -82,6 +83,8 @@ const UsageReportRow = ({ report }) => {
               textDecoration: "underline",
               textDecorationThickness: "0px",
               textUnderlineOffset: "1px",
+              wordBreak: "break-all",
+              paddingLeft: "3px",
 
               "&:hover": {
                 textDecoration: "none",
@@ -173,7 +176,7 @@ const UsageReportRow = ({ report }) => {
       </StyledCell>
 
       <StyledCell item xs={2}>
-        <StyledBox>{videoPlaythroughPercentage}%</StyledBox>
+        <StyledBox>{videoPlaythroughPercentage}</StyledBox>
       </StyledCell>
     </Grid>
   );

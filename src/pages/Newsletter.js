@@ -41,10 +41,10 @@ const MoreButtonBox = styled(Box)({
   },
 });
 
-const Newsletter = () => {
+const Newsletter = ({ notificationsCount, setNotificationsCount }) => {
   return (
     <>
-      <TopbarNew />
+      <TopbarNew notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
 
       {[...Array(newslettersCount)].map((_, index) => {
         const isDefaultHovered = index === 0;

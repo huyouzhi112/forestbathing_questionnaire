@@ -31,6 +31,7 @@ import "@progress/kendo-theme-default/dist/all.css";
 
 import Private from "./Private";
 import { PrivateDashboardRoute, PublicDashboardRoute } from "./AuthRoute";
+
 import {
   SignUp,
   LogIn,
@@ -48,7 +49,14 @@ import {
   SuccessfullyActivated,
   SuccessfullyResetPassword,
   ActivateAccount,
+  FamilyHome,
+  FamilyChat,
+  FamilyNewsletter,
+  FamilyUsage,
+  FamilyUser,
+  UserInvite,
 } from "./pages";
+
 
 //Import all components
 const Landing = lazy(() => import("./components/Landing"));
@@ -89,6 +97,9 @@ const App = function () {
   const [isLoggedIn, setIsLoggedIn] = useState(
     token !== undefined && token !== null
   );
+  const [isLoggedInNew, setIsLoggedInNew] = useState(
+    token !== undefined && token !== null
+  );
   // Resident list, used in ChatMenu, Profile, and DataDashboard
   const [residentList, setResidentList] = useState([]);
   // onlines
@@ -99,6 +110,205 @@ const App = function () {
   const deviceDetector = new DeviceDetector();
   const userAgent = navigator.userAgent;
   const device = deviceDetector.parse(userAgent);
+
+  // -- admin dashboard --
+  // Usage Tab
+  const [usageReports, setUsageReports] = useState([]);
+  const [dailyStats, setDailyStats] = useState([
+    {
+      weekStartDate: 0,
+      totalDistanceTravelledArray: [0, 0, 0, 0, 0, 0, 0],
+    },
+  ]);
+  const [weeklyStats, setWeeklyStats] = useState([
+    {
+      monthStartDate: 0,
+      totalDistanceTravelledArray: [0, 0, 0, 0],
+    },
+  ]);
+  const [monthlyStats, setMonthlyStats] = useState([
+    {
+      yearStartDate: 0,
+      totalDistanceTravelledArray: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    },
+  ]);
+  const [favouriteVideosUserData, setFavouriteVideosUserData] = useState([
+    {
+      user_id: "123456",
+      favouriteVideoName: "",
+      timePlayed: 0,
+    },
+  ]);
+  const [todayFavouriteVideosGraphData, setTodayFavouriteVideosGraphData] =
+    useState([
+      [
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+      ],
+    ]);
+  const [weekFavouriteVideosGraphData, setWeekFavouriteVideosGraphData] =
+    useState([
+      [
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+      ],
+    ]);
+  const [monthFavouriteVideosGraphData, setMonthFavouriteVideosGraphData] =
+    useState([
+      [
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+        {
+          "favouriteVideoName": "",
+          "timePlayed": 0,
+          "startDate": 0,
+        },
+      ],
+    ]);
+  const usageState = [
+    usageReports,
+    setUsageReports,
+    dailyStats,
+    setDailyStats,
+    weeklyStats,
+    setWeeklyStats,
+    monthlyStats,
+    setMonthlyStats,
+    favouriteVideosUserData,
+    setFavouriteVideosUserData,
+    todayFavouriteVideosGraphData,
+    setTodayFavouriteVideosGraphData,
+    weekFavouriteVideosGraphData,
+    setWeekFavouriteVideosGraphData,
+    monthFavouriteVideosGraphData,
+    setMonthFavouriteVideosGraphData,
+  ];
+
+  // Home Tab
+  const [todayInfo, setTodayInfo] = useState({
+    users: 0,
+    minutes: 0,
+    pedals: 0,
+    videos: 0,
+  });
+  const [orgInfo, setOrgInfo] = useState({
+    users: 0,
+    hours: 0,
+    pedals: 0,
+    videos: 0,
+  });
+  const homeState = [todayInfo, setTodayInfo, orgInfo, setOrgInfo];
+  // Users tab
+  const [usersList, setUsersList] = useState([]);
+  // Units tab
+  const [unitsList, setUnitsList] = useState([]);
+
+
+  // -- end of admin dashboard --
 
   // Get the resident data, used in Profile, ChatMenu, DataDashboard
   useEffect(() => {
@@ -470,6 +680,7 @@ const App = function () {
       }),
     []
   );
+  const [notificationsCount, setNotificationsCount] = useState(5);
 
   return (
     <ThemeProvider theme={theme}>
@@ -661,6 +872,7 @@ const App = function () {
                     <NonVRForestBathingRoutes />
                   </Suspense>
 
+
                   {/* new 2RaceWithMe dashboard routes */}
                   <Switch>
                     {/* <CompatRoute /> must be in a <Switch /> */}
@@ -669,7 +881,7 @@ const App = function () {
                     <CompatRoute
                       path="/signup"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <SignUp />
                         </PublicDashboardRoute>
                       )}
@@ -677,8 +889,8 @@ const App = function () {
                     <CompatRoute
                       path="/login"
                       render={() => (
-                        <PublicDashboardRoute>
-                          <LogIn />
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <LogIn setIsLoggedInNew={setIsLoggedInNew}/>
                         </PublicDashboardRoute>
                       )}
                     />
@@ -686,7 +898,7 @@ const App = function () {
                       /* Doesn't work */
                       path="/status"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <SignUpStatus />
                         </PublicDashboardRoute>
                       )}
@@ -694,7 +906,7 @@ const App = function () {
                     <CompatRoute
                       path="/forgotpassword"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <ForgotPasswordSendEmail />
                         </PublicDashboardRoute>
                       )}
@@ -704,7 +916,7 @@ const App = function () {
                     <CompatRoute
                       path="/customresetpasswordlink"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <DashboardResetPassword />
                         </PublicDashboardRoute>
                       )}
@@ -713,7 +925,7 @@ const App = function () {
                     <CompatRoute
                       path="/successfullyactivated"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <SuccessfullyActivated />
                         </PublicDashboardRoute>
                       )}
@@ -722,7 +934,7 @@ const App = function () {
                     <CompatRoute
                       path="/successfullyresetpassword"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <SuccessfullyResetPassword />
                         </PublicDashboardRoute>
                       )}
@@ -731,77 +943,126 @@ const App = function () {
                     <CompatRoute
                       path="/activateaccount"
                       render={() => (
-                        <PublicDashboardRoute>
+                        <PublicDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <ActivateAccount />
                         </PublicDashboardRoute>
                       )}
                     />
-
+                    {/* ------------------------ Family Dashboard ------------------------ */}
+                    {/* <CompatRoute
+                      exact path="/family"
+                      render={() => (
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <FamilyHome notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PrivateDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      exact path="/family/users/:rfid"
+                      render={() => (
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <FamilyUser notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PrivateDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      exact path="/family/users"
+                      render={() => (
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <FamilyUsage notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PrivateDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      exact path="/family/chat"
+                      render={() => (
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <FamilyChat notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PrivateDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      exact path="/family/newsletter"
+                      render={() => (
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <FamilyNewsletter notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PrivateDashboardRoute>
+                      )}
+                    /> */}
                     {/* ------------------------ Admin Dashboard ------------------------ */}
                     <CompatRoute
                       path="/home"
                       render={() => (
-                        <PublicDashboardRoute>
-                          <Home />
-                        </PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <Home isLoggedInNew={isLoggedInNew} notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} homeState={homeState} />
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/usage"
                       render={() => (
-                        <PublicDashboardRoute>
-                          <Usage />
-                        </PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <Usage notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} usageState={usageState} />
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
-                      path="/users/:rfid"
+                      path="/users/:rfid/invite"
                       render={() => (
-                        <PublicDashboardRoute>
-                          <User />
-                        </PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <UserInvite notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PrivateDashboardRoute>
+                      )}
+                    />
+                    <CompatRoute
+                      path="/users/:userid/:rfid"
+                      render={() => (
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <User notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/users"
                       render={() => (
-                        <PublicDashboardRoute>
-                          <Users />
-                        </PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <Users notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} usersList={usersList} setUsersList={setUsersList}/>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/units/:unitId"
                       render={() => (
-                        <PublicDashboardRoute>
-                          <Unit />
-                        </PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <Unit notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/units"
                       render={() => (
-                        <PublicDashboardRoute>
-                          <Units />
-                        </PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <Units notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} unitsList={unitsList} setUnitsList={setUnitsList}/>
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/newsletter"
                       render={() => (
-                        <PublicDashboardRoute>
-                          <Newsletter />
-                        </PublicDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
+                          <Newsletter notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
+                        </PrivateDashboardRoute>
                       )}
                     />
                     <CompatRoute
                       path="/*"
                       render={() => (
-                        <PrivateDashboardRoute>
+                        <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
                           <Private />
                         </PrivateDashboardRoute>
                       )}
                     />
+
                   </Switch>
                 </CompatRouter>
               </Router>

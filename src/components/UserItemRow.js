@@ -20,7 +20,7 @@ const StyledLink = styled(Link)({
   color: "#237171",
   fontWeight: 700,
   textDecoration: "underline",
-  textDecorationThickness: "0px",
+  textDecorationThickness: "1px",
   textUnderlineOffset: "1px",
 
   "&:hover": {
@@ -30,7 +30,8 @@ const StyledLink = styled(Link)({
 });
 
 const UserItemRow = ({ userItem }) => {
-  const { userId, rfid, recentlyUsedUnitId, recentTimePlayed } = userItem;
+  const { userId, rfid, recentlyUsedUnitId, recentTimePlayed: recentTimePlayedNoDate } = userItem;
+  const recentTimePlayed = new Date(recentTimePlayedNoDate);
 
   const maskUserId = (userId, firstToShow, lastToShow) => {
     if (typeof userId === "string") {
@@ -48,7 +49,7 @@ const UserItemRow = ({ userItem }) => {
     <Grid
       className="row-grid-container"
       container
-      columns={8}
+      columns={9}
       sx={{
         height: "50px",
         borderTop: "1px solid #E9ECEF",
@@ -60,14 +61,22 @@ const UserItemRow = ({ userItem }) => {
     >
       <StyledCell item xs={1}>
         <StyledBox>
-          <span>{maskUserId(userId, 1, 3).slice(0, -3)}</span>
-          <span
-            style={{
-              fontWeight: 700,
+          <Box
+            sx={{
+              display: "inline-block",
+              wordBreak: "break-all",
+              paddingLeft: "9px",
             }}
           >
-            {maskUserId(userId, 1, 3).slice(-3)}
-          </span>
+            <span>{maskUserId(userId, 1, 3).slice(0, -3)}</span>
+            <span
+              style={{
+                fontWeight: 700,
+              }}
+            >
+              {maskUserId(userId, 1, 3).slice(-3)}
+            </span>
+          </Box>
         </StyledBox>
       </StyledCell>
 
@@ -100,7 +109,13 @@ const UserItemRow = ({ userItem }) => {
 
       <StyledCell item xs={1}>
         <StyledBox>
-          <StyledLink to={`/users/${rfid}`}>View</StyledLink>
+          <StyledLink to={`/users/${userId}/${rfid}`}>View</StyledLink>
+        </StyledBox>
+      </StyledCell>
+
+      <StyledCell item xs={1}>
+        <StyledBox>
+          <StyledLink to={`/users/${rfid}/invite`}>Invite</StyledLink>
         </StyledBox>
       </StyledCell>
     </Grid>

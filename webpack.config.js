@@ -2,7 +2,7 @@ const path = require("path");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
 const Dotenv = require("dotenv-webpack");
-
+const webpack = require('webpack');
 module.exports = {
   entry: path.join(__dirname, "src", "index.js"),
   output: {
@@ -94,9 +94,14 @@ module.exports = {
       path: `./src/.env.${process.env.NODE_ENV}`, // Load environment-specific variables
       safe: true,
     }),
+    new webpack.ProvidePlugin({
+      process: 'process/browser',
+    }),
   ],
   watch: false,
   mode: "production",
+  // watch: true,
+  // mode: "development",
   optimization: {
     moduleIds: "deterministic",
     runtimeChunk: "single",

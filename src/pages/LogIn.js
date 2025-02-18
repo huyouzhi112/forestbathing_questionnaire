@@ -9,24 +9,22 @@ import InputAdornment from "@mui/material/InputAdornment";
 import { COLORS, VStack, LoginInput, Dropdown, validators } from "../core";
 import Button from "@mui/material/Button";
 import banner from "../../public/asset/login.png";
-import { login } from "../backend/user-api-calls";
+import { login } from "../api-calls/user-api-calls";
 import { Alert } from "@mui/material";
 
-export default function LogIn(props) {
+export default function LogIn({setIsLoggedInNew}) {
   const [errorMessage, setErrorMessage] = useState(null);
-
   const onLoginPressed = async (usertype, username, password) => {
     login(usertype, username, password)
-      .then((data) => {
-        console.log("data:", data);
-        localStorage.setItem("current_ltcs", data["user"]["ltcs"]);
-      })
       .then(() => {
-        if (localStorage.getItem("token")) {
-          // console.log(window.location.pathname);
-          setTimeout(window.location.reload(), 300);
-        }
+        setIsLoggedInNew(true);
       })
+      // .then(() => {
+      //   if (localStorage.getItem("token")) {
+      //     // console.log(window.location.pathname);
+      //     setTimeout(window.location.reload(), 300);
+      //   }
+      // })
       .catch((err) => {
         setErrorMessage(err.message);
         console.log("Login Error:", err.message);
@@ -88,7 +86,7 @@ export default function LogIn(props) {
           showPassword: false,
         }}
         onSubmit={async (values) => {
-          onLoginPressed(values.userType, values.username, values.password);
+          onLoginPressed(values.usertype, values.username, values.password);
         }}
       >
         {({ values, setFieldValue }) => {
@@ -101,7 +99,7 @@ export default function LogIn(props) {
               >
                 <LoginInput
                   name="username"
-                  label="Email"
+                  label="Username"
                   validate={validators.required}
                   sx={{
                     borderRadius: "15px",
@@ -152,7 +150,9 @@ export default function LogIn(props) {
                   options={[
                     { name: "Admin", value: "admin" },
                     { name: "User", value: "hamUser" },
-                    { name: "Family", value: "centivizerpeople" },
+                    //{ name: "Family", value: "centivizerpeople" },
+                    { name: "Family", value: "family" },
+                    { name: "EPAU", value: "EPAU" },
                     { name: "Other", value: "other" },
                   ]}
                 />

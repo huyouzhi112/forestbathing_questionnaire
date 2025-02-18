@@ -19,7 +19,8 @@ const StyledBox = styled(Box)({
 const UsageStatisticsReportRow = ({ report }) => {
   const navigate = useNavigate();
 
-  const { unitId, userId, startTime } = report;
+  const { unit_id: unitId, user_id: userId, startTime: startTimeNoDate } = report;
+  const startTime = new Date(startTimeNoDate);
 
   const maskUserId = (userId, firstToShow, lastToShow) => {
     if (typeof userId === "string") {

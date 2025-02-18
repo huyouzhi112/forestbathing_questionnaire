@@ -31,7 +31,7 @@ socket.on('connect', () => {
     console.log(socket)
     console.log(socket.id + " has connected")
 })
-socket.on('disconnected', () => {
+socket.on('disconnect', () => {
     console.log(socket.id + " has disconnected")
 })
 socket.on('reconnect', () => {
@@ -97,7 +97,7 @@ function setupInitiatorHandling() {
 
 function setupReceiverHandling() {
     socket.on("receiver update", (response) => {
-        console.log(response)
+        console.log("receiver update", response)
         if (response.update_type === "video_streaming_received_send_call_request") {
             updateMySession(response)
             //receiveSendCallRequestHandler(response)

@@ -15,6 +15,12 @@ import ResetPassword from "./ResetPassword";
 import SuccessfullyActivated from "./SuccessfullyActivated";
 import SuccessfullyResetPassword from "./SuccessfullyResetPassword";
 import ActivateAccount from "./ActivateAccount";
+import FamilyHome from './FamilyHome';
+import FamilyChat from './FamilyChat';
+import FamilyNewsletter from './FamilyNewsletter';
+import FamilyUsage from './FamilyUsage';
+import FamilyUser from './FamilyUser';
+import UserInvite from './UserInvite';
 
 export {
   Home,
@@ -34,4 +40,10 @@ export {
   SuccessfullyActivated,
   SuccessfullyResetPassword,
   ActivateAccount,
+  FamilyHome,
+  FamilyChat,
+  FamilyNewsletter,
+  FamilyUsage,
+  FamilyUser,
+  UserInvite,
 };

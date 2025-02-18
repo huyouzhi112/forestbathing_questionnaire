@@ -1,5 +1,6 @@
 // API url
-const API_PREFIX = process.env.REACT_APP_BACKEND_URL + "/api/";
+import "../config"
+const API_PREFIX = global.config.BACKEND_URL;
 
 let token = localStorage.getItem("token");
 
@@ -10,7 +11,7 @@ export async function login(user_type, username, password) {
   };
   try {
     console.log(data);
-    const resp = await postData(`${user_type}/login`, "POST", data);
+    const resp = await postData(`toRaceWithMe/ltc/${user_type}/login`, "POST", data);
     if (resp.token) {
       ////console.log(res);
       token = "Bearer " + resp.token;
@@ -63,7 +64,7 @@ export async function login(user_type, username, password) {
 
 export async function signup(user_type, user) {
   try {
-    const res = await postData(`${user_type}/signup`, "POST", user);
+    const res = await postData(`toRaceWithMe/ltc/${user_type}/signUpFlow/signup`, "POST", user);
     return res;
   } catch (err) {
     throw err;

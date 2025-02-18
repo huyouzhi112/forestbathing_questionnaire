@@ -13,6 +13,9 @@ import {
   TriangleDownIcon as SortAscIcon,
 } from "../../public/asset/icons/Icons.jsx";
 import FilterSearchIcon from "../../public/asset/icons/filterSearch.svg";
+import { getUsersList } from "../api-calls/data-dashboard-api-calls";
+import { set } from "date-fns";
+import CircularProgress from "@mui/material/CircularProgress";
 
 const overallLeftRightMargin = 120;
 
@@ -147,24 +150,23 @@ const NextPageButton = () => {
   return "Next page";
 };
 
-const Users = () => {
-  const [usersList, setUsersList] = useState([]);
+const Users = ({ notificationsCount, setNotificationsCount, usersList, setUsersList }) => {
+  
   const [sortedByRecentTimePlayed, setSortedByRecentTimePlayed] =
     useState(true);
   const [page, setPage] = useState(1);
   const maxReportsPerPage = 5; //TODO: make this dynamic for responsiveness
   const [searchTerm, setSearchTerm] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const onSortUsersByRecentTimePlayed = () => {
+    const sortedUsersList = [...usersList];
     if (sortedByRecentTimePlayed) {
-      setUsersList(
-        usersList.sort((a, b) => b.recentTimePlayed - a.recentTimePlayed)
-      );
+      sortedUsersList.sort((a, b) => new Date(b.recentTimePlayed) - new Date(a.recentTimePlayed))
     } else {
-      setUsersList(
-        usersList.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
-      );
+      sortedUsersList.sort((a, b) => new Date(a.recentTimePlayed) - new Date(b.recentTimePlayed))
     }
+    setUsersList(sortedUsersList);
     setSortedByRecentTimePlayed(!sortedByRecentTimePlayed);
   };
 
@@ -174,15 +176,22 @@ const Users = () => {
   };
 
   useEffect(() => {
-    //TODO: fetch data from backend and use useEffect to set the states
-    setUsersList(
-      USERS_LIST.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
-    );
-  }, [usersList]);
+    setIsLoading(true);
+    getUsersList().then((resp) => {
+      const usersLst = resp.data;
+      setUsersList(
+        usersLst.sort((a, b) => new Date(a.recentTimePlayed) - new Date(b.recentTimePlayed))
+      );
+      setIsLoading(false);
+    });
+    // setUsersList(
+    //   USERS_LIST.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
+    // );
+  }, []);
 
   return (
     <>
-      <TopbarNew />
+      <TopbarNew notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
 
       <DownloadButtonStrip>
         <DownloadButtonBox>
@@ -241,7 +250,7 @@ const Users = () => {
           <Grid
             className="row-grid-container"
             container
-            columns={8}
+            columns={9}
             sx={{
               height: "50px",
               backgroundColor: "#F6F9FC",
@@ -271,14 +280,24 @@ const Users = () => {
             </StyledCell>
 
             <StyledCell item xs={1}>
-              <StyledBox>{/* Column for "View" buttons */}</StyledBox>
+              <StyledBox>Usage Report</StyledBox>
+            </StyledCell>
+
+            <StyledCell item xs={1}>
+              <StyledBox>Family</StyledBox>
             </StyledCell>
           </Grid>
 
-          {usersList &&
+          {isLoading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "200px" }}>
+              <CircularProgress />
+            </Box>
+          ) : (
+            usersList &&
             usersList
               .slice((page - 1) * maxReportsPerPage, page * maxReportsPerPage)
-              .map((userItem) => <UserItemRow userItem={userItem} />)}
+              .map((userItem) => <UserItemRow userItem={userItem} />)
+          )}
         </Grid>
 
         <StyledPagination
