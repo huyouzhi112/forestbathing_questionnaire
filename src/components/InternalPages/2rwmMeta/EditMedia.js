@@ -30,7 +30,7 @@ export default function EditMedia(props) {
                     fetchRegions(props.token),
                     fetchTags(props.token)
                 ]);
-    
+
                 setDropdownData({
                     regions: regionsData,
                     tags: tagsData,
@@ -40,7 +40,7 @@ export default function EditMedia(props) {
                 console.error("Error fetching data:", error);
             }
         };
-    
+
         fetchData();
     }, [props.token]);
 
@@ -53,7 +53,7 @@ export default function EditMedia(props) {
                 console.error("Error fetching data:", error);
             }
         };
-    
+
         fetchTypeData();
     }, [mediaType, props.token]);
 
@@ -63,9 +63,9 @@ export default function EditMedia(props) {
         const poster = dropdownData.posters.find(poster => poster.id === media.posterId);
         fetchTagByMediaId(media.id, props.token).then(tags => {
             if (!tags || tags.length === 0) {
-                return;
+                tags = [];
             }
-            setFormData(prev => ({...prev, selectedTags: tags}));
+            setFormData(prev => ({ ...prev, selectedTags: tags }));
         });
         setFormData(prev => ({
             ...prev,
@@ -74,7 +74,7 @@ export default function EditMedia(props) {
             description: media.description || "",
             s3Key: media.s3Key,
             selectedRegion: region,
-            selectedPoster: poster
+            selectedPoster: poster,
         }));
     };
 
@@ -115,7 +115,7 @@ export default function EditMedia(props) {
             <div className="row">
                 <div className="col-md-4">
                     <div className="mb-3">
-                        <select 
+                        <select
                             className="form-control mb-3"
                             value={mediaType}
                             onChange={(e) => setMediaType(e.target.value)}
@@ -131,9 +131,8 @@ export default function EditMedia(props) {
                         {mediaList.map((media) => (
                             <button
                                 key={media.id}
-                                className={`list-group-item list-group-item-action ${
-                                    selectedMedia?.id === media.id ? "active" : ""
-                                }`}
+                                className={`list-group-item list-group-item-action ${selectedMedia?.id === media.id ? "active" : ""
+                                    }`}
                                 onClick={() => handleMediaSelect(media)}
                             >
                                 {media.name}
@@ -151,8 +150,8 @@ export default function EditMedia(props) {
                                 onFormChange={setFormData}
                                 dropdownData={dropdownData}
                                 token={props.token}
-                                onCreateRegion={() => fetchRegions(props.token).then(regionData => {setDropdownData(prev => ({...prev, regions: regionData}))})}
-                                onCreateTag={() => fetchTags(props.token).then(tagData => {setDropdownData(prev => ({...prev, tags: tagData}))})}
+                                onCreateRegion={() => fetchRegions(props.token).then(regionData => { setDropdownData(prev => ({ ...prev, regions: regionData })) })}
+                                onCreateTag={() => fetchTags(props.token).then(tagData => { setDropdownData(prev => ({ ...prev, tags: tagData })) })}
                             />
                             <div className="mt-3">
                                 <Button variant="primary" onClick={handleUpdateMedia}>
