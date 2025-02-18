@@ -109,6 +109,52 @@ export default function EditMedia(props) {
         }
     };
 
+    const handleDeleteMedia = async (mediaId, e) => {
+        e.stopPropagation(); // Prevent triggering the media selection
+        
+        if (!window.confirm('Are you sure you want to delete this media?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `${global.config.BACKEND_URL}toRaceWithMe/metadata/media`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: props.token
+                    },
+                    body: JSON.stringify({ id: mediaId })
+                }
+            );
+
+            if (response.ok) {
+                // Clear selection if deleted media was selected
+                if (selectedMedia?.id === mediaId) {
+                    setSelectedMedia(null);
+                    setFormData({
+                        name: "",
+                        type: "",
+                        description: "",
+                        s3Key: "",
+                        selectedRegion: null,
+                        selectedTags: [],
+                        selectedPoster: null
+                    });
+                }
+                alert("Media deleted successfully!");
+                // Refresh the media list
+                fetchMediaByType(mediaType, props.token).then(setMediaList);
+            } else {
+                alert("Failed to delete media");
+            }
+        } catch (error) {
+            console.error("Error deleting media:", error);
+            alert("Error deleting media");
+        }
+    };
+
     return (
         <div className="container mt-4">
             <h3 className="mb-4">Edit Media</h3>
@@ -129,14 +175,23 @@ export default function EditMedia(props) {
                     {/* Left Column - Media List */}
                     <div className="list-group">
                         {mediaList.map((media) => (
-                            <button
-                                key={media.id}
-                                className={`list-group-item list-group-item-action ${selectedMedia?.id === media.id ? "active" : ""
+                            <div key={media.id} className="d-flex align-items-center">
+                                <button
+                                    className={`list-group-item list-group-item-action flex-grow-1 ${
+                                        selectedMedia?.id === media.id ? "active" : ""
                                     }`}
-                                onClick={() => handleMediaSelect(media)}
-                            >
-                                {media.name}
-                            </button>
+                                    onClick={() => handleMediaSelect(media)}
+                                >
+                                    {media.name}
+                                </button>
+                                <button
+                                    className="btn btn-danger btn-sm ml-2"
+                                    onClick={(e) => handleDeleteMedia(media.id, e)}
+                                    style={{ marginLeft: '8px' }}
+                                >
+                                    Delete
+                                </button>
+                            </div>
                         ))}
                     </div>
                 </div>
