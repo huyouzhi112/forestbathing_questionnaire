@@ -36,6 +36,7 @@ import {
 } from "../../public/asset/icons/Icons.jsx";
 import { getReportsData, getAllTimeFav, getStatistics } from "../api-calls/data-dashboard-api-calls";
 import { setMonth } from "date-fns";
+import CircularProgress from "@mui/material/CircularProgress";
 
 const overallLeftRightMargin = 40;
 
@@ -200,6 +201,7 @@ const NextPageButton = () => {
 
 const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
   const [selectedTab, setSelectedTab] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
   const [
     usageReports,
     setUsageReports,
@@ -253,9 +255,11 @@ const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
     //   setDailyStats(dailyData.statistics.sort((a, b) => a.weekStartDate - b.weekStartDate));
     //   setTodayFavouriteVideosGraphData(dailyData.favouriteVideoGraphData);
     // });
+    setIsLoading(true);
     getReportsData().then((resp) => {
       const usageReports = resp.data;
       setUsageReports(usageReports.sort((a, b) => new Date(a.startTime) - new Date(b.startTime)));
+      setIsLoading(false);
     });
     
   }, []);
@@ -288,7 +292,7 @@ const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
       </DownloadButtonStrip>
 
       {selectedTab === 0 && (
-        <ReportTab usageReportsState={[usageReports, setUsageReports]} />
+        <ReportTab usageReportsState={[usageReports, setUsageReports]} isLoading={isLoading} />
       )}
       {selectedTab === 1 && (
         <StatisticsTab
@@ -347,7 +351,7 @@ const Usage = ({ notificationsCount, setNotificationsCount, usageState }) => {
   );
 };
 
-const ReportTab = ({ usageReportsState }) => {
+const ReportTab = ({ usageReportsState, isLoading }) => {
   const [usageReports, setUsageReports] = usageReportsState;
   const [sortedByStartTimeAsc, setSortByStartTimeAsc] = useState(true);
   const [page, setPage] = useState(1);
@@ -450,10 +454,16 @@ const ReportTab = ({ usageReportsState }) => {
           </StyledCell>
         </Grid>
 
-        {usageReports &&
-          usageReports
-            .slice((page - 1) * maxReportsPerPage, page * maxReportsPerPage)
-            .map((report) => <UsageReportRow report={report} />)}
+        {isLoading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "200px" }}>
+              <CircularProgress />
+            </Box>
+          ) : (
+            usageReports &&
+            usageReports
+              .slice((page - 1) * maxReportsPerPage, page * maxReportsPerPage)
+              .map((report) => <UsageReportRow report={report} />)
+          )}
       </Grid>
 
       <StyledPagination

@@ -14,6 +14,7 @@ import {
 } from "../../public/asset/icons/Icons.jsx";
 import FilterSearchIcon from "../../public/asset/icons/filterSearch.svg";
 import { getUnitsList } from "../api-calls/data-dashboard-api-calls";
+import CircularProgress from "@mui/material/CircularProgress";
 
 const overallLeftRightMargin = 120;
 
@@ -153,6 +154,7 @@ const Units = ({ notificationsCount, setNotificationsCount, unitsList, setUnitsL
   const [page, setPage] = useState(1);
   const maxReportsPerPage = 5; //TODO: make this dynamic for responsiveness
   const [searchTerm, setSearchTerm] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const onSortUsersByRecentTimePlayed = () => {
     if (sortedByRecentTimePlayed) {
@@ -173,9 +175,11 @@ const Units = ({ notificationsCount, setNotificationsCount, unitsList, setUnitsL
   };
 
   useEffect(() => {
+    setIsLoading(true);
     getUnitsList().then((resp) => {
       const unitsLst = resp.data;
       setUnitsList(unitsLst.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)));
+      setIsLoading(false);
     });
     // setUnitsList(
     //   UNITS_LIST.sort((a, b) => a.recentTimePlayed - b.recentTimePlayed)
@@ -272,10 +276,16 @@ const Units = ({ notificationsCount, setNotificationsCount, unitsList, setUnitsL
             </StyledCell>
           </Grid>
 
-          {unitsList &&
+          {isLoading ? (
+            <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", height: "200px" }}>
+              <CircularProgress />
+            </Box>
+          ) : (
+            unitsList &&
             unitsList
               .slice((page - 1) * maxReportsPerPage, page * maxReportsPerPage)
-              .map((unitItem) => <UnitItemRow unitItem={unitItem} />)}
+              .map((unitItem) => <UnitItemRow unitItem={unitItem} />)
+          )}
         </Grid>
 
         <StyledPagination
