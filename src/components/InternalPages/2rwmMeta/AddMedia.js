@@ -48,14 +48,15 @@ export default function AddMedia(props) {
         const parsedData = JSON.parse(content);
 
         // Normalize the data
+        // Assume the JSON structure is [{name, type, description, s3Key, regionName, tagNames, posterName}]
         const normalizedData = parsedData.map(item => ({
           name: item.name || '',
           type: item.type || 'image',
           description: item.description || '',
           s3Key: item.s3Key || '',
-          regionName: item.regionName || '',
-          tags: item.tags || [],
-          posterName: item.posterName || ''
+          region: regions.find(region => region.name === item.regionName) || null,
+          tags: tags.filter(tag => item.tagNames?.includes(tag.slug)),
+          poster: posters.find(poster => poster.name === item.posterName) || null,
         }));
 
         setMediaList(prevList => [...prevList, ...normalizedData]);
