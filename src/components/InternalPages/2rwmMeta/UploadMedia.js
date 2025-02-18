@@ -42,15 +42,15 @@ export default function UploadMedia(props) {
 
   const handleFileSelect = (e) => {
     const selectedFile = e.target.files[0];
-    
+
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
       setPreviewUrl(null);
     }
-    
+
     if (selectedFile) {
       const fullMimeType = getMimeType(selectedFile.name);
-      
+
       if (!fullMimeType) {
         setError('Unsupported file type. Please select an image, video, or audio file.');
         return;
@@ -58,11 +58,11 @@ export default function UploadMedia(props) {
 
       // Extract base type (video, image, audio)
       const baseType = fullMimeType.split('/')[0];
-      
+
       // Set both MIME type and normalized type
       setMimeType(fullMimeType);
       setFileType(baseType);
-      
+
       // Set default key based on normalized type and name
       setCustomKey(`${selectedFile.name}`);
 
@@ -117,7 +117,7 @@ export default function UploadMedia(props) {
         body: JSON.stringify({
           s3Key: uploadedUri,
           opType: "put",
-          fileType: fileType  // Using normalized type (video, image, or audio)
+          fileType: fileType
         }),
       });
 
@@ -127,14 +127,66 @@ export default function UploadMedia(props) {
 
       const { signedUrl } = await response.json();
 
-      // Read file as ArrayBuffer
-      const fileData = await file.arrayBuffer();
+      // Create FormData and include the signed URL
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('uploadUrl', signedUrl);
 
-      setProgress(10); // Starting upload
-      await put(signedUrl, fileData);
-      setSuccess(true);
-      setProgress(100);
-      
+      // Start the POST request. The backend will stream SSE messages.
+      const uploadResponse = await fetch(
+        `${global.config.BACKEND_URL}toRaceWithMe/metadata/media/signedUrl/upload`,
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': props.token,
+          },
+          body: formData,
+        }
+      );
+
+      // Read and parse the SSE stream.
+      const reader = uploadResponse.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        // Append decoded text to buffer.
+        buffer += decoder.decode(value, { stream: true });
+        // SSE events are separated by a double newline.
+        const events = buffer.split('\n\n');
+        // Keep any incomplete event in the buffer.
+        buffer = events.pop();
+
+        for (const event of events) {
+          if (event.startsWith('data:')) {
+            const jsonStr = event.replace(/^data:\s*/, '');
+            try {
+              const eventData = JSON.parse(jsonStr);
+              // Update progress if available.
+              if (eventData.progress !== undefined) {
+                setProgress(eventData.progress);
+              }
+              // If a final message is sent (success or error), handle it.
+              if (eventData.message) {
+                if (eventData.error) {
+                  setError(eventData.message);
+                  setSuccess(false);
+                  setProgress(0);
+                } else {
+                  setError(null);
+                  setSuccess(true);
+                  setProgress(100);
+                }
+              }
+            } catch (e) {
+              console.error('Error parsing SSE event data:', e);
+            }
+          }
+        }
+      }
     } catch (err) {
       setError(err.message);
       setProgress(0);
@@ -204,10 +256,10 @@ export default function UploadMedia(props) {
       <h3 className="text-center mt-5">Upload Media</h3>
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
-          <input 
-            type="file" 
+          <input
+            type="file"
             className="form-control"
-            onChange={handleFileSelect} 
+            onChange={handleFileSelect}
             accept={acceptString}
           />
         </div>
@@ -215,7 +267,7 @@ export default function UploadMedia(props) {
         {file && (
           <div className="mb-3">
             <label className="form-label">File Key</label>
-            <input 
+            <input
               type="text"
               className="form-control"
               value={customKey}
@@ -230,15 +282,15 @@ export default function UploadMedia(props) {
 
         {mimeType && (
           <div className="mb-3">
-            <text className="text-muted">File type: {mimeType}</text>
+            <span className="text-muted">File type: {mimeType}</span>
           </div>
         )}
 
         {progress > 0 && (
-          <ProgressBar 
-            now={progress} 
-            label={`${progress}%`} 
-            className="mb-3" 
+          <ProgressBar
+            now={progress}
+            label={`${progress}%`}
+            className="mb-3"
           />
         )}
 
@@ -254,7 +306,7 @@ export default function UploadMedia(props) {
           </Alert>
         )}
 
-        <Button 
+        <Button
           type="submit"
           variant="primary"
           disabled={!file || progress > 0}
@@ -272,7 +324,7 @@ export default function UploadMedia(props) {
         </Card>
       )}
 
-      <ConfirmUploadModal 
+      <ConfirmUploadModal
         show={showConfirm}
         onHide={() => setShowConfirm(false)}
         onConfirm={handleConfirmedUpload}

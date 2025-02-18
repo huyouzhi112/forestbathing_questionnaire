@@ -1,4 +1,4 @@
-import React, { useState, useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import { Modal, Button, Form } from "react-bootstrap";
 import MediaForm from "./MediaForm";
 import { saveAs } from "file-saver";
@@ -22,7 +22,7 @@ export default function AddMedia(props) {
           fetchTags(props.token),
           fetchMediaByType("image", props.token)
         ]);
-  
+
         setRegions(regionsData);
         setTags(tagsData);
         setPosters(postersData);
@@ -30,7 +30,7 @@ export default function AddMedia(props) {
         console.error("Error fetching data:", error);
       }
     };
-  
+
     fetchData();
   }, [props.token]);
 
@@ -46,7 +46,7 @@ export default function AddMedia(props) {
       try {
         const content = e.target.result;
         const parsedData = JSON.parse(content);
-        
+
         // Normalize the data
         const normalizedData = parsedData.map(item => ({
           name: item.name || '',
@@ -57,7 +57,7 @@ export default function AddMedia(props) {
           tags: item.tags || [],
           posterName: item.posterName || ''
         }));
-        
+
         setMediaList(prevList => [...prevList, ...normalizedData]);
         setJsonFile(null); // Reset file input
       } catch (error) {
@@ -86,7 +86,7 @@ export default function AddMedia(props) {
 
   const handleSaveMedia = () => {
     if (!editItem) return;
-    
+
     const { formData, index } = editItem;
     const newMediaList = [...mediaList];
     const newMedia = {
@@ -94,9 +94,9 @@ export default function AddMedia(props) {
       type: formData.type,
       description: formData.description,
       s3Key: formData.s3Key,
-      regionId: formData.selectedRegion?.id,
+      region: formData.selectedRegion,
       tags: formData.selectedTags,
-      posterId: formData.selectedPoster?.id
+      poster: formData.selectedPoster
     };
 
     if (index === mediaList.length) {
@@ -117,9 +117,9 @@ export default function AddMedia(props) {
       type: item.type,
       s3Key: item.s3Key,
       description: item.description,
-      selectedRegion: regions.find(r => r.id === item.regionId),
+      selectedRegion: item.region,
       selectedTags: item.tags,
-      selectedPoster: posters.find(p => p.id === item.posterId)
+      selectedPoster: item.poster
     };
     setEditItem({ formData, index });
     setShowAddModal(true);
@@ -141,40 +141,51 @@ export default function AddMedia(props) {
 
   const handleBatchUpload = async () => {
     const newStatus = { ...rowStatus };
-    
-    const itemsToProcess = mediaList.filter((_, index) => 
+
+    const itemsToProcess = mediaList.filter((_, index) =>
       !newStatus[index] || newStatus[index].status !== 'success'
     );
 
     for (let i = 0; i < itemsToProcess.length; i++) {
       const item = itemsToProcess[i];
       const index = mediaList.indexOf(item);
-      
+
       try {
+        const uploadItem = {
+          name: item.name,
+          type: item.type,
+          description: item.description,
+          s3Key: item.s3Key,
+          regionId: item.region?.id,
+          posterId: item.poster?.id,
+          tagIds: item.tags.map(tag => tag.id),
+        }
+        // delte tags from the uploadItem
+        delete uploadItem.tags;
         const response = await fetch(global.config.BACKEND_URL + "toRaceWithMe/metadata/media", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: props.token },
-          body: JSON.stringify(item),
+          body: JSON.stringify(uploadItem),
         });
 
         if (response.ok) {
-          newStatus[index] = { 
-            status: 'success', 
+          newStatus[index] = {
+            status: 'success',
             message: 'Upload successful',
             originalItem: JSON.stringify(item)
           };
         } else {
-            const errorData = await response.json();
-            newStatus[index] = {
-              status: 'error', 
-              message: errorData.error || 'Upload failed',
-              originalItem: JSON.stringify(item)
-            };
+          const errorData = await response.json();
+          newStatus[index] = {
+            status: 'error',
+            message: errorData.error || 'Upload failed',
+            originalItem: JSON.stringify(item)
+          };
         }
         fetchMediaByType("image", props.token).then(setPosters);
       } catch (error) {
-        newStatus[index] = { 
-          status: 'error', 
+        newStatus[index] = {
+          status: 'error',
           message: error.message,
           originalItem: JSON.stringify(item)
         };
@@ -184,10 +195,10 @@ export default function AddMedia(props) {
   };
 
   const handleClearSuccessful = () => {
-    const newMediaList = mediaList.filter((_, index) => 
+    const newMediaList = mediaList.filter((_, index) =>
       !rowStatus[index] || rowStatus[index].status !== 'success'
     );
-    
+
     // Reindex the statuses
     const newStatus = {};
     newMediaList.forEach((item, newIndex) => {
@@ -196,7 +207,7 @@ export default function AddMedia(props) {
         newStatus[newIndex] = rowStatus[oldIndex];
       }
     });
-    
+
     setMediaList(newMediaList);
     setRowStatus(newStatus);
   };
@@ -219,15 +230,15 @@ export default function AddMedia(props) {
         <Button onClick={handleAddNewMedia} className="me-2">
           Add New Media
         </Button>
-        <Button 
-          variant="success" 
+        <Button
+          variant="success"
           onClick={handleBatchUpload}
           disabled={!mediaList.length}
           className="me-2"
         >
           Upload All Media
         </Button>
-        <Button 
+        <Button
           variant="warning"
           onClick={handleClearSuccessful}
           disabled={!Object.values(rowStatus).some(s => s.status === 'success')}
@@ -235,7 +246,7 @@ export default function AddMedia(props) {
         >
           Clear Successful
         </Button>
-        <Button 
+        <Button
           variant="danger"
           onClick={handleSaveLogs}
           disabled={!Object.values(rowStatus).some(s => s.status === 'error')}
@@ -249,13 +260,13 @@ export default function AddMedia(props) {
           <div className="d-flex justify-content-between align-items-center">
             <Form.Control
               type="file"
-              onChange={handleJsonFileChange} 
+              onChange={handleJsonFileChange}
               accept=".json"
               className="w-auto"
             />
-            <Button 
+            <Button
               variant="primary"
-              onClick={handleJsonUpload} 
+              onClick={handleJsonUpload}
               disabled={!jsonFile}
             >
               Click to load
@@ -271,7 +282,7 @@ export default function AddMedia(props) {
             <table className="table table-bordered table-striped">
               <thead>
                 <tr>
-                  <th style={{width: '50px'}} className="text-center">No.</th>
+                  <th style={{ width: '50px' }} className="text-center">No.</th>
                   <th>Name</th>
                   <th>Type</th>
                   <th>Description</th>
@@ -287,7 +298,7 @@ export default function AddMedia(props) {
                 {mediaList.map((item, index) => {
                   const status = rowStatus[index];
                   const isSuccess = status?.status === 'success';
-                  
+
                   return (
                     <tr key={index} className={isSuccess ? 'table-success' : ''}>
                       <td className="text-center">{index + 1}</td>
@@ -295,7 +306,7 @@ export default function AddMedia(props) {
                       <td>{item.type}</td>
                       <td>{item.description}</td>
                       <td>{item.s3Key}</td>
-                      <td>{item.regionId}</td>
+                      <td>{item.region?.name}</td>
                       <td>
                         {item.tags?.map(tag => (
                           <span key={tag.id} className="badge bg-secondary me-1">
@@ -303,12 +314,12 @@ export default function AddMedia(props) {
                           </span>
                         ))}
                       </td>
-                      <td>{item.posterId}</td>
+                      <td>{item.poster?.name}</td>
                       <td className={`${status?.status === 'error' ? 'text-danger' : 'text-success'}`}>
                         {status?.message || ''}
                       </td>
                       <td>
-                        <Button 
+                        <Button
                           variant="primary"
                           size="sm"
                           className="me-2"
@@ -317,7 +328,7 @@ export default function AddMedia(props) {
                         >
                           Edit
                         </Button>
-                        <Button 
+                        <Button
                           variant="danger"
                           size="sm"
                           onClick={() => handleRemoveItem(index)}
@@ -364,7 +375,7 @@ export default function AddMedia(props) {
         </Modal.Footer>
       </Modal>
 
-      
+
     </div>
   );
 }
