@@ -949,7 +949,7 @@ const App = function () {
                       )}
                     />
                     {/* ------------------------ Family Dashboard ------------------------ */}
-                    <CompatRoute
+                    {/* <CompatRoute
                       exact path="/family"
                       render={() => (
                         <PrivateDashboardRoute isLoggedInNew={isLoggedInNew}>
@@ -988,7 +988,7 @@ const App = function () {
                           <FamilyNewsletter notificationsCount={notificationsCount} setNotificationsCount={setNotificationsCount} />
                         </PrivateDashboardRoute>
                       )}
-                    />
+                    /> */}
                     {/* ------------------------ Admin Dashboard ------------------------ */}
                     <CompatRoute
                       path="/home"
