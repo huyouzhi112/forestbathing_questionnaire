@@ -51,12 +51,13 @@ const UserItemRow = ({ userItem }) => {
       container
       columns={9}
       sx={{
-        height: "50px",
+        minHeight: "50px",
         borderTop: "1px solid #E9ECEF",
         margin: "1px 0 0 0 !important",
         justifyContent: "center",
         alignItems: "center",
         width: "100%",
+        height: "auto",
       }}
     >
       <StyledCell item xs={1}>
