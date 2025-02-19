@@ -65,7 +65,8 @@ const UsageReportRow = ({ report }) => {
       container
       columns={15}
       sx={{
-        height: "50px",
+        minHeight: "50px",
+        height: "auto",
         borderTop: "1px solid #E9ECEF",
         margin: "1px 0 0 0 !important",
         justifyContent: "center",
