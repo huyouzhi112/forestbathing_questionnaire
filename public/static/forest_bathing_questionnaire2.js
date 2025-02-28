@@ -389,7 +389,7 @@ function savePageData(formId) {
       state.dataForm.postvr.ROS.push(form.querySelector(`[id^='s1postVR-ROS-q${i}-']:checked`).value);
     }
     setState(state);
-    putData(state.dataForm.baseline, 'questionnaire');
+    putData(state.dataForm.postvr, 'questionnaire');
   } else if (formId === 's1postVRForm-IEQ') {
     state.dataForm.postvr.IEQ = [];
     for (let i = 1; i <= 21; i++) {
