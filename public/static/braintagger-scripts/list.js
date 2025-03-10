@@ -312,16 +312,13 @@ function createCSVFromCompleteArray(titles, data) {
     result = ""
     for (const row of data) {
         for (const key of titles) {
-            // need to do this incase there's a comma
-            let field = String(row[key])
-            if (field.includes(',')) {
-                // Do this to escape the commas and quotes
-                field = field.replace(/"/g, '')
-                field = "\"" + field + "\""
-            }
+            let field = String(row[key] || '');
+            field = field.replace(/"/g, '""');
+            field = `"${field}"`;
             result += field + ',';
         }
+        result = result.slice(0, -1);
         result += "\n";
     }
-    return result
+    return result;
 }
