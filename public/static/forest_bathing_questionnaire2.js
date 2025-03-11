@@ -293,7 +293,7 @@ function savePageData(formId) {
 
   if (formId === 's1baseForm-SPIN') {
     state.dataForm.baseline.SPIN = [];
-    for (let i = 1; i <= 14; i++) {
+    for (let i = 1; i <= 17; i++) {
       state.dataForm.baseline.SPIN.push(form.querySelector(`[id^='s1base-SPIN-q${i}-']:checked`).value);
     }
     setState(state);
@@ -323,15 +323,19 @@ function savePageData(formId) {
     for (const key in state.dataForm) {
       if (document.getElementById('level').innerText === 'L') {
         state.dataForm[key].anxiety_group = 'Low';
-      } else {
+      } else if (document.getElementById('level').innerText === 'H') {
         state.dataForm[key].anxiety_group = 'High';
+      } else {
+        state.dataForm[key].anxiety_group = 'No';
       }
     }
     for (const key in state.dataComment) {
       if (document.getElementById('level').innerText === 'L') {
         state.dataComment[key].anxiety_group = 'Low';
-      } else {
+      } else if (document.getElementById('level').innerText === 'H') {
         state.dataComment[key].anxiety_group = 'High';
+      } else {
+        state.dataForm[key].anxiety_group = 'No';
       }
     }
     putData(state.dataForm.baseline, 'questionnaire');
@@ -412,7 +416,7 @@ function savePageData(formId) {
     putData(state.dataForm.post, 'questionnaire');
   } else if (formId === 's1postForm-SPIN') {
     state.dataForm.post.SPIN = [];
-    for (let i = 1; i <= 14; i++) {
+    for (let i = 1; i <= 17; i++) {
       state.dataForm.post.SPIN.push(form.querySelector(`[id^='s1post-SPIN-q${i}-']:checked`).value);
     }
     setState(state);
@@ -434,7 +438,7 @@ function savePageData(formId) {
     putData(state.dataComment.post, 'comment');
   } else if (formId === 's2Form-SPIN') {
     state.dataForm.followup.SPIN = [];
-    for (let i = 1; i <= 14; i++) {
+    for (let i = 1; i <= 17; i++) {
       state.dataForm.followup.SPIN.push(form.querySelector(`[id^='s2-SPIN-q${i}-']:checked`).value);
     }
     setState(state);
@@ -699,8 +703,10 @@ async function navigateTo(session) {
           if (!page) {
             page = 's1base-condition';
             const SPIN = lastQuestionnaire.SPIN;
-            const avg = SPIN.reduce((acc, num) => acc + num, 0) / 14;
-            if (avg <= 1.6) {
+            const avg = SPIN.reduce((acc, num) => acc + num, 0) / 17;
+            if (avg <= 1) {
+              document.getElementById('level').innerText = 'N';
+            } else if (avg > 1 && avg <= 1.8) {
               document.getElementById('level').innerText = 'L';
             } else {
               document.getElementById('level').innerText = 'H';
@@ -949,8 +955,10 @@ function showNextPage() {
       displayProgressBar(currentPageIndex);
       if (shuffledPages[currentPageIndex] === 's1base-condition') {
         const SPIN = state.dataForm.baseline.SPIN;
-        const avg = SPIN.reduce((acc, num) => acc + num, 0) / 14;
-        if (avg <= 1.6) {
+        const avg = SPIN.reduce((acc, num) => acc + num, 0) / 17;
+        if (avg <= 1) {
+          document.getElementById('level').innerText = 'N';
+        } else if (avg <= 1.8 && avg > 1) {
           document.getElementById('level').innerText = 'L';
         } else {
           document.getElementById('level').innerText = 'H';
@@ -1003,8 +1011,10 @@ function showPreviousPage() {
     displayProgressBar(currentPageIndex - 2);
     if (previousPage === 's1base-condition') {
       const SPIN = state.dataForm.baseline.SPIN;
-      const avg = SPIN.reduce((acc, num) => acc + num, 0) / 14;
-      if (avg <= 1.6) {
+      const avg = SPIN.reduce((acc, num) => acc + num, 0) / 17;
+      if (avg <= 1) {
+        document.getElementById('level').innerText = 'N';
+      } else if (avg <= 1.8 && avg > 1) {
         document.getElementById('level').innerText = 'L';
       } else {
         document.getElementById('level').innerText = 'H';
@@ -1284,8 +1294,10 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById(state.order[state.progress - 1]).classList.add('active');
       if (state.order[state.progress - 1] === 's1base-condition') {
         const SPIN = state.dataForm.baseline.SPIN;
-        const avg = SPIN.reduce((acc, num) => acc + num, 0) / 14;
-        if (avg <= 1.6) {
+        const avg = SPIN.reduce((acc, num) => acc + num, 0) / 17;
+        if (avg <= 1) {
+          document.getElementById('level').innerText = 'N';
+        }else if (avg <= 1.8 && avg > 1) {
           document.getElementById('level').innerText = 'L';
         } else {
           document.getElementById('level').innerText = 'H';
