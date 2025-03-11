@@ -703,7 +703,7 @@ async function navigateTo(session) {
           if (!page) {
             page = 's1base-condition';
             const SPIN = lastQuestionnaire.SPIN;
-            const avg = SPIN.reduce((acc, num) => acc + num, 0) / 17;
+            const avg = SPIN.reduce((acc, num) => acc + Number(num), 0) / 17;
             if (avg <= 1) {
               document.getElementById('level').innerText = 'N';
             } else if (avg > 1 && avg <= 1.8) {
@@ -955,7 +955,7 @@ function showNextPage() {
       displayProgressBar(currentPageIndex);
       if (shuffledPages[currentPageIndex] === 's1base-condition') {
         const SPIN = state.dataForm.baseline.SPIN;
-        const avg = SPIN.reduce((acc, num) => acc + num, 0) / 17;
+        const avg = SPIN.reduce((acc, num) => acc + Number(num), 0) / 17;
         if (avg <= 1) {
           document.getElementById('level').innerText = 'N';
         } else if (avg <= 1.8 && avg > 1) {
@@ -1011,7 +1011,7 @@ function showPreviousPage() {
     displayProgressBar(currentPageIndex - 2);
     if (previousPage === 's1base-condition') {
       const SPIN = state.dataForm.baseline.SPIN;
-      const avg = SPIN.reduce((acc, num) => acc + num, 0) / 17;
+      const avg = SPIN.reduce((acc, num) => acc + Number(num), 0) / 17;
       if (avg <= 1) {
         document.getElementById('level').innerText = 'N';
       } else if (avg <= 1.8 && avg > 1) {
@@ -1294,7 +1294,7 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById(state.order[state.progress - 1]).classList.add('active');
       if (state.order[state.progress - 1] === 's1base-condition') {
         const SPIN = state.dataForm.baseline.SPIN;
-        const avg = SPIN.reduce((acc, num) => acc + num, 0) / 17;
+        const avg = SPIN.reduce((acc, num) => acc + Number(num), 0) / 17;
         if (avg <= 1) {
           document.getElementById('level').innerText = 'N';
         }else if (avg <= 1.8 && avg > 1) {
