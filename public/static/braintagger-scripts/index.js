@@ -396,7 +396,7 @@ function addConditionColumn(data) {
 
     if (!keyName) return item;
     const lastChar = item[keyName].slice(-1).toLowerCase();
-    const condition = ["c", "d", "e", "f"].includes(lastChar) ? lastChar : "";
+    const condition = ["a", "b", "c", "d", "e"].includes(lastChar) ? lastChar : "";
 
     const entries = Object.entries(item);
     const newEntries = [];
