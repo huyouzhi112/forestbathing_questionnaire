@@ -8,7 +8,7 @@ async function fetchRegions(token) {
             }
         });
         const data = await response.json();
-        return data.regions;
+        return data.data || [];
     } catch (error) {
         console.error("Error fetching regions:", error);
         return [];
@@ -25,7 +25,7 @@ async function fetchTags(token) {
             }
         });
         const data = await response.json();
-        return data.tags;
+        return data.data || [];
     } catch (error) {
         console.error("Error fetching tags:", error);
         return [];
@@ -45,7 +45,7 @@ async function fetchMediaByType(mediaType, token) {
             }
         );
         const data = await response.json();
-        return data.media;
+        return data.data || [];
     } catch (error) {
         console.error("Error fetching media:", error);
         return [];
@@ -65,7 +65,7 @@ async function fetchTagByMediaId(mediaId, token) {
             }
         );
         const data = await response.json();
-        return data.tags;
+        return data.data || [];
     } catch (error) {
         console.error("Error fetching media:", error);
         return [];
