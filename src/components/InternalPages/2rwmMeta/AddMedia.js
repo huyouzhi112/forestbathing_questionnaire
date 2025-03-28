@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Modal, Button, Form } from "react-bootstrap";
 import MediaForm from "./MediaForm";
 import { saveAs } from "file-saver";
-import { fetchRegions, fetchTags, fetchMediaByType } from "./utils";
+import { fetchRegions, fetchTags, fetchMediaByType, removePrefixFromS3Uri } from "./utils";
 
 export default function AddMedia(props) {
   const [jsonFile, setJsonFile] = useState(null);
@@ -156,7 +156,7 @@ export default function AddMedia(props) {
           name: item.name,
           type: item.type,
           description: item.description,
-          s3Key: item.s3Key,
+          s3Key: removePrefixFromS3Uri(item.type, item.s3Key),
           regionId: item.region?.id,
           posterId: item.poster?.id,
           tagIds: item.tags.map(tag => tag.id),

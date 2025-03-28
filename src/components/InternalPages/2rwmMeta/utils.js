@@ -97,10 +97,29 @@ function getS3Uri(fileType, s3Key) {
     return `${prefix}/${s3Key}`;
 }
 
+function removePrefixFromS3Uri(fileType, s3Key) {
+    let prefix = BASE_PREFIX;
+    switch(fileType) {
+        case 'image':
+            prefix = `${BASE_PREFIX}/images/`;
+            break;
+        case 'audio':
+            prefix = `${BASE_PREFIX}/sounds/`;
+            break;
+        case 'video':
+            prefix = `${BASE_PREFIX}/videos/`;
+            break;
+        default:
+            break;
+    }
+    return s3Key.replace(prefix, '');
+}
+
 export {
     fetchRegions,
     fetchTags,
     fetchMediaByType,
     fetchTagByMediaId,
-    getS3Uri
+    getS3Uri,
+    removePrefixFromS3Uri
 };
