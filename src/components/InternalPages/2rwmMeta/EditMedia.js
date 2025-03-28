@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "react-bootstrap";
 import MediaForm from "./MediaForm";
-import { getS3Uri, fetchMediaByType, fetchRegions, fetchTags, fetchTagByMediaId } from "./utils";
+import { removePrefixFromS3Uri, fetchMediaByType, fetchRegions, fetchTags, fetchTagByMediaId } from "./utils";
 
 export default function EditMedia(props) {
     const [mediaType, setMediaType] = useState("video");
@@ -133,7 +133,7 @@ export default function EditMedia(props) {
                     body: JSON.stringify({
                         name: formData.name,
                         description: formData.description,
-                        s3Key: getS3Uri(formData.type, formData.s3Key),
+                        s3Key: removePrefixFromS3Uri(formData.type, formData.s3Key),
                         regionId: formData.selectedRegion?.id,
                         tags: formData.selectedTags.map(tag => tag.id)
                     })
