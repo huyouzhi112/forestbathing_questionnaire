@@ -353,6 +353,13 @@ function savePageData(formId) {
     }
     setState(state);
     putData(state.dataForm.pre, 'questionnaire');
+  } else if (formId === 's1preForm-SPIN') {
+    state.dataForm.pre.SPIN = [];
+    for (let i = 1; i <= 17; i++) {
+      state.dataForm.pre.SPIN.push(form.querySelector(`[id^='s1pre-SPIN-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.pre, 'questionnaire');
   } else if (formId === 's1ch1Form-MSQ') {
     state.dataForm.ch1.MSQ = [];
     for (let i = 1; i <= 5; i++) {
@@ -631,7 +638,7 @@ async function navigateTo(session) {
           .sort((a, b) => a[1] - b[1])
           .map(entry => entry[0]);   
         state.order = [...s1BaseShuffle, 's1base-condition', 's1pre-recording', 's1pre-SUDS',
-          's1pre-PSAS', 's1pre-end', 's1ch1-MSQ', 's1ch1-question', 's1ch1-end', 's1ch2-question',
+          's1pre-PSAS', 's1pre-SPIN', 's1pre-end', 's1ch1-MSQ', 's1ch1-question', 's1ch1-end', 's1ch2-question',
           's1ch2-end', 's1ch3-question', 's1ch3-end', 's1postVR-ROS', 's1postVR-IEQ', 's1postVR-end',
           's1post-recording', 's1post-SUDS', ...s1PostShuffle, 's1post-SEQ', 's1post-end',
           's1-selfefficacy', 's1-overall', 's1-submit'];
@@ -716,7 +723,11 @@ async function navigateTo(session) {
       } else if (lastQuestionnaire.phase === 'Pre') {
         state.dataForm.pre = lastQuestionnaire;
         if (lastQuestionnaire.PSAS.length !== 0) {
-          page = 's1pre-end';
+          if (lastQuestionnaire.SPIN.length !== 0) {
+            page = 's1pre-end';
+          } else {
+            page = 's1pre-SPIN';
+          }
         } else {
           if (lastQuestionnaire.SUDS.length !== 0) {
             page = 's1pre-PSAS';
@@ -873,7 +884,7 @@ function s1Start() {
 
   // Create a flat list of all pages in the shuffled order
   const shuffledPages = [...s1BaseShuffle, 's1base-condition', 's1pre-recording', 's1pre-SUDS',
-    's1pre-PSAS', 's1pre-end', 's1ch1-MSQ', 's1ch1-question', 's1ch1-end', 's1ch2-question',
+    's1pre-PSAS', 's1pre-SPIN', 's1pre-end', 's1ch1-MSQ', 's1ch1-question', 's1ch1-end', 's1ch2-question',
     's1ch2-end', 's1ch3-question', 's1ch3-end', 's1postVR-ROS', 's1postVR-IEQ', 's1postVR-end',
     's1post-recording', 's1post-SUDS', ...s1PostShuffle, 's1post-SEQ', 's1post-end',
     's1-selfefficacy', 's1-overall', 's1-submit'];
@@ -1321,19 +1332,19 @@ function displayProgressBar(pageIndex, session = null) {
   if (includeS1 || session === '1') {
     if (pageIndex <= 3 && pageIndex >= 0) {
       data = 0;
-    } else if (pageIndex <= 7 && pageIndex > 3) {
+    } else if (pageIndex <= 8 && pageIndex > 3) {
       data = 1;
-    } else if (pageIndex <= 10 && pageIndex > 7) {
+    } else if (pageIndex <= 11 && pageIndex > 8) {
       data = 2;
-    } else if (pageIndex <= 12 && pageIndex > 10) {
+    } else if (pageIndex <= 13 && pageIndex > 11) {
       data = 3;
-    } else if (pageIndex <= 14 && pageIndex > 12) {
+    } else if (pageIndex <= 15 && pageIndex > 13) {
       data = 4;
-    } else if (pageIndex <= 17 && pageIndex > 14) {
+    } else if (pageIndex <= 18 && pageIndex > 15) {
       data = 5;
-    } else if (pageIndex <= 25 && pageIndex > 17) {
+    } else if (pageIndex <= 26 && pageIndex > 18) {
       data = 6;
-    } else if (pageIndex === 26) {
+    } else if (pageIndex === 27) {
       data = 7;
     }
     document.getElementById('s1-progress-bar').classList.remove('hidden');
