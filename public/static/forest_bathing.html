@@ -39,15 +39,15 @@
     .button-container {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 4px;
       margin-bottom: 10px;
     }
 
     button {
-      flex: 1 1 150px;
-      max-width: 200px;
-      padding: 10px 15px;
-      font-size: 14px;
+      flex: 1 1 120px;
+      max-width: 180px;
+      padding: 1px 28px;
+      font-size: 11px;
       border: 1px solid #ddd;
       border-radius: 5px;
       background-color: #f5f5f5;
@@ -63,6 +63,19 @@
 
     button:active {
       background-color: #d6d6d6;
+    }
+
+    @media (max-width: 600px) {
+      .button-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      button {
+        max-width: 100%;
+        width: 100%;
+        font-size: 14px;
+        margin-bottom: 8px;
+      }
     }
   </style>
 
@@ -92,34 +105,42 @@
         <button id='viewQuizDataButton'>View Forest Bathing Quiz Data</button>
         <button id="viewQuestionnaireDataButton">View Questionnaire Data</button>
         <button id='viewDataButton2'>View Forest Bathing 2.0 Data</button>
+        <button id='viewSettingButton'>View ForestBathing 2.0 Settings</button>
+        <button id='viewTopicsButton'>View ForestBathing 2.0 Topics</button>
+        <button id="viewTimeButton">View ForestBathing 2.0 PrepareTime</button>
+
       </div>
       <div class="button-container">
         <button id='fetchDataButton'>Fetch Forest Bathing Data</button>
         <button id='fetchQuizDataButton'>Fetch Forest Bathing Quiz Data</button>
         <button id="fetchQuestionnaireDataButton">Fetch Questionnaire Data</button>
         <button id='fetchDataButton2'>Fetch Forest Bathing 2.0 Data</button>
+        <button id='fetchSettingButton'>Fetch ForestBathing 2.0 Settings</button>
+        <button id='fetchTopicsButton'>Fetch ForestBathing 2.0 Topics</button>
+        <button id="fetchTimeButton">Fetch ForestBathing 2.0 PrepareTime</button>
+
       </div>
     </div>
 
     <div class="group-container">
       <div class="button-container">
-        <button id='viewSettingButton'>View ForestBathing 2.0 Settings</button>
-        <button id='viewTopicsButton'>View ForestBathing 2.0 Topics</button>
-        <button id="viewTimeButton">View ForestBathing 2.0 PrepareTime</button>
         <button id="viewNewQuestionnaireButton">View ForestBathing 2.0 Questionnaire</button>
         <button id="viewCommentButton">View ForestBathing 2.0 Comment</button>
-        <button id="viewCopiesLowButton">View ForestBathing 2.0 Copies Low</button>
-        <button id="viewCopiesHighButton">View ForestBathing 2.0 Copies High</button>
+        <button id="viewCopiesLowCanadaButton">View ForestBathing 2.0 Copies Low Canada</button>
+        <button id="viewCopiesHighCanadaButton">View ForestBathing 2.0 Copies High Canada</button>
+        <button id="viewCopiesLowJapanButton">View ForestBathing 2.0 Copies Low Japan</button>
+        <button id="viewCopiesHighJapanButton">View ForestBathing 2.0 Copies High Japan</button>
+
       </div>
 
       <div class="button-container">
-        <button id='fetchSettingButton'>Fetch ForestBathing 2.0 Settings</button>
-        <button id='fetchTopicsButton'>Fetch ForestBathing 2.0 Topics</button>
-        <button id="fetchTimeButton">Fetch ForestBathing 2.0 PrepareTime</button>
         <button id="fetchNewQuestionnaireButton">Fetch ForestBathing 2.0 Questionnaire</button>
         <button id="fetchCommentButton">Fetch ForestBathing 2.0 Comment</button>
-        <button id="fetchCopiesLowButton">Fetch ForestBathing 2.0 Copies Low</button>
-        <button id="fetchCopiesHighButton">Fetch ForestBathing 2.0 Copies High</button>
+        <button id="fetchCopiesLowCanadaButton">Fetch ForestBathing 2.0 Copies Low Canada</button>
+        <button id="fetchCopiesHighCanadaButton">Fetch ForestBathing 2.0 Copies High Canada</button>
+        <button id="fetchCopiesLowJapanButton">Fetch ForestBathing 2.0 Copies Low Japan</button>
+        <button id="fetchCopiesHighJapanButton">Fetch ForestBathing 2.0 Copies High Japan</button>
+
       </div>
     </div>
     <div id="viewForestContainer"></div>

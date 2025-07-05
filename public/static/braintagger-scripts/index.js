@@ -347,9 +347,9 @@ $(document).ready(async function () {
     })
   }
 
-  const fetchCopiesLowButton = document.getElementById('fetchCopiesLowButton');
-  if (fetchCopiesLowButton) {
-    fetchCopiesLowButton.addEventListener('click', async () => {
+  const fetchCopiesLowCanadaButton = document.getElementById('fetchCopiesLowCanadaButton');
+  if (fetchCopiesLowCanadaButton) {
+    fetchCopiesLowCanadaButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/copies_low", "GET");
         body.data.sort((a, b) => {
@@ -365,11 +365,10 @@ $(document).ready(async function () {
     })
   }
 
-// add some comment to trigger the deploy process
-
-  const fetchCopiesHighButton = document.getElementById('fetchCopiesHighButton');
-  if (fetchCopiesHighButton) {
-    fetchCopiesHighButton.addEventListener('click', async () => {
+// add some comment to
+  const fetchCopiesHighCanadaButton = document.getElementById('fetchCopiesHighCanadaButton');
+  if (fetchCopiesHighCanadaButton) {
+    fetchCopiesHighCanadaButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/copies_high", "GET");
         body.data.sort((a, b) => {
@@ -379,6 +378,42 @@ $(document).ready(async function () {
           return a.id - b.id;
       });
         createCSV(createTitles(global.cognitive_centivizer, "ForestCopies"), body.data, "ForestCopiesHigh.csv");
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const fetchCopiesLowJapanButton = document.getElementById('fetchCopiesLowJapanButton');
+  if (fetchCopiesLowJapanButton) {
+    fetchCopiesLowJapanButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/copies_low_jp", "GET");
+        body.data.sort((a, b) => {
+          if (b.max_selections !== a.max_selections) {
+              return b.max_selections - a.max_selections;
+          }
+          return a.id - b.id;
+        });
+        createCSV(createTitles(global.cognitive_centivizer, "ForestCopies"), body.data, "ForestCopiesLowJapan.csv");
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const fetchCopiesHighJapanButton = document.getElementById('fetchCopiesHighJapanButton');
+  if (fetchCopiesHighJapanButton) {
+    fetchCopiesHighJapanButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/copies_high_jp", "GET");
+        body.data.sort((a, b) => {
+          if (b.max_selections !== a.max_selections) {
+              return b.max_selections - a.max_selections;
+          }
+          return a.id - b.id;
+        });
+        createCSV(createTitles(global.cognitive_centivizer, "ForestCopies"), body.data, "ForestCopiesHighJapan.csv");
       } catch (e) {
         console.log(e)
       }
