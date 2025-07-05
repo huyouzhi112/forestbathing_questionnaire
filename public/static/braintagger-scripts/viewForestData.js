@@ -205,9 +205,9 @@ $(document).ready(async function () {
     })
   }
 
-  const viewCopiesLowButton = document.getElementById('viewCopiesLowButton');
-  if (viewCopiesLowButton) {
-    viewCopiesLowButton.addEventListener('click', async () => {
+  const viewCopiesLowCanadaButton = document.getElementById('viewCopiesLowCanadaButton');
+  if (viewCopiesLowCanadaButton) {
+    viewCopiesLowCanadaButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/copies_low", "GET");
         body.data.sort((a, b) => {
@@ -223,11 +223,47 @@ $(document).ready(async function () {
     })
   }
 
-  const viewCopiesHighButton = document.getElementById('viewCopiesHighButton');
-  if (viewCopiesHighButton) {
-    viewCopiesHighButton.addEventListener('click', async () => {
+  const viewCopiesHighCanadaButton = document.getElementById('viewCopiesHighCanadaButton');
+  if (viewCopiesHighCanadaButton) {
+    viewCopiesHighCanadaButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/copies_high", "GET");
+        body.data.sort((a, b) => {
+          if (b.max_selections !== a.max_selections) {
+              return b.max_selections - a.max_selections;
+          }
+          return a.id - b.id;
+      });
+        displayData(body.data)
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const viewCopiesLowJapanButton = document.getElementById('viewCopiesLowJapanButton');
+  if (viewCopiesLowJapanButton) {
+    viewCopiesLowJapanButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/copies_low_jp", "GET");
+        body.data.sort((a, b) => {
+          if (b.max_selections !== a.max_selections) {
+              return b.max_selections - a.max_selections;
+          }
+          return a.id - b.id;
+      });
+        displayData(body.data)
+      } catch (e) {
+        console.log(e)
+      }
+    })
+  }
+
+  const viewCopiesHighJapanButton = document.getElementById('viewCopiesHighJapanButton');
+  if (viewCopiesHighJapanButton) {
+    viewCopiesHighJapanButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest_bathing/settings/copies_high_jp", "GET");
         body.data.sort((a, b) => {
           if (b.max_selections !== a.max_selections) {
               return b.max_selections - a.max_selections;
