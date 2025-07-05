@@ -351,3 +351,4 @@ function displayData(gameData) {
 
   table.style.setProperty('font-size', '10px');
 }
+// add a function to fetch the data

@@ -365,8 +365,7 @@ $(document).ready(async function () {
     })
   }
 
-// add some comment to trigger the deploy process
-
+// add some comment to
   const fetchCopiesHighCanadaButton = document.getElementById('fetchCopiesHighCanadaButton');
   if (fetchCopiesHighCanadaButton) {
     fetchCopiesHighCanadaButton.addEventListener('click', async () => {
