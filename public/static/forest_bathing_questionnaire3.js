@@ -1010,7 +1010,7 @@ function s1Start() {
   state.order = shuffledPages;
 
   for (const key in state.dataForm) {
-    if (key !== 'followup' && key !== 's2baseline' && key !== 's2post') {
+    if (key !== 'followup' && key !== 's2baseline' && key !== 's2post' && key !== 'ch3') {
       postData(state.dataForm[key], 'questionnaire');
     }
   }
@@ -1053,6 +1053,11 @@ async function s2Start() {
   state.dataComment.s2post.participant_number = partNum;
   state.dataComment.s2post.anxiety_group = info.anxiety_group;
   state.dataComment.s2post.condition = info.condition;
+  
+  // Initialize Session 1 post data for recording (recording uses 'post' phase)
+  state.dataForm.post.participant_number = partNum;
+  state.dataForm.post.anxiety_group = info.anxiety_group;
+  state.dataForm.post.condition = info.condition;
 
   document.getElementById('s2-page').classList.remove('active');
 
@@ -1499,8 +1504,18 @@ function displayProgressBar(pageIndex, session = null) {
     document.getElementById('s1-progress-bar').classList.remove('hidden');
     document.getElementById('s1-progress-bar').setAttribute("data-progress", data);
   } else {
+    // Session 2 progress bar by phase
+    if (pageIndex <= 3 && pageIndex >= 0) {
+      data = 0;  // Baseline phase (4 pages: 0-3)
+    } else if (pageIndex <= 7 && pageIndex > 3) {
+      data = 1;  // Checkpoint 3 phase (4 pages: 4-7)
+    } else if (pageIndex <= 12 && pageIndex > 7) {
+      data = 2;  // Post phase (5 pages: 8-12)
+    } else if (pageIndex <= 15 && pageIndex > 12) {
+      data = 3;  // Comments phase (3 pages: 13-15)
+    }
     document.getElementById('s2-progress-bar').classList.remove('hidden');
-    document.getElementById('s2-progress-bar').setAttribute("data-progress", pageIndex);
+    document.getElementById('s2-progress-bar').setAttribute("data-progress", data);
   }
 }
 

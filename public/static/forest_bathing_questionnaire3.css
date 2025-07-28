@@ -118,25 +118,26 @@ input[type=number] { -moz-appearance: textfield; }
     .s1-progress-bar[data-progress="7"] .circle-container:nth-child(-n + 7) .s1-progress-circle { background-color: var(--color-blue); border-color: var(--color-blue);}
 
     .s2-progress-bar.hidden { display: none; }
-    .s2-progress-bar { position: relative; width: 100%; max-width: 600px; margin: 0 auto 80px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; }
-    .s2-progress-bar .s2-progress-line { position: absolute; z-index: -1; left: 12.5px; right: 12.5px; height: 5px; background-color: var(--color-grey-light); }
+    .s2-progress-bar { position: relative; width: 100%; max-width: 600px; margin: 0 auto 80px; display: flex; flex-direction: row; justify-content: space-between; vertical-align: top;}
+    .s2-progress-bar .circle-container { display: flex; flex-direction: column; align-items: center; text-align: center;}
+    .s2-progress-bar .s2-progress-line { position: absolute; z-index: -1; right:62.5px; left: 37.5px; height: 5px; background-color: var(--color-grey-light); transform: translateY(12.5px);}
     .s2-progress-bar[data-progress="0"] .s2-progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(0 / 4 * 100%), var(--color-grey-light) calc(0 / 4 * 100%), var(--color-grey-light) 100%); }
     .s2-progress-bar[data-progress="1"] .s2-progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(1 / 4 * 100%), var(--color-grey-light) calc(1 / 4 * 100%), var(--color-grey-light) 100%); }
     .s2-progress-bar[data-progress="2"] .s2-progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(2 / 4 * 100%), var(--color-grey-light) calc(2 / 4 * 100%), var(--color-grey-light) 100%); }
     .s2-progress-bar[data-progress="3"] .s2-progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(3 / 4 * 100%), var(--color-grey-light) calc(3 / 4 * 100%), var(--color-grey-light) 100%); }
     .s2-progress-bar[data-progress="4"] .s2-progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(4 / 4 * 100%), var(--color-grey-light) calc(4 / 4 * 100%), var(--color-grey-light) 100%); }
     .s2-progress-bar[data-progress="5"] .s2-progress-line { background: linear-gradient(to right, var(--color-blue) 0%, var(--color-blue) calc(4 / 4 * 100%), var(--color-grey-light) calc(4 / 4 * 100%), var(--color-grey-light) 100%); }
-    .s2-progress-bar .s2-progress-circle { width: 25px; height: 25px; background-color: white; border-radius: 50%; border: 2px solid var(--color-grey-light); }
-    .s2-progress-bar[data-progress="0"] .s2-progress-circle:nth-child(-n + 1) { border-color: var(--color-blue); }
-    .s2-progress-bar[data-progress="1"] .s2-progress-circle:nth-child(-n + 2) { border-color: var(--color-blue); }
-    .s2-progress-bar[data-progress="1"] .s2-progress-circle:nth-child(-n + 1) { background-color: var(--color-blue); }
-    .s2-progress-bar[data-progress="2"] .s2-progress-circle:nth-child(-n + 3) { border-color: var(--color-blue); }
-    .s2-progress-bar[data-progress="2"] .s2-progress-circle:nth-child(-n + 2) { background-color: var(--color-blue); }
-    .s2-progress-bar[data-progress="3"] .s2-progress-circle:nth-child(-n + 4) { border-color: var(--color-blue); }
-    .s2-progress-bar[data-progress="3"] .s2-progress-circle:nth-child(-n + 3) { background-color: var(--color-blue); }
-    .s2-progress-bar[data-progress="4"] .s2-progress-circle:nth-child(-n + 5) { border-color: var(--color-blue); }
-    .s2-progress-bar[data-progress="4"] .s2-progress-circle:nth-child(-n + 4) { background-color: var(--color-blue); }
-    .s2-progress-bar[data-progress="5"] .s2-progress-circle:nth-child(-n + 5) { border-color: var(--color-blue); background-color: var(--color-blue); }
+    .s2-progress-bar .s2-progress-circle { width: 25px; height: 25px; background-color: white; border-radius: 50%; border: 2px solid var(--color-grey-light); position: relative; }
+    .s2-progress-bar[data-progress="0"] .circle-container:nth-child(-n + 1) .s2-progress-circle { border-color: var(--color-blue); }
+    .s2-progress-bar[data-progress="1"] .circle-container:nth-child(-n + 2) .s2-progress-circle { border-color: var(--color-blue); }
+    .s2-progress-bar[data-progress="1"] .circle-container:nth-child(-n + 1) .s2-progress-circle { background-color: var(--color-blue); }
+    .s2-progress-bar[data-progress="2"] .circle-container:nth-child(-n + 3) .s2-progress-circle { border-color: var(--color-blue); }
+    .s2-progress-bar[data-progress="2"] .circle-container:nth-child(-n + 2) .s2-progress-circle { background-color: var(--color-blue); }
+    .s2-progress-bar[data-progress="3"] .circle-container:nth-child(-n + 4) .s2-progress-circle { border-color: var(--color-blue); }
+    .s2-progress-bar[data-progress="3"] .circle-container:nth-child(-n + 3) .s2-progress-circle { background-color: var(--color-blue); }
+    .s2-progress-bar[data-progress="4"] .circle-container:nth-child(-n + 5) .s2-progress-circle { border-color: var(--color-blue); }
+    .s2-progress-bar[data-progress="4"] .circle-container:nth-child(-n + 4) .s2-progress-circle { background-color: var(--color-blue); }
+    .s2-progress-bar[data-progress="5"] .circle-container:nth-child(-n + 5) .s2-progress-circle { border-color: var(--color-blue); background-color: var(--color-blue); }
 
     #main-page main { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
     #main-page h1 { margin-top: 0; }
