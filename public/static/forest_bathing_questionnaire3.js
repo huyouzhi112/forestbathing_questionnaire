@@ -883,9 +883,12 @@ function s1Start() {
   state.dataForm.post.SPIN_order = s1PostShuffle.indexOf('s1post-SPIN') + 1;
 
   // Create a flat list of all pages in the shuffled order
-  const shuffledPages = [...s1BaseShuffle, 's1base-condition', 's1pre-recording', 's1pre-SUDS',
-    's1pre-PSAS', 's1pre-SPIN', 's1pre-end', 's1ch1-MSQ', 's1ch1-question', 's1ch1-end', 's1ch2-question',
-    's1ch2-end', 's1ch3-question', 's1ch3-end', 's1postVR-ROS', 's1postVR-IEQ', 's1postVR-end',
+  const shuffledPages = [...s1BaseShuffle, 's1base-condition', 
+    's1pre-recording', 's1pre-SUDS', 's1pre-PSAS', 's1pre-SPIN', 's1pre-end', 
+    's1ch1-MSQ', 's1ch1-SUDS', 's1ch1-ROS','s1ch1-question', 's1ch1-end', 
+    's1ch2-SUDS', 's1ch2-ROS', 's1ch2-question', 's1ch2-end', 
+    's1ch3-SUDS', 's1ch3-ROS', 's1ch3-question', 's1ch3-end', 
+    's1postVR-ROS', 's1postVR-IEQ', 's1postVR-end',
     's1post-recording', 's1post-SUDS', ...s1PostShuffle, 's1post-SEQ', 's1post-end',
     's1-selfefficacy', 's1-overall', 's1-submit'];
 
