@@ -129,26 +129,6 @@ function initState() {
         ROS_order: null,
         SEQ_order: null
       },
-      postvr: {
-        participant_number: null,
-        session_number: '1',
-        phase: 'PostVR',
-        condition: null,
-        anxiety_group: null,
-        SPIN: [],
-        PSAS: [],
-        ROS: [],
-        SUDS: null,
-        MSQ: [],
-        MSQSum: null,
-        CEQ: [],
-        IEQ: [],
-        SEQ: [],
-        SPIN_order: null,
-        PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
-      },
       post: {
         participant_number: null,
         session_number: '1',
@@ -454,23 +434,10 @@ function savePageData(formId) {
     setState(state);
     putData(state.dataForm.ch3, 'questionnaire');
     putData(state.dataComment.ch3, 'comment');
-  } else if (formId === 's1postVRForm-ROS') {
-    state.dataForm.postvr.ROS = [];
-    for (let i = 1; i <= 6; i++) {
-      state.dataForm.postvr.ROS.push(form.querySelector(`[id^='s1postVR-ROS-q${i}-']:checked`).value);
-    }
-    setState(state);
-    putData(state.dataForm.postvr, 'questionnaire');
   } else if (formId === 's1postVRForm-IEQ') {
-    state.dataForm.postvr.IEQ = [];
+    state.dataForm.post.IEQ = [];
     for (let i = 1; i <= 21; i++) {
-      state.dataForm.postvr.IEQ.push(form.querySelector(`[id^='s1postVR-IEQ-q${i}-']:checked`).value);
-    }
-    setState(state);
-    putData(state.dataForm.postvr, 'questionnaire');
-  } else if (formId === 's1postForm-SUDS') {
-    for (let i = 1; i <= 1; i++) {
-      state.dataForm.post.SUDS = (form.querySelector(`[id^='s1post-SUDS-q${i}-']:checked`).value);
+      state.dataForm.post.IEQ.push(form.querySelector(`[id^='s1postVR-IEQ-q${i}-']:checked`).value);
     }
     setState(state);
     putData(state.dataForm.post, 'questionnaire');
@@ -732,8 +699,7 @@ async function navigateTo(session) {
           's1pre-recording', 's1pre-SUDS', 's1pre-PSAS', 's1pre-SPIN', 's1pre-end', 
           's1ch1-MSQ', 's1ch1-SUDS', 's1ch1-ROS', 's1ch1-question', 's1ch1-end', 
           's1ch2-SUDS', 's1ch2-ROS', 's1ch2-question', 's1ch2-end', 
-          's1postVR-ROS', 's1postVR-IEQ', 's1postVR-end',
-          's1post-SUDS', ...s1PostShuffle, 's1post-SEQ', 's1post-end',
+          's1postVR-IEQ', ...s1PostShuffle, 's1post-SEQ',
           's1-selfefficacy', 's1-overall', 's1-submit'];
         // Innit order
         state.dataForm.baseline.PSAS_order = s1BaseData.PSAS_order;
@@ -878,17 +844,6 @@ async function navigateTo(session) {
         } else {
           page = 's1ch2-SUDS';
         }
-      } else if (lastQuestionnaire.phase === 'PostVR') {
-        state.dataForm.postvr = lastQuestionnaire;
-        if (lastQuestionnaire.IEQ.length !== 0) {
-          page = 's1postVR-end';
-        } else {
-          if (lastQuestionnaire.ROS.length !== 0) {
-            page = 's1postVR-IEQ';
-          } else {
-            page = 's1postVR-ROS';
-          }
-        }
       } else if (lastQuestionnaire.phase === 'Post') {
         state.dataForm.post = lastQuestionnaire;
         state.dataComment.post = lastComment;
@@ -896,11 +851,11 @@ async function navigateTo(session) {
           if (lastComment.self_efficacy) {
             page = 's1-overall';
           } else {
-            page = 's1post-end';
+            page = 's1-selfefficacy';
           }
         } else {
-          if (lastQuestionnaire.SUDS.length === 0) {
-              page = 's1post-SUDS';
+          if (lastQuestionnaire.IEQ.length === 0) {
+            page = 's1postVR-IEQ';
           } else {
             const s1PostOrder = {
               's1post-PSAS': lastQuestionnaire.PSAS_order,
@@ -1049,8 +1004,7 @@ function s1Start() {
     's1pre-recording', 's1pre-SUDS', 's1pre-PSAS', 's1pre-SPIN', 's1pre-end', 
     's1ch1-MSQ', 's1ch1-SUDS', 's1ch1-ROS','s1ch1-question', 's1ch1-end', 
     's1ch2-SUDS', 's1ch2-ROS', 's1ch2-question', 's1ch2-end', 
-    's1postVR-ROS', 's1postVR-IEQ', 's1postVR-end',
-    's1post-SUDS', ...s1PostShuffle, 's1post-SEQ', 's1post-end',
+    's1postVR-IEQ', ...s1PostShuffle, 's1post-SEQ',
     's1-selfefficacy', 's1-overall', 's1-submit'];
 
   state.order = shuffledPages;
@@ -1530,21 +1484,17 @@ function displayProgressBar(pageIndex, session = null) {
   const includeS1 = shuffledPages.length !== 0 ? shuffledPages[0].includes('s1') : false;
   if (includeS1 || session === '1') {
     if (pageIndex <= 3 && pageIndex >= 0) {
-      data = 0;
+      data = 0;  // Baseline phase (4 pages: 0-3)
     } else if (pageIndex <= 8 && pageIndex > 3) {
-      data = 1;
-    } else if (pageIndex <= 11 && pageIndex > 8) {
-      data = 2;
-    } else if (pageIndex <= 13 && pageIndex > 11) {
-      data = 3;
-    } else if (pageIndex <= 15 && pageIndex > 13) {
-      data = 4;
-    } else if (pageIndex <= 18 && pageIndex > 15) {
-      data = 5;
-    } else if (pageIndex <= 26 && pageIndex > 18) {
-      data = 6;
-    } else if (pageIndex === 27) {
-      data = 7;
+      data = 1;  // Pre phase (5 pages: 4-8)
+    } else if (pageIndex <= 13 && pageIndex > 8) {
+      data = 2;  // Ch1 phase (5 pages: 9-13)
+    } else if (pageIndex <= 17 && pageIndex > 13) {
+      data = 3;  // Ch2 phase (4 pages: 14-17)
+    } else if (pageIndex <= 21 && pageIndex > 17) {
+      data = 4;  // Post phase (4 pages: 18-21)
+    } else if (pageIndex <= 24 && pageIndex > 21) {
+      data = 5;  // Comments phase (3 pages: 22-24)
     }
     document.getElementById('s1-progress-bar').classList.remove('hidden');
     document.getElementById('s1-progress-bar').setAttribute("data-progress", data);
