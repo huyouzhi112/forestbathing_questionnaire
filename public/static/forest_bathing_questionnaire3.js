@@ -517,6 +517,13 @@ function savePageData(formId) {
     }
     setState(state);
     putData(state.dataForm.s2baseline, 'questionnaire');
+  } else if (formId === 's2baselineForm-ROS') {
+    state.dataForm.s2baseline.ROS = [];
+    for (let i = 1; i <= 6; i++) {
+      state.dataForm.s2baseline.ROS.push(form.querySelector(`[id^='s2baseline-ROS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.s2baseline, 'questionnaire');
   } else if (formId === 's2postForm-SUDS') {
     for (let i = 1; i <= 1; i++) {
       state.dataForm.s2post.SUDS = (form.querySelector(`[id^='s2post-SUDS-q${i}-']:checked`).value);
@@ -757,7 +764,7 @@ async function navigateTo(session) {
             .map(entry => entry[0]);
           
           state.order = [
-            ...s2BaselineShuffle, 's2pre-end',
+            ...s2BaselineShuffle, 's2baseline-ROS', 's2baseline-end',
             's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end',
             's1post-recording', 's2post-SUDS', ...s2PostShuffle, 's2-SEQ',
             's2-selfefficacy', 's2-overall', 's2-submit'
@@ -933,7 +940,12 @@ async function navigateTo(session) {
           }
         }
         if (!page) {
-          page = 's2pre-end';
+          // Check if ROS is completed
+          if (lastQuestionnaire.ROS.length === 0) {
+            page = 's2baseline-ROS';
+          } else {
+            page = 's2baseline-end';
+          }
         }
       } else if (lastQuestionnaire.phase === 'Ch3') {
         state.dataForm.ch3 = lastQuestionnaire;
@@ -1105,7 +1117,7 @@ async function s2Start() {
   // Create a flat list of all pages in the shuffled order
   const shuffledPages = [
     // Baseline
-    ...s2BaselineShuffle, 's2pre-end', 
+    ...s2BaselineShuffle, 's2baseline-ROS', 's2baseline-end', 
     // CH3
     's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end', 
     // Post
