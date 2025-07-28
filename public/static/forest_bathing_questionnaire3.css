@@ -155,9 +155,9 @@ input[type=number] { -moz-appearance: textfield; }
     
     #s1-overall .wrapper-top, #s2-selfefficacy .wrapper-top, #s1-selfefficacy .wrapper-top { margin-bottom: 1rem; font-weight: bold; }
     #s1-overall .wrapper-bottom, #s1-selfefficacy .wrapper-bottom { margin-bottom: 1rem; font-weight: bold; }
-    #s1commentForm-overall textarea, #s2Form-selfefficacy textarea, #s1commentForm-selfefficacy textarea, #s1ch3Form-CEQ textarea, #s1ch2Form-CEQ textarea, #s1ch1Form-CEQ textarea { width: 100%; height: 250px; box-sizing: border-box; border-radius: var(--border-radius); padding: 10px; font-size: 1rem; font-family: "Source Sans 3", Arial; resize: none; }
-    #s1commentForm-overall textarea.error, #s2Form-selfefficacy textarea.error, #s1commentForm-selfefficacy textarea.error, #s1ch3Form-CEQ textarea.error, #s1ch2Form-CEQ textarea.error, #s1ch1Form-CEQ textarea.error { border: 1px solid red; }
-    #s1commentForm-overall textarea.error:focus, #s2Form-selfefficacy textarea.error:focus, #s1commentForm-selfefficacy textarea.error:focus, #s1ch3Form-CEQ textarea.error:focus, #s1ch2Form-CEQ textarea.error:focus, #s1ch1Form-CEQ textarea.error:focus { outline: 1px solid red; }
+    #s1commentForm-overall textarea, #s2commentForm-overall textarea, #s2Form-selfefficacy textarea, #s1commentForm-selfefficacy textarea, #s2ch3Form-CEQ textarea, #s1ch2Form-CEQ textarea, #s1ch1Form-CEQ textarea { width: 100%; height: 250px; box-sizing: border-box; border-radius: var(--border-radius); padding: 10px; font-size: 1rem; font-family: "Source Sans 3", Arial; resize: none; }
+    #s1commentForm-overall textarea.error, #s2commentForm-overall textarea.error, #s2Form-selfefficacy textarea.error, #s1commentForm-selfefficacy textarea.error, #s2ch3Form-CEQ textarea.error, #s1ch2Form-CEQ textarea.error, #s1ch1Form-CEQ textarea.error { border: 1px solid red; }
+    #s1commentForm-overall textarea.error:focus, #s2commentForm-overall textarea.error:focus, #s2Form-selfefficacy textarea.error:focus, #s1commentForm-selfefficacy textarea.error:focus, #s2ch3Form-CEQ textarea.error:focus, #s1ch2Form-CEQ textarea.error:focus, #s1ch1Form-CEQ textarea.error:focus { outline: 1px solid red; }
 
     #s1-submit, #s2-submit .wrapper { font-weight: bold; text-align: center; }
 
