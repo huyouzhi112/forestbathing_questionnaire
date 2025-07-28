@@ -747,32 +747,34 @@ async function navigateTo(session) {
         const s2PostData = await fetchOneRecord('questionnaire', partInput.value, '2', 'S2Post');
         
         if (s2BaselineData) {
-          const s2BaselineOrder = {
-            's2-SPIN': s2BaselineData.SPIN_order, 
-            's2-PSAS': s2BaselineData.PSAS_order
-          }
-          const s2BaselineShuffle = Object.entries(s2BaselineOrder)
-            .sort((a, b) => a[1] - b[1])
-            .map(entry => entry[0]);
-          
-          const s2PostOrder = s2PostData ? {
-            's2post-PSAS': s2PostData.PSAS_order,
-            's2post-SPIN': s2PostData.SPIN_order
-          } : {};
-          const s2PostShuffle = Object.entries(s2PostOrder)
-            .sort((a, b) => a[1] - b[1])
-            .map(entry => entry[0]);
-          
-          state.order = [
-            ...s2BaselineShuffle, 's2baseline-ROS', 's2baseline-end',
-            's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end',
-            's1post-recording', 's2post-SUDS', ...s2PostShuffle, 's2-SEQ',
-            's2-selfefficacy', 's2-overall', 's2-submit'
-          ];
-          
-          // Initialize order data
-          state.dataForm.s2baseline.SPIN_order = s2BaselineData.SPIN_order;
-          state.dataForm.s2baseline.PSAS_order = s2BaselineData.PSAS_order;
+                  const s2BaselineOrder = {
+          's2-SPIN': s2BaselineData.SPIN_order, 
+          's2-PSAS': s2BaselineData.PSAS_order,
+          's2baseline-ROS': s2BaselineData.ROS_order
+        }
+        const s2BaselineShuffle = Object.entries(s2BaselineOrder)
+          .sort((a, b) => a[1] - b[1])
+          .map(entry => entry[0]);
+        
+        const s2PostOrder = s2PostData ? {
+          's2post-PSAS': s2PostData.PSAS_order,
+          's2post-SPIN': s2PostData.SPIN_order
+        } : {};
+        const s2PostShuffle = Object.entries(s2PostOrder)
+          .sort((a, b) => a[1] - b[1])
+          .map(entry => entry[0]);
+        
+        state.order = [
+          ...s2BaselineShuffle, 's2baseline-end',
+          's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end',
+          's1post-recording', 's2post-SUDS', ...s2PostShuffle, 's2-SEQ',
+          's2-selfefficacy', 's2-overall', 's2-submit'
+        ];
+        
+        // Initialize order data
+        state.dataForm.s2baseline.SPIN_order = s2BaselineData.SPIN_order;
+        state.dataForm.s2baseline.PSAS_order = s2BaselineData.PSAS_order;
+        state.dataForm.s2baseline.ROS_order = s2BaselineData.ROS_order;
           if (s2PostData) {
             state.dataForm.s2post.PSAS_order = s2PostData.PSAS_order;
             state.dataForm.s2post.SPIN_order = s2PostData.SPIN_order;
@@ -855,28 +857,26 @@ async function navigateTo(session) {
         state.dataComment.ch1 = lastComment;
         if (lastQuestionnaire.CEQ.length !== 0) {
           page = 's1ch1-end';
+        } else if (lastQuestionnaire.ROS.length !== 0) {
+          page = 's1ch1-question';
+        } else if (lastQuestionnaire.SUDS) {
+          page = 's1ch1-ROS';
+        } else if (lastQuestionnaire.MSQ.length !== 0) {
+          page = 's1ch1-SUDS';
         } else {
-          if (lastQuestionnaire.MSQ.length !== 0) {
-            page = 's1ch1-question';
-          } else {
-            page = 's1ch1-MSQ';
-          }
+          page = 's1ch1-MSQ';
         }
       } else if (lastQuestionnaire.phase === 'Ch2') {
         state.dataForm.ch2 = lastQuestionnaire;
         state.dataComment.ch2 = lastComment;
         if (lastQuestionnaire.CEQ.length !== 0) {
           page = 's1ch2-end';
-        } else {
+        } else if (lastQuestionnaire.ROS.length !== 0) {
           page = 's1ch2-question';
-        }
-      } else if (lastQuestionnaire.phase === 'Ch3') {
-        state.dataForm.ch3 = lastQuestionnaire;
-        state.dataComment.ch3 = lastComment;
-        if (lastQuestionnaire.CEQ.length !== 0) {
-          page = 's1ch3-end';
+        } else if (lastQuestionnaire.SUDS) {
+          page = 's1ch2-ROS';
         } else {
-          page = 's1ch3-question';
+          page = 's1ch2-SUDS';
         }
       } else if (lastQuestionnaire.phase === 'PostVR') {
         state.dataForm.postvr = lastQuestionnaire;
@@ -926,11 +926,14 @@ async function navigateTo(session) {
         state.dataForm.s2baseline = lastQuestionnaire;
         const s2BaselineOrder = {
           's2-SPIN': lastQuestionnaire.SPIN_order, 
-          's2-PSAS': lastQuestionnaire.PSAS_order
+          's2-PSAS': lastQuestionnaire.PSAS_order,
+          's2baseline-ROS': lastQuestionnaire.ROS_order
         }
         const s2BaselineShuffle = Object.entries(s2BaselineOrder)
           .sort((a, b) => a[1] - b[1])
           .map(entry => entry[0])
+        
+        // Check all shuffled pages (SPIN, PSAS, ROS) - same logic as Session 1
         for (const item of s2BaselineShuffle) {
           const parts = item.split('-');
           const key = parts[parts.length - 1];
@@ -939,13 +942,9 @@ async function navigateTo(session) {
             break;
           }
         }
+        
         if (!page) {
-          // Check if ROS is completed
-          if (lastQuestionnaire.ROS.length === 0) {
-            page = 's2baseline-ROS';
-          } else {
-            page = 's2baseline-end';
-          }
+          page = 's2baseline-end';
         }
       } else if (lastQuestionnaire.phase === 'Ch3') {
         state.dataForm.ch3 = lastQuestionnaire;
@@ -1062,7 +1061,7 @@ function s1Start() {
     }
   }
   for (const key in state.dataComment) {
-    if (key !== 'followup' && key !== 's2post') {
+    if (key !== 'followup' && key !== 's2post' && key !== 'ch3') {
       postData(state.dataComment[key], 'comment');
     }
   }
@@ -1104,10 +1103,11 @@ async function s2Start() {
   document.getElementById('s2-page').classList.remove('active');
 
   // Confirm shuffled pages
-  const s2BaselineShuffle = ['s2-SPIN', 's2-PSAS'];
+  const s2BaselineShuffle = ['s2-SPIN', 's2-PSAS', 's2baseline-ROS'];
   shuffle(s2BaselineShuffle);
   state.dataForm.s2baseline.SPIN_order = s2BaselineShuffle.indexOf('s2-SPIN') + 1;
   state.dataForm.s2baseline.PSAS_order = s2BaselineShuffle.indexOf('s2-PSAS') + 1;
+  state.dataForm.s2baseline.ROS_order = s2BaselineShuffle.indexOf('s2baseline-ROS') + 1;
 
   const s2PostShuffle = ['s2post-PSAS', 's2post-SPIN'];
   shuffle(s2PostShuffle);
@@ -1117,7 +1117,7 @@ async function s2Start() {
   // Create a flat list of all pages in the shuffled order
   const shuffledPages = [
     // Baseline
-    ...s2BaselineShuffle, 's2baseline-ROS', 's2baseline-end', 
+    ...s2BaselineShuffle, 's2baseline-end', 
     // CH3
     's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end', 
     // Post
