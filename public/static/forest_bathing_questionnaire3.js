@@ -111,7 +111,7 @@ function initState() {
       },
       ch3: {
         participant_number: null,
-        session_number: '1',
+        session_number: '2',
         phase: 'Ch3',
         condition: null,
         anxiety_group: null,
@@ -170,10 +170,31 @@ function initState() {
         ROS_order: null,
         SEQ_order: null
       },
-      followup: {
+      s2baseline: {
         participant_number: null,
         session_number: '2',
-        phase: 'FollowUp',
+        phase: 'S2Baseline',
+        condition: null,
+        anxiety_group: null,
+        SPIN: [],
+        PSAS: [],
+        ROS: [],
+        SUDS: null,
+        MSQ: [],
+        MSQSum: null,
+        CEQ: [],
+        IEQ: [],
+        SEQ: [],
+        SPIN_order: null,
+        PSAS_order: null,
+        ROS_order: null,
+        SEQ_order: null
+      },
+      s2post: {
+        participant_number: null,
+        session_number: '2',
+        phase: 'S2Post',
+        sequence: 0,
         condition: null,
         anxiety_group: null,
         SPIN: [],
@@ -214,7 +235,7 @@ function initState() {
       },
       ch3: {
         participant_number: null,
-        session_number: '1',
+        session_number: '2',
         phase: 'Ch3',
         condition: null,
         anxiety_group: null,
@@ -232,10 +253,10 @@ function initState() {
         self_efficacy: null,
         overall: null
       },
-      followup: {
+      s2post: {
         participant_number: null,
         session_number: '2',
-        phase: 'FollowUp',
+        phase: 'S2Post',
         condition: null,
         anxiety_group: null,
         checkpoint: null,
@@ -367,6 +388,19 @@ function savePageData(formId) {
     }
     setState(state);
     putData(state.dataForm.ch1, 'questionnaire');
+  } else if (formId === 's1ch1Form-SUDS') {
+    for (let i = 1; i <= 1; i++) {
+      state.dataForm.ch1.SUDS = (form.querySelector(`[id^='s1ch1-SUDS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.ch1, 'questionnaire');
+  } else if (formId === 's1ch1Form-ROS') {
+    state.dataForm.ch1.ROS = [];
+    for (let i = 1; i <= 6; i++) {
+      state.dataForm.ch1.ROS.push(form.querySelector(`[id^='s1ch1-ROS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.postvr, 'questionnaire');
   } else if (formId === 's1ch1Form-CEQ') {
     state.dataForm.ch1.CEQ = [];
     for (let i = 1; i <= 12; i++) {
@@ -376,6 +410,19 @@ function savePageData(formId) {
     setState(state);
     putData(state.dataForm.ch1, 'questionnaire');
     putData(state.dataComment.ch1, 'comment');
+  } else if (formId === 's1ch2Form-SUDS') {
+    for (let i = 1; i <= 1; i++) {
+      state.dataForm.ch2.SUDS = (form.querySelector(`[id^='s1ch2-SUDS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.ch2, 'questionnaire');
+  } else if (formId === 's1ch2Form-ROS') {
+    state.dataForm.ch2.ROS = [];
+    for (let i = 1; i <= 6; i++) {
+      state.dataForm.ch2.ROS.push(form.querySelector(`[id^='s1ch2-ROS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.postvr, 'questionnaire');
   } else if (formId === 's1ch2Form-CEQ') {
     state.dataForm.ch2.CEQ = [];
     for (let i = 1; i <= 12; i++) {
@@ -385,12 +432,25 @@ function savePageData(formId) {
     setState(state);
     putData(state.dataForm.ch2, 'questionnaire');
     putData(state.dataComment.ch2, 'comment');
-  } else if (formId === 's1ch3Form-CEQ') {
+  } else if (formId === 's2ch3Form-SUDS') {
+    for (let i = 1; i <= 1; i++) {
+      state.dataForm.ch3.SUDS = (form.querySelector(`[id^='s2ch3-SUDS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.ch3, 'questionnaire');
+  } else if (formId === 's2ch3Form-ROS') {
+    state.dataForm.ch3.ROS = [];
+    for (let i = 1; i <= 6; i++) {
+      state.dataForm.ch3.ROS.push(form.querySelector(`[id^='s2ch3-ROS-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.postvr, 'questionnaire');
+  } else if (formId === 's2ch3Form-CEQ') {
     state.dataForm.ch3.CEQ = [];
     for (let i = 1; i <= 12; i++) {
-      state.dataForm.ch3.CEQ.push(form.querySelector(`[id^='s1ch3-CEQ-q${i}-']:checked`).value);
+      state.dataForm.ch3.CEQ.push(form.querySelector(`[id^='s2ch3-CEQ-q${i}-']:checked`).value);
     }
-    state.dataComment.ch3.checkpoint = (form.querySelector('#s1ch3-Checkpoint').value);
+    state.dataComment.ch3.checkpoint = (form.querySelector('#s2ch3-Checkpoint').value);
     setState(state);
     putData(state.dataForm.ch3, 'questionnaire');
     putData(state.dataComment.ch3, 'comment');
@@ -927,14 +987,25 @@ async function s2Start() {
   document.getElementById('s2-page').classList.remove('active');
 
   // Confirm shuffled pages
-  const s2Shuffle = ['s2-SPIN', 's2-PSAS', 's2-SEQ'];
-  shuffle(s2Shuffle);
-  state.dataForm.followup.SPIN_order = s2Shuffle.indexOf('s2-SPIN') + 1;
-  state.dataForm.followup.PSAS_order = s2Shuffle.indexOf('s2-PSAS') + 1;
-  state.dataForm.followup.SEQ_order = s2Shuffle.indexOf('s2-SEQ') + 1;
+  const s2BaselineShuffle = ['s2-SPIN', 's2-PSAS', 's2-SEQ'];
+  shuffle(s2BaselineShuffle);
+  state.dataForm.followup.SPIN_order = s2BaselineShuffle.indexOf('s2-SPIN') + 1;
+  state.dataForm.followup.PSAS_order = s2BaselineShuffle.indexOf('s2-PSAS') + 1;
+  state.dataForm.followup.SEQ_order = s2BaselineShuffle.indexOf('s2-SEQ') + 1;
+
+  const s2PostShuffle = ['s2post-PSAS', 's2post-SPIN'];
+  shuffle(s2PostShuffle);
+  state.dataForm.followup.post_PSAS_order = s2PostShuffle.indexOf('s2post-PSAS') + 1;
+  state.dataForm.followup.post_SPIN_order = s2PostShuffle.indexOf('s2post-SPIN') + 1;
 
   // Create a flat list of all pages in the shuffled order
-  const shuffledPages = [...s2Shuffle, 's2pre-end', 's2-selfefficacy', 's2-submit'];
+  const shuffledPages = [
+    // Baseline
+    ...s2BaselineShuffle, 's2pre-end', 
+    // CH3
+    // Post
+    's1post-recording', 's2post-SUDS',...s2PostShuffle, 's2post-SEQ',
+    's2-selfefficacy', 's2-overall', 's2-submit'];
 
   state.order = shuffledPages;
   state.exists = true;
