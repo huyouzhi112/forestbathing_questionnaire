@@ -434,6 +434,13 @@ function savePageData(formId) {
     setState(state);
     putData(state.dataForm.ch3, 'questionnaire');
     putData(state.dataComment.ch3, 'comment');
+  } else if (formId === 's2ch3Form-IEQ') {
+    state.dataForm.ch3.IEQ = [];
+    for (let i = 1; i <= 21; i++) {
+      state.dataForm.ch3.IEQ.push(form.querySelector(`[id^='s2ch3-IEQ-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.ch3, 'questionnaire');
   } else if (formId === 's1postVRForm-IEQ') {
     state.dataForm.post.IEQ = [];
     for (let i = 1; i <= 21; i++) {
@@ -733,7 +740,7 @@ async function navigateTo(session) {
         
         state.order = [
           ...s2BaselineShuffle, 's2baseline-end',
-          's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end',
+          's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-IEQ', 's2ch3-end',
           's1post-recording', 's2post-SUDS', ...s2PostShuffle, 's2-SEQ',
           // 's2-selfefficacy', 's2-overall', 
           's2-submit'
@@ -903,7 +910,11 @@ async function navigateTo(session) {
         state.dataForm.ch3 = lastQuestionnaire;
         state.dataComment.ch3 = lastComment;
         if (lastQuestionnaire.CEQ.length !== 0) {
-          page = 's2ch3-end';
+          if (lastQuestionnaire.IEQ.length !== 0) {
+            page = 's2ch3-end';
+          } else {
+            page = 's2ch3-IEQ';
+          }
         } else if (lastQuestionnaire.ROS.length !== 0) {
           page = 's2ch3-question';
         } else if (lastQuestionnaire.SUDS) {
@@ -1073,7 +1084,7 @@ async function s2Start() {
     // Baseline
     ...s2BaselineShuffle, 's2baseline-end', 
     // CH3
-    's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end', 
+    's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-IEQ', 's2ch3-end', 
     // Post
     's1post-recording', 's2post-SUDS', ...s2PostShuffle, 's2-SEQ',
     // 's2-selfefficacy', 's2-overall', 
@@ -1503,12 +1514,12 @@ function displayProgressBar(pageIndex, session = null) {
     // Session 2 progress bar by phase
     if (pageIndex <= 3 && pageIndex >= 0) {
       data = 0;  // Baseline phase (4 pages: 0-3)
-    } else if (pageIndex <= 7 && pageIndex > 3) {
-      data = 1;  // Checkpoint 3 phase (4 pages: 4-7)
-    } else if (pageIndex <= 12 && pageIndex > 7) {
-      data = 2;  // Post phase (5 pages: 8-12)
-    } else if (pageIndex <= 13 && pageIndex > 12) {
-      data = 3;  // Comments phase (1 page: 13)
+    } else if (pageIndex <= 8 && pageIndex > 3) {
+      data = 1;  // Checkpoint 3 phase (5 pages: 4-8)
+    } else if (pageIndex <= 13 && pageIndex > 8) {
+      data = 2;  // Post phase (5 pages: 9-13)
+    } else if (pageIndex <= 14 && pageIndex > 13) {
+      data = 3;  // Comments phase (1 page: 14)
     }
     document.getElementById('s2-progress-bar').classList.remove('hidden');
     document.getElementById('s2-progress-bar').setAttribute("data-progress", data);
