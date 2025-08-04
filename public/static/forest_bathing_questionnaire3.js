@@ -462,14 +462,14 @@ function savePageData(formId) {
     }
     setState(state);
     putData(state.dataForm.post, 'questionnaire');
-  } else if (formId === 's1commentForm-selfefficacy') {
-    state.dataComment.post.self_efficacy = (form.querySelector('#s1comment-selfefficacy').value);
-    setState(state);
-    putData(state.dataComment.post, 'comment');
-  } else if (formId === 's1commentForm-overall') {
-    state.dataComment.post.overall = (form.querySelector('#s1comment-overall').value);
-    setState(state);
-    putData(state.dataComment.post, 'comment');
+  // } else if (formId === 's1commentForm-selfefficacy') {
+  //   state.dataComment.post.self_efficacy = (form.querySelector('#s1comment-selfefficacy').value);
+  //   setState(state);
+  //   putData(state.dataComment.post, 'comment');
+  // } else if (formId === 's1commentForm-overall') {
+  //   state.dataComment.post.overall = (form.querySelector('#s1comment-overall').value);
+  //   setState(state);
+  //   putData(state.dataComment.post, 'comment');
   } else if (formId === 's2Form-SPIN') {
     state.dataForm.s2baseline.SPIN = [];
     for (let i = 1; i <= 17; i++) {
@@ -518,14 +518,14 @@ function savePageData(formId) {
     }
     setState(state);
     putData(state.dataForm.s2post, 'questionnaire');
-  } else if (formId === 's2Form-selfefficacy') {
-    state.dataComment.s2post.self_efficacy = (form.querySelector('#s2-selfefficacy').value);
-    setState(state);
-    putData(state.dataComment.s2post, 'comment');
-  } else if (formId === 's2commentForm-overall') {
-    state.dataComment.s2post.overall = (form.querySelector('#s2comment-overall').value);
-    setState(state);
-    putData(state.dataComment.s2post, 'comment');
+  // } else if (formId === 's2Form-selfefficacy') {
+  //   state.dataComment.s2post.self_efficacy = (form.querySelector('#s2-selfefficacy').value);
+  //   setState(state);
+  //   putData(state.dataComment.s2post, 'comment');
+  // } else if (formId === 's2commentForm-overall') {
+  //   state.dataComment.s2post.overall = (form.querySelector('#s2comment-overall').value);
+  //   setState(state);
+  //   putData(state.dataComment.s2post, 'comment');
   }  else {
     console.log('Invalid form id.')
   }
@@ -621,11 +621,11 @@ async function checkComplete(participant, session) {
   let exists;
 
   if (session === '1') {
-    const record = await fetchOneRecord('comment', participant, session, 'Post');
-    exists = record && record.participant_number === participant && record.session_number === session && record.overall;
+    const record = await fetchOneRecord('questionnaire', participant, session, 'Post');
+    exists = record && record.participant_number === participant && record.session_number === session && record.SEQ && record.SEQ.length > 0;
   } else {
-    const record = await fetchOneRecord('comment', participant, session, 'FollowUp');
-    exists = record && record.participant_number === participant && record.session_number === session && record.self_efficacy;
+    const record = await fetchOneRecord('questionnaire', participant, session, 'S2Post');
+    exists = record && record.participant_number === participant && record.session_number === session && record.SEQ && record.SEQ.length > 0;
   }
 
   if (exists) {
@@ -700,7 +700,8 @@ async function navigateTo(session) {
           's1ch1-MSQ', 's1ch1-SUDS', 's1ch1-ROS', 's1ch1-question', 's1ch1-end', 
           's1ch2-SUDS', 's1ch2-ROS', 's1ch2-question', 's1ch2-end', 
           's1postVR-IEQ', ...s1PostShuffle, 's1post-SEQ',
-          's1-selfefficacy', 's1-overall', 's1-submit'];
+          // 's1-selfefficacy', 's1-overall', 
+          's1-submit'];
         // Innit order
         state.dataForm.baseline.PSAS_order = s1BaseData.PSAS_order;
         state.dataForm.baseline.SPIN_order = s1BaseData.SPIN_order;
@@ -734,7 +735,8 @@ async function navigateTo(session) {
           ...s2BaselineShuffle, 's2baseline-end',
           's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end',
           's1post-recording', 's2post-SUDS', ...s2PostShuffle, 's2-SEQ',
-          's2-selfefficacy', 's2-overall', 's2-submit'
+          // 's2-selfefficacy', 's2-overall', 
+          's2-submit'
         ];
         
         // Initialize order data
@@ -848,11 +850,7 @@ async function navigateTo(session) {
         state.dataForm.post = lastQuestionnaire;
         state.dataComment.post = lastComment;
         if (lastQuestionnaire.SEQ.length !== 0) {
-          if (lastComment.self_efficacy) {
-            page = 's1-overall';
-          } else {
-            page = 's1-selfefficacy';
-          }
+          page = 's1-submit';
         } else {
           if (lastQuestionnaire.IEQ.length === 0) {
             page = 's1postVR-IEQ';
@@ -917,11 +915,7 @@ async function navigateTo(session) {
         state.dataForm.s2post = lastQuestionnaire;
         state.dataComment.s2post = lastComment;
         if (lastQuestionnaire.SEQ.length !== 0) {
-          if (lastComment.self_efficacy) {
-            page = 's2-overall';
-          } else {
-            page = 's2-selfefficacy';
-          }
+          page = 's2-submit';
         } else {
           if (lastQuestionnaire.SUDS === null) {
             page = 's2post-SUDS';
@@ -1005,7 +999,8 @@ function s1Start() {
     's1ch1-MSQ', 's1ch1-SUDS', 's1ch1-ROS','s1ch1-question', 's1ch1-end', 
     's1ch2-SUDS', 's1ch2-ROS', 's1ch2-question', 's1ch2-end', 
     's1postVR-IEQ', ...s1PostShuffle, 's1post-SEQ',
-    's1-selfefficacy', 's1-overall', 's1-submit'];
+    // 's1-selfefficacy', 's1-overall', 
+    's1-submit'];
 
   state.order = shuffledPages;
 
@@ -1081,7 +1076,8 @@ async function s2Start() {
     's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end', 
     // Post
     's1post-recording', 's2post-SUDS', ...s2PostShuffle, 's2-SEQ',
-    's2-selfefficacy', 's2-overall', 's2-submit'];
+    // 's2-selfefficacy', 's2-overall', 
+    's2-submit'];
 
   state.order = shuffledPages;
   state.exists = true;
@@ -1498,8 +1494,8 @@ function displayProgressBar(pageIndex, session = null) {
       data = 3;  // Ch2 phase (4 pages: 14-17)
     } else if (pageIndex <= 21 && pageIndex > 17) {
       data = 4;  // Post phase (4 pages: 18-21)
-    } else if (pageIndex <= 24 && pageIndex > 21) {
-      data = 5;  // Comments phase (3 pages: 22-24)
+    } else if (pageIndex <= 22 && pageIndex > 21) {
+      data = 5;  // Comments phase (1 page: 22)
     }
     document.getElementById('s1-progress-bar').classList.remove('hidden');
     document.getElementById('s1-progress-bar').setAttribute("data-progress", data);
@@ -1511,8 +1507,8 @@ function displayProgressBar(pageIndex, session = null) {
       data = 1;  // Checkpoint 3 phase (4 pages: 4-7)
     } else if (pageIndex <= 12 && pageIndex > 7) {
       data = 2;  // Post phase (5 pages: 8-12)
-    } else if (pageIndex <= 15 && pageIndex > 12) {
-      data = 3;  // Comments phase (3 pages: 13-15)
+    } else if (pageIndex <= 13 && pageIndex > 12) {
+      data = 3;  // Comments phase (1 page: 13)
     }
     document.getElementById('s2-progress-bar').classList.remove('hidden');
     document.getElementById('s2-progress-bar').setAttribute("data-progress", data);
