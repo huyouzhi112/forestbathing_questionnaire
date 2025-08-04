@@ -39,14 +39,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       pre: {
         participant_number: null,
@@ -60,14 +60,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       ch1: {
         participant_number: null,
@@ -80,14 +80,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       ch2: {
         participant_number: null,
@@ -100,14 +100,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       ch3: {
         participant_number: null,
@@ -120,14 +120,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       post: {
         participant_number: null,
@@ -141,14 +141,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       s2baseline: {
         participant_number: null,
@@ -161,14 +161,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       s2post: {
         participant_number: null,
@@ -182,14 +182,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       }
     },
     dataComment: {
@@ -199,9 +199,9 @@ function initState() {
         phase: 'Ch1',
         condition: null,
         anxiety_group: null,
-        checkpoint: null,
-        self_efficacy: null,
-        overall: null
+        checkpoint: null
+        // self_efficacy: null,
+        // overall: null
       },
       ch2: {
         participant_number: null,
@@ -209,9 +209,9 @@ function initState() {
         phase: 'Ch2',
         condition: null,
         anxiety_group: null,
-        checkpoint: null,
-        self_efficacy: null,
-        overall: null
+        checkpoint: null
+        // self_efficacy: null,
+        // overall: null
       },
       ch3: {
         participant_number: null,
@@ -219,9 +219,9 @@ function initState() {
         phase: 'Ch3',
         condition: null,
         anxiety_group: null,
-        checkpoint: null,
-        self_efficacy: null,
-        overall: null
+        checkpoint: null
+        // self_efficacy: null,
+        // overall: null
       },
       post: {
         participant_number: null,
@@ -229,9 +229,9 @@ function initState() {
         phase: 'Post',
         condition: null,
         anxiety_group: null,
-        checkpoint: null,
-        self_efficacy: null,
-        overall: null
+        checkpoint: null
+        // self_efficacy: null,
+        // overall: null
       },
       s2post: {
         participant_number: null,
@@ -239,9 +239,9 @@ function initState() {
         phase: 'S2Post',
         condition: null,
         anxiety_group: null,
-        checkpoint: null,
-        self_efficacy: null,
-        overall: null
+        checkpoint: null
+        // self_efficacy: null,
+        // overall: null
       }
     }
   };

@@ -162,8 +162,8 @@ input[type=number] { -moz-appearance: textfield; }
 
     #s1-submit, #s2-submit .wrapper { font-weight: bold; text-align: center; }
 
-    #s2-SEQ .form-questions , #s1ch3-question .form-questions , #s1ch2-question .form-questions , #s1post-SEQ .form-questions , #s1postVR-IEQ .form-questions , #s1ch1-question .form-questions , #s1ch1-MSQ .form-questions , #s1pre-SUDS .form-questions { list-style-type: none; margin-block-start: 0; margin-block-end: 0; padding-inline-start: 0; }
-    #s2-SEQ .form-questions .form-question, #s1ch3-question .form-questions .form-question, #s1ch2-question .form-questions .form-question, #s1post-SEQ .form-questions .form-question, #s1postVR-IEQ .form-questions .form-question, #s1ch1-question .form-questions .form-question, #s1ch1-MSQ .form-questions .form-question, #s1pre-SUDS .form-questions .form-question { font-weight: bold; }
+    #s2-SEQ .form-questions , #s1ch3-question .form-questions , #s1ch2-question .form-questions , #s1post-SEQ .form-questions , #s2ch3-IEQ .form-questions ,#s1postVR-IEQ .form-questions , #s1ch1-question .form-questions , #s1ch1-MSQ .form-questions , #s1pre-SUDS .form-questions { list-style-type: none; margin-block-start: 0; margin-block-end: 0; padding-inline-start: 0; }
+    #s2-SEQ .form-questions .form-question, #s1ch3-question .form-questions .form-question, #s1ch2-question .form-questions .form-question, #s1post-SEQ .form-questions .form-question, #s2ch3-IEQ .form-questions, #s1postVR-IEQ .form-questions .form-question, #s1ch1-question .form-questions .form-question, #s1ch1-MSQ .form-questions .form-question, #s1pre-SUDS .form-questions .form-question { font-weight: bold; }
 
     #postPart-usability h2 { text-decoration: underline; margin-top: var(--section-margin); }
     #postPart-usability .form-questions { list-style-type: none; margin-block-start: 0; margin-block-end: 0; padding-inline-start: 0; }
