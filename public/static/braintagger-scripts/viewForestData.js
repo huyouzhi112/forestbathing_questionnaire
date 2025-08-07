@@ -183,7 +183,7 @@ $(document).ready(async function () {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire", "GET");
         body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        displayData(body.data, false)  // 不显示country列
+        displayData(body.data, false)
       } catch (e) {
         console.log(e)
       }
@@ -196,7 +196,7 @@ $(document).ready(async function () {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET");
         body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        displayData(body.data, false)  // 不显示country列
+        displayData(body.data, false)
       } catch (e) {
         console.log(e)
       }
