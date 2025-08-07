@@ -182,9 +182,8 @@ $(document).ready(async function () {
     viewNewQuestionnaireButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire", "GET");
-        body.data = addConditionColumn(body.data);
         body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        displayData(body.data)
+        displayData(body.data, false)  // 不显示country列
       } catch (e) {
         console.log(e)
       }
@@ -196,9 +195,8 @@ $(document).ready(async function () {
     viewCommentButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET");
-        // body.data = addConditionColumn(body.data);
         body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        displayData(body.data)
+        displayData(body.data, false)  // 不显示country列
       } catch (e) {
         console.log(e)
       }
@@ -303,7 +301,7 @@ function addConditionColumn(data) {
   });
 }
 
-function displayData(gameData) {
+function displayData(gameData, showCountry = true) {
   const dataContainer = document.getElementById('viewForestContainer')
   dataContainer.innerHTML = ''
 
@@ -312,14 +310,56 @@ function displayData(gameData) {
     return;
   }
 
+  let hasParticipantNumber = false;
+  let participantKey = null;
+  for (const entry of gameData) {
+    if ('participant_number' in entry) {
+      hasParticipantNumber = true;
+      participantKey = 'participant_number';
+      break;
+    } else if ('Participant_number' in entry) {
+      hasParticipantNumber = true;
+      participantKey = 'Participant_number';
+      break;
+    }
+  }
+
+  if (hasParticipantNumber && showCountry) {
+    gameData = gameData.map(item => {
+      if (!(participantKey in item)) return item;
+      const pn = item[participantKey];
+      let country;
+      if (pn && pn.length >= 2 && pn.charAt(pn.length - 2).toLowerCase() === 'j') {
+        country = 'japan';
+      } else {
+        country = 'canada';
+      }
+      return { ...item, country };
+    });
+  }
+
+  const allKeysSet = new Set();
+  gameData.forEach(entry => {
+    Object.keys(entry).forEach(key => allKeysSet.add(key));
+  });
+  if (hasParticipantNumber && showCountry && !allKeysSet.has('country')) {
+    allKeysSet.add('country');
+  }
+  let allKeys = Array.from(allKeysSet);
+
+  if (hasParticipantNumber && showCountry && allKeys.includes('country') && participantKey) {
+    allKeys = allKeys.filter(k => k !== 'country');
+    const idx = allKeys.indexOf(participantKey);
+    allKeys.splice(idx + 1, 0, 'country');
+  }
+
   const table = document.createElement('table');
   table.border = '1';
 
   const thead = document.createElement('thead');
   const headerRow = document.createElement('tr');
 
-  const firstEntry = gameData[Object.keys(gameData)[0]];
-  Object.keys(firstEntry).forEach(property => {
+  allKeys.forEach(property => {
     const headerCell = document.createElement('th');
     headerCell.textContent = property;
     headerRow.appendChild(headerCell);
@@ -329,20 +369,16 @@ function displayData(gameData) {
   table.appendChild(thead);
 
   const tbody = document.createElement('tbody');
-  Object.entries(gameData).forEach(([entryKey, entryData]) => {
+  gameData.forEach(entryData => {
     const row = document.createElement('tr');
-
-    Object.entries(entryData).forEach(([property, value]) => {
+    allKeys.forEach(property => {
       const cell = document.createElement('td');
-      cell.textContent = value;
-
+      cell.textContent = entryData[property] !== undefined ? entryData[property] : '';
       if (property === 'comments') {
         cell.style.setProperty('white-space', 'nowrap');
       }
-
       row.appendChild(cell);
     });
-
     tbody.appendChild(row);
   });
 
