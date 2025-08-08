@@ -97,6 +97,7 @@ $(document).ready(async function () {
           participantNum = document.getElementById('participantNumText').value
         }
         let gameData = await fetchGameDataForStudy(studyId, participantNum, study == "coda" /*aka isCoda*/)
+
         if (study === "4VRYoung") {
           gameData = gameData.map(data => ({
             ...data,
@@ -142,6 +143,7 @@ $(document).ready(async function () {
           study = "MIE242"
         }
         let studyId = document.getElementById('studyIdText').value
+       
         let gameData = await fetchGameScoreDataForStudy(studyId);
         createCSV(createScoreTitles(global.cognitive_centivizer, study, studyId), gameData, "MIE242_ScoreData.csv")
       } catch (e) {
@@ -245,6 +247,71 @@ $(document).ready(async function () {
     });
   }
 
+  function addCountryColumnForDownload(data) {
+    if (!Array.isArray(data) || data.length === 0) return data;
+    let participantKey = null;
+    for (const entry of data) {
+      if ('participant_number' in entry) {
+        participantKey = 'participant_number';
+        break;
+      } else if ('Participant_number' in entry) {
+        participantKey = 'Participant_number';
+        break;
+      } else if ('participantNumber' in entry) {
+        participantKey = 'participantNumber';
+        break;
+      }
+    }
+    if (!participantKey) return data;
+    const newData = data.map(item => {
+      if (!(participantKey in item)) return item;
+      const pn = item[participantKey];
+      let country;
+      if (pn && pn.length >= 2 && pn.charAt(pn.length - 2).toLowerCase() === 'j') {
+        country = 'japan';
+      } else {
+        country = 'canada';
+      }
+      const obj = {};
+      for (const key of Object.keys(item)) {
+        obj[key] = item[key];
+        if (key === participantKey) {
+          obj['country'] = country;
+        }
+      }
+      return obj;
+    });
+    return newData;
+  }
+
+  function insertCountryToTitles(titles, data) {
+    let participantKey = null;
+    for (const entry of data) {
+      if ('participant_number' in entry) {
+        participantKey = 'participant_number';
+        break;
+      } else if ('Participant_number' in entry) {
+        participantKey = 'Participant_number';
+        break;
+      } else if ('participantNumber' in entry) {
+        participantKey = 'participantNumber';
+        break;
+      }
+    }
+    if (!participantKey) return titles;
+    const newTitles = {};
+    for (const key of Object.keys(titles)) {
+      newTitles[key] = titles[key];
+      if (key === participantKey) {
+        newTitles['country'] = 'country';
+      }
+    }
+    if (!('country' in newTitles)) {
+      newTitles['country'] = 'country';
+    }
+    return newTitles;
+  }
+
   if (document.getElementById("fetchDataButton2")) {
     document.getElementById("fetchDataButton2").addEventListener("click", async () => {
       try {
@@ -254,17 +321,17 @@ $(document).ready(async function () {
           throw err;
         }
         body.records = addConditionColumn(body.records);
-        // sorted by endtime
+        body.records = addCountryColumnForDownload(body.records);
         body.records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-        createCSV(createTitles(global.cognitive_centivizer, "socialGameData"), body.records);
+        let titles = createTitles(global.cognitive_centivizer, "socialGameData");
+        titles = insertCountryToTitles(titles, body.records);
+        createCSV(titles, body.records);
       } catch (e) {
         console.log(e)
       }
     });
   }
 
-  // this button is abandoned
   const fetchForestCh3Button = document.getElementById('fetchForestCh3Button');
   if (fetchForestCh3Button) {
     fetchForestCh3Button.addEventListener('click', async () => {
@@ -279,44 +346,53 @@ $(document).ready(async function () {
     })
   }
 
-  const fetchForestSettingsButton = document.getElementById('fetchSettingButton');
-  if (fetchForestSettingsButton) {
-    fetchForestSettingsButton.addEventListener('click', async () => {
+  const fetchSettingButton = document.getElementById('fetchSettingButton');
+  if (fetchSettingButton) {
+    fetchSettingButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/pre_settings", "GET");
         body.data = addConditionColumn(body.data);
+        body.data = addCountryColumnForDownload(body.data);
         body.data.sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt));
-        createCSV(createTitles(global.cognitive_centivizer, "ForestSettings"), body.data, "ForestSettings.csv");
+        let titles = createTitles(global.cognitive_centivizer, "ForestSettings");
+        titles = insertCountryToTitles(titles, body.data);
+        createCSV(titles, body.data, "ForestSettings.csv");
       } catch (e) {
-        console.log(e)
+        console.log(e);
       }
     })
   }
 
-  const fetchForestTopicsButton = document.getElementById('fetchTopicsButton');
-  if (fetchForestTopicsButton) {
-    fetchForestTopicsButton.addEventListener('click', async () => {
+  const fetchTopicsButton = document.getElementById('fetchTopicsButton');
+  if (fetchTopicsButton) {
+    fetchTopicsButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/topics", "GET");
         body.data = addConditionColumn(body.data);
+        body.data = addCountryColumnForDownload(body.data);
         body.data.sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt));
-        createCSV(createTitles(global.cognitive_centivizer, "ForestTopics"), body.data, "ForestTopics.csv");
+        let titles = createTitles(global.cognitive_centivizer, "ForestTopics");
+        titles = insertCountryToTitles(titles, body.data);
+        createCSV(titles, body.data, "ForestTopics.csv");
       } catch (e) {
-        console.log(e)
+        console.log(e);
       }
     })
   }
 
-  const fetchForestTimeButton = document.getElementById('fetchTimeButton');
-  if (fetchForestTimeButton) {
-    fetchForestTimeButton.addEventListener('click', async () => {
+  const fetchTimeButton = document.getElementById('fetchTimeButton');
+  if (fetchTimeButton) {
+    fetchTimeButton.addEventListener('click', async () => {
       try {
         const body = await noBodyPostData("forest_bathing/settings/read_notice", "GET");
         body.data = addConditionColumn(body.data);
+        body.data = addCountryColumnForDownload(body.data);
         body.data.sort((a, b) => new Date(b.CreatedAt) - new Date(a.CreatedAt));
-        createCSV(createTitles(global.cognitive_centivizer, "ForestPrepareTime"), body.data, "ForestPrepareTime.csv");
+        let titles = createTitles(global.cognitive_centivizer, "ForestPrepareTime");
+        titles = insertCountryToTitles(titles, body.data);
+        createCSV(titles, body.data, "ForestPrepareTime.csv");
       } catch (e) {
-        console.log(e)
+        console.log(e);
       }
     })
   }
@@ -327,9 +403,10 @@ $(document).ready(async function () {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire", "GET");
         body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        createCSV(createTitles(global.cognitive_centivizer, "ForestNewQuestionnaire"), body.data, "ForestNewQuestionnaire.csv");
+        let titles = createTitles(global.cognitive_centivizer, "ForestNewQuestionnaire");
+        createCSV(titles, body.data, "ForestNewQuestionnaire.csv");
       } catch (e) {
-        console.log(e)
+        console.log(e);
       }
     })
   }
@@ -340,9 +417,10 @@ $(document).ready(async function () {
       try {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/comment", "GET")
         body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-        createCSV(createTitles(global.cognitive_centivizer, "ForestComment"), body.data, "ForestComment.csv");
+        let titles = createTitles(global.cognitive_centivizer, "ForestComment");
+        createCSV(titles, body.data, "ForestComment.csv");
       } catch (e) {
-        console.log(e)
+        console.log(e);
       }
     })
   }
@@ -358,14 +436,14 @@ $(document).ready(async function () {
           }
           return a.id - b.id;
       });
-        createCSV(createTitles(global.cognitive_centivizer, "ForestCopies"), body.data, "ForestCopiesLow.csv");
+        createCSV(createTitles(global.cognitive_centivizer, "ForestCopies"), body.data, "ForestCopiesLowCanada.csv");
       } catch (e) {
         console.log(e)
       }
     })
   }
 
-// add some comment to
+
   const fetchCopiesHighCanadaButton = document.getElementById('fetchCopiesHighCanadaButton');
   if (fetchCopiesHighCanadaButton) {
     fetchCopiesHighCanadaButton.addEventListener('click', async () => {
@@ -377,7 +455,7 @@ $(document).ready(async function () {
           }
           return a.id - b.id;
       });
-        createCSV(createTitles(global.cognitive_centivizer, "ForestCopies"), body.data, "ForestCopiesHigh.csv");
+        createCSV(createTitles(global.cognitive_centivizer, "ForestCopies"), body.data, "ForestCopiesHighCanada.csv");
       } catch (e) {
         console.log(e)
       }
