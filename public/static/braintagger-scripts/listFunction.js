@@ -541,6 +541,34 @@ function createTitles(entity_type, study, studyId = null) {
                 SEQ_order: "SEQ_order",
                 created_at: "created_at",
             }
+        }else if (study === "ForestNewQuestionnaireJapan") {
+            return {
+                participant_number: "participant_number",
+                session_number: "session_number",
+                phase: "phase",
+                condition: "condition",
+                anxiety_group: "anxiety_group",
+                SPIN: "SPIN",
+                PSAS: "PSAS",
+                ROS: "ROS",
+                SUDS: "SUDS",
+                MSQ: "MSQ",
+                CEQ: "CEQ",
+                IEQ: "IEQ",
+                SEQ: "SEQ",
+                SPIN_order: "SPIN_order",
+                PSAS_order: "PSAS_order",
+                ROS_order: "ROS_order",
+            }
+        }else if (study === "ForestCommentJapan") {
+            return {
+                participant_number: "participant_number",
+                session_number: "session_number",
+                phase: "phase",
+                condition: "condition",
+                anxiety_group: "anxiety_group",
+                checkpoint: "checkpoint",
+            }
         }else if (study === "ForestCopies") {
             return {
                 id: "id",
@@ -830,7 +858,7 @@ function createTitles(entity_type, study, studyId = null) {
                 waitTime: "waitTime",
             };
         }
-        else if (studyId.trim() === "mie242_demographics") {
+        else if (studyId && studyId.trim() === "mie242_demographics") {
             return {
                 userId: "userId",
                 labNumber: "labNumber",
@@ -842,7 +870,7 @@ function createTitles(entity_type, study, studyId = null) {
             };
 
         }
-        else if (studyId.trim().includes("Demographics")) {
+        else if (studyId && studyId.trim().includes("Demographics")) {
             return {
                 userId: "userId",
                 nickname: "nickname",
