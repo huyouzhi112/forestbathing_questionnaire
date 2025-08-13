@@ -1610,3 +1610,51 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 });
+
+(function () {
+  var KEY = 'vf_lang'; // localStorage 键
+  var btn = null;
+
+  function setLang(lang) {
+    if (lang !== 'en' && lang !== 'jp') lang = 'en';
+    document.body.classList.toggle('jp', lang === 'jp');
+    if (btn) btn.setAttribute('aria-checked', String(lang === 'jp'));; // Display current language (en/jp) on the button
+    try { localStorage.setItem(KEY, lang); } catch(e) {}
+    // If using jquery-validate's default English error messages, switch to Japanese here
+    // (Optional) Example:
+    if (window.jQuery && window.jQuery.validator) {
+      if (lang === 'jp') {
+        jQuery.extend(jQuery.validator.messages, {
+          required: "必須項目です。",
+          // If needed, continue to add…
+        });
+      } else {
+        jQuery.extend(jQuery.validator.messages, {
+          required: "This field is required.",
+        });
+      }
+    }
+  }
+
+  function toggleLang() {
+    var curr = (document.body.classList.contains('jp') ? 'jp' : 'en');
+    setLang(curr === 'en' ? 'jp' : 'en');
+  }
+
+  function initLangToggle() {
+    btn = document.getElementById('lang-toggle');
+    if (!btn) return;
+    // Initial language: localStorage > html lang attribute > en
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch(e) {}
+    var htmlLang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase();
+    setLang(saved || (htmlLang.startsWith('ja') ? 'jp' : 'en'));
+    btn.addEventListener('click', toggleLang);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLangToggle);
+  } else {
+    initLangToggle();
+  }
+})();

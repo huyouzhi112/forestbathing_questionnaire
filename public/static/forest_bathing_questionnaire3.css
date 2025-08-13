@@ -36,6 +36,78 @@ input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 /* Firefox */
 input[type=number] { -moz-appearance: textfield; }
 
+/* ==== i18n visibility ==== */
+.lang-en { display: inline; }
+.lang-jp { display: none; }
+
+body.jp .lang-en { display: none; }
+body.jp .lang-jp { display: inline; }
+
+/* block level (for text in paragraphs) */
+.i18n-block.lang-en { display: block; }
+.i18n-block.lang-jp { display: none; }
+body.jp .i18n-block.lang-en { display: none; }
+body.jp .i18n-block.lang-jp { display: block; }
+
+/* ==== floating toggle switch ==== */
+.lang-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 900;                      /* < .popup(1000), not cover the pop up */
+  width: 76px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid #ccc;
+  background: #f6f7f9;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06) inset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: inherit;
+  font-weight: 700;
+  user-select: none;
+}
+
+.lang-toggle .opt {
+  font-size: 12px;
+  letter-spacing: .2px;
+  color: #333;
+  opacity: .5;
+  position: relative;
+  z-index: 1;                        /* above the toggle box */
+  pointer-events: none;
+}
+
+body:not(.jp) .lang-toggle .en { opacity: 1; }
+body.jp       .lang-toggle .jp { opacity: 1; }
+
+.lang-toggle .knob {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  /* background: #fff; */
+  background: #66afe9;
+  border: 1px solid #ccc;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08);
+  left: 3px;                         /* the toggle box is on the left side when EN on left */
+  transition: left .18s ease, right .18s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* move to right when JP */
+body.jp .lang-toggle .knob {
+  left: auto;
+  right: 3px;
+}
+
+.lang-toggle:focus { outline: 2px solid #66afe9; outline-offset: 2px; }
+
+
 @media screen and (min-width: 0px) {
     .page { display: none; position: relative; min-height: 100vh; padding: var(--page-padding); box-sizing: border-box; }
     .page.active { display: block; }
