@@ -830,6 +830,37 @@ function createTitles(entity_type, study, studyId = null) {
                 waitTime: "waitTime",
             };
         }
+        else if (studyId === "brainme_word_game_data") { // Brain-Me Word Detailed Data
+            return {
+                studyId: "Study ID",
+                cognitiveCentivizerId: "Cognitive Centivizer ID",
+                sessionNumber: "Session Number",
+                participantNumber: "Participant Number",
+                blockNumber: "Block Number",
+                keywordNumber: "Keyword Number",
+                language: "Language",
+                createdAt: "Created At",
+                endTime: "End Time",
+                finalScore: "Final Score",
+                holeId: "Hole ID",
+                holeLayout: "Hole Layout",
+                interactionType: "Interaction Type",
+                moleDuration: "Mole Duration",
+                trialMoleDuration: "Trial Mole Duration",
+                moleInterval: "Mole Interval",
+                moleType: "Mole Type",
+                numHoles: "Number of Holes",
+                numRows: "Number of Rows",
+                reactionTime: "Reaction Time",
+                rule: "Rule",
+                scoreChange: "Score Change",
+                startTime: "Start Time",
+                totalTrials: "Total Trials",
+                trialNum: "Trial Number",
+                updatedAt: "Updated At",
+                isCongruent: "Is Congruent"
+            };
+        }
         else if (studyId.trim() === "mie242_demographics") {
             return {
                 userId: "userId",
@@ -839,6 +870,17 @@ function createTitles(entity_type, study, studyId = null) {
                 ipAddress: "ipAddress",
                 createdAt: "createdAt",
                 updatedAt: "updatedAt",
+            };
+
+        }
+        else if (studyId.trim() === "mie242_2025_demographics") {
+            return {
+                userId: "userId",
+                sex: "sex",
+                age: "age",
+                ipAddress: "ipAddress",
+                createAt: "createAt",
+                updateAt: "updateAt",
             };
 
         }
@@ -993,7 +1035,21 @@ function createTitles(entity_type, study, studyId = null) {
 
 function createScoreTitles(entity_type, study, studyId = null) {
     if (entity_type == global.cognitive_centivizer) {
-        if (studyId === "63e6ca57-c53d-404b-bd17-66269019d1be" || studyId === "d5d66bcc-e94d-4896-be01-4cd7577ebe1c") { // MIE242 2023 Lab4 & MIE242 2024 Lab4
+        if (studyId === "brainme_word_game_data") { // Brain-Me Word Score Data
+            return {
+                id: "id",
+                studyId: "studyId",
+                sessionNumber: "sessionNumber",
+                participantNumber: "participantNumber",
+                blockNumber: "blockNumber",
+                name: "name",
+                totalTrials: "totalTrials",
+                finalScore: "finalScore",
+                startTime: "startTime",
+                endTime: "endTime"
+            }
+        }
+        else if (studyId === "63e6ca57-c53d-404b-bd17-66269019d1be" || studyId === "d5d66bcc-e94d-4896-be01-4cd7577ebe1c") { // MIE242 2023 Lab4 & MIE242 2024 Lab4
             return {
                 id: "id",
                 studyId: "studyId",

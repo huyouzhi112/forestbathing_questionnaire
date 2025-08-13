@@ -143,9 +143,21 @@ $(document).ready(async function () {
           study = "MIE242"
         }
         let studyId = document.getElementById('studyIdText').value
+        
+        // Check if selected option is demographics data (no score data available)
+        if (studyId.trim() === "mie242_demographics" || studyId.trim() === "mie242_2025_demographics") {
+          alert("No score data available for demographics. Please use 'Fetch Data' button to get demographic information.");
+          return;
+        }
        
         let gameData = await fetchGameScoreDataForStudy(studyId);
-        createCSV(createScoreTitles(global.cognitive_centivizer, study, studyId), gameData, "MIE242_ScoreData.csv")
+        
+        // Customize CSV filename and study type based on selection
+        if (studyId.trim() === "brainme_word_game_data") {
+          createCSV(createScoreTitles(global.cognitive_centivizer, "BrainMeWord", studyId), gameData, "BrainMeWord_ScoreData.csv")
+        } else {
+          createCSV(createScoreTitles(global.cognitive_centivizer, study, studyId), gameData, "MIE242_ScoreData.csv")
+        }
       } catch (e) {
         console.log(e);
       }

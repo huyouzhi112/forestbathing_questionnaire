@@ -1,0 +1,61 @@
+<html>
+
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/braintagger-styles.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/karen.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/ciel.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/ryan.css">
+    <link rel="stylesheet" type="text/css" href="./braintagger-styles/annie.css">
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.2/dist/FileSaver.min.js"></script>
+    <script src="./braintagger-scripts/moment-with-locales.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="https://kit.fontawesome.com/0e82f7c742.js" crossorigin="anonymous"></script>
+    <script src="./braintagger-scripts/helpers.js"></script>
+
+    <script src="./globals.js"></script>
+    <script src="./braintagger-scripts/data.js"></script>
+    <script src="./braintagger-scripts/listFunction.js"></script>
+    <script src="./braintagger-scripts/list.js"></script>
+    <script src="./braintagger-scripts/index.js"></script>
+    <script src="./braintagger-scripts/DAFLeaderboard.js"></script>
+
+</head>
+<body>
+    <div id='modal-parent'></div>
+
+<div id='body_pane'><h2 class="mt-4 text-center">MIE242 2025 Data</h1>
+    <div class="input-group col-10 offset-1 mt-4">
+        <input type="text" placeholder="Username" id='loginusername' class="form-control">
+        <input type="password" placeholder="Password" id='loginpassword' class="form-control">
+        <select name="" id="logintype" class="custom-select">
+            <!-- <option selected>Choose Login Type</option> -->
+            <option value="cognitiveresearcher">Researcher</option>
+            <option value="system">System</option>
+        </select>
+        <button id='loginButton' class="btn btn-dark ml-1">Login</button>
+    </div>
+    <div class="input-group col-10 offset-1 mt-3">
+        <select name="" id="studyIdText" class="custom-select">
+            <!-- <option selected>Choose Stu33bdy Type</option> -->
+            <option value="19fc0c60-0de9-480a-a622-758cc5d1333b">Lab 1</option>
+            <option value="35c45255-ff83-4832-b8e5-3e3e081415f6">Lab 2</option>
+            <option value="88324fac-32e7-4633-ba72-4d685e7bec59">Lab 3</option>
+            <option value="brainme_word_game_data">Brain-Me Word</option>
+            <option value="mie242_demographics">Demographics</option>
+            <option value="mie242_2025_demographics">Brain-Me Word demographics</option>
+        </select>
+        <button id='fetchDataButton' class="btn btn-dark ml-1">Fetch Data</button>
+        <button id='fetchScoreDataButton' class="btn btn-dark ml-1">Fetch Score Data</button>
+    </div>
+    <div id="leaderboardSection" class="mt-4">
+        <div id="leaderboardContainer" class="container-fluid">
+            <div id="rowDiv" class="row"></div>
+        </div>
+    </div>
+</body>
+
+</html>
