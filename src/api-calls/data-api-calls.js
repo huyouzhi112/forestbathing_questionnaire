@@ -76,15 +76,7 @@ export async function fetchGameDataForStudy(studyId, participantNum, isCoda){
           // MIE242 2025 Demographics
           response = await noBodyPostDataForResearch(`cognitive-centivizer/braintagger/mie242-2025/demographics`,"GET")
           return response.studies
-      } else if (studyId.trim().includes("mie242")) {
-          // MIE242 2024
-          response = await noBodyPostDataForResearch(`cognitive-centivizer/braintagger/mie242/demographics`,"GET")
-          return response.studies
-      } else if (studyId.trim() === "ipAddress") {
-          // Senior Ip Address
-          response = await noBodyPostDataForResearch(`cognitive-centivizer/braintagger/seniorIpAddress`,"GET")
-          return response.results
-      }
+      } 
       
       // Handle regular cases
       if (isCoda) { //The route for coda
