@@ -203,6 +203,48 @@ $(document).ready(async function () {
     })
   }
 
+  const viewNewQuestionnaireJapanButton = document.getElementById('viewNewQuestionnaireJapanButton');
+  if (viewNewQuestionnaireJapanButton) {
+    viewNewQuestionnaireJapanButton.addEventListener('click', async () => {
+      try {
+        console.log('Clicking Japan questionnaire button...');
+        const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire/japan", "GET");
+        console.log('Response received:', body);
+        if (body && body.data) {
+          // Japan tables don't have created_at field, sort by participant_number instead
+          body.data.sort((a, b) => a.participant_number.localeCompare(b.participant_number));
+          displayData(body.data, false)
+        } else {
+          console.error('No data in response:', body);
+        }
+      } catch (e) {
+        console.error('Error in Japan questionnaire button:', e)
+        alert('Error loading Japan questionnaire data: ' + e.message);
+      }
+    })
+  }
+
+  const viewCommentJapanButton = document.getElementById('viewCommentJapanButton');
+  if (viewCommentJapanButton) {
+    viewCommentJapanButton.addEventListener('click', async () => {
+      try {
+        console.log('Clicking Japan comment button...');
+        const body = await noBodyPostData("forest-bathing/newquestionnaire/comment/japan", "GET");
+        console.log('Response received:', body);
+        if (body && body.data) {
+          // Japan tables don't have created_at field, sort by participant_number instead
+          body.data.sort((a, b) => a.participant_number.localeCompare(b.participant_number));
+          displayData(body.data, false)
+        } else {
+          console.error('No data in response:', body);
+        }
+      } catch (e) {
+        console.error('Error in Japan comment button:', e)
+        alert('Error loading Japan comment data: ' + e.message);
+      }
+    })
+  }
+
   const viewCopiesLowCanadaButton = document.getElementById('viewCopiesLowCanadaButton');
   if (viewCopiesLowCanadaButton) {
     viewCopiesLowCanadaButton.addEventListener('click', async () => {
