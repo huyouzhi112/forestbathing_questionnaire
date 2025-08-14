@@ -879,8 +879,8 @@ function createTitles(entity_type, study, studyId = null) {
                 sex: "sex",
                 age: "age",
                 ipAddress: "ipAddress",
-                createAt: "createAt",
-                updateAt: "updateAt",
+                createdAt: "createdAt",
+                updatedAt: "updatedAt",
             };
 
         }
