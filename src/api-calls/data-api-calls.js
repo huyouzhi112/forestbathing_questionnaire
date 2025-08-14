@@ -66,6 +66,27 @@ export async function loginResearch(username, password){
 export async function fetchGameDataForStudy(studyId, participantNum, isCoda){
   try{
       var response;
+      
+      // Handle special studyIds first, regardless of participantNum
+      if (studyId.trim() === "brainme_word_game_data") {
+          // Brain-Me Word Detailed Data - use cognitive-centivizer endpoint
+          response = await noBodyPostDataForResearch(`cognitive-centivizer/braintagger/brainme-word/detailed-data`,"GET")
+          return response.studies
+      } else if (studyId.trim() === "mie242_2025_demographics") {
+          // MIE242 2025 Demographics
+          response = await noBodyPostDataForResearch(`cognitive-centivizer/braintagger/mie242-2025/demographics`,"GET")
+          return response.studies
+      } else if (studyId.trim().includes("mie242")) {
+          // MIE242 2024
+          response = await noBodyPostDataForResearch(`cognitive-centivizer/braintagger/mie242/demographics`,"GET")
+          return response.studies
+      } else if (studyId.trim() === "ipAddress") {
+          // Senior Ip Address
+          response = await noBodyPostDataForResearch(`cognitive-centivizer/braintagger/seniorIpAddress`,"GET")
+          return response.results
+      }
+      
+      // Handle regular cases
       if (isCoda) { //The route for coda
           response = await noBodyPostDataForResearch(`cognitiveresearcher/study/${studyId}/coda`,"GET")
       }
@@ -85,6 +106,29 @@ export async function fetchGameDataForHAM(studyId){
       console.log(studyId);
       var response = await noBodyPostDataForResearch(`cognitiveresearcher/study/ham/${studyId}`,"GET");
       return response.sessions
+  }catch(e){
+      throw e
+  }
+}
+
+export async function fetchGameScoreDataForStudy(studyId){
+  try{
+      // Check if selected option is demographics data (no score data available)
+      if (studyId.trim() === "mie242_demographics" || studyId.trim() === "mie242_2025_demographics") {
+        alert("No score data available for demographics. Please use 'Fetch Data' button to get demographic information.");
+        throw new Error("No score data available for demographics");
+      }
+
+      var response;
+      // Add Brain-Me Word support while keeping original functionality
+      if (studyId.trim() === "brainme_word_game_data") {
+          response = await noBodyPostDataForResearch(`cognitive-centivizer/braintagger/brainme-word/scores`,"GET")
+          return response.data
+      } else {
+          // Keep original functionality for all other study types
+          response = await noBodyPostDataForResearch(`cognitiveresearcher/study/${studyId}/score`,"GET")
+          return response.sessions
+      }
   }catch(e){
       throw e
   }
