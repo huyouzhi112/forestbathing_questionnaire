@@ -52,27 +52,27 @@ body.jp .i18n-block.lang-jp { display: block; }
 /* ==== floating toggle switch ==== */
 .lang-toggle {
   position: fixed;
-  top: 12px;
-  right: 12px;
+  top: 18px;
+  right: 18px;
   z-index: 900;                      /* < .popup(1000), not cover the pop up */
-  width: 76px;
-  height: 38px;
-  padding: 0 10px;
+  width: 114px;
+  height: 57px;
+  padding: 0 15px;
   border-radius: 999px;
-  border: 1px solid #ccc;
+  border: 1.5px solid #ccc;
   background: #f6f7f9;
-  box-shadow: 0 1px 2px rgba(0,0,0,.06) inset;
+  box-shadow: 0 1.5px 3px rgba(0,0,0,.06) inset;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   font-family: inherit;
-  font-weight: 700;
+  font-weight: 1000;
   user-select: none;
 }
 
 .lang-toggle .opt {
-  font-size: 12px;
+  font-size: 18px;
   letter-spacing: .2px;
   color: #333;
   opacity: .5;
@@ -86,14 +86,14 @@ body.jp       .lang-toggle .jp { opacity: 1; }
 
 .lang-toggle .knob {
   position: absolute;
-  width: 28px;
-  height: 28px;
+  width: 42px;
+  height: 42px;
   border-radius: 999px;
   /* background: #fff; */
   background: #66afe9;
   border: 1px solid #ccc;
-  box-shadow: 0 1px 2px rgba(0,0,0,.08);
-  left: 3px;                         /* the toggle box is on the left side when EN on left */
+  box-shadow: 0 1.5px 3px rgba(0,0,0,.08);
+  left: 4.5px;                         /* the toggle box is on the left side when EN on left */
   transition: left .18s ease, right .18s ease;
   z-index: 0;
   pointer-events: none;
@@ -102,10 +102,10 @@ body.jp       .lang-toggle .jp { opacity: 1; }
 /* move to right when JP */
 body.jp .lang-toggle .knob {
   left: auto;
-  right: 3px;
+  right: 4.5px;
 }
 
-.lang-toggle:focus { outline: 2px solid #66afe9; outline-offset: 2px; }
+.lang-toggle:focus { outline: 3px solid #66afe9; outline-offset: 2px; }
 
 
 @media screen and (min-width: 0px) {

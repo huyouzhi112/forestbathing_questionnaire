@@ -1,3 +1,7 @@
+// Test mode flag - set to true to disable backend API calls
+// Set to false when you want to send real data to the backend
+const TEST_MODE = true;
+
 let timeInterval;
 let mediaRecorder;
 let audioChunks = [];
@@ -251,6 +255,11 @@ function initState() {
 
 // Post data
 async function postData(data, type) {
+  if (TEST_MODE) {
+    console.log('TEST MODE: POST data would be sent:', { data, type });
+    return Promise.resolve({ success: true, message: 'Test mode - data not sent' });
+  }
+
   const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
     method: "POST",
     headers: {
@@ -270,6 +279,11 @@ async function postData(data, type) {
 
 // Put data
 async function putData(data, type) {
+  if (TEST_MODE) {
+    console.log('TEST MODE: PUT data would be sent:', { data, type });
+    return Promise.resolve({ success: true, message: 'Test mode - data not sent' });
+  }
+
   const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
     method: "PUT",
     headers: {
@@ -594,6 +608,11 @@ async function handleNextPage(session, formId) {
 }
 
 async function fetchOneRecord(type, participant, session, phase) {
+  if (TEST_MODE) {
+    console.log('TEST MODE: fetchOneRecord would be called:', { type, participant, session, phase });
+    return null; // Return null to simulate no existing data
+  }
+
   try {
     const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}/${phase}`);
     if (response.ok) {
@@ -609,6 +628,11 @@ async function fetchOneRecord(type, participant, session, phase) {
 }
 
 async function fetchLastRecord(participant, type, session) {
+  if (TEST_MODE) {
+    console.log('TEST MODE: fetchLastRecord would be called:', { participant, type, session });
+    return null; // Return null to simulate no existing data
+  }
+
   try {
     const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}`);
     if (response.ok) {
@@ -1326,6 +1350,14 @@ async function convertWebMToWAV(audioBlob) {
 }
 
 async function sendAudioData(phase) {
+  if (TEST_MODE) {
+    console.log('TEST MODE: Audio upload would be sent for phase:', phase);
+    // Still process the audio for download functionality
+    const wavblob = new Blob(audioChunks);
+    audioBlob = await convertWebMToWAV(wavblob);
+    return true;
+  }
+
   const state = getState();
   setFileName(phase);
   const globalData = {
