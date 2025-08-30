@@ -1,6 +1,10 @@
 // Test mode flag - set to true to disable backend API calls
 // Set to false when you want to send real data to the backend
-const TEST_MODE = true;
+const TEST_MODE = false;
+
+// Local test mode flag - set to true to use localhost:3001 instead of global.BACKEND_URL
+// Set to false when you want to use the production backend URL
+const LOCAL_TEST_MODE = true;
 
 let timeInterval;
 let mediaRecorder;
@@ -261,7 +265,8 @@ async function postData(data, type) {
   }
 
   // Updated API endpoint for Japan deployment
-  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/japan`, {
+  const baseUrl = LOCAL_TEST_MODE ? 'http://localhost:3001' : global.BACKEND_URL;
+  const response = await fetch(`${baseUrl}/api/forest-bathing/newquestionnaire/${type}/japan`, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -297,7 +302,8 @@ async function putData(data, type) {
   }
 
   // Updated API endpoint for Japan deployment
-  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/japan`, {
+  const baseUrl = LOCAL_TEST_MODE ? 'http://localhost:3001' : global.BACKEND_URL;
+  const response = await fetch(`${baseUrl}/api/forest-bathing/newquestionnaire/${type}/japan`, {
     method: "PUT",
     headers: {
       Accept: "application/json",
@@ -639,7 +645,8 @@ async function fetchOneRecord(type, participant, session, phase) {
 
   try {
     // Updated API endpoint for Japan deployment
-    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/japan/${participant}/${session}/${phase}`);
+    const baseUrl = LOCAL_TEST_MODE ? 'http://localhost:3001' : global.BACKEND_URL;
+    const response = await fetch(`${baseUrl}/api/forest-bathing/newquestionnaire/${type}/japan/${participant}/${session}/${phase}`);
     
     // Original API endpoint (commented out for Japan deployment)
     // const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}/${phase}`);
@@ -664,7 +671,8 @@ async function fetchLastRecord(participant, type, session) {
 
   try {
     // Updated API endpoint for Japan deployment
-    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/japan/${participant}/${session}`);
+    const baseUrl = LOCAL_TEST_MODE ? 'http://localhost:3001' : global.BACKEND_URL;
+    const response = await fetch(`${baseUrl}/api/forest-bathing/newquestionnaire/${type}/japan/${participant}/${session}`);
     
     // Original API endpoint (commented out for Japan deployment)
     // const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}`);
