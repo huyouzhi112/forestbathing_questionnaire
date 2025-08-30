@@ -35,6 +35,16 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda, queryParam
                 response = await noBodyPostData(url,"GET", queryParams)
                 return response.studies
             }
+            else if (studyId.trim() === "brainme_word_game_data") { // Brain-Me Word Detailed Data
+                const url = `cognitive-centivizer/braintagger/brainme-word/detailed-data`;
+                response = await noBodyPostData(url,"GET", queryParams)
+                return response.studies
+            }
+            else if (studyId.trim() === "mie242_2025_demographics") { // MIE242 2025 Demographics
+                const url = `cognitive-centivizer/braintagger/mie242-2025/demographics`;
+                response = await noBodyPostData(url,"GET", queryParams)
+                return response.studies
+            }
             else if (studyId.trim().includes("mie242")) { // MIE242 2024
                 const url = `cognitive-centivizer/braintagger/mie242/demographics`;
                 response = await noBodyPostData(url,"GET", queryParams)
@@ -68,8 +78,16 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda, queryParam
 async function fetchGameScoreDataForStudy(studyId){
     try{
         var response;
-        response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/score`,"GET")
-        return response.sessions
+        // Add Brain-Me Word support while keeping original functionality
+        if (studyId.trim() === "brainme_word_game_data") {
+            const url = `cognitive-centivizer/braintagger/brainme-word/scores`;
+            response = await noBodyPostData(url,"GET")
+            return response.data
+        } else {
+            // Keep original functionality for all other study types
+            response = await noBodyPostData(`${global.cognitiveresearcher}/study/${studyId}/score`,"GET")
+            return response.sessions
+        }
     }catch(e){
         throw e
     }

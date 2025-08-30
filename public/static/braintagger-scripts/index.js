@@ -143,9 +143,21 @@ $(document).ready(async function () {
           study = "MIE242"
         }
         let studyId = document.getElementById('studyIdText').value
+        
+        // Check if selected option is demographics data (no score data available)
+        if (studyId.trim() === "mie242_demographics" || studyId.trim() === "mie242_2025_demographics") {
+          alert("No score data available for demographics. Please use 'Fetch Data' button to get demographic information.");
+          return;
+        }
        
         let gameData = await fetchGameScoreDataForStudy(studyId);
-        createCSV(createScoreTitles(global.cognitive_centivizer, study, studyId), gameData, "MIE242_ScoreData.csv")
+        
+        // Customize CSV filename and study type based on selection
+        if (studyId.trim() === "brainme_word_game_data") {
+          createCSV(createScoreTitles(global.cognitive_centivizer, "BrainMeWord", studyId), gameData, "BrainMeWord_ScoreData.csv")
+        } else {
+          createCSV(createScoreTitles(global.cognitive_centivizer, study, studyId), gameData, "MIE242_ScoreData.csv")
+        }
       } catch (e) {
         console.log(e);
       }
@@ -419,6 +431,36 @@ $(document).ready(async function () {
         body.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         let titles = createTitles(global.cognitive_centivizer, "ForestComment");
         createCSV(titles, body.data, "ForestComment.csv");
+      } catch (e) {
+        console.log(e);
+      }
+    })
+  }
+
+  const fetchNewQuestionnaireJapanButton = document.getElementById('fetchNewQuestionnaireJapanButton');
+  if (fetchNewQuestionnaireJapanButton) {
+    fetchNewQuestionnaireJapanButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire/japan", "GET");
+        // Japan tables don't have created_at field, sort by participant_number instead
+        body.data.sort((a, b) => a.participant_number.localeCompare(b.participant_number));
+        let titles = createTitles(global.cognitive_centivizer, "ForestNewQuestionnaireJapan");
+        createCSV(titles, body.data, "ForestNewQuestionnaireJapan.csv");
+      } catch (e) {
+        console.log(e);
+      }
+    })
+  }
+
+  const fetchCommentJapanButton = document.getElementById('fetchCommentJapanButton');
+  if (fetchCommentJapanButton) {
+    fetchCommentJapanButton.addEventListener('click', async () => {
+      try {
+        const body = await noBodyPostData("forest-bathing/newquestionnaire/comment/japan", "GET")
+        // Japan tables don't have created_at field, sort by participant_number instead
+        body.data.sort((a, b) => a.participant_number.localeCompare(b.participant_number));
+        let titles = createTitles(global.cognitive_centivizer, "ForestCommentJapan");
+        createCSV(titles, body.data, "ForestCommentJapan.csv");
       } catch (e) {
         console.log(e);
       }
