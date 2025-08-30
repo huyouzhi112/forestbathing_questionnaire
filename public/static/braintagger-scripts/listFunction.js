@@ -559,6 +559,8 @@ function createTitles(entity_type, study, studyId = null) {
                 SPIN_order: "SPIN_order",
                 PSAS_order: "PSAS_order",
                 ROS_order: "ROS_order",
+                created_at: "created_at",
+                updated_at: "updated_at",
             }
         }else if (study === "ForestCommentJapan") {
             return {
@@ -568,6 +570,8 @@ function createTitles(entity_type, study, studyId = null) {
                 condition: "condition",
                 anxiety_group: "anxiety_group",
                 checkpoint: "checkpoint",
+                created_at: "created_at",
+                updated_at: "updated_at",
             }
         }else if (study === "ForestCopies") {
             return {
