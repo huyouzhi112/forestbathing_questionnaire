@@ -260,7 +260,8 @@ async function postData(data, type) {
     return Promise.resolve({ success: true, message: 'Test mode - data not sent' });
   }
 
-  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
+  // Updated API endpoint for Japan deployment
+  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/japan`, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -269,6 +270,17 @@ async function postData(data, type) {
     },
     body: JSON.stringify(data)
   });
+
+  // Original API endpoint (commented out for Japan deployment)
+  // const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
+  //   method: "POST",
+  //   headers: {
+  //     Accept: "application/json",
+  //     "Content-Type": "application/json",
+  //     "Cache-Control": "no-cache",
+  //   },
+  //   body: JSON.stringify(data)
+  // });
 
   const result = await response.json();
   if (!response.ok) {
@@ -284,7 +296,8 @@ async function putData(data, type) {
     return Promise.resolve({ success: true, message: 'Test mode - data not sent' });
   }
 
-  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
+  // Updated API endpoint for Japan deployment
+  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/japan`, {
     method: "PUT",
     headers: {
       Accept: "application/json",
@@ -293,6 +306,17 @@ async function putData(data, type) {
     },
     body: JSON.stringify(data)
   });
+
+  // Original API endpoint (commented out for Japan deployment)
+  // const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
+  //   method: "PUT",
+  //   headers: {
+  //     Accept: "application/json",
+  //     "Content-Type": "application/json",
+  //     "Cache-Control": "no-cache",
+  //   },
+  //   body: JSON.stringify(data)
+  // });
 
   const result = await response.json();
   if (!response.ok) {
@@ -614,7 +638,12 @@ async function fetchOneRecord(type, participant, session, phase) {
   }
 
   try {
-    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}/${phase}`);
+    // Updated API endpoint for Japan deployment
+    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/japan/${participant}/${session}/${phase}`);
+    
+    // Original API endpoint (commented out for Japan deployment)
+    // const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}/${phase}`);
+    
     if (response.ok) {
       const result = await response.json();
       return result.data;
@@ -634,7 +663,12 @@ async function fetchLastRecord(participant, type, session) {
   }
 
   try {
-    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}`);
+    // Updated API endpoint for Japan deployment
+    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/japan/${participant}/${session}`);
+    
+    // Original API endpoint (commented out for Japan deployment)
+    // const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}`);
+    
     if (response.ok) {
       const result = await response.json();
       return result.data
