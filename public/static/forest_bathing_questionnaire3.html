@@ -171,33 +171,61 @@
           Back
           <img src="./uploads/lock.png" alt="Icon">
         </button>
-        <h1>Social Phobia Inventory (SPIN)</h1>
+        <h1>
+          <span class="lang-en" aria-hidden="false">Social Phobia Inventory (SPIN)</span>
+          <span class="lang-jp" aria-hidden="true">社交不安尺度 (Social Phobia Inventory)</span>
+        </h1>        
         <div id="s1baseSPINins">
-          <strong>Instructions:</strong>  Please indicate how much the following problems 
-          have bothered you during the past week. Mark only one box for each problem, and 
-          be sure to answer all items.
-          <br /><br />0
-          = <strong>Not at all</strong> 
-          <br />1 =
-          <strong>A little bit</strong> 
-          <br />2 =
-          <strong>Somewhat</strong>
-          <br />3 =
-          <strong>Very much</strong>
-          <br />4 =
-          <strong>Extremely</strong>
-          <br />
+          <div class="i18n-block lang-en">
+            <strong>Instructions:</strong>  Please indicate how much the following problems 
+            have bothered you during the past week. Mark only one box for each problem, and 
+            be sure to answer all items.
+            <br /><br />0
+            = <strong>Not at all</strong> 
+            <br />1 =
+            <strong>A little bit</strong> 
+            <br />2 =
+            <strong>Somewhat</strong>
+            <br />3 =
+            <strong>Very much</strong>
+            <br />4 =
+            <strong>Extremely</strong>
+            <br />
+          </div>
+          <div class="i18n-block lang-jp">
+            <strong>Instructions:</strong> 過去1週間に、以下のようなことでどの程度悩まされましたか。各項目について、最も当てはまる番号を1つだけ選んでください。すべての項目にご回答ください。
+            <br><br>0 = <strong>まったく悩まされなかった</strong>
+            <br>1 = <strong>少しだけ悩まされた</strong>
+            <br>2 = <strong>ある程度悩まされた</strong>
+            <br>3 = <strong>かなり悩まされた</strong>
+            <br>4 = <strong>非常に悩まされた</strong>
+          </div>
         </div>
         <form id="s1baseForm-SPIN" onsubmit="return false">
           <table class="form-table">
             <thead>
               <tr>
                 <th>CHARACTERISTICS</th>
-                <th>NOT AT ALL (0)</th>
-                <th>A LITTLE BIT (1)</th>
-                <th>SOMEWHAT (2)</th>
-                <th>VERY MUCH (3)</th>
-                <th>EXTREMELY (4)</th>
+                <th>
+                <span class="lang-en">NOT AT ALL (0)</span>
+                <span class="lang-jp">まったく悩まされなかった (0)</span>
+                </th>
+                <th>
+                  <span class="lang-en">A LITTLE BIT (1)</span>
+                  <span class="lang-jp">少しだけ悩まされた (1)</span>
+                </th>
+                <th>
+                  <span class="lang-en">SOMEWHAT (2)</span>
+                  <span class="lang-jp">ある程度悩まされた (2)</span>
+                </th>
+                <th>
+                  <span class="lang-en">VERY MUCH (3)</span>
+                  <span class="lang-jp">かなり悩まされた (3)</span>
+                </th>
+                <th>
+                  <span class="lang-en">EXTREMELY (4)</span>
+                  <span class="lang-jp">非常に悩まされた (4)</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -206,8 +234,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">1.</div>
                     <div class="wrapper-right">
-                      I am afraid of people in authority
-                    </div>
+                      <span class="lang-en">I am afraid of people in authority</span>
+                      <span class="lang-jp">権威のある人に対して恐怖を感じる</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -261,8 +290,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">2.</div>
                     <div class="wrapper-right">
-                      I am bothered by blushing in front of people
-                    </div>
+                      <span class="lang-en">I am bothered by blushing in front of people</span>
+                      <span class="lang-jp">人前で顔が赤くなることが気になる</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -316,8 +346,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">3.</div>
                     <div class="wrapper-right">
-                      Parties and social events scare me
-                    </div>
+                      <span class="lang-en">Parties and social events scare me</span>
+                      <span class="lang-jp">パーティーや社交的な場が怖い</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -371,8 +402,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">4.</div>
                     <div class="wrapper-right">
-                      I avoid talking to people I don’t know
-                    </div>
+                      <span class="lang-en">I avoid talking to people I don’t know</span>
+                      <span class="lang-jp">知らない人と話すのを避けてしまう</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -426,8 +458,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">5.</div>
                     <div class="wrapper-right">
-                      Being criticized scares me a lot
-                    </div>
+                      <span class="lang-en">Being criticized scares me a lot</span>
+                      <span class="lang-jp">批判されることに強い不安にを感じる</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -481,8 +514,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">6.</div>
                     <div class="wrapper-right">
-                      Fear of embarrassment causes me to avoid doing things or speaking to people
-                    </div>
+                      <span class="lang-en">Fear of embarrassment causes me to avoid doing things or speaking to people</span>
+                      <span class="lang-jp">恥ずかしい思いをするのが怖くて、人と話したり何かをしたりするのを避ける</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -536,8 +570,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">7.</div>
                     <div class="wrapper-right">
-                      Sweating in front of people causes me distress
-                    </div>
+                      <span class="lang-en">Sweating in front of people causes me distress</span>
+                      <span class="lang-jp">人前で汗をかくとすごく辛くなる</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -591,8 +626,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">8.</div>
                     <div class="wrapper-right">
-                      I avoid going to parties
-                    </div>
+                      <span class="lang-en">I avoid going to parties</span>
+                      <span class="lang-jp">パーティーなどの集まりに行くのを避ける</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -646,8 +682,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">9.</div>
                     <div class="wrapper-right">
-                      I avoid activities in which I am the center of attention
-                    </div>
+                      <span class="lang-en">I avoid activities in which I am the center of attention</span>
+                      <span class="lang-jp">人前で目立つような活動を避ける</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -701,8 +738,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">10.</div>
                     <div class="wrapper-right">
-                      Talking to strangers scares me
-                    </div>
+                      <span class="lang-en">Talking to strangers scares me</span>
+                      <span class="lang-jp">見知らぬ人と話すのが怖い</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -756,8 +794,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">11.</div>
                     <div class="wrapper-right">
-                      I avoid having to give speeches
-                    </div>
+                      <span class="lang-en">I avoid having to give speeches</span>
+                      <span class="lang-jp">スピーチをしなければならない状況を避ける</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -811,8 +850,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">12.</div>
                     <div class="wrapper-right">
-                      I would do anything to avoid being criticized
-                    </div>
+                      <span class="lang-en">I would do anything to avoid being criticized</span>
+                      <span class="lang-jp">批判を避けるためなら、どんなことでもする</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -866,8 +906,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">13.</div>
                     <div class="wrapper-right">
-                      Heart palpitations bother me when I am around people
-                    </div>
+                      <span class="lang-en">Heart palpitations bother me when I am around people</span>
+                      <span class="lang-jp">人前に出ると、胸がすごくバクバクする</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -921,8 +962,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">14.</div>
                     <div class="wrapper-right">
-                      I am afraid of doing things when people might be watching
-                    </div>
+                      <span class="lang-en">I am afraid of doing things when people might be watching</span>
+                      <span class="lang-jp">誰かに見られているかもしれないと思うと、怖くて何もできなくなってしまう</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -976,8 +1018,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">15.</div>
                     <div class="wrapper-right">
-                      Being embarrassed or looking stupid is among my worst fears
-                    </div>
+                      <span class="lang-en">Being embarrassed or looking stupid is among my worst fears</span>
+                      <span class="lang-jp">恥をかいたり、バカにされたりするのが一番怖いこと</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1031,8 +1074,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">16.</div>
                     <div class="wrapper-right">
-                      I avoid speaking to anyone in authority
-                    </div>
+                      <span class="lang-en">I avoid speaking to anyone in authority</span>
+                      <span class="lang-jp">権威のある人と話すのを避ける</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1086,9 +1130,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">17.</div>
                     <div class="wrapper-right">
-                      Trembling or shaking in front of others is distressing to me
-                    </div>
-                  </div>
+                      <span class="lang-en">Trembling or shaking in front of others is distressing to me</span>
+                      <span class="lang-jp">人前で体が震えたり声が震えたりするのは、すごく辛いと思う</span>
+                    </div>                    
                 </td>
                 <td>
                   <input
@@ -1138,7 +1182,7 @@
               </tr>
             </tbody>
           </table>
-          <div>
+          <div class="i18n-block lang-en">
             If you are not sure about some items’ meaning:
             <ul>
               <li>In authority: having the power to give orders to other people</li>
@@ -1148,6 +1192,7 @@
               <li>Trembling: to shake in a way that you cannot control</li>
             </ul>
           </div>
+          <div class="i18n-block lang-jp">  </div>
           <div class="form-submit">
             <div class="form-submit-error">
               Make sure you have answered all the questions.
@@ -1167,27 +1212,55 @@
           Back
           <img src="./uploads/lock.png" alt="Icon">
         </button>
-        <h1>Public Speaking Anxiety Scale (PSAS)</h1>
+        <h1>
+          <span class="lang-en" aria-hidden="false">Public Speaking Anxiety Scale (PSAS)</span>
+          <span class="lang-jp" aria-hidden="true">スピーチ不安尺度 (Public Speaking Anxiety Scale)</span>
+        </h1>        
         <div id="s1basePSASins">
-          <strong>Instructions:</strong> Please indicate the degree to which you feel the 
-          statement is characteristic or true of you.
-          <br /><br />0
-          = <strong>Not at all</strong> <br />1 =
-          <strong>Slightly</strong> <br />2 =
-          <strong>Moderately</strong> <br />3 =
-          <strong>Very</strong><br />4 =
-          <strong>Extremely</strong><br />
+          <div class="i18n-block lang-en">
+            <strong>Instructions:</strong> Please indicate the degree to which you feel the 
+            statement is characteristic or true of you.
+            <br /><br />0
+            = <strong>Not at all</strong> <br />1 =
+            <strong>Slightly</strong> <br />2 =
+            <strong>Moderately</strong> <br />3 =
+            <strong>Very</strong><br />4 =
+            <strong>Extremely</strong><br />
+          </div>
+          <div class="i18n-block lang-jp">
+            <strong>Instructions:</strong> 以下の各項目について、それがご自身にどの程度当てはまるかをお答えください。
+            <br><br>0 = <strong>まったく当てはまらない</strong>
+            <br>1 = <strong>少し当てはまる</strong>
+            <br>2 = <strong>ある程度当てはまる</strong>
+            <br>3 = <strong>よく当てはまる</strong>
+            <br>4 = <strong>非常によく当てはまる</strong>
+          </div>            
         </div>
         <form id="s1baseForm-PSAS" onsubmit="return false">
           <table class="form-table">
             <thead>
               <tr>
                 <th>CHARACTERISTICS</th>
-                <th>NOT AT ALL (0)</th>
-                <th>SLIGHTLY (1)</th>
-                <th>MODERATELY (2)</th>
-                <th>VERY  (3)</th>
-                <th>EXTREMELY (4)</th>
+                <th>
+                  <span class="lang-en">NOT AT ALL (0)</span>
+                  <span class="lang-jp">まったく当てはまらない (0)</span>
+                </th>
+                <th>
+                  <span class="lang-en">SLIGHTLY (1)</span>
+                  <span class="lang-jp">少し当てはまる (1)</span>
+                </th>
+                <th>
+                  <span class="lang-en">MODERATELY (2)</span>
+                  <span class="lang-jp">ある程度当てはまる (2)</span>
+                </th>
+                <th>
+                  <span class="lang-en">VERY (3)</span>
+                  <span class="lang-jp">よく当てはまる (3)</span>
+                </th>
+                <th>
+                  <span class="lang-en">EXTREMELY (4)</span>
+                  <span class="lang-jp">非常によく当てはまる (4)</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -1196,8 +1269,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">1.</div>
                     <div class="wrapper-right">
-                      Giving a speech is terrifying
-                    </div>
+                      <span class="lang-en">Giving a speech is terrifying</span>
+                      <span class="lang-jp">スピーチをするのはとても恐ろしい</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1251,8 +1325,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">2.</div>
                     <div class="wrapper-right">
-                      I am afraid that I will be at a loss for words while speaking
-                    </div>
+                      <span class="lang-en">I am afraid that I will be at a loss for words while speaking</span>
+                      <span class="lang-jp">話している途中で言葉に詰まってしまうのではないかと不安になる</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1306,8 +1381,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">3.</div>
                     <div class="wrapper-right">
-                      I am nervous that I will embarrass myself in front of the audience
-                    </div>
+                      <span class="lang-en">I am nervous that I will embarrass myself in front of the audience</span>
+                      <span class="lang-jp">人前で話す時、恥ずかしくて、緊張する</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1361,8 +1437,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">4.</div>
                     <div class="wrapper-right">
-                      If I make a mistake in my speech, I am unable to re-focus
-                    </div>
+                      <span class="lang-en">If I make a mistake in my speech, I am unable to re-focus</span>
+                      <span class="lang-jp">スピーチで間違えると、頭が真っ白になって、もう一度集中できない</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1416,8 +1493,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">5.</div>
                     <div class="wrapper-right">
-                      I am worried that my audience will think I am a bad speaker
-                    </div>
+                      <span class="lang-en">I am worried that my audience will think I am a bad speaker</span>
+                      <span class="lang-jp">聞いている人に「話し下手だ」って思われたらどうしようと心配になる</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1471,7 +1549,8 @@
                   <div class="wrapper">
                     <div class="wrapper-left">6.</div>
                     <div class="wrapper-right">
-                      I am focused on what I am saying during my speech
+                      <span class="lang-en">I am focused on what I am saying during my speech<sup>a</sup></span>
+                      <span class="lang-jp">スピーチ中は自分の話すことだけに集中している※</span>
                     </div>
                   </div>
                 </td>
@@ -1526,7 +1605,8 @@
                   <div class="wrapper">
                     <div class="wrapper-left">7.</div>
                     <div class="wrapper-right">
-                       I am confident when I give a speech
+                      <span class="lang-en"> I am confident when I give a speech<sup>a</sup></span>
+                      <span class="lang-jp">スピーチをするとき、自信を持って話せる※</span>
                     </div>
                   </div>
                 </td>
@@ -1581,8 +1661,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">8.</div>
                     <div class="wrapper-right">
-                       I feel satisfied after giving a speech
-                    </div>
+                      <span class="lang-en"> I feel satisfied after giving a speech<sup>a</sup></span>
+                      <span class="lang-jp">スピーチを終えたあと、満足感がある※</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1636,8 +1717,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">9.</div>
                     <div class="wrapper-right">
-                      My hands shake when I give a speech
-                    </div>
+                      <span class="lang-en"> My hands shake when I give a speech</span>
+                      <span class="lang-jp">スピーチをしているとき、手が震える</span>
+                    </div>                     
                   </div>
                 </td>
                 <td>
@@ -1691,8 +1773,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">10.</div>
                     <div class="wrapper-right">
-                      I feel sick before speaking in front of a group
-                    </div>
+                      <span class="lang-en"> I feel sick before speaking in front of a group</span>
+                      <span class="lang-jp">人前で話す前は気分が悪くなる</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1746,8 +1829,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">11.</div>
                     <div class="wrapper-right">
-                      I feel tense before giving a speech
-                    </div>
+                      <span class="lang-en">I feel tense before giving a speech</span>
+                      <span class="lang-jp">スピーチをする前は体がこわばる（緊張する）</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1801,8 +1885,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">12.</div>
                     <div class="wrapper-right">
-                      I fidget before speaking
-                    </div>
+                      <span class="lang-en"> I fidget before speaking</span>
+                      <span class="lang-jp">人前で話す前は、緊張して落ち着かない</span>
+                    </div>                     
                   </div>
                 </td>
                 <td>
@@ -1856,8 +1941,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">13.</div>
                     <div class="wrapper-right">
-                      My heart pounds when I give a speech
-                    </div>
+                      <span class="lang-en">My heart pounds when I give a speech</span>
+                      <span class="lang-jp">スピーチ中は胸がドキドキする</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -1911,8 +1997,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">14.</div>
                     <div class="wrapper-right">
-                      I sweat during my speech
-                    </div>
+                      <span class="lang-en">I sweat during my speech</span>
+                      <span class="lang-jp">スピーチ中に汗をかく</span>
+                    </div>                     
                   </div>
                 </td>
                 <td>
@@ -1966,8 +2053,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">15.</div>
                     <div class="wrapper-right">
-                      My voice trembles when I give a speech
-                    </div>
+                      <span class="lang-en">My voice trembles when I give a speech</span>
+                      <span class="lang-jp">スピーチをしているとき、声が震える</span>
+                    </div>                    
                   </div>
                 </td>
                 <td>
@@ -2021,7 +2109,8 @@
                   <div class="wrapper">
                     <div class="wrapper-left">16.</div>
                     <div class="wrapper-right">
-                      I feel relaxed while giving a speech
+                      <span class="lang-en">I feel relaxed while giving a speech<sup>a</sup></span>
+                      <span class="lang-jp">スピーチ中はリラックスしている※</span>
                     </div>
                   </div>
                 </td>
@@ -2076,8 +2165,9 @@
                   <div class="wrapper">
                     <div class="wrapper-left">17.</div>
                     <div class="wrapper-right">
-                      I do not have problems making eye contact with my audience
-                    </div>
+                      <span class="lang-en">I do not have problems making eye contact with my audience<sup>a</sup></span>
+                      <span class="lang-jp">人前で話す時、みんなと目を合わせられる※</span>
+                    </div>                     
                   </div>
                 </td>
                 <td>
@@ -2128,7 +2218,9 @@
               </tr>
             </tbody>
           </table>
-          <div>
+          <div class="i18n-block lang-en">
+            <sup>a</sup> Items are reverse coded.<br>
+            <br>
             If you are not sure about some items’ meaning:
             <ul>
               <li>Fidget: small, repetitive, anxious or nervous movements, such as tapping fingers, shifting feet, or playing with objects</li>
@@ -2136,6 +2228,7 @@
               <li>Tremble:  the voice shakes, often due to nervousness or anxiety, causing it to sound unsteady or wavering</li>
             </ul>
           </div>
+          <div class="i18n-block lang-jp"> ※この項目は逆得点化（リバーススコア）されています。 </div>
           <div class="form-submit">
             <div class="form-submit-error">
                 Make sure you have answered all the questions.
