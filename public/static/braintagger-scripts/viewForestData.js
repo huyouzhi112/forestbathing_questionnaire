@@ -211,8 +211,8 @@ $(document).ready(async function () {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/questionnaire/japan", "GET");
         console.log('Response received:', body);
         if (body && body.data) {
-          // Japan tables don't have created_at field, sort by participant_number instead
-          body.data.sort((a, b) => a.participant_number.localeCompare(b.participant_number));
+          // Sort by time (newest first)
+          body.data.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
           displayData(body.data, false)
         } else {
           console.error('No data in response:', body);
@@ -232,8 +232,8 @@ $(document).ready(async function () {
         const body = await noBodyPostData("forest-bathing/newquestionnaire/comment/japan", "GET");
         console.log('Response received:', body);
         if (body && body.data) {
-          // Japan tables don't have created_at field, sort by participant_number instead
-          body.data.sort((a, b) => a.participant_number.localeCompare(b.participant_number));
+          // Sort by time (newest first)
+          body.data.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
           displayData(body.data, false)
         } else {
           console.error('No data in response:', body);
