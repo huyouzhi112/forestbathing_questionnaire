@@ -8565,16 +8565,28 @@
           Back
           <img src="./uploads/lock.png" alt="Icon">
         </button>
-        <h1>Immersive Experience Questionnaire (IEQ)</h1>
+        <h1>
+          <span class="lang-en" aria-hidden="false">Immersive Experience Questionnaire (IEQ)</span>
+          <span class="lang-jp" aria-hidden="true">没入体験アンケート (Immersive Experience Questionnaire)</span>
+        </h1> 
+        <div id="s1baseSPINins">
+          <div class="i18n-block lang-en"> </div>
+          <div class="i18n-block lang-jp">
+            以下の各項目について、ゲーム中のご自身の体験に基づいて、どの程度当てはまるかを1〜5の数字で評価してください。
+          </div>
+        </div>                
         <form id="s1postVRForm-IEQ" onsubmit="return false">
           <ol class="form-questions">
             <li class="form-question">
               <div>
-                Q1. To what extent did the game hold your attention?
+                <span class="lang-en" aria-hidden="false">1. To what extent did the game hold your attention?</span>
+                <span class="lang-jp" aria-hidden="true">1. どの程度、ゲームがあなたの注意を引きつけましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q1-1"
@@ -8614,7 +8626,9 @@
                   />
                 </li>
                 <li>
-                  5<br />A lot
+                  5<br />
+                  <span class="lang-en">A lot</span>
+                  <span class="lang-jp">かなりそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q1-5"
@@ -8627,11 +8641,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q2. To what extent did you feel you were focused on the game?
+                <span class="lang-en" aria-hidden="false">2. To what extent did you feel you were focused on the game?</span>
+                <span class="lang-jp" aria-hidden="true">2. どの程度、ゲームに集中していたと感じましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Very little</span>
+                  <span class="lang-jp">あまりそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q2-1"
@@ -8671,7 +8688,9 @@
                   />
                 </li>
                 <li>
-                  5<br />A lot
+                  5<br />
+                  <span class="lang-en">A lot</span>
+                  <span class="lang-jp">かなりそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q2-5"
@@ -8684,11 +8703,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q3. How much effort did you put into playing the game?
+                <span class="lang-en" aria-hidden="false">3. How much effort did you put into playing the game?</span>
+                <span class="lang-jp" aria-hidden="true">3. このゲームに、どれくらい頑張りましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Very Little
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q3-1"
@@ -8728,7 +8750,9 @@
                   />
                 </li>
                 <li>
-                  5<br />A lot
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q3-5"
@@ -8741,11 +8765,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q4. Did you feel that you were trying you best?
+                <span class="lang-en" aria-hidden="false">4. Did you feel that you were trying your best?</span>
+                <span class="lang-jp" aria-hidden="true">4. 自分の力を全部出せましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q4-1"
@@ -8785,7 +8812,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much so
+                  5<br />
+                  <span class="lang-en">A lot</span>
+                  <span class="lang-jp">かなりそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q4-5"
@@ -8798,11 +8827,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q5. To what extent did you lose track of time?
+                <span class="lang-en" aria-hidden="false">5. To what extent did you lose track of time?</span>
+                <span class="lang-jp" aria-hidden="true">5. 時間の感覚を忘れるほど没頭しましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q5-1"
@@ -8842,7 +8874,9 @@
                   />
                 </li>
                 <li>
-                  5<br />A lot
+                  5<br />
+                  <span class="lang-en">A lot</span>
+                  <span class="lang-jp">かなりそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q5-5"
@@ -8855,11 +8889,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q6. To what extent did you forget about your everyday concerns?
+                <span class="lang-en" aria-hidden="false">6. To what extent did you forget about your everyday concerns?</span>
+                <span class="lang-jp" aria-hidden="true">6. 日常の心配事を忘れていたと感じましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q6-1"
@@ -8899,7 +8936,9 @@
                   />
                 </li>
                 <li>
-                  5<br />A lot
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q6-5"
@@ -8912,11 +8951,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q7. To what extent did you feel that you were interacting with the game environment?
+                <span class="lang-en" aria-hidden="false">7. To what extent did you feel that you were interacting with the game environment?</span>
+                <span class="lang-jp" aria-hidden="true">7. ゲームの世界に、本当に入り込んでいると思いましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q7-1"
@@ -8956,7 +8998,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much so
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q7-5"
@@ -8969,11 +9013,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q8. To what extent did you feel as though you were separated from your real-world environment?
+                <span class="lang-en" aria-hidden="false">8. To what extent did you feel as though you were separated from your real-world environment?</span>
+                <span class="lang-jp" aria-hidden="true">8. 現実世界から切り離されているように感じましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q8-1"
@@ -9013,7 +9060,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much so
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q8-5"
@@ -9026,11 +9075,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q9. To what extent did you feel that the game was something you were experiencing, rather than something you were just doing?
+                <span class="lang-en" aria-hidden="false">9. To what extent did you feel that the game was something you were experiencing, rather than something you were just doing?</span>
+                <span class="lang-jp" aria-hidden="true">9. 単なる操作ではなく、「体験している」と感じましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all </span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q9-1"
@@ -9070,7 +9122,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much so
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q9-5"
@@ -9083,11 +9137,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q10. To what extent was your sense of being in the game environment stronger than your sense of being in the real world?
+                <span class="lang-en" aria-hidden="false">10. To what extent was your sense of being in the game environment stronger than your sense of being in the real world?</span>
+                <span class="lang-jp" aria-hidden="true">10. ゲームの中のほうが、現実よりも感覚がはっきりした。</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q10-1"
@@ -9127,7 +9184,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much so
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q10-5"
@@ -9140,11 +9199,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q11. At any point did you find yourself become so involved that you were unaware you were even using controls?
+                <span class="lang-en" aria-hidden="false">11. At any point did you find yourself become so involved that you were unaware you were even using controls?</span>
+                <span class="lang-jp" aria-hidden="true">11. 操作していることを忘れるほど夢中になっていましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q11-1"
@@ -9184,7 +9246,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much so
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q11-5"
@@ -9197,11 +9261,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q12. To what extent did you feel as though you were moving through the game according to you own will?
+                <span class="lang-en" aria-hidden="false">12. To what extent did you feel as though you were moving through the game according to you own will?</span>
+                <span class="lang-jp" aria-hidden="true">12. ゲームの中を、自分の思った通りに動けていると思いましたか？。</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">非まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q12-1"
@@ -9241,7 +9308,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much so
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q12-5"
@@ -9254,11 +9323,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q13. To what extent did you feel motivated while playing? 
+                <span class="lang-en" aria-hidden="false">13. To what extent did you feel motivated while playing?</span>
+                <span class="lang-jp" aria-hidden="true">13. ゲームをしている時、やる気が出ていましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q13-1"
@@ -9298,7 +9370,9 @@
                   />
                 </li>
                 <li>
-                  5<br />A lot
+                  5<br />
+                  <span class="lang-en"> A lot</span>
+                  <span class="lang-jp">かなりそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q13-5"
@@ -9311,11 +9385,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q14. To what extent did you feel like you were making progress towards the end of the game?
+                <span class="lang-en" aria-hidden="false">14. To what extent did you feel like you were making progress towards the end of the game?</span>
+                <span class="lang-jp" aria-hidden="true">14. ゲームの終盤に向けて、自分が進歩しているとどの程度思いましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q14-1"
@@ -9355,7 +9432,9 @@
                   />
                 </li>
                 <li>
-                  5<br />A lot
+                  5<br />
+                  <span class="lang-en"> A lot</span>
+                  <span class="lang-jp">かなりそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q14-5"
@@ -9368,11 +9447,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q15. To what extent did you feel emotionally attached to the game?
+                <span class="lang-en" aria-hidden="false">15. To what extent did you feel emotionally attached to the game?</span>
+                <span class="lang-jp" aria-hidden="true">15. ゲームに、特別な思い入れができましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q15-1"
@@ -9412,7 +9494,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much so
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q15-5"
@@ -9425,11 +9509,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q16. To what extent were you interested in seeing how the game's events would progress? 
+                <span class="lang-en" aria-hidden="false">16. To what extent were you interested in seeing how the game's events would progress?</span>
+                <span class="lang-jp" aria-hidden="true">16. ゲームが面白いと思って、次の展開が早く見たくなりましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all </span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q16-1"
@@ -9469,7 +9556,9 @@
                   />
                 </li>
                 <li>
-                  5<br />A lot
+                  5<br />
+                  <span class="lang-en">A lot</span>
+                  <span class="lang-jp">かなりそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q16-5"
@@ -9482,11 +9571,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q17. At any point did you find yourself become so involved that you wanted to speak to the game directly?
+                <span class="lang-en" aria-hidden="false">17. At any point did you find yourself become so involved that you wanted to speak to the game directly?</span>
+                <span class="lang-jp" aria-hidden="true">17. ゲームに話しかけてしまうくらい、夢中でしたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q17-1"
@@ -9526,7 +9618,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much so
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q17-5"
@@ -9539,11 +9633,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q18. To what extent did you enjoy the graphics and the imagery?
+                <span class="lang-en" aria-hidden="false">18. To what extent did you enjoy the graphics and the imagery?</span>
+                <span class="lang-jp" aria-hidden="true">18. ゲームのグラフィックや映像表現を楽しめましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q18-1"
@@ -9583,7 +9680,9 @@
                   />
                 </li>
                 <li>
-                  5<br />A lot
+                  5<br />
+                  <span class="lang-en">A lot</span>
+                  <span class="lang-jp">かなりそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q18-5"
@@ -9596,11 +9695,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q19. How much would you say you enjoyed playing the game?
+                <span class="lang-en" aria-hidden="false">19. How much would you say you enjoyed playing the game?</span>
+                <span class="lang-jp" aria-hidden="true">19. どのくらいゲームを楽しめましたか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q19-1"
@@ -9640,7 +9742,9 @@
                   />
                 </li>
                 <li>
-                  5<br />A lot
+                  5<br />
+                  <span class="lang-en">A lot</span>
+                  <span class="lang-jp">かなりそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q19-5"
@@ -9653,11 +9757,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q20. When interrupted, were you disappointed that the game was over?
+                <span class="lang-en" aria-hidden="false">20. When interrupted, were you disappointed that the game was over?</span>
+                <span class="lang-jp" aria-hidden="true">20. 中断されたとき、ゲームが終わってしまったことに残念な気持ちになりましたか</span>
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
+                  <span class="lang-en">Not at all</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q20-1"
@@ -9697,7 +9804,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much so
+                  5<br />
+                  <span class="lang-en">Very much so</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q20-5"
@@ -9710,11 +9819,14 @@
             </li>
             <li class="form-question">
               <div>
-                Q21. Would you like to play the game again?
+                <span class="lang-en" aria-hidden="false">21. Would you like to play the game again?</span>
+                <span class="lang-jp" aria-hidden="true">21. またこのゲームをしたいですか？</span>
               </div>
               <ol>
                 <li>
-                  1<br />Definitely not
+                  1<br />
+                  <span class="lang-en">Definitely not</span>
+                  <span class="lang-jp">まったくそう思わない</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q21-1"
@@ -9754,7 +9866,9 @@
                   />
                 </li>
                 <li>
-                  5<br />Definitely yes
+                  5<br />
+                  <span class="lang-en">Definitely yes</span>
+                  <span class="lang-jp">非常にそう思う / 強くそう思う</span>
                   <input
                     type="radio"
                     id="s1postVR-IEQ-q21-5"
