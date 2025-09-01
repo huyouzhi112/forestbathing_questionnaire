@@ -4,7 +4,7 @@ const TEST_MODE = false;
 
 // Local test mode flag - set to true to use localhost:3001 instead of global.BACKEND_URL
 // Set to false when you want to use the production backend URL
-const LOCAL_TEST_MODE = true;
+const LOCAL_TEST_MODE = false;
 
 let timeInterval;
 let mediaRecorder;
