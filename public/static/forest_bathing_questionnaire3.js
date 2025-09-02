@@ -427,7 +427,7 @@ function savePageData(formId) {
     putData(state.dataForm.ch1, 'questionnaire');
   } else if (formId === 's1ch1Form-CEQ') {
     state.dataForm.ch1.CEQ = [];
-    for (let i = 1; i <= 12; i++) {
+    for (let i = 1; i <= 11; i++) {
       state.dataForm.ch1.CEQ.push(form.querySelector(`[id^='s1ch1-CEQ-q${i}-']:checked`).value);
     }
     state.dataComment.ch1.checkpoint = (form.querySelector('#s1ch1-Checkpoint').value);
@@ -449,7 +449,7 @@ function savePageData(formId) {
     putData(state.dataForm.ch2, 'questionnaire');
   } else if (formId === 's1ch2Form-CEQ') {
     state.dataForm.ch2.CEQ = [];
-    for (let i = 1; i <= 12; i++) {
+    for (let i = 1; i <= 11; i++) {
       state.dataForm.ch2.CEQ.push(form.querySelector(`[id^='s1ch2-CEQ-q${i}-']:checked`).value);
     }
     state.dataComment.ch2.checkpoint = (form.querySelector('#s1ch2-Checkpoint').value);
@@ -471,7 +471,7 @@ function savePageData(formId) {
     putData(state.dataForm.ch3, 'questionnaire');
   } else if (formId === 's2ch3Form-CEQ') {
     state.dataForm.ch3.CEQ = [];
-    for (let i = 1; i <= 12; i++) {
+    for (let i = 1; i <= 11; i++) {
       state.dataForm.ch3.CEQ.push(form.querySelector(`[id^='s2ch3-CEQ-q${i}-']:checked`).value);
     }
     state.dataComment.ch3.checkpoint = (form.querySelector('#s2ch3-Checkpoint').value);
