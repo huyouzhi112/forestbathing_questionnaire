@@ -12029,16 +12029,23 @@
           Back
           <img src="./uploads/lock.png" alt="Icon">
         </button>
-        <h1>Self-Efficacy Questionnaire</h1>
+        <h1>
+          <span class="lang-en" aria-hidden="false">Self-Efficacy Questionnaire</span>
+          <span class="lang-jp" aria-hidden="true">自己効力感アンケート (Self-Efficacy Questionnaire)</span>
+        </h1>        
         <div id="s1postSEQIns"> 
-          Instructions: Please rate how strongly you agree with the following statements based on your experience after completing the tasks. Use a scale from 1 (Strongly Disagree) to 5 (Strongly Agree).
+          <span class="lang-en" aria-hidden="false">Instructions: Please rate how strongly you agree with the following statements based on your experience after completing the tasks. Use a scale from 1 (Strongly Disagree) to 5 (Strongly Agree).</span>
+          <span class="lang-jp" aria-hidden="true">指示文：以下の各項目について、課題を終えたご自身の経験をふまえ、どれくらい当てはまるかをお答えください。
+
+            1（まったくそう思わない）〜 5（非常にそう思う）の5段階で評価してください。</span>
         </div>
         <br/>
         <form id="s1postForm-SEQ" onsubmit="return false">
           <ol class="form-questions">
             <li class="form-question">
               <div>
-                Q1. I feel my fear of public speaking has been reduced.
+                <span class="lang-en" aria-hidden="false">1. I feel my fear of public speaking has been reduced</span>
+                <span class="lang-jp" aria-hidden="true">1. 人前で話すのが、前より恐怖が軽減された。</span>
               </div>
               <ol>
                 <li>
@@ -12095,7 +12102,8 @@
             </li>
             <li class="form-question">
               <div>
-                Q2. I can stay in anxiety-inducing situations for at least two minutes without leaving.
+                <span class="lang-en" aria-hidden="false">2. I can stay in anxiety-inducing situations for at least two minutes without leaving.</span>
+                <span class="lang-jp" aria-hidden="true">2. 不安を引き起こす場において、少なくとも2分間はその場にとどまることができる。</span>
               </div>
               <ol>
                 <li>
@@ -12152,7 +12160,8 @@
             </li>
             <li class="form-question">
               <div>
-                Q3. I can effectively manage anxious thoughts and images during stressful situations.
+                <span class="lang-en" aria-hidden="false">3. I can effectively manage anxious thoughts and images during stressful situations.</span>
+                <span class="lang-jp" aria-hidden="true">3. ストレスのある状況でも、不安な考えやイメージをうまく抑えることができる。</span>
               </div>
               <ol>
                 <li>
@@ -12209,7 +12218,8 @@
             </li>
             <li class="form-question">
               <div>
-                Q4. I feel more in control of my actions when experiencing anxiety.
+                <span class="lang-en" aria-hidden="false">4. I feel more in control of my actions when experiencing anxiety.</span>
+                <span class="lang-jp" aria-hidden="true">4. 不安を感じているときでも、前より自分のことをコントロールできていると感じる。</span>
               </div>
               <ol>
                 <li>
@@ -12266,7 +12276,8 @@
             </li>
             <li class="form-question">
               <div>
-                Q5. I can think clearly even in stressful situations.
+                <span class="lang-en" aria-hidden="false">5. I can think clearly even in stressful situations.</span>
+                <span class="lang-jp" aria-hidden="true">5. ストレスのある状況でも、冷静に考えることができる。</span>
               </div>
               <ol>
                 <li>
@@ -12323,7 +12334,8 @@
             </li>
             <li class="form-question">
               <div>
-                Q6. I believe I have developed effective strategies to cope with public speaking anxiety-inducing situations.
+                <span class="lang-en" aria-hidden="false">6. I believe I have developed effective strategies to cope with public speaking anxiety-inducing situations.</span>
+                <span class="lang-jp" aria-hidden="true">6. 人前で話すのは不安だったけど、その不安をうまく乗り越える方法がわかったと思う。</span>
               </div>
               <ol>
                 <li>
@@ -12378,6 +12390,122 @@
                 </li>
               </ol>
             </li>
+            <!-- <li class="form-question">
+              <div>
+                <span class="lang-en" aria-hidden="false">7. I have managed my anxious thoughts using strategies developed during the first session.</span>
+                <span class="lang-jp" aria-hidden="true">7. 第1セッションで習ったやり方で、不安な考えをコントロールすることができた。</span>
+              </div>
+              <ol>
+                <li>
+                  1<br />Strongly Disagree
+                  <input
+                    type="radio"
+                    id="s1post-SEQ-q7-1"
+                    name="SEQ-q7"
+                    value="1"
+                    required
+                  />
+                </li>
+                <li>
+                  2<br />
+                  <input
+                    type="radio"
+                    id="s1post-SEQ-q7-2"
+                    name="SEQ-q7"
+                    value="2"
+                    required
+                  />
+                </li>
+                <li>
+                  3<br />
+                  <input
+                    type="radio"
+                    id="s1post-SEQ-q7-3"
+                    name="SEQ-q7"
+                    value="3"
+                    required
+                  />
+                </li>
+                <li>
+                  4<br />
+                  <input
+                    type="radio"
+                    id="s1post-SEQ-q7-4"
+                    name="SEQ-q7"
+                    value="4"
+                    required
+                  />
+                </li>
+                <li>
+                  5<br />Strongly Agree
+                  <input
+                    type="radio"
+                    id="s1post-SEQ-q7-5"
+                    name="SEQ-q7"
+                    value="5"
+                    required
+                  />
+                </li>
+              </ol>
+            </li>
+            <li class="form-question">
+              <div>
+                <span class="lang-en" aria-hidden="false">8. I feel better equipped to face public speaking challenges that previously caused me fear or anxiety.</span>
+                <span class="lang-jp" aria-hidden="true">8. 以前は恐怖や不安を感じていたスピーチの課題にも、今では前より自信を持ってできると思う。</span>
+              </div>
+              <ol>
+                <li>
+                  1<br />Strongly Disagree
+                  <input
+                    type="radio"
+                    id="s1post-SEQ-q8-1"
+                    name="SEQ-q8"
+                    value="1"
+                    required
+                  />
+                </li>
+                <li>
+                  2<br />
+                  <input
+                    type="radio"
+                    id="s1post-SEQ-q8-2"
+                    name="SEQ-q8"
+                    value="2"
+                    required
+                  />
+                </li>
+                <li>
+                  3<br />
+                  <input
+                    type="radio"
+                    id="s1post-SEQ-q8-3"
+                    name="SEQ-q8"
+                    value="3"
+                    required
+                  />
+                </li>
+                <li>
+                  4<br />
+                  <input
+                    type="radio"
+                    id="s1post-SEQ-q8-4"
+                    name="SEQ-q8"
+                    value="4"
+                    required
+                  />
+                </li>
+                <li>
+                  5<br />Strongly Agree
+                  <input
+                    type="radio"
+                    id="s1post-SEQ-q8-5"
+                    name="SEQ-q8"
+                    value="5"
+                    required
+                  />
+                </li>
+              </ol>
+            </li> -->
           </ol>
           <div class="form-submit">
             <div class="form-submit-error">
