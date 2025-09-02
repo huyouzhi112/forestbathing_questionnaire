@@ -50,6 +50,11 @@ async function fetchGameDataForStudy(studyId, participantNum, isCoda, queryParam
                 response = await noBodyPostData(url,"GET", queryParams)
                 return response.studies
             }
+            else if (studyId.trim() === "mie242_demographics_reuse_2024") { // MIE242 2025
+                const url = `cognitive-centivizer/braintagger/mie242/demographics/2025`;
+                response = await noBodyPostData(url,"GET", queryParams)
+                return response.studies
+            }
             else if (studyId.trim().includes("mie242")) { // MIE242 2024
                 const url = `cognitive-centivizer/braintagger/mie242/demographics`;
                 response = await noBodyPostData(url,"GET", queryParams)
