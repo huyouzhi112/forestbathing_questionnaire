@@ -1579,9 +1579,10 @@ function displayProgressBar(pageIndex, session = null) {
       data = 3;  // Ch2 phase (4 pages: 14-17)
     } else if (pageIndex <= 21 && pageIndex > 17) {
       data = 4;  // Post phase (4 pages: 18-21)
-    } else if (pageIndex <= 22 && pageIndex > 21) {
-      data = 5;  // Comments phase (1 page: 22)
-    }
+    } 
+    // else if (pageIndex <= 22 && pageIndex > 21) {
+    //   data = 5;  // Comments phase (1 page: 22)
+    // }
     document.getElementById('s1-progress-bar').classList.remove('hidden');
     document.getElementById('s1-progress-bar').setAttribute("data-progress", data);
   } else {
@@ -1592,9 +1593,10 @@ function displayProgressBar(pageIndex, session = null) {
       data = 1;  // Checkpoint 3 phase (5 pages: 4-8)
     } else if (pageIndex <= 13 && pageIndex > 8) {
       data = 2;  // Post phase (5 pages: 9-13)
-    } else if (pageIndex <= 14 && pageIndex > 13) {
-      data = 3;  // Comments phase (1 page: 14)
-    }
+    } 
+    // else if (pageIndex <= 14 && pageIndex > 13) {
+    //   data = 3;  // Comments phase (1 page: 14)
+    // }
     document.getElementById('s2-progress-bar').classList.remove('hidden');
     document.getElementById('s2-progress-bar').setAttribute("data-progress", data);
   }
