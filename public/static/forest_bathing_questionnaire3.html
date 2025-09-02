@@ -6286,27 +6286,25 @@
         </button>
         <h1>Checkpoint Experience Questionnaire</h1>
         <div id="s1ch1CEQIns1"> 
-          <em>Anxiety & Emotional Response</em>
+          <em>
+            <span class="lang-en" aria-hidden="false">Anxiety & Emotional Response</span>
+            <span class="lang-jp" aria-hidden="true">不安感・感情的反応</span>
+          </em>
         </div>
         <form id="s1ch1Form-CEQ" onsubmit="return false">
           <ol class="form-questions">
             <li class="form-question">
               <div>
-                Q1.  What was the maximum level of anxiety you had during the task?
+                <span class="lang-en" aria-hidden="false">1. How would you rate your speech performance?
+                  (1 = Very poor, 5 = Excellent)
+                  </span>
+                  <span class="lang-jp" aria-hidden="true">1. 自分のスピーチについて、どう思いますか？
+                  （1 = とても悪い 〜 5 = とても良い）
+                  </span>                  
               </div>
               <ol>
                 <li>
-                  0<br />Not at all
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q1-0"
-                    name="CEQ-q1"
-                    value="0"
-                    required
-                  />
-                </li>
-                <li>
-                  1<br />Minimal anxiety
+                  1<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q1-1"
@@ -6316,7 +6314,7 @@
                   />
                 </li>
                 <li>
-                  2<br />Slight anxiety
+                  2<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q1-2"
@@ -6326,7 +6324,7 @@
                   />
                 </li>
                 <li>
-                  3<br />Mild anxiety
+                  3<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q1-3"
@@ -6336,7 +6334,7 @@
                   />
                 </li>
                 <li>
-                  4<br />Slightly moderate anxiety
+                  4<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q1-4"
@@ -6346,7 +6344,7 @@
                   />
                 </li>
                 <li>
-                  5<br />Moderate anxiety
+                  5<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q1-5"
@@ -6355,65 +6353,20 @@
                     required
                   />
                 </li>
-                <li>
-                  6<br />Somewhat high anxiety
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q1-6"
-                    name="CEQ-q1"
-                    value="6"
-                    required
-                  />
-                </li>
-                <li>
-                  7<br />High anxiety
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q1-7"
-                    name="CEQ-q1"
-                    value="7"
-                    required
-                  />
-                </li>
-                <li>
-                  8<br />Very high anxiety
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q1-8"
-                    name="CEQ-q1"
-                    value="8"
-                    required
-                  />
-                </li>
-                <li>
-                  9<br />Extreme anxiety
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q1-9"
-                    name="CEQ-q1"
-                    value="9"
-                    required
-                  />
-                </li>
-                <li>
-                  10<br />Maximum anxiety
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q1-10"
-                    name="CEQ-q1"
-                    value="10"
-                    required
-                  />
-                </li>
               </ol>
             </li>
             <li class="form-question">
               <div>
-                Q2.  How would you rate your speech performance?
+                <span class="lang-en" aria-hidden="false">2. How satisfied were you with the way you managed your anxiety during the task?
+                  (1 = Not at all satisfied, 5 = Extremely satisfied)
+                  </span>
+                                  <span class="lang-jp" aria-hidden="true">2. この課題をしている時、不安な気持ちをどのくらいコントロールできましたか?
+                  （1=まったくできなかった~ 5= とてもよくできた）
+                  </span>                  
               </div>
               <ol>
                 <li>
-                  1<br />Very poor
+                  1<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q2-1"
@@ -6453,7 +6406,7 @@
                   />
                 </li>
                 <li>
-                  5<br />Excellent
+                  5<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q2-5"
@@ -6466,11 +6419,16 @@
             </li>
             <li class="form-question">
               <div>
-                Q3. How satisfied were you with the way you managed your anxiety during the task?
+                <span class="lang-en" aria-hidden="false">3. How much has this experience increased your confidence in handling public speaking situations in the future?
+                  (1 = Not at all, 5 = Very much)
+                  </span>
+                                  <span class="lang-jp" aria-hidden="true">3. この経験によって、これから人前で話す自信はどのくらい上がりましたか？
+                  （1 = 全く高まっていない 〜 5 = 非常に高まった）
+                  </span>                  
               </div>
               <ol>
                 <li>
-                  1<br />Not at all satisfied
+                  1<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q3-1"
@@ -6510,7 +6468,7 @@
                   />
                 </li>
                 <li>
-                  5<br />Extremely satisfied
+                  5<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q3-5"
@@ -6521,13 +6479,27 @@
                 </li>
               </ol>
             </li>
+          </ol>
+          <br>
+          <div id="s1ch1CEQIns2"> 
+            <em>
+              <span class="lang-en" aria-hidden="false">Virtual Audience Impact</span>
+              <span class="lang-jp" aria-hidden="true">バーチャル聴衆の影響</span>
+            </em>
+          </div>
+          <ol class="form-questions">
             <li class="form-question">
               <div>
-                Q4. How much has this experience increased your confidence in handling public speaking situations in the future?
+                <span class="lang-en" aria-hidden="false">1. How realistic did the virtual audience seem?
+                  (1 = Not realistic, 5 = Very realistic)
+                  </span>
+                  <span class="lang-jp" aria-hidden="true">1. バーチャル聴衆はどのくらいリアルに感じられましたか。
+                  （1 = 全くリアルでない 〜 5 = 非常にリアルである）
+                  </span>                  
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q4-1"
@@ -6567,7 +6539,7 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much
+                  5<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q4-5"
@@ -6578,19 +6550,18 @@
                 </li>
               </ol>
             </li>
-          </ol>
-          <br>
-          <div id="s1ch1CEQIns2"> 
-            <em>Virtual Audience Impact</em>
-          </div>
-          <ol class="form-questions">
             <li class="form-question">
               <div>
-                Q5. How realistic did the virtual audience seem?
+                <span class="lang-en" aria-hidden="false">2. How distracting were the virtual audiences?
+                  (1 = Not distracting, 5 = Very distracting)
+                  </span>
+                                  <span class="lang-jp" aria-hidden="true">2. バーチャル聴衆は話すのに集中できましたか?
+                  （1=まったく集中できなかった~5=とても集中できる）
+                  </span>                  
               </div>
               <ol>
                 <li>
-                  1<br />Not realistic
+                  1<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q5-1"
@@ -6630,7 +6601,7 @@
                   />
                 </li>
                 <li>
-                  5<br />Very realistic
+                  5<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q5-5"
@@ -6643,11 +6614,16 @@
             </li>
             <li class="form-question">
               <div>
-                Q6. How distracting were the virtual audiences?
+                <span class="lang-en" aria-hidden="false">3. Did the virtual audiences’ behaviours (e.g., boring, inattention, distraction) increase your anxiety?
+                  (1 = Not at all, 5 = Very much)
+                  </span>
+                                  <span class="lang-jp" aria-hidden="true">3. バーチャル聴衆の行動（例：退屈そう、注意散漫、妨害など）は、どのくらい不安になりましたか？
+                  （1=まったく不安にならなかった~5=とても不安になった）
+                  </span>                  
               </div>
               <ol>
                 <li>
-                  1<br />Not distracting
+                  1<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q6-1"
@@ -6687,7 +6663,7 @@
                   />
                 </li>
                 <li>
-                  5<br />Very distracting
+                  5<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q6-5"
@@ -6698,13 +6674,36 @@
                 </li>
               </ol>
             </li>
+          </ol>
+          <strong id="s1ch1CEQIns3"> 
+            <span class="lang-en" aria-hidden="false">4. (Open-ended Comments) which aspect of the audience response did you find the most annoying and anxiety-provoking?
+            </span>
+            <span class="lang-jp" aria-hidden="true">4. 【自由記述】
+            聴衆の反応の中で、一番不安になったのは何でしたか？
+            </span>                      
+          </strong>
+          <textarea id="s1ch1-Checkpoint" name="comments" required></textarea>
+          <div id="s1ch1CEQIns4" style="margin-top: 50px"> 
+            <em>
+              <span class="lang-en" aria-hidden="false">Environment & Presence
+              </span>
+              <span class="lang-jp" aria-hidden="true">環境と臨場感
+              </span>
+            </em>
+          </div>
+          <ol class="form-questions">
             <li class="form-question">
               <div>
-                Q7. Did the virtual audiences’ behaviours (e.g., boring, inattention, distraction) increase your anxiety?
+                <span class="lang-en" aria-hidden="false">1. How immersed did you feel in the virtual environment?
+                  (1 = Not immersed, 5 = Fully immersed)
+                  </span>
+                                  <span class="lang-jp" aria-hidden="true">1. バーチャル環境にどのくらい入り込んでいると感じましたか。
+                  （1 = 全く没入していない 〜 5 = 完全に没入している）
+                  </span>                  
               </div>
               <ol>
                 <li>
-                  1<br />Not at all
+                  1<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q7-1"
@@ -6744,7 +6743,7 @@
                   />
                 </li>
                 <li>
-                  5<br />Very much
+                  5<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q7-5"
@@ -6755,22 +6754,18 @@
                 </li>
               </ol>
             </li>
-          </ol>
-          <strong id="s1ch1CEQIns3"> 
-            (Open-ended Comments) Which aspect of the audience response did you find the most annoying and anxiety-provoking?
-          </strong>
-          <textarea id="s1ch1-Checkpoint" name="comments" required></textarea>
-          <div id="s1ch1CEQIns4" style="margin-top: 50px"> 
-            <em>Environment & Presence</em>
-          </div>
-          <ol class="form-questions">
             <li class="form-question">
               <div>
-                Q8. How immersed did you feel in the virtual environment?
+                <span class="lang-en" aria-hidden="false">2. How realistic did the virtual environment feel?
+                  (1 = Not realistic at all, 5 = Very realistic)
+                  </span>
+                                  <span class="lang-jp" aria-hidden="true">2. バーチャル環境はどのくらいリアルに感じられましたか。
+                  （1 = 全くリアルでない 〜 5 = 非常にリアルである）
+                  </span>                  
               </div>
               <ol>
                 <li>
-                  1<br />Not immersed
+                  1<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q8-1"
@@ -6810,7 +6805,7 @@
                   />
                 </li>
                 <li>
-                  5<br />Fully immersed
+                  5<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q8-5"
@@ -6823,11 +6818,16 @@
             </li>
             <li class="form-question">
               <div>
-                Q9. How realistic did the virtual environment feel?
+                <span class="lang-en" aria-hidden="false">3. How distracting did you find the environment?
+                  (1 = Not distracting at all, 5 = Very distracting)
+                  </span>
+                                  <span class="lang-jp" aria-hidden="true">3. バーチャル環境がどのくらい気を散らすと感じましたか。
+                  （1 = 全く気が散らない 〜 5 = 非常に気が散る）
+                  </span>                  
               </div>
               <ol>
                 <li>
-                  1<br />Not realistic at all
+                  1<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q9-1"
@@ -6867,7 +6867,7 @@
                   />
                 </li>
                 <li>
-                  5<br />Very realistic
+                  5<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q9-5"
@@ -6880,11 +6880,16 @@
             </li>
             <li class="form-question">
               <div>
-                Q10. How distracting did you find the environment?
+                <span class="lang-en" aria-hidden="false">4. Did the environment setting (e.g., campfire or stage) make you feel anxious?
+                  (1 = Not at all, 5 = Very anxious)
+                  </span>
+                                  <span class="lang-jp" aria-hidden="true">4. 環境の設定（例：たき火、ステージ）は、あなたの不安をどのくらい上げましたか?
+                  （1=全く上がらなかった~5=とても上がった）
+                  </span>                  
               </div>
               <ol>
                 <li>
-                  1<br />Not distracting at all
+                  1<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q10-1"
@@ -6924,125 +6929,11 @@
                   />
                 </li>
                 <li>
-                  5<br />Very distracting
+                  5<br />
                   <input
                     type="radio"
                     id="s1ch1-CEQ-q10-5"
                     name="CEQ-q10"
-                    value="5"
-                    required
-                  />
-                </li>
-              </ol>
-            </li>
-            <li class="form-question">
-              <div>
-                Q11. Did the environment setting you selected (e.g., campfire, stage) make you feel more anxious? 
-              </div>
-              <ol>
-                <li>
-                  1<br />Not at all
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q11-1"
-                    name="CEQ-q11"
-                    value="1"
-                    required
-                  />
-                </li>
-                <li>
-                  2<br />
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q11-2"
-                    name="CEQ-q11"
-                    value="2"
-                    required
-                  />
-                </li>
-                <li>
-                  3<br />
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q11-3"
-                    name="CEQ-q11"
-                    value="3"
-                    required
-                  />
-                </li>
-                <li>
-                  4<br />
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q11-4"
-                    name="CEQ-q11"
-                    value="4"
-                    required
-                  />
-                </li>
-                <li>
-                  5<br />Very anxious
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q11-5"
-                    name="CEQ-q11"
-                    value="5"
-                    required
-                  />
-                </li>
-              </ol>
-            </li>
-            <li class="form-question">
-              <div>
-                Q12. On reflection, do you think it would have been easier to give the speech in one of the other two environments you didn’t select this time (e.g., campfire, stage)?
-              </div>
-              <ol>
-                <li>
-                  1<br />Not easier at all
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q12-1"
-                    name="CEQ-q12"
-                    value="1"
-                    required
-                  />
-                </li>
-                <li>
-                  2<br />
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q12-2"
-                    name="CEQ-q12"
-                    value="2"
-                    required
-                  />
-                </li>
-                <li>
-                  3<br />
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q12-3"
-                    name="CEQ-q12"
-                    value="3"
-                    required
-                  />
-                </li>
-                <li>
-                  4<br />
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q12-4"
-                    name="CEQ-q12"
-                    value="4"
-                    required
-                  />
-                </li>
-                <li>
-                  5<br />Much easier
-                  <input
-                    type="radio"
-                    id="s1ch1-CEQ-q12-5"
-                    name="CEQ-q12"
                     value="5"
                     required
                   />
