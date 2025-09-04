@@ -1,3 +1,11 @@
+// Test mode flag - set to true to disable backend API calls
+// Set to false when you want to send real data to the backend
+const TEST_MODE = false;
+
+// Local test mode flag - set to true to use localhost:3001 instead of global.BACKEND_URL
+// Set to false when you want to use the production backend URL
+const LOCAL_TEST_MODE = false;
+
 let timeInterval;
 let mediaRecorder;
 let audioChunks = [];
@@ -39,14 +47,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       pre: {
         participant_number: null,
@@ -60,14 +68,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       ch1: {
         participant_number: null,
@@ -80,14 +88,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       ch2: {
         participant_number: null,
@@ -100,14 +108,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       ch3: {
         participant_number: null,
@@ -120,14 +128,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       post: {
         participant_number: null,
@@ -141,14 +149,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       s2baseline: {
         participant_number: null,
@@ -161,14 +169,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       },
       s2post: {
         participant_number: null,
@@ -182,14 +190,14 @@ function initState() {
         ROS: [],
         SUDS: null,
         MSQ: [],
-        MSQSum: null,
+        // MSQSum: null,
         CEQ: [],
         IEQ: [],
         SEQ: [],
         SPIN_order: null,
         PSAS_order: null,
-        ROS_order: null,
-        SEQ_order: null
+        ROS_order: null
+        // SEQ_order: null
       }
     },
     dataComment: {
@@ -199,9 +207,9 @@ function initState() {
         phase: 'Ch1',
         condition: null,
         anxiety_group: null,
-        checkpoint: null,
-        self_efficacy: null,
-        overall: null
+        checkpoint: null
+        // self_efficacy: null,
+        // overall: null
       },
       ch2: {
         participant_number: null,
@@ -209,9 +217,9 @@ function initState() {
         phase: 'Ch2',
         condition: null,
         anxiety_group: null,
-        checkpoint: null,
-        self_efficacy: null,
-        overall: null
+        checkpoint: null
+        // self_efficacy: null,
+        // overall: null
       },
       ch3: {
         participant_number: null,
@@ -219,9 +227,9 @@ function initState() {
         phase: 'Ch3',
         condition: null,
         anxiety_group: null,
-        checkpoint: null,
-        self_efficacy: null,
-        overall: null
+        checkpoint: null
+        // self_efficacy: null,
+        // overall: null
       },
       post: {
         participant_number: null,
@@ -229,9 +237,9 @@ function initState() {
         phase: 'Post',
         condition: null,
         anxiety_group: null,
-        checkpoint: null,
-        self_efficacy: null,
-        overall: null
+        checkpoint: null
+        // self_efficacy: null,
+        // overall: null
       },
       s2post: {
         participant_number: null,
@@ -239,9 +247,9 @@ function initState() {
         phase: 'S2Post',
         condition: null,
         anxiety_group: null,
-        checkpoint: null,
-        self_efficacy: null,
-        overall: null
+        checkpoint: null
+        // self_efficacy: null,
+        // overall: null
       }
     }
   };
@@ -251,7 +259,14 @@ function initState() {
 
 // Post data
 async function postData(data, type) {
-  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
+  if (TEST_MODE) {
+    console.log('TEST MODE: POST data would be sent:', { data, type });
+    return Promise.resolve({ success: true, message: 'Test mode - data not sent' });
+  }
+
+  // Updated API endpoint for Japan deployment
+  const baseUrl = LOCAL_TEST_MODE ? 'http://localhost:3001' : global.BACKEND_URL;
+  const response = await fetch(`${baseUrl}/api/forest-bathing/newquestionnaire/${type}/japan`, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -260,6 +275,17 @@ async function postData(data, type) {
     },
     body: JSON.stringify(data)
   });
+
+  // Original API endpoint (commented out for Japan deployment)
+  // const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
+  //   method: "POST",
+  //   headers: {
+  //     Accept: "application/json",
+  //     "Content-Type": "application/json",
+  //     "Cache-Control": "no-cache",
+  //   },
+  //   body: JSON.stringify(data)
+  // });
 
   const result = await response.json();
   if (!response.ok) {
@@ -270,7 +296,14 @@ async function postData(data, type) {
 
 // Put data
 async function putData(data, type) {
-  const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
+  if (TEST_MODE) {
+    console.log('TEST MODE: PUT data would be sent:', { data, type });
+    return Promise.resolve({ success: true, message: 'Test mode - data not sent' });
+  }
+
+  // Updated API endpoint for Japan deployment
+  const baseUrl = LOCAL_TEST_MODE ? 'http://localhost:3001' : global.BACKEND_URL;
+  const response = await fetch(`${baseUrl}/api/forest-bathing/newquestionnaire/${type}/japan`, {
     method: "PUT",
     headers: {
       Accept: "application/json",
@@ -279,6 +312,17 @@ async function putData(data, type) {
     },
     body: JSON.stringify(data)
   });
+
+  // Original API endpoint (commented out for Japan deployment)
+  // const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}`, {
+  //   method: "PUT",
+  //   headers: {
+  //     Accept: "application/json",
+  //     "Content-Type": "application/json",
+  //     "Cache-Control": "no-cache",
+  //   },
+  //   body: JSON.stringify(data)
+  // });
 
   const result = await response.json();
   if (!response.ok) {
@@ -383,7 +427,7 @@ function savePageData(formId) {
     putData(state.dataForm.ch1, 'questionnaire');
   } else if (formId === 's1ch1Form-CEQ') {
     state.dataForm.ch1.CEQ = [];
-    for (let i = 1; i <= 12; i++) {
+    for (let i = 1; i <= 10; i++) {
       state.dataForm.ch1.CEQ.push(form.querySelector(`[id^='s1ch1-CEQ-q${i}-']:checked`).value);
     }
     state.dataComment.ch1.checkpoint = (form.querySelector('#s1ch1-Checkpoint').value);
@@ -405,7 +449,7 @@ function savePageData(formId) {
     putData(state.dataForm.ch2, 'questionnaire');
   } else if (formId === 's1ch2Form-CEQ') {
     state.dataForm.ch2.CEQ = [];
-    for (let i = 1; i <= 12; i++) {
+    for (let i = 1; i <= 10; i++) {
       state.dataForm.ch2.CEQ.push(form.querySelector(`[id^='s1ch2-CEQ-q${i}-']:checked`).value);
     }
     state.dataComment.ch2.checkpoint = (form.querySelector('#s1ch2-Checkpoint').value);
@@ -427,13 +471,20 @@ function savePageData(formId) {
     putData(state.dataForm.ch3, 'questionnaire');
   } else if (formId === 's2ch3Form-CEQ') {
     state.dataForm.ch3.CEQ = [];
-    for (let i = 1; i <= 12; i++) {
+    for (let i = 1; i <= 10; i++) {
       state.dataForm.ch3.CEQ.push(form.querySelector(`[id^='s2ch3-CEQ-q${i}-']:checked`).value);
     }
     state.dataComment.ch3.checkpoint = (form.querySelector('#s2ch3-Checkpoint').value);
     setState(state);
     putData(state.dataForm.ch3, 'questionnaire');
     putData(state.dataComment.ch3, 'comment');
+  } else if (formId === 's2ch3Form-IEQ') {
+    state.dataForm.ch3.IEQ = [];
+    for (let i = 1; i <= 21; i++) {
+      state.dataForm.ch3.IEQ.push(form.querySelector(`[id^='s2ch3-IEQ-q${i}-']:checked`).value);
+    }
+    setState(state);
+    putData(state.dataForm.ch3, 'questionnaire');
   } else if (formId === 's1postVRForm-IEQ') {
     state.dataForm.post.IEQ = [];
     for (let i = 1; i <= 21; i++) {
@@ -462,14 +513,14 @@ function savePageData(formId) {
     }
     setState(state);
     putData(state.dataForm.post, 'questionnaire');
-  } else if (formId === 's1commentForm-selfefficacy') {
-    state.dataComment.post.self_efficacy = (form.querySelector('#s1comment-selfefficacy').value);
-    setState(state);
-    putData(state.dataComment.post, 'comment');
-  } else if (formId === 's1commentForm-overall') {
-    state.dataComment.post.overall = (form.querySelector('#s1comment-overall').value);
-    setState(state);
-    putData(state.dataComment.post, 'comment');
+  // } else if (formId === 's1commentForm-selfefficacy') {
+  //   state.dataComment.post.self_efficacy = (form.querySelector('#s1comment-selfefficacy').value);
+  //   setState(state);
+  //   putData(state.dataComment.post, 'comment');
+  // } else if (formId === 's1commentForm-overall') {
+  //   state.dataComment.post.overall = (form.querySelector('#s1comment-overall').value);
+  //   setState(state);
+  //   putData(state.dataComment.post, 'comment');
   } else if (formId === 's2Form-SPIN') {
     state.dataForm.s2baseline.SPIN = [];
     for (let i = 1; i <= 17; i++) {
@@ -518,14 +569,14 @@ function savePageData(formId) {
     }
     setState(state);
     putData(state.dataForm.s2post, 'questionnaire');
-  } else if (formId === 's2Form-selfefficacy') {
-    state.dataComment.s2post.self_efficacy = (form.querySelector('#s2-selfefficacy').value);
-    setState(state);
-    putData(state.dataComment.s2post, 'comment');
-  } else if (formId === 's2commentForm-overall') {
-    state.dataComment.s2post.overall = (form.querySelector('#s2comment-overall').value);
-    setState(state);
-    putData(state.dataComment.s2post, 'comment');
+  // } else if (formId === 's2Form-selfefficacy') {
+  //   state.dataComment.s2post.self_efficacy = (form.querySelector('#s2-selfefficacy').value);
+  //   setState(state);
+  //   putData(state.dataComment.s2post, 'comment');
+  // } else if (formId === 's2commentForm-overall') {
+  //   state.dataComment.s2post.overall = (form.querySelector('#s2comment-overall').value);
+  //   setState(state);
+  //   putData(state.dataComment.s2post, 'comment');
   }  else {
     console.log('Invalid form id.')
   }
@@ -587,8 +638,19 @@ async function handleNextPage(session, formId) {
 }
 
 async function fetchOneRecord(type, participant, session, phase) {
+  if (TEST_MODE) {
+    console.log('TEST MODE: fetchOneRecord would be called:', { type, participant, session, phase });
+    return null; // Return null to simulate no existing data
+  }
+
   try {
-    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}/${phase}`);
+    // Updated API endpoint for Japan deployment
+    const baseUrl = LOCAL_TEST_MODE ? 'http://localhost:3001' : global.BACKEND_URL;
+    const response = await fetch(`${baseUrl}/api/forest-bathing/newquestionnaire/${type}/japan/${participant}/${session}/${phase}`);
+    
+    // Original API endpoint (commented out for Japan deployment)
+    // const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}/${phase}`);
+    
     if (response.ok) {
       const result = await response.json();
       return result.data;
@@ -602,8 +664,19 @@ async function fetchOneRecord(type, participant, session, phase) {
 }
 
 async function fetchLastRecord(participant, type, session) {
+  if (TEST_MODE) {
+    console.log('TEST MODE: fetchLastRecord would be called:', { participant, type, session });
+    return null; // Return null to simulate no existing data
+  }
+
   try {
-    const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}`);
+    // Updated API endpoint for Japan deployment
+    const baseUrl = LOCAL_TEST_MODE ? 'http://localhost:3001' : global.BACKEND_URL;
+    const response = await fetch(`${baseUrl}/api/forest-bathing/newquestionnaire/${type}/japan/${participant}/${session}`);
+    
+    // Original API endpoint (commented out for Japan deployment)
+    // const response = await fetch(`${global.BACKEND_URL}/api/forest-bathing/newquestionnaire/${type}/${participant}/${session}`);
+    
     if (response.ok) {
       const result = await response.json();
       return result.data
@@ -621,11 +694,11 @@ async function checkComplete(participant, session) {
   let exists;
 
   if (session === '1') {
-    const record = await fetchOneRecord('comment', participant, session, 'Post');
-    exists = record && record.participant_number === participant && record.session_number === session && record.overall;
+    const record = await fetchOneRecord('questionnaire', participant, session, 'Post');
+    exists = record && record.participant_number === participant && record.session_number === session && record.SEQ && record.SEQ.length > 0;
   } else {
-    const record = await fetchOneRecord('comment', participant, session, 'FollowUp');
-    exists = record && record.participant_number === participant && record.session_number === session && record.self_efficacy;
+    const record = await fetchOneRecord('questionnaire', participant, session, 'S2Post');
+    exists = record && record.participant_number === participant && record.session_number === session && record.SEQ && record.SEQ.length > 0;
   }
 
   if (exists) {
@@ -700,7 +773,8 @@ async function navigateTo(session) {
           's1ch1-MSQ', 's1ch1-SUDS', 's1ch1-ROS', 's1ch1-question', 's1ch1-end', 
           's1ch2-SUDS', 's1ch2-ROS', 's1ch2-question', 's1ch2-end', 
           's1postVR-IEQ', ...s1PostShuffle, 's1post-SEQ',
-          's1-selfefficacy', 's1-overall', 's1-submit'];
+          // 's1-selfefficacy', 's1-overall', 
+          's1-submit'];
         // Innit order
         state.dataForm.baseline.PSAS_order = s1BaseData.PSAS_order;
         state.dataForm.baseline.SPIN_order = s1BaseData.SPIN_order;
@@ -732,9 +806,10 @@ async function navigateTo(session) {
         
         state.order = [
           ...s2BaselineShuffle, 's2baseline-end',
-          's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end',
+          's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-IEQ', 's2ch3-end',
           's1post-recording', 's2post-SUDS', ...s2PostShuffle, 's2-SEQ',
-          's2-selfefficacy', 's2-overall', 's2-submit'
+          // 's2-selfefficacy', 's2-overall', 
+          's2-submit'
         ];
         
         // Initialize order data
@@ -848,11 +923,7 @@ async function navigateTo(session) {
         state.dataForm.post = lastQuestionnaire;
         state.dataComment.post = lastComment;
         if (lastQuestionnaire.SEQ.length !== 0) {
-          if (lastComment.self_efficacy) {
-            page = 's1-overall';
-          } else {
-            page = 's1-selfefficacy';
-          }
+          page = 's1-submit';
         } else {
           if (lastQuestionnaire.IEQ.length === 0) {
             page = 's1postVR-IEQ';
@@ -905,7 +976,11 @@ async function navigateTo(session) {
         state.dataForm.ch3 = lastQuestionnaire;
         state.dataComment.ch3 = lastComment;
         if (lastQuestionnaire.CEQ.length !== 0) {
-          page = 's2ch3-end';
+          if (lastQuestionnaire.IEQ.length !== 0) {
+            page = 's2ch3-end';
+          } else {
+            page = 's2ch3-IEQ';
+          }
         } else if (lastQuestionnaire.ROS.length !== 0) {
           page = 's2ch3-question';
         } else if (lastQuestionnaire.SUDS) {
@@ -917,11 +992,7 @@ async function navigateTo(session) {
         state.dataForm.s2post = lastQuestionnaire;
         state.dataComment.s2post = lastComment;
         if (lastQuestionnaire.SEQ.length !== 0) {
-          if (lastComment.self_efficacy) {
-            page = 's2-overall';
-          } else {
-            page = 's2-selfefficacy';
-          }
+          page = 's2-submit';
         } else {
           if (lastQuestionnaire.SUDS === null) {
             page = 's2post-SUDS';
@@ -1005,7 +1076,8 @@ function s1Start() {
     's1ch1-MSQ', 's1ch1-SUDS', 's1ch1-ROS','s1ch1-question', 's1ch1-end', 
     's1ch2-SUDS', 's1ch2-ROS', 's1ch2-question', 's1ch2-end', 
     's1postVR-IEQ', ...s1PostShuffle, 's1post-SEQ',
-    's1-selfefficacy', 's1-overall', 's1-submit'];
+    // 's1-selfefficacy', 's1-overall', 
+    's1-submit'];
 
   state.order = shuffledPages;
 
@@ -1078,10 +1150,11 @@ async function s2Start() {
     // Baseline
     ...s2BaselineShuffle, 's2baseline-end', 
     // CH3
-    's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-end', 
+    's2ch3-SUDS', 's2ch3-ROS', 's2ch3-question', 's2ch3-IEQ', 's2ch3-end', 
     // Post
     's1post-recording', 's2post-SUDS', ...s2PostShuffle, 's2-SEQ',
-    's2-selfefficacy', 's2-overall', 's2-submit'];
+    // 's2-selfefficacy', 's2-overall', 
+    's2-submit'];
 
   state.order = shuffledPages;
   state.exists = true;
@@ -1319,6 +1392,14 @@ async function convertWebMToWAV(audioBlob) {
 }
 
 async function sendAudioData(phase) {
+  if (TEST_MODE) {
+    console.log('TEST MODE: Audio upload would be sent for phase:', phase);
+    // Still process the audio for download functionality
+    const wavblob = new Blob(audioChunks);
+    audioBlob = await convertWebMToWAV(wavblob);
+    return true;
+  }
+
   const state = getState();
   setFileName(phase);
   const globalData = {
@@ -1498,22 +1579,24 @@ function displayProgressBar(pageIndex, session = null) {
       data = 3;  // Ch2 phase (4 pages: 14-17)
     } else if (pageIndex <= 21 && pageIndex > 17) {
       data = 4;  // Post phase (4 pages: 18-21)
-    } else if (pageIndex <= 24 && pageIndex > 21) {
-      data = 5;  // Comments phase (3 pages: 22-24)
-    }
+    } 
+    // else if (pageIndex <= 22 && pageIndex > 21) {
+    //   data = 5;  // Comments phase (1 page: 22)
+    // }
     document.getElementById('s1-progress-bar').classList.remove('hidden');
     document.getElementById('s1-progress-bar').setAttribute("data-progress", data);
   } else {
     // Session 2 progress bar by phase
     if (pageIndex <= 3 && pageIndex >= 0) {
       data = 0;  // Baseline phase (4 pages: 0-3)
-    } else if (pageIndex <= 7 && pageIndex > 3) {
-      data = 1;  // Checkpoint 3 phase (4 pages: 4-7)
-    } else if (pageIndex <= 12 && pageIndex > 7) {
-      data = 2;  // Post phase (5 pages: 8-12)
-    } else if (pageIndex <= 15 && pageIndex > 12) {
-      data = 3;  // Comments phase (3 pages: 13-15)
-    }
+    } else if (pageIndex <= 8 && pageIndex > 3) {
+      data = 1;  // Checkpoint 3 phase (5 pages: 4-8)
+    } else if (pageIndex <= 13 && pageIndex > 8) {
+      data = 2;  // Post phase (5 pages: 9-13)
+    } 
+    // else if (pageIndex <= 14 && pageIndex > 13) {
+    //   data = 3;  // Comments phase (1 page: 14)
+    // }
     document.getElementById('s2-progress-bar').classList.remove('hidden');
     document.getElementById('s2-progress-bar').setAttribute("data-progress", data);
   }
@@ -1603,3 +1686,51 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 });
+
+(function () {
+  var KEY = 'vf_lang'; // localStorage 键
+  var btn = null;
+
+  function setLang(lang) {
+    if (lang !== 'en' && lang !== 'jp') lang = 'en';
+    document.body.classList.toggle('jp', lang === 'jp');
+    if (btn) btn.setAttribute('aria-checked', String(lang === 'jp'));; // Display current language (en/jp) on the button
+    try { localStorage.setItem(KEY, lang); } catch(e) {}
+    // If using jquery-validate's default English error messages, switch to Japanese here
+    // (Optional) Example:
+    if (window.jQuery && window.jQuery.validator) {
+      if (lang === 'jp') {
+        jQuery.extend(jQuery.validator.messages, {
+          required: "必須項目です。",
+          // If needed, continue to add…
+        });
+      } else {
+        jQuery.extend(jQuery.validator.messages, {
+          required: "This field is required.",
+        });
+      }
+    }
+  }
+
+  function toggleLang() {
+    var curr = (document.body.classList.contains('jp') ? 'jp' : 'en');
+    setLang(curr === 'en' ? 'jp' : 'en');
+  }
+
+  function initLangToggle() {
+    btn = document.getElementById('lang-toggle');
+    if (!btn) return;
+    // Initial language: localStorage > html lang attribute > en
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch(e) {}
+    var htmlLang = (document.documentElement.getAttribute('lang') || 'en').toLowerCase();
+    setLang(saved || (htmlLang.startsWith('ja') ? 'jp' : 'en'));
+    btn.addEventListener('click', toggleLang);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLangToggle);
+  } else {
+    initLangToggle();
+  }
+})();
