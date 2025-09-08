@@ -882,7 +882,6 @@ function createTitles(entity_type, study, studyId = null) {
                 moleDuration: "Mole Duration",
                 trialMoleDuration: "Trial Mole Duration",
                 moleInterval: "Mole Interval",
-                moleType: "Mole Type",
                 moleTypes: "Mole Types",
                 numHoles: "Number of Holes",
                 numRows: "Number of Rows",
