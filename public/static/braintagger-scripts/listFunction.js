@@ -895,7 +895,7 @@ function createTitles(entity_type, study, studyId = null) {
                 isCongruent: "Is Congruent"
             };
         }
-        else if (studyId.trim() === "mie242_demographics") {
+        else if (studyId.trim() === "mie242_demographics" || studyId.trim() === "mie242_demographics_reuse_2024") {
             return {
                 userId: "userId",
                 labNumber: "labNumber",
