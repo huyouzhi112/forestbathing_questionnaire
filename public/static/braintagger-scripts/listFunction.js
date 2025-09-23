@@ -876,12 +876,13 @@ function createTitles(entity_type, study, studyId = null) {
                 endTime: "End Time",
                 finalScore: "Final Score",
                 holeId: "Hole ID",
+                holeIds: "Hole IDs",
                 holeLayout: "Hole Layout",
                 interactionType: "Interaction Type",
                 moleDuration: "Mole Duration",
                 trialMoleDuration: "Trial Mole Duration",
                 moleInterval: "Mole Interval",
-                moleType: "Mole Type",
+                moleTypes: "Mole Types",
                 numHoles: "Number of Holes",
                 numRows: "Number of Rows",
                 reactionTime: "Reaction Time",
@@ -894,7 +895,7 @@ function createTitles(entity_type, study, studyId = null) {
                 isCongruent: "Is Congruent"
             };
         }
-        else if (studyId.trim() === "mie242_demographics") {
+        else if (studyId.trim() === "mie242_demographics" || studyId.trim() === "mie242_demographics_reuse_2024") {
             return {
                 userId: "userId",
                 labNumber: "labNumber",
@@ -990,6 +991,35 @@ function createTitles(entity_type, study, studyId = null) {
                 trialUnixTime: "trialUnixTime",
             }
         }
+        else if (studyId.trim() === "tagme_only_game_data") {
+            return {
+                studyId: "Study ID",
+                cognitiveCentivizerId: "Cognitive Centivizer ID",
+                sessionNumber: "Session Number",
+                participantNumber: "Participant Number",
+                blockNumber: "Block Number",
+                language: "Language",
+                createdAt: "Created At",
+                endTime: "End Time",
+                finalScore: "Final Score",
+                holeId: "Hole ID",
+                holeLayout: "Hole Layout",
+                interactionType: "Interaction Type",
+                moleDuration: "Mole Duration",
+                trialMoleDuration: "Trial Mole Duration",
+                moleInterval: "Mole Interval",
+                moleType: "Mole Type",
+                numHoles: "Number of Holes",
+                numRows: "Number of Rows",
+                reactionTime: "Reaction Time",
+                scoreChange: "Score Change",
+                startTime: "Start Time",
+                totalTrials: "Total Trials",
+                trialNum: "Trial Number",
+                updatedAt: "Updated At"
+            };
+        }
+
         return {
             studyId: "studyId",
             cognitiveCentivizerId: "cognitiveCentivizerId",
