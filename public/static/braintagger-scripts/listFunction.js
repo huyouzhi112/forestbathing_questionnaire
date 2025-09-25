@@ -731,7 +731,8 @@ function createTitles(entity_type, study, studyId = null) {
                 levelsPlayed: "levelsPlayed",
                 gameComplete: "gameComplete",
             }
-        } else if (studyId === "382cb9f9-94be-4a68-aadf-fbdc472339ae" || studyId === "4c7c7f8e-99c7-45e2-a69e-ac9ccc5d06ea" || studyId === "0223c4d1-f7f7-454a-8bfd-5dd784a33538" || studyId === "19fc0c60-0de9-480a-a622-758cc5d1333b" || studyId === "35c45255-ff83-4832-b8e5-3e3e081415f6" || studyId === "88324fac-32e7-4633-ba72-4d685e7bec59") { // Senior Regular and Senior Gardener and US High School and MIE 242 2024
+        } else if (studyId === "382cb9f9-94be-4a68-aadf-fbdc472339ae" || studyId === "4c7c7f8e-99c7-45e2-a69e-ac9ccc5d06ea" || studyId === "0223c4d1-f7f7-454a-8bfd-5dd784a33538" 
+            || studyId === "19fc0c60-0de9-480a-a622-758cc5d1333b" || studyId === "35c45255-ff83-4832-b8e5-3e3e081415f6" || studyId === "88324fac-32e7-4633-ba72-4d685e7bec59" || studyId === "35c45255-ff83-4832-b8e5-3e3e081415f6_2025") { // Senior Regular and Senior Gardener and US High School and MIE 242 2024
             return {
                 studyId: "studyId",
                 cognitiveCentivizerId: "cognitiveCentivizerId",
