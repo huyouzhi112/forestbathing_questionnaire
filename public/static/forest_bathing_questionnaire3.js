@@ -1086,11 +1086,9 @@ function s1Start() {
       postData(state.dataForm[key], 'questionnaire');
     }
   }
-  for (const key in state.dataComment) {
-    if (key !== 'followup' && key !== 's2post' && key !== 'ch3') {
-      postData(state.dataComment[key], 'comment');
-    }
-  }
+  // Only send ch1 and ch2 comments for Session 1
+  postData(state.dataComment.ch1, 'comment');
+  postData(state.dataComment.ch2, 'comment');
 
   state.exists = true;
 
@@ -1162,8 +1160,8 @@ async function s2Start() {
   postData(state.dataForm.s2baseline, 'questionnaire');
   postData(state.dataForm.ch3, 'questionnaire');
   postData(state.dataForm.s2post, 'questionnaire');
+  // Only send ch3 comment for Session 2
   postData(state.dataComment.ch3, 'comment');
-  postData(state.dataComment.s2post, 'comment');
 
   setState(state);
 
