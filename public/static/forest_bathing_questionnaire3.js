@@ -710,13 +710,32 @@ async function checkComplete(participant, session) {
   }
 }
 
+// Helper function to check if a record has all empty data (just POSTed state)
+function isAllEmpty(record) {
+  // Check if all array data fields are empty
+  const hasNoArrayData = (
+    (!record.SPIN || record.SPIN.length === 0) &&
+    (!record.PSAS || record.PSAS.length === 0) &&
+    (!record.ROS || record.ROS.length === 0) &&
+    (!record.MSQ || record.MSQ.length === 0) &&
+    (!record.CEQ || record.CEQ.length === 0) &&
+    (!record.IEQ || record.IEQ.length === 0) &&
+    (!record.SEQ || record.SEQ.length === 0)
+  );
+  
+  // Check if scalar data is null/undefined
+  const hasNoScalarData = (record.SUDS === null || record.SUDS === undefined);
+  
+  return hasNoArrayData && hasNoScalarData;
+}
+
 // Check a participant's progress of questionnaire and navigate to corresbonding page
 async function navigateTo(session) {
   // Get participant number
   let partInput = document.getElementById('participant');
 
   // Condition 1: the participant has completed a qeustionnaire of this session
-  // Condition 2: the participant has not started a questionnaire of this session yet
+  // Condition 2: the participant has not started a questionnaire of this session yet 
   // Condition 3: the participant has started a questionnaire of this session but not completed
 
   // Chcek if participant complete a qustionnaire
@@ -726,8 +745,8 @@ async function navigateTo(session) {
     partInput.reportValidity();
     document.querySelector('.form-submit-error').classList.add('active');
   } else {
-    const lastQuestionnaire = await fetchLastRecord(partInput.value, 'questionnaire', session);
-    const lastComment = await fetchLastRecord(partInput.value, 'comment', session);
+    let lastQuestionnaire = await fetchLastRecord(partInput.value, 'questionnaire', session);
+    let lastComment = await fetchLastRecord(partInput.value, 'comment', session);
     
     if (!lastQuestionnaire || !lastComment) {
       // Condition 2
@@ -738,6 +757,20 @@ async function navigateTo(session) {
       document.getElementById(`s${session}Part-show`).innerText = `${partInput.value}`;
     } else {
       // Condition 3
+      
+      // Check if returned record is all empty (from initial POST with same timestamps)
+      // This can happen if user closes browser between confirm and first form submission
+      if (isAllEmpty(lastQuestionnaire)) {
+        console.log('Detected empty record from initial POST, forcing to baseline phase');
+        // Force to baseline phase to avoid incorrect progress restoration
+        if (session === '1') {
+          lastQuestionnaire = await fetchOneRecord('questionnaire', partInput.value, '1', 'Baseline');
+          lastComment = await fetchOneRecord('comment', partInput.value, '1', 'Ch1');
+        } else if (session === '2') {
+          lastQuestionnaire = await fetchOneRecord('questionnaire', partInput.value, '2', 'S2Baseline');
+          lastComment = await fetchOneRecord('comment', partInput.value, '2', 'Ch3');
+        }
+      }
 
       // Innit local state
       const state = getState();
