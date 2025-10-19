@@ -772,29 +772,20 @@ async function navigateTo(session) {
         }
       }
 
-      // Save participant number before clearing (since clearing will wipe the input element)
-      const participantNumber = partInput.value;
-
-      // Clear all form elements to prevent DOM pollution from previous participant
-      // This is critical because savePageData reads from DOM, not from state
-      document.querySelectorAll('input[type="radio"]').forEach(input => input.checked = false);
-      document.querySelectorAll('input[type="checkbox"]').forEach(input => input.checked = false);
-      document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(input => input.value = '');
-
       // Initialize fresh state to avoid localStorage pollution from previous participant
       const state = initState();
       state.exists = true;
       // Innit participant number
       for (const key in state.dataForm) {
-        state.dataForm[key].participant_number = participantNumber;
+        state.dataForm[key].participant_number = partInput.value;
       }
       for (const key in state.dataComment) {
-        state.dataComment[key].participant_number = participantNumber;
+        state.dataComment[key].participant_number = partInput.value;
       }
       // Innit pagelist
       if (session === '1') {
-        const s1BaseData = await fetchOneRecord('questionnaire', participantNumber, '1', 'Baseline');
-        const s1PostData = await fetchOneRecord('questionnaire', participantNumber, '1', 'Post');
+        const s1BaseData = await fetchOneRecord('questionnaire', partInput.value, '1', 'Baseline');
+        const s1PostData = await fetchOneRecord('questionnaire', partInput.value, '1', 'Post');
         const s1BaseOrder = {
           's1base-PSAS': s1BaseData.PSAS_order, 
           's1base-SPIN': s1BaseData.SPIN_order, 
@@ -825,8 +816,8 @@ async function navigateTo(session) {
         state.dataForm.post.SPIN_order = s1PostData.SPIN_order;
       } else {
         // Session 2 recovery logic - need to check multiple phases
-        const s2BaselineData = await fetchOneRecord('questionnaire', participantNumber, '2', 'S2Baseline');
-        const s2PostData = await fetchOneRecord('questionnaire', participantNumber, '2', 'S2Post');
+        const s2BaselineData = await fetchOneRecord('questionnaire', partInput.value, '2', 'S2Baseline');
+        const s2PostData = await fetchOneRecord('questionnaire', partInput.value, '2', 'S2Post');
         
         if (s2BaselineData) {
                   const s2BaselineOrder = {
@@ -879,16 +870,16 @@ async function navigateTo(session) {
       // Load comments for all phases that have them (only checkpoints: ch1, ch2, ch3)
       // We need to fetch each comment separately because lastComment might not match lastQuestionnaire's phase
       if (session === '1') {
-        const ch1Comment = await fetchOneRecord('comment', participantNumber, '1', 'Ch1');
+        const ch1Comment = await fetchOneRecord('comment', partInput.value, '1', 'Ch1');
         if (ch1Comment) {
           state.dataComment.ch1 = ch1Comment;
         }
-        const ch2Comment = await fetchOneRecord('comment', participantNumber, '1', 'Ch2');
+        const ch2Comment = await fetchOneRecord('comment', partInput.value, '1', 'Ch2');
         if (ch2Comment) {
           state.dataComment.ch2 = ch2Comment;
         }
       } else if (session === '2') {
-        const ch3Comment = await fetchOneRecord('comment', participantNumber, '2', 'Ch3');
+        const ch3Comment = await fetchOneRecord('comment', partInput.value, '2', 'Ch3');
         if (ch3Comment) {
           state.dataComment.ch3 = ch3Comment;
         }
@@ -1108,11 +1099,6 @@ function s1Start() {
   // Always create fresh state to avoid localStorage pollution from previous participant
   const state = initState();
 
-  // Clear all form elements to prevent displaying old participant's data
-  document.querySelectorAll('input[type="radio"]').forEach(input => input.checked = false);
-  document.querySelectorAll('input[type="checkbox"]').forEach(input => input.checked = false);
-  document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(input => input.value = '');
-
   // Save initial info
   const partNum = document.getElementById('s1Part-show').innerText;
   for (const key in state.dataForm) {
@@ -1166,11 +1152,6 @@ function s1Start() {
 async function s2Start() {
   // Always create fresh state to avoid localStorage pollution from previous session/participant
   const state = initState();
-
-  // Clear all form elements to prevent displaying old participant's data
-  document.querySelectorAll('input[type="radio"]').forEach(input => input.checked = false);
-  document.querySelectorAll('input[type="checkbox"]').forEach(input => input.checked = false);
-  document.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(input => input.value = '');
 
   const partNum = document.getElementById('s2Part-show').innerText;
   const info = await fetchOneRecord('questionnaire', partNum, '1', 'Baseline');
