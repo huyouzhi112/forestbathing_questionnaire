@@ -710,13 +710,32 @@ async function checkComplete(participant, session) {
   }
 }
 
+// Helper function to check if a record has all empty data (just POSTed state)
+function isAllEmpty(record) {
+  // Check if all array data fields are empty
+  const hasNoArrayData = (
+    (!record.SPIN || record.SPIN.length === 0) &&
+    (!record.PSAS || record.PSAS.length === 0) &&
+    (!record.ROS || record.ROS.length === 0) &&
+    (!record.MSQ || record.MSQ.length === 0) &&
+    (!record.CEQ || record.CEQ.length === 0) &&
+    (!record.IEQ || record.IEQ.length === 0) &&
+    (!record.SEQ || record.SEQ.length === 0)
+  );
+  
+  // Check if scalar data is null/undefined
+  const hasNoScalarData = (record.SUDS === null || record.SUDS === undefined);
+  
+  return hasNoArrayData && hasNoScalarData;
+}
+
 // Check a participant's progress of questionnaire and navigate to corresbonding page
 async function navigateTo(session) {
   // Get participant number
   let partInput = document.getElementById('participant');
 
   // Condition 1: the participant has completed a qeustionnaire of this session
-  // Condition 2: the participant has not started a questionnaire of this session yet
+  // Condition 2: the participant has not started a questionnaire of this session yet 
   // Condition 3: the participant has started a questionnaire of this session but not completed
 
   // Chcek if participant complete a qustionnaire
@@ -726,8 +745,8 @@ async function navigateTo(session) {
     partInput.reportValidity();
     document.querySelector('.form-submit-error').classList.add('active');
   } else {
-    const lastQuestionnaire = await fetchLastRecord(partInput.value, 'questionnaire', session);
-    const lastComment = await fetchLastRecord(partInput.value, 'comment', session);
+    let lastQuestionnaire = await fetchLastRecord(partInput.value, 'questionnaire', session);
+    let lastComment = await fetchLastRecord(partInput.value, 'comment', session);
     
     if (!lastQuestionnaire || !lastComment) {
       // Condition 2
@@ -738,9 +757,23 @@ async function navigateTo(session) {
       document.getElementById(`s${session}Part-show`).innerText = `${partInput.value}`;
     } else {
       // Condition 3
+      
+      // Check if returned record is all empty (from initial POST with same timestamps)
+      // This can happen if user closes browser between confirm and first form submission
+      if (isAllEmpty(lastQuestionnaire)) {
+        console.log('Detected empty record from initial POST, forcing to baseline phase');
+        // Force to baseline phase to avoid incorrect progress restoration
+        if (session === '1') {
+          lastQuestionnaire = await fetchOneRecord('questionnaire', partInput.value, '1', 'Baseline');
+          lastComment = await fetchOneRecord('comment', partInput.value, '1', 'Ch1');
+        } else if (session === '2') {
+          lastQuestionnaire = await fetchOneRecord('questionnaire', partInput.value, '2', 'S2Baseline');
+          lastComment = await fetchOneRecord('comment', partInput.value, '2', 'Ch3');
+        }
+      }
 
-      // Innit local state
-      const state = getState();
+      // Initialize fresh state to avoid localStorage pollution from previous participant
+      const state = initState();
       state.exists = true;
       // Innit participant number
       for (const key in state.dataForm) {
@@ -834,6 +867,24 @@ async function navigateTo(session) {
         }
       }
       
+      // Load comments for all phases that have them (only checkpoints: ch1, ch2, ch3)
+      // We need to fetch each comment separately because lastComment might not match lastQuestionnaire's phase
+      if (session === '1') {
+        const ch1Comment = await fetchOneRecord('comment', partInput.value, '1', 'Ch1');
+        if (ch1Comment) {
+          state.dataComment.ch1 = ch1Comment;
+        }
+        const ch2Comment = await fetchOneRecord('comment', partInput.value, '1', 'Ch2');
+        if (ch2Comment) {
+          state.dataComment.ch2 = ch2Comment;
+        }
+      } else if (session === '2') {
+        const ch3Comment = await fetchOneRecord('comment', partInput.value, '2', 'Ch3');
+        if (ch3Comment) {
+          state.dataComment.ch3 = ch3Comment;
+        }
+      }
+      
       // Setting current page
       let page = '';
       if (lastQuestionnaire.phase === 'Baseline') {
@@ -895,7 +946,7 @@ async function navigateTo(session) {
         }
       } else if (lastQuestionnaire.phase === 'Ch1') {
         state.dataForm.ch1 = lastQuestionnaire;
-        state.dataComment.ch1 = lastComment;
+        // Comment already loaded above
         if (lastQuestionnaire.CEQ.length !== 0) {
           page = 's1ch1-end';
         } else if (lastQuestionnaire.ROS.length !== 0) {
@@ -909,7 +960,7 @@ async function navigateTo(session) {
         }
       } else if (lastQuestionnaire.phase === 'Ch2') {
         state.dataForm.ch2 = lastQuestionnaire;
-        state.dataComment.ch2 = lastComment;
+        // Comment already loaded above
         if (lastQuestionnaire.CEQ.length !== 0) {
           page = 's1ch2-end';
         } else if (lastQuestionnaire.ROS.length !== 0) {
@@ -921,7 +972,7 @@ async function navigateTo(session) {
         }
       } else if (lastQuestionnaire.phase === 'Post') {
         state.dataForm.post = lastQuestionnaire;
-        state.dataComment.post = lastComment;
+        // Comment already loaded above
         if (lastQuestionnaire.SEQ.length !== 0) {
           page = 's1-submit';
         } else {
@@ -974,7 +1025,7 @@ async function navigateTo(session) {
         }
       } else if (lastQuestionnaire.phase === 'Ch3') {
         state.dataForm.ch3 = lastQuestionnaire;
-        state.dataComment.ch3 = lastComment;
+        // Comment already loaded above
         if (lastQuestionnaire.CEQ.length !== 0) {
           if (lastQuestionnaire.IEQ.length !== 0) {
             page = 's2ch3-end';
@@ -990,7 +1041,7 @@ async function navigateTo(session) {
         }
       } else if (lastQuestionnaire.phase === 'S2Post') {
         state.dataForm.s2post = lastQuestionnaire;
-        state.dataComment.s2post = lastComment;
+        // Comment already loaded above
         if (lastQuestionnaire.SEQ.length !== 0) {
           page = 's2-submit';
         } else {
@@ -1045,7 +1096,8 @@ function shuffle(array) {
 }
 
 function s1Start() {
-  const state = getState();
+  // Always create fresh state to avoid localStorage pollution from previous participant
+  const state = initState();
 
   // Save initial info
   const partNum = document.getElementById('s1Part-show').innerText;
@@ -1098,7 +1150,8 @@ function s1Start() {
 }
 
 async function s2Start() {
-  const state = getState();
+  // Always create fresh state to avoid localStorage pollution from previous session/participant
+  const state = initState();
 
   const partNum = document.getElementById('s2Part-show').innerText;
   const info = await fetchOneRecord('questionnaire', partNum, '1', 'Baseline');
