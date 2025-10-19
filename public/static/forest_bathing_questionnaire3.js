@@ -772,8 +772,8 @@ async function navigateTo(session) {
         }
       }
 
-      // Innit local state
-      const state = getState();
+      // Initialize fresh state to avoid localStorage pollution from previous participant
+      const state = initState();
       state.exists = true;
       // Innit participant number
       for (const key in state.dataForm) {
@@ -1096,7 +1096,8 @@ function shuffle(array) {
 }
 
 function s1Start() {
-  const state = getState();
+  // Always create fresh state to avoid localStorage pollution from previous participant
+  const state = initState();
 
   // Save initial info
   const partNum = document.getElementById('s1Part-show').innerText;
@@ -1149,7 +1150,8 @@ function s1Start() {
 }
 
 async function s2Start() {
-  const state = getState();
+  // Always create fresh state to avoid localStorage pollution from previous session/participant
+  const state = initState();
 
   const partNum = document.getElementById('s2Part-show').innerText;
   const info = await fetchOneRecord('questionnaire', partNum, '1', 'Baseline');
