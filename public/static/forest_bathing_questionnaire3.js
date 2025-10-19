@@ -867,6 +867,24 @@ async function navigateTo(session) {
         }
       }
       
+      // Load comments for all phases that have them (only checkpoints: ch1, ch2, ch3)
+      // We need to fetch each comment separately because lastComment might not match lastQuestionnaire's phase
+      if (session === '1') {
+        const ch1Comment = await fetchOneRecord('comment', partInput.value, '1', 'Ch1');
+        if (ch1Comment) {
+          state.dataComment.ch1 = ch1Comment;
+        }
+        const ch2Comment = await fetchOneRecord('comment', partInput.value, '1', 'Ch2');
+        if (ch2Comment) {
+          state.dataComment.ch2 = ch2Comment;
+        }
+      } else if (session === '2') {
+        const ch3Comment = await fetchOneRecord('comment', partInput.value, '2', 'Ch3');
+        if (ch3Comment) {
+          state.dataComment.ch3 = ch3Comment;
+        }
+      }
+      
       // Setting current page
       let page = '';
       if (lastQuestionnaire.phase === 'Baseline') {
@@ -928,7 +946,7 @@ async function navigateTo(session) {
         }
       } else if (lastQuestionnaire.phase === 'Ch1') {
         state.dataForm.ch1 = lastQuestionnaire;
-        state.dataComment.ch1 = lastComment;
+        // Comment already loaded above
         if (lastQuestionnaire.CEQ.length !== 0) {
           page = 's1ch1-end';
         } else if (lastQuestionnaire.ROS.length !== 0) {
@@ -942,7 +960,7 @@ async function navigateTo(session) {
         }
       } else if (lastQuestionnaire.phase === 'Ch2') {
         state.dataForm.ch2 = lastQuestionnaire;
-        state.dataComment.ch2 = lastComment;
+        // Comment already loaded above
         if (lastQuestionnaire.CEQ.length !== 0) {
           page = 's1ch2-end';
         } else if (lastQuestionnaire.ROS.length !== 0) {
@@ -954,7 +972,7 @@ async function navigateTo(session) {
         }
       } else if (lastQuestionnaire.phase === 'Post') {
         state.dataForm.post = lastQuestionnaire;
-        state.dataComment.post = lastComment;
+        // Comment already loaded above
         if (lastQuestionnaire.SEQ.length !== 0) {
           page = 's1-submit';
         } else {
@@ -1007,7 +1025,7 @@ async function navigateTo(session) {
         }
       } else if (lastQuestionnaire.phase === 'Ch3') {
         state.dataForm.ch3 = lastQuestionnaire;
-        state.dataComment.ch3 = lastComment;
+        // Comment already loaded above
         if (lastQuestionnaire.CEQ.length !== 0) {
           if (lastQuestionnaire.IEQ.length !== 0) {
             page = 's2ch3-end';
@@ -1023,7 +1041,7 @@ async function navigateTo(session) {
         }
       } else if (lastQuestionnaire.phase === 'S2Post') {
         state.dataForm.s2post = lastQuestionnaire;
-        state.dataComment.s2post = lastComment;
+        // Comment already loaded above
         if (lastQuestionnaire.SEQ.length !== 0) {
           page = 's2-submit';
         } else {
