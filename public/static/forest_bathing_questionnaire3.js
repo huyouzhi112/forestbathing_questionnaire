@@ -1156,31 +1156,40 @@ async function s2Start() {
   const partNum = document.getElementById('s2Part-show').innerText;
   const info = await fetchOneRecord('questionnaire', partNum, '1', 'Baseline');
   
+  // Use Session 1 data if available, otherwise use null (for independent Session 2)
+  const condition = info ? info.condition : null;
+  const anxiety_group = info ? info.anxiety_group : null;
+  
+  // Log warning if Session 1 data is not available
+  if (!info) {
+    console.warn(`Session 1 Baseline data not found for participant ${partNum}. Session 2 will run independently with condition and anxiety_group set to null.`);
+  }
+  
   // Initialize all s2 data structures
   state.dataForm.s2baseline.participant_number = partNum;
-  state.dataForm.s2baseline.anxiety_group = info.anxiety_group;
-  state.dataForm.s2baseline.condition = info.condition;
+  state.dataForm.s2baseline.anxiety_group = anxiety_group;
+  state.dataForm.s2baseline.condition = condition;
   
   state.dataForm.ch3.participant_number = partNum;
-  state.dataForm.ch3.anxiety_group = info.anxiety_group;
-  state.dataForm.ch3.condition = info.condition;
+  state.dataForm.ch3.anxiety_group = anxiety_group;
+  state.dataForm.ch3.condition = condition;
   
   state.dataForm.s2post.participant_number = partNum;
-  state.dataForm.s2post.anxiety_group = info.anxiety_group;
-  state.dataForm.s2post.condition = info.condition;
+  state.dataForm.s2post.anxiety_group = anxiety_group;
+  state.dataForm.s2post.condition = condition;
   
   state.dataComment.ch3.participant_number = partNum;
-  state.dataComment.ch3.anxiety_group = info.anxiety_group;
-  state.dataComment.ch3.condition = info.condition;
+  state.dataComment.ch3.anxiety_group = anxiety_group;
+  state.dataComment.ch3.condition = condition;
   
   state.dataComment.s2post.participant_number = partNum;
-  state.dataComment.s2post.anxiety_group = info.anxiety_group;
-  state.dataComment.s2post.condition = info.condition;
+  state.dataComment.s2post.anxiety_group = anxiety_group;
+  state.dataComment.s2post.condition = condition;
   
   // Initialize Session 1 post data for recording (recording uses 'post' phase)
   state.dataForm.post.participant_number = partNum;
-  state.dataForm.post.anxiety_group = info.anxiety_group;
-  state.dataForm.post.condition = info.condition;
+  state.dataForm.post.anxiety_group = anxiety_group;
+  state.dataForm.post.condition = condition;
 
   document.getElementById('s2-page').classList.remove('active');
 
