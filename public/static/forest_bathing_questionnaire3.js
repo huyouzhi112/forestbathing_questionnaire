@@ -1462,6 +1462,11 @@ async function sendAudioData(phase) {
 
   const state = getState();
   setFileName(phase);
+  
+  // Convert audio first to ensure download works even if upload fails
+  const wavblob = new Blob(audioChunks);
+  audioBlob = await convertWebMToWAV(wavblob);
+  
   const globalData = {
     participant: state.dataForm[phase].participant_number,
     session: state.dataForm[phase].session_number,
@@ -1477,35 +1482,38 @@ async function sendAudioData(phase) {
   //   console.log(pair[0] + ': ' + pair[1]); 
   // }
 
-  const url = "https://api.braintagger.com/api/forest_bathing/uploadS3File/get-upload-url";
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(globalData),
-  });
-  if (!response.ok) {
-    throw new Error(`Failed to obtain upload URL. HTTP error! status: ${response.status}`);
-  }
-
-  const result = await response.json();
-  const wavblob = new Blob(audioChunks);
-  audioBlob = await convertWebMToWAV(wavblob)
-  uploadUrl = result.uploadUrl;
-  const formData = new FormData();
-  formData.append('uploadUrl', result.uploadUrl);
-  formData.append('file', audioBlob);
-
+  // Wrap entire upload process in try-catch to handle all errors gracefully
   try {
-    const response = await fetch(`${url}/upload`, {
+    const url = "https://api.braintagger.com/api/forest_bathing/uploadS3File/get-upload-url";
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(globalData),
+    });
+    
+    if (!response.ok) {
+      console.error(`Failed to obtain upload URL. HTTP error! status: ${response.status}`);
+      return false;
+    }
+
+    const result = await response.json();
+    uploadUrl = result.uploadUrl;
+    const formData = new FormData();
+    formData.append('uploadUrl', result.uploadUrl);
+    formData.append('file', audioBlob);
+
+    const uploadResponse = await fetch(`${url}/upload`, {
       method: 'POST',
       body: formData
     });
 
-    if (!response.ok) {
-      throw new Error(`Upload failed with status: ${response.status}`);
+    if (!uploadResponse.ok) {
+      console.error(`Upload failed with status: ${uploadResponse.status}`);
+      return false;
     }
+    
     console.log("Audio file uploaded successfully!");
     return true;
   } catch (error) {
