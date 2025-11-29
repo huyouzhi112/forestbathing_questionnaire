@@ -1455,17 +1455,28 @@ async function sendAudioData(phase) {
   if (TEST_MODE) {
     console.log('TEST MODE: Audio upload would be sent for phase:', phase);
     // Still process the audio for download functionality
-    const wavblob = new Blob(audioChunks);
-    audioBlob = await convertWebMToWAV(wavblob);
-    return true;
+    try {
+      const wavblob = new Blob(audioChunks);
+      audioBlob = await convertWebMToWAV(wavblob);
+      return true;
+    } catch (error) {
+      console.error('Failed to convert audio in TEST_MODE:', error);
+      return false;
+    }
   }
 
   const state = getState();
   setFileName(phase);
   
   // Convert audio first to ensure download works even if upload fails
-  const wavblob = new Blob(audioChunks);
-  audioBlob = await convertWebMToWAV(wavblob);
+  try {
+    const wavblob = new Blob(audioChunks);
+    audioBlob = await convertWebMToWAV(wavblob);
+  } catch (error) {
+    console.error('Failed to convert audio for download:', error);
+    audioBlob = null; // Explicitly set to null on failure
+    return false;
+  }
   
   const globalData = {
     participant: state.dataForm[phase].participant_number,
@@ -1563,9 +1574,12 @@ async function startRec(phase) {
 }
 
 async function stopRec(phase) {
-  // Stop recording
+  // Stop recording and wait for data collection
   if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-    mediaRecorder.stop();
+    await new Promise((resolve) => {
+      mediaRecorder.onstop = resolve;
+      mediaRecorder.stop();
+    });
     mediaRecorder.stream.getTracks().forEach(track => track.stop());
   }
 
@@ -1591,6 +1605,13 @@ function downloadRec() {
   // Download recording
   if (audioChunks.length == 0) {
     alert('No recording to download.');
+    return;
+  }
+  
+  // Check if audioBlob is valid
+  if (!audioBlob || !(audioBlob instanceof Blob)) {
+    console.error('Audio blob is not valid:', audioBlob);
+    alert('Audio is not ready for download. Please try stopping the recording first.');
     return;
   }
 
