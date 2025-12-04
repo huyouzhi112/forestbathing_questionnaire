@@ -4,7 +4,7 @@ const TEST_MODE = false;
 
 // Local test mode flag - set to true to use localhost:3001 instead of global.BACKEND_URL
 // Set to false when you want to use the production backend URL
-const LOCAL_TEST_MODE = false;
+const LOCAL_TEST_MODE = true;
 
 let timeInterval;
 let mediaRecorder;
@@ -380,7 +380,7 @@ function savePageData(formId) {
       } else if (document.getElementById('level').innerText === 'H') {
         state.dataComment[key].anxiety_group = 'High';
       } else {
-        state.dataForm[key].anxiety_group = 'No';
+        state.dataComment[key].anxiety_group = 'No';
       }
     }
     putData(state.dataForm.baseline, 'questionnaire');
